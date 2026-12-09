@@ -2,6 +2,7 @@ package engine.bot.coordinator.skill
 
 import api.bot.action.trading.NativeOutputDemand
 import api.bot.script.BotScript
+import api.bot.script.InventoryBotScript
 import api.bot.script.ProductionMode
 import api.bot.script.ProductionPlan
 import api.bot.script.VoidBotScript
@@ -67,6 +68,21 @@ object RunecraftingScriptFactory : SkillingScriptFactory(SKILL_RUNECRAFTING) {
         if (mode == ProductionMode.PROFIT)
             BotProductionPlanner.demandAwareFire(bot, level, sessionDuration)?.let { return it }
         return choose(bot, level, false, sessionDuration, mode = mode, deficits = deficits)
+    }
+
+    /**
+     * The recipe key prefix shared by every tiara binding recipe in [ProductionCatalogue].
+     */
+    internal const val BIND_TIARA_KEY = "bind-tiara:"
+
+    /**
+     * Plans a tiara binding session when production deficits include a tiara, such as one the bot wants.
+     */
+    internal fun getBindTiaraScript(bot: Bot, mode: ProductionMode, duration: Duration,
+                                    deficits: Map<Int, Int>): InventoryBotScript? {
+        if (mode != ProductionMode.PRODUCTION || Altar.entries.none { it.tiara in deficits }) return null
+        return BotProductionPlanner.select(bot, skillId, bot.runecrafting.staticLevel, training = false,
+            duration = duration, keyPrefix = BIND_TIARA_KEY, mode = mode, outputDeficits = deficits)
     }
 
     internal fun getAimScript(bot: Bot, duration: Duration, stock: BotProductionPlanner.AimStock): CraftRuneBotScript? =
