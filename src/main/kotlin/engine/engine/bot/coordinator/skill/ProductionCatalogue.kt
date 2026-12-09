@@ -5,6 +5,7 @@ import api.bot.action.trading.BotTradeIntentions
 import api.bot.zone.ProductionZones
 import api.bot.zone.SubZone
 import api.predef.*
+import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import game.bot.scripts.FillWaterBotScript
 import game.bot.scripts.skills.*
 import game.player.item.consume.potion.PotionFamily
@@ -331,8 +332,11 @@ internal object ProductionCatalogue {
                 for (essence in essenceIds) {
                     val key = RunecraftingScriptFactory.recipeKey(rune, essence)
                     add(Entry(SKILL_RUNECRAFTING, { bot ->
+                        // A worn tiara replaces the talisman, which frees an inventory slot for essence.
+                        val access = if (bot.itemTracker.contains(rune.altar.tiara)) emptySet()
+                            else setOf(rune.altar.talisman)
                         recipe(key, SKILL_RUNECRAFTING, rune.level,
-                            listOf(Item(essence)), rune.id, rune.exp, setOf(rune.altar.talisman),
+                            listOf(Item(essence)), rune.id, rune.exp, access,
                             rune.outputMultiplier(bot.runecrafting.level))
                     }, { bot, duration -> CraftRuneBotScript(bot, rune.altar, duration) }, setOf(rune.id),
                         setOf(essence)))

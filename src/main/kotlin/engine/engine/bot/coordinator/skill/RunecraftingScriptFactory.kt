@@ -100,7 +100,7 @@ object RunecraftingScriptFactory : SkillingScriptFactory(SKILL_RUNECRAFTING) {
                 if (production && rune.id !in deficits) continue
                 if (rune.level > currentLevel || bot.recentEscape?.avoids(rune.altar.zone) == true) continue
                 val talisman = rune.altar.talisman
-                val hasAccess = owned(talisman)
+                val hasAccess = owned(talisman) || owned(rune.altar.tiara)
                 if (aimStock == BotProductionPlanner.AimStock.OWNED && !hasAccess) continue
                 if (!hasAccess && source(talisman) == null) continue
                 val needsAbyss = rune.altar == Altar.DEATH

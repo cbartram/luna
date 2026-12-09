@@ -18682,11 +18682,12 @@
     // Air tiara
     "id": 5527,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18694,11 +18695,12 @@
     // Mind tiara
     "id": 5529,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18706,11 +18708,12 @@
     // Water tiara
     "id": 5531,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18718,11 +18721,12 @@
     // Body tiara
     "id": 5533,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18730,11 +18734,12 @@
     // Earth tiara
     "id": 5535,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18742,11 +18747,12 @@
     // Fire tiara
     "id": 5537,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18754,11 +18760,12 @@
     // Cosmic tiara
     "id": 5539,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18766,11 +18773,12 @@
     // Nature tiara
     "id": 5541,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18778,11 +18786,12 @@
     // Chaos tiara
     "id": 5543,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
@@ -18790,11 +18799,12 @@
     // Law tiara
     "id": 5545,
     "min": 1,
-    "target": 2,
-    "skill": -1,
+    "target": 1,
+    "skill": 20,
     "max_level": -1,
     "priority": "STANDARD",
     "tags": [
+      "TOOL",
       "COSMETIC_EQUIPMENT"
     ]
   },
