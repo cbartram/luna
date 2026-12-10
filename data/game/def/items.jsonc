@@ -600,9 +600,14 @@
     "tradeable": false
   },
   {
+    "id": 432, // Chest key
+    "weight": 0.01,
+    "tradeable": false
+  },
+  {
     "id": 433, // Pirate message
     "weight": 1.0,
-    "tradeable": true
+    "tradeable": false
   },
   {
     "id": 434, // Clay
@@ -1006,12 +1011,12 @@
   {
     "id": 666, // Portrait
     "weight": 1.3,
-    "tradeable": true
+    "tradeable": false
   },
   {
     "id": 667, // Blurite sword
     "weight": 1.0,
-    "tradeable": true
+    "tradeable": false
   },
   {
     "id": 668, // Blurite ore
@@ -2623,6 +2628,11 @@
   {
     "id": 1549, // Stake
     "weight": 0.085,
+    "tradeable": false
+  },
+  {
+    "id": 1554, // Fluffs' kitten
+    "weight": 0.75,
     "tradeable": false
   },
   {

@@ -14,11 +14,13 @@ import api.bot.action.trading.NativeOutputDemand
 import api.bot.script.*
 import api.predef.*
 import api.predef.ext.totalItemAmount
+import game.bot.scripts.BlastFurnaceBotScript
 import game.bot.scripts.skills.HerbloreVialRefill
 import game.bot.scripts.skills.CutTreeBotScript
 import game.bot.scripts.skills.CraftRuneBotScript
 import game.bot.scripts.skills.CraftRuneBotScript.Companion.PURE_ESSENCE
 import game.skill.runecrafting.craftRune.CraftableRune
+import game.skill.runecrafting.enterAltar.Altar
 import game.skill.fletching.attachArrow.Arrow
 import game.skill.woodcutting.Woodcutting
 import game.skill.woodcutting.cutTree.Axe
@@ -116,15 +118,18 @@ object BotProductionPlanner {
     enum class AimStock { OWNED, ACQUIRE }
 
     /**
-     * Reserves one native altar load against a live funded Fire-rune buyer before looking for essence.
+     * Reserves a finite native altar batch against a funded rune buyer before looking for pure essence.
      */
-    internal fun demandAwareFire(bot: Bot, level: Int, duration: Duration): CraftRuneBotScript? {
-        val rune = CraftableRune.FIRE
+    internal fun fundedRune(bot: Bot, level: Int, duration: Duration, rune: CraftableRune): CraftRuneBotScript? {
         val altar = rune.altar
+        val viaAbyss = altar == Altar.DEATH
+        val tools = RunecraftingScriptFactory.altarTools(rune)
         val current = minOf(level, bot.runecrafting.level, bot.runecrafting.staticLevel)
-        if (!bot.isRealBot() || bot.isTemporary ||
-            bot.preferences.isMerchant || current < rune.level || !BotCombatActionHandler.mayGainExperience(bot, SKILL_RUNECRAFTING) ||
-            bot.recentEscape?.avoids(altar.zone) == true || owned(bot, altar.talisman) < 1L) return null
+        if (!RunecraftingScriptFactory.supportsFundedRune(rune) || !bot.isRealBot() || bot.isTemporary ||
+            bot.preferences.isMerchant && rune == CraftableRune.FIRE || current < rune.level ||
+            !BotCombatActionHandler.mayGainExperience(bot, SKILL_RUNECRAFTING) ||
+            bot.recentEscape?.avoids(altar.zone) == true || tools.any { owned(bot, it) == 0L } ||
+            viaAbyss && !RunecraftingScriptFactory.canUseAbyss(bot)) return null
         val now = System.currentTimeMillis()
         val work = minOf(duration, 10.minutes)
         if (work <= Duration.ZERO) return null
@@ -140,7 +145,8 @@ object BotProductionPlanner {
         for (buyer in NativeOutputDemand.depth(bot, rune.id, now)) {
             val ceiling = minOf(guide, buyer.unitPrice * yield - 1L, Int.MAX_VALUE.toLong())
             if (ceiling < 1L) continue
-            val operations = minOf(bot.inventory.capacity() - 1L,
+            val supplySlots = if (viaAbyss) 4L else tools.size.toLong()
+            val operations = minOf(bot.inventory.capacity() - supplySlots,
                 (buyer.quantity - currentSaleStock).coerceAtLeast(0).toLong() / yield,
                 available + purse / ceiling).toInt()
             if (operations < 1) continue
@@ -156,11 +162,11 @@ object BotProductionPlanner {
             if (!NativeOutputDemand.reserve(bot, guard.identity, mapOf(rune.id to output), deadline,
                     mapOf(rune.id to floor))) continue
             val plan = ProductionPlan(recipe, false, operations, purchase,
-                mapOf(PURE_ESSENCE to ceiling, altar.talisman to 1L), deadline,
-                saleGuard = guard, demandAwareFire = true)
+                tools.associateWith { 1L } + (PURE_ESSENCE to ceiling), deadline,
+                saleGuard = guard, fundedRune = true)
             plan.supplyDeadline = minOf(deadline, now + SUPPLY_TRIP_TIMEOUT.inWholeMilliseconds)
             BotProductionMetrics.recordDecision(bot, Source.PLANNER, Reason.SELECTED, key, SKILL_RUNECRAFTING, plan = plan)
-            return CraftRuneBotScript(bot, altar, work, profit = true).also { it.planProduction(plan) }
+            return CraftRuneBotScript(bot, altar, work, viaAbyss, profit = true).also { it.planProduction(plan) }
         }
         return null
     }
@@ -265,6 +271,33 @@ object BotProductionPlanner {
     }
 
     /**
+     * Compares native furnace/anvil plans with an owned-ore Blast Furnace visit.
+     * Only the chosen method reserves work or publishes market demand.
+     */
+    internal fun selectSmithing(bot: Bot, level: Int, training: Boolean, duration: Duration,
+                               allowBlastFurnace: Boolean): BotScript? {
+        val visit = if (allowBlastFurnace)
+            BlastFurnaceBotScript.quoteVisit(bot, level, duration.inWholeMilliseconds, training) else null
+        var furnace: BlastFurnaceBotScript? = null
+        val acceptVisit: ((Double) -> Boolean)? = visit?.let { proposal ->
+            val score = BlastFurnaceBotScript.visitScore(bot, proposal, training)
+            val choose: (Double) -> Boolean = { alternative ->
+                if (score <= alternative) false
+                else {
+                    furnace = BlastFurnaceBotScript.startVisit(bot, proposal, duration.inWholeMilliseconds)
+                    if (furnace != null) BotProductionMetrics.recordDecision(bot, Source.PLANNER, Reason.SELECTED,
+                        "blast_furnace:" + proposal.bar.name.lowercase(), SKILL_SMITHING)
+                    furnace != null
+                }
+            }
+            choose
+        }
+        val ordinary = select(bot, SKILL_SMITHING, level, training, duration,
+            smithingAlternative = acceptVisit)
+        return furnace ?: ordinary
+    }
+
+    /**
      * Chooses a bounded, affordable native batch or a fully funded short native production chain.
      * Native preparation may support a later training recipe only when the complete chain's
      * external materials and tools fit its shared budget. Experience remains with each native action.
@@ -278,7 +311,8 @@ object BotProductionPlanner {
                mode: ProductionMode? = null,
                outputDeficits: Map<Int, Int> = emptyMap(),
                completedPlan: ProductionPlan? = null,
-               aimStock: AimStock? = null): InventoryBotScript? {
+               aimStock: AimStock? = null,
+               smithingAlternative: ((Double) -> Boolean)? = null): InventoryBotScript? {
         val production = mode == ProductionMode.PRODUCTION
         fun rejected(reason: Reason): InventoryBotScript? {
             val previous = BotProductionMetrics.latestDecision(bot)
@@ -339,7 +373,13 @@ object BotProductionPlanner {
             else if (deferred && !ready) null
             else entry to native
         }
-        if (candidates.isEmpty()) return rejected(lastRejection)
+        if (candidates.isEmpty()) {
+            if (smithingAlternative?.invoke(0.0) == true) {
+                history.remove(key)
+                return null
+            }
+            return rejected(lastRejection)
+        }
         val trainingSupplies = ProductionTrainingSupplies(bot)
         val logIds = if (training) candidates.mapNotNull { (_, recipe) -> trainingLogId(recipe) }.toSet()
             else emptySet()
@@ -737,6 +777,27 @@ object BotProductionPlanner {
             }.sortedWith(compareByDescending<Candidate> { it.useful }.thenByDescending { it.stocked }.thenByDescending { it.score }
                 .thenByDescending { it.path.stages.last().recipe.level })
         }
+        if (smithingAlternative != null) {
+            val inventorySize = bot.inventory.capacity()
+            val nativeScore = preferred.asSequence().filter { it.stocked || it.barPurchase != null }.maxOfOrNull { candidate ->
+                val recipe = candidate.path.economy
+                val operations = candidate.quote.operations
+                val loads = candidate.path.stages.sumOf {
+                    val capacity = batchCapacity(it.recipe, inventorySize).coerceAtLeast(1)
+                    (operations * it.operations + capacity - 1) / capacity
+                }
+                val ticks = candidate.path.stages.sumOf { processingTicks(it.recipe) * operations * it.operations } +
+                    90.0 + loads * 25.0
+                val net = (candidate.quote.outputValue - candidate.quote.inputValue).toDouble() * operations
+                val xp = recipe.experience * operations
+                if (training && xp > 0.0) xp / ticks / (1.0 + (-net).coerceAtLeast(0.0) / xp)
+                else net / ticks
+            } ?: 0.0
+            if (smithingAlternative(nativeScore)) {
+                history.remove(key)
+                return null
+            }
+        }
         val chosen = when {
             preferred.isEmpty() -> return rejected(lastRejection)
             merchantOutput != null -> preferred.maxBy { it.score }
@@ -900,13 +961,13 @@ object BotProductionPlanner {
      * Revalidates downstream demand while a native offer may temporarily hold B's outgoing coins.
      * Native confirmation checks the actual offered coins against the plan's remaining allowance.
      */
-    internal fun fireInputPurchaseAllowed(bot: Bot, plan: ProductionPlan): Boolean {
-        val guard = plan.saleGuard?.takeIf { plan.demandAwareFire } ?: return false
+    internal fun runeInputPurchaseAllowed(bot: Bot, plan: ProductionPlan): Boolean {
+        val guard = plan.saleGuard?.takeIf { plan.fundedRune } ?: return false
         val native = plan.recipe
         if (plan.supplyDeadline <= System.currentTimeMillis() || plan.remainingOperations < 1 ||
             bot.runecrafting.staticLevel < native.level || bot.runecrafting.level < native.level ||
             !BotCombatActionHandler.mayGainExperience(bot, native.skill) || nativeEntry(bot, native) == null ||
-            owned(bot, CraftableRune.FIRE.altar.talisman) == 0L) return false
+            native.tools.any { owned(bot, it) == 0L }) return false
         val output = native.products.getValue(guard.itemId).toLong() * plan.remainingOperations +
             plan.guardedOutputProduced
         return reserveFundedOutput(bot, plan, guard, output)

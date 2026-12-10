@@ -737,12 +737,28 @@ enum class SubZone(
         parent = { DRAYNOR }),
 
     /**
+     * The caged lesser demon on the top floor of the Wizards' Tower, with a casting tile west of the cage.
+     */
+    WIZARDS_TOWER_SPLASHING(
+        inside = Position(3107, 3157, 2),
+        area = SimpleBoxArea.of(3107, 3154, 3113, 3159, 2),
+        parent = { DRAYNOR }),
+
+    /**
      * The home area, currently Varrock west bank. Intended for smithers, pickpockets, dumb cookers, and low -> average
      * intelligence firemakers.
      */
     HOME(
         inside = VARROCK.anchor,
         area = SimpleBoxArea.of(3171, 3425, 3198, 3451),
+        parent = { VARROCK }),
+
+    /**
+     * The west-bank basement around the public ruby ring spawn.
+     */
+    VARROCK_BANK_BASEMENT(
+        inside = Position(3193, 9823),
+        area = SimpleBoxArea.of(3184, 9818, 3201, 9829),
         parent = { VARROCK }),
 
     /**
@@ -1471,6 +1487,14 @@ enum class SubZone(
         area = SimpleBoxArea.of(3215, 3205, 3230, 3229),
         parent =
             { LUMBRIDGE }),
+
+    /**
+     * The level-1 rat spawns in and around Lumbridge courtyard.
+     */
+    LUMBRIDGE_COURTYARD_RATS(
+        inside = LUMBRIDGE.anchor,
+        area = SimpleBoxArea.of(3217, 3210, 3241, 3234),
+        parent = { LUMBRIDGE }),
 
     /**
      * A four-story tower south of Seers' Village.
@@ -2977,6 +3001,14 @@ enum class SubZone(
     DEEP_WILDERNESS_GREATER_DEMONS(
         inside = Position(3293, 3883),
         area = SimpleBoxArea.of(3274, 3864, 3312, 3902),
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+
+    /**
+     * Walkable shore and the two isolated nature rune spawns south of the greater demon ruins.
+     */
+    WILDERNESS_NATURE_RUNE_ISLAND(
+        inside = Position(3302, 3862),
+        area = SimpleBoxArea.of(3300, 3846, 3312, 3863),
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
 
     /**

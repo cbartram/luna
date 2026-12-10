@@ -1,2 +1,6 @@
 # The drift test compares this snapshot byte-for-byte with generated LF output.
 src/test/resources/api/bot/webwalk/obstacles.jsonc text eol=lf
+
+# Shell scripts run inside Linux containers, even when built from a Windows checkout.
+/gradlew text eol=lf
+*.sh text eol=lf

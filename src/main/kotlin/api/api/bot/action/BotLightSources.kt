@@ -11,15 +11,26 @@ import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import kotlin.time.Duration.Companion.seconds
+import com.google.common.collect.ImmutableSet
+import game.skill.firemaking.lightSource.LightAssembly
+import io.luna.game.model.def.WantedItemDefinition
+import io.luna.game.model.def.WantedItemDefinition.WantedItemPriority
+import io.luna.game.model.def.WantedItemDefinition.WantedItemTag
 
 /**
  * Selects, collects, lights and extinguishes owned light sources through normal player actions.
  * Sealed-light callers retain their cave safety policy, while safe ordinary areas can also use candles and torches.
- * No source is assembled or purchased. Lit mining helmets count while worn and need not be removed.
+ * A bot that needs a sealed light and owns none can want a candle lantern, which production then assembles.
+ * Lit mining helmets count while worn and need not be removed.
  *
  * @author lare96
  */
 object BotLightSources {
+    /**
+     * Tags a wanted light as both a skilling tool and combat equipment, so skiller and PKer bots both act on it.
+     */
+    private val WANTED_TAGS = ImmutableSet.of(WantedItemTag.TOOL, WantedItemTag.COMBAT_EQUIPMENT)
+
     /**
      * Chooses already lit stock before a brighter unlit source that the bot can actually light.
      */
@@ -36,6 +47,24 @@ object BotLightSources {
     fun carried(bot: Bot, sealed: Boolean = false): Boolean = LightSource.entries.any {
         it.brightness > 0 && (!sealed || !it.naked) &&
             (bot.inventory.contains(it.lit) || bot.equipment[Equipment.HEAD]?.id == it.lit)
+    }
+
+    /**
+     * Makes a bot that needs a sealed light, and owns none, want an unlit candle lantern and a candle to put in it.
+     * The production coordinator assembles the lantern from the wanted parts, and [ensureLit] lights it on the way
+     * into the dark. Both wants are temporary, so they are removed once the bot owns the items.
+     */
+    fun want(bot: Bot) {
+        val lantern = LightSource.CANDLE_LANTERN
+        if (owned(bot, sealed = true) != null || bot.itemTracker.contains(lantern.unlit) ||
+            bot.firemaking.staticLevel < lantern.level) return
+        val preferences = bot.preferences
+        if (preferences.getWantedItem(lantern.unlit) == null) {
+            preferences.addWantedItem(WantedItemDefinition(lantern.unlit, -1, 1, -1, -1,
+                WantedItemPriority.HIGH, WANTED_TAGS))
+        }
+        val candle = LightAssembly.CANDLE_LANTERN.part
+        if (!bot.itemTracker.contains(candle)) preferences.raiseWantedItemTarget(candle, 1)
     }
 
     /**

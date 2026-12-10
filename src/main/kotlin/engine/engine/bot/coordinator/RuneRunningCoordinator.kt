@@ -170,8 +170,10 @@ object RuneRunningCoordinator : BotCoordinator {
     private fun availableBot(bot: Bot): Boolean = bot.isRealBot() && !bot.isConnectedPlayer && !bot.isTemporary &&
         bot.state == EntityState.ACTIVE && bot.isAlive && ActionSafety.NON_COMBAT.allows(bot)
 
+    internal fun runnerLevelEligible(bot: Bot): Boolean = bot.combatLevel < 50 || bot.personality.isDextrous
+
     internal fun runnerEligible(bot: Bot, altar: Altar? = null): Boolean = availableBot(bot) &&
-        bot.combatLevel < 50 && (!bot.inWilderness() || altar == Altar.CHAOS)
+        runnerLevelEligible(bot) && (!bot.inWilderness() || altar == Altar.CHAOS)
 
     internal fun crafterEligible(bot: Bot, route: Route): Boolean = availableBot(bot) &&
         validEssence(route.altar, route.essenceId) && bot.runecrafting.level >= route.rune.level &&
@@ -186,15 +188,33 @@ object RuneRunningCoordinator : BotCoordinator {
 
     fun canDispatch(bot: Bot): Boolean = bot.preferences.runeRunning.isIntroductory &&
         bot.preferences.runeRunning.canStartSession(System.currentTimeMillis()) && bot.scriptStack.size() == 0 &&
-        runnerEligible(bot) && hasFirstLoad(bot)
+        bot.combatLevel < 50 && runnerEligible(bot) && hasFirstLoad(bot)
 
     override fun accept(bot: Bot) {
         if (canDispatch(bot)) bot.scriptStack.push(RuneRunningWaitBotScript(bot, introductory = true))
     }
 
-    fun profitScript(bot: Bot): BotScript? {
-        if (!runnerEligible(bot) || !bot.preferences.runeRunning.canStartSession(System.currentTimeMillis()) ||
-            !rand(0.25) || !hasFirstLoad(bot)) return null
+    fun profitScript(bot: Bot, prioritize: Boolean = false): BotScript? {
+        val now = System.currentTimeMillis()
+        if (!runnerEligible(bot) || !bot.preferences.runeRunning.canStartSession(now) || !hasFirstLoad(bot))
+            return null
+        val paidRoute = prioritize && routes.any { route ->
+            if (!canRun(bot, route)) return@any false
+            val minimum = RuneRunningEconomics.minimumFee(bot, route.altar, false)
+            chooseHost(bot, route, minimum, now) != null || usableOffers(route, now).values.any {
+                it.terms.fee >= minimum && compatiblePartners(bot, it.owner.bot)
+            }
+        }
+        if (!paidRoute && !rand(0.25)) return null
+        return RuneRunningWaitBotScript(bot, introductory = false)
+    }
+
+    /**
+     * Checks for a paid delivery before a dextrous bot sets out to train alone.
+     */
+    internal fun beforeTraining(bot: Bot): RuneRunningWaitBotScript? {
+        if (!bot.personality.isDextrous || !runnerEligible(bot) || !hasFirstLoad(bot) ||
+            !bot.preferences.runeRunning.canStartSession(System.currentTimeMillis())) return null
         return RuneRunningWaitBotScript(bot, introductory = false)
     }
 
@@ -202,7 +222,7 @@ object RuneRunningCoordinator : BotCoordinator {
         val bot = owner.bot
         val now = System.currentTimeMillis()
         if (requests.containsKey(bot) || partnerships.containsKey(bot) || hosts.containsKey(bot) ||
-            owner.introductory && !bot.preferences.runeRunning.isIntroductory ||
+            owner.introductory && (bot.combatLevel >= 50 || !bot.preferences.runeRunning.isIntroductory) ||
             !bot.preferences.runeRunning.trySession(now, 45.minutes.inWholeMilliseconds)) return false
 
         val candidates = ArrayList<Triple<Route, Int, Double>>()

@@ -26,6 +26,7 @@ import io.luna.game.model.item.shop.Currency
 import io.luna.game.model.item.shop.Shop
 import io.luna.game.model.item.shop.ShopInterface
 import io.luna.game.model.EntityState
+import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.dialogue.DialogueInterface
 import io.luna.game.model.mob.dialogue.DialogueQueue
 import io.luna.game.model.mob.dialogue.NpcDialogue
@@ -61,6 +62,12 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
      */
     suspend fun travelToShop(shop: Shop, canContinue: () -> Boolean = { true }): ShopInterface? =
         visits.open(shop, canContinue)
+
+    /**
+     * Opens the expected shop through [seller] only, never travelling on to another of its NPCs.
+     */
+    suspend fun travelToShop(shop: Shop, seller: Npc, canContinue: () -> Boolean = { true }): ShopInterface? =
+        visits.open(shop, canContinue, seller)
 
     /**
      * Verifies that the bot is still visiting this shopkeeper.
@@ -129,6 +136,7 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
         while (quantity > 0) {
             val quote = shop.computeBuyValue(stockId, quantity).orElse(-1)
             if (quote in 1..wallet && bot.inventory.hasSpaceFor(Item(stockId, quantity)) &&
+                (shop.currency != Currency.COINS || api.bot.action.trading.BotCashBudget.allowsPurchase(bot, id, quantity, quote.toLong())) &&
                 (production == null || (quote.toLong() + quantity - 1L) / quantity <= production.maximumUnitPrice) &&
                 (expectedFoodIdentity == null || (quote.toLong() + quantity - 1L) / quantity <=
                     BotFoodDemand.priceCeiling(bot, id, quantity))) {
@@ -338,7 +346,7 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
             (plan.supplyDeadline - System.currentTimeMillis()).milliseconds)
         if (visit <= Duration.ZERO) return false
         val trade = TradeBotScript.buySpecific(bot, id, target, plan.supplyDeadline,
-            quotedUnitPrice = plan.maximumUnitPrices[id], demandAwareFire = plan.takeIf { it.demandAwareFire }) ?: return false
+            quotedUnitPrice = plan.maximumUnitPrices[id], fundedRune = plan.takeIf { it.fundedRune }) ?: return false
         return obtainWantedItem(trade, visit)
     }
 
