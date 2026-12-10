@@ -1006,11 +1006,6 @@
     "initial_popularity": 5
   },
   {
-    "id": 433, // Pirate message
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 434, // Clay
     "initial_price": 25,
     "initial_popularity": 60
@@ -1548,16 +1543,6 @@
   {
     "id": 664, // Hat
     "initial_price": 160,
-    "initial_popularity": 10
-  },
-  {
-    "id": 666, // Portrait
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 667, // Blurite sword
-    "initial_price": 200,
     "initial_popularity": 10
   },
   {

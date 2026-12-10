@@ -7,6 +7,7 @@ import api.bot.Suspendable.delay
 import api.bot.Suspendable.waitFor
 import api.bot.action.trading.*
 import game.player.item.consume.food.Food
+import api.bot.action.trading.BotCashBudget
 import api.bot.action.trading.BotTradeManager.tradeRequests
 import api.bot.action.trading.PlayerTradeAdvertisementMarket.Opportunity
 import api.bot.action.trading.PlayerTradeAdvertisementMarket.Pricing
@@ -103,7 +104,7 @@ class TradeBotScript(bot: Bot,
                      private val reactivePrevious: BotScript? = null,
                      private val saleTarget: Int? = null,
                      private val fundedSale: NativeProductionSaleScript.SaleData? = null,
-                     private val demandAwareFire: ProductionPlan? = null,
+                     private val fundedRune: ProductionPlan? = null,
                      private val suppliesOnly: Boolean = false) :
     ZonedBotScript(bot, duration, zone), SocialBotScript {
 
@@ -289,16 +290,16 @@ class TradeBotScript(bot: Bot,
          * An optional absolute deadline also bounds suspending negotiations for a temporary supply visit.
          */
         fun buySpecific(bot: Bot, id: Int, target: Int, deadlineMillis: Long = 0L,
-                        quotedUnitPrice: Long? = null, demandAwareFire: ProductionPlan? = null,
+                        quotedUnitPrice: Long? = null, fundedRune: ProductionPlan? = null,
                         nearby: BotMarketplace? = null, tripPurchase: (() -> Boolean)? = null): TradeBotScript? {
             require(target > 0 && id != COINS)
             if (deadlineMillis > 0L && System.currentTimeMillis() >= deadlineMillis) return null
             if (BotReusableItems.isReusable(id))
                 BotTradeIntentions.recordSupplies(bot, listOf(Item(id, target)), stockTarget = target)
             val limit = BotTradeIntentions.productionLimit(bot, id)
-            if (demandAwareFire != null && (id != PURE_ESSENCE ||
-                    BotTradeIntentions.demandAwareFirePlan(bot) !== demandAwareFire ||
-                    !BotProductionPlanner.fireInputPurchaseAllowed(bot, demandAwareFire))) return null
+            if (fundedRune != null && (id != PURE_ESSENCE ||
+                    BotTradeIntentions.fundedRunePlan(bot) !== fundedRune ||
+                    !BotProductionPlanner.runeInputPurchaseAllowed(bot, fundedRune))) return null
             if (tripPurchase != null && (deadlineMillis <= 0L || !tripPurchase() ||
                     quotedUnitPrice == null || quotedUnitPrice < 1L || limit != null)) return null
             val quoted = quotedUnitPrice?.takeIf { tripPurchase != null || limit != null && it in 1L..limit.maximumUnitPrice }
@@ -309,11 +310,11 @@ class TradeBotScript(bot: Bot,
                     limit?.maximumUnitPrice ?: Long.MAX_VALUE)
             }
             val budget by lazy(LazyThreadSafetyMode.NONE) {
-                BotTradeManager.computeBudgetedCoinOffer(bot, BotTradePurpose.BUY)?.item?.amount?.toLong() ?: 0L
+                BotTradeManager.computeBudgetedCoinOffer(bot, BotTradePurpose.BUY, id)?.item?.amount?.toLong() ?: 0L
             }
             fun create(market: BotMarketplace) = TradeBotScript(bot, BotTradePurpose.BUY, market, 10.minutes,
                 purchaseTarget = Item(id, target), purchasePrice = price, purchaseDeadline = deadlineMillis,
-                tripPurchase = tripPurchase, demandAwareFire = demandAwareFire)
+                tripPurchase = tripPurchase, fundedRune = fundedRune)
             for (market in if (nearby == null) BotMarketplace.entries else listOf(nearby)) {
                 val traders = market.tradingSessions()
                 if (traders.isEmpty()) continue
@@ -327,8 +328,8 @@ class TradeBotScript(bot: Bot,
                     it is TradeBotScript && script.availableAtMarket(it) && it.hasAffordableStock(wantedId, maximumAsk)
                 }) return script
             }
-            if (demandAwareFire != null && budget >= BotTradeManager.MINIMUM_OFFER_VALUE) {
-                val guard = requireNotNull(demandAwareFire.saleGuard)
+            if (fundedRune != null && budget >= BotTradeManager.MINIMUM_OFFER_VALUE) {
+                val guard = requireNotNull(fundedRune.saleGuard)
                 val market = NativeOutputDemand.traders(bot).firstOrNull {
                     it.profitGatheringPurchase(guard.itemId)?.price?.let { price -> price >= guard.minimumPrice } == true
                 }?.profitMarketplace() ?: BotMarketplace.select(bot)
@@ -418,11 +419,11 @@ class TradeBotScript(bot: Bot,
         return null
     }
 
-    internal fun fundedFireEssencePurchase(): BotTradeItem? {
-        val plan = demandAwareFire ?: return null
-        if (BotTradeIntentions.demandAwareFirePlan(bot) !== plan) return null
+    internal fun fundedEssencePurchase(): BotTradeItem? {
+        val plan = fundedRune ?: return null
+        if (BotTradeIntentions.fundedRunePlan(bot) !== plan) return null
         val quote = profitGatheringPurchase(PURE_ESSENCE) ?: return null
-        return quote.takeIf { BotProductionPlanner.fireInputPurchaseAllowed(bot, plan) }
+        return quote.takeIf { BotProductionPlanner.runeInputPurchaseAllowed(bot, plan) }
     }
 
     /**
@@ -918,7 +919,7 @@ class TradeBotScript(bot: Bot,
             return
         }
         prepared = handler.webWalkTo(marketplace.parent) &&
-                handler.webWalkTo(tile) && bot.position == tile
+                handler.webWalkTo(tile, fallback = false) && bot.position == tile
         if (!prepared) endSession("Could not return to an available marketplace tile.")
     }
 
@@ -1096,7 +1097,8 @@ class TradeBotScript(bot: Bot,
             }
             browsingMarket = partner.marketplace
             val tile = approachTile(partner, Position.VIEWING_DISTANCE)
-            if (tile == null || !handler.webWalkTo(partner.marketplace.parent) || !handler.webWalkTo(tile)) {
+            if (tile == null || !handler.webWalkTo(partner.marketplace.parent) ||
+                !handler.webWalkTo(tile, fallback = false)) {
                 addBlacklisted(partner.bot.username, 5.minutes)
                 return@withinVisitDeadline
             }
@@ -1169,7 +1171,7 @@ class TradeBotScript(bot: Bot,
             } ?: return@withinVisitDeadline
             browseAttempts++
             bot.log("Approaching marketplace trader ${partner.bot.username} at ${partner.bot.position}.")
-            if (!handler.webWalkTo(tile) || !availableAtMarket(partner) ||
+            if (!handler.webWalkTo(tile, fallback = false) || !availableAtMarket(partner) ||
                 !bot.isViewableFrom(partner.bot) || !canTradeWith(partner.bot)) return@withinVisitDeadline
             if (!tryPlayerTrade()) attemptTrade(partner.bot)
         }
@@ -1264,7 +1266,7 @@ class TradeBotScript(bot: Bot,
             bot.log("Marketplace trading spots are full.")
             return false
         }
-        return bot.position == tile || handler.webWalkTo(tile) && bot.position == tile
+        return bot.position == tile || handler.webWalkTo(tile, fallback = false) && bot.position == tile
     }
 
     override fun snapshot(): BotScriptData? = null
@@ -1400,7 +1402,7 @@ class TradeBotScript(bot: Bot,
                 ?.takeIf { BotTradeManager.hasNativeSaleStock(bot, saleTarget, it.item.amount) })
             !buying -> BotTradeManager.computeOfferItems(bot, strategy, purpose, nativeTrade = true,
                 routineSale = ordinaryVisit, suppliesOnly = suppliesOnly)
-            purchaseTarget != null -> listOfNotNull(BotTradeManager.computeBudgetedCoinOffer(bot, purpose))
+            purchaseTarget != null -> listOfNotNull(BotTradeManager.computeBudgetedCoinOffer(bot, purpose, purchaseTarget.id))
             else -> BotTradeManager.computeBudgetedOfferItems(bot, strategy, purpose)
         }
         val wants = if (purchaseTarget == null) BotTradeManager.computeExpected(bot, strategy, purpose, offers)
@@ -2513,7 +2515,7 @@ class TradeBotScript(bot: Bot,
         val buyer = if (buying) this else other
         val seller = if (buying) other else this
         if (seller.fundedSale != null && buyer.purpose != BotTradePurpose.BUY) return null
-        if (seller.fundedSale?.minedFireEssence == true && buyer.demandAwareFire == null) return null
+        if (seller.fundedSale?.minedFireEssence == true && buyer.fundedRune == null) return null
         val asks = seller.prices(seller.offering)
         val saleStock = if (seller === this) ownStock else otherStock
         val payingStock = if (buyer === this) ownStock else otherStock
@@ -2976,7 +2978,7 @@ class TradeBotScript(bot: Bot,
                 supplyTradeAllowed(own, receiving) &&
                 BotMerchantCapital.allows(bot, mine, theirs) && meetsFundedSaleTerms(own, receiving) && validate()
         fun project(data: PlayerData) {
-            demandAwareFire?.projectNativePurchase(data, (own[COINS] ?: 0).toLong())
+            fundedRune?.projectNativePurchase(data, (own[COINS] ?: 0).toLong())
             fundedSale?.takeIf { it.waitForBuyer }?.let {
                 it.projectNativeSale(data, quantities(mine, true).getValue(it.guard.itemId))
             }
@@ -3045,7 +3047,7 @@ class TradeBotScript(bot: Bot,
         if (!meetsFundedSaleTerms(own, receiving))
             return TradeBlocker("I can only sell this batch for coins at the agreed price.",
                 "Please offer coins for this sale.")
-        if (!validate()) return TradeBlocker("My stock or funds for this offer have changed.",
+        if (!purchaseAllowed(own, receiving) || !validate()) return TradeBlocker("My stock or funds for this offer have changed.",
             "Please adjust the offer or trade me again.")
         return null
     }
@@ -3139,11 +3141,25 @@ class TradeBotScript(bot: Bot,
     /**
      * Rechecks a finite goal's live target, maximum unit value and shared cash allowance on both trade screens.
      */
+    private fun purchaseAllowed(own: Map<Int, Int>, receiving: Map<Int, Int>): Boolean {
+        if (!buying) return true
+        val items = quantities(receiving.toItems(), true)
+        if (items.any { (id, amount) -> !BotTradeBuyingPolicy.allowsEquipmentPurchase(bot, id, amount) }) return false
+        val groups = items.keys.mapNotNull { id ->
+            BotTradeBuyingPolicy.groupKey(bot, id)?.takeIf {
+                BotGearDemand.forItem(bot, id)?.key?.startsWith("gear:") == true ||
+                    BotTradeBuyingPolicy.isGroupedEquipment(bot, id)
+            }
+        }
+        return groups.size == groups.toSet().size && BotCashBudget.allowsTrade(bot, items, (own[COINS] ?: 0).toLong())
+    }
+
     private fun supplyTradeAllowed(own: Map<Int, Int>, receiving: Map<Int, Int>): Boolean {
+        if (!purchaseAllowed(own, receiving)) return false
         val normalized = quantities(receiving.toItems(), true)
-        if (demandAwareFire != null && (normalized.keys != setOf(PURE_ESSENCE) ||
-                BotTradeIntentions.demandAwareFirePlan(bot) !== demandAwareFire ||
-                !BotProductionPlanner.fireInputPurchaseAllowed(bot, demandAwareFire))) return false
+        if (fundedRune != null && (normalized.keys != setOf(PURE_ESSENCE) ||
+                BotTradeIntentions.fundedRunePlan(bot) !== fundedRune ||
+                !BotProductionPlanner.runeInputPurchaseAllowed(bot, fundedRune))) return false
         if (!BotPotionDemand.allows(bot, normalized) || !potionTradeAllowed(own, normalized) ||
             !BotFoodDemand.allows(bot, normalized) || !foodTradeAllowed(own, normalized) ||
             !utilityTradeAllowed(own, normalized)) return false

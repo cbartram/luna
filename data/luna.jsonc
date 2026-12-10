@@ -1,3 +1,6 @@
+// Any setting below can also be set with an environment variable, which takes precedence over this file. The name
+// is LUNA_ followed by the setting's path in upper case, joined by underscores: LUNA_GAME_PORT sets game.port, and
+// LUNA_BOTS_BASE_ONLINE_COUNT sets bots.base_online_count. Lists take a comma separated value or a JSON array.
 {
   "game": {
     // Controls whether the server runs in development, testing, or production-style mode.
@@ -51,8 +54,6 @@
     "connection_limit": 2,
     // The password-strength policy used when validating new or changed passwords.
     "password_strength": "DEFAULT",
-    // Whether stackable ground items with the same id should merge together on the same tile.
-    "merge_stackable_ground_items": false,
     // How frequent the auto-save script should run. <= 0 means it will not run.
     "autosave_minutes": 60
   },
@@ -168,7 +169,7 @@
     // The chance that a newly created bot receives an unusually high intelligence value.
     "high_intelligence_chance": 0.05,
     // The chance that a newly created bot becomes a merchant.
-    "high_merchanting_chance": 0.10,
+    "merchanting_chance": 0.10,
     // The maximum sale stacks a merchant carries per batch. Clamped to 1-27 to leave room for payment.
     "merchant_sale_stack_limit": 7,
     // Each merchant sale stack must be worth strictly more than this many GP at its asking price.

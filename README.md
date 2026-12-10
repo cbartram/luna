@@ -24,6 +24,7 @@ gameplay for yourself!
 # Create your own world
 
 To get started, visit the [wiki](https://github.com/luna-rs/luna/wiki) and follow the setup instructions.
+To run the server in Docker instead, see [docker/README.md](docker/README.md).
 
 # Benchmarks
 

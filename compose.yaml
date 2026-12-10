@@ -1,0 +1,21 @@
+# Runs Luna in Docker. Start it with `docker compose up -d`, see docker/README.md.
+services:
+  luna:
+    build: .
+    image: luna
+    ports:
+      - "43594:43594"
+    volumes:
+      - luna-data:/var/lib/luna
+    environment:
+      # Any setting in data/luna.jsonc can be set as LUNA_ plus its path, see docker/README.md. For example:
+      # LUNA_GAME_RUNTIME_MODE: PRODUCTION
+      LUNA_BOTS_BASE_ONLINE_COUNT: "500"
+      # JVM options. The image's default sizes the heap to 75% of the container's memory limit.
+      # JAVA_OPTS: "-Xms4g -Xmx6g -XX:+UseG1GC"
+    # Players and bots are saved on shutdown, which takes longer than Docker's default of 10 seconds.
+    stop_grace_period: 90s
+    restart: unless-stopped
+
+volumes:
+  luna-data:
