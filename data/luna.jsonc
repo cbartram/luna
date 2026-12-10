@@ -1,3 +1,6 @@
+// Any setting below can also be set with an environment variable, which takes precedence over this file. The name
+// is LUNA_ followed by the setting's path in upper case, joined by underscores: LUNA_GAME_PORT sets game.port, and
+// LUNA_BOTS_BASE_ONLINE_COUNT sets bots.base_online_count. Lists take a comma separated value or a JSON array.
 {
   "game": {
     // Controls whether the server runs in development, testing, or production-style mode.
@@ -166,7 +169,7 @@
     // The chance that a newly created bot receives an unusually high intelligence value.
     "high_intelligence_chance": 0.05,
     // The chance that a newly created bot becomes a merchant.
-    "high_merchanting_chance": 0.10,
+    "merchanting_chance": 0.10,
     // The maximum sale stacks a merchant carries per batch. Clamped to 1-27 to leave room for payment.
     "merchant_sale_stack_limit": 7,
     // Each merchant sale stack must be worth strictly more than this many GP at its asking price.

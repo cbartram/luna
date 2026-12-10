@@ -1,0 +1,48 @@
+# Send only what the image needs. The image's data/ folder must hold shipped files alone: the container copies it over
+# the volume at every start, so a save or generated file that slipped in here would overwrite the live one. When the
+# server starts writing a new file under data/, list it below as well as in .gitignore.
+*
+!gradlew
+!gradle/
+!build.gradle.kts
+!settings.gradle.kts
+!gradle.properties
+!src/
+!data/
+!docker/
+
+src/main/kotlin/engine/sandbox/
+
+# Not used by a running server.
+data/benchmarks/
+data/dumps/
+data/notes/
+data/resources/
+data/tools/
+
+# Downloaded by the Dockerfile.
+data/game/cache/
+
+# Written while the server runs.
+data/archives/
+data/logs/
+data/game/saved_players/
+data/game/save_recovery.json*
+data/game/bots/saved_bots/
+data/game/bots/logs/
+data/game/bots/clans.json
+data/game/bots/login_requests.json
+data/game/bots/items/economy/
+data/game/bots/webwalk/banks.jsonc
+data/game/bots/webwalk/ships.jsonc
+data/game/bots/webwalk/climbs.jsonc
+data/game/bots/webwalk/crossings.jsonc
+data/game/bots/webwalk/obstacles.jsonc
+data/game/bots/webwalk/teleports.jsonc
+data/game/bots/webwalk/walk_graph.jsonc
+data/game/def/items/economy_seed_overrides.json*
+data/game/minigames/party_room/items.json
+data/game/world/seasonal_events.json*
+data/game/world/seasonal_event_waves.json*
+data/net/ip-address-migration.lock
+**/*.tmp
