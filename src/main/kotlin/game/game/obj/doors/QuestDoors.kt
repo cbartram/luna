@@ -70,6 +70,14 @@ object QuestDoors {
     val shipyardGateIds = setOf(2438, 2439)
 
     /**
+     * The two leaves of the gate between the Temple of Ikov's east ladder and ice spiders.
+     */
+    val ikovSpiderGate = mapOf(89 to Position(2662, 9803), 90 to Position(2661, 9803))
+
+    const val CRANDOR_SECRET_WALL = 2606
+    val crandorSecretWall = Position(2836, 9600)
+
+    /**
      * Every quest door, mapped to the object that is shown while it stands open. A door mapped to itself has no
      * separate open object, so the same one is shown turned.
      */
@@ -115,7 +123,7 @@ object QuestDoors {
         // The shipyard gates are public. Its worker checks the password for the quest's lumber order.
         2438 to 2438, 2439 to 2439,
         // Dragon Slayer: the Crandor secret door and Elvarg's gate.
-        2606 to 1588, 2607 to 1563, 2608 to 1562,
+        CRANDOR_SECRET_WALL to 1588, 2607 to 1563, 2608 to 1562,
         // TODO The Tourist Trap: the mining camp disguise and cell key.
         2673 to 1562, 2674 to 1563, 2685 to 1562, 2686 to 1563, 2687 to 1562, 2688 to 1563,
         // TODO Tribal Totem: the combination lock.
@@ -130,9 +138,8 @@ object QuestDoors {
         2912 to 2914, 2913 to 2915, 2922 to 2924, 2923 to 2925,
         // TODO Underground Pass: Kardia's cat.
         3270 to 1531,
-        // TODO Priest in Peril: Drezel's cell key.
         3463 to 3464,
-        // TODO Nature Spirit: Drezel's warning.
+        // Mort Myre gate. Crossing is available at every story stage.
         3506 to 1562, 3507 to 1563,
         // TODO Death Plateau: the combination lock and Harold.
         3743 to 3744, 3747 to 1535,

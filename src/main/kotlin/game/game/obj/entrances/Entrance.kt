@@ -77,6 +77,8 @@ enum class Entrance(val id: Int,
     TEARS_OF_GUTHIX_ROCKS(id = 6673, landing = across(3239, 3241, 2), delay = 3),
     TEARS_OF_GUTHIX_FAR_ROCKS(id = 6672, landing = tile(3240, 9498, 2), delay = 3),
 
+    EVIL_CHICKEN_LAIR_EXIT(id = EvilChickenLair.PORTAL, landing = EvilChickenLair.exitLanding),
+
     // The Lost Tribe's tunnel into the Lumbridge Swamp Caves.
     // TODO Once The Lost Tribe is added, the tunnel is blocked with rocks until the quest has been started.
     LOST_TRIBE_TUNNEL(id = 6912, landing = acrossNorth(9600, 9604), delay = 3),
@@ -115,7 +117,6 @@ enum class Entrance(val id: Int,
     KELDAGRIM_CAVE_OUT(id = 5998, landing = tile(2778, 10161), useFrom = listOf(Position(2838, 10124))),
 
     // Priest in Peril's Holy barrier. Its eastern trapdoor is the way back into the basement.
-    // TODO Restore Drezel's post-quest admission state once Priest in Peril is implemented.
     PATERDOMUS_HOLY_BARRIER(id = 3443, landing = tile(3423, 3485), message = "You pass through the holy barrier.",
                            useFrom = listOf(Position(3440, 9887))),
 
@@ -157,9 +158,10 @@ enum class Entrance(val id: Int,
 
     // The Troll Stronghold.
     STRONGHOLD_IN(id = 3771, landing = tile(2837, 10090, 2)),
-    STRONGHOLD_OUT(id = 3772, landing = tile(2840, 3690)),
-    STRONGHOLD_OUT_2(id = 3773, landing = tile(2840, 3690)),
-    STRONGHOLD_OUT_3(id = 3774, landing = tile(2840, 3690)),
+    // The exit doors are on blocked wall tiles. They can be used from the corridor immediately west of each door.
+    STRONGHOLD_OUT(id = 3772, landing = tile(2840, 3690), useFrom = listOf(Position(2837, 10091, 2))),
+    STRONGHOLD_OUT_2(id = 3773, landing = tile(2840, 3690), useFrom = listOf(Position(2837, 10089, 2))),
+    STRONGHOLD_OUT_3(id = 3774, landing = tile(2840, 3690), useFrom = listOf(Position(2837, 10090, 2))),
 
     // The ice troll cave on the Ice Path (Desert Treasure).
     // TODO Once Desert Treasure is added, it stays blocked by ice ("The entrance to the cave is covered in too much
@@ -179,8 +181,6 @@ enum class Entrance(val id: Int,
     KENDAL_CAVE_OUT(id = 5858, landing = tile(2808, 3703), message = "You welcome the fresh air."),
 
     // Mort Myre, the druids' grotto (Nature Spirit).
-    // TODO Once Nature Spirit is added, Filliman's spirit appears instead until the ritual has been done, and players
-    //  who haven't finished the quest go to the ground-floor copy.
     GROTTO_IN(id = 3516, landing = tile(3442, 9734, 1), message = "You prepare to enter the Druid's grotto.",
               arrival = "You see a beautifully tended small grotto area."),
     GROTTO_OUT(id = 3525, landing = tile(3440, 3337), message = "You prepare to exit the Druid's grotto.", delay = 1,
