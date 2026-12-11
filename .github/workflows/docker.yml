@@ -14,9 +14,10 @@ on:
       - ".github/workflows/docker.yml"
   workflow_dispatch:
 
-# Pull request builds give way to newer pushes. Master builds all finish, so every commit gets its sha- tag.
+# Pull request builds give way to newer pushes. Every other run gets a group of its own, because GitHub cancels a
+# queued run whenever another one joins its group, and each master commit should get its sha- tag.
 concurrency:
-  group: docker-${{ github.ref }}
+  group: docker-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

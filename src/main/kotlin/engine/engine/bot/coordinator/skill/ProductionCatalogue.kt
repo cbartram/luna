@@ -343,16 +343,12 @@ internal object ProductionCatalogue {
                     val native = recipe(key, SKILL_RUNECRAFTING, rune.level, listOf(Item(essence)), rune.id,
                         rune.exp, RunecraftingScriptFactory.altarTools(rune))
                     add(Entry(SKILL_RUNECRAFTING, { bot ->
-                        // A worn tiara replaces the talisman, which frees an inventory slot for essence.
-                        val access = if (bot.itemTracker.contains(rune.altar.tiara)) emptySet()
-                            else setOf(rune.altar.talisman)
-                        recipe(key, SKILL_RUNECRAFTING, rune.level,
-                            listOf(Item(essence)), rune.id, rune.exp, access,
-                            rune.outputMultiplier(bot.runecrafting.level))
-                    }, { bot, duration -> CraftRuneBotScript(bot, rune.altar, duration) }, setOf(rune.id),
                         if (bot.recentEscape?.avoids(rune.altar.zone) == true ||
                             viaAbyss && !RunecraftingScriptFactory.canUseAbyss(bot)) null
-                        else native.copy(products = mapOf(rune.id to rune.outputMultiplier(bot.runecrafting.level)))
+                        // A worn tiara replaces the talisman, which frees an inventory slot for essence.
+                        else native.copy(
+                            tools = if (bot.itemTracker.contains(rune.altar.tiara)) emptySet() else native.tools,
+                            products = mapOf(rune.id to rune.outputMultiplier(bot.runecrafting.level)))
                     }, { bot, duration -> CraftRuneBotScript(bot, rune.altar, duration, viaAbyss) }, setOf(rune.id),
                         setOf(essence)))
                 }

@@ -5,9 +5,11 @@ import api.bot.script.InventoryBotScript.Companion.InventoryScriptData
 import api.bot.script.productionBatch
 import api.predef.*
 import com.google.gson.JsonObject
+import engine.bot.gear.BotGearLocator
 import game.skill.runecrafting.craftRune.CraftableRune
 import game.skill.runecrafting.enterAltar.Altar
 import game.skill.runecrafting.equipTiara.Tiara
+import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import kotlin.time.Duration
@@ -95,6 +97,23 @@ class BindTiaraBotScript(bot: Bot, val altar: Altar, duration: Duration) :
             return emptyList()
         }
         return materials.map { Item(it.id, pairs) }
+    }
+
+    /**
+     * Takes off a worn plain tiara, such as one another script's gear put on, so the supply checks find it in the
+     * inventory and initial banking stores it with the talismans.
+     */
+    override suspend fun beforeInventoryInit(): Boolean {
+        if (bot.equipment[Equipment.HEAD]?.id == Tiara.PLAIN) handler.equipment.unequip(Equipment.HEAD)
+        return true
+    }
+
+    /**
+     * Keeps the plain tiara out of the worn gear. It is the material, and a bot with nothing on its head would
+     * otherwise put it on and have none left to bind.
+     */
+    override suspend fun equipment(): BotGearLocator? = super.equipment()?.also {
+        if (it.equipment[Equipment.HEAD] == Tiara.PLAIN) it.equipment[Equipment.HEAD] = null
     }
 
     override suspend fun onInventoryBankRequested(): Boolean = requestProductionBank(hasMaterials())
