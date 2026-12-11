@@ -900,6 +900,10 @@ open class NpcCombatScript(bot: Bot,
             ?: if (boss == null) slayerLoadout(bot, purpose, encounterTask, spell,
                 nativeMonsterRules, trainingStyleSkill) else null) ?: return false
         if (!resumed && boss != null && !BossReadiness.ready(bot, boss, groupBoss, purpose)) return false
+        if (darkCaveTrip && !GiantMoleTrip.lightOwned(bot)) {
+            BotLightSources.want(bot)
+            return false
+        }
         if (originalZones.any { zone -> boss?.zone != zone && !campSuppliesOwned(bot, zone) }) return false
         requiredCampGear.forEach { (slot, id) -> loadout!!.gear[slot] = id }
         if (queenTrip && (originalZones.size != 1 || purpose != BotGearPurpose.MELEE ||
@@ -907,10 +911,6 @@ open class NpcCombatScript(bot: Bot,
                 (!resumed && !KalphiteQueenTrip.ready(bot, loadout!!, groupBoss)))) return false
         if (moleTrip && (originalZones.size != 1 || !GiantMoleTrip.suppliesOwned(bot) ||
                 (!resumed && !GiantMoleTrip.ready(bot, groupBoss)))) return false
-        if (darkCaveTrip && !GiantMoleTrip.lightOwned(bot)) {
-            BotLightSources.want(bot)
-            return false
-        }
         if (chaosTrip && (originalZones.size != 1 || !resumed && !ChaosElementalTrip.ready(bot, groupBoss))) return false
         if (dragonTrip) {
             val weapon = loadout!!.gear[Equipment.WEAPON] ?: return false

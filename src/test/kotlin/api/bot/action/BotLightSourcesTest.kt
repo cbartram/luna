@@ -1,5 +1,6 @@
 package api.bot.action
 
+import api.bot.action.trading.BotTradeIntentions
 import api.bot.script.InventoryProductionFixtures
 import api.predef.SKILL_FIREMAKING
 import game.skill.firemaking.Firemaking
@@ -59,7 +60,7 @@ class BotLightSourcesTest {
         assertEquals(LANTERN.unlit, wanted.value.id())
         assertEquals(1, wanted.value.target())
         assertTrue(WantedItemTag.TOOL in wanted.value.tags())
-        verify(bot.preferences).raiseWantedItemTarget(CANDLE, 1)
+        assertEquals(1, BotTradeIntentions.literalSupplyTarget(bot, CANDLE))
     }
 
     @Test
@@ -69,7 +70,7 @@ class BotLightSourcesTest {
         BotLightSources.want(bot)
 
         verify(bot.preferences).addWantedItem(any(WantedItemDefinition::class.java))
-        verify(bot.preferences, never()).raiseWantedItemTarget(anyInt(), anyInt())
+        assertEquals(0, BotTradeIntentions.literalSupplyTarget(bot, CANDLE))
     }
 
     @Test
@@ -79,7 +80,7 @@ class BotLightSourcesTest {
         BotLightSources.want(bot)
 
         verify(bot.preferences, never()).addWantedItem(any(WantedItemDefinition::class.java))
-        verify(bot.preferences, never()).raiseWantedItemTarget(anyInt(), anyInt())
+        assertEquals(0, BotTradeIntentions.literalSupplyTarget(bot, CANDLE))
     }
 
     @Test
@@ -97,6 +98,6 @@ class BotLightSourcesTest {
         BotLightSources.want(bot)
 
         verify(bot.preferences, never()).addWantedItem(any(WantedItemDefinition::class.java))
-        verify(bot.preferences, never()).raiseWantedItemTarget(anyInt(), anyInt())
+        assertEquals(0, BotTradeIntentions.literalSupplyTarget(bot, CANDLE))
     }
 }

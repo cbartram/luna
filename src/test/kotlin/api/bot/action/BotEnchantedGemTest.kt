@@ -1,5 +1,6 @@
 package api.bot.action
 
+import api.bot.action.trading.BotTradeIntentions
 import api.bot.script.InventoryProductionFixtures
 import game.skill.slayer.ActiveSlayerTask
 import game.skill.slayer.EnchantedGem
@@ -9,6 +10,7 @@ import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Npc
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
@@ -32,24 +34,24 @@ class BotEnchantedGemTest {
         val bot = InventoryProductionFixtures.bot()
         InventoryProductionFixtures.bank(bot, Item(EnchantedGem.ID))
         assertTrue(BotEnchantedGem.buy(bot, mock(Npc::class.java)) { true })
-        verify(bot.preferences, never()).raiseWantedItemTarget(anyInt(), anyInt())
+        assertEquals(0, BotTradeIntentions.literalSupplyTarget(bot, EnchantedGem.ID))
     }
 
     @Test fun aBotWithoutCoinsWantsAGemForLater() = runBlocking<Unit> {
         val bot = InventoryProductionFixtures.bot()
         assertFalse(BotEnchantedGem.buy(bot, mock(Npc::class.java)) { true })
-        verify(bot.preferences).raiseWantedItemTarget(EnchantedGem.ID, 1)
+        assertEquals(1, BotTradeIntentions.literalSupplyTarget(bot, EnchantedGem.ID))
     }
 
     @Test fun onlyABotWithoutAGemWantsOne() {
         val owner = InventoryProductionFixtures.bot()
         InventoryProductionFixtures.inventory(owner, Item(EnchantedGem.ID))
         BotEnchantedGem.want(owner)
-        verify(owner.preferences, never()).raiseWantedItemTarget(anyInt(), anyInt())
+        assertEquals(0, BotTradeIntentions.literalSupplyTarget(owner, EnchantedGem.ID))
 
         val other = InventoryProductionFixtures.bot()
         BotEnchantedGem.want(other)
-        verify(other.preferences).raiseWantedItemTarget(EnchantedGem.ID, 1)
+        assertEquals(1, BotTradeIntentions.literalSupplyTarget(other, EnchantedGem.ID))
     }
 
     @Test fun aBankedGemIsNotActivated() = runBlocking<Unit> {

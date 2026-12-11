@@ -1,6 +1,7 @@
 package api.bot.action
 
 import api.bot.Suspendable.waitFor
+import api.bot.action.trading.BotTradeIntentions
 import api.bot.script.BotScript.ActionSafety
 import api.predef.*
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
@@ -52,7 +53,8 @@ object BotLightSources {
     /**
      * Makes a bot that needs a sealed light, and owns none, want an unlit candle lantern and a candle to put in it.
      * The production coordinator assembles the lantern from the wanted parts, and [ensureLit] lights it on the way
-     * into the dark. Both wants are temporary, so they are removed once the bot owns the items.
+     * into the dark. The lantern is a temporary wanted item, removed once the bot owns it. The candle is a temporary
+     * stock target, so a shopping trip can buy one.
      */
     fun want(bot: Bot) {
         val lantern = LightSource.CANDLE_LANTERN
@@ -64,7 +66,7 @@ object BotLightSources {
                 WantedItemPriority.HIGH, WANTED_TAGS))
         }
         val candle = LightAssembly.CANDLE_LANTERN.part
-        if (!bot.itemTracker.contains(candle)) preferences.raiseWantedItemTarget(candle, 1)
+        if (!bot.itemTracker.contains(candle)) BotTradeIntentions.recordStockTarget(bot, candle, 1)
     }
 
     /**
