@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test
  */
 class PlayerTradeCashAndBuyingTest {
     companion object {
-        @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initialize()
+        @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initializeCombat()
     }
 
     private lateinit var fixture: AdvertisementRuntimeFixture
@@ -50,6 +50,8 @@ class PlayerTradeCashAndBuyingTest {
         val player = fixture.human()
         val trader = fixture.trader(player, coins = 10)
         InventoryProductionFixtures.inventory(trader.bot, Item(556, 3))
+        // BotCashBudget keeps a tenth of all coins in reserve. The banked coins are that tenth.
+        InventoryProductionFixtures.bank(trader.bot, Item(995, 2))
         fixture.set(trader, "carriedOffer", mapOf(995 to 10, 556 to 3))
         fixture.set(trader, "offering", listOf(
             BotTradeItem(Item(995, 10), 1, BotTradePurpose.BUY, trader.bot),
@@ -63,6 +65,14 @@ class PlayerTradeCashAndBuyingTest {
         assertTrue(trader.bot.inventory.remove(Item(995, 10)))
         assertNull(fixture.market.claim(trader))
         assertEquals(3, trader.bot.inventory.computeAmountForId(556))
+    }
+
+    @Test fun aDirectPurchaseKeepsATenthOfTheBotsCoinsInReserve() {
+        val trader = fixture.trader(fixture.human(), coins = 10)
+
+        assertEquals(mapOf(995 to 9), buyerPayment(trader, mapOf(314 to 10)))
+        InventoryProductionFixtures.bank(trader.bot, Item(995, 2))
+        assertEquals(mapOf(995 to 10), buyerPayment(trader, mapOf(314 to 10)))
     }
 
     @Test fun merchantAdvertisementsRetainTheFirstFundedQuoteAndOnlyFundedUrgentExtras() {

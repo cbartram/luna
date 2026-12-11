@@ -165,7 +165,7 @@ internal class PlayerTradeAdvertisementMarket(
 
     override fun handle(message: BotChatMessage): Boolean {
         val player = message.speaker
-        if (!BotDirectedNotices.acceptsTradingRequests(player) || player.isRealBot() || player.state != EntityState.ACTIVE ||
+        if (player.isRealBot() || !BotDirectedNotices.acceptsTradingRequests(player) || player.state != EntityState.ACTIVE ||
             player.world.getPlayer(player.usernameHash).orElse(null) !== player) return false
         val offers = parser.parseAdvertisement(message.text) { allowsTradeAt(player) } ?: return false
         prune()

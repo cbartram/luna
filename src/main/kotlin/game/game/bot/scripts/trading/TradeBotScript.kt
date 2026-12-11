@@ -42,6 +42,7 @@ import io.luna.game.model.item.ItemContainer
 import io.luna.game.model.item.ItemContainer.StackPolicy
 import io.luna.game.model.def.WantedItemDefinition.WantedItemPriority
 import io.luna.game.model.def.WantedItemDefinition
+import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerContextMenuOption.TRADE
@@ -2435,7 +2436,14 @@ class TradeBotScript(bot: Bot,
             val excessive = received.entries.firstOrNull { it.value > (purchase.quantities[it.key] ?: 0) }
             if (excessive != null) {
                 val amount = purchase.quantities[excessive.key] ?: 0
-                if (amount == 0) return "I can't afford ${tradeItemName(excessive.key)} in this offer. Please remove it."
+                if (amount == 0) {
+                    val id = excessive.key
+                    val group = purchaseGroup(id)
+                    val unneeded = equipmentLimit(id, 1) == 0 ||
+                        group != null && purchase.quantities.keys.any { it != id && purchaseGroup(it) == group }
+                    return if (unneeded) "I don't need ${tradeItemName(id)} in this offer. Please remove it."
+                        else "I can't afford ${tradeItemName(id)} in this offer. Please remove it."
+                }
                 return "I can buy up to ${numF(amount)} ${tradeItemName(excessive.key)}. " +
                         "Remove ${numF(excessive.value - amount)} from your offer."
             }
@@ -2797,21 +2805,41 @@ class TradeBotScript(bot: Bot,
 
     /**
      * Funds one personal copy for each equipment slot and values additional quantities at the surplus bid.
+     * Plans only what [purchaseAllowed] accepts: one copy of grouped equipment, one item per equipment group,
+     * and coins above the [BotCashBudget] reserve unless the reserve funds a single essential item.
      */
     private fun playerPurchase(receiving: Map<Int, Int>): PlayerPurchase {
-        var coins = playerCoins().toLong()
         val goods = if (receiving.isEmpty()) {
             val id = expected.firstOrNull()?.item?.id
             if (id == null) emptyMap() else mapOf(id to playerWantedQuantity(id))
         } else quantities(receiving.toItems(), true)
+        val offered = bot.overlays[OfferTradeInterface::class]?.items?.filterNotNull().orEmpty()
+        val held = playerCoins(offered).toLong()
+        val staged = offered.filter { it.id == COINS && !it.isDynamic }.sumOf { it.amount.toLong() }
+        val budget = minOf(held, BotCashBudget.optionalCoins(bot, staged))
+        val purchase = playerPurchase(goods, budget)
+        val id = goods.keys.singleOrNull() ?: return purchase
+        val bought = purchase.quantities[id] ?: 0
+        if (budget == held || bought >= goods.getValue(id)) return purchase
+        val essential = BotCashBudget.essentialQuantity(bot, id)
+        return if (essential > bought) playerPurchase(mapOf(id to minOf(goods.getValue(id), essential)), held)
+            else purchase
+    }
+
+    private fun playerPurchase(goods: Map<Int, Int>, available: Long): PlayerPurchase {
+        var coins = available
         val selected = LinkedHashMap<Int, Int>()
         val costs = LinkedHashMap<Int, Long>()
         val gear = LinkedHashMap<Int, EquipmentPayment>()
         val equipmentSlots = HashSet<String>()
+        val groups = HashSet<Int>()
         var equipmentCoins: Long? = null
-        for ((id, amount) in goods) {
+        for ((id, offered) in goods) {
             if (coins == 0L) break
-            if (amount <= 0 || !playerMaySell(id)) continue
+            if (offered <= 0 || !playerMaySell(id)) continue
+            val amount = equipmentLimit(id, offered)
+            val group = purchaseGroup(id)
+            if (amount == 0 || group != null && group in groups) continue
             val personal = playerWantedQuantity(id)
             val need = if (personal > 0) BotGearDemand.equipmentNeed(bot, id) else null
             val needed = if (need?.key in equipmentSlots) 0 else minOf(amount, personal)
@@ -2834,10 +2862,35 @@ class TradeBotScript(bot: Bot,
                 selected[id] = wanted + surplus
                 costs[id] = cost
                 coins -= cost
+                group?.let(groups::add)
             }
         }
         return PlayerPurchase(selected, costs, gear)
     }
+
+    /**
+     * Caps grouped equipment at the single copy [BotTradeBuyingPolicy.allowsEquipmentPurchase] permits.
+     */
+    private fun equipmentLimit(id: Int, amount: Int): Int = when {
+        !equipable(id) -> amount
+        BotTradeBuyingPolicy.allowsEquipmentPurchase(bot, id, amount) -> amount
+        BotTradeBuyingPolicy.allowsEquipmentPurchase(bot, id, 1) -> 1
+        else -> 0
+    }
+
+    /**
+     * The equipment group an item fills. One purchase takes at most one item from each group.
+     */
+    private fun purchaseGroup(id: Int): Int? = if (!equipable(id)) null else
+        BotTradeBuyingPolicy.groupKey(bot, id)?.takeIf {
+            BotGearDemand.forItem(bot, id)?.key?.startsWith("gear:") == true ||
+                BotTradeBuyingPolicy.isGroupedEquipment(bot, id)
+        }
+
+    /**
+     * Every [engine.bot.gear.BotGearSelector] candidate has an equipment definition, so other items skip the gear tables.
+     */
+    private fun equipable(id: Int): Boolean = EquipmentDefinition.ALL.get(id).isPresent
 
     private fun equipmentPaymentAllowed(payments: Map<Int, EquipmentPayment>): Boolean =
         payments.isEmpty() || payments.values.sumOf { it.coins } <= BotGearDemand.equipmentAllowance(bot) &&
@@ -3145,12 +3198,7 @@ class TradeBotScript(bot: Bot,
         if (!buying) return true
         val items = quantities(receiving.toItems(), true)
         if (items.any { (id, amount) -> !BotTradeBuyingPolicy.allowsEquipmentPurchase(bot, id, amount) }) return false
-        val groups = items.keys.mapNotNull { id ->
-            BotTradeBuyingPolicy.groupKey(bot, id)?.takeIf {
-                BotGearDemand.forItem(bot, id)?.key?.startsWith("gear:") == true ||
-                    BotTradeBuyingPolicy.isGroupedEquipment(bot, id)
-            }
-        }
+        val groups = items.keys.mapNotNull(::purchaseGroup)
         return groups.size == groups.toSet().size && BotCashBudget.allowsTrade(bot, items, (own[COINS] ?: 0).toLong())
     }
 

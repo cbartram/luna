@@ -30,7 +30,11 @@ import org.mockito.Mockito.*
 class BotTradeSubmissionHookTest {
 
     companion object {
-        @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initialize()
+        @JvmStatic @BeforeAll fun fixtures() {
+            InventoryProductionFixtures.initialize()
+            // Loads api.predef here, so its initializer never runs inside the unfinished world.schedule stub.
+            checkNotNull(world)
+        }
 
         private val runTask = Task::class.java.getDeclaredMethod("runTask").apply { isAccessible = true }
 

@@ -24,7 +24,7 @@ import org.mockito.Mockito.*
 class PlayerTradeAdvertisementTradeAccountingTest {
 
     companion object {
-        @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initialize()
+        @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initializeCombat()
     }
 
     private lateinit var fixture: AdvertisementRuntimeFixture

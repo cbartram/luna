@@ -210,7 +210,7 @@ internal class AdvertisementRuntimeFixture(marketOverride: PlayerTradeAdvertisem
 class PlayerTradeAdvertisementRuntimeAcceptanceTest {
 
     companion object {
-        @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initialize()
+        @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initializeCombat()
     }
 
     private lateinit var fixture: AdvertisementRuntimeFixture

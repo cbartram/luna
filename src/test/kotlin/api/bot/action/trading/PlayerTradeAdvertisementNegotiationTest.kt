@@ -280,7 +280,7 @@ class PlayerTradeAdvertisementNegotiationTest {
         assertEquals(listOf(3420, 3546), acceptedScreens)
     }
 
-    @Test fun aMerchantDeclinesAWantedAndSurplusStrengthAmuletPurchaseBeyondItsTradingBudget(): Unit = runTradeTest {
+    @Test fun aMerchantPaysForOneWantedStrengthAmuletAndAsksThePlayerToRemoveTheSurplusCopy(): Unit = runTradeTest {
         val amulet = 1725
         val previous = world.economy.getPrice(amulet)
         val previousPrices = world.economy.prices
@@ -291,25 +291,33 @@ class PlayerTradeAdvertisementNegotiationTest {
             prepareNativeTrader(id = amulet, target = 1, coins = 2_360, purpose = BotTradePurpose.MERCHANT_BUY,
                 maxUnit = 1_180L)
             `when`(buyer.bot.preferences.isMerchant).thenReturn(true)
-            // The personal amulet cap is five percent of cash; surplus stock constrains the merchant budget.
-            check(buyer.bot.bank.add(Item(995, 21_240)))
-            check(buyer.bot.bank.add(Item(1779, 100_000)))
             fixture.set(buyer, "carriedOffer", mapOf(995 to 50))
             humanOffer = Item(amulet, 2)
             check(seller.inventory.add(humanOffer))
-            val cost = 1_180 + 1_062
             assertTrue(BotMerchantCapital.active(buyer.bot))
-            assertFalse(BotMerchantCapital.snapshot(buyer.bot, emptyList())
-                .allows(mapOf(995 to cost.toLong()), mapOf(amulet to 2L)))
+            assertFalse(BotTradeBuyingPolicy.allowsEquipmentPurchase(buyer.bot, amulet, 2))
 
-            directAttempt()
-
-            verify(buyer.bot.output).enterAmount(cost)
-            assertEquals(0, buyer.bot.inventory.computeAmountForId(amulet))
-            assertEquals(2, seller.inventory.computeAmountForId(amulet))
-            assertEquals(2_360, buyer.bot.inventory.computeAmountForId(995))
-            assertEquals(0, seller.inventory.computeAmountForId(995))
+            val notice = "I can buy up to 1 ${itemDef(amulet).name}. Remove 1 from your offer."
+            val negotiation = async { directAttempt() }
+            runCurrent()
+            val offerDeadline = testScheduler.currentTime + 10_000
+            while (negotiation.isActive && testScheduler.currentTime < offerDeadline && !noticed(seller, notice)) {
+                advanceTimeBy(600)
+                runCurrent()
+            }
+            assertTrue(noticed(seller, notice))
+            assertEquals(1_180, buyer.bot.overlays[OfferTradeInterface::class]!!.items.computeAmountForId(995))
             assertTrue(acceptedScreens.isEmpty())
+
+            val offer = seller.overlays[OfferTradeInterface::class]!!
+            offer.remove(seller, offer.items.computeIndexForId(amulet), 1)
+            negotiation.await()
+
+            assertEquals(1, buyer.bot.inventory.computeAmountForId(amulet))
+            assertEquals(1, seller.inventory.computeAmountForId(amulet))
+            assertEquals(2_360 - 1_180, buyer.bot.inventory.computeAmountForId(995))
+            assertEquals(1_180, seller.inventory.computeAmountForId(995))
+            assertEquals(listOf(3420, 3546), acceptedScreens)
         } finally {
             `when`(world.economy.getPrice(amulet)).thenReturn(previous)
             `when`(world.economy.prices).thenReturn(previousPrices)
@@ -619,6 +627,11 @@ class PlayerTradeAdvertisementNegotiationTest {
         assertEquals(true, announce.invoke(buyer, context))
         assertTrue(context.communicated)
         fixture.market.release(context)
+    }
+
+    private fun noticed(player: Player, text: String): Boolean = mockingDetails(player).invocations.any { call ->
+        call.method.name == "queue" &&
+            (call.arguments.singleOrNull() as? GameChatboxMessageWriter)?.message?.toString()?.contains(text) == true
     }
 
     private suspend fun directAttempt() {
