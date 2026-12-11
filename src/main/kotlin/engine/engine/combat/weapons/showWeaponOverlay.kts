@@ -48,5 +48,6 @@ on(LoginEvent::class) {
     plr.combat.weapon.updateModelAnimations()
     plr.combat.ranged.refreshAmmo(Equipment.WEAPON)
     plr.sendVarp(Varp(301, 0)) // Deselect special attack bar.
+    plr.combat.specialBar.sendEnergy() // The display above only sends it for weapons with a special attack.
     plr.combat.magic.refreshAutocast()
 }

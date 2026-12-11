@@ -20,6 +20,12 @@ import io.luna.net.msg.out.WidgetPositionMessageWriter;
 public final class PlayerWeaponSpecialBar {
 
     /**
+     * The varp holding the special attack energy in tenths of a percent, from {@code 0} to {@code 1000}. The meter
+     * segments of every weapon interface in the cache read it, and clients can show the exact energy from it.
+     */
+    public static final int SPECIAL_ENERGY_VARP = 300;
+
+    /**
      * The total number of segments in the special attack meter.
      */
     private static final int SPECIAL_BAR_SEGMENTS = 10;
@@ -161,11 +167,13 @@ public final class PlayerWeaponSpecialBar {
     }
 
     /**
-     * Updates the visual special attack meter for the currently equipped weapon.
+     * Sends the special attack energy, then updates the visual special attack meter for the currently equipped weapon.
+     * The energy is sent whatever the weapon, so the client always knows it.
      *
      * @return {@code true} if a special attack bar was present and updated.
      */
     public boolean update() {
+        sendEnergy();
         WeaponSpecialBarDefinition specialDef = combat.getWeapon().getTypeDef().getSpecial();
         if (specialDef == null) {
             return false;
@@ -189,6 +197,13 @@ public final class PlayerWeaponSpecialBar {
             segment--;
         }
         return true;
+    }
+
+    /**
+     * Sends the special attack energy to the client in {@link #SPECIAL_ENERGY_VARP}, without touching the meter.
+     */
+    public void sendEnergy() {
+        player.sendVarp(new Varp(SPECIAL_ENERGY_VARP, energy * 10));
     }
 
     /**
