@@ -6,22 +6,53 @@ server writes, such as saves, bot state, logs and security keys, lives on one vo
 ## Quick start
 
 ```bash
+docker run -d --name luna -p 127.0.0.1:43594:43594 -v luna-data:/var/lib/luna --stop-timeout 90 ghcr.io/cbartram/luna:latest
+docker logs -f luna
+```
+
+This pulls the image that CI publishes from `master`, so there is nothing to clone or build. The server is ready when
+it logs `Luna is now online on port 43594`. The first start takes a minute or two, because the server loads the cache
+and every plugin, then generates the bots' web walking graph.
+
+From a clone of the repository, Compose runs the same image with the settings in `compose.yaml`:
+
+```bash
 docker compose up -d
 docker compose logs -f luna
 ```
 
-The server is ready when it logs `Luna is now online on port 43594`. The first start takes a minute or two, because the
-server loads the cache and every plugin, then generates the bots' web walking graph.
+## Building the image yourself
+
+To run the code in your checkout instead of the published image:
+
+```bash
+docker compose up -d --build
+```
 
 Without Compose:
 
 ```bash
 docker build -t luna .
-docker run -d --name luna -p 43594:43594 -v luna-data:/var/lib/luna --stop-timeout 90 luna
+docker run -d --name luna -p 127.0.0.1:43594:43594 -v luna-data:/var/lib/luna --stop-timeout 90 luna
 ```
 
-Connect with the [Luna client](https://github.com/luna-rs/luna-client) by setting `connectHost` in its
-`client.properties` to the Docker host. The default `127.0.0.1` works for a container on the same machine.
+The build needs no JDK on the host. The examples below use the name `luna` for the image. With the published image,
+write `ghcr.io/cbartram/luna:latest` in its place.
+
+A Compose build is named `ghcr.io/cbartram/luna:latest` on your machine, and Compose keeps using it. Run
+`docker compose pull` to go back to the published image.
+
+## Connecting and stopping
+
+Connect with the [Luna client](https://github.com/cbartram/luna-client). Its default `connectHost` of `127.0.0.1`
+works for a container on the same machine, so `./gradlew run` in the client is all it takes.
+
+The examples and `compose.yaml` publish the game port on `127.0.0.1`, so only your own machine can connect. A new
+world runs in development mode, where every new account has developer rights, including the right to shut the server
+down. Before you let other machines in, set `LUNA_GAME_RUNTIME_MODE` to `PRODUCTION` and
+`LUNA_GAME_DEVELOPER_USERNAMES` to your own account names, then publish the port on every interface with
+`-p 43594:43594`, or `"43594:43594"` in `compose.yaml`. Players then set `connectHost` in the client's
+`client.properties` to the Docker host.
 
 Stop the server with `docker compose stop` or `docker stop`. Luna saves every player and bot before it exits, which can
 take longer than Docker's default of 10 seconds, so give it time (`stop_grace_period` in `compose.yaml`, or
@@ -46,8 +77,9 @@ it when it does not exist yet.
 This means an edit to a shipped file on the volume, such as `data/luna.jsonc`, lasts only until the next start. Change
 settings with environment variables or mount your own file under `/etc/luna` instead, as described below.
 
-To upgrade, build or pull the new image and recreate the container. Back up the whole volume, not just the saves:
-bank PINs and IP bans cannot be read without the keys in `.config/luna-security`.
+To upgrade, pull or build the new image and recreate the container: `docker compose pull` followed by
+`docker compose up -d`, or `docker compose up -d --build` for your own build. Back up the whole volume, not just the
+saves: bank PINs and IP bans cannot be read without the keys in `.config/luna-security`.
 
 ## Settings
 

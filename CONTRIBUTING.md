@@ -4,6 +4,12 @@ Thanks for taking the time out to contribute to the Luna project. This guide exp
  2. Work on the Luna code base
  3. Get help if you encounter trouble
  
+## Set up your environment
+
+Clone the repository and run `./gradlew run`. Gradle fetches JDK 21 and the game cache by itself, so there is nothing
+to install or download by hand. The [development guide](docs/DEVELOPMENT.md) covers IDE setup, the project layout,
+writing a first plugin, and running the tests. Run `./gradlew test` before you open a pull request.
+
 ## Get in touch
 
 We use GitHub issues to track bugs and enhancements. If you have a general usage question please ask on our [Discord server](https://discord.gg/bqkGY7cmVX). The Luna team monitors the `#dev-talk` channel frequently.
