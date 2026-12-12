@@ -1,10 +1,16 @@
 # Runs Luna in Docker. Start it with `docker compose up -d`, see docker/README.md.
 services:
   luna:
+    # The image published from master, pulled when it is not on this machine yet. To run the code in this checkout
+    # instead, build it with `docker compose up -d --build`.
+    image: ghcr.io/cbartram/luna:latest
+    pull_policy: missing
     build: .
-    image: luna
     ports:
-      - "43594:43594"
+      # Published on this machine only, because a new world runs in development mode, where every new account has
+      # developer rights. To accept other machines, set LUNA_GAME_RUNTIME_MODE to PRODUCTION below and change this
+      # to "43594:43594".
+      - "127.0.0.1:43594:43594"
     volumes:
       - luna-data:/var/lib/luna
     environment:

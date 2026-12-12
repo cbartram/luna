@@ -58,6 +58,9 @@ application {
     mainClass = "io.luna.Luna"
 }
 
+// Adds installCache, which downloads the revision 377 cache the first time the server runs.
+apply(from = "gradle/cache.gradle.kts")
+
 java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
