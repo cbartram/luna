@@ -75,7 +75,7 @@ closest existing plugin and read it.
 
 * `data/luna.jsonc` holds every setting. Keys map to `LunaSettings` fields through Gson `LOWER_CASE_WITH_UNDERSCORES`, and unknown keys are ignored silently. Any setting can be overridden with `LUNA_` plus its path in upper case (`LUNA_GAME_PORT` sets `game.port`). `LunaSettingsLoaderTest` fails when a shipped key matches no field.
 * `data/game/def/` holds definitions (`items.jsonc` and others), `data/game/world/` spawns and doors, `data/dumps/items.json` the item dump that test fixtures load.
-* The 377 cache is not committed. Its URL and SHA-256 are pinned in four places that must change together: `Dockerfile`, `.github/workflows/gradle.yml`, `gradle/cache.gradle.kts`, and `build.gradle` in `luna-client`. `installCache` also takes `-PcacheUrl` with `-PcacheSha256`.
+* The 377 cache is not committed. Its URL and SHA-256 are pinned in three places that must change together: `Dockerfile`, `gradle/cache.gradle.kts`, and `build.gradle` in `luna-client`. CI gets it through `installCache`. `installCache` also takes `-PcacheUrl` with `-PcacheSha256`.
 * Runtime writes go under `data/` (saves, bot logs, generated web walk files, economy prices) and `~/.config/luna-security`. The bank PIN and IP hash keys there are named by mode (`development-bank-pin.key` in DEVELOPMENT, `bank-pin.key` otherwise), so switching `game.runtime_mode` after players set PINs stops startup.
 
 ## Tests
@@ -102,9 +102,9 @@ JUnit 5, Mockito and kotlinx coroutines test, in `src/test/java` and `src/test/k
 
 * Branches for upstream PRs are based on `upstream/master` only. Merge them into the fork's `master`, never the other way round: the fork PR and the upstream PR share the head branch, so fork only work would leak upstream. To update one, rebase onto `upstream/master`.
 * Check a merge's conflict resolutions with `git show --remerge-diff <merge>` and compile before merging.
-* `.github/workflows/deploy-homelab.yml` is fork only and must stay out of upstream PRs.
+* `.github/workflows/ci.yml` is fork only and must stay out of upstream PRs. It replaces upstream's `gradle.yml`, which the fork deletes, so an upstream merge that changes `gradle.yml` stops on a modify/delete conflict: resolve it with `git rm .github/workflows/gradle.yml`.
 * Upstream's CONTRIBUTING asks for one change per commit, an `Issue: #123` line when relevant, `@author` tags in new `.java` and `.kt` files, and no whitespace only changes.
-* CI: `gradle.yml` runs `./gradlew test`; `docker.yml` builds the amd64 and arm64 image and publishes `ghcr.io/cbartram/luna` from `master`; `deploy-homelab.yml` then points the homelab ArgoCD app at the new image.
+* CI is one workflow, `ci.yml`, in three jobs. `Build and test` runs `./gradlew installDist test --rerun` (`--rerun` because the build cache is on and `test` does not declare the `data/` files it reads). `Docker image` packages those jars into the amd64 and arm64 image (a named build context replaces the Dockerfile's `build` stage) and, outside pull requests, publishes `ghcr.io/cbartram/luna` as `latest` and `sha-<7 char commit>`. `Deploy to homelab` runs on `master` only, in the `homelab` environment: it joins the tailnet, sets the ArgoCD app `luna` to the `sha-` tag of the newest `master` commit that has an image, syncs and waits for it to be healthy. It never replaces a newer deployed commit with an older one, so re-running an old run cannot roll back; roll back by hand with `argocd app set luna -p image.tag=sha-<commit>`. Pushes that change only Markdown or `docs/` skip the whole workflow; run it by hand (`gh workflow run ci.yml --repo cbartram/luna`) to deploy anyway.
 
 More docs: `docs/DEVELOPMENT.md`, `docs/GETTING_STARTED.md`, `docker/README.md`, and the upstream wiki
 (https://github.com/luna-rs/luna/wiki) for plugins, events and bots in depth.

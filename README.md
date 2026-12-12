@@ -22,8 +22,7 @@
   </p>
 </div>
 
-[![Build](https://github.com/cbartram/luna/actions/workflows/gradle.yml/badge.svg?branch=master)](https://github.com/cbartram/luna/actions/workflows/gradle.yml)
-[![Docker](https://github.com/cbartram/luna/actions/workflows/docker.yml/badge.svg?branch=master)](https://github.com/cbartram/luna/actions/workflows/docker.yml)
+[![CI](https://github.com/cbartram/luna/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/cbartram/luna/actions/workflows/ci.yml)
 [![Java 21](https://img.shields.io/badge/java-21-orange.svg)](https://adoptium.net/)
 [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.txt)
 [![Discord chat](https://img.shields.io/discord/1235328604506685551)](https://discord.gg/bqkGY7cmVX)

@@ -1,0 +1,211 @@
+# Fork only, keep out of upstream PRs. Builds and tests the server, packages that build into the image, publishes it
+# to ghcr.io/cbartram/luna as latest and sha-<commit>, then points the homelab's luna ArgoCD Application at it.
+# Pull requests run the build, the tests and the image build, and never publish or deploy.
+name: CI
+
+on:
+  push:
+    branches: [ "master" ]
+    # A deploy restarts the game server, which a docs only push has no reason to do.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+# Pull request runs give way to newer pushes to the same branch. Every other run gets a group of its own, because
+# GitHub cancels a queued run whenever another one joins its group, and each master commit should be tested and get
+# its sha- image. The deploy job has a group of its own so that deploys never overlap.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    # Caches Gradle's downloads between runs. See https://github.com/gradle/actions/blob/main/setup-gradle/README.md
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+
+    # test depends on installCache, which downloads the revision 377 cache and checks its SHA-256. Tests that decode
+    # map data, such as PaterdomusGateTest, need it, and LUNA_REQUIRE_377_CACHE fails them rather than skipping them.
+    # The build cache is on, and test does not declare the data/ files it reads as inputs, so --rerun keeps a data only
+    # commit from reusing an earlier result.
+    - name: Build and test
+      env:
+        LUNA_REQUIRE_377_CACHE: "true"
+      run: ./gradlew installDist test --rerun
+
+    # A failure inside runTest reports the wrapper's line; the XML results hold the real one.
+    - name: Upload test reports
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-reports
+        path: |
+          build/reports/tests/test/
+          build/test-results/test/
+        retention-days: 7
+        if-no-files-found: ignore
+        overwrite: true
+
+    # The image job packages these jars, so the published image holds exactly the build that passed the tests.
+    - name: Upload the server build
+      uses: actions/upload-artifact@v4
+      with:
+        name: luna-lib
+        path: build/install/luna/lib/
+        retention-days: 3
+        compression-level: 0
+        if-no-files-found: error
+        overwrite: true
+
+  image:
+    name: Docker image
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+    - uses: actions/checkout@v5
+
+    # The Dockerfile copies the server's jars from /src/build/install/luna/lib in its build stage, so they go to the
+    # same path inside the folder that replaces that stage in the build step.
+    - name: Download the server build
+      uses: actions/download-artifact@v4
+      with:
+        name: luna-lib
+        path: ${{ runner.temp }}/luna-build/src/build/install/luna/lib
+
+    - name: Image tag
+      id: tag
+      run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+    # Only the final stage runs under emulation, and it only adds a user and edits two files.
+    - name: Set up QEMU
+      uses: docker/setup-qemu-action@v3
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Log in to the GitHub Container Registry
+      if: github.event_name != 'pull_request'
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Image metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ghcr.io/${{ github.repository }}
+        tags: |
+          type=raw,value=latest,enable={{is_default_branch}}
+          type=raw,value=${{ steps.tag.outputs.tag }}
+
+    # A named build context replaces the Dockerfile stage of the same name, so the image takes the tested jars instead
+    # of compiling them again. Without build-contexts, the Dockerfile compiles from source, as it does on a desktop.
+    - name: Build and push
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        build-contexts: build=${{ runner.temp }}/luna-build
+        platforms: linux/amd64,linux/arm64
+        push: ${{ github.event_name != 'pull_request' }}
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to homelab
+    needs: image
+    if: >-
+      github.repository == 'cbartram/luna' &&
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: homelab
+    timeout-minutes: 30
+    # A deploy that arrives while another runs waits for it rather than cancelling it.
+    concurrency:
+      group: deploy-homelab
+      cancel-in-progress: false
+    permissions:
+      contents: read
+
+    steps:
+    - name: Install the ArgoCD CLI
+      run: |
+        sudo curl -fsSL -o /usr/local/bin/argocd \
+          https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+        sudo chmod +x /usr/local/bin/argocd
+
+    # ArgoCD is only reachable on the tailnet.
+    - name: Connect to Tailscale
+      uses: tailscale/github-action@v4
+      with:
+        oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+        oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+        tags: tag:ci
+
+    - name: Log in to ArgoCD
+      env:
+        ARGOCD_SERVER: ${{ secrets.ARGOCD_SERVER }}
+        ARGOCD_USERNAME: ${{ secrets.ARGOCD_USERNAME }}
+        ARGOCD_PASSWORD: ${{ secrets.ARGOCD_PASSWORD }}
+      run: argocd login "$ARGOCD_SERVER" --username "$ARGOCD_USERNAME" --password "$ARGOCD_PASSWORD" --grpc-web
+
+    # Runs for different commits overlap and can reach this job out of order, and a deploy that arrives while another
+    # waits cancels the waiting one. So this deploys the newest master commit that already has an image, and never
+    # replaces a newer deployed commit with an older one, because an older server may not read saves newer code wrote.
+    # Only images that passed the tests get a sha- tag. The package is public, so the lookup needs no login.
+    - name: Deploy the newest image
+      shell: bash
+      env:
+        IMAGE: ghcr.io/${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        sha=$GITHUB_SHA
+        head=$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)
+        if [[ $head != "$sha" ]] && docker manifest inspect "$IMAGE:sha-${head::7}" > /dev/null 2>&1; then
+          sha=$head
+        fi
+        tag="sha-${sha::7}"
+
+        app=$(argocd app get luna -o json --grpc-web)
+        deployed=$(jq -r '.spec.source.helm.parameters[]? | select(.name == "image.tag") | .value' <<< "$app")
+        if [[ $deployed == sha-* && $deployed != "$tag" ]]; then
+          # A deployed commit GitHub does not know, such as one pushed by hand, does not block the deploy.
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/${deployed#sha-}...$sha" --jq .status 2> /dev/null || true)
+          if [[ $status == behind ]]; then
+            echo "::notice::luna already runs $deployed, which is newer than $tag. Not deploying."
+            exit 0
+          fi
+        fi
+
+        echo "Deploying $tag (luna ran ${deployed:-no tag parameter})"
+        argocd app set luna -p image.tag="$tag" -p image.pullPolicy=IfNotPresent --grpc-web
+        argocd app sync luna --grpc-web
+        argocd app wait luna --health --timeout 900 --grpc-web
