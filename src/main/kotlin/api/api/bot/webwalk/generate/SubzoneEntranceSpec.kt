@@ -3,12 +3,13 @@ package api.bot.webwalk.generate
 import api.bot.webwalk.model.ItemRequirement
 import api.bot.webwalk.model.Requirements
 import api.bot.webwalk.walk.crossing.SubzoneEntranceCrossing
+import game.content.waterbirth.Waterbirth
 import game.obj.entrances.SwampCaveEntrance
 import game.obj.entrances.WaterfallApproach
 import io.luna.game.model.Position
 
 /**
- * Native access facts for personal Swamp ropes and the full Waterfall approach.
+ * Native access facts for personal Swamp ropes, the full Waterfall approach and Waterbirth's way down.
  * Ordinary Swamp rope and Waterfall door exits remain generated from Entrance.BY_ID.
  *
  * @author lare96
@@ -42,5 +43,12 @@ object SubzoneEntranceSpec {
         placements = listOf(CrossingPlacement(WaterfallApproach.BARREL, WaterfallApproach.BARREL_OBJECT,
             WaterfallApproach.LEDGE, WaterfallApproach.RIVERSIDE)))
 
-    val ALL = listOf(SWAMP, RAFT, ROCK, TREE, WATERFALL, BARREL)
+    /**
+     * The way back up is an ordinary ladder, which is generated with the others.
+     */
+    val WATERBIRTH = CrossingSpec(SubzoneEntranceCrossing.ID, setOf(Waterbirth.IRON_LADDER), bidirectional = false,
+        cost = 3, placements = listOf(CrossingPlacement(Waterbirth.IRON_LADDER, Waterbirth.LADDER,
+            Waterbirth.LADDER_ROOM, Waterbirth.SUBLEVEL)))
+
+    val ALL = listOf(SWAMP, RAFT, ROCK, TREE, WATERFALL, BARREL, WATERBIRTH)
 }

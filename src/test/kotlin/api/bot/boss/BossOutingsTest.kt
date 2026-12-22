@@ -202,9 +202,12 @@ class BossOutingsTest {
         val host = bot("host", confidence = 0.9)
         val session = BossOutings.joinOrCreate(host, BossTarget.MOLE, bank)!!.session
         val members = fill(session)
+        assertFalse(BossOutings.travelling(host))
         BossOutings.markPrepared(host)
         members.forEach { BossOutings.markPrepared(it.bot) }
         assertEquals(BossOutings.Phase.TRAVELLING, session.phase)
+        assertTrue(members.all { BossOutings.travelling(it.bot) } && BossOutings.travelling(host))
+        assertFalse(BossOutings.travelling(bot("passer-by")))
         assertTrue(BossOutings.recruiting().isEmpty())
         assertFalse(BossOutings.canJoin(bot("late"), session))
     }

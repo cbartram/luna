@@ -237,7 +237,7 @@ open class NpcCombatScript(bot: Bot,
         val selected = loadout ?: return false
         if (bot.combat.target is io.luna.game.model.mob.Player ||
             selected.gear.withIndex().any { (slot, id) ->
-                id != null && slot != Equipment.AMMUNITION && bot.equipment[slot]?.id != id
+                id != null && slot != Equipment.AMMUNITION && !CombatLoadout.passesFor(bot.equipment[slot]?.id, id)
             } || purpose == BotGearPurpose.MAGIC && selected.runes.any { (id, count) ->
                 bot.inventory.computeAmountForId(id) < count
             }) return false
@@ -250,7 +250,7 @@ open class NpcCombatScript(bot: Bot,
             BossTarget.MOLE -> GiantMoleTrip.carried(bot)
             BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.canContinue(bot, true)
             BossTarget.CHAOS_ELEMENTAL -> loadout?.gear?.withIndex()?.all { (slot, id) ->
-                id == null || bot.equipment[slot]?.id == id
+                id == null || CombatLoadout.passesFor(bot.equipment[slot]?.id, id)
             } == true
         }
     }
@@ -2440,7 +2440,7 @@ open class NpcCombatScript(bot: Bot,
      */
     private suspend fun restoreChaosGear(): Boolean {
         val gear = loadout?.gear ?: return true
-        val missing = gear.indices.filter { slot -> gear[slot]?.let { bot.equipment[slot]?.id != it } == true }
+        val missing = gear.indices.filter { slot -> gear[slot]?.let { !CombatLoadout.passesFor(bot.equipment[slot]?.id, it) } == true }
         if (missing.isEmpty()) {
             chaosGearReactionAt = null
             return true

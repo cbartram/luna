@@ -129,6 +129,16 @@ class BossReadinessTest {
     }
 
     @Test
+    fun aGloryThatWasUsedOnTheWayIsStillTheSameOutfit() {
+        val glory = 1712
+        for (worn in listOf(glory, 1710, 1704, null)) assertTrue(CombatLoadout.passesFor(worn, glory))
+        assertTrue(CombatLoadout.passesFor(null, null))
+        assertFalse(CombatLoadout.passesFor(glory, null))
+        assertFalse(CombatLoadout.passesFor(null, WHIP))
+        assertFalse(CombatLoadout.passesFor(RUNE_SCIMITAR, WHIP))
+    }
+
+    @Test
     fun everyYellFitsTheChannelAndNamesTheBossAndTheBank() {
         BossOutingSpeechPool.load()
         val bot = bot(80)

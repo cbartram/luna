@@ -41,11 +41,20 @@ class DagannothKingsBotScript(bot: Bot, private var attempted: Boolean = false,
                              private var failures: Int = 0, private var retreating: Boolean = false,
                              private var previousRetaliate: Int? = null) : BotScript(bot) {
     companion object {
-        val ENTRANCE = Position(2899, 4449)
-        private val OUTSIDE_LAIR = Position(1911, 4367)
+        /**
+         * The tiles beside the lair's ladder and the one above it. The ladders' own tiles are blocked, so no trip can be
+         * planned to them.
+         */
+        val ENTRANCE = Position(2899, 4448)
+        private val OUTSIDE_LAIR = Position(1911, 4366)
         private val RETURN_BANK = Position(2726, 3493)
         private val KINGS = setOf(2881, 2882, 2883)
         private const val LOOT_RADIUS = 6
+
+        /**
+         * How often a journey is planned again from where the bot stands. Every potion and bite on the way ends a walk.
+         */
+        private const val TRAVEL_ATTEMPTS = 15
 
         /**
          * Uses the existing shared lair, without creating a private copy or teleporting into the encounter.
@@ -116,8 +125,11 @@ class DagannothKingsBotScript(bot: Bot, private var attempted: Boolean = false,
         val prepared = withTimeoutOrNull(180_000) {
             if (!BotGearLocator(bot, selected.baseGear, clearUnselected = true).locateAndEquip()) return@withTimeoutOrNull false
             val requested = selected.carriedRequirements()
-            if (!handler.banking.withdrawAll(requested.map { (id, amount) -> Item(id, amount) }) ||
-                !handler.widgets.clickCloseInterface()) return@withTimeoutOrNull false
+            // Equipping closes the bank, so the supplies need a visit of their own.
+            if (!BankFetch.fetch(bot, BankFetch.Route.OrHome) {
+                    take(requested.map { (id, amount) -> Item(id, amount) })
+                    bankRest()
+                }.fetched) return@withTimeoutOrNull false
             requested.all { (id, amount) -> bot.inventory.computeAmountForId(id) >= amount }
         } == true
         if (!prepared) return true
@@ -131,6 +143,8 @@ class DagannothKingsBotScript(bot: Bot, private var attempted: Boolean = false,
         bot.combat.prayers.activateIfOff(CombatPrayer.PROTECT_FROM_MAGIC)
         val arrived = guardedTravel(ENTRANCE, 600_000) { DagannothKingsTrip.canFight(bot, selected) }
         retreating = !arrived || !inside(bot.position)
+        // The time without progress counts from the arrival, since the way takes longer than it allows.
+        lastProgress = System.currentTimeMillis()
         return false
     }
 
@@ -147,7 +161,8 @@ class DagannothKingsBotScript(bot: Bot, private var attempted: Boolean = false,
             maintainSupplies()
             if (reserveLost()) return@coroutineScope false
             val journey = async(start = CoroutineStart.UNDISPATCHED) {
-                handler.webWalkTo(destination, radius = 1, bank = BankAccess.NONE, fallback = false)
+                handler.webWalkTo(destination, radius = 1, attempts = TRAVEL_ATTEMPTS, bank = BankAccess.NONE,
+                    fallback = false)
             }
             try {
                 while (!journey.isCompleted && isActive && bot.state == EntityState.ACTIVE) {

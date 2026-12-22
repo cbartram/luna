@@ -5,8 +5,10 @@ import api.bot.script.ReflexBotScript;
 import api.bot.action.BotCombatActionHandler;
 import api.bot.action.BotRoadDanger;
 import api.bot.boss.BossOutingDefence;
+import api.bot.boss.BossOutings;
 import api.bot.social.BotWildernessLures;
 import engine.bot.speech.BotReactions;
+import engine.controllers.WildernessController;
 import game.bot.scripts.LogoutBotScript;
 import game.bot.scripts.WildernessScavengeBotScript;
 import game.bot.scripts.combat.CombatBotScript;
@@ -181,7 +183,7 @@ public final class BotReflex {
                 Integer previous = roadAttackers.put(npc, life);
                 if (previous == null || previous != life) {
                     BotReactions.INSTANCE.reactToThreat(bot, npc);
-                    if (BotRoadDanger.INSTANCE.fightsOnRoad(bot, npc)) {
+                    if (!BossOutings.travelling(bot) && BotRoadDanger.INSTANCE.fightsOnRoad(bot, npc)) {
                         bot.getScriptStack().pushHead(new CombatBotScript(bot, npc, InitialState.ATTACK, null));
                         bot.log("Reflex [fighting off a monster on the road] triggered.");
                         return false;
@@ -230,18 +232,20 @@ public final class BotReflex {
     }
 
     /**
-     * Determines if a bot on a walk answers a monster's attack. Activities that own their escape, PK sessions, and
-     * minigames and instances keep their own rules.
+     * Determines if a bot on a walk, or travelling with a boss party, answers a monster's attack on the way.
+     * Activities that own their escape, PK sessions, and minigames and instances keep their own rules.
      *
      * @param bot The bot.
      * @return {@code true} if it answers.
      */
     public boolean managesRoadTravel(Bot bot) {
         BotScript current = bot.getScriptStack().current();
-        return travelling && disableCombatReflex && !bot.isEventBot() && current != null &&
+        boolean party = BossOutings.travelling(bot);
+        PlayerController place = bot.getControllers().getPrimary();
+        return (travelling && disableCombatReflex || party) && !bot.isEventBot() && current != null &&
                 current.getAllowsCombatResponse() && !(current instanceof CombatBotScript) &&
-                !bot.getScriptStack().containsActive(PkBotScript.class) &&
-                bot.getControllers().getPrimary().getClass() == PlayerController.class && bot.getDynamicMap() == null;
+                !bot.getScriptStack().containsActive(PkBotScript.class) && bot.getDynamicMap() == null &&
+                (place.getClass() == PlayerController.class || party && place instanceof WildernessController);
     }
 
     /**

@@ -2,6 +2,7 @@ package game.obj.entrances
 
 import api.predef.*
 import api.predef.ext.*
+import game.content.waterbirth.Waterbirth
 import game.obj.entrances.EntranceLanding.Companion.near
 import io.luna.game.model.mob.Player
 
@@ -13,13 +14,13 @@ val LALLI = 1270
 /**
  * The iron ladder in the Waterbirth Island Dungeon, on the ground floor and its top half on the floor above.
  */
-val WATERBIRTH_IRON_LADDERS = listOf(10177, 8956)
+val WATERBIRTH_IRON_LADDERS = listOf(Waterbirth.IRON_LADDER, 8956)
 
 /**
  * Where the iron ladder leads: up to Askeladden's hill, and down to the dungeon's second sublevel.
  */
 val ASKELADDENS_HILL = near(2545, 3743)
-val WATERBIRTH_SUBLEVEL = near(1799, 4406, 3)
+val WATERBIRTH_SUBLEVEL = near(Waterbirth.SUBLEVEL.x, Waterbirth.SUBLEVEL.y, Waterbirth.SUBLEVEL.z)
 
 /**
  * Climbs [plr] up or down the Waterbirth Island Dungeon's iron ladder.

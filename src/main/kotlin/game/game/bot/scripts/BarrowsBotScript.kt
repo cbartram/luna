@@ -65,6 +65,17 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         private const val CHEST = 10284
         private const val FOOD_COUNT = 16
         private const val MAX_FAILURES = 5
+
+        /**
+         * The time to reach a mound, in milliseconds. The closest bank is in Port Phasmatys, about four minutes away on
+         * foot, and most trips start farther off.
+         */
+        private const val TRAVEL_TIME = 600_000L
+
+        /**
+         * How often the way to a mound is planned again from where the bot stands. Every potion and bite ends a walk.
+         */
+        private const val TRAVEL_ATTEMPTS = 10
         private val PRAYER_DOSES = linkedMapOf(2434 to 4, 139 to 3, 141 to 2, 143 to 1)
 
         /**
@@ -138,7 +149,7 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
             .filter { it.index !in setOf(Equipment.WEAPON, Equipment.AMMUNITION) }
             .all { (slot, id) -> if (slot == Equipment.CHEST)
                 bot.equipment[slot]?.id in plan.styles.values.map { it.gear[slot] }
-                else bot.equipment[slot]?.id == id }
+                else CombatLoadout.passesFor(bot.equipment[slot]?.id, id) }
 
         /**
          * Generic gear tags include tribrid dragonhide. Prefer actual owned magic bonuses for the robe outfit,
@@ -348,8 +359,8 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
      * travel fallback; crypt and maze interactions must use the native doors and stairs.
      */
     private suspend fun walk(destination: Position, radius: Int = 1, timeout: Long = 30_000,
-                             fallback: Boolean = false): Boolean = attend(timeout) {
-        handler.webWalkTo(destination, radius = radius, bank = BankAccess.NONE, fallback = fallback)
+                             fallback: Boolean = false, attempts: Int = 1): Boolean = attend(timeout) {
+        handler.webWalkTo(destination, radius = radius, attempts = attempts, bank = BankAccess.NONE, fallback = fallback)
     }
 
     /**
@@ -482,7 +493,9 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
 
     private suspend fun dig(): Boolean {
         val destination = mounds.getValue(nextBrother())
-        if (!walk(destination, radius = 0, timeout = 180_000, fallback = true)) return false
+        if (!walk(destination, radius = 0, timeout = TRAVEL_TIME, fallback = true, attempts = TRAVEL_ATTEMPTS))
+            return false
+        lastProgress = System.currentTimeMillis()
         if (!runStarted && event?.canStart?.invoke() == false) return false
         if (!isActionSafe(ActionSafety.NON_COMBAT) || !handler.inventory.clickItem(1, SPADE)) return false
         val entered = waitFor(5.seconds) { BarrowsAreaListener.inside(bot.position) && bot.position.z == 3 }
