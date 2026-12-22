@@ -35,6 +35,12 @@ class ImportedNpcsTest {
          */
         private val ON_FURNITURE = listOf(2038, 7960, 9718, 9719, 8323, 8324, 9746, 9725, 9726, 7994, 7985, 1616, 2035, 9202, 10583)
 
+        /**
+         * The new squares where only NPCs of the 377 cache stand: the Feldip Hills, the Necropolis, two of the coast east of
+         * Meiyerditch and the swamp north of Slepe.
+         */
+        private val CLASSIC_SQUARES = listOf(38 to 45, 51 to 42, 57 to 49, 58 to 50, 58 to 53)
+
         private fun read(path: String) =
             Files.newBufferedReader(Path.of(path)).use { JsonParser.parseReader(it) }.asJsonArray.map { it.asJsonObject }
 
@@ -51,11 +57,11 @@ class ImportedNpcsTest {
         }
 
         /**
-         * The squares with imported NPCs, and those of the ferry landings.
+         * The squares with imported NPCs, those of the ferry landings and [CLASSIC_SQUARES].
          */
         private val squares: Set<Pair<Int, Int>> by lazy {
             val imported = ImportedNpcs.all().values.toSet()
-            spawns.filter { it.id in imported }.map { it.x / 64 to it.y / 64 }.toSet() +
+            spawns.filter { it.id in imported }.map { it.x / 64 to it.y / 64 }.toSet() + CLASSIC_SQUARES +
                 Ferryman.values().map { it.landing.x / 64 to it.landing.y / 64 }
         }
 
