@@ -30,11 +30,16 @@ enum class Ferryman(val npc: Int, val landing: Position, val fare: Int, val offe
     NATHWOOD_AT_UNKAH(10611, Position(3272, 3144), 0, "Back to Al Kharid? Hop on, it costs you nothing.",
                       "...and arrive in Al Kharid.");
 
+    private companion object {
+        const val COINS = 995
+    }
+
     /**
      * Takes the fare from [plr] and sails, or says what is missing.
      */
     fun sail(plr: Player) {
-        if (fare > 0 && !plr.inventory.remove(Item(995, fare))) {
+        val paid = fare == 0 || plr.inventory.computeAmountForId(COINS) >= fare && plr.inventory.remove(Item(COINS, fare))
+        if (!paid) {
             plr.sendMessage("You need ${"%,d".format(fare)} coins for the trip.")
             return
         }

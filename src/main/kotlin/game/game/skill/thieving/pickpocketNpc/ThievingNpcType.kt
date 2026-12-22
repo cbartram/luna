@@ -281,7 +281,7 @@ enum class ThievingNpcType(val level: Int,
          pockets = emptyMap(),
          ids = (9685..9714).associate { ImportedNpcs.npc(it) to "vyre" },
          drops = DropTableHandler.createSimple {
-             "Coins" x 250..315 chance (116 of 132)
+             "Coins" x 230..315 chance (116 of 132)
              "Death rune" x 2 chance (8 of 132)
              "Uncut ruby" x 1 chance (5 of 132)
              "Blood rune" x 4 chance (2 of 132)

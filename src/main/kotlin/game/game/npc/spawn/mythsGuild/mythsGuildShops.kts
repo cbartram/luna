@@ -14,7 +14,7 @@ ImportedShop.create("Myths' Guild Herbalist", 7953, pricing = Shop.StockPricing(
     221 x 50 every 20 // Eye of newt
 }
 
-ImportedShop.create("Myths' Guild Armoury", 7952, pricing = Shop.StockPricing(0.5, 0.001, 1.5)) {
+ImportedShop.create("Myths' Guild Armoury", 7952, pricing = Shop.StockPricing(0.5, 0.02, 1.5)) {
     2368 x 1 every 500 // Shield right half
 }
 

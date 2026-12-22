@@ -148712,7 +148712,7 @@
       "frequency": "NORMAL"
     }
   },
-  // ---- Prifddinas, Gwenith and Zul-Andra (#50), from the Old School NPC list of mejrs/data_osrs
+  // Prifddinas, Gwenith and Zul-Andra (#50), from the Old School NPC list of mejrs/data_osrs
   // Alwyn (Old School id 9137)
   {
     "old_school_id": 9137,
@@ -151578,7 +151578,7 @@
       "frequency": "NORMAL"
     }
   },
-  // ---- Corsair Cove, the Myths' Guild and the south of the Feldip Hills (#51), from the Old School NPC list of mejrs/data_osrs
+  // Corsair Cove, the Myths' Guild and the south of the Feldip Hills (#51), from the Old School NPC list of mejrs/data_osrs
   // Alec Kincade (Old School id 7950)
   {
     "old_school_id": 7950,
@@ -152942,7 +152942,7 @@
     },
     "default_direction": "SOUTH"
   },
-  // ---- Meiyerditch, Darkmeyer, Ver Sinhaza and Slepe (#52), from the Old School NPC list of mejrs/data_osrs
+  // Meiyerditch, Darkmeyer, Ver Sinhaza and Slepe (#52), from the Old School NPC list of mejrs/data_osrs
   // Alek Constantine (Old School id 9696)
   {
     "old_school_id": 9696,
@@ -158867,7 +158867,7 @@
       "frequency": "NORMAL"
     }
   },
-  // ---- Unkah and the desert around Menaphos (#53), from the Old School NPC list of mejrs/data_osrs
+  // Unkah and the desert around Menaphos (#53), from the Old School NPC list of mejrs/data_osrs
   // Desert Wolf (id 839) x2, in the Necropolis. The list lacks them, so these tiles are from the Old School RuneScape wiki.
   {
     "id": 839,
