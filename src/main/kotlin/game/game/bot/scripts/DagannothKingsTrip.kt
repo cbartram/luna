@@ -108,7 +108,7 @@ internal object DagannothKingsTrip {
      */
     internal fun armourMatches(bot: Bot, plan: Plan): Boolean = plan.baseGear.withIndex()
         .filter { it.index !in setOf(Equipment.WEAPON, Equipment.AMMUNITION, Equipment.SHIELD) }
-        .all { (slot, id) -> bot.equipment[slot]?.id == id }
+        .all { (slot, id) -> CombatLoadout.passesFor(bot.equipment[slot]?.id, id) }
 
     private fun mixedAttackBonus(plan: Plan, weapon: Int, bonus: EquipmentBonus): Int =
         plan.baseGear.also { it[Equipment.WEAPON] = weapon }.filterNotNull().sumOf { equipDef(it).getBonus(bonus.index) }

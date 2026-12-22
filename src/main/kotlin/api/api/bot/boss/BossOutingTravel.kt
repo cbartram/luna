@@ -12,6 +12,7 @@ import io.luna.game.model.mob.movement.NavigationResult
 
 /**
  * Meets after native preparation, follows predecessors over ordinary ground, and performs each native crossing.
+ * A member that lost its predecessor nearby, such as behind a fence, first walks to it on the web.
  * While the party recruits, a member waiting too far from the host inside the meeting bank walks up to it.
  * Navigation ownership is cancelled only through this coroutine or its own continuous follow request.
  *
@@ -41,7 +42,10 @@ internal object BossOutingTravel {
             if (BossOutings.member(bot) !== token || !permitted() || !BossOutings.markPrepared(bot))
                 return@coroutineScope false
             while (BossOutings.member(bot) === token && permitted()) {
-                if (!BotScript.ActionSafety.NON_COMBAT.allows(bot)) {
+                // A party on its way keeps walking while a monster hits it.
+                val safety = if (token.phase == BossOutings.Phase.TRAVELLING) BotScript.ActionSafety.COMBAT
+                    else BotScript.ActionSafety.NON_COMBAT
+                if (!safety.allows(bot)) {
                     bot.naturalMicroDelay()
                     continue
                 }
@@ -85,6 +89,7 @@ internal object BossOutingTravel {
                     bot.naturalMicroDelay()
                     continue
                 }
+                if (previous != null && rejoin(bot, token, previous, permitted)) continue
                 val journey = async { nativeTravel() }
                 while (!journey.isCompleted && BossOutings.member(bot) === token && permitted()) {
                     if (target.zone.area.contains(bot.position)) break
@@ -105,5 +110,29 @@ internal object BossOutingTravel {
         } finally {
             stopFollowing()
         }
+    }
+
+    /**
+     * Walks to a predecessor on the same plane, close enough to follow it again. Following only knows the local path,
+     * which can end at a fence, and the member's own way to the boss may lead past the other side of it.
+     *
+     * @return `false` if the predecessor is too far away or can't be walked to, so the member has to travel on its own.
+     */
+    private suspend fun rejoin(bot: Bot, token: BossOutings.Member, previous: Bot,
+                               permitted: () -> Boolean): Boolean = coroutineScope {
+        val meeting = previous.position
+        if (token.target.zone.area.contains(meeting) || meeting.z != bot.position.z ||
+            meeting.computeLongestDistance(bot.position) > BossOutings.REJOIN_DISTANCE) return@coroutineScope false
+        val walk = async {
+            bot.actionHandler.webWalkTo(meeting, radius = 2, bank = BankAccess.NONE, fallback = false)
+        }
+        while (!walk.isCompleted) {
+            if (BossOutings.member(bot) !== token || !permitted()) {
+                walk.cancelAndJoin()
+                return@coroutineScope true
+            }
+            bot.naturalMicroDelay()
+        }
+        walk.await()
     }
 }

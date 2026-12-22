@@ -11,6 +11,7 @@ import api.bot.webwalk.data.WebWalkDataException
 import api.bot.webwalk.data.WebWalkLoader
 import api.bot.webwalk.model.BankDefinition
 import api.bot.webwalk.model.EdgeType
+import api.bot.webwalk.model.TeleportDefinition
 import api.bot.webwalk.model.WebWalkGraph
 import api.bot.webwalk.plan.BankAccess
 import api.bot.webwalk.plan.BankItems
@@ -89,6 +90,11 @@ object WebWalker {
     private fun missingData(): String? =
         if (Files.exists(DIRECTORY.resolve(WebWalkLoader.WALK_GRAPH))) null
         else "The web-walker data is missing. Start the server to generate it."
+
+    /**
+     * The teleports of the web, or none while its files are missing.
+     */
+    fun teleports(): List<TeleportDefinition> = if (banks().isEmpty()) emptyList() else graph.teleports
 
     /**
      * The banks of the web, or none while its files are missing. [BankChoice] chooses among them.

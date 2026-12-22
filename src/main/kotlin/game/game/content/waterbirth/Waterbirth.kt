@@ -32,6 +32,14 @@ object Waterbirth {
     const val SUPPORT_TICKS = 100
 
     /**
+     * The iron ladder in the central room, the only tile it is climbed from, and where it leads down to.
+     */
+    const val IRON_LADDER = 10177
+    val LADDER = Position(2546, 10143)
+    val LADDER_ROOM = Position(2545, 10143)
+    val SUBLEVEL = Position(1799, 4406, 3)
+
+    /**
      * The three rotated 1x3 door footprints and their two western pressure pads.
      *
      * @author lare96

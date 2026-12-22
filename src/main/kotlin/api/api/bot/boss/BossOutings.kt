@@ -22,6 +22,7 @@ object BossOutings {
     const val CALL_HOLD_MILLIS = 2 * 60_000L
     const val TRAVEL_MILLIS = 10 * 60_000L
     const val FORMATION_DISTANCE = 12
+    const val REJOIN_DISTANCE = 48
     const val MEETING_DISTANCE = 8
 
     internal var clock: () -> Long = System::currentTimeMillis
@@ -200,6 +201,13 @@ object BossOutings {
         val membership = member(bot) ?: return false
         return membership.phase == Phase.TRAVELLING && membership.session.separatedAt == null
     }
+
+    /**
+     * Whether a bot is on the way to a boss with its party. A party runs past monsters, since a member that stops for
+     * one is left behind.
+     */
+    @JvmStatic
+    fun travelling(bot: Bot): Boolean = member(bot)?.phase == Phase.TRAVELLING
 
     /**
      * Supplies the previous remaining bot in the original join order, preserving a train rather than a fan.

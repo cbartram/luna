@@ -78,8 +78,9 @@ enum class Zone(val price: Int,
                                SimpleBoxArea.of(2960, 3136, 3007, 3191, -1))),
 
     /**
-     * The southern desert below Shantay Pass, covering the quarry, lizards, Elid crocodiles and Nardah.
-     * Nardah's four native booths are registered for bank discovery. Existing activity-specific Al Kharid
+     * The southern desert below Shantay Pass, covering the quarry, lizards, Elid crocodiles and Nardah, and the south
+     * with Menaphos, Sophanem, Unkah, the Necropolis and the east coast.
+     * Nardah's four native booths and the chest of Unkah are registered for bank discovery. Existing activity-specific Al Kharid
      * banking remains explicit; this geography does not change desert heat, quest admission or encounter rules.
      */
     KHARIDIAN_DESERT(price = 250,
@@ -89,9 +90,13 @@ enum class Zone(val price: Int,
                                      13099, 13100, 13101, 13102, 13103, 13104,
                                      13355, 13356, 13357, 13358, 13359, 13360,
                                      13611, 13612, 13613, 13614, 13615, 13616,
-                                     13867, 13868, 13869, 13870, 13871, 13872),
+                                     13867, 13868, 13869, 13870, 13871, 13872,
+                                     12330, 12331, 12332, 12585, 12586, 12841, 12842, 13097, 13098,
+                                     13353, 13354, 13609, 13610, 13865, 13866,
+                                     14124, 14125, 14126, 14127, 14128),
                      bankAnchors = listOf(Position(3426, 2889), Position(3426, 2891),
-                                          Position(3426, 2893), Position(3426, 2894))),
+                                          Position(3426, 2893), Position(3426, 2894),
+                                          Position(3155, 2836))),
 
     /**
      * Port Phasmatys travel hub and bank destinations for the town and its nearby farming plots.
@@ -149,8 +154,63 @@ enum class Zone(val price: Int,
                                  Position(3091, 3243, 0))),
     TIRANNWN(price = 2000,
              anchor = Position(2351, 3172),
-             regions = setOf(8756, 9012, 8755, 8754, 8753, 9009, 9265, 9010, 9011),
+             regions = setOf(8754, 8753, 9009, 9265, 9010, 8752, 8496, 8497, 8498),
              bankAnchors = listOf(Position(2352, 3166), Position(2354, 3166))),
+
+    /**
+     * The city of Prifddinas with the land around its walls, and Gwenith north of it. Each half of the city has a bank.
+     */
+    PRIFDDINAS(price = 5000,
+               anchor = Position(2263, 3329),
+               regions = setOf(8755, 8756, 9011, 9012, 8499, 8500, 8501, 8502, 8757, 8758, 9013, 9014),
+               bankAnchors = listOf(Position(2231, 3352), Position(2232, 3352), Position(2234, 3352),
+                                    Position(2232, 3358), Position(2234, 3358),
+                                    Position(2272, 3306), Position(2272, 3307), Position(2272, 3308))),
+
+    /**
+     * Zul-Andra and the shrine of Zulrah in the swamp east of it. The way there leads through Tyras Camp, and the bank
+     * of Lletya is the nearest.
+     */
+    ZUL_ANDRA(price = 5000,
+              anchor = Position(2200, 3056),
+              regions = setOf(8495, 8751, 9007),
+              bankAnchors = TIRANNWN.bankAnchors),
+
+    /**
+     * Corsair Cove, its resource area and the Myths' Guild, south of the Feldip Hills. The bank chest is upstairs in the
+     * guild.
+     */
+    CORSAIR_COVE(price = 2500,
+                 anchor = Position(2570, 2860),
+                 regions = setOf(9515, 9516, 9517, 9518, 9771, 9772, 9773, 10027, 10028, 10029, 10283, 10284, 10285,
+                                 10539, 10540, 10541, 10797),
+                 bankAnchors = listOf(Position(2465, 2849, 1))),
+
+    /**
+     * Ver Sinhaza with the entrance of the Theatre of Blood, and the coast around it.
+     */
+    VER_SINHAZA(price = 5000,
+                anchor = Position(3650, 3219),
+                regions = setOf(14641, 14642, 14897, 14898),
+                bankAnchors = listOf(Position(3649, 3207), Position(3651, 3207), Position(3652, 3207))),
+
+    /**
+     * Slepe and the land between it and Port Phasmatys. Ver Sinhaza has the nearest bank.
+     */
+    SLEPE(price = 5000,
+          anchor = Position(3720, 3345),
+          regions = setOf(14643, 14899, 14900, 14901, 15153, 15154, 15155, 15156, 15157),
+          bankAnchors = VER_SINHAZA.bankAnchors),
+
+    /**
+     * The vampyre city of Darkmeyer and the front of Castle Drakan. The only way in on foot is through Meiyerditch.
+     */
+    DARKMEYER(price = 7500,
+              anchor = Position(3610, 3365),
+              regions = setOf(14132, 14388, 14389, 14644, 14645),
+              bankAnchors = listOf(Position(3603, 3368), Position(3604, 3368), Position(3605, 3368),
+                                   Position(3607, 3368)),
+              safe = false),
     ENTRANA(price = 2500,
             anchor = Position(2866, 3336),
             regions = setOf(11316, 11060)),
@@ -270,9 +330,12 @@ enum class Zone(val price: Int,
                                        Position(2727, 3494, 0),
                                        Position(2724, 3494, 0)),
                   parts = listOf(SimpleBoxArea.of(2752, 3472, 2795, 3519, -1))),
+    /**
+     * The Piscatoris Fishing Colony, with the peninsula south of it.
+     */
     PISCATORIS_FISHING_COLONY(price = 7500,
                               anchor = Position(2335, 3687),
-                              regions = setOf(9273),
+                              regions = setOf(9273, 9015, 9016, 9017, 9271, 9272, 9528),
                               bankAnchors = listOf(Position(2330, 3691))),
     /**
      * Catherby's coast, northern trees and farming plots. Camelot castle is assigned to Seers by an exact part.

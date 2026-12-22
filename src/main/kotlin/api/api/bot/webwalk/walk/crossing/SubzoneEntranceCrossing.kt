@@ -2,12 +2,13 @@ package api.bot.webwalk.walk.crossing
 
 import api.bot.webwalk.plan.PlanLeg
 import api.bot.webwalk.walk.LegContext
+import game.content.waterbirth.Waterbirth
 import game.obj.entrances.SwampCaveEntrance
 import game.obj.entrances.WaterfallApproach
 import io.luna.game.model.mob.Player
 
 /**
- * Uses native personal-rope and Waterfall approach interactions.
+ * Uses native personal-rope, Waterfall approach and Waterbirth ladder interactions.
  * Resources are checked again after walking. These crossings never move the bot
  * directly: normal object/item messages invoke the same native actions as a player's clicks.
  *
@@ -39,10 +40,12 @@ object SubzoneEntranceCrossing : CrossingHandler {
                 bot.output.useItemOnObject(index, WaterfallApproach.ROPE, obj)
                 return if (context.awaitArrival(leg, 0)) null else "did not cross with the Waterfall rope"
             }
-            2010, WaterfallApproach.RAFT, WaterfallApproach.BARREL -> Unit
+            2010, WaterfallApproach.RAFT, WaterfallApproach.BARREL, Waterbirth.IRON_LADDER -> Unit
             else -> return "unsupported native entrance $id"
         }
-        if (!context.handler.interactions.interactOnLeg(1, obj) && !context.arrived(leg, 0))
+        // The first option of the iron ladder asks for the direction, and the third one climbs down.
+        val option = if (id == Waterbirth.IRON_LADDER) 3 else 1
+        if (!context.handler.interactions.interactOnLeg(option, obj) && !context.arrived(leg, 0))
             return "could not use native entrance $id"
         return if (context.awaitArrival(leg, 0)) null else "native entrance $id did not reach ${leg.to}"
     }

@@ -1,0 +1,119 @@
+package api.bot.webwalk.generate
+
+import api.bot.webwalk.model.EdgeType
+import api.bot.webwalk.model.Requirements
+import api.bot.webwalk.walk.crossing.AreaPassageCrossing
+import api.predef.*
+import engine.obj.LadderDestination
+import game.obj.crossings.AreaCrossing
+import game.obj.crossings.CrossingRule
+import game.obj.crossings.ImportedObjects
+import game.obj.crossings.MeiyerditchBoat
+import game.obj.entrances.SacrificialBoat
+import game.obj.entrances.ScurriusLair
+import io.luna.game.model.Position
+import io.luna.game.model.mob.interact.InteractionPolicy
+import io.luna.game.model.`object`.GameObject
+
+/**
+ * The ways through the imported areas that are not doors, ladders or stairs: every [AreaCrossing], the boats of
+ * Meiyerditch and Zul-Andra, and the lair of Scurrius. Each is one click that takes the bot from one tile to another.
+ *
+ * @author cbartram
+ */
+internal object AreaPassageSpec {
+
+    /**
+     * One way through, in one direction.
+     *
+     * @property objectIds The numbers of the objects that are clicked.
+     * @property from Where the bot stands to click.
+     * @property to Where it ends up.
+     * @property option The menu option that leads through, from 1.
+     * @property policy How near an object the bot must be.
+     * @property requirements What it asks for.
+     */
+    class Passage(val objectIds: Set<Int>, val from: Position, val to: Position, val option: Int = 1,
+                  val policy: InteractionPolicy = InteractionPolicy.STANDARD_SIZE,
+                  val requirements: Requirements = Requirements.NONE) {
+
+        /**
+         * Finds the nearest of [objects] that a click from [from] reaches.
+         */
+        fun target(objects: Collection<GameObject>): GameObject? =
+            objects.filter { it.id in objectIds && world.collisionManager.reached(from, it, policy) }
+                .minWithOrNull(compareBy({ it.position.computeLongestDistance(from) }, { it.position.x }, { it.position.y }))
+    }
+
+    /**
+     * The time to click and to be on the way, in ticks, on top of a tick for each tile.
+     */
+    private const val CLICK_TICKS = 4
+
+    /**
+     * Every way through, in both directions where there is a way back.
+     */
+    val ALL: List<Passage> by lazy {
+        AreaCrossing.values().flatMap { crossing ->
+            crossing.lanes.flatMap { lane ->
+                listOf(true to (lane.outside to lane.inside), false to (lane.inside to lane.outside))
+                    .map { (entering, ends) ->
+                        Passage(crossing.ids, ends.first, ends.second, crossing.option, crossing.policy,
+                                requirements(crossing, entering))
+                    }
+            }
+        } + listOf(
+            Passage(setOf(MeiyerditchBoat.BURGH_BOAT), MeiyerditchBoat.BURGH_LANDING, MeiyerditchBoat.MEIYERDITCH_LANDING),
+            Passage(setOf(17955, 17961).map(ImportedObjects::number).toSet(), MeiyerditchBoat.MEIYERDITCH_LANDING,
+                    MeiyerditchBoat.BURGH_LANDING, policy = MeiyerditchBoat.POLICY),
+            Passage(ScurriusLair.bars().toSet(), ScurriusLair.OUTSIDE, ScurriusLair.INSIDE),
+            Passage(ScurriusLair.water().toSet(), ScurriusLair.INSIDE, ScurriusLair.OUTSIDE, option = 2),
+            Passage(SacrificialBoat.ids().toSet(), SacrificialBoat.PIER, SacrificialBoat.SHRINE,
+                    requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY))))
+    }
+
+    /**
+     * The numbers of all objects that lead through.
+     */
+    val ids: Set<Int> by lazy { ALL.flatMap { it.objectIds }.toSet() }
+
+    /**
+     * The crossings whose rule depends on the bot, by the flags of [requirements].
+     */
+    val rules: Map<String, Pair<AreaCrossing, Boolean>> = AreaCrossing.values()
+        .filter { it.rule !== CrossingRule.FREE && it.rule !== CrossingRule.SHANTAY_PASS }
+        .flatMap { listOf(flag(it, true) to (it to true), flag(it, false) to (it to false)) }.toMap()
+
+    /**
+     * What a bot needs for [crossing]. A Shantay pass counts as the coins that the guard at the gate sells it
+     * for, so that a trip takes them along.
+     */
+    private fun requirements(crossing: AreaCrossing, entering: Boolean): Requirements = when (crossing.rule) {
+        CrossingRule.FREE -> Requirements.NONE
+        CrossingRule.SHANTAY_PASS -> if (entering) Requirements(coins = CrossingRule.PASS_PRICE) else Requirements.NONE
+        else -> Requirements(flags = setOf(flag(crossing, entering)))
+    }
+
+    private fun flag(crossing: AreaCrossing, entering: Boolean) =
+        "${if (entering) "enter" else "leave"}_${crossing.name.lowercase()}"
+
+    /**
+     * Makes a crossing of every way through whose object is among [objects] and whose ends can be stood on. A cache
+     * without the areas has none of them.
+     */
+    fun gather(objects: List<GameObject>, report: GenerationReport,
+               canLand: (Position) -> Boolean = LadderDestination::canLand): List<GeneratedObstacle> =
+        ALL.mapNotNull { passage ->
+            val target = passage.target(objects)
+            if (target == null || !canLand(passage.from) || !canLand(passage.to)) {
+                report.skipped += "area passage from ${passage.from} to ${passage.to}: no object in reach or no landing"
+                null
+            } else {
+                report.count("area passages")
+                val tiles = passage.from.computeLongestDistance(passage.to).coerceAtMost(CLICK_TICKS * 2)
+                GeneratedObstacle(EdgeType.CROSSING, target.id, target.position, passage.from, passage.to,
+                                  handler = AreaPassageCrossing.ID, cost = CLICK_TICKS + tiles, bidirectional = false,
+                                  requirements = passage.requirements)
+            }
+        }
+}

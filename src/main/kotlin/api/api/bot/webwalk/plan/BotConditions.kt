@@ -32,9 +32,11 @@ import api.bot.webwalk.walk.crossing.TrollClimbingCrossing
 import api.bot.webwalk.walk.crossing.NativeAccessCrossing
 import api.bot.webwalk.walk.crossing.PyramidRockSlideCrossing
 import api.bot.webwalk.walk.crossing.ApeGateCrossing
+import api.bot.webwalk.walk.crossing.AreaPassageCrossing
 import api.bot.webwalk.walk.crossing.YanilleDungeonCrossing
 import api.bot.webwalk.walk.crossing.ZanarisCrossing
 import api.bot.webwalk.walk.crossing.NativeAgilityShortcutCrossing
+import api.bot.webwalk.generate.AreaPassageSpec
 import api.bot.webwalk.generate.NativeAgilityShortcutSpec
 import engine.bank.QuestBank
 import game.item.greegree.Greegree
@@ -117,6 +119,7 @@ object BotConditions {
                       NativeAccessCrossing.ICE_QUEEN_ROCKSLIDE_READY to IceQueenRockSlide::canTraverse,
                       ApeGateCrossing.GREEGREE_READY to { bot: Bot -> Greegree.held(bot) != null ||
                           Greegree.ITEMS.keys.any { bot.inventory.contains(it) } },
+                      AreaPassageCrossing.SHRINE_READY to AreaPassageCrossing::canLeaveShrine,
                       SLASH_WEB to { bot: Bot -> Web.blade(bot) != null },
                       ZanarisCrossing.ENTRY_READY to ZanarisCrossing::canEnter,
                       KharaziJungleCrossing.READY to { bot: Bot -> KharaziJungleCrossing.ready(bot) },
@@ -138,6 +141,9 @@ object BotConditions {
                               bot.inventory.contains(1523) }) +
                 BrimhavenDungeonAccess.passages.filter { it.needsAbility }.associate { passage ->
                     BrimhavenCrossing.flag(passage) to { bot: Bot -> BrimhavenDungeonAccess.canTraverse(bot, passage) }
+                } +
+                AreaPassageSpec.rules.mapValues { (_, crossing) ->
+                    { bot: Bot -> crossing.first.rule.allows(bot, crossing.second) }
                 } +
                 YanilleDungeonCrossing.LEVELS.associate { level ->
                     YanilleDungeonCrossing.flag(level) to { bot: Bot -> YanilleDungeonCrossing.ready(bot, level) }

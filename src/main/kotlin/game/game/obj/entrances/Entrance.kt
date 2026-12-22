@@ -328,7 +328,7 @@ enum class Entrance(val id: Int,
 
     // Sophanem, the hole out through the east wall and the rock back in (Icthlarin's Little Helper).
     // TODO Once Icthlarin's Little Helper is added, the rock only opens once the Wanderer has hypnotised the player.
-    SOPHANEM_HOLE(id = 6620, landing = tile(3321, 2858)),
+    SOPHANEM_HOLE(id = 6620, landing = tile(3321, 2858), useFrom = listOf(Position(3320, 2796))),
     SOPHANEM_ROCK(id = 6621, landing = tile(3319, 2796), delay = 5),
 
     // The Shadow Dungeon's ladder, which only shows while the ring of visibility is worn (Desert Treasure).

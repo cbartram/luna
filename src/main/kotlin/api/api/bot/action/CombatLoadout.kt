@@ -13,6 +13,7 @@ import game.skill.magic.RuneRequirement
 import game.skill.magic.EquipmentRequirement
 import game.skill.magic.Staff
 import game.content.mageArena.MageArena
+import game.item.degradable.jewellery.TeleportJewellery
 import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.def.EquipmentDefinition
@@ -101,6 +102,13 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
             }
             return candidates[selected.equipment[Equipment.WEAPON]]
         }
+
+        /**
+         * Whether [worn] passes for the [selected] piece of an outfit. Teleport jewellery always does, since a teleport
+         * on the way takes it off, and changes its id with the charge.
+         */
+        fun passesFor(worn: Int?, selected: Int?): Boolean = worn == selected ||
+            selected != null && TeleportJewellery.entries.any { selected in it.items }
 
         /**
          * Counts physical equipment and inventory stock, excluding all banked supplies.

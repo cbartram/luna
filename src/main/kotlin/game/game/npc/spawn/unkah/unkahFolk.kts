@@ -3,10 +3,6 @@ package game.npc.spawn.unkah
 import api.predef.*
 import game.npc.spawn.GeneralStore
 import game.npc.spawn.Townsfolk
-import game.npc.spawn.shantayPass.ShantayPass
-import game.obj.crossings.CrossingRule
-import io.luna.game.model.item.Item
-import io.luna.util.parser.impl.ImportedNpcs
 
 /*
  * The people of the ruined port of Unkah.
@@ -30,16 +26,8 @@ Townsfolk.talk(mapOf(
     10617 to "The desert ends right here. You can stand with one foot in the sand and the other in the sea."))
 
 // The guards at the passes of Unkah sell what Shantay sells, and a single pass for its shop price.
-val GUARD = ImportedNpcs.npc(10634)
-npc1(GUARD) {
-    plr.newDialogue().npc(GUARD, "It's a long walk through the desert, and you need a pass for it. I can sell you one, and water too.").open()
+npc1(UnkahGuards.ID) {
+    plr.newDialogue().npc(UnkahGuards.ID, "It's a long walk through the desert, and you need a pass for it. I can sell you one, and water too.").open()
 }
-npc2(GUARD) { GeneralStore.open(plr, "Shantay Pass Shop") }
-npc3(GUARD) {
-    if (plr.inventory.hasSpaceFor(Item(ShantayPass.PASS)) && plr.inventory.remove(Item(995, CrossingRule.PASS_PRICE))) {
-        plr.inventory.add(Item(ShantayPass.PASS))
-        plr.sendMessage("You purchase a Shantay Pass.")
-    } else {
-        plr.sendMessage("You need ${CrossingRule.PASS_PRICE} coins and room in your pack to buy a pass.")
-    }
-}
+npc2(UnkahGuards.ID) { GeneralStore.open(plr, "Shantay Pass Shop") }
+npc3(UnkahGuards.ID) { UnkahGuards.sellPass(plr) }

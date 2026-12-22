@@ -158,8 +158,15 @@ object Banking {
         val name = definition.name
         val actions = definition.actions
         return (name.equals("Bank booth", ignoreCase = true) || isBankChest(definition)) &&
-            (actions.contains("Open") || actions.contains("Use") || actions.contains("Use-quickly"))
+            (actions.contains("Open") || actions.contains("Use") || hasQuickOption(definition))
     }
+
+    /**
+     * Whether the second option of [definition] opens the bank without a word from a banker. The booths of the imported
+     * areas call it "Bank" and have no first option.
+     */
+    fun hasQuickOption(definition: GameObjectDefinition): Boolean =
+        definition.actions.contains("Use-quickly") || definition.actions.getOrNull(1) == "Bank"
 
     /**
      * Whether the definition represents a bank chest, including the Shantay Pass chest.

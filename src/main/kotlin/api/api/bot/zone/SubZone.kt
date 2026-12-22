@@ -9,6 +9,8 @@ import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import game.item.teleport.SpadeDigSpot
 import game.obj.doors.BrassKeyDoor
 import game.obj.doors.TaverleyJailDoor
+import game.obj.entrances.ScurriusLair
+import game.skill.agility.IsafdarForest
 import game.skill.agility.shortcut.AgilityShortcut
 import game.skill.agility.yanille.YanilleDungeon
 import game.skill.thieving.lockedDoor.ChaosDruidTowerDoorAction
@@ -3478,7 +3480,136 @@ enum class SubZone(
     FALADOR_WEST_FIREMAKING(
         inside = Position(2951, 3375),
         area = SimpleBoxArea.of(2937, 3357, 2963, 3381),
-        parent = { FALADOR });
+        parent = { FALADOR }),
+
+    /**
+     * Tyras Camp on the coast south of Isafdar, behind three passages through the dense forest.
+     */
+    TYRAS_CAMP(
+        inside = Position(2186, 3147),
+        area = SimpleBoxArea.of(2176, 3138, 2200, 3162),
+        parent = { TIRANNWN }),
+
+    /**
+     * The town of Zul-Andra, south of Tyras Camp.
+     */
+    ZUL_ANDRA_TOWN(
+        inside = Position(2200, 3056),
+        area = SimpleBoxArea.of(2183, 3044, 2213, 3070),
+        parent = { ZUL_ANDRA }),
+
+    /**
+     * The shrine of Zulrah. A boat from Zul-Andra leads in, and only a teleport leads out.
+     */
+    ZULRAH_SHRINE(
+        inside = Position(2268, 3069),
+        area = SimpleBoxArea.of(2262, 3067, 2274, 3071),
+        parent = { ZUL_ANDRA }),
+
+    /**
+     * The middle of Prifddinas, around the Tower of Voices.
+     */
+    PRIFDDINAS_CENTRE(
+        inside = Position(2263, 3329),
+        area = SimpleBoxArea.of(2240, 3304, 2288, 3352),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The fishing village of Gwenith, north of Prifddinas.
+     */
+    GWENITH(
+        inside = Position(2204, 3407),
+        area = SimpleBoxArea.of(2188, 3396, 2224, 3424),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The town of Corsair Cove, below the rocks of the Feldip Hills.
+     */
+    CORSAIR_COVE_TOWN(
+        inside = Position(2570, 2860),
+        area = SimpleBoxArea.of(2542, 2836, 2602, 2872),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * The resource area west of Corsair Cove, which needs level 30 Agility and Dragon Slayer.
+     */
+    CORSAIR_COVE_RESOURCE_AREA(
+        inside = Position(2480, 2888),
+        area = SimpleBoxArea.of(2464, 2880, 2487, 2904),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * The ground floor of the Myths' Guild.
+     */
+    MYTHS_GUILD(
+        inside = Position(2457, 2855),
+        area = SimpleBoxArea.of(2445, 2836, 2468, 2860),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * The entrance of the Theatre of Blood in Ver Sinhaza.
+     */
+    THEATRE_OF_BLOOD_ENTRANCE(
+        inside = Position(3675, 3219),
+        area = SimpleBoxArea.of(3660, 3208, 3677, 3230),
+        parent = { VER_SINHAZA }),
+
+    /**
+     * The town of Slepe in the east of Morytania.
+     */
+    SLEPE_TOWN(
+        inside = Position(3735, 3320),
+        area = SimpleBoxArea.of(3696, 3296, 3752, 3368),
+        parent = { SLEPE }),
+
+    /**
+     * The market of Darkmeyer with its bank.
+     */
+    DARKMEYER_MARKET(
+        inside = Position(3610, 3365),
+        area = SimpleBoxArea.of(3596, 3352, 3628, 3376),
+        parent = { DARKMEYER }),
+
+    /**
+     * The lair of Scurrius, behind the broken bars at the east end of the Varrock Sewers.
+     */
+    SCURRIUS_LAIR(
+        inside = Position(3298, 9868),
+        entrance = { ScurriusLair.OUTSIDE },
+        area = SimpleBoxArea.of(3290, 9858, 3307, 9877),
+        parent = { VARROCK }),
+
+    /**
+     * The woods on the peninsula south of the Piscatoris Fishing Colony.
+     */
+    PISCATORIS_WOODS(
+        inside = Position(2340, 3600),
+        area = SimpleBoxArea.of(2312, 3568, 2368, 3632),
+        parent = { PISCATORIS_FISHING_COLONY }),
+
+    /**
+     * The merchant city of Menaphos, west of Sophanem.
+     */
+    MENAPHOS(
+        inside = Position(3230, 2780),
+        area = SimpleBoxArea.of(3200, 2756, 3260, 2809),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * The town of Unkah on the south western coast of the desert, with a bank chest.
+     */
+    UNKAH(
+        inside = Position(3149, 2839),
+        area = SimpleBoxArea.of(3136, 2820, 3192, 2860),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * The Necropolis south of Sophanem, before the pyramid of the Tombs of Amascut.
+     */
+    TOMBS_OF_AMASCUT_ENTRANCE(
+        inside = Position(3355, 2711),
+        area = SimpleBoxArea.of(3336, 2696, 3376, 2728),
+        parent = { KHARIDIAN_DESERT });
 
     companion object {
 
@@ -3605,6 +3736,13 @@ enum class SubZone(
                 "the Yanille Dungeon monkey bars need level $YANILLE_BARS_LEVEL Agility"
             bot.hitpoints.level <= YanilleDungeon.fallDamage(bot) ->
                 "Hitpoints are too low to survive a Yanille Dungeon fall"
+            else -> null
+        }
+
+        TYRAS_CAMP, ZUL_ANDRA_TOWN, ZULRAH_SHRINE -> when {
+            bot.subZones.any { it == TYRAS_CAMP || it == ZUL_ANDRA_TOWN || it == ZULRAH_SHRINE } -> null
+            bot.agility.level < IsafdarForest.REQUIRED_LEVEL ->
+                "the dense forest needs level ${IsafdarForest.REQUIRED_LEVEL} Agility"
             else -> null
         }
 
