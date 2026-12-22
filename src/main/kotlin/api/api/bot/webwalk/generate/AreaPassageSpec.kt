@@ -85,7 +85,8 @@ internal object AreaPassageSpec {
         .flatMap { listOf(flag(it, true) to (it to true), flag(it, false) to (it to false)) }.toMap()
 
     /**
-     * What a bot needs for [crossing]. The toll of a Shantay pass counts as coins, so that a trip takes them along.
+     * What a bot needs for [crossing]. A Shantay pass counts as the coins that the guard at the gate sells it
+     * for, so that a trip takes them along.
      */
     private fun requirements(crossing: AreaCrossing, entering: Boolean): Requirements = when (crossing.rule) {
         CrossingRule.FREE -> Requirements.NONE

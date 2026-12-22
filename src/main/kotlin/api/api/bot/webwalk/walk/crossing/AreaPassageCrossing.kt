@@ -1,5 +1,6 @@
 package api.bot.webwalk.walk.crossing
 
+import api.bot.Suspendable.waitFor
 import api.bot.webwalk.generate.AreaPassageSpec
 import api.bot.webwalk.plan.PlanLeg
 import api.bot.webwalk.plan.TeleportAvailability
@@ -7,6 +8,8 @@ import api.bot.webwalk.walk.LegContext
 import api.bot.webwalk.walk.WebWalker
 import api.predef.*
 import api.predef.ext.*
+import game.npc.spawn.shantayPass.ShantayPass
+import game.npc.spawn.unkah.UnkahGuards
 import game.skill.agility.IsafdarForest
 import game.skill.agility.shortcut.ShortcutMoves
 import io.luna.game.model.mob.bot.Bot
@@ -32,6 +35,16 @@ object AreaPassageCrossing : CrossingHandler {
     private val TIMEOUT = 20.seconds
 
     /**
+     * The option of a bot's click that reaches "Buy-pass", because the third one is an attack.
+     */
+    private const val BUY_PASS = 4
+
+    /**
+     * How far from the gate, in tiles, its guard is looked for. The guards stroll two tiles about.
+     */
+    private const val GUARD_DISTANCE = 8
+
+    /**
      * Whether [bot] carries a teleport, which is the only way out of Zulrah's shrine. The Agility level that leads to
      * the boat is looked at first, because it is cheap and most bots lack it. Teleports in the bank do not count, so a
      * script that goes there has to take one along.
@@ -48,10 +61,29 @@ object AreaPassageCrossing : CrossingHandler {
         val bot = context.bot
         if (context.arrived(leg, 0)) return null
         context.walk(leg.from, 0)?.let { return it }
+        if (passage.requirements.coins > 0 && !bot.inventory.contains(ShantayPass.PASS)) {
+            buyPass(context, leg)?.let { return it }
+            context.walk(leg.from, 0)?.let { return it }
+        }
         if (!context.closeLeftoverWindows() || !ShortcutMoves.ready(bot)) return "the bot is not free to cross"
         val target = context.find(position, id) ?: return "there is no object $id at $position"
         if (!world.collisionManager.reached(bot, target, passage.policy)) return "object $id is out of reach of ${leg.from}"
         if (!bot.output.sendObjectInteraction(passage.option, target)) return "could not click object $id"
         return if (context.awaitArrival(leg, 0, TIMEOUT)) null else "object $id did not lead to ${leg.to}"
+    }
+
+    /**
+     * Buys a Shantay pass from the guard at the gate that [leg] starts at.
+     *
+     * @return `null` if the bot has a pass now, or why it doesn't.
+     */
+    private suspend fun buyPass(context: LegContext, leg: PlanLeg): String? {
+        val guard = context.findNpc(leg.from, setOf(UnkahGuards.ID), GUARD_DISTANCE) ?: return "no guard sells passes near ${leg.from}"
+        if (!context.closeLeftoverWindows()) return "another window is open before buying a Shantay pass"
+        val hasPass = { context.bot.inventory.contains(ShantayPass.PASS) }
+        // A guard who strolls off after the sale makes the click look like a failure.
+        val clicked = context.handler.interactions.interactOnLeg(BUY_PASS, guard)
+        val bought = hasPass() || clicked && waitFor(LegContext.ACTION_TIMEOUT) { hasPass() }
+        return if (bought) null else "the guard did not sell a Shantay pass"
     }
 }

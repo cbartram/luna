@@ -60,10 +60,8 @@ class AreaCrossingTest {
         assertTrue(rule.admit(player, true))
         assertFalse(player.inventory.contains(ShantayPass.PASS))
         player.inventory.add(Item(995, 9))
-        assertTrue(rule.admit(player, true))
-        assertEquals(4, player.inventory.computeAmountForId(995))
-        assertFalse(rule.admit(player, true))
-        assertEquals(4, player.inventory.computeAmountForId(995))
+        assertFalse(rule.admit(player, true), "the guard sells passes, not the gate")
+        assertEquals(9, player.inventory.computeAmountForId(995))
     }
 
     @Test
@@ -73,9 +71,11 @@ class AreaCrossingTest {
         assertFalse(rule.allows(player, true))
         assertTrue(rule.allows(player, false))
         player.inventory.add(Item(995, CrossingRule.PASS_PRICE))
+        assertFalse(rule.allows(player, true), "the guard sells passes, not the gate")
+        player.inventory.add(Item(ShantayPass.PASS))
         assertTrue(rule.allows(player, true))
         assertTrue(rule.allows(player, true))
-        assertEquals(CrossingRule.PASS_PRICE, player.inventory.computeAmountForId(995))
+        assertTrue(player.inventory.contains(ShantayPass.PASS))
     }
 
     @Test
