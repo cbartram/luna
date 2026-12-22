@@ -38,8 +38,8 @@ on(ServerLaunchEvent::class) {
             }
         }
 
-        // Add listeners for "Use-quickly"
-        if (Banking.bankingDefinition(id)?.actions?.contains("Use-quickly") == true) {
+        // Add listeners for "Use-quickly" and "Bank"
+        if (Banking.bankingDefinition(id)?.let(Banking::hasQuickOption) == true) {
             object2(id) {
                 if (questBank?.passes(plr) != false) plr.bank.open()
             }

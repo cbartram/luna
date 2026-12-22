@@ -9,6 +9,7 @@ import io.luna.game.model.mob.MobDeathAction
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.ExactMovement
 import io.luna.game.model.mob.interact.InteractionPolicy
+import io.luna.game.model.mob.interact.InteractionType
 import io.luna.game.model.`object`.GameObject
 import io.luna.game.model.`object`.ObjectDirection
 import io.luna.game.model.path.PathResultType
@@ -23,13 +24,38 @@ import io.luna.game.model.path.route.RouteStrategy
 object IsafdarForest {
 
     const val REQUIRED_LEVEL = 56
-    val IDS = setOf(3937, 3938, 3939)
+
+    /**
+     * The passages by the way the player gets through: a low wall, a squeeze between two trunks and a sidestep. The last
+     * number of the first two is one of the three passages in a row between Isafdar and Tyras Camp.
+     */
+    private val LOW_WALLS = setOf(3937, 3999)
+    private val DOUBLE_SQUEEZES = setOf(3938, 3998)
+    private val SIDE_SQUEEZES = setOf(3939)
+    val IDS = LOW_WALLS + DOUBLE_SQUEEZES + SIDE_SQUEEZES
+
+    /**
+     * The passage at the west edge of Tyras Camp, the only way on foot to Port Tyras and Zul-Andra. Shrubs cover the
+     * tiles before and behind it, so it leads along its south side, from the coast to the camp.
+     */
+    private val TYRAS_COAST = Position(2173, 3156)
+    private val COAST_SIDE = Position(2173, 3155)
+    private val CAMP_SIDE = Position(2176, 3155)
+
+    /**
+     * How near [forest] a player must come. The camp's side of the passage to the coast only touches a corner of it, so
+     * that one counts tiles from its south west corner.
+     */
+    fun policy(forest: GameObject): InteractionPolicy =
+        if (forest.position == TYRAS_COAST) InteractionPolicy(InteractionType.DISTANCE, 3) else InteractionPolicy.STANDARD_SIZE
 
     /**
      * Finds the native start and finish tiles on opposite sides of the rotated woodland object.
      */
     fun sides(position: Position, direction: ObjectDirection): Pair<Position, Position> =
-        if (direction == ObjectDirection.NORTH || direction == ObjectDirection.SOUTH) {
+        if (position == TYRAS_COAST) {
+            COAST_SIDE to CAMP_SIDE
+        } else if (direction == ObjectDirection.NORTH || direction == ObjectDirection.SOUTH) {
             position.translate(-1, 1) to position.translate(2, 1)
         } else {
             position.translate(1, -1) to position.translate(1, 2)
@@ -40,7 +66,9 @@ object IsafdarForest {
      */
     fun route(forest: GameObject, from: Position): Pair<Position, Position> {
         val (first, second) = sides(forest.position, forest.direction)
-        val forward = if (forest.direction == ObjectDirection.NORTH || forest.direction == ObjectDirection.SOUTH) {
+        val forward = if (forest.position == TYRAS_COAST) {
+            from.x < CAMP_SIDE.x - 1
+        } else if (forest.direction == ObjectDirection.NORTH || forest.direction == ObjectDirection.SOUTH) {
             from.x < forest.position.x
         } else {
             from.y < forest.position.y
@@ -61,7 +89,7 @@ object IsafdarForest {
                 .thenBy { it.x }.thenBy { it.y })
         return candidates.firstOrNull { stand ->
             route(forest, stand).first == start && LadderDestination.canLand(stand) &&
-                collision.reached(stand, forest, InteractionPolicy.STANDARD_SIZE) &&
+                collision.reached(stand, forest, policy(forest)) &&
                 (stand == start || pathfinder.find(start, stand).type == PathResultType.COMPLETE)
         }
     }
@@ -74,15 +102,17 @@ object IsafdarForest {
             !Agility.checkLevel(plr, REQUIRED_LEVEL)) return
         // TODO Once Regicide exists, passing the forest also needs the elven tracker's directions.
         val (start, destination) = route(forest, plr.position)
-        if (plr.position.computeLongestDistance(start) > AgilityApproach.RADIUS) return
+        // A click on the passage to the coast also counts from its north side, which is one tile further from the start.
+        val radius = AgilityApproach.RADIUS + if (forest.position == TYRAS_COAST) 1 else 0
+        if (plr.position.computeLongestDistance(start) > radius) return
         val animation = when (forest.id) {
-            3937 -> 839
-            3938 -> 749
+            in LOW_WALLS -> 839
+            in DOUBLE_SQUEEZES -> 749
             else -> 1237
         }
         val sound = when (forest.id) {
-            3937 -> Sound.FOREST_LOWWALL
-            3938 -> Sound.FOREST_DOUBLESQUEEZE
+            in LOW_WALLS -> Sound.FOREST_LOWWALL
+            in DOUBLE_SQUEEZES -> Sound.FOREST_DOUBLESQUEEZE
             else -> Sound.FOREST_SIDESQUEEZE
         }
         val enter = {
@@ -94,7 +124,7 @@ object IsafdarForest {
                 plr.submitAction(AgilityAction(plr, listOf(AgilityStep(destination, 4, animation = animation,
                     animationTick = 1, moveStart = 30, moveEnd = 94,
                     exactStart = start, begin = { IsafdarForestMerge.send(plr, forest) },
-                    sounds = listOf(AgilitySound(sound, delayCycles = if (forest.id == 3939) 40 else 30)))),
+                    sounds = listOf(AgilitySound(sound, delayCycles = if (forest.id in SIDE_SQUEEZES) 40 else 30)))),
                     "You make your way through the dense forest.", valid = {
                         plr.canTraverseIsafdar() && plr.position == entry && forest.state == EntityState.ACTIVE &&
                             forest.isVisibleTo(plr)

@@ -1,6 +1,9 @@
 package game.obj.crossings
 
 import api.bot.script.InventoryProductionFixtures
+import api.bot.webwalk.generate.AreaPassageSpec
+import api.bot.webwalk.plan.BotConditions
+import api.predef.agility
 import api.predef.ext.*
 import game.npc.spawn.shantayPass.ShantayPass
 import io.luna.game.model.Position
@@ -11,6 +14,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.`when`
 
 /**
  * Checks which way a click leads through the crossings of the imported areas, and what they ask for.
@@ -60,5 +64,38 @@ class AreaCrossingTest {
         assertEquals(4, player.inventory.computeAmountForId(995))
         assertFalse(rule.admit(player, true))
         assertEquals(4, player.inventory.computeAmountForId(995))
+    }
+
+    @Test
+    fun askingWhetherSomebodyMayCrossTakesNoToll() {
+        val player = InventoryProductionFixtures.bot()
+        val rule = AreaCrossing.UNKAH_PASSES.rule
+        assertFalse(rule.allows(player, true))
+        assertTrue(rule.allows(player, false))
+        player.inventory.add(Item(995, CrossingRule.PASS_PRICE))
+        assertTrue(rule.allows(player, true))
+        assertTrue(rule.allows(player, true))
+        assertEquals(CrossingRule.PASS_PRICE, player.inventory.computeAmountForId(995))
+    }
+
+    @Test
+    fun levelsAreOnlyAskedForOnTheWayIn() {
+        val player = InventoryProductionFixtures.bot()
+        `when`(player.agility.level).thenReturn(9)
+        val rule = AreaCrossing.CORSAIR_COVE_ROCKS.rule
+        assertFalse(rule.allows(player, true))
+        assertTrue(rule.allows(player, false))
+        `when`(player.agility.level).thenReturn(10)
+        assertTrue(rule.allows(player, true))
+    }
+
+    @Test
+    fun everyRuleOfACrossingIsAFlagThatBotsKnow() {
+        for (passage in AreaPassageSpec.ALL) {
+            assertTrue(BotConditions.flags.containsAll(passage.requirements.flags), "${passage.requirements.flags}")
+        }
+        val toll = AreaPassageSpec.ALL.filter { it.requirements.coins > 0 }
+        assertEquals(AreaCrossing.UNKAH_PASSES.lanes.map { it.outside to it.inside }.toSet(),
+                     toll.map { it.from to it.to }.toSet())
     }
 }

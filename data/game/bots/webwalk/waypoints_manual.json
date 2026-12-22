@@ -61,6 +61,7 @@
     { "id": "deep_wilderness_dungeon_west_corridor", "pos": [3020, 10330, 0] },
     { "id": "waterbirth_dungeon_south_passage", "pos": [1849, 4361, 1] },
     { "id": "waterbirth_dungeon_north_west_passage", "pos": [1863, 4401, 1] },
-    { "id": "waterbirth_dungeon_north_passage", "pos": [1877, 4411, 1] }
+    { "id": "waterbirth_dungeon_north_passage", "pos": [1877, 4411, 1] },
+    { "id": "varrock_sewers_east_passage", "pos": [3268, 9870, 0] }
   ]
 }

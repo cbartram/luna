@@ -73,3 +73,14 @@ is put on the surface, where that map has an empty lawn, so players walk in thro
 
 There are no NPCs or shops in the new areas. The way in and out of the lair of Scurrius has a script of its own, in
 `src/main/kotlin/game/game/obj/entrances/ScurriusLair.kt`.
+
+## Bots
+
+Bots plan their trips on a graph that the server makes from the map at every start. A new area is part of it once
+something in it is named:
+
+* Lanes of `AreaCrossing` become ways for bots by themselves. Other scripted ways in need an entry in
+  `src/main/kotlin/api/api/bot/webwalk/generate/AreaPassageSpec.kt`.
+* A `Zone` or `SubZone` gives the area a place to go to. Banks have to be listed in the `bankAnchors` of a zone.
+* Corridors of more than 25 tiles without a waypoint need one in `data/game/bots/webwalk/waypoints_manual.json`.
+* `NewAreaRoutesTest` walks from the 377 map into every area and out again. Add new areas to `NewAreaRoutes`.

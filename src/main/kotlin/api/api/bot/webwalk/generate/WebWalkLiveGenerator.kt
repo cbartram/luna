@@ -108,6 +108,13 @@ object WebWalkLiveGenerator {
     private val AGILITY_COURSE_LADDERS = setOf(Position(2532, 3545), Position(2532, 3545, 1))
 
     /**
+     * The tile to climb stairs from, by their position, where others beside them are cut off from the rest of the floor:
+     * the pool below the Ectofuntus, and the way down from the bank of the Myths' Guild.
+     */
+    private val STAIR_APPROACHES = mapOf(Position(3684, 9887, 1) to Position(3686, 9886, 1),
+                                         Position(2455, 2836, 1) to Position(2456, 2839, 1))
+
+    /**
      * How far from a seed, in tiles, a tile to stand on is looked for.
      */
     private const val SNAP_RADIUS = 4
@@ -235,6 +242,7 @@ object WebWalkLiveGenerator {
         val climbs = ArrayList<GeneratedObstacle>()
         val leavingPlanks = ArrayList<GameObject>()
         val billTeachPlanks = ArrayList<GameObject>()
+        val areaPassages = ArrayList<GameObject>()
         val trapdoors = HashMap<Int, Hatch>()
         for (trapdoor in Hatch.ALL) {
             trapdoor.closed?.let { trapdoors[it] = trapdoor }
@@ -248,6 +256,7 @@ object WebWalkLiveGenerator {
                 // Entrances come first, because they are what the game does with their ids, whatever they are called.
                 Waterbirth.Gate.entries.any { it.id == obj.id && it.position == obj.position } ||
                     obj.id == Waterbirth.BLOCKER && Waterbirth.support(obj.position) != null -> waterbirth(obj, climbs, report)
+                obj.id in AreaPassageSpec.ids -> areaPassages += obj
                 obj.id in Altar.OBJECT_TO_ALTAR || obj.id in Altar.PORTAL_TO_ALTAR -> altar(obj, climbs, report)
                 obj.id == EssenceMine.PORTAL -> essencePortal(obj, climbs, report)
                 obj.id == WildernessLever.LAVA_MAZE_DUNGEON.id -> lever(obj, WildernessLever.LAVA_MAZE_DUNGEON, climbs, report)
@@ -279,6 +288,7 @@ object WebWalkLiveGenerator {
             .ifPresent { entrance(it, climbs, report) }
         essenceWizards(climbs, report)
         climbs += AbyssRouteGenerator.gather(report, { climbingTiles(it).firstOrNull() }, ::standableNear)
+        climbs += AreaPassageSpec.gather(areaPassages, report)
         climbs += PiscatorisRouteGenerator.gather(report, ::standableNear)
         climbs += BrimhavenRouteGenerator.gather(report)
         climbs += KillerwattRouteGenerator.gather(report)
@@ -524,10 +534,8 @@ object WebWalkLiveGenerator {
      */
     private fun stairs(obj: GameObject, climbs: MutableList<GeneratedObstacle>, report: GenerationReport) {
         val tiles = climbingTiles(obj)
-        // The other side of these stairs is cut off from the cavern circuit. Use the accessible return landing.
-        val poolStairs = Position(3686, 9886, 1)
-        val approaches = if (obj.id == 5263 && obj.position == Position(3684, 9887, 1) && poolStairs in tiles)
-            listOf(poolStairs) else tiles
+        val accessible = STAIR_APPROACHES[obj.position]
+        val approaches = if (accessible != null && accessible in tiles) listOf(accessible) else tiles
         climb(EdgeType.STAIR, obj, StairDestination.directions(obj), climbs, report, approaches) { from, up ->
             StairDestination.destination(obj, from, up)
         }

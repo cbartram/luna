@@ -50,7 +50,9 @@ object ArandarCrossingSpec {
         placements = listOf(
             forest(3939, 2165, 3189, ObjectDirection.SOUTH),
             forest(3939, 2173, 3156, ObjectDirection.EAST),
+            forest(3999, 2187, 3163, ObjectDirection.EAST),
             forest(3939, 2187, 3166, ObjectDirection.EAST),
+            forest(3998, 2187, 3169, ObjectDirection.EAST),
             forest(3939, 2216, 3161, ObjectDirection.EAST),
             forest(3938, 2216, 3164, ObjectDirection.EAST),
             forest(3939, 2216, 3167, ObjectDirection.EAST),

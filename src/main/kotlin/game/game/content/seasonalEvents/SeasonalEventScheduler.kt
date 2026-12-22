@@ -30,6 +30,11 @@ object SeasonalEventScheduler {
     private const val WAVE_STEPS_PER_BATCH = 8
     private const val NEARBY_RARE_WAVE_ODDS = 10
 
+    /**
+     * Places without drops: the shrine of Zulrah has no way back, and the way to Darkmeyer leads through Meiyerditch.
+     */
+    private val OUT_OF_THE_WAY = setOf(SubZone.ZULRAH_SHRINE, SubZone.DARKMEYER_MARKET)
+
     private val logger = LogManager.getLogger()
     private val settings = Luna.settings().events()
     private var waveRunning = false
@@ -116,7 +121,7 @@ object SeasonalEventScheduler {
         var queued = 0
         var placedNearPlayers = 0
         val collision = world.collisionManager
-        zones@ for (zone in SubZone.entries.shuffled()) {
+        zones@ for (zone in (SubZone.entries - OUT_OF_THE_WAY).shuffled()) {
             if (drops.isEmpty()) break
             if (taggedZones.count(zone) >= maxTags) continue
 

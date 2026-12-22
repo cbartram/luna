@@ -16,12 +16,34 @@ import io.luna.game.model.mob.Player
  *
  * @author cbartram
  */
-fun interface CrossingRule {
+internal abstract class CrossingRule {
+
+    /**
+     * Whether [plr] meets the rule now, without telling them anything or taking a toll.
+     */
+    abstract fun allows(plr: Player, entering: Boolean): Boolean
 
     /**
      * Whether [plr] may cross now, telling them why not. Takes the toll if there is one.
      */
-    fun admit(plr: Player, entering: Boolean): Boolean
+    abstract fun admit(plr: Player, entering: Boolean): Boolean
+
+    /**
+     * A rule that asks for [what] without taking anything, and says [refusal] to players who don't have it.
+     *
+     * @param always Whether it asks on the way out too. Most don't, so that nobody is shut in.
+     */
+    private class Ask(val refusal: String, val always: Boolean = false, val what: (Player) -> Boolean) : CrossingRule() {
+        override fun allows(plr: Player, entering: Boolean) = !entering && !always || what(plr)
+
+        override fun admit(plr: Player, entering: Boolean): Boolean {
+            val allowed = allows(plr, entering)
+            if (!allowed) {
+                plr.sendMessage(refusal)
+            }
+            return allowed
+        }
+    }
 
     companion object {
 
@@ -35,15 +57,21 @@ fun interface CrossingRule {
         /**
          * Everybody may cross.
          */
-        val FREE = CrossingRule { _, _ -> true }
+        val FREE: CrossingRule = object : CrossingRule() {
+            override fun allows(plr: Player, entering: Boolean) = true
+            override fun admit(plr: Player, entering: Boolean) = true
+        }
 
         /**
          * Going into the desert takes a Shantay pass, and coming back is free. The gate sells a pass to players without
          * one, so that nobody who came in for free is shut in.
          * TODO Once the Shantay guards of Unkah are added, let them sell the passes.
          */
-        val SHANTAY_PASS = CrossingRule { plr, entering ->
-            when {
+        val SHANTAY_PASS: CrossingRule = object : CrossingRule() {
+            override fun allows(plr: Player, entering: Boolean) = !entering ||
+                plr.inventory.contains(ShantayPass.PASS) || plr.inventory.computeAmountForId(COINS) >= PASS_PRICE
+
+            override fun admit(plr: Player, entering: Boolean): Boolean = when {
                 !entering -> true
                 plr.inventory.remove(Item(ShantayPass.PASS)) -> {
                     plr.sendMessage("You hand over a Shantay pass.")
@@ -64,26 +92,26 @@ fun interface CrossingRule {
         /**
          * Meiyerditch's obstacles ask for 25 Agility, which boosts don't count towards.
          */
-        val MEIYERDITCH = CrossingRule { plr, _ ->
-            val enough = plr.agility.staticLevel >= 25
-            if (!enough) {
-                plr.sendMessage("You need an Agility level of 25 to do this.")
-            }
-            enough
+        val MEIYERDITCH: CrossingRule = Ask("You need an Agility level of 25 to do this.", always = true) {
+            it.agility.staticLevel >= 25
         }
 
         /**
          * Going in takes [level] Agility. Coming out takes none, so that nobody is shut in once a boost runs out.
          */
-        fun agilityToEnter(level: Int) = CrossingRule { plr, entering ->
-            !entering || Agility.checkLevel(plr, level)
+        fun agilityToEnter(level: Int): CrossingRule = object : CrossingRule() {
+            override fun allows(plr: Player, entering: Boolean) = !entering || plr.agility.level >= level
+            override fun admit(plr: Player, entering: Boolean) = !entering || Agility.checkLevel(plr, level)
         }
 
         /**
          * Going into the resource area of Corsair Cove takes 30 Agility and Dragon Slayer.
          */
-        val RESOURCE_AREA = CrossingRule { plr, entering ->
-            when {
+        val RESOURCE_AREA: CrossingRule = object : CrossingRule() {
+            override fun allows(plr: Player, entering: Boolean) =
+                !entering || QuestGates.passes(plr, Quest.DRAGON_SLAYER) && plr.agility.level >= 30
+
+            override fun admit(plr: Player, entering: Boolean): Boolean = when {
                 !entering -> true
                 !QuestGates.passes(plr, Quest.DRAGON_SLAYER) -> {
                     plr.sendMessage("You need to complete the Dragon Slayer quest to climb these rocks.")
