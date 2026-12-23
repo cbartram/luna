@@ -1,0 +1,135 @@
+# Fork only, keep out of upstream PRs. Builds the game cache that cache.properties names from public downloads, and
+# publishes it when a tag such as cache-243-1.1.0 is pushed. It never deploys anything: the server and the client take
+# a new version when their own cache.properties names it. See docs/CACHE.md.
+name: Cache
+
+on:
+  push:
+    tags: ["cache-*"]
+    # Without a tag it only checks that the cache in use can still be built, and that the number files belong to it.
+    branches: ["master"]
+    paths:
+      - "cache.properties"
+      - "data/tools/maps/**"
+      - "data/game/world/**/imported_*.json"
+      - ".github/workflows/cache.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      name: ${{ steps.name.outputs.name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Read the version
+        id: name
+        run: |
+          . ./cache.properties
+          echo "name=luna-cache-$revision-$version" >> "$GITHUB_OUTPUT"
+          echo "openrs2=$openrs2" >> "$GITHUB_OUTPUT"
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "cache-$revision-$version" ]]; then
+            echo "::error file=cache.properties::The tag is $GITHUB_REF_NAME, but the file says $revision-$version."
+            exit 1
+          fi
+
+      # The two downloads never change, and the Old School one has 214 MB.
+      - uses: actions/cache@v5
+        with:
+          path: build/cache-inputs
+          key: cache-inputs-${{ steps.name.outputs.openrs2 }}
+
+      - name: Build it and compare it with cache.properties
+        run: python3 -I data/tools/maps/release.py --check
+
+      # A published version never changes, so it has to pass before it is published. On master, ci.yml runs these tests.
+      - uses: actions/setup-java@v5
+        if: github.ref_type == 'tag'
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        if: github.ref_type == 'tag'
+
+      - name: Test the server with it
+        if: github.ref_type == 'tag'
+        env:
+          LUNA_REQUIRE_377_CACHE: "true"
+        run: ./gradlew test --rerun "-PcacheZip=build/${{ steps.name.outputs.name }}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.name }}
+          path: |
+            build/${{ steps.name.outputs.name }}.zip
+            cache.properties
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
+  publish:
+    name: Publish the cache
+    needs: build
+    if: github.repository == 'cbartram/luna' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: homelab
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.name }}
+
+      # A published file is never replaced, because older commits name its hash. Running a tag again is harmless: the
+      # download at the end decides whether the right file is there.
+      - name: Upload it to the bucket
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SEAWEED_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SEAWEED_SECRET_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+          # SeaweedFS does not know the checksums that newer versions of the AWS CLI add by themselves.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          if [[ -z $AWS_ACCESS_KEY_ID || -z $AWS_SECRET_ACCESS_KEY ]]; then
+            echo "::error::The homelab environment needs the secrets SEAWEED_ACCESS_KEY and SEAWEED_SECRET_KEY."
+            exit 1
+          fi
+          . ./cache.properties
+          endpoint=${url%%/luna-static/*}
+          key=${url#"$endpoint/luna-static/"}
+          if aws --endpoint-url "$endpoint" s3api head-object --bucket luna-static --key "$key" > /dev/null 2>&1; then
+            echo "::notice::Version $revision-$version is already published."
+          else
+            aws --endpoint-url "$endpoint" s3api put-object --bucket luna-static --key "$key" --body "build/$NAME.zip" \
+              --content-type application/zip --if-none-match '*'
+          fi
+          curl -fsSL --retry 10 --retry-delay 30 --retry-all-errors -o published.zip "$url"
+          echo "$sha256  published.zip" | sha256sum -c -
+
+      - name: Say what is next
+        env:
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          {
+            echo "## $NAME is published"
+            echo "1. Copy \`cache.properties\` from luna to luna-client, push it, and release a client."
+            echo "2. Push luna \`master\`. That deploys the server with the new cache."
+            echo
+            echo '```properties'
+            grep -v '^#' cache.properties
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
