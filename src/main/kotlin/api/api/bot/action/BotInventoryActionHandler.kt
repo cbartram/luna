@@ -350,7 +350,9 @@ class BotInventoryActionHandler(private val bot: Bot, private val handler: BotAc
                     repeat(10) {
                         bot.output.sendInventoryItemClick(1, index, item.id)
                         bot.naturalDelay()
-                        if (bot.healthPercent > lastHealth || bot.healthPercent == 100) {
+                        // The bite is gone from its slot even if a hit took more than it healed.
+                        if (bot.inventory[index]?.id != item.id || bot.healthPercent > lastHealth ||
+                            bot.healthPercent == 100) {
                             return true
                         }
                     }

@@ -34,9 +34,10 @@ import kotlin.time.Duration.Companion.seconds
  * Between kills, and when it leaves the camp, the bot may switch its prayers off to save points.
  *
  * @param bot The bot to pray for.
+ * @param boosts Whether the bot may spend points on boost prayers now, for scripts that have to make them last.
  * @author lare96
  */
-class PvmPrayer(private val bot: Bot) {
+class PvmPrayer(private val bot: Bot, private val boosts: () -> Boolean = { true }) {
 
     companion object {
 
@@ -269,7 +270,7 @@ class PvmPrayer(private val bot: Bot) {
         val needed = EnumSet.noneOf(CombatPrayer::class.java)
         if (protection != null) needed += protection
         val tough = opponents.any { it.isBoss || it.combatLevel >= habit.toughShare * bot.combatLevel }
-        if (tough && melee) {
+        if (tough && melee && boosts()) {
             val prayerLevel = bot.prayer.staticLevel
             best(CombatPrayer.ATTACK_PRAYERS, prayerLevel)?.let { needed += it }
             best(CombatPrayer.STRENGTH_PRAYERS, prayerLevel)?.let { needed += it }

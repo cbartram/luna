@@ -115,7 +115,7 @@ object MinigameCoordinator : ProgressiveCoordinator() {
         TearsOfGuthixBotScript.select(bot)?.let { return it }
         BlastFurnaceBotScript.select(bot)?.let { return it }
         if (FightCaveBotScript.canStart(bot) && rand(0.20)) return FightCaveBotScript(bot)
-        if (BarrowsBotScript.eligible(bot) && rand(0.20)) return BarrowsBotScript(bot)
+        BarrowsBotScript.select(bot)?.let { return it }
         if (FightPitBotScript.eligible(bot) && (FightPit.inside(bot.position) || rand(0.25))) return FightPitBotScript(bot)
         if (MageArenaBotScript.eligible(bot) && rand(0.25)) return MageArenaBotScript(bot)
         if (MageTrainingArenaBotScript.eligible(bot) && rand(0.25)) return MageTrainingArenaBotScript(bot)

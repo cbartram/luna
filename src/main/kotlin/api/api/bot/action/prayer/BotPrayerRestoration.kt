@@ -49,12 +49,8 @@ class BotPrayerRestoration(private val bot: Bot, private val handler: BotActionH
      * Selects a bounded support visit within the surrounding map area, preserving other general activities otherwise.
      */
     fun preparation(): BotScript? {
-        if (!needsPrayer() || !ActionSafety.NON_COMBAT.allows(bot) || bot.overlays.hasWindow() ||
-            System.currentTimeMillis() - bot.lastAltarVisit < 10 * 60_000L) return null
-        val wilderness = levelAt(bot.position) > 0
-        val nearby = altars.filter { it.state == EntityState.ACTIVE &&
-            it.position.isWithinDistance(bot.position, 128) && (levelAt(it.position) > 0) == wilderness }
-            .sortedBy { it.position.computeLongestDistance(bot.position) }.take(3)
+        if (!needsPrayer() || !ActionSafety.NON_COMBAT.allows(bot) || bot.overlays.hasWindow() || onCooldown()) return null
+        val nearby = nearby(128).take(3)
         val altar = if (bot.personality.isDextrous || bot.personality.isIntelligent) nearby.firstOrNull()
             else nearby.randomOrNull()
         if (altar == null) return null
@@ -64,6 +60,34 @@ class BotPrayerRestoration(private val bot: Bot, private val handler: BotActionH
                 return true
             }
         }
+    }
+
+    /**
+     * Prays at the nearest altar within [distance] tiles of the bot, on any floor, for a script that is about to need its
+     * prayer.
+     * Shares the cooldown of [preparation], so an altar that can't be reached doesn't hold up every trip.
+     *
+     * @return Whether the bot has all its prayer points.
+     */
+    suspend fun recharge(distance: Int): Boolean {
+        if (bot.prayer.level >= bot.prayer.staticLevel) return true
+        if (!needsPrayer() || !ActionSafety.NON_COMBAT.allows(bot) || onCooldown()) return false
+        val altar = nearby(distance, anyFloor = true).firstOrNull() ?: return false
+        bot.log("Praying at the altar at ${altar.position} first.")
+        return restoreAt(altar)
+    }
+
+    private fun onCooldown(): Boolean = System.currentTimeMillis() - bot.lastAltarVisit < 10 * 60_000L
+
+    /**
+     * @return The altars within [distance] tiles, nearest first, on the bot's side of the Wilderness border.
+     */
+    private fun nearby(distance: Int, anyFloor: Boolean = false): List<GameObject> {
+        val wilderness = levelAt(bot.position) > 0
+        return altars.filter { it.state == EntityState.ACTIVE && (anyFloor || it.position.z == bot.position.z) &&
+            it.position.computeLongestDistance(bot.position) <= distance &&
+            (levelAt(it.position) > 0) == wilderness }
+            .sortedBy { it.position.computeLongestDistance(bot.position) }
     }
 
     /**

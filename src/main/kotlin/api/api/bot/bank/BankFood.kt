@@ -192,14 +192,14 @@ object BankFood {
     /**
      * @return The most healing [stock] can give in [HEALING_SLOTS] slots with bites of at least [budget]'s minimum.
      */
-    fun availableHealing(stock: Map<Int, Int>, budget: Budget): Int {
-        var slots = HEALING_SLOTS
+    fun availableHealing(stock: Map<Int, Int>, budget: Budget, slots: Int = HEALING_SLOTS): Int {
+        var left = slots.coerceIn(0, HEALING_SLOTS)
         var healing = 0
         for ((_, amount, portion) in suitable(stock, budget.minimumBiteHealing)) {
-            val packed = minOf(slots, amount)
+            val packed = minOf(left, amount)
             healing += packed * portion.healing
-            slots -= packed
-            if (slots == 0) break
+            left -= packed
+            if (left == 0) break
         }
         return healing
     }

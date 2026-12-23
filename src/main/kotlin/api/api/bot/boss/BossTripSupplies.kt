@@ -14,8 +14,12 @@ import api.predef.ext.totalItemAmount
 import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotGearSelector
+import game.bot.scripts.BarrowsBotScript
 import game.bot.scripts.GiantMoleTrip
+import game.bot.scripts.food.BuyFoodNearbyScript
 import game.player.item.consume.food.Food
+import game.player.item.consume.potion.Potion
+import game.player.item.consume.potion.PotionFamily
 import game.skill.firemaking.Firemaking
 import game.skill.firemaking.lightSource.LightSource
 import io.luna.game.model.def.AmmoDefinition
@@ -30,7 +34,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * Sources the missing physical provisions for one Mole or KBD outing through ordinary purchases.
+ * Sources the missing physical provisions for one Mole, KBD or Barrows outing through ordinary purchases.
  * The combat script rechecks admission after shopping and keeps the same preparation across a trade pause.
  *
  * @author lare96
@@ -42,8 +46,8 @@ internal class BossTripSupplies(private val bot: Bot) {
         private val RETRY = 20.minutes
         private val SHOPPING_TIME = 8.minutes
         private val meals = listOf(Food.PLAIN_PIZZA, Food.APPLE_PIE, Food.MEAT_PIZZA, Food.PINEAPPLE_PIZZA,
-            Food.BASS, Food.TUNA, Food.LOBSTER, Food.SWORDFISH, Food.CHOCOLATE_BOMB, Food.SHARK,
-            Food.SEA_TURTLE, Food.MANTA_RAY, Food.TUNA_POTATO).map { it.id }
+            Food.BASS, Food.TUNA, Food.LOBSTER, Food.SWORDFISH, Food.CHOCOLATE_BOMB, Food.MONKFISH, Food.KARAMBWAN,
+            Food.SHARK, Food.SEA_TURTLE, Food.MANTA_RAY, Food.TUNA_POTATO).map { it.id }
 
         /**
          * The least defence of each piece to buy. Together they reach [BossReadiness.armourFloor].
@@ -51,11 +55,22 @@ internal class BossTripSupplies(private val bot: Bot) {
         private val MELEE_ARMOUR = mapOf(Equipment.CHEST to 55, Equipment.LEGS to 29, Equipment.HEAD to 16)
         private val RANGED_ARMOUR = mapOf(Equipment.CHEST to 30, Equipment.LEGS to 15)
         private val retryAt = Attr.map<BossTarget, Long>()
+        private val barrowsRetryAt = Attr.long()
+        private val prayerPotions by lazy {
+            listOf(Potion.PRAYER_POTION, Potion.SUPER_RESTORE).map(PotionFamily::forPotion)
+        }
 
         fun supports(target: BossTarget): Boolean = target == BossTarget.MOLE || target == BossTarget.KBD
 
         fun mayStart(bot: Bot, target: BossTarget): Boolean = supports(target) && bot.isRealBot() && !bot.isTemporary &&
             System.currentTimeMillis() >= (bot.attributes()[retryAt.attr][target] ?: 0L) &&
+            BotSupplyPurchase(bot, bot.actionHandler).safe()
+
+        /**
+         * Whether the bot may go shopping for a visit to the Barrows, which it does at most once per [RETRY].
+         */
+        fun mayStartBarrows(bot: Bot): Boolean = bot.isRealBot() && !bot.isTemporary &&
+            System.currentTimeMillis() >= bot.attributes()[barrowsRetryAt.attr] &&
             BotSupplyPurchase(bot, bot.actionHandler).safe()
 
         /**
@@ -79,21 +94,15 @@ internal class BossTripSupplies(private val bot: Bot) {
     suspend fun prepare(target: BossTarget, group: Boolean, purpose: BotGearPurpose, allowed: () -> Boolean) {
         if (deadline == 0L) {
             if (!mayStart(bot, target)) return
-            val now = System.currentTimeMillis()
-            deadline = now + SHOPPING_TIME.inWholeMilliseconds
-            val coins = purchase.coins()
-            purseFloor = coins - shoppingAllowance(bot, coins)
-            bot.attributes()[retryAt.attr][target] = now + RETRY.inWholeMilliseconds
+            open()
+            bot.attributes()[retryAt.attr][target] = System.currentTimeMillis() + RETRY.inWholeMilliseconds
         }
         fun shopping() = allowed() && purchase.safe() && System.currentTimeMillis() < deadline
 
         if (!shopping()) return
         val supplyIds = if (target == BossTarget.MOLE) listOf(GiantMoleTrip.SPADE, Firemaking.TINDERBOX) +
             LightSource.entries.flatMap { listOf(it.lit, it.unlit) } else listOf(DRAGON_SHIELD) + BossReadiness.poisonCures
-        val notes = (meals + supplyIds).mapNotNull {
-            ItemDefinition.ALL.get(it).orElse(null)?.notedId?.orElse(-1)?.takeIf { note -> note >= 0 }
-        }.toSet()
-        bankNotes(notes)
+        bankNotes(notes(meals + supplyIds))
         if (target == BossTarget.MOLE) {
             prepareMoleTools(::shopping)
         } else {
@@ -103,11 +112,76 @@ internal class BossTripSupplies(private val bot: Bot) {
             }
         }
         if (!shopping()) return
-        buyFood(BossFood.policy(target, group), ::shopping)
+        buyFood(BossFood.policy(target, group), allowed = ::shopping)
         if (shopping() && BossReadiness.loadout(bot, target, group, purpose) == null) {
             buyGear(target, group, purpose, ::shopping)
         }
         if (BossReadiness.ready(bot, target, group, purpose)) bot.attributes()[retryAt.attr].remove(target)
+    }
+
+    /**
+     * Starts the clock and sets aside the coins that this outing's shopping must leave.
+     */
+    private fun open() {
+        deadline = System.currentTimeMillis() + SHOPPING_TIME.inWholeMilliseconds
+        val coins = purchase.coins()
+        purseFloor = coins - shoppingAllowance(bot, coins)
+    }
+
+    /**
+     * Buys what a visit to the Barrows lacks: food for [food] from other players or else at a shop that is not too far
+     * off, [doses] of prayer potions as far as other players sell them, since no shop does, and a spade. What stays
+     * short is wanted from then on, so that the bot buys or makes it when it comes by.
+     *
+     * Buying from a player hands over to a trade, which pauses the script that shops. It calls this again on the same
+     * object when it goes on, until [allowed] still holds at the end.
+     *
+     * @param fed Whether the bot owns enough food, and needs none to be bought.
+     */
+    suspend fun prepareBarrows(food: BankFood.Budget, doses: Int, fed: () -> Boolean, allowed: () -> Boolean) {
+        if (deadline == 0L) {
+            if (!mayStartBarrows(bot)) return
+            open()
+            bot.attributes()[barrowsRetryAt.attr] = System.currentTimeMillis() + RETRY.inWholeMilliseconds
+        }
+        bankNotes(notes(meals + prayerPotions.flatMap { it.ids } + BarrowsBotScript.SPADE))
+        if (!allowed()) return
+        fun shopping() = allowed() && purchase.safe() && System.currentTimeMillis() < deadline
+        if (!fed()) buyFood(food, sellers = true, allowed = ::shopping)
+        for (bulk in listOf(false, true)) {
+            if (!fed() && shopping()) {
+                BuyFoodNearbyScript.buy(bot, bot.actionHandler, BankFood.HEALING_SLOTS, ::shopping, bulk,
+                    BankFood.ids(food.minimumBiteHealing).filterTo(HashSet()) { BankFood.portion(it) != null })
+            }
+        }
+        buyPrayer(doses, ::shopping)
+        buyOne(listOf(BarrowsBotScript.SPADE), ::shopping)
+        if (!allowed()) return
+        if (bot.totalItemAmount(BarrowsBotScript.SPADE) == 0) {
+            BotTradeIntentions.recordStockTarget(bot, BarrowsBotScript.SPADE, 1)
+        }
+        if (prayerDoses() < doses) BotTradeIntentions.requestSupportPotion(bot, Potion.PRAYER_POTION)
+    }
+
+    private fun prayerDoses(): Int = prayerPotions.sumOf { family ->
+        family.ids.sumOf { bot.totalItemAmount(it) * family.doses(it) }
+    }
+
+    /**
+     * Buys the bottles that cost least for each dose until the bot owns [doses].
+     */
+    private suspend fun buyPrayer(doses: Int, allowed: () -> Boolean) {
+        repeat(4) {
+            val missing = doses - prayerDoses()
+            if (missing <= 0 || !allowed()) return
+            val quote = prayerPotions.asSequence().flatMap { family ->
+                family.ids.asSequence().flatMap { id ->
+                    val each = family.doses(id)
+                    largestQuotes(id, (missing + each - 1) / each).asSequence().map { it to it.item.amount * each }
+                }
+            }.minByOrNull { (quote, bought) -> quote.coins.toDouble() / bought }?.first ?: return
+            buy(quote, allowed)
+        }
     }
 
     private suspend fun prepareMoleTools(allowed: () -> Boolean) {
@@ -137,7 +211,16 @@ internal class BossTripSupplies(private val bot: Bot) {
         }
     }
 
-    private suspend fun buyFood(policy: BankFood.Budget, allowed: () -> Boolean) {
+    /**
+     * Buys food until the bot owns the healing of [policy]. The bot asks for it first, because a player's food is only
+     * bought by a bot that wants some. What it doesn't get now it still wants for a while.
+     *
+     * @param sellers Whether to buy from players only, who stand at the markets near the banks.
+     */
+    private suspend fun buyFood(policy: BankFood.Budget, sellers: Boolean = false, allowed: () -> Boolean) {
+        if (BankFood.availableHealing(BankFood.stock(bot.inventory, bot.bank), policy) < policy.requiredHealing) {
+            BotTradeIntentions.requestFood(bot, BankFood.HEALING_SLOTS, policy.minimumBiteHealing)
+        }
         repeat(4) {
             if (!allowed()) return
             val owned = BankFood.stock(bot.inventory, bot.bank)
@@ -150,7 +233,7 @@ internal class BossTripSupplies(private val bot: Bot) {
                 fun healing(units: Int) = BankFood.availableHealing(owned + (id to (amount + units)), policy)
                 val minUseful = ((policy.requiredHealing - currentHealing + portion.healing - 1) / portion.healing)
                 val target = (minUseful..20).firstOrNull { healing(it) >= policy.requiredHealing } ?: 20
-                largestQuotes(id, target).asSequence().mapNotNull { quote ->
+                largestQuotes(id, target, sellers).asSequence().mapNotNull { quote ->
                     val after = healing(quote.item.amount)
                     Triple(quote, after >= policy.requiredHealing, after - currentHealing).takeIf { it.third > 0 }
                 }
@@ -208,6 +291,10 @@ internal class BossTripSupplies(private val bot: Bot) {
         return BotCombatActionHandler.allowedStyles(bot, weapon.typeDef.styles).isNotEmpty()
     }
 
+    private fun notes(ids: List<Int>): Set<Int> = ids.mapNotNull {
+        ItemDefinition.ALL.get(it).orElse(null)?.notedId?.orElse(-1)?.takeIf { note -> note >= 0 }
+    }.toSet()
+
     private suspend fun bankNotes(notes: Set<Int>) {
         if (bot.inventory.any { it != null && it.id in notes }) BankFetch.depositAll(bot)
     }
@@ -225,8 +312,8 @@ internal class BossTripSupplies(private val bot: Bot) {
     private fun quotes(id: Int, quantity: Int): List<BotSupplyPurchase.Quote> =
         listOfNotNull(quote(id, quantity, false), quote(id, quantity, true))
 
-    private fun largestQuotes(id: Int, maximum: Int): List<BotSupplyPurchase.Quote> =
-        listOf(false, true).mapNotNull { alternate ->
+    private fun largestQuotes(id: Int, maximum: Int, sellers: Boolean = false): List<BotSupplyPurchase.Quote> =
+        (if (sellers) listOf(true) else listOf(false, true)).mapNotNull { alternate ->
             if (exhausted(id, alternate)) return@mapNotNull null
             var low = 1
             var high = maximum

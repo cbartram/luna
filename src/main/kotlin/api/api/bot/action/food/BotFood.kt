@@ -14,6 +14,7 @@ import api.bot.script.BotScript
 import api.bot.script.standing
 import api.predef.ext.totalItemAmount
 import api.predef.hitpoints
+import game.bot.scripts.BarrowsBotScript
 import game.bot.scripts.food.BuyFoodAtMarketScript
 import game.bot.scripts.food.BuyFoodNearbyScript
 import game.bot.scripts.food.CookOwnedFoodScript
@@ -124,6 +125,11 @@ object BotFood {
      * away.
      */
     const val MONSTER_TRIP = 10
+
+    /**
+     * The bites of food a visit to the Barrows wants, which takes far longer than other fights.
+     */
+    const val BARROWS_TRIP = 20
 
     /**
      * The bites of food a skilling session that ran out wants, as a thief keeps a handful for getting hurt.
@@ -318,10 +324,16 @@ object BotFood {
     fun trips(kind: Kind): Int = if (kind == Kind.PLANNER) PLANNER_TRIPS else 1
 
     /**
-     * @return The bites of food the bot holds back from trading: its [trips] of a PK trip if it PKs, of a monster trip
-     * otherwise.
+     * @return The bites of food the bot holds back from trading: its [trips] of a monster trip ([monsterTrip]), or of a
+     * PK trip if it PKs and that is larger.
      */
-    fun keep(bot: Bot): Int = trips(kind(bot)) * if (bot.preferences.pk != null) PK_TRIP else MONSTER_TRIP
+    fun keep(bot: Bot): Int = trips(kind(bot)) *
+        maxOf(monsterTrip(bot), if (bot.preferences.pk != null) PK_TRIP else MONSTER_TRIP)
+
+    /**
+     * @return The bites of food the bot's monster fights want: those of the Barrows for a bot strong enough to go there.
+     */
+    fun monsterTrip(bot: Bot): Int = if (BarrowsBotScript.strongEnough(bot)) BARROWS_TRIP else MONSTER_TRIP
 
     /** Keeps a catch-and-cook reserve available to later trips and away from surplus sales. */
     internal fun retainedFood(bot: Bot): Int = maxOf(keep(bot), bot.caughtFoodTarget.coerceIn(0, PLANNER_TRIPS * PK_TRIP))
@@ -473,7 +485,7 @@ object BotFood {
         val fight = food.fightEnded ?: return null
         food.fightEnded = null
         if (kind(bot) != Kind.PLANNER) return null
-        val trip = if (fight == BotActivity.PKING) PK_TRIP else MONSTER_TRIP
+        val trip = if (fight == BotActivity.PKING) PK_TRIP else monsterTrip(bot)
         return if (count(bot) >= trip) null else errand(bot, Kind.PLANNER, trip, food.planned)
     }
 
@@ -487,8 +499,8 @@ object BotFood {
     @JvmStatic
     fun beforeFight(bot: Bot, activity: BotActivity): BotCoordinator? {
         if (activity != BotActivity.TRAINING_COMBAT && activity != BotActivity.PROFIT_COMBAT) return null
-        if (count(bot) >= MONSTER_TRIP) return null
-        return errand(bot, kind(bot), MONSTER_TRIP, activity)
+        val trip = monsterTrip(bot)
+        return if (count(bot) >= trip) null else errand(bot, kind(bot), trip, activity)
     }
 
     /**

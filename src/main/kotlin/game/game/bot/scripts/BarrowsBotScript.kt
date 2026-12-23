@@ -1,6 +1,8 @@
 package game.bot.scripts
 
 import api.bot.bank.BankFetch
+import api.bot.bank.BankFood
+import api.bot.boss.BossTripSupplies
 import api.bot.zone.SubZone
 
 import api.bot.Suspendable.delay
@@ -19,7 +21,7 @@ import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import engine.obj.StairDestination
 import game.content.barrows.*
-import game.player.item.consume.food.Food
+import game.player.item.consume.potion.Potion
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.def.CombatSpellDefinition
@@ -33,13 +35,15 @@ import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.dialogue.DialogueInterface
 import io.luna.game.model.mob.varp.PersistentVarp
-import io.luna.game.model.`object`.GameObject
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -57,26 +61,111 @@ import kotlin.time.Duration.Companion.seconds
  * @author lare96
  */
 class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
-                       private val deadline: Long = System.currentTimeMillis() + 2_400_000,
+                       private val deadline: Long = System.currentTimeMillis() + VISIT_TIME,
                        private var failures: Int = 0, private var returning: Boolean = false,
                        private var runStarted: Boolean = false, private var previousRetaliate: Int? = null) : BotScript(bot) {
     companion object {
         const val SPADE = 952
         private const val CHEST = 10284
-        private const val FOOD_COUNT = 16
+        private const val EMPTY_VIAL = 229
+
+        /**
+         * How long a visit may take in all, in milliseconds. The way there takes seven minutes from Varrock, and most
+         * bots have to go back for more food once.
+         */
+        private const val VISIT_TIME = 4_500_000L
+
+        /**
+         * How far from the bank an altar may be for the bot to pray there before it sets off, in tiles.
+         */
+        private const val ALTAR_DISTANCE = 80
+
+        /**
+         * The least a bite has to heal to be worth a slot on this trip, which leaves in what bots fish and buy.
+         */
+        private const val LEAST_HEAL = 9
+
+        /**
+         * The hitpoints of food that a visit packs if the bot owns that much: sixteen sharks.
+         */
+        private const val FOOD_WANTED = 320
+
+        /**
+         * The hitpoints of food without which a visit is not worth the walk.
+         */
+        private const val FOOD_NEEDED = 160
+
+        /**
+         * The hitpoints of food that are left for the way back.
+         */
+        private const val FOOD_RESERVE = 64
+
+        /**
+         * The prayer potion doses without which a bot does not set off to a brother that it has to pray against, such as
+         * Dharok, who comes first. With the points it sets off with, they last for about two brothers.
+         */
+        private const val DOSES_NEEDED = 4
+
+        /**
+         * The hitpoints of food that a brother takes from a bot without the prayer to protect itself.
+         */
+        private const val FOOD_FOR_BROTHER = 140
+
+        /**
+         * The brothers that a bot leaves alone without prayer. Dharok's hits can kill at half health. Ahrim's magic goes
+         * through the armour that keeps the others off, and Verac often outlasts all the food a bot carries.
+         */
+        private val PRAYER_ONLY = setOf(BarrowsBrother.DHAROK, BarrowsBrother.AHRIM, BarrowsBrother.VERAC)
+
+        /**
+         * The doses' worth of prayer that a bot wants before it wakes the next brother. It has to be less than
+         * [DOSES_NEEDED], or a bot could walk between the bank and the mounds without ever digging.
+         */
+        private const val DOSES_FOR_BROTHER = 3
+
+        /**
+         * A bot that carries more doses than this has some to spare for the prayers that boost its attacks.
+         */
+        private const val DOSES_TO_SPARE = 8
+
+        /**
+         * The prayer potion doses that a visit packs if the bot owns that many: four bottles.
+         */
+        private const val DOSES_WANTED = 16
+
+        /**
+         * The free slots that take every kind of item a chest can hold: one roll, and one more for each brother.
+         */
+        private const val REWARD_SLOTS = 7
         private const val MAX_FAILURES = 5
 
         /**
-         * The time to reach a mound, in milliseconds. The closest bank is in Port Phasmatys, about four minutes away on
-         * foot, and most trips start farther off.
+         * The time to walk to the next door and through it, in milliseconds. The outer corridors are 35 tiles long.
          */
-        private const val TRAVEL_TIME = 600_000L
+        private const val CROSSING_TIME = 45_000L
+
+        /**
+         * The most doors between any two rooms of the tunnels, with a few to spare for doors that have to be tried twice.
+         */
+        private const val WAY_OUT_DOORS = 24
+
+        /**
+         * The time to reach a mound or a bank, in milliseconds. The closest bank is in Port Phasmatys, about four minutes
+         * away on foot. From Lumbridge it takes over ten minutes once the bot can't run any more.
+         */
+        private const val TRAVEL_TIME = 900_000L
 
         /**
          * How often the way to a mound is planned again from where the bot stands. Every potion and bite ends a walk.
          */
         private const val TRAVEL_ATTEMPTS = 10
-        private val PRAYER_DOSES = linkedMapOf(2434 to 4, 139 to 3, 141 to 2, 143 to 1)
+        private val STYLES = listOf(BotGearPurpose.MAGIC, BotGearPurpose.RANGED, BotGearPurpose.MELEE)
+
+        /**
+         * The doses in each bottle of prayer potion and super restore, fullest first.
+         */
+        private val PRAYER_DOSES = linkedMapOf(2434 to 4, 3024 to 4, 139 to 3, 3026 to 3, 141 to 2, 3028 to 2,
+            143 to 1, 3030 to 1)
 
         /**
          * Native mound landings from KnownStairs, inside the corresponding SpadeDigSpot footprints.
@@ -102,19 +191,35 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
          * @property base Shared armour and the initially equipped weapon and ammunition.
          * @property styles Attacks supported by the shared armour and each compact torso switch.
          * @property requirements Inventory supplies to withdraw after equipping the shared outfit.
+         * @property foodSlots The inventory slots that they leave for food.
+         * @property food The food to withdraw into those, as much as is wanted, owned and fits.
          * @author lare96
          */
         internal data class Plan(val base: Array<Int?>, val styles: Map<BotGearPurpose, CombatLoadout>,
-                                 val requirements: Map<Int, Int>)
+                                 val requirements: Map<Int, Int>, val foodSlots: Int, val food: BankFood.Budget)
 
         /**
-         * Requires permanent health and protection-prayer access, with sufficient unboosted and current Defence.
-         * Each attack style has its own admission check rather than an additional overall combat-level floor.
+         * Requires permanent health, Defence and protection-prayer access. Levels that a fight has drained come back on
+         * the way, so only the permanent ones count. Each attack style has its own admission check rather than an additional overall combat-level floor.
          */
         internal fun levelsReady(bot: Bot): Boolean = !bot.preferences.isSkiller &&
-            bot.hitpoints.staticLevel >= 60 && minOf(bot.defence.staticLevel, bot.defence.level) >= 50 &&
+            bot.hitpoints.staticLevel >= 60 && bot.defence.staticLevel >= 50 &&
             bot.prayer.staticLevel >= 43 &&
             BotCombatActionHandler.mayGainExperience(bot, Skill.HITPOINTS)
+
+        /**
+         * Whether the levels allow one of the attack styles, before any gear for it.
+         */
+        private fun styleReady(bot: Bot, purpose: BotGearPurpose): Boolean = when (purpose) {
+            BotGearPurpose.MAGIC -> bot.magic.staticLevel >= 60
+            BotGearPurpose.RANGED -> bot.ranged.staticLevel >= 70
+            else -> minOf(bot.attack.staticLevel, bot.strength.staticLevel) >= 70
+        }
+
+        /**
+         * Whether the bot's levels alone would let it go, whatever it owns.
+         */
+        fun strongEnough(bot: Bot): Boolean = levelsReady(bot) && STYLES.any { styleReady(bot, it) }
 
         /**
          * Rune-tier melee weapons and moderate physical armour suffice for a protected Barrows visit.
@@ -135,12 +240,68 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         private fun count(bot: Bot, id: Int, carriedOnly: Boolean): Int = if (carriedOnly)
             CombatLoadout.carried(bot, id) else bot.itemTracker.count(id)
 
+        /**
+         * Whether the bot can take on [brother] with what it carries: with the prayer points it has and can drink, or
+         * without them on food alone, unless he is one of [PRAYER_ONLY]. One that is dead already takes nothing.
+         */
+        internal fun readyFor(bot: Bot, brother: BarrowsBrother): Boolean {
+            val dose = Potion.prayerRestore(bot.prayer.staticLevel)
+            return !newRun(bot) && BarrowsProgress.isKilled(bot, brother) ||
+                bot.prayer.level + prayerDoses(bot, true) * dose >= DOSES_FOR_BROTHER * dose ||
+                foodIsEnough(brother, healing(bot, true))
+        }
+
+        private fun foodIsEnough(brother: BarrowsBrother, healing: Int): Boolean =
+            brother !in PRAYER_ONLY && healing >= FOOD_FOR_BROTHER + FOOD_RESERVE
+
+        /**
+         * Whether the next dig starts a new run, whatever the last one's kills were.
+         */
+        private fun newRun(bot: Bot): Boolean =
+            BarrowsRun.state(bot).let { it == 0 || it and BarrowsRun.COLLAPSING_MASK != 0 }
+
+        /**
+         * The brothers whose crypts the bot can go to now: those of the five without the tunnel that still live, and only
+         * after them the one with it.
+         */
+        internal fun openCrypts(bot: Bot): Collection<BarrowsBrother> {
+            if (newRun(bot)) return mounds.keys
+            val tunnel = BarrowsRun.tunnelBrother(bot)
+            return mounds.keys.filter { it != tunnel && !BarrowsProgress.isKilled(bot, it) }
+                .ifEmpty { listOf(tunnel ?: BarrowsBrother.DHAROK) }
+        }
+
+        /**
+         * The first of the [openCrypts] that the bot is ready for, or the first of all if it is ready for none.
+         */
+        internal fun nextBrother(bot: Bot): BarrowsBrother = openCrypts(bot).let { crypts ->
+            crypts.firstOrNull { readyFor(bot, it) } ?: crypts.first()
+        }
+
         internal fun prayerDoses(bot: Bot, carriedOnly: Boolean): Int = PRAYER_DOSES.entries.sumOf { (id, doses) ->
             count(bot, id, carriedOnly).coerceAtMost(1000) * doses
         }
 
-        internal fun food(bot: Bot, carriedOnly: Boolean): Int = Food.ID_TO_FOOD.entries
-            .filter { it.value.heal >= 16 }.sumOf { count(bot, it.key, carriedOnly).coerceAtMost(1000) }
+        /**
+         * The hitpoints that the bot's food heals, counting owned food only as far as it fits into [slots].
+         */
+        internal fun healing(bot: Bot, carriedOnly: Boolean, slots: Int = BankFood.HEALING_SLOTS): Int =
+            BankFood.Budget(LEAST_HEAL, 0).let {
+                if (carriedOnly) BankFood.carriedHealing(bot, it)
+                else BankFood.availableHealing(BankFood.stock(bot.inventory, bot.bank), it, slots)
+            }
+
+        /**
+         * Whether the bot owns the food for a visit: all that is wanted, or at least what is needed if it is weaker food
+         * that takes up all of [slots] already.
+         */
+        internal fun fed(bot: Bot, slots: Int): Boolean {
+            val healing = healing(bot, false, slots)
+            val pieces = BankFood.stock(bot.inventory, bot.bank).entries.sumOf { (id, amount) ->
+                if (BankFood.portion(id)!!.biteHealing >= LEAST_HEAL) minOf(amount, slots) else 0
+            }
+            return healing >= FOOD_WANTED || healing >= FOOD_NEEDED && pieces >= slots
+        }
 
         /**
          * Carried armour is not worn protection. Recheck the complete shared outfit after pauses and equipment loss.
@@ -172,18 +333,14 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         /**
          * Selects only stock already owned. Mixed outfits must still support the actual switched attack roll.
          * Partial doses are reused, within four potion slots, rather than requiring fresh four-dose bottles forever.
+         *
+         * @param supplied Whether the bot must also have the spade and the food, and not only the outfit.
          */
-        internal fun plan(bot: Bot, carriedOnly: Boolean = false): Plan? {
+        internal fun plan(bot: Bot, carriedOnly: Boolean = false, supplied: Boolean = true): Plan? {
             if (!levelsReady(bot)) return null
             val choices = linkedMapOf<BotGearPurpose, CombatLoadout>()
-            for (purpose in listOf(BotGearPurpose.MAGIC, BotGearPurpose.RANGED, BotGearPurpose.MELEE)) {
-                val level = when (purpose) {
-                    BotGearPurpose.MAGIC -> minOf(bot.magic.staticLevel, bot.magic.level) >= 60
-                    BotGearPurpose.RANGED -> minOf(bot.ranged.staticLevel, bot.ranged.level) >= 70
-                    else -> minOf(bot.attack.staticLevel, bot.attack.level,
-                        bot.strength.staticLevel, bot.strength.level) >= 70
-                }
-                if (!level) continue
+            for (purpose in STYLES) {
+                if (!styleReady(bot, purpose)) continue
                 var selected = CombatLoadout.find(bot, purpose, carriedOnly = carriedOnly) ?: continue
                 if (purpose == BotGearPurpose.MAGIC) selected = magicArmour(bot, selected, carriedOnly)
                 else if (choices.isNotEmpty()) {
@@ -221,7 +378,7 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
                     else -> !meleeGearReady(mixed)
                 }
             }
-            if (choices.isEmpty() || count(bot, SPADE, carriedOnly) == 0) return null
+            if (choices.isEmpty() || supplied && count(bot, SPADE, carriedOnly) == 0) return null
             base[Equipment.WEAPON] = choices.values.first().gear[Equipment.WEAPON]
             val required = linkedMapOf(SPADE to 1)
             choices.values.forEach { outfit ->
@@ -233,8 +390,10 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
             choices[BotGearPurpose.RANGED]?.let { ranged ->
                 required[ranged.gear[Equipment.AMMUNITION] ?: ranged.gear[Equipment.WEAPON]!!] = 1000
             }
+            var foodSlots = BankFood.HEALING_SLOTS
+            var healing = healing(bot, true)
             if (carriedOnly) {
-                if (food(bot, true) < 4 || prayerDoses(bot, true) < 1) return null
+                if (healing < FOOD_RESERVE) return null
             } else {
                 var slots = 4
                 var doses = 0
@@ -242,16 +401,36 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
                     val amount = minOf(slots, count(bot, id, false))
                     if (amount > 0) { required[id] = amount; slots -= amount; doses += amount * size }
                 }
-                if (doses < 12 || food(bot, false) < FOOD_COUNT) return null
-                if (required.entries.sumOf { (id, amount) -> if (itemDef(id).isStackable) 1 else amount } + FOOD_COUNT > 28) return null
+                val packed = required.entries.sumOf { (id, amount) -> if (itemDef(id).isStackable) 1 else amount }
+                foodSlots = (bot.inventory.capacity() - packed).coerceIn(0, BankFood.HEALING_SLOTS)
+                healing = healing(bot, false, foodSlots)
+                if (supplied && (healing < FOOD_NEEDED ||
+                        doses < DOSES_NEEDED && openCrypts(bot).none { foodIsEnough(it, healing) })) return null
             }
-            return Plan(base, choices, required)
+            return Plan(base, choices, required, foodSlots, BankFood.Budget(LEAST_HEAL, minOf(healing, FOOD_WANTED)))
         }
 
         /**
-         * Both minigame and profit selection use the same owned-kit admission check.
+         * Whether the bot owns everything for a visit.
          */
         fun eligible(bot: Bot): Boolean = ActionSafety.NON_COMBAT.allows(bot) && plan(bot) != null
+
+        /**
+         * Whether the bot has the outfit for a visit and may go shopping for the rest.
+         */
+        private fun canStock(bot: Bot): Boolean = ActionSafety.NON_COMBAT.allows(bot) &&
+            BossTripSupplies.mayStartBarrows(bot) && plan(bot, supplied = false) != null
+
+        /**
+         * Both minigame and profit selection offer a visit this way. A bot that has killed some of the brothers but not
+         * emptied the chest yet is keener on going back, since its run is saved.
+         *
+         * @return The visit, or `null` if the bot can't make one or doesn't feel like it.
+         */
+        fun select(bot: Bot, roll: (Double) -> Boolean = { rand(it) }): BarrowsBotScript? {
+            if (!strongEnough(bot) || !roll(if (BarrowsRun.unfinished(bot)) 0.60 else 0.20)) return null
+            return if (eligible(bot) || canStock(bot)) BarrowsBotScript(bot) else null
+        }
 
         internal fun forEvent(bot: Bot, participant: BotEventParticipant): BarrowsBotScript =
             BarrowsBotScript(bot).apply { event = participant }
@@ -289,10 +468,8 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         data.returning, data.runStarted, data.previousRetaliate)
 
     private var selected: Plan? = null
-    private val tactics = PvmTactics(bot)
-    private var mazeState = -1
-    private val crossings = HashMap<BarrowsDoor, Int>()
-    private var lastDoor: BarrowsDoor? = null
+    private var supplies: BossTripSupplies? = null
+    private val tactics = PvmTactics(bot) { prayerDoses(bot, true) > DOSES_TO_SPARE }
     private var lastProgress = System.currentTimeMillis()
     private var observed: Pair<Npc, Int>? = null
     private var event: BotEventParticipant? = null
@@ -331,6 +508,10 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
                 if (bot.combat.inCombat()) handler.combat.fleeCombat()
                 awaitActionSafety(ActionSafety.NON_COMBAT)
             } != true) return false
+        stock()
+        if (plan(bot) == null) return false
+        // The way there can use up a charge of the amulet, so the outfit is chosen at the bank.
+        if (withTimeoutOrNull(TRAVEL_TIME) { handler.banking.travelToBankOpen() } != true) return false
         val planned = plan(bot) ?: return false
         val success = withTimeoutOrNull(180_000) {
             if (!BotGearLocator(bot, planned.base, clearUnselected = true).locateAndEquip()) return@withTimeoutOrNull false
@@ -341,17 +522,34 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
             }
             if (!BankFetch.fetch(bot, BankFetch.Route.OrHome) {
                 take(items)
-                food(FOOD_COUNT, minimumHeal = 16, orAny = false)
+                healing(planned.food)
                 bankRest()
             }.fetched) return@withTimeoutOrNull false
             planned.requirements.all { (id, amount) -> CombatLoadout.carried(bot, id) >= amount } &&
-                food(bot, true) >= FOOD_COUNT
+                healing(bot, true) >= FOOD_NEEDED
         } == true
         if (!success) return false
         selected = plan(bot, carriedOnly = true) ?: return false
         if (!armourMatches(bot, selected!!)) return false
+        handler.prayerRestoration.recharge(ALTAR_DISTANCE)
         lastProgress = System.currentTimeMillis()
         return true
+    }
+
+    /**
+     * Shops for what the bot is short of. A bot with too little for a visit still ends it after this, but wants the rest
+     * from then on.
+     */
+    private suspend fun stock() {
+        val slots = plan(bot, supplied = false)?.foodSlots ?: return
+        if (bot.itemTracker.contains(SPADE) && fed(bot, slots) && prayerDoses(bot, false) >= DOSES_WANTED) return
+        val shopping = supplies ?: BossTripSupplies(bot).also { supplies = it }
+        shopping.prepareBarrows(BankFood.Budget(LEAST_HEAL, FOOD_WANTED), DOSES_WANTED, { fed(bot, slots) }) {
+            !isPaused() && !isTerminated()
+        }
+        // A purchase from a player pauses this script. It comes back here from init, and goes on shopping.
+        currentCoroutineContext().ensureActive()
+        supplies = null
     }
 
     /**
@@ -366,13 +564,15 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
     /**
      * Maintains supplies during suspended walks and interaction approaches, cancelling when the trip must retreat.
      */
-    private suspend fun attend(timeout: Long, action: suspend () -> Boolean): Boolean = withTimeoutOrNull(timeout) {
+    private suspend fun attend(timeout: Long, leaving: Boolean = false,
+                               action: suspend () -> Boolean): Boolean = withTimeoutOrNull(timeout) {
         coroutineScope {
             val journey = async(start = CoroutineStart.UNDISPATCHED) { action() }
             try {
                 while (!journey.isCompleted && isActive && bot.state == EntityState.ACTIVE) {
                     maintain()
-                    if (!bot.isAlive || returning || food(bot, true) < 4) return@coroutineScope false
+                    if (!bot.isAlive || !leaving && (returning || healing(bot, true) < FOOD_RESERVE))
+                        return@coroutineScope false
                     delay(1.seconds)
                 }
                 journey.await()
@@ -383,8 +583,10 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
     private suspend fun maintain() {
         if (!isActionSafe()) return
         tactics.check()
-        if (bot.health <= maxOf(45, bot.totalHealth - 25)) handler.inventory.eatAnyFood(minimumHeal = 16)
-        handler.potions.drink(fighting = bot.combat.inCombat(), dragons = false, prayerBelow = 25)
+        if (bot.health <= maxOf(45, bot.totalHealth - 25)) handler.inventory.eatAnyFood(LEAST_HEAL)
+        // The crypts and tunnels drain prayer all the time, so it is only kept up against the brothers.
+        handler.potions.drink(fighting = bot.combat.inCombat(), dragons = false,
+            prayerBelow = if (bot.combat.target is BarrowsBrotherNpc) 25 else 5)
     }
 
     private fun clearMagic() {
@@ -431,7 +633,7 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         if (!runStarted && event?.canStart?.invoke() == false) return true
         maintain()
         val underground = BarrowsAreaListener.inside(bot.position)
-        if (runStarted && BarrowsRun.state(bot) and BarrowsRun.COLLAPSING_MASK != 0) returning = true
+        if (runStarted && looted()) returning = true
         if (failures >= MAX_FAILURES || System.currentTimeMillis() >= deadline - 30_000 ||
             System.currentTimeMillis() - lastProgress > 240_000) returning = true
         if (returning) {
@@ -443,6 +645,12 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
             }
             return true
         }
+        // With the last brother dead the reward is one click away, so neither a monster nor an empty pack comes first.
+        if (rewardReady() && chest(leaving = true)) {
+            failures = 0
+            lastProgress = System.currentTimeMillis()
+            return false
+        }
         val enemies = world.locator.findNpcs(bot, Position.VIEWING_DISTANCE) {
             it.state == EntityState.ACTIVE && ((it is BarrowsBrotherNpc && it.owner === bot) ||
                 (it is BarrowsTunnelNpc && it.combat.target === bot))
@@ -451,8 +659,8 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         val enemy = enemies.filter { it.isAlive }.minByOrNull { if (it is BarrowsBrotherNpc) 0 else 1 }
         if (enemy != null) {
             val current = selected
-            if (current == null || !armourMatches(bot, current) || food(bot, true) < 4 ||
-                (prayerDoses(bot, true) == 0 && bot.prayer.level < 10) || !configure(enemy, current)) {
+            if (current == null || !armourMatches(bot, current) || healing(bot, true) < FOOD_RESERVE ||
+                !configure(enemy, current)) {
                 if (!prepare()) returning = true
                 return false
             }
@@ -465,8 +673,12 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
             return false
         }
         bot.combat.target = null
-        if (food(bot, true) < 4 || prayerDoses(bot, true) == 0 || selected == null) {
+        if (healing(bot, true) < FOOD_RESERVE || selected == null) {
             if (!prepare()) returning = true
+            return false
+        }
+        if (!underground && event == null && !readyFor(bot, nextBrother(bot))) {
+            if (!prepare() || !readyFor(bot, nextBrother(bot))) returning = true
             return false
         }
         val progressed = when {
@@ -480,19 +692,8 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         return false
     }
 
-    /**
-     * Visits the five non-tunnel crypts first, then the native hidden-tunnel brother.
-     */
-    internal fun nextBrother(): BarrowsBrother {
-        val state = BarrowsRun.state(bot)
-        if (state == 0 || state and BarrowsRun.COLLAPSING_MASK != 0) return BarrowsBrother.DHAROK
-        val tunnel = BarrowsRun.tunnelBrother(bot)
-        return mounds.keys.firstOrNull { it != tunnel && !BarrowsProgress.isKilled(bot, it) }
-            ?: tunnel ?: BarrowsBrother.DHAROK
-    }
-
     private suspend fun dig(): Boolean {
-        val destination = mounds.getValue(nextBrother())
+        val destination = mounds.getValue(nextBrother(bot))
         if (!walk(destination, radius = 0, timeout = TRAVEL_TIME, fallback = true, attempts = TRAVEL_ATTEMPTS))
             return false
         lastProgress = System.currentTimeMillis()
@@ -505,7 +706,7 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
 
     private suspend fun crypt(): Boolean {
         val brother = BarrowsBrother.entries.minBy { it.digSpot.landing.computeLongestDistance(bot.position) }
-        if (brother != nextBrother()) {
+        if (brother !in openCrypts(bot)) {
             val stairs = world.locator.findObjects(bot, 16) {
                 it.def().name in StairDestination.NAMES && it.def().actions.any { action -> action.equals("Climb-up", true) }
             }.sortedBy { it.position.computeLongestDistance(bot.position) }
@@ -532,61 +733,85 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
     }
 
     /**
-     * Explores unlocked native doors, preferring the least-used doors while permitting necessary backtracking.
-     * Collision-checked approaches remain with the existing web-walker. Rerolled locks invalidate the visit counts.
+     * Walks from room to room to the chest, and searches it.
      */
-    private suspend fun tunnels(): Boolean {
-        val state = BarrowsRun.state(bot)
-        val layout = state and ((1 shl 26) - 1)
-        if (layout != mazeState) { crossings.clear(); lastDoor = null; mazeState = layout }
-        if (bot.overlays.has(BarrowsPuzzleInterface::class.java)) {
-            val answer = BarrowsVarbit.PUZZLE.read(state)
-            if (answer !in 0..2) return false
-            // The active answer slot is supplied to the client in varbit485; the ordinary button handler validates it.
-            if (!handler.widgets.clickButton(4543, 4550 + answer)) return false
-            return waitFor(3.seconds) { !bot.overlays.has(BarrowsPuzzleInterface::class.java) }
+    private suspend fun tunnels(): Boolean = when {
+        bot.overlays.has(BarrowsPuzzleInterface::class.java) -> answerPuzzle()
+        inRoom(BarrowsTunnels.Room.CHEST) -> chest()
+        else -> openDoor(BarrowsTunnels.Room.CHEST)
+    }
+
+    private fun inRoom(room: BarrowsTunnels.Room): Boolean =
+        BarrowsTunnels.place(bot.position) == BarrowsTunnels.Place.InRoom(room)
+
+    /**
+     * Unlocks the doors around the chest, whose puzzle is open.
+     */
+    private suspend fun answerPuzzle(): Boolean {
+        val answer = BarrowsVarbit.PUZZLE.read(BarrowsRun.state(bot))
+        if (answer !in 0..2) return false
+        // The active answer slot is supplied to the client in varbit485; the ordinary button handler validates it.
+        if (!handler.widgets.clickButton(4543, 4550 + answer)) return false
+        return waitFor(3.seconds) { !bot.overlays.has(BarrowsPuzzleInterface::class.java) }
+    }
+
+    private fun chestOpen(): Boolean =
+        BarrowsVarbit.CHEST_OPEN.read(bot.varpManager.getValue(PersistentVarp.BARROWS_KILLS)) != 0
+
+    private fun looted(): Boolean = BarrowsRun.state(bot) and BarrowsRun.COLLAPSING_MASK != 0
+
+    /**
+     * Whether the bot stands in the chest's room and only has to take the reward.
+     */
+    private fun rewardReady(): Boolean = inRoom(BarrowsTunnels.Room.CHEST) && chestOpen() && !looted() &&
+        BarrowsRun.tunnelBrother(bot)?.let { BarrowsProgress.isKilled(bot, it) } == true
+
+    /**
+     * Searches the chest from anywhere in its room. The first search lets the last brother out; once he is dealt with,
+     * the second one takes the reward, for which the bot makes room out of its empty vials and weakest food.
+     *
+     * @param leaving Whether the bot goes on however little food it has left.
+     */
+    private suspend fun chest(leaving: Boolean = false): Boolean {
+        val open = chestOpen()
+        while (open && event == null && bot.inventory.computeRemainingSize() < REWARD_SLOTS) {
+            val expendable = bot.inventory.filterNotNull().firstOrNull { it.id == EMPTY_VIAL }
+                ?: bot.inventory.filterNotNull().filter { BankFood.portion(it.id) != null }
+                    .minByOrNull { BankFood.portion(it.id)!!.healing }
+                ?: return false
+            if (!handler.inventory.dropItem(expendable.id)) return false
         }
-        if (bot.position.isWithinDistance(BarrowsChest.position, 3)) {
-            while (event == null && bot.inventory.computeRemainingSize() < 8) {
-                val expendable = bot.inventory.filterNotNull().firstOrNull { it.id == 229 }
-                    ?: bot.inventory.filterNotNull().firstOrNull {
-                        food(bot, true) > 4 && (Food.ID_TO_FOOD[it.id]?.heal ?: 0) >= 16
-                    }
-                    ?: break
-                if (!handler.inventory.dropItem(expendable.id)) return false
-            }
-            if (event == null && bot.inventory.computeRemainingSize() < 8) return false
-            val chest = world.locator.findObjectsOnTile(BarrowsChest.position) { it.id == CHEST }.firstOrNull() ?: return false
-            return handler.interactions.interact(1, chest)
+        val chest = world.locator.findObjectsOnTile(BarrowsChest.position) { it.id == CHEST }.firstOrNull() ?: return false
+        return attend(CROSSING_TIME, leaving) {
+            handler.interactions.interact(1, chest) { isActionSafe() && (leaving || !returning) } &&
+                waitFor(3.seconds) { if (open) looted() else chestOpen() }
         }
-        val options = world.locator.findObjects(BarrowsChest.position, 40) { obj ->
-            BarrowsDoor.entries.any { (obj.id == it.leftId || obj.id == it.rightId) && it.locked.read(state) == 0 }
-        }.groupBy { obj -> BarrowsDoor.entries.first { obj.id == it.leftId || obj.id == it.rightId } }
-            .map { (door, leaves) -> door to leaves.minBy { it.position.computeLongestDistance(bot.position) } }
-            .sortedWith(compareBy<Pair<BarrowsDoor, GameObject>> { crossings[it.first] ?: 0 }
-                .thenBy { if (it.first == lastDoor) 1 else 0 }
-                .thenBy { it.second.position.computeLongestDistance(bot.position) +
-                    it.second.position.computeLongestDistance(BarrowsChest.position) })
-        for ((door, objectDoor) in options) {
-            if (!attend(15_000) { handler.interactions.approach(objectDoor, timeout = 15.seconds,
-                    canContinue = { isActionSafe() && !returning }) }) {
-                if (bot.overlays.has(BarrowsPuzzleInterface::class.java)) return true
-                continue
-            }
-            val from = bot.position
-            if (!handler.interactions.interact(1, objectDoor)) continue
-            if (bot.overlays.has(BarrowsPuzzleInterface::class.java)) return true
-            if (waitFor(3.seconds) { bot.position != from }) {
-                crossings[door] = (crossings[door] ?: 0) + 1
-                lastDoor = door
-                return true
-            }
-        }
-        return false
     }
 
     /**
-     * Leaves through the web-walker using native routes or available teleports.
+     * Opens the next door on the shortest way to [goal], from the room or corridor that the bot is in.
+     *
+     * @param leaving Whether the bot is on its way out, and so goes on however little food it has left.
+     * @return Whether the bot is through the door, or has its puzzle in front of it.
+     */
+    private suspend fun openDoor(goal: BarrowsTunnels.Room, leaving: Boolean = false): Boolean {
+        val step = BarrowsTunnels.next(BarrowsRun.state(bot), bot.position, goal) ?: return false
+        val leaf = world.locator.findObjects(step.room.centre, 16) {
+            (it.id == step.door.leftId || it.id == step.door.rightId) && it.position.z == bot.position.z &&
+                BarrowsTunnels.opensInto(it.position, step.room)
+        }.minByOrNull { it.position.computeLongestDistance(bot.position) } ?: return false
+        return attend(CROSSING_TIME, leaving) {
+            if (!handler.interactions.approach(leaf, timeout = CROSSING_TIME.milliseconds,
+                    canContinue = { isActionSafe() && (leaving || !returning) })) return@attend false
+            val from = bot.position
+            handler.interactions.interact(1, leaf)
+            waitFor(3.seconds) { bot.position != from || bot.overlays.has(BarrowsPuzzleInterface::class.java) }
+        }
+    }
+
+    /**
+     * Leaves by a teleport or, without one, on foot. The web knows the stairs of the crypts but not the tunnels, whose
+     * ladder leads into the crypt that the run came through.
      */
     private suspend fun leaveUnderground(): Boolean {
         bot.combat.target = null
@@ -600,13 +825,38 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
             if (BarrowsAreaListener.inside(bot.position)) bot.move(participant.spawn)
             return true
         }
-        handler.webWalkTo(SubZone.HOME, bank = BankAccess.NONE, fallback = false)
-        return waitFor(8.seconds) { !BarrowsAreaListener.inside(bot.position) }
+        return walkToBank() || climbOut() && walkToBank()
+    }
+
+    private suspend fun walkToBank(): Boolean {
+        val arrived = handler.webWalkToNearestBank(fallback = false) != null
+        return !BarrowsAreaListener.inside(bot.position) ||
+            arrived && waitFor(8.seconds) { !BarrowsAreaListener.inside(bot.position) }
+    }
+
+    /**
+     * Goes back through the tunnels to the ladder that this run came down.
+     */
+    private suspend fun climbOut(): Boolean {
+        if (bot.position.z != 0) return false
+        val chamber = BarrowsRun.chamber(bot) ?: return false
+        val room = BarrowsTunnels.room(chamber)
+        var doors = 0
+        while (!inRoom(room)) {
+            if (!bot.isAlive || ++doors > WAY_OUT_DOORS) return false
+            // The shortest way can lead through the chest's room, whose doors may still have their puzzle.
+            val passed = if (bot.overlays.has(BarrowsPuzzleInterface::class.java)) answerPuzzle()
+                else openDoor(room, leaving = true)
+            if (!passed) delay(1.seconds)
+        }
+        val ladder = world.locator.findObjects(room.centre, 16) { it.id == chamber.ladderId }.firstOrNull() ?: return false
+        return attend(CROSSING_TIME, leaving = true) {
+            handler.interactions.interactUntil(1, ladder) { bot.position.z == 3 }
+        }
     }
 
     override fun paused() {
         bot.navigator.cancel(); bot.walking.clear()
-        crossings.clear(); lastDoor = null
     }
 
     override suspend fun finish() {

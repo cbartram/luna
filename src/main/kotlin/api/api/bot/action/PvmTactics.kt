@@ -15,9 +15,10 @@ import kotlin.time.Duration.Companion.milliseconds
  * clicks: eating through [PvmEating], then praying through [PvmPrayer].
  *
  * @param bot The bot to look after.
+ * @param boosts Whether the bot may spend prayer points on boost prayers now, and not only on protection.
  * @author lare96
  */
-class PvmTactics(private val bot: Bot) {
+class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true }) {
 
     /**
      * Eats for the bot.
@@ -27,7 +28,7 @@ class PvmTactics(private val bot: Bot) {
     /**
      * Prays for the bot.
      */
-    private val prayer = PvmPrayer(bot)
+    private val prayer = PvmPrayer(bot, boosts)
 
     /**
      * Prayers the current target warrants, including ones temporarily out of points.

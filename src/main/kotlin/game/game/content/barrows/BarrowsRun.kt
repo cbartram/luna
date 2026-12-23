@@ -22,6 +22,12 @@ object BarrowsRun {
         BarrowsChamber.entries.singleOrNull { it.enabled.read(state(player)) == 1 }
 
     /**
+     * Whether the player has killed some of the brothers but not emptied the chest yet.
+     */
+    fun unfinished(player: Player): Boolean = state(player).let { it != 0 && it and COLLAPSING_MASK == 0 } &&
+        BarrowsProgress.killedBrothers(player).isNotEmpty()
+
+    /**
      * Starts a run on the first dig, or replaces a looted/collapsing run on the next dig.
      * Leaving, dying, logging out and digging into another crypt do not otherwise clear progress.
      */

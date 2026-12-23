@@ -543,8 +543,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             bot.scriptStack.push(FightCaveBotScript(bot))
             return
         }
-        if (!training && BarrowsBotScript.eligible(bot) && rand(0.20)) {
-            bot.scriptStack.push(BarrowsBotScript(bot))
+        if (!training) BarrowsBotScript.select(bot)?.let {
+            bot.scriptStack.push(it)
             return
         }
         if (!training && DagannothKingsTrip.ready(bot) && rand(0.25)) {

@@ -99,21 +99,22 @@ class BuyFoodNearbyScript(bot: Bot, private val needed: Int, private val bulk: B
          * Buys up to [needed] bites at the nearest shop within a short walk, or with [bulk] a longer one to a shop
          * stocking plenty.
          *
+         * @param ids The foods to buy, if not all that count for the bot.
          * @return Whether it bought any.
          */
         suspend fun buy(bot: Bot, handler: BotActionHandler, needed: Int, allowed: () -> Boolean,
-                        bulk: Boolean = false): Boolean {
+                        bulk: Boolean = false, ids: Set<Int> = BotFood.countedIds(bot)): Boolean {
             val trip = if (bulk) BULK else NEARBY
-            return withTimeoutOrNull(trip.visit) { visit(bot, handler, needed, allowed, trip) } == true
+            return withTimeoutOrNull(trip.visit) { visit(bot, handler, needed, allowed, trip, ids) } == true
         }
 
         private suspend fun visit(bot: Bot, handler: BotActionHandler, needed: Int, allowed: () -> Boolean,
-                                  trip: Trip): Boolean {
+                                  trip: Trip, ids: Set<Int>): Boolean {
             val purchase = BotSupplyPurchase(bot, handler)
             fun safe() = allowed() && purchase.safe()
             if (needed <= 0 || !safe()) return false
             if (trip === BULK) BotTradeIntentions.requestFood(bot, needed.coerceIn(1, 28), BotFood.leastHeal(bot))
-            val planned = stalls(bot, trip).map { it to WebWalker.planAsync(bot, it.seller) }
+            val planned = stalls(bot, trip, ids).map { it to WebWalker.planAsync(bot, it.seller) }
             val stall = planned.mapNotNull { (stall, plan) ->
                 val cost = try {
                     plan.await()?.cost
@@ -130,7 +131,6 @@ class BuyFoodNearbyScript(bot: Bot, private val needed: Int, private val bulk: B
                 return false
             }
             val shop = stall.shop
-            val ids = BotFood.countedIds(bot)
             var budget = allowance(bot)
             val wanted = minOf(budget, cost(shop, offers(bot, shop, ids, budget), needed))
             val carried = bot.inventory.computeAmountForId(Currency.COINS.id).toLong()
@@ -170,8 +170,7 @@ class BuyFoodNearbyScript(bot: Bot, private val needed: Int, private val bulk: B
          * @return The three nearest shops that stock enough of a food that counts, at a price the bot pays, within the
          * [trip]'s reach.
          */
-        private fun stalls(bot: Bot, trip: Trip): List<Stall> {
-            val ids = BotFood.countedIds(bot)
+        private fun stalls(bot: Bot, trip: Trip, ids: Set<Int> = BotFood.countedIds(bot)): List<Stall> {
             val coins = allowance(bot)
             if (coins < 1) return emptyList()
             return bot.world.shops.values().asSequence()
