@@ -25,8 +25,7 @@ import java.util.Random
  *   withdrawal fits (see [BankWithdrawal.choose]). A lower tier is only tried when a higher one doesn't fit, never when it
  *   costs more, because a lower tier counts less of the bank and can't make a cheaper trip.
  * - The trip by the bank is taken if there is no trip without it, or if it costs less: both trips and
- *   [api.bot.webwalk.plan.PlannerCosts.bankTicks]. The free home teleport goes to Varrock west bank, so for most bots that is
- *   the nearest bank and the walk there is short, and the question is whether the trip from Varrock is cheaper.
+ *   [api.bot.webwalk.plan.PlannerCosts.bankTicks].
  * - The trip by the bank is also taken, whatever it costs, to withdraw a knife for a trip that ends where a web is
  *   expected, because the cost of the trip doesn't count the webs past its end.
  *
@@ -186,7 +185,7 @@ class TripPlanner(private val planner: WebWalkPlanner, private val banks: List<B
         if ((needs.spend.items[CapabilitySnapshot.COINS] ?: 0) == 0 || needs.returnFare(carried) == null) {
             return false
         }
-        val left = carried.copy(
+        val left = carried.withoutHomeTeleport().copy(
             items = carried.items.mapValues { (id, amount) -> amount - (needs.spend.items[id] ?: 0) },
             charges = carried.charges.mapValues { (name, amount) -> amount - (needs.spend.charges[name] ?: 0) })
         return planner.planToNearestBank(destination, left, refine = false) == null

@@ -2,6 +2,7 @@ package api.bot.webwalk.walk.crossing
 
 import api.bot.Suspendable.waitFor
 import api.bot.webwalk.generate.AreaPassageSpec
+import api.bot.webwalk.model.TeleportKind
 import api.bot.webwalk.plan.PlanLeg
 import api.bot.webwalk.plan.TeleportAvailability
 import api.bot.webwalk.walk.LegContext
@@ -47,10 +48,10 @@ object AreaPassageCrossing : CrossingHandler {
     /**
      * Whether [bot] carries a teleport, which is the only way out of Zulrah's shrine. The Agility level that leads to
      * the boat is looked at first, because it is cheap and most bots lack it. Teleports in the bank do not count, so a
-     * script that goes there has to take one along.
+     * script that goes there has to take one along. Home Teleport doesn't either, because it may be used up on the way.
      */
     internal fun canLeaveShrine(bot: Bot): Boolean = bot.agility.level >= IsafdarForest.REQUIRED_LEVEL &&
-        TeleportAvailability.usable(bot, WebWalker.teleports()).isNotEmpty()
+        TeleportAvailability.usable(bot, WebWalker.teleports().filter { it.kind != TeleportKind.HOME }).isNotEmpty()
 
     override suspend fun cross(context: LegContext, leg: PlanLeg): String? {
         val action = leg.action ?: return "the area passage has no object"

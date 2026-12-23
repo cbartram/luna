@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 import api.bot.Suspendable.waitFor
 import api.bot.script.BotScript.ActionSafety
 import api.bot.script.BotScript
+import api.bot.zone.SubZone
 import api.bot.zone.Zone
 import api.bot.webwalk.plan.BankAccess
 import api.combat.death.PlayerDeathItems
@@ -678,9 +679,18 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
         private set
 
     /**
-     * Uses the web-walker to reach the safe Edgeville anchor using walking or available native teleports,
-     * without bank access or forced zone teleportation.
-     * Actual Wilderness membership determines success. Combat and wandering flags are restored on every exit,
+     * Gets the bot out of a place that it can't or shouldn't walk out of, such as a boss chamber: with Home Teleport
+     * right away, or else with the web-walker to the home bank, by any way and teleport that the bot has.
+     *
+     * @return `true` if the bot teleported home, or walked to the home bank.
+     */
+    suspend fun leave(): Boolean =
+        BotHomeTeleport.cast(bot) || handler.webWalkTo(SubZone.HOME, bank = BankAccess.NONE, fallback = false)
+
+    /**
+     * Leaves the Wilderness. A bot under attack casts Home Teleport right away if it can. Otherwise the web-walker takes it
+     * to the safe Edgeville anchor by walking or available native teleports, without bank access or forced zone
+     * teleportation. Actual Wilderness membership determines success. Combat and wandering flags are restored on every exit,
      * including cancellation; native attacks stay disabled throughout a pending escape.
      */
     suspend fun fleeWilderness(): Boolean {
@@ -697,6 +707,8 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
             bot.combat.target = null
             bot.combat.isDisabled = true
             if (!active()) return false
+            if (bot.combat.inCombat() && BotHomeTeleport.cast(bot)) return true
+            if (!active()) return false
             handler.webWalkTo(Zone.EDGEVILLE.anchor, bank = BankAccess.NONE, fallback = false)
             if (!active()) return false
             return !bot.inWilderness()
@@ -710,8 +722,8 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
     /**
      * Attempts to flee from the bot's current combat situation.
      *
-     * Wilderness combat uses the dedicated Wilderness escape behaviour. Elsewhere a bot that is nearly dead runs from
-     * its attacker until it is clear of it ([runFrom]), and any other bot steps away from it.
+     * Wilderness combat uses the dedicated Wilderness escape behaviour. Elsewhere a bot that is nearly dead casts
+     * Home Teleport, or runs from its attacker until it is clear of it ([runFrom]), and any other bot steps away from it.
      */
     suspend fun fleeCombat() {
         bot.walking.isRunning = true
@@ -722,6 +734,7 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
             return
         }
         val attacker = opponent() ?: bot.combat.lastAttackReceived?.attacker ?: return
+        if (bot.healthPercent < 15 && bot.combat.inCombat() && BotHomeTeleport.cast(bot)) return
         if (bot.healthPercent >= 15 || !attacker.isAlive || !attacker.isViewableFrom(bot) || runFrom(attacker) == null) {
             stepAwayFrom(attacker)
         }

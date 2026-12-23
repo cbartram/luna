@@ -7,6 +7,7 @@ import engine.bank.Banking
 import engine.combat.prayer.QuickPrayers
 import engine.player.equipment.ItemsKeptOnDeath
 import engine.player.equipment.PriceChecker
+import game.skill.magic.teleportSpells.HomeTeleport
 import io.luna.game.event.impl.ArrangeItemEvent
 import io.luna.game.event.impl.ButtonClickEvent
 import io.luna.game.event.impl.WidgetItemClickEvent.WidgetItemFirstClickEvent
@@ -14,6 +15,7 @@ import io.luna.game.model.def.WidgetDefinition
 import io.luna.game.model.def.WidgetDefinition.WidgetType
 import io.luna.game.model.item.Bank
 import io.luna.game.model.item.Item
+import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.overlay.GameTabSet.TabIndex
 import org.junit.jupiter.api.Assertions.*
@@ -124,6 +126,22 @@ class DrawnClientControlsTest {
         assertEquals(emptyList<Int>(), ids.filter(::allows))
     }
 
+    @Test fun homeTeleportNeedsTheSpellbookThePlayerIsOn() {
+        assertEquals(listOf(HomeTeleport.BUTTON), buttons(HomeTeleport).values.toList())
+        for (book in Spellbook.values()) {
+            `when`(bot.spellbook).thenReturn(book)
+            state.setTab(TabIndex.MAGIC, book.defaultWidget)
+            assertTrue(allows(HomeTeleport.BUTTON), "$book")
+            openBank()
+            assertFalse(allows(HomeTeleport.BUTTON), "$book is covered by the bank")
+            state.closeWindows()
+            state.setTab(TabIndex.MAGIC, -1)
+            assertFalse(allows(HomeTeleport.BUTTON), "$book is not shown")
+        }
+        state.setTab(TabIndex.MAGIC, Spellbook.REGULAR.defaultWidget)
+        assertFalse(allows(HomeTeleport.BUTTON), "the tab of the other spellbook")
+    }
+
     @Test fun orbsKeepWorkingWhileTheBankCoversTheTabs() {
         val prayers = buttons(QuickPrayers).values
         assertEquals(3, prayers.size)
@@ -138,7 +156,8 @@ class DrawnClientControlsTest {
 
     @Test fun unknownVirtualButtonsStayRejected() {
         openBank()
-        assertEquals(emptyList<Int>(), listOf(20000, 20004, 20018, 20019, 20022, 20030, 20048, 20052).filter(::allows))
+        assertEquals(emptyList<Int>(), listOf(20000, 20004, 20018, 20019, 20022, 20030, 20048, 20052,
+            20059, 20061).filter(::allows))
     }
 
     @Test fun bankDragsReachTabsAndPlaceholders() {

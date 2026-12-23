@@ -6,6 +6,8 @@ import api.bot.webwalk.model.EdgeAction
 import api.bot.webwalk.model.EdgeType
 import api.bot.webwalk.model.NodeKind
 import api.bot.webwalk.model.Requirements
+import api.bot.webwalk.model.TeleportDefinition
+import api.bot.webwalk.model.TeleportKind
 import api.bot.webwalk.model.WebWalkEdge
 import api.bot.webwalk.model.WebWalkGraph
 import api.bot.webwalk.model.WebWalkNode
@@ -30,6 +32,8 @@ class TripPlannerFareTest {
     private val dock = Position(2400, 3700)
     private val island = Position(2410, 3700)
 
+    private val home = TeleportDefinition(CapabilitySnapshot.HOME_TELEPORT, TeleportKind.HOME, null, null, town, "town", 5)
+
     private fun planner(fareBack: Int): TripPlanner {
         fun node(id: String, position: Position) = WebWalkNode(id, position, NodeKind.WAYPOINT, wildernessLevel = 0)
         fun ferry(from: String, to: String, fare: Int) = WebWalkEdge(from, to, EdgeType.CROSSING, 12,
@@ -40,22 +44,29 @@ class TripPlannerFareTest {
             listOf(WebWalkEdge("town", "pier", EdgeType.WALK, 5), WebWalkEdge("pier", "town", EdgeType.WALK, 5),
                 WebWalkEdge("dock", "island", EdgeType.WALK, 5), WebWalkEdge("island", "dock", EdgeType.WALK, 5),
                 ferry("pier", "dock", 50), ferry("dock", "pier", fareBack)),
-            emptyList(), emptyList(), listOf(bank))
+            listOf(home), emptyList(), listOf(bank))
         return TripPlanner(WebWalkPlanner(graph, StraightLineWalkEstimator), graph.banks)
     }
 
-    private fun trip(carried: Int, banked: Int, fareBack: Int = 50): TripPlan {
+    private fun trip(carried: Int, banked: Int, fareBack: Int = 50, teleports: Set<String> = emptySet()): TripPlan {
         fun coins(amount: Int) = if (amount == 0) emptyMap() else mapOf(CapabilitySnapshot.COINS to amount)
         val tiers = if (banked == 0) emptyMap() else
-            mapOf(BankAccess.ALL to CapabilitySnapshot(items = coins(carried + banked)))
+            mapOf(BankAccess.ALL to CapabilitySnapshot(items = coins(carried + banked), usableTeleports = teleports))
         val view = BankView(coins(carried), freeSlots = 10, bank = coins(banked), stackable = setOf(CapabilitySnapshot.COINS))
-        return planner(fareBack).plan(pier, island, CapabilitySnapshot(items = coins(carried)), tiers, view)
+        return planner(fareBack).plan(pier, island, CapabilitySnapshot(items = coins(carried), usableTeleports = teleports),
+                                      tiers, view)
     }
 
     @Test
     fun aBotShortOfTheFareBackGoesByItsBank() {
         val trip = assertInstanceOf(TripPlan.ViaBank::class.java, trip(carried = 60, banked = 1_000))
         assertEquals(mapOf(CapabilitySnapshot.COINS to 40), trip.withdrawal.associate { it.id to it.amount })
+    }
+
+    @Test
+    fun homeTeleportIsNoWayBack() {
+        val trip = trip(carried = 60, banked = 1_000, teleports = setOf(home.id))
+        assertInstanceOf(TripPlan.ViaBank::class.java, trip)
     }
 
     @Test

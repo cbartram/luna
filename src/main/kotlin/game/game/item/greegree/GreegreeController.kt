@@ -1,5 +1,6 @@
 package game.item.greegree
 
+import game.skill.magic.teleportSpells.HomeTeleport
 import io.luna.game.event.impl.ButtonClickEvent
 import io.luna.game.event.impl.ControllableEvent
 import io.luna.game.event.impl.NpcClickEvent.AttackNpcEvent
@@ -34,7 +35,7 @@ class GreegreeController(private val plr: Player) : PlayerController(plr) {
         /**
          * Whether [button] casts a spell from a spellbook.
          */
-        private fun isSpell(button: Int) =
+        private fun isSpell(button: Int) = button == HomeTeleport.BUTTON ||
             WidgetDefinition.ALL[button].map { it.parentId in SPELLBOOKS }.orElse(false)
     }
 

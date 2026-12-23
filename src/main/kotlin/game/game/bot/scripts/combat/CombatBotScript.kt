@@ -1,6 +1,7 @@
 package game.bot.scripts.combat
 
 import api.bot.action.BotCombatActionHandler
+import api.bot.action.BotHomeTeleport
 import api.bot.action.BotLootActionHandler
 import api.bot.action.BotPotionActionHandler
 import api.bot.action.BotPotionSupport
@@ -719,11 +720,12 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
      * ([BotCombatActionHandler.runFrom]), then waits there until the combat timer runs out and the attacker drops it.
      * From a player in the Wilderness the bot runs out of the Wilderness a leg at a time and may turn on a player it
      * can't outrun ([runFromPlayer]). Elsewhere in the Wilderness the bot uses the default escape instead. A bot that
-     * is nearly dead runs from its attacker without stopping to fight. A bot that can't get away (nowhere to run, too
-     * tired to run, or its attacker keeps up) fights back against an attacker that isn't much stronger, unless it
-     * already gave up on the fight; otherwise it keeps moving away on foot. A bot that gets away reacts to it
-     * ([BotReactions.reactToEscape]) and goes back to what it was doing. Outside the Wilderness, a bot that is nearly
-     * dead or can't get away remembers where it was attacked, so its work keeps it away from there for a while.
+     * is nearly dead teleports home, or runs from its attacker without stopping to fight. A bot that can't get away
+     * (nowhere to run, too tired to run, or its attacker keeps up) fights back against an attacker that isn't much
+     * stronger, unless it already gave up on the fight; otherwise it teleports home, or keeps moving away on foot. A bot
+     * that gets away reacts to it ([BotReactions.reactToEscape]) and goes back to what it was doing. Outside the
+     * Wilderness, a bot that is nearly dead or can't get away remembers where it was attacked, so its work keeps it away
+     * from there for a while.
      *
      * @return `true` once the bot is out of combat.
      */
@@ -748,6 +750,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         bot.combat.isDisabled = true
         if (bot.healthPercent < 15) {
             keepAway(threat ?: focus, "Nearly dead, running from ${threat ?: focus}.")
+            if (teleportAway()) return true
             handler.combat.fleeCombat()
         } else if (threat != null && threat.combat.target == bot && threat.isViewableFrom(bot) &&
             !combatPolicy.outsideLeash(threat, bot.position)) {
@@ -775,6 +778,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
                     return false
                 } else {
                     keepAway(threat, "${stuck ?: "Nowhere to run from $threat"}, keeping away on foot.")
+                    if (teleportAway()) return true
                     // Walking off still loses an attacker that keeps to its spawn, and the eat reflex eats on the way.
                     escapeTile = if (stuck != null) combatPolicy.runFrom(threat) else null
                     if (escapeTile == null) combatPolicy.stepAwayFrom(threat)
@@ -783,6 +787,17 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         }
         delay(600.milliseconds)
         return false
+    }
+
+    /**
+     * Gets the bot out of a fight that it can't win or run from with Home Teleport.
+     *
+     * @return `true` if the bot is out of the fight.
+     */
+    private suspend fun teleportAway(): Boolean {
+        if (!BotHomeTeleport.cast(bot)) return false
+        BotReactions.reactToEscape(bot)
+        return true
     }
 
     /**

@@ -16,6 +16,8 @@ package api.bot.webwalk.plan
  * Coins are spent, so one coin is worth this many ticks: a toll of 10 coins is worth walking about 10 ticks to avoid.
  * @property runePenalty The penalty for casting a teleport spell, for its runes.
  * @property chargePenalty The penalty for using the charge of teleport jewellery.
+ * @property homePenalty The penalty for casting Home Teleport. It costs nothing, but a bot can't cast it again for five
+ * minutes, so it keeps it for a place without another way out, or for a trip that it makes at least a minute shorter.
  * @property wildernessEntry The penalty for walking into the wilderness, or arriving in it.
  * @property wildernessWalkFactor The penalty for each tick walked in the wilderness, as a multiple of those ticks.
  * @property wildernessLevelScale How much each level of the wilderness adds to that multiple, as a fraction of it.
@@ -54,6 +56,7 @@ data class PlannerCosts(val doorTicks: Double = 3.0,
                         val coinWeight: Double = 1.0,
                         val runePenalty: Double = 6.0,
                         val chargePenalty: Double = 12.0,
+                        val homePenalty: Double = 100.0,
                         val wildernessEntry: Double = 250.0,
                         val wildernessWalkFactor: Double = 4.0,
                         val wildernessLevelScale: Double = 0.1,

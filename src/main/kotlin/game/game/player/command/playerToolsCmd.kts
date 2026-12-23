@@ -9,6 +9,7 @@ import engine.controllers.WildernessLocatableController.wildernessLevel
 import engine.player.equipment.ItemsKeptOnDeath
 import game.player.QuestJournalInterface
 import game.skill.magic.Magic.teleport
+import game.skill.magic.teleportSpells.HomeTeleport
 import game.skill.magic.teleportSpells.TeleportStyle
 import io.luna.Luna
 import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
@@ -22,16 +23,6 @@ import io.luna.game.model.mob.SkillSet
  * Whether this player has hidden the yell channel with `::toggleyell`.
  */
 private var Player.hidesYell by Attr.boolean().persist("hide_yell")
-
-/**
- * When this player last teleported with `::home`, in epoch milliseconds.
- */
-private var Player.lastHomeTeleport by Attr.long().persist("home_teleport_at")
-
-/**
- * How long a player waits between `::home` teleports.
- */
-val HOME_COOLDOWN = 5 * 60_000L
 
 /**
  * When the server came online, in epoch milliseconds, or 0 while it is starting.
@@ -53,18 +44,17 @@ on(ServerReadyEvent::class) { onlineSince = System.currentTimeMillis() }
 fun grouped(amount: Long) = "%,d".format(amount)
 
 /**
- * Teleports [plr] to the starting position, unless they used it in the last [HOME_COOLDOWN], are in the Wilderness or
- * in combat, or are teleblocked.
+ * Teleports [plr] to the starting position, unless they are in the Wilderness or in combat, are teleblocked, or teleported
+ * home in the last five minutes, with this or with [HomeTeleport].
  */
 fun home(plr: Player) {
-    val wait = plr.lastHomeTeleport + HOME_COOLDOWN - System.currentTimeMillis()
     when {
-        wait > 0 -> plr.sendMessage("You can teleport home again in ${CommandInput.duration(wait)}.")
+        HomeTeleport.mustWait(plr) -> return
         plr.wildernessLevel > 0 -> plr.sendMessage("You can't teleport home from the Wilderness.")
         plr.combat.inCombat() -> plr.sendMessage("You can't teleport home during combat.")
         plr.status.isTeleBlocked() -> plr.sendMessage("A magical force stops you from teleporting.")
         else -> plr.teleport(Luna.settings().game().startingPosition(), TeleportStyle.REGULAR,
-                             onTeleport = { plr.lastHomeTeleport = System.currentTimeMillis() })
+                             onTeleport = { HomeTeleport.startCooldown(plr) })
     }
 }
 

@@ -19,6 +19,12 @@ val generalEventSpells = setOf(TeleportSpell.VARROCK, TeleportSpell.LUMBRIDGE, T
  */
 val LANDING_RADIUS = 2
 
+button(HomeTeleport.BUTTON) {
+    if (plr.teleportDelay.ready(2)) {
+        HomeTeleport.cast(plr)
+    }
+}
+
 /* Intercept all button clicks.*/
 for (spell in TeleportSpell.VALUES) {
     button(spell.button) {

@@ -980,11 +980,11 @@ class WebWalkPlanner(private val graph: WebWalkGraph,
                     continue
                 }
                 val teleport = indexed.teleport
-                if (teleport.kind != TeleportKind.HOME && indexed.to != node && request.snapshot.meets(teleport.requirements, here)) {
+                if (indexed.to != node && request.snapshot.meets(teleport.requirements, here)) {
                     val penalty = when (teleport.kind) {
                         TeleportKind.SPELL -> costs.runePenalty
                         TeleportKind.JEWELLERY, TeleportKind.SPECIAL -> costs.chargePenalty
-                        TeleportKind.HOME -> 0.0
+                        TeleportKind.HOME -> costs.homePenalty
                     }
                     step(label, indexed.to, EdgeType.TELEPORT, teleport.cost.toDouble(), penalty, teleport = teleport,
                          exposed = false, spend = budget.teleportSpends[teleport.id])

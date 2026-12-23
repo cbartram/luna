@@ -11,6 +11,7 @@ import api.bot.webwalk.model.ItemRequirement
 import api.bot.webwalk.model.NodeKind
 import api.bot.webwalk.model.Requirements
 import api.bot.webwalk.model.TeleportKind
+import api.bot.webwalk.plan.CapabilitySnapshot
 import api.bot.webwalk.plan.BotConditions
 import api.bot.webwalk.plan.DoorCrossings
 import api.bot.webwalk.plan.PathfinderWalkEstimator
@@ -40,6 +41,7 @@ import game.obj.entrances.Entrance
 import game.obj.doors.QuestDoors
 import game.obj.entrances.EvilChickenLair
 import game.obj.entrances.GwenithBoat
+import game.skill.magic.teleportSpells.HomeTeleport
 import game.skill.magic.teleportSpells.TeleportAction
 import game.skill.magic.teleportSpells.TeleportSpell
 import engine.bank.Banking
@@ -506,6 +508,7 @@ object WebWalkLiveGenerator {
         for (special in SpecialTeleport.entries) {
             add("item_${special.name.lowercase()}", TeleportKind.SPECIAL, special.name, null, special.destination, 10, 20)
         }
+        add(CapabilitySnapshot.HOME_TELEPORT, TeleportKind.HOME, null, null, HomeTeleport.DESTINATION, SPELL_TICKS)
         report.count("teleports", teleports.size)
         return teleports
     }

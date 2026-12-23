@@ -1266,7 +1266,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
             if (!bot.inWilderness()) {
                 if (event != null) return true
                 bot.log("Bot is in combat outside wilderness. Routing to safety.")
-                handler.webWalkTo(SubZone.HOME, bank = BankAccess.NONE, fallback = false)
+                handler.combat.leave()
                 return true
             } else if (attacker is Npc) {
                 avoidNpcCombat(attacker)

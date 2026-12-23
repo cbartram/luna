@@ -44,6 +44,11 @@ data class CapabilitySnapshot(val skillLevels: Map<Int, Int> = emptyMap(),
          * The unlock that is needed to travel by fairy ring.
          */
         const val FAIRY_RINGS = "fairy_rings"
+
+        /**
+         * The id of the teleport that is Home Teleport.
+         */
+        const val HOME_TELEPORT = "home"
     }
 
     /**
@@ -51,6 +56,12 @@ data class CapabilitySnapshot(val skillLevels: Map<Int, Int> = emptyMap(),
      */
     val coins: Int
         get() = items[COINS] ?: 0
+
+    /**
+     * The same bot without Home Teleport, to find out whether it could leave a place again. By then the spell may be used up
+     * for the next five minutes, or not work there, so no bot goes to a closed place because of it.
+     */
+    fun withoutHomeTeleport(): CapabilitySnapshot = copy(usableTeleports = usableTeleports - HOME_TELEPORT)
 
     /**
      * Whether the bot meets the quest gate for [bank], if it has one.

@@ -13,7 +13,7 @@ plugin {
         -> Enchanting jewellery
         -> Low and high alchemy
         -> Telekinetic grab
-        -> Teleport spells
+        -> Teleport spells, with a free Home Teleport
         -> Teleother spells
         """
     version = "1.0"

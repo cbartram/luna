@@ -2424,7 +2424,7 @@ open class NpcCombatScript(bot: Bot,
             bot.combat.target = null
             if (inChamber) {
                 // Use native travel to leave the chamber without re-engaging.
-                handler.webWalkTo(SubZone.HOME, bank = BankAccess.NONE, fallback = false)
+                handler.combat.leave()
                 if (waitFor(6.seconds) { bot.position.y < 9000 }) bot.combat.prayers.deactivateAll()
                 return true
             }

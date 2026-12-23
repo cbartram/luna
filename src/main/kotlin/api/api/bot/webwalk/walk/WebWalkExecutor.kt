@@ -4,6 +4,7 @@ import api.bot.webwalk.model.SpecialTeleport
 
 import api.bot.Suspendable.waitFor
 import api.bot.action.BotActionHandler
+import api.bot.action.BotHomeTeleport
 import api.bot.webwalk.model.EdgeType
 import api.bot.webwalk.model.TeleportKind
 import api.bot.webwalk.plan.AvoidedGround
@@ -396,7 +397,7 @@ class WebWalkExecutor(private val bot: Bot,
                 bot.output.clickButton(spell.button)
             }
 
-            TeleportKind.HOME -> return "the home command is no longer available"
+            TeleportKind.HOME -> if (!BotHomeTeleport.cast(bot)) return "Home Teleport did not take the bot to Lumbridge"
             TeleportKind.SPECIAL -> {
                 val special = SpecialTeleport.named(teleport.key) ?: return "unknown native teleport item"
                 if (special.charges(bot) <= 0) return "no carried ${special.name.lowercase()} charge"

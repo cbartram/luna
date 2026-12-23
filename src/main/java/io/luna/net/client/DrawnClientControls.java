@@ -9,7 +9,8 @@ import io.luna.game.model.mob.overlay.GameTabSet.TabIndex;
  * their id, so {@link ClientInterfaceState#allowsButton(int)} knows none of them. Each is allowed only while the client
  * shows it.
  * <p>
- * The ids are the constants of {@code Banking}, {@code QuickPrayers}, {@code ItemsKeptOnDeath} and {@code PriceChecker}.
+ * The ids are the constants of {@code Banking}, {@code QuickPrayers}, {@code ItemsKeptOnDeath}, {@code PriceChecker} and
+ * {@code HomeTeleport}.
  * {@code DrawnClientControlsTest} fails when one of those is missing here.
  *
  * @author cbartram
@@ -51,6 +52,11 @@ final class DrawnClientControls {
         // The equipment tab's "items kept on death" and "guide prices".
         if (id == 20050 || id == 20051) {
             return !state.coversTabs() && state.getTab(TabIndex.EQUIPMENT) == EQUIPMENT_TAB;
+        }
+
+        // Home Teleport, in the spellbook that the player is on.
+        if (id == 20060) {
+            return !state.coversTabs() && state.getTab(TabIndex.MAGIC) == player.getSpellbook().getDefaultWidget();
         }
         return allowsOrb(player, id, state);
     }

@@ -789,7 +789,7 @@ class CraftRuneBotScript(bot: Bot, val altar: Altar, duration: Duration, val via
         if (!awaitActionSafety(ActionSafety.COMBAT)) return@withTimeoutOrNull false
         if (bot.inWilderness()) return@withTimeoutOrNull handler.combat.fleeWilderness()
         if (inAbyss() || bot.combat.inCombat()) {
-            handler.webWalkTo(SubZone.HOME, bank = BankAccess.NONE, fallback = false)
+            handler.combat.leave()
             return@withTimeoutOrNull waitFor(10.seconds) {
                 !inAbyss() && !bot.inWilderness() && !bot.combat.inCombat()
             }

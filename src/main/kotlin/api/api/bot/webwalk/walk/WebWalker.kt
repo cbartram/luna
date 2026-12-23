@@ -349,12 +349,12 @@ object WebWalker {
 
     /**
      * Whether moving a bot to a destination would strand it: no trip leads from there to a bank with what it carries, while
-     * one does from where it is. Must be called on the game thread. When no plan could be made at all, this is `false`.
+     * one does from where it is. Home Teleport doesn't count as a way out. Must be called on the game thread. When no plan could be made at all, this is `false`.
      */
     internal suspend fun wouldStrand(bot: Bot, destination: Position): Boolean {
         val planner = planner
         val start = bot.position
-        val snapshot = BotCapabilities.snapshot(bot, graph.teleports)
+        val snapshot = BotCapabilities.snapshot(bot, graph.teleports).withoutHomeTeleport()
         fun canLeave(from: Position) = planner.planToNearestBank(from,
             snapshot.copy(wildernessLevel = WildernessLocatableController.levelAt(from)), refine = false) != null
         return try {
