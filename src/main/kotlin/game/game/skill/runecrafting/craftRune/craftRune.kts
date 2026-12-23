@@ -65,7 +65,7 @@ fun craft(plr: Player, rune: CraftableRune) {
     val removeItem = Item(essenceId, essenceAmt)
     if (inv.remove(removeItem)) {
         inv.add(Item(rune.id, essenceAmt * multiplier))
-        if (fundedLimit != null) owner?.settlePlannedProduction()
+        if (fundedLimit != null) owner.settlePlannedProduction()
 
         plr.sendMessage("You bind the temple's power into ${itemName(rune.id)}s.")
 

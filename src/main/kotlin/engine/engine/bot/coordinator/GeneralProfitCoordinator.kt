@@ -174,12 +174,12 @@ object GeneralProfitCoordinator : BotCoordinator {
                     val completedWork = (next as? SurplusLiquidationScript)?.madeProgress
                         ?: (next.workContinued || experience != accountExperience() || stock != bot.itemTracker)
                     if (completedWork) return true
-                    val regular = nextRegular()
-                    if (regular == null) {
+                    val following = nextRegular()
+                    if (following == null) {
                         fallback()?.let { bot.scriptStack.softPushHead(it) }
                         return true
                     }
-                    next = regular
+                    next = following
                 }
                 attempted = true
                 experience = accountExperience()

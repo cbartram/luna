@@ -175,7 +175,7 @@ object JadHealers {
     private fun chase(healer: YtHurKot) {
         val foe = healer.foe ?: return
         if (!foe.isAlive || foe.state != EntityState.ACTIVE) return
-        if (healer.combat.target == foe && healer.actions.contains(CombatAction::class.java)) return
+        if (healer.combat.target == foe && healer.actions.contains(CombatAction::class)) return
         if (!healer.position.isWithinDistance(foe.position, Position.VIEWING_DISTANCE)) return
         healer.combat.attack(foe)
     }

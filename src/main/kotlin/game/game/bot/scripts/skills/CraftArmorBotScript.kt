@@ -173,13 +173,14 @@ class CraftArmorBotScript(
         val hides = armor.hidesItem ?: return handler.inventory.useItem(CraftStuddedActionItem.STUDS).onItem(materials.first().id)
         if (!handler.inventory.useItem(NEEDLE_ID).onItem(hides.id)) return false
         val amount = bot.inventory.computeAmountForId(hides.id) / hides.amount
-        if (armor.hides!!.first == Hide.SOFT_LEATHER) {
+        val hide = armor.hides!!.first
+        if (hide == Hide.SOFT_LEATHER) {
             if (!waitFor(3.seconds) { SoftLeatherInterface::class in bot.overlays }) return false
             val buttons = SoftLeatherInterface.BUTTON_MAP[armor] ?: return false
             output.clickButton(if (amount >= 10) buttons.first else if (amount >= 5) buttons.second else buttons.third)
         } else {
             if (!waitFor(3.seconds) { MakeItemDialogue::class in bot.overlays }) return false
-            val index = HideArmor.HIDE_TO_ARMOR[armor.hides!!.first]?.indexOf(armor.id) ?: return false
+            val index = HideArmor.HIDE_TO_ARMOR[hide]?.indexOf(armor.id) ?: return false
             if (index < 0) return false
             handler.widgets.clickMakeItem(index, amount)
         }

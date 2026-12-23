@@ -72,7 +72,7 @@ class PartyPeteAction(private val npc: Npc) : Action<Npc>(npc, ActionType.STRONG
  * Manages the party pete dialogues.
  */
 fun talk(plr: Player, npc: Npc) {
-    plr.newDialogue().npc(659, Expression.LAUGHING, "Weeeee! Wooooo! It's a paaaaarttyyy!!").open()
+    plr.newDialogue().npc(npc.id, Expression.LAUGHING, "Weeeee! Wooooo! It's a paaaaarttyyy!!").open()
 }
 
 // Pull the lever.

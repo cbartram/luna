@@ -2,6 +2,7 @@ package game.combat.npcHooks.shades
 
 import api.attr.Attr
 import api.predef.*
+import api.predef.ext.contains
 import game.content.mortton.FlamtaerTemple
 import io.luna.game.model.EntityState
 import io.luna.game.model.def.NpcCombatDefinition
@@ -109,7 +110,7 @@ object MorttonShades {
         if (npc.isLocked || npc.combat.isDisabled || npc.combat.isRetreating) return
         if (npc.id == npc.baseId) {
             val target = npc.combat.target as? Player
-            if (target != null && liveOwner(npc, target) && npc.actions.contains(CombatAction::class.java)) {
+            if (target != null && liveOwner(npc, target) && npc.actions.contains(CombatAction::class)) {
                 life.owner = WeakReference(target)
                 return
             }
@@ -143,7 +144,7 @@ object MorttonShades {
             owner == null || eligible && elapsed(now, life.lastCombatTick) >= LOAR_IDLE_TICKS
         } else {
             owner == null || npc.combat.target == null ||
-                !npc.actions.contains(CombatAction::class.java) || eligible && !groupAttacking(npc, owner, now)
+                !npc.actions.contains(CombatAction::class) || eligible && !groupAttacking(npc, owner, now)
         }
         if (reset) returnToShadow(npc, life)
     }
@@ -259,7 +260,7 @@ object MorttonShades {
     private fun pullGroup(npc: Npc, owner: Player) {
         val nearby = npc.world.locator.findNpcs(npc.position, GROUP_RADIUS) {
             it !== npc && it.baseId == npc.baseId && it.id == npc.id &&
-                !it.actions.contains(CombatAction::class.java) &&
+                !it.actions.contains(CombatAction::class) &&
                 mayHunt(it, owner, GROUP_RADIUS + HUNT_RADIUS, true) &&
                 npc.world.collisionManager.raycast(npc.position, it.position)
         }

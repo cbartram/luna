@@ -12,6 +12,7 @@ import io.luna.game.model.def.GameObjectDefinition;
 import io.luna.net.msg.out.AddObjectMessageWriter;
 import io.luna.net.msg.out.AnimateGameObjectMessageWriter;
 import io.luna.net.msg.out.RemoveObjectMessageWriter;
+import org.jetbrains.annotations.NotNull;
 
 
 /**
@@ -205,6 +206,7 @@ public class GameObject extends StationaryEntity {
     /**
      * @return The direction.
      */
+    @NotNull
     public final ObjectDirection getDirection() {
         return direction;
     }

@@ -143,7 +143,7 @@ class DuelArenaBotScript(bot: Bot, private var attempted: Boolean = false,
         }
         if (System.currentTimeMillis() >= waitingUntil || !eligible(bot)) return true
         if (eventCanStart != null) {
-            if (eventCanStart?.invoke() == false || !DuelArena.inside(bot.position) || DuelArena.arena(bot.position)) return true
+            if (!eventCanStart.invoke() || !DuelArena.inside(bot.position) || DuelArena.arena(bot.position)) return true
             discipline = BotGearPurpose.MELEE
             stakeBudget = 0
             return !meleeReady(bot)

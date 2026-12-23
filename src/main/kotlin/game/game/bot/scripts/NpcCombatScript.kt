@@ -5,6 +5,7 @@ import api.bot.bank.Supply.WhenNone
 import api.bot.bank.Supplies
 import game.content.demonSlayer.Delrith
 import game.content.dwarfMulticannon.DwarfMulticannon
+import api.predef.ext.contains
 import api.predef.ext.totalItemAmount
 
 import api.bot.action.trading.BotGearDemand
@@ -1795,7 +1796,7 @@ open class NpcCombatScript(bot: Bot,
         if (forceBanking || (queenTrip && waitingForQueen()) || waitingForMole()) return
         val opponent = bot.combat.lastCombatWith
         if (opponent?.isAlive == true && prefersCurrentOpponent(opponent) && bot.combat.inCombat() &&
-            !bot.actions.contains(CombatAction::class.java)
+            !bot.actions.contains(CombatAction::class)
         ) {
             if (opponent is Npc && acceptsAssignment(opponent)) {
                 interactWithTarget(3, opponent)
@@ -1959,7 +1960,7 @@ open class NpcCombatScript(bot: Bot,
                     (slayerCamp == null || canAttack(focus!!)) &&
                     checkCombatAvailability(focus!!) && (!socialCamp || campBehavior.acceptsTarget(focus!!))
             }) return true
-        if (bot.combat.target == focus && bot.actions.contains(CombatAction::class.java)) {
+        if (bot.combat.target == focus && bot.actions.contains(CombatAction::class)) {
             return false
         }
         if (!checkCombatAvailability(focus!!)) {

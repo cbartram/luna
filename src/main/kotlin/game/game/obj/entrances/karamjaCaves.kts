@@ -129,7 +129,6 @@ fun crawlIntoTomb(plr: Player) {
 }
 
 object1(2236) {
-    val rocks = gameObject
     plr.sendMessage("You attempt to climb the granite rock.")
     if (!Skills.success(125, 250, plr.agility.level)) {
         Entrances.sequence(plr, {

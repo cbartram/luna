@@ -112,7 +112,7 @@ class FishingTrawlerBotScript(bot: Bot, private var boarded: Boolean = false,
     override suspend fun init(resumed: Boolean): Boolean {
         if (!isActionSafe()) return true
         if (System.currentTimeMillis() >= deadline) return true
-        if (eventCanStart != null) return eventCanStart?.invoke() == false
+        if (eventCanStart != null) return !eventCanStart.invoke()
         if (boarded && bot.catchRolls <= 0 && bot.unclaimedCatch.isEmpty()) return true
         if (bot.fishing.level < 15) return true
         if (bot.inWilderness()) return true
@@ -142,7 +142,7 @@ class FishingTrawlerBotScript(bot: Bot, private var boarded: Boolean = false,
 
     override suspend fun run(): Boolean {
         if (eventCanStart != null && !boarded) {
-            if (eventCanStart?.invoke() == false) return true
+            if (!eventCanStart.invoke()) return true
             if (FishingTrawler.acceptingPassengers()) {
                 FishingTrawler.board(bot)
                 boarded = FishingTrawler.waitingToSail(bot)
@@ -152,7 +152,7 @@ class FishingTrawlerBotScript(bot: Bot, private var boarded: Boolean = false,
             return false
         }
         if (eventCanStart != null && FishingTrawler.waitingToSail(bot)) {
-            if (eventCanStart?.invoke() == false) return true
+            if (!eventCanStart.invoke()) return true
             delay(2.seconds)
             return false
         }

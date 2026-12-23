@@ -159,7 +159,7 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
         if (entered) return CastleWars.game.match.team(bot) == null
         if (!eligible(bot)) return true
         if (eventCanStart != null) {
-            if (eventCanStart?.invoke() == false) return true
+            if (!eventCanStart.invoke()) return true
             entered = CastleWars.game.enter(bot)
             waitingUntil = Long.MAX_VALUE
             return !entered
@@ -241,10 +241,9 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
         }
         bot.combat.target = null
         bot.combat.autoRetaliateTarget = null
-        val actualDestination = destination ?: team.enemy.home
-        val stair = nextStair(bot.position, actualDestination)
+        val stair = nextStair(bot.position, destination)
         val target = if (stair != null) objects.firstOrNull { it.id == stair.first && it.position == stair.second }
-        else objects.firstOrNull { it.position == actualDestination && it.id in setOf(4377, 4378, 4900, 4901, 4902, 4903) }
+        else objects.firstOrNull { it.position == destination && it.id in setOf(4377, 4378, 4900, 4901, 4902, 4903) }
         if (target != null && click(target, movesBot = stair != null)) {
             failures = 0
         } else {
@@ -254,13 +253,13 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
                 val before = bot.position
                 // The arena refuses recovery teleports, so a failed walk must not ask for one.
                 val walked = withTimeoutOrNull(12_000) {
-                    handler.webWalkTo(actualDestination, radius = 2, bank = BankAccess.NONE, fallback = false)
+                    handler.webWalkTo(destination, radius = 2, bank = BankAccess.NONE, fallback = false)
                 } == true
                 failures = when {
                     walked || bot.position != before -> 0
                     // The walk graph does not pass the castle doors, so deep inside a castle, or bound for a flag
                     // room, the way on is through a door further off: the one on the side of the destination.
-                    clickNearestDoor(team, CASTLE_DOOR_SEARCH, toward = actualDestination) -> 0
+                    clickNearestDoor(team, CASTLE_DOOR_SEARCH, toward = destination) -> 0
                     else -> failures + 1
                 }
             }

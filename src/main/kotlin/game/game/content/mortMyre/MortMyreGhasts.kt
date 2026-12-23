@@ -210,7 +210,7 @@ object MortMyreGhasts {
     private fun fadeIfIdle(ghast: Npc) {
         val now = world.currentTick
         val reveal = revealed.getOrPut(ghast) { Reveal(now, now) }
-        if (ghast.isLocked || ghast.combat.target != null || ghast.actions.contains(CombatAction::class.java) ||
+        if (ghast.isLocked || ghast.combat.target != null || ghast.actions.contains(CombatAction::class) ||
             ghast.combat.inCombat()) {
             reveal.active = now
         }

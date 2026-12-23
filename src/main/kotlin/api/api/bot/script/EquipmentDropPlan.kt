@@ -79,7 +79,7 @@ class EquipmentDropPlan(val sourceKey: String, val itemId: Int, val personal: Bo
         data.addProperty("spent_coins", spentCoins); data.addProperty("ended", ended)
         data.addProperty("started_at", startedAt); data.addProperty("minimum_bid", minimumBid)
         data.addProperty("last_coins", lastCoins)
-        fun counts(values: Map<Int, out Number>) = JsonObject().also { obj ->
+        fun counts(values: Map<Int, Number>) = JsonObject().also { obj ->
             values.forEach { (id, amount) -> obj.addProperty(id.toString(), amount) }
         }
         data.add("supplies", counts(supplies)); data.add("unit_prices", counts(unitPrices))

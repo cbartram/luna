@@ -39,7 +39,7 @@ enum class BotTradeScrutiny(
      * Selling requires the received items to be worth at least the expected trade value.
      */
     PARANOID(
-        buying = { expected, bot, receiving ->
+        buying = { expected, _, receiving ->
             val expectedSet = HashMultiset.create<Int>(expected.size)
             expected.forEach { expectedSet.add(it.id, it.amount) }
 
@@ -47,7 +47,7 @@ enum class BotTradeScrutiny(
             receivingContainer.addAll(receiving)
             expectedSet.entrySet().all { Item(it.element, it.count) in receivingContainer }
         },
-        selling = { expected, bot, receiving ->
+        selling = { expected, _, receiving ->
             receiving.sumOf { world.economy.getPrice(it.id) * it.amount.toLong() } >= expected
         }
     ),
@@ -86,11 +86,11 @@ enum class BotTradeScrutiny(
      * [BotTradeManager.NORMAL_SELLING_ATTENTION].
      */
     NORMAL(
-        buying = { expected, bot, receiving ->
+        buying = { expected, _, receiving ->
             val receivingIds = receiving.map { it.id }
             expected.all { item -> item.id in receivingIds }
         },
-        selling = { expected, bot, receiving ->
+        selling = { expected, _, receiving ->
             receiving.sumOf { world.economy.getPrice(it.id) * it.amount.toLong() } >
                     expected * BotTradeManager.NORMAL_SELLING_ATTENTION
         }
@@ -119,7 +119,7 @@ enum class BotTradeScrutiny(
                 }
             }
         },
-        selling = { expected, bot, receiving ->
+        selling = { expected, _, receiving ->
             receiving.sumOf { world.economy.getPrice(it.id) * it.amount.toLong() } >
                     expected * BotTradeManager.TRUSTWORTHY_SELLING_ATTENTION
         }
@@ -131,8 +131,8 @@ enum class BotTradeScrutiny(
      * Always accepts the received offer without checking item ids, quantities, or trade value.
      */
     DUMB(
-        buying = { expected, bot, container -> true },
-        selling = { expected, bot, receiving -> true }
+        buying = { _, _, _ -> true },
+        selling = { _, _, _ -> true }
     );
 
     companion object {

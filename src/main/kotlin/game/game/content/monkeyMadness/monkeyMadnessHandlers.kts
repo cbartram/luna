@@ -19,7 +19,7 @@ import io.luna.game.model.mob.overlay.GameTabSet.TabIndex
 on(DefaultTabOpenedEvent::class).filter { tab == TabIndex.QUEST }.then { Mm.refresh(plr) }
 button(Mm.JOURNAL_WIDGET) { MmJournal.open(plr) }
 
-npc1(Mm.CARANOCK) { MmNarnode.caranock(plr, targetNpc) }
+npc1(Mm.CARANOCK) { MmNarnode.caranock(plr) }
 
 object1(HangarPuzzle.PANEL) { HangarPuzzle.panel(plr) }
 object1(HangarPuzzle.CRATE) { HangarPuzzle.crate(plr) }

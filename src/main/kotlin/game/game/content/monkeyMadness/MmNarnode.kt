@@ -5,7 +5,6 @@ import game.content.monkeyMadness.MonkeyMadness as Mm
 import game.obj.doors.QuestDoors
 import game.player.Sound
 import io.luna.game.model.item.Item
-import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.dialogue.DialogueQueueBuilder
 import io.luna.game.model.mob.dialogue.Expression
@@ -28,7 +27,7 @@ object MmNarnode {
      * The King's conversation once The Grand Tree is over. Returns `false` when he has nothing to say about the
      * 10th squad, so the caller keeps its own greeting.
      */
-    fun talk(player: Player, npc: Npc): Boolean {
+    fun talk(player: Player): Boolean {
         if (!Mm.mayStart(player)) return false
         val stage = Mm.stage(player)
         when {
@@ -56,7 +55,7 @@ object MmNarnode {
                 Mm.NARNODE_HEARD_SHIPYARD -> player.talk {
                     king("Welcome back, adventurer.")
                     king("What did you find at the shipyard?")
-                    then(::caranock)
+                    then(::shipyardReport)
                 }
                 Mm.NARNODE_SEAL -> returned(player)
                 Mm.NARNODE_ASKED -> player.talk {
@@ -126,7 +125,7 @@ object MmNarnode {
                 player("Hello. I've looked into the shipyard.")
                 mark { Mm.narnode[it] = Mm.NARNODE_HEARD_SHIPYARD }
                 king("Thank you for doing this. What did you find?")
-                then(::caranock)
+                then(::shipyardReport)
             }
         } else {
             player.talk {
@@ -168,7 +167,7 @@ object MmNarnode {
         options(options)
     }
 
-    private fun caranock(player: Player) = player.talk {
+    private fun shipyardReport(player: Player) = player.talk {
         player("I met a gnome who goes by the name of Caranock. Do you know it?")
         king("It sounds a little familiar, but he is nobody I know.")
         mark { Mm.narnode.raise(it, Mm.NARNODE_HEARD_CARANOCK) }
@@ -346,7 +345,7 @@ object MmNarnode {
         }
     }
 
-    fun caranock(player: Player, npc: Npc) {
+    fun caranock(player: Player) {
         val id = Mm.CARANOCK
         val narnode = Mm.narnode[player]
         when {

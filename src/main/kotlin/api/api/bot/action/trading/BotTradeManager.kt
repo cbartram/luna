@@ -385,8 +385,8 @@ object BotTradeManager {
                     (budget - TradeBasket.value(exchange.second, paymentPrices)).coerceAtLeast(0L)
             }
             if (candidate.purpose != BotTradePurpose.MERCHANT_BUY) {
-                for ((paymentId, amount) in exchange.second) {
-                    remaining[paymentId] = remaining.getValue(paymentId) - amount
+                for ((paymentId, paid) in exchange.second) {
+                    remaining[paymentId] = remaining.getValue(paymentId) - paid
                 }
             }
         }

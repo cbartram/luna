@@ -112,9 +112,9 @@ object BotSupplySources {
         var quantity = 0
         var totalCoins = 0L
         var maximumUnitPrice = 0L
-        for ((shop, available) in sources) {
-            val amount = minOf(limit - quantity, available.quantity)
-            val current = if (amount == available.quantity) available else nativeQuote(shop, id, amount) ?: continue
+        for ((shop, stock) in sources) {
+            val amount = minOf(limit - quantity, stock.quantity)
+            val current = if (amount == stock.quantity) stock else nativeQuote(shop, id, amount) ?: continue
             quantity += current.quantity
             totalCoins += current.totalCoins
             maximumUnitPrice = maxOf(maximumUnitPrice, current.maximumUnitPrice)

@@ -294,7 +294,11 @@ cmd("bots", RIGHTS_DEV) {
     repeat(count) {
         val bot = Bot.Builder(ctx).setUsername(username + it).build()
         bot.login().thenRun {
-            bot.randomize()
+            bot.randomizeAppearance()
+            bot.randomizeSkills()
+            if (randomEquipment) {
+                bot.randomizeEquipment()
+            }
             bot.submitAction(object : Action<Player>(bot, ActionType.SOFT, false, 5) {
                 override fun run(): Boolean {
                     val npc = world.locator.findViewableNpcs(bot).firstOrNull()

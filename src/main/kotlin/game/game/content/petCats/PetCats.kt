@@ -339,14 +339,14 @@ object PetCats {
         plr.lock(2) {
             if (!owns(plr, npc)) return@lock
             npc.animation(Animation(POUNCE_ANIMATION))
-            plr.lock(1) {
-                if (!owns(plr, npc)) return@lock
+            plr.lock(1) land@{
+                if (!owns(plr, npc)) return@land
                 npc.interact(plr)
                 npc.navigator.follow(plr)
                 val caught = rand(0, 99) < if (cat.stage == Stage.KITTEN) KITTEN_CATCH else CAT_CATCH
                 if (!caught || rat.state != EntityState.ACTIVE || !rat.isAlive) {
                     plr.sendMessage("The rat manages to get away!")
-                    return@lock
+                    return@land
                 }
                 kill(rat)
                 npc.speak("MeeeoooooW!")

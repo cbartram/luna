@@ -103,7 +103,7 @@ class PestControlBotScript(bot: Bot, private var boarded: Boolean = false,
         if (boarded) return !member()
         if (!eligible(bot)) return true
         if (eventCanStart != null) {
-            if (eventCanStart?.invoke() == false) return true
+            if (!eventCanStart.invoke()) return true
             PestControl.board(bot)
             boarded = member()
             waitingUntil = Long.MAX_VALUE

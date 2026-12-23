@@ -96,7 +96,7 @@ class GamesRoomBotScript(bot: Bot, private var attempted: Boolean = false,
         if (System.currentTimeMillis() >= deadline || !isActionSafe()) return true
         if (attempted || started) return !GamesRoom.playing(bot)
         if (System.currentTimeMillis() >= waitingUntil || !eligible(bot)) return true
-        if (eventCanStart != null) return eventCanStart?.invoke() == false || !GamesRoom.inRoom(bot.position)
+        if (eventCanStart != null) return !eventCanStart.invoke() || !GamesRoom.inRoom(bot.position)
         return withTimeoutOrNull(180_000) {
             (!GamesRoom.inRoom(bot.position) || bot.position.z != LOBBY.z) && !handler.webWalkTo(LOBBY, radius = 3)
         } ?: true

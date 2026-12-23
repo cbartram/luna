@@ -4,6 +4,7 @@ import api.combat.npc.NpcCombatHandler.combat
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import api.predef.ext.contains
 import io.luna.game.model.LocalProjectile
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
@@ -55,7 +56,7 @@ private var Npc.lastSpeechRollTick by Attr.long { Long.MIN_VALUE }
  */
 fun maybeThrowerSpeech(npc: Npc, victim: Mob, random: Random = ThreadLocalRandom.current()) {
     if (!npc.isAlive || !victim.isAlive || npc.combat.target !== victim ||
-        !npc.actions.contains(CombatAction::class.java) || npc.lastSpeechRollTick == npc.world.currentTick) return
+        !npc.actions.contains(CombatAction::class) || npc.lastSpeechRollTick == npc.world.currentTick) return
     npc.lastSpeechRollTick = npc.world.currentTick
     if (random.nextInt(35) == 0) npc.speak("Urg!")
 }

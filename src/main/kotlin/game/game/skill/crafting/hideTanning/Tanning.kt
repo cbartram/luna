@@ -33,7 +33,7 @@ object Tanning {
                 it != null && it.id == hide.hide && it.isDynamic
             })) return false
         val plan = owner?.productionPlan
-        val limit = if (plan == null) null else BotTradeIntentions.productionLimit(bot!!, hide.hide)
+        val limit = if (plan == null) null else BotTradeIntentions.productionLimit(bot, hide.hide)
         if (plan != null) {
             if (plan.recipe.key != "tan:${hide.name}" || plan.recipe.coinCost != hide.cost.toLong() ||
                 limit == null || limit.identity !== owner) return false

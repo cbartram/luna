@@ -1,6 +1,7 @@
 package game.combat.npcHooks.rockCrab
 
 import api.predef.*
+import api.predef.ext.contains
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
@@ -67,7 +68,7 @@ object RockCrabs {
             return
         }
         if (!crab.isAlive || crab.isLocked || crab.combat.isRetreating || crab.combat.target != null ||
-            crab.actions.contains(CombatAction::class.java) || crab.combat.inCombat()) {
+            crab.actions.contains(CombatAction::class) || crab.combat.inCombat()) {
             return
         }
         // Awake and idle: someone standing right next to it is still fair game.

@@ -17,6 +17,7 @@ import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
 import api.predef.*
+import api.predef.ext.contains
 import com.google.gson.JsonObject
 import engine.bot.coordinator.skill.SkillingScriptFactory
 import engine.bot.coordinator.skill.SmithingScriptFactory
@@ -583,7 +584,7 @@ class BlastFurnaceBotScript(bot: Bot, val selectedBar: BarType = BarType.STEEL,
             handler.interactions.interact(1, obj) { valid() }
     }
 
-    private fun operating(): Boolean = bot.actions.contains(BlastFurnaceWorkAction::class.java)
+    private fun operating(): Boolean = bot.actions.contains(BlastFurnaceWorkAction::class)
 
     /**
      * Stops a pump or pedal shift the way a player does, by walking one tile off the station. A click on another

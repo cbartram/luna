@@ -209,7 +209,7 @@ object BotTradeIntentions {
      * Useful owned tools retain one working copy instead of creating another purchase.
      */
     internal fun recordToolUpgrade(bot: Bot, family: Set<Int>, id: Int?,
-                                   satisfying: List<Int> = emptyList(), retained: Int? = null,
+                                   retained: Int? = null,
                                    activeForMillis: Long = 2 * 60 * 60_000L,
                                    now: Long = System.currentTimeMillis()) {
         val current = bot.attributes()[toolUpgrades.attr]

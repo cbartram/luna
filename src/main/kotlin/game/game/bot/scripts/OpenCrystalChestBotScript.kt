@@ -94,9 +94,6 @@ class OpenCrystalChestBotScript(
                 it.forProfit = true
                 it.remaining = if (keys > 0L) ownedOpenings else CrystalChestProfit.MAX_OPENINGS
                 it.coinsLeft = budget
-                CrystalChestDropTable.expectedRewards(bot).keys.forEach { id ->
-                    it.openingStock[id] = owned(bot, id)
-                }
             }
         }
 
@@ -120,7 +117,6 @@ class OpenCrystalChestBotScript(
             var pendingPrice = 0L
             var failedPurchases: Set<Int> = emptySet()
             var paidPrices: Map<Int, Long> = emptyMap()
-            var openingStock: Map<Int, Long> = emptyMap()
 
             override fun load(data: JsonObject) {
                 position = Position(data.get("x").asInt, data.get("y").asInt, data.get("z").asInt)
@@ -137,8 +133,6 @@ class OpenCrystalChestBotScript(
                 pendingPrice = data.get("pending_price")?.asLong ?: 0L
                 failedPurchases = data.getAsJsonArray("failed_purchases")?.map { it.asInt }?.toSet().orEmpty()
                 paidPrices = data.getAsJsonObject("paid_prices")?.entrySet()
-                    ?.associate { it.key.toInt() to it.value.asLong }.orEmpty()
-                openingStock = data.getAsJsonObject("opening_stock")?.entrySet()
                     ?.associate { it.key.toInt() to it.value.asLong }.orEmpty()
             }
 
@@ -161,9 +155,6 @@ class OpenCrystalChestBotScript(
                 data.add("paid_prices", JsonObject().also { prices ->
                     paidPrices.forEach { (id, price) -> prices.addProperty(id.toString(), price) }
                 })
-                data.add("opening_stock", JsonObject().also { stock ->
-                    openingStock.forEach { (id, amount) -> stock.addProperty(id.toString(), amount) }
-                })
             }
         }
     }
@@ -180,7 +171,6 @@ class OpenCrystalChestBotScript(
     private var pendingPrice = 0L
     private val failedPurchases = HashSet<Int>()
     private val paidPrices = HashMap<Int, Long>()
-    private val openingStock = HashMap<Int, Long>()
     private var keyBefore = -1
 
     override val allowsPaidTravel = false
@@ -200,7 +190,6 @@ class OpenCrystalChestBotScript(
         pendingPrice = data.pendingPrice
         failedPurchases.addAll(data.failedPurchases)
         paidPrices.putAll(data.paidPrices)
-        openingStock.putAll(data.openingStock)
     }
 
     private fun owned(id: Int) = owned(bot, id)
@@ -331,11 +320,6 @@ class OpenCrystalChestBotScript(
 
     override suspend fun completed() {
         if (forProfit && opened > 0 && isActionSafe() && !bot.inWilderness()) {
-            val rewards = openingStock.mapNotNull { (id, before) ->
-                if (id == 995 || id == TOOTH_HALF || id == LOOP_HALF) return@mapNotNull null
-                val gained = (owned(id) - before).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-                if (gained > 0) id to gained else null
-            }.sortedByDescending { (id, amount) -> bot.world.economy.getPrice(id) * amount }.toMap()
             bot.scriptStack.softPushHead(GoldAcquisitionCoordinator.liquidation(bot, 15.minutes))
         }
     }
@@ -357,7 +341,6 @@ class OpenCrystalChestBotScript(
             it.pendingPrice = pendingPrice
             it.failedPurchases = failedPurchases.toSet()
             it.paidPrices = paidPrices.toMap()
-            it.openingStock = openingStock.toMap()
         }
     }
 }

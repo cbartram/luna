@@ -101,8 +101,8 @@ object BillTeach {
             if (player.state != EntityState.ACTIVE) return@scheduleOnce
             player.move(destination)
             fade(player, FADE_IN)
-            world.scheduleOnce(2) {
-                if (player.state != EntityState.ACTIVE) return@scheduleOnce
+            world.scheduleOnce(2) arrive@{
+                if (player.state != EntityState.ACTIVE) return@arrive
                 player.overlays.closeWalkable()
                 player.unlock()
             }

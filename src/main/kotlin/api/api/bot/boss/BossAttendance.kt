@@ -17,7 +17,7 @@ internal object BossAttendance {
      */
     fun companions(bot: Bot, target: BossTarget): Int = bot.world.locator.findPlayers(target.zone.inside, 128) {
         it !== bot && it.isRealBot() && it.state == EntityState.ACTIVE && it.isAlive &&
-            target.zone.area.contains(it.position) && (it as Bot).scriptStack.scripts.any { script ->
+            target.zone.area.contains(it.position) && it.scriptStack.scripts.any { script ->
                 script is NpcCombatScript && script.bossTarget == target &&
                     script.countsForBossCompany()
             }

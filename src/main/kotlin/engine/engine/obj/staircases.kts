@@ -83,7 +83,7 @@ on(ServerLaunchEvent::class) {
             continue
         }
         def.actions.forEachIndexed { index, name ->
-            val action = name?.let { handleAction(it) } ?: return@forEachIndexed
+            val action = handleAction(name) ?: return@forEachIndexed
             when (index) {
                 0 -> object1(def.id(), action)
                 1 -> object2(def.id(), action)

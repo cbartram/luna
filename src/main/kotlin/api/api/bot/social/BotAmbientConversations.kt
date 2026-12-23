@@ -107,7 +107,7 @@ object BotAmbientConversations {
             for (player in players) {
                 if (++checked > MAX_PLAYERS_CHECKED) return selected
                 if (!player.isRealBot() || player === bot || !bot.isWithinDistance(player, PARTNER_RADIUS)) continue
-                val candidate = player as Bot
+                val candidate: Bot = player
                 if (bot.ignores.contains(candidate.usernameHash) || candidate.ignores.contains(bot.usernameHash)) continue
                 val script = candidate.scriptStack.current() as? SocialBotScript ?: continue
                 if (script.ambientConversationTopic() == null || now < candidate.ambientTiming.availableAt ||

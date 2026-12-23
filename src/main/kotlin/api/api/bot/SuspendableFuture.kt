@@ -1,6 +1,5 @@
 package api.bot
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import java.util.concurrent.Future
@@ -58,7 +57,6 @@ open class SuspendableFuture(internal val channel: Channel<Boolean>) {
      *
      * @return `true` if the signal indicated success, `false` if it timed out, failed, or closed abnormally.
      */
-    @OptIn(ExperimentalCoroutinesApi::class)
     open suspend fun await(): Boolean {
         if(this == SuspendableFutureSuccess) {
             return true
@@ -68,9 +66,7 @@ open class SuspendableFuture(internal val channel: Channel<Boolean>) {
 
         // Cancel scheduled task when coroutine is cancelled.
         val completionHandle = coroutineContext[Job]?.invokeOnCompletion {
-            if (!channel.isClosedForSend && !channel.isClosedForReceive) {
-                channel.close()
-            }
+            channel.close()
         }
 
         // Await signal, handle potentially errors.
