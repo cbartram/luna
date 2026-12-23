@@ -7,6 +7,7 @@ import io.luna.game.model.Locatable;
 import io.luna.game.model.Position;
 import io.luna.game.model.mob.Mob;
 import io.luna.game.model.mob.Player;
+import io.luna.game.model.mob.combat.CombatAction;
 import io.luna.game.model.mob.interact.InteractionType;
 import io.luna.game.model.object.GameObject;
 import io.luna.game.model.path.route.RoutePathfinder;
@@ -95,14 +96,36 @@ final class NavigationAction extends Action<Mob> {
         isTargetMob = request.getTarget() instanceof Mob;
     }
 
+    /**
+     * Routes a combat chase at once. Combat runs after ordinary actions, so waiting for the next turn would cost the
+     * attacker a tick of movement whenever a chase starts.
+     */
+    @Override
+    public void onSubmit() {
+        if (!request.isPursuit()) {
+            return;
+        }
+        try {
+            if (run()) {
+                complete();
+            }
+        } catch (RuntimeException | Error failure) {
+            // This action is not queued yet, so nothing else would release its request.
+            interrupt();
+            throw failure;
+        }
+    }
+
     @Override
     public boolean run() {
         Position sourcePos = mob.getPosition();
         Locatable target = request.getTarget();
         Position targetPos = target.abs();
 
-        if (target instanceof Mob targetMob && (!targetMob.isAlive() || !sourcePos.isViewable(targetPos))) {
-            // Stop tracking dead or out-of-view players and NPCs, including one-shot requests.
+        int range = request.isPursuit() ? CombatAction.MAX_PURSUIT_DISTANCE : Position.VIEWING_DISTANCE;
+        if (target instanceof Mob targetMob &&
+                (!targetMob.isAlive() || !sourcePos.isWithinDistance(targetPos, range))) {
+            // Stop tracking dead or out-of-range players and NPCs, including one-shot requests.
             reachedOnce = false;
             result = NavigationResult.DIDNT_REACH;
             if (current != null || journey != null) {
@@ -228,7 +251,8 @@ final class NavigationAction extends Action<Mob> {
                         navigator.interactionApproachPositions((Entity) target, request.getOffsetDir()) : List.of(targetPos);
                 journey = new BoundedJourney(mob, route, destinations);
             } else if (mob instanceof Player && target instanceof Mob targetMob && request.getOffsetDir().isEmpty() &&
-                    request.getPolicy().getType() == InteractionType.LINE_OF_SIGHT) {
+                    request.getPolicy().getType() == InteractionType.LINE_OF_SIGHT && sourcePos.isViewable(targetPos)) {
+                // Attack tiles are only searched within viewing distance. Farther targets are walked up to below.
                 current = navigator.walkIntoLineOfSight(targetMob, request.getPolicy().getDistance(), request.isAsync());
             } else if (objectApproach || mobApproach) {
                 current = navigator.walkToInteraction((Entity) target, request.getOffsetDir(), request.getPathfinder(), request.isAsync());

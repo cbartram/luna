@@ -5,6 +5,7 @@ import io.luna.game.model.Entity;
 import io.luna.game.model.Locatable;
 import io.luna.game.model.Position;
 import io.luna.game.model.mob.Mob;
+import io.luna.game.model.mob.combat.CombatAction;
 import io.luna.game.model.mob.interact.InteractionPolicy;
 import io.luna.game.model.path.GamePathfinder;
 
@@ -39,6 +40,7 @@ public final class NavigationRequest {
         private boolean async;
         private boolean continuous;
         private boolean playerFollow;
+        private boolean pursuit;
         private GamePathfinder<Position> pathfinder;
 
         private Builder(Mob mob) {
@@ -108,6 +110,18 @@ public final class NavigationRequest {
          */
         Builder playerFollow() {
             playerFollow = true;
+            return this;
+        }
+
+        /**
+         * Makes this a combat chase. It tracks the target continuously, starts walking in the tick it is submitted, and
+         * lasts up to {@link CombatAction#MAX_PURSUIT_DISTANCE} tiles instead of ending at viewing distance.
+         *
+         * @return This builder.
+         */
+        public Builder pursuit() {
+            pursuit = true;
+            continuous = true;
             return this;
         }
 
@@ -201,6 +215,11 @@ public final class NavigationRequest {
     private final boolean playerFollow;
 
     /**
+     * Whether this request is a combat chase.
+     */
+    private final boolean pursuit;
+
+    /**
      * The pathfinder used to resolve the route for this request.
      */
     private final GamePathfinder<Position> pathfinder;
@@ -225,6 +244,7 @@ public final class NavigationRequest {
         async = builder.async;
         continuous = builder.continuous;
         playerFollow = builder.playerFollow;
+        pursuit = builder.pursuit;
         pathfinder = requireNonNullElse(builder.pathfinder, mob.getNavigator().getDefaultPathfinder());
         offsetDir = Optional.ofNullable(builder.offsetDir);
     }
@@ -241,6 +261,7 @@ public final class NavigationRequest {
         return async == that.async &&
                 continuous == that.continuous &&
                 playerFollow == that.playerFollow &&
+                pursuit == that.pursuit &&
                 Objects.equals(target, that.target) &&
                 Objects.equals(policy, that.policy) &&
                 Objects.equals(offsetDir, that.offsetDir);
@@ -248,7 +269,7 @@ public final class NavigationRequest {
 
     @Override
     public int hashCode() {
-        return Objects.hash(target, policy, offsetDir, async, continuous, playerFollow);
+        return Objects.hash(target, policy, offsetDir, async, continuous, playerFollow, pursuit);
     }
 
     /**
@@ -298,6 +319,13 @@ public final class NavigationRequest {
      */
     boolean isPlayerFollow() {
         return playerFollow;
+    }
+
+    /**
+     * @return Whether this request is a combat chase.
+     */
+    boolean isPursuit() {
+        return pursuit;
     }
 
     /**

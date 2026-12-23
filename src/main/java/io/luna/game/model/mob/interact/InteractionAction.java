@@ -43,6 +43,9 @@ import java.util.concurrent.CompletableFuture;
  *     <li>combat and pickup listeners execute immediately; other listeners use a delayed interaction action</li>
  * </ol>
  * <p>
+ * Attack clicks on players and NPCs do not wait for reach. They start combat at once, and its {@code CombatAction} chases
+ * the target.
+ * <p>
  * Listeners are evaluated in their existing order. The first satisfied concrete policy becomes the authoritative
  * trigger for that reach cycle, and any other listeners matched in the same cycle are executed under that same
  * interaction result.
@@ -208,6 +211,12 @@ public final class InteractionAction extends Action<Player> {
     @Override
     public void onSubmit() {
         try {
+            if (event instanceof AttackNpcEvent) {
+                // The client queued its route before this click. A chase that no longer owns the navigation leaves that
+                // route, and its Ctrl click speed, in place when it is interrupted.
+                mob.getNavigator().cancel();
+            }
+
             // Interrupt any other weak actions so this interaction takes precedence.
             mob.getActions().getAll(ActionType.WEAK).forEach(action -> {
                 if (!(action instanceof InteractionAction)) {
@@ -311,6 +320,13 @@ public final class InteractionAction extends Action<Player> {
         if (listeners.isEmpty()) {
             return true;
         }
+        if (npcAttack && isAttackPrepared()) {
+            // CombatAction follows the NPC from here, starting on the route the client has already queued.
+            List<InteractionActionListener> remaining = new ArrayList<>(listeners);
+            listeners.clear();
+            remaining.forEach(listener -> executeListener(listener, this));
+            return true;
+        }
         if (!mob.getWalking().isEmpty()) {
             if (npcAttack) {
                 followedNpcAttackRoute = true;
@@ -330,6 +346,16 @@ public final class InteractionAction extends Action<Player> {
         }
         onStanding();
         return true;
+    }
+
+    /**
+     * Checks whether this click resolved to an attack on an attackable NPC. The client also sends the attack packet for
+     * other options, such as stroking Fluffs. Those prepare no attack and still have to be reached first.
+     */
+    private boolean isAttackPrepared() {
+        var attack = mob.getCombat().getFirstAttack();
+        return attack != null && attack.getVictim() == target && target instanceof Npc npc &&
+                npc.getCombat().isAttackable();
     }
 
     private void captureNpcTarget() {

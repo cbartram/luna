@@ -32,6 +32,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -101,6 +102,11 @@ public class WalkingNavigator {
     private final AtomicInteger pathGeneration = new AtomicInteger();
 
     /**
+     * Whether the last applied path stops short of its destination, because no complete route was found.
+     */
+    private boolean routeIncomplete;
+
+    /**
      * Creates a new walking navigator for a mob.
      *
      * @param mob The mob this navigator controls.
@@ -132,6 +138,7 @@ public class WalkingNavigator {
             cancel();
         }
         active = request;
+        routeIncomplete = false;
         mob.submitAction(request.isPlayerFollow() ? new PlayerFollowAction(mob, request) :
                 new NavigationAction(mob, request));
         return request.getPending();
@@ -363,6 +370,7 @@ public class WalkingNavigator {
      */
     public void cancel() {
         discardPaths();
+        routeIncomplete = false;
         NavigationRequest cancelled = active;
         active = null;
         if (cancelled != null) {
@@ -399,6 +407,16 @@ public class WalkingNavigator {
             return !active.getPending().isDone();
         }
         return false;
+    }
+
+    /**
+     * Determines whether the last path applied for the current request only leads toward its destination, or was not
+     * found at all.
+     *
+     * @return {@code true} if no complete route was found.
+     */
+    public boolean isRouteIncomplete() {
+        return routeIncomplete;
     }
 
     /**
@@ -568,12 +586,18 @@ public class WalkingNavigator {
         Position start = mob.getPosition();
         NavigationRequest request = active;
         int generation = pathGeneration.incrementAndGet();
-        CompletableFuture<Deque<Position>> search = findPath(start, destination.abs(), find, async);
+        AtomicBoolean complete = new AtomicBoolean();
+        CompletableFuture<Deque<Position>> search = findPath(start, destination.abs(), (from, to) -> {
+            PathResult<Position> found = find.apply(from, to);
+            complete.set(found.getType() == PathResultType.COMPLETE || found.getType() == PathResultType.EMPTY);
+            return found;
+        }, async);
         CompletableFuture<Void> result = search.thenAcceptAsync(path -> {
                     if (isStale(start, request, generation)) {
                         return;
                     }
-                    queue(start, path);
+                    routeIncomplete = !complete.get();
+                    queue(start, path, request);
                 }, mob.getService().getGameExecutor());
         result.whenComplete((value, error) -> {
             if (result.isCancelled()) {
@@ -589,13 +613,18 @@ public class WalkingNavigator {
      *
      * @param start The tile the path was computed from.
      * @param path The path, or {@code null} if none was found.
+     * @param request The request that owns the path, or {@code null}. A chase keeps the speed of a Ctrl clicked path.
      */
-    private void queue(Position start, Deque<Position> path) {
+    private void queue(Position start, Deque<Position> path, NavigationRequest request) {
         WalkingQueue walking = mob.getWalking();
+        boolean invertRun = request != null && request.isPursuit() && walking.isInvertRun();
         if (mob.getPosition().equals(start)) {
             walking.replacePath(path);
         } else {
             walking.replaceDriftedPath(start, path);
+        }
+        if (invertRun) {
+            walking.setInvertRun(true);
         }
     }
 
@@ -614,7 +643,10 @@ public class WalkingNavigator {
                 CompletableFuture.completedFuture(findInteractionPath(start, candidates, pathfinder));
         var result = search.thenAcceptAsync(path -> {
             if (!isStale(start, request, generation)) {
-                queue(start, path);
+                // A complete path ends on a candidate, and an empty one starts there.
+                Position end = path == null ? null : path.isEmpty() ? start : path.peekLast();
+                routeIncomplete = end == null || !candidates.contains(end);
+                queue(start, path, request);
             }
         }, mob.getService().getGameExecutor());
         result.whenComplete((value, error) -> {

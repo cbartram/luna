@@ -47,6 +47,11 @@ import java.util.concurrent.CompletableFuture;
 public final class CombatAction extends Action<Mob> {
 
     /**
+     * The farthest, in tiles, that a target can be before combat and the chase for it are given up.
+     */
+    public static final int MAX_PURSUIT_DISTANCE = Position.VIEWING_DISTANCE + 5;
+
+    /**
      * The cached combat state for {@link #mob}.
      */
     private final CombatContext<?> combat;
@@ -123,7 +128,7 @@ public final class CombatAction extends Action<Mob> {
             return false;
         }
         if (!mob.isAlive() || !target.isAlive() || combat.isDisabled() ||
-                !mob.isWithinDistance(target, Position.VIEWING_DISTANCE + 5) ||
+                !mob.isWithinDistance(target, MAX_PURSUIT_DISTANCE) ||
                 (mob instanceof Player player && !player.getCombat().canAttackCurrentTarget()) ||
                 (mob instanceof Npc npc && !npc.getCombat().isWithinLeash(target))) {
             return clearTarget();
@@ -178,7 +183,7 @@ public final class CombatAction extends Action<Mob> {
         }
 
         // Stop combat if the target has moved too far outside local combat/view range.
-        if (!mob.isWithinDistance(target, Position.VIEWING_DISTANCE + 5)) {
+        if (!mob.isWithinDistance(target, MAX_PURSUIT_DISTANCE)) {
             return clearTarget();
         }
 
@@ -220,7 +225,11 @@ public final class CombatAction extends Action<Mob> {
                 mob.getActions().submitIfAbsent(new PursuitAction(mob.asNpc(), policy));
             }
             // Stay active while combat should continue.
-            return pendingAttackExpired(target);
+            if (!pendingAttackExpired(target, false)) {
+                return false;
+            }
+            mob.ifPlayer(player -> player.sendMessage("I can't reach that!"));
+            return true;
         }
 
         return tryAttack(attack);
@@ -234,14 +243,14 @@ public final class CombatAction extends Action<Mob> {
         InteractionPolicy policy = switching.pursuitPolicy();
         if (target != switching.target() || policy == null) {
             cancelPlayerPursuit();
-            return pendingAttackExpired(target);
+            return pendingAttackExpired(target, true);
         }
         boolean reached = mob.getWorld().getCollisionManager().reached(mob, target, policy);
         if (!combat.onCombatProcess(reached) || !combat.checkMultiCombat(target)) {
             return clearTarget();
         }
         updatePlayerPursuit(target, policy, reached);
-        return pendingAttackExpired(target);
+        return pendingAttackExpired(target, reached);
     }
 
     /**
@@ -272,7 +281,7 @@ public final class CombatAction extends Action<Mob> {
             stalledTicks = 0;
             return false;
         }
-        return pendingAttackExpired(target);
+        return pendingAttackExpired(target, true);
     }
 
     /**
@@ -301,7 +310,7 @@ public final class CombatAction extends Action<Mob> {
             return;
         }
         if (!navigator.isFollowing(target, policy)) {
-            var request = NavigationRequest.builder(mob).policy(policy).continuous(true).target(target).build();
+            var request = NavigationRequest.builder(mob).policy(policy).pursuit().target(target).build();
             navigator.submit(request);
         }
         playerPursuit = navigator.getCurrentPending();
@@ -345,15 +354,19 @@ public final class CombatAction extends Action<Mob> {
     /**
      * Tracks progress while waiting to reach a target or finish an attack cooldown.
      * <p>
-     * Target changes, position changes, and successful attacks reset the stalled count. A pending engagement is
-     * abandoned only after {@link #MAX_STALLED_TICKS} stalled cycles and when recent-combat status has expired.
+     * Target changes, position changes, and successful attacks reset the stalled count. A player who has no complete
+     * route to the target makes no progress by moving, so an enclosed target that wanders is given up. A pending
+     * engagement is abandoned only after {@link #MAX_STALLED_TICKS} stalled cycles and when recent-combat status has
+     * expired.
      *
      * @param target The target of the pending attack.
+     * @param reached Whether the selected attack can already reach the target.
      * @return {@code true} if the action should finish, otherwise {@code false}.
      */
-    private boolean pendingAttackExpired(Mob target) {
+    private boolean pendingAttackExpired(Mob target, boolean reached) {
         Position position = mob.getPosition();
-        if (pendingTarget != target || !position.equals(lastProgressPosition)) {
+        boolean blocked = !reached && mob instanceof Player && mob.getNavigator().isRouteIncomplete();
+        if (pendingTarget != target || !blocked && !position.equals(lastProgressPosition)) {
             pendingTarget = target;
             lastProgressPosition = position;
             stalledTicks = 0;
