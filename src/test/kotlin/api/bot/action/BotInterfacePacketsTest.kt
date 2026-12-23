@@ -77,6 +77,20 @@ class BotInterfacePacketsTest {
         } finally { packet.payload.buffer.release() }
     }
 
+    /**
+     * Varp 172 is 0 while auto-retaliate is on. Button 150 sets it to 0 and button 151 to 1.
+     */
+    @Test
+    fun autoRetaliateClicksTheButtonOfTheWantedSetting() {
+        val bot = bot()
+        val handler = BotWidgetActionHandler(bot, mock(BotActionHandler::class.java))
+        handler.clickAutoRetaliate(true)
+        verify(bot.output).clickButton(150)
+        verify(bot.output, never()).clickButton(151)
+        handler.clickAutoRetaliate(false)
+        verify(bot.output).clickButton(151)
+    }
+
     @Test
     fun widgetActionsRejectClosedAndUnrelatedInterfaces() {
         val bot = bot()

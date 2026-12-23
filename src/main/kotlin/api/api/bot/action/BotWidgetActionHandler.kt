@@ -251,12 +251,14 @@ class BotWidgetActionHandler(private val bot: Bot, private val handler: BotActio
 
     /**
      * Clicks the auto-retaliate button.
+     *
+     * @param enabled `true` to click "On" (button 150), or `false` to click "Off" (button 151).
      */
     fun clickAutoRetaliate(enabled: Boolean) {
         if(enabled) {
-            bot.output.clickButton(151)
-        } else {
             bot.output.clickButton(150)
+        } else {
+            bot.output.clickButton(151)
         }
     }
 }
