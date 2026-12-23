@@ -3,6 +3,7 @@ package api.combat.death.dsl
 import api.bot.isRealBot
 
 import api.combat.death.PlayerDeathItems
+import api.drops.BossLootBroadcast
 import api.drops.DropTableHandler.getDropTable
 import api.drops.MergedDropTable
 import api.predef.*
@@ -86,6 +87,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
      * - Retrieves and rolls the NPC’s drop table.
      * - Determines the appropriate visibility view (local if a player killed it, or global otherwise).
      * - Spawns all resulting [GroundItem] entities in the world at the NPC’s position.
+     * - Tells nearby players what a boss dropped for the player who got the kill.
      *
      * @receiver A [DeathReceiver] operating on an [Npc] entity.
      */
@@ -93,7 +95,8 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
         val source = receiver.source
         if (source is Player && source.isEventBot) return
         val victim = receiver.victim
-        if (source is Player) TreasureTrails.drop(source, victim)
+        val loot = ArrayList<Item>()
+        if (source is Player) loot += TreasureTrails.drop(source, victim)
         val table = getDropTable(victim)
         if (table != null) {
             val itemList = table.roll(victim, source)
@@ -116,7 +119,9 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
                     reacted = true
                 }
                 world.addItem(DeathGroundItem(ctx, item.id, item.amount, victim.position, view, victim))
+                loot += item
             }
         }
+        if (source is Player) BossLootBroadcast.announce(source, victim, loot)
     }
 }

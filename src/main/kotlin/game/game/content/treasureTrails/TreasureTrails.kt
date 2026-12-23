@@ -95,17 +95,28 @@ object TreasureTrails {
         if (player.trailItem != id) acquired(player, id)
     }
 
-    fun drop(player: Player, npc: Npc, random: (Int) -> Int = { Random.nextInt(it) }) {
+    /**
+     * Drops the clue keys and the clue scroll that [player] gets for killing [npc].
+     *
+     * @return The dropped items.
+     */
+    fun drop(player: Player, npc: Npc, random: (Int) -> Int = { Random.nextInt(it) }): List<Item> {
+        val dropped = ArrayList<Item>()
         TrailGuardians.defeated(player, npc)
         for (clue in TrailClues.all.filter { it.key != -1 }) {
             if (npc.id in clue.keyNpcs && player.inventory.contains(clue.id) &&
                 !player.inventory.contains(clue.key) && !player.bank.contains(clue.key)) {
                 world.addItem(clue.key, position = npc.position, plr = player)
+                dropped += Item(clue.key)
             }
         }
-        val tier = TrailClues.tierForNpc(npc.id) ?: return
-        if (hasTrail(player) || random(128) != 0) return
-        newScroll(player, tier, random)?.let { world.addItem(it.id, position = npc.position, plr = player) }
+        val tier = TrailClues.tierForNpc(npc.id) ?: return dropped
+        if (hasTrail(player) || random(128) != 0) return dropped
+        newScroll(player, tier, random)?.let {
+            world.addItem(it.id, position = npc.position, plr = player)
+            dropped += it
+        }
+        return dropped
     }
 
     /**
