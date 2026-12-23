@@ -1,0 +1,13 @@
+# Graphics of the newer cache to add behind the 377 ones, in the order of their new numbers. Only append lines: a line in
+# between gives every graphic after it another number.
+#
+# <newer graphic>  # name
+
+# Scurrius
+2638  # Bolts leave his tail
+2639  # Bolts leave his tail while he eats
+2640  # Bolt
+2641  # Bolt hits
+2642  # Fur
+2643  # Fur hits
+2644  # Bricks fall

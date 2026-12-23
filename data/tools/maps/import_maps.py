@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, KEPT, LEAVES, LEFT_OUT, LEFT_OUT_OPTIONS,  # noqa: E402
                    OPTIONS, SCRIPTED, SIZES)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
-from definitions import Animations, Floors, Npcs, Objects  # noqa: E402
+from definitions import Animations, Floors, Graphics, Npcs, Objects  # noqa: E402
 from models import convert  # noqa: E402
 from terrain import (BLOCKED, BRIDGE, OPEN_SEA, open_sea, read_ground, read_objects, write_ground,  # noqa: E402
                      write_objects)
@@ -92,6 +92,15 @@ def import_npcs(path, npcs):
             raise SystemExit(f"NPC {newer} in {path.name} has unknown words: {', '.join(choices)}")
 
 
+def import_graphics(path, graphics):
+    """Adds the graphics of a list, in its order. A line has the newer number, and a remark behind #."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    listed = [int(word) for line in lines for word in line.split("#")[0].split()]
+    if len(listed) != len(set(listed)):
+        raise SystemExit(f"{path.name} has a graphic twice")
+    graphics.add(listed)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--classic", required=True, help="the 377 cache, a zip or a folder")
@@ -101,6 +110,8 @@ def main():
                         help="folder for the numbers that the server needs, data/game/world by default")
     parser.add_argument("--npcs", default=Path(__file__).resolve().parent / "npcs.txt", type=Path,
                         help="the list of NPCs to add, npcs.txt in this folder by default")
+    parser.add_argument("--graphics", default=Path(__file__).resolve().parent / "graphics.txt", type=Path,
+                        help="the list of graphics to add, graphics.txt in this folder by default")
     parser.add_argument("--only", nargs="*", choices=AREAS, help="areas to add, all of them by default")
     arguments = parser.parse_args()
     if arguments.only and arguments.numbers == parser.get_default("numbers"):
@@ -182,11 +193,15 @@ def main():
     npcs = Npcs(config, newer, animations, objects.model, colours, LEFT_OUT_OPTIONS)
     import_npcs(arguments.npcs, npcs)
     write_json(arguments.numbers / "imported_npcs.json", npcs.numbers)
+    graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
+    import_graphics(arguments.graphics, graphics)
+    write_json(arguments.numbers / "imported_graphics.json", graphics.numbers)
     write_json(arguments.numbers / "imported_animations.json",
                {key[0]: number for key, number in animations.numbers.items()
                 if isinstance(key, tuple) and number is not None})
 
     config[name_hash("seq.dat")] = animations.write()
+    config[name_hash("spotanim.dat")] = graphics.write()
     config[name_hash("flo.dat")] = floors.write()
     config[name_hash("loc.dat")], config[name_hash("loc.idx")] = bytes(objects.data), bytes(objects.index)
     config[name_hash("npc.dat")], config[name_hash("npc.idx")] = bytes(npcs.data), bytes(npcs.index)
@@ -206,7 +221,10 @@ def main():
     print(f"{sum(icons.values())} minimap icons left out, because Luna has nothing like them. By sprite: "
           + ", ".join(f"{sprite} x{count}" for sprite, count in sorted(icons.items(), key=str)))
     print(f"{len(doors)} kinds of new doors and {len(scripted)} objects with scripts, numbers in {arguments.numbers}")
-    print(f"{len(npcs.numbers)} NPCs added, from number {npcs.classic_count} on")
+    print(f"{len(npcs.numbers)} NPCs added, from number {npcs.classic_count} on, and {len(graphics.numbers)} graphics")
+    for models, skin in animations.skins.values():
+        print(f"models {models} moved by bones: {skin.total / max(1, skin.measured):.1f} units from their place on "
+              f"average and {skin.furthest:.0f} at most")
     for problem in npcs.problems:
         print("  " + problem)
     print(f"the definitions take {len(config_archive)} of the {MOST_CONFIG_BYTES} bytes that the client reads")

@@ -47452,5 +47452,73 @@
       10,
       29
     ]
+  },
+  {
+    "old_school_id": 7221, // Scurrius
+    "movement": { "max_range": 14, "attack_range": 0, "retreat_hitpoints": -1 },
+    "respawn_ticks": 30,
+    "aggression": { "policy": "ALWAYS", "tolerance_minutes": -1, "hunt_range": 15, "line_of_sight": true },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 1500,
+    "maximum_hit": 13,
+    "attack_speed": 4,
+    "attack_animation": 10692,
+    "defence_animation": 10687,
+    "death_animation": 10705,
+    "defend_sound": 16,
+    "death_sound": 15,
+    "attack_bonus": 150,
+    "magic_bonus": 150,
+    "ranged_bonus": 150,
+    "skills": [
+      300,
+      100,
+      100,
+      100,
+      100
+    ],
+    "bonuses": [
+      20,
+      20,
+      20,
+      10,
+      20,
+      10
+    ]
+  },
+  {
+    "old_school_id": 7223, // Giant rat
+    "respawn_ticks": 50,
+    "aggression": { "policy": "ALWAYS", "tolerance_minutes": -1, "hunt_range": 15, "line_of_sight": true },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 15,
+    "maximum_hit": 4,
+    "attack_speed": 4,
+    "attack_animation": 4933,
+    "defence_animation": 4934,
+    "death_animation": 4935,
+    "defend_sound": 16,
+    "attack_sound": 17,
+    "death_sound": 15,
+    "attack_bonus": 68,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      100,
+      25,
+      10,
+      1,
+      1
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      5
+    ]
   }
 ]

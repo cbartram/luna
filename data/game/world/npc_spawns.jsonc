@@ -159931,5 +159931,14 @@
       "radius": 3,
       "frequency": "NORMAL"
     }
+  },
+  // Scurrius (Old School id 7221)
+  {
+    "old_school_id": 7221,
+    "position": {
+      "x": 3302,
+      "y": 9866,
+      "z": 0
+    }
   }
 ]

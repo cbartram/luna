@@ -409,3 +409,8 @@
 10617  # Lauretta
 10618  # Ishmael
 10634  # Shantay Guard
+
+# The lair of Scurrius. His animations are, in this order: rising, two bites, two tail swipes, fur, bolts and stomp, the
+# same three while he eats, his calls for rats in general, while he rages and while he eats, the rage, and death.
+7221 10686 10688 10689 10692 10693 10694 10696 10698 10695 10697 10699 10700 10701 10703 10704 10705  # Scurrius
+7223 4933 4934 4935  # Giant rat

@@ -69,7 +69,8 @@ is put on the surface, where that map has an empty lawn, so players walk in thro
   such as poll booths and the starts of newer quests.
 * **Coasts** in `COASTS` only keep that part of their square, and the rest of it is open water.
 * **Replaced squares** keep the rectangles in `KEPT` as they are in the 377 cache.
-* **Animations** that use a skeleton file and models with more than 4,096 faces are left out.
+* **Animations** that move bones instead of vertex labels are left out, except those of NPCs and graphics, see below.
+* **Models** with more than 4,096 faces are left out.
 
 The way in and out of the lair of Scurrius has a script of its own, in
 `src/main/kotlin/game/game/obj/entrances/ScurriusLair.kt`.
@@ -99,6 +100,25 @@ NPC.
   else.
 
 The shops, talk lines and ferries of these NPCs are in `src/main/kotlin/game/game/npc/spawn`, in a folder for each area.
+
+### Animations that move bones
+
+The newest animations of the Old School game move bones, and every vertex of a model hangs on one or more of them. The 377
+client only knows labels, one for every vertex, and turns and moves whole labels. `skeletal.py` makes the one into the
+other: it gives the vertices that move nearly alike a label, and works out for each frame how the label has to be
+stretched, turned and moved. Faces that fade keep doing so. An NPC gets this by itself when the animation that it stands
+with moves bones. All models that hang on the same bones have to belong to one set, as those of Scurrius do.
+
+The report says how far the vertices end up from their place. Scurrius is about 1,000 units long and is 5 off on average.
+The limits are 60 labels and 15 ways to fade, because the steps of a 377 rig are counted in one byte.
+
+## Graphics
+
+`graphics.txt` lists the newer graphics to add, such as projectiles and what is shown on an NPC, one number each. Only
+append lines here too. Their new numbers go into `data/game/world/imported_graphics.json`, and scripts name them by the
+Old School number with `ImportedNpcs.graphic(2640)`.
+
+The client joins a graphic with the character that shows it, and draws at most 8,192 faces as one model.
 
 ## Bots
 

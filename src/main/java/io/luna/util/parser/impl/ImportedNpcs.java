@@ -12,7 +12,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The numbers that NPCs of the newer cache, and the animations the server plays for them, have in the 377 cache.
+ * The numbers that NPCs and graphics of the newer cache, and the animations the server plays for them, have in the 377
+ * cache.
  * <p>
  * The importer in {@code data/tools/maps} adds the NPCs of its {@code npcs.txt} after the last 377 one and writes their
  * numbers by the Old School ones. Data files name such an NPC with {@code old_school_id}, and then its animations by
@@ -25,6 +26,7 @@ public final class ImportedNpcs {
     private static final Path FOLDER = Paths.get("data", "game", "world");
     private static final Map<Integer, Integer> NPCS = read("imported_npcs.json");
     private static final Map<Integer, Integer> ANIMATIONS = read("imported_animations.json");
+    private static final Map<Integer, Integer> GRAPHICS = read("imported_graphics.json");
 
     private ImportedNpcs() {
     }
@@ -64,6 +66,13 @@ public final class ImportedNpcs {
     }
 
     /**
+     * Returns the number in the cache of the Old School graphic {@code id}, which {@code graphics.txt} lists.
+     */
+    public static int graphic(int id) {
+        return find(GRAPHICS, id, "Graphic");
+    }
+
+    /**
      * Returns the number in the cache of the NPC that a data file names with {@code id} or {@code old_school_id}.
      */
     public static int idOf(JsonObject token) {
@@ -73,8 +82,8 @@ public final class ImportedNpcs {
     private static int find(Map<Integer, Integer> numbers, int id, String kind) {
         Integer number = numbers.get(id);
         if (number == null) {
-            throw new IllegalArgumentException(kind + " " + id + " was not imported. Add it to data/tools/maps/npcs.txt " +
-                    "and run the importer.");
+            throw new IllegalArgumentException(kind + " " + id + " was not imported. Add it to the lists in " +
+                    "data/tools/maps and run the importer.");
         }
         return number;
     }

@@ -47139,5 +47139,173 @@
         "table": 2
       }
     ]
+  },
+  {
+    "old_school_ids": [
+      7221 // Scurrius
+    ],
+    "drops": [
+      {
+        "id": 532, // Big bones
+        "quantity": "1",
+        "noted": false,
+        "rarity": 1.0,
+        "table": 1
+      },
+      {
+        "id": 2134, // Raw rat meat
+        "quantity": "1",
+        "noted": false,
+        "rarity": 1.0,
+        "table": 1
+      },
+      {
+        "id": 1123, // Adamant platebody
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 1147, // Rune med helm
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 1163, // Rune full helm
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 1185, // Rune sq shield
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 1113, // Rune chainbody
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 1373, // Rune battleaxe
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 890, // Adamant arrow
+        "quantity": "20-50",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 892, // Rune arrow
+        "quantity": "20-50",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 562, // Chaos rune
+        "quantity": "70-125",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 560, // Death rune
+        "quantity": "40-90",
+        "noted": false,
+        "rarity": 0.03,
+        "table": 2
+      },
+      {
+        "id": 563, // Law rune
+        "quantity": "10-30",
+        "noted": false,
+        "rarity": 0.03,
+        "table": 2
+      },
+      {
+        "id": 333, // Trout
+        "quantity": "1-3",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 361, // Tuna
+        "quantity": "1-3",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 385, // Shark
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.03,
+        "table": 2
+      },
+      {
+        "id": 379, // Lobster
+        "quantity": "1-3",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 173, // Ranging potion(1)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.03,
+        "table": 2
+      },
+      {
+        "id": 161, // Super strength(1)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.03,
+        "table": 2
+      },
+      {
+        "id": 1985, // Cheese
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 2
+      },
+      {
+        "id": 2434, // Prayer potion(4)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "1000-9000",
+        "noted": false,
+        "rarity": 0.06,
+        "table": 2
+      },
+      {
+        "id": 2801, // Clue scroll
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.04,
+        "table": 3
+      }
+    ]
   }
 ]

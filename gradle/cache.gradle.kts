@@ -20,8 +20,8 @@ val installCache = tasks.register("installCache") {
     group = "luna"
     description = "Installs the revision 377 cache into data/game/cache when it is missing."
 
-    val defaultUrl = "https://seaweed.kraken-plugins.com/luna-static/cache/aed39a03c03e/luna-cache.zip"
-    val defaultSha256 = "aed39a03c03e448833cd4cd969f039c8104799ad3c9bdf4c864963f6cb7e3058"
+    val defaultUrl = "https://seaweed.kraken-plugins.com/luna-static/cache/edfccd497277/luna-cache.zip"
+    val defaultSha256 = "edfccd497277a67e32688fc87f0ac5450694eacf5401e4720ca85949ff97a040"
     val stores = listOf("main_file_cache.dat") + (0..4).map { "main_file_cache.idx$it" }
 
     val projectDirectory = layout.projectDirectory.asFile

@@ -1,4 +1,6 @@
 """Rewrites newer models in the layout of the 377 cache."""
+from types import SimpleNamespace
+
 from cache_files import u16
 
 CLASSIC_TEXTURES = 50
@@ -37,12 +39,8 @@ def _corners(data, types, indices, faces):
     return result
 
 
-def convert(data, texture_colours):
-    """
-    Converts a model of any newer layout.
-
-    A face with a texture the 377 client does not have gets the average colour of that texture instead.
-    """
+def _layout(data):
+    """The numbers at the end of a model of any newer layout, and where each of its parts starts."""
     layout = data[-1] if data[-2] == 0xff else None
     if layout not in (0xff, 0xfe, 0xfd):
         layout = None
@@ -102,6 +100,49 @@ def convert(data, texture_colours):
         x, y, z = block(size_x), block(size_y), block(size_z)
     if position > len(data):
         raise ValueError("model is cut short")
+    return SimpleNamespace(**{name: value for name, value in locals().items() if not callable(value)})
+
+
+def skin(data):
+    """The vertices of a model, and the bones that each hangs on with their shares. None if it has no bones."""
+    part = _layout(data)
+    if not part.weights or data[len(data) - (26 if part.separate else 23) + (11 if part.separate else 10)] != 1:
+        return None
+    at, vertices, vertex = [part.x, part.y, part.z], [], [0, 0, 0]
+    for flags in data[part.flags:part.flags + part.vertices]:
+        for axis in range(3):
+            if flags >> axis & 1:
+                step, at[axis] = _signed_smart(data, at[axis])
+                vertex[axis] += step
+        vertices.append(tuple(vertex))
+    bones, at = [], part.vertex_labels + (part.vertices if part.has_vertex_labels else 0)
+    for _ in vertices:
+        end = at + 1 + 2 * data[at]
+        whole = sum(data[at + 2:end:2])
+        bones.append([(bone, share / whole) for bone, share in zip(data[at + 1:end:2], data[at + 2:end:2]) if share])
+        at = end
+    return vertices, bones
+
+
+def convert(data, texture_colours, new_labels=None):
+    """
+    Converts a model of any newer layout.
+
+    A face with a texture the 377 client does not have gets the average colour of that texture instead.
+
+    :param new_labels: a label for every vertex in place of its own, which its animations are made for.
+    """
+    part = _layout(data)
+    vertices, faces, triangles, separate = part.vertices, part.faces, part.triangles, part.separate
+    has_kinds, has_alpha, has_labels, has_textures = part.has_kinds, part.has_alpha, part.has_labels, part.has_textures
+    has_vertex_labels, priority, size_texture_faces = part.has_vertex_labels, part.priority, part.size_texture_faces
+    flags, types, priorities, labels, kinds = part.flags, part.types, part.priorities, part.labels, part.kinds
+    vertex_labels, alpha, indices, colours, mappings = (part.vertex_labels, part.alpha, part.indices, part.colours,
+                                                        part.mappings)
+    x, y, z, size_x, size_y, size_z, size_indices = (part.x, part.y, part.z, part.size_x, part.size_y, part.size_z,
+                                                     part.size_indices)
+    if separate:
+        triangle_kinds, textures, texture_faces = part.triangle_kinds, part.textures, part.texture_faces
 
     out_kinds = bytearray(faces)
     out_alpha = bytearray(data[alpha:alpha + faces]) if has_alpha else bytearray(faces)
@@ -163,7 +204,8 @@ def convert(data, texture_colours):
             else:
                 out_kinds[face] = kind
 
-    write_kinds, write_alpha = any(out_kinds), any(out_alpha)
+    # The animations of a model with new labels may fade faces that can be seen in full at rest.
+    write_kinds, write_alpha = any(out_kinds), any(out_alpha) or new_labels is not None
     copy = lambda start, size: data[start:start + size]
     out = bytearray(copy(flags, vertices) + copy(types, faces))
     if priority == 255:
@@ -172,7 +214,9 @@ def convert(data, texture_colours):
         out += copy(labels, faces)
     if write_kinds:
         out += out_kinds
-    if has_vertex_labels:
+    if new_labels is not None:
+        out += new_labels
+    elif has_vertex_labels:
         out += copy(vertex_labels, vertices)
     if write_alpha:
         out += out_alpha
@@ -183,7 +227,7 @@ def convert(data, texture_colours):
     out += copy(x, size_x) + copy(y, size_y) + copy(z, size_z)
     out += vertices.to_bytes(2, "big") + faces.to_bytes(2, "big")
     out += bytes([len(used), write_kinds, priority if priority == 255 else min(priority, HIGHEST_PRIORITY), write_alpha,
-                  has_labels, has_vertex_labels])
+                  has_labels, has_vertex_labels or new_labels is not None])
     for size in (size_x, size_y, size_z, size_indices):
         out += size.to_bytes(2, "big")
     return bytes(out), vertices, faces

@@ -1,6 +1,8 @@
 package io.luna.util.parser.impl;
 
 import com.google.common.collect.ImmutableSet;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import io.luna.game.model.mob.combat.state.NpcCombatContext;
 import io.luna.util.GsonUtils;
 import org.apache.logging.log4j.LogManager;
@@ -26,8 +28,12 @@ public final class BossFileParser implements Runnable {
     public void run() {
         try {
             Path file = Paths.get("data", "game", "def", "npcs", "bosses.jsonc");
-            // The type of the elements matters, because Gson reads numbers of an unknown type as doubles.
-            NpcCombatContext.setBosses(ImmutableSet.copyOf(GsonUtils.readAsType(file, Integer[].class)));
+            // An imported boss is an object with its Old School number, all others are plain numbers.
+            ImmutableSet.Builder<Integer> bosses = ImmutableSet.builder();
+            for (JsonElement boss : GsonUtils.readAsType(file, JsonArray.class)) {
+                bosses.add(boss.isJsonObject() ? ImportedNpcs.idOf(boss.getAsJsonObject()) : boss.getAsInt());
+            }
+            NpcCombatContext.setBosses(bosses.build());
         } catch (IOException e) {
             logger.catching(e);
         }

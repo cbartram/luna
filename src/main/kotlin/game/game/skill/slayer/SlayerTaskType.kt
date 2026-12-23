@@ -46,7 +46,8 @@ enum class SlayerTaskType(val level: Int = 1,
          tip = "Birds aren't the most intelligent of creatures, but\n" +
                "watch out for their sharp stabbing beaks."),
     RAT(plural = "rats",
-        npcs = setOf(47, 86, 87, 88, 224, 446, 748, 950, 2032, 2033, 2682, 2722, 2723, 2981),
+        npcs = setOf(47, 86, 87, 88, 224, 446, 748, 950, 2032, 2033, 2682, 2722, 2723, 2981,
+                     ImportedNpcs.npc(7221), ImportedNpcs.npc(7223)), // Scurrius and his giant rats
         tip = "Rats are your everyday pest, but they can get\n" +
               "fairly big. Watch out for their sharp piercing teeth."),
     GOBLIN(plural = "goblins",

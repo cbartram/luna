@@ -4,7 +4,8 @@ import re
 from copy import copy
 
 from cache_files import name_hash, number, u16
-from models import CLASSIC_TEXTURES
+from models import CLASSIC_TEXTURES, skin
+from skeletal import Motion, Rig, Skin
 
 NONE = 0xffff
 WALLS = {0, 1, 2, 3, 9}
@@ -330,7 +331,10 @@ class Floors:
 
 
 class Animations:
-    """Adds newer animations behind the 377 ones. Those driven by a skeleton file instead of frames are left out."""
+    """
+    Adds newer animations behind the 377 ones. Those that move bones instead of labels only play on models that were
+    given to `skin` before, and are left out otherwise.
+    """
 
     MOST_FRAMES = 255
     # The client unpacks a file into a buffer of 65,000 bytes.
@@ -346,6 +350,11 @@ class Animations:
         self.frame_numbers = {}
         # The frames that wait to be written, by rig.
         self.waiting = {}
+        # The models that hang on the bones of a rig, with their numbers and the skin made from them.
+        self.skins = {}
+        # The animations that each skin was fitted to.
+        self.fitted = {}
+        self.motions, self.bones = {}, {}
 
     def number(self, newer, rules=False):
         """
@@ -357,12 +366,66 @@ class Animations:
             self.numbers[key] = self._add(self.sequences[newer], rules) if newer in self.sequences else None
         return self.numbers[key]
 
+    def _motion(self, file):
+        if file not in self.motions:
+            self.motions[file] = Motion(self.newer.files(22, file >> 16)[file & 0xffff])
+        return self.motions[file]
+
+    def skin(self, models, animations):
+        """
+        Fits models that move together to the bones of the first of the given newer animations.
+
+        :param models: the numbers of the newer models.
+        :param animations: all that they will play, because the fit is made for these.
+        :return: the labels of the vertices of every model, or None for each if the first animation does not move bones.
+        """
+        known = [self._read(self.sequences[animation])[4] for animation in animations if animation in self.sequences]
+        if not known or known[0] is None:
+            return [None] * len(models)
+        if None in known:
+            raise SystemExit(f"only some of the animations {animations} move the bones of models {models}")
+        rig = self._motion(known[0][0]).rig
+        if rig not in self.skins:
+            self.bones[rig] = Rig(self.newer.group(1, rig))
+            parts = [skin(self.newer.group(7, model)) for model in models]
+            if None in parts:
+                raise SystemExit(f"not all models of {models} hang on the bones that their animations move")
+            known = [bones for bones in dict.fromkeys(known) if self._motion(bones[0]).rig == rig]
+            poses = [self._motion(file).pose(self.bones[rig], start + (end - start) * third // 3)
+                     for file, start, end in known for third in (1, 2)]
+            fades = self.bones[rig].fades([self._motion(file) for file, _, _ in known])
+            self.skins[rig] = models, Skin(parts, poses, fades)
+            self.fitted[rig] = set(known)
+        if self.skins[rig][0] != models:
+            raise SystemExit(f"models {models} and {self.skins[rig][0]} hang on the same bones, which is not supported")
+        if not self.fitted[rig].issuperset(known):
+            raise SystemExit(f"models {models} are used twice. Give all their animations to the first one")
+        return self.skins[rig][1].labels
+
+    def _bake(self, bones):
+        """The numbers of the frames made for an animation of bones, and how long each is shown."""
+        file, start, end = bones
+        rig = self._motion(file).rig
+        if rig not in self.skins:
+            return [], []
+        frames, durations = self.skins[rig][1].bake(self._motion(file), self.bones[rig], start, end)
+        # A frame of the cache has the number of its rig in front.
+        return [self._new_frame(("bones", rig), b"\0\0" + frame) for frame in frames], durations
+
+    def _new_frame(self, rig, content):
+        added = len(self.versions["anim_index"]) // 2
+        self.versions["anim_index"].extend(b"\0\0")
+        self.waiting.setdefault(rig, []).append((added, content))
+        return added
+
     def _add(self, data, rules):
-        frames, durations, loop, kept = self._read(data)
+        frames, durations, loop, kept, bones = self._read(data)
         try:
             numbers = [self._frame(frame) for frame in frames[:self.MOST_FRAMES]]
         except KeyError:
             return None
+        if bones is not None:
+            numbers, durations = self._bake(bones)
         if not numbers:
             return None
         self.data += bytes([1, len(numbers)])
@@ -379,11 +442,11 @@ class Animations:
     @staticmethod
     def _read(data):
         """
-        The frames, how long each is shown, how many are repeated, and the attributes about priority as they are stored.
-        Stops at the first attribute after them.
+        The frames, how long each is shown, how many are repeated, the attributes about priority as they are stored, and
+        for one that moves bones its file with the first and the last cycle. Stops at the first attribute after them.
         """
         reader = Reader(data)
-        frames, durations, loop, kept = [], [], None, bytearray()
+        frames, durations, loop, kept, file, bones = [], [], None, bytearray(), None, None
         while attribute := reader.take(1):
             if attribute == 1:
                 count = reader.take(2)
@@ -402,9 +465,16 @@ class Animations:
                 reader.take(reader.take(1))
             elif attribute == 4:
                 kept.append(attribute)
+            elif attribute == 13:
+                file = reader.take(4)
+            elif attribute == 14 and file is not None:
+                # The sounds, which the 377 client does not have.
+                reader.take(8 * reader.take(2))
+            elif attribute == 15 and file is not None:
+                bones = file, reader.take(2), reader.take(2)
             else:
                 break
-        return frames, durations, loop, bytes(kept)
+        return frames, durations, loop, bytes(kept), bones
 
     def _frame(self, frame):
         if frame not in self.frame_numbers:
@@ -412,14 +482,13 @@ class Animations:
             if group not in self.groups:
                 self.groups[group] = self.newer.files(0, group)
             content = self.groups[group][frame & 0xffff]
-            added = len(self.versions["anim_index"]) // 2
-            self.versions["anim_index"].extend(b"\0\0")
-            self.frame_numbers[frame] = added
-            self.waiting.setdefault(u16(content, 0), []).append((added, content))
+            self.frame_numbers[frame] = self._new_frame(u16(content, 0), content)
         return self.frame_numbers[frame]
 
     def _rig(self, rig):
         """Newer rigs store the sizes of all label lists before the lists, 377 rigs each size in front of its list."""
+        if isinstance(rig, tuple):
+            return self.skins[rig[1]][1].rig()
         data = self.newer.group(1, rig)
         steps = data[0]
         out = bytearray(data[:1 + steps])
@@ -524,6 +593,8 @@ class Objects:
         self.animations, self.versions = animations, versions
         self.convert_model, self.texture_colours = convert_model, texture_colours
         self.shapes, self.numbers, self.models = {}, {}, {}
+        # The labels that each model got for its bones, or None.
+        self.labels = {}
         self.too_large = set()
         self.sizes, self.options = sizes, options
         self.icons = Icons(newer, [self.classic_shape(i) for i in range(self.classic_count)],
@@ -620,10 +691,16 @@ class Objects:
         self.index[:2] = (added + 1).to_bytes(2, "big")
         return added
 
-    def model(self, model):
-        """The 377 number of a newer model, or None if it is too large for the client. NPCs share them."""
+    def model(self, model, labels=None):
+        """
+        The 377 number of a newer model, or None if it is too large for the client. NPCs and graphics share them.
+
+        :param labels: those that `Animations.skin` made for it.
+        """
+        if self.labels.setdefault(model, labels) != labels:
+            raise SystemExit(f"model {model} is used with and without bones, which is not supported")
         if model not in self.models:
-            content, vertices, faces = self.convert_model(self.cache.group(7, model), self.texture_colours)
+            content, vertices, faces = self.convert_model(self.cache.group(7, model), self.texture_colours, labels)
             if max(vertices, faces) > self.MOST_CORNERS or len(content) > self.MOST_BYTES:
                 self.too_large.add(model)
                 self.models[model] = None
@@ -782,7 +859,9 @@ class Npcs:
         shape = self.standing(newer, chosen)
         if less is not None and less not in shape.models:
             raise SystemExit(f"NPC {newer} has no model {less} to leave out. It has {shape.models}")
-        models = [self.model(model) for model in shape.models if model != less]
+        worn = [model for model in shape.models if model != less]
+        plays = [shape.stand if stand is None else stand, *(shape.walk if walk is None else [walk]), *extra]
+        models = [self.model(model, labels) for model, labels in zip(worn, self.animations.skin(worn, plays))]
         heads = [self.model(model) for model in shape.heads]
         if not models or None in models:
             raise SystemExit(f"NPC {newer} has no model that the client can draw")
@@ -830,3 +909,50 @@ class Npcs:
         self.index[:2] = (added + 1).to_bytes(2, "big")
         self.numbers[newer] = added
         return added
+
+
+class Graphics:
+    """Adds newer graphics behind the 377 ones: those on an NPC or a tile for a moment, and projectiles."""
+
+    def __init__(self, data, newer, animations, model):
+        self.data, self.count = bytearray(data), u16(data, 0)
+        self.newer = newer.files(2, 13)
+        self.animations, self.model = animations, model
+        self.numbers = {}
+
+    @staticmethod
+    def _read(data):
+        reader, model, animation, kept = Reader(data), None, None, bytearray()
+        while attribute := reader.take(1):
+            if attribute in (1, 3):
+                model = reader.take(2 if attribute == 1 else 4)
+            elif attribute == 2:
+                animation = reader.take(2)
+            elif attribute in (4, 5, 6, 7, 8):
+                # The size, the turn and the light.
+                size = 2 if attribute < 7 else 1
+                kept += bytes([attribute]) + reader.take(size).to_bytes(size, "big")
+            else:
+                raise ValueError(f"unknown attribute {attribute}")
+        return model, animation, bytes(kept)
+
+    def add(self, listed):
+        """Adds graphics in their order."""
+        shapes = {newer: self._read(self.newer[newer]) for newer in listed}
+        for newer, (model, animation, kept) in shapes.items():
+            # Graphics with the same model share it, so it has to fit the animations of all of them.
+            plays = [other for shape, other, _ in shapes.values() if shape == model and other is not None]
+            number = self.model(model, self.animations.skin([model], plays)[0])
+            moves = None if animation is None else self.animations.number(animation)
+            if number is None or animation is not None and moves is None:
+                raise SystemExit(f"the client cannot show graphic {newer}")
+            self.data += b"\x01" + number.to_bytes(2, "big")
+            if moves is not None:
+                self.data += b"\x02" + moves.to_bytes(2, "big")
+            self.data += kept + b"\0"
+            self.numbers[newer] = self.count
+            self.count += 1
+
+    def write(self):
+        self.data[:2] = self.count.to_bytes(2, "big")
+        return bytes(self.data)

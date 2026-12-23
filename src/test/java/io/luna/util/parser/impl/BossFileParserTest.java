@@ -42,6 +42,12 @@ final class BossFileParserTest {
     }
 
     @Test
+    void importedBossIsKnownByItsNumberInTheCache() {
+        assertTrue(NpcCombatContext.isBoss(ImportedNpcs.npc(7221)), "Scurrius");
+        assertFalse(NpcCombatContext.isBoss(ImportedNpcs.npc(7223)), "One of his rats is no boss.");
+    }
+
+    @Test
     void ordinaryMonstersAreNoBosses() {
         assertFalse(NpcCombatContext.isBoss(1));
         assertFalse(NpcCombatContext.isBoss(3341), "The baby mole is not its mother.");

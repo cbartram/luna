@@ -5,7 +5,7 @@ import api.predef.ext.*
 
 for (id in ScurriusLair.bars()) {
     object1(id) { ScurriusLair.enter(plr) }
-    // TODO Give players a lair of their own once Scurrius is added.
+    // TODO Give players a lair of their own, with the weaker Scurrius of the Old School game (7222).
     object2(id) { plr.sendMessage("There is no private lair yet. Climb through to the shared one instead.") }
     object3(id) { ScurriusLair.peek(plr) }
 }
