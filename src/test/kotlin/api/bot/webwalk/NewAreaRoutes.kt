@@ -68,6 +68,7 @@ object NewAreaRoutes {
         val report = GenerationReport()
         val objects = ArrayList(context.world.objects.staticIterator().asSequence()
                                     .filter { it.id in AreaPassageSpec.ids }.toList())
+        CharterShores.placeBoat()?.let { objects += it }
         val passages = AreaPassageSpec.gather(objects, report)
         problems += report.skipped
         val forests = WebWalkCrossingGenerator.generate(table, listOf(ArandarCrossingSpec.FOREST,
@@ -106,6 +107,7 @@ object NewAreaRoutes {
                 else if (start !in reach(area.inside)) problems += "there is no way from $area back to $start"
             }
         }
+        problems += CharterShores.problems(::reach)
         for (zone in listOf(Zone.PRIFDDINAS, Zone.ZUL_ANDRA, Zone.CORSAIR_COVE, Zone.VER_SINHAZA, Zone.SLEPE)) {
             if (ROUTES.keys.none { zone.anchor in reach(it) }) problems += "the anchor of $zone cannot be reached"
         }

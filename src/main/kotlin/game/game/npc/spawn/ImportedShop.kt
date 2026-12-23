@@ -27,10 +27,11 @@ object ImportedShop {
      * @param pricing How the shop buys and sells what it stocks.
      * @param slot The slot of the "Trade" option, which is the third one of most keepers.
      * @param general Whether the shop buys everything.
+     * @param greets Whether talking to the keepers offers their goods. Keepers with more to say have a script of their own.
      * @param stock The items for sale.
      */
     fun create(name: String, vararg keepers: Int, pricing: Shop.StockPricing, slot: Int = 3, general: Boolean = false,
-               stock: SellReceiver.() -> Unit) {
+               greets: Boolean = true, stock: SellReceiver.() -> Unit) {
         val ids = keepers.map { ImportedNpcs.npc(it) }
         ShopHandler.create(name) {
             generalStore = general
@@ -48,6 +49,8 @@ object ImportedShop {
                 }
             }
         }
-        for (id in ids) npc1(id) { GeneralStore.greet(plr, id, name) }
+        if (greets) {
+            for (id in ids) npc1(id) { GeneralStore.greet(plr, id, name) }
+        }
     }
 }

@@ -108,5 +108,7 @@ something in it is named:
 * Lanes of `AreaCrossing` become ways for bots by themselves. Other scripted ways in need an entry in
   `src/main/kotlin/api/api/bot/webwalk/generate/AreaPassageSpec.kt`.
 * A `Zone` or `SubZone` gives the area a place to go to. Banks have to be listed in the `bankAnchors` of a zone.
+* A port of the charter ships needs an entry in `CharterPort.kt` (`src/main/kotlin/game/game/content/charterShips`) and
+  both of Trader Stan's crew in `npc_spawns.jsonc`. Bots then sail to it and from it.
 * Corridors of more than 25 tiles without a waypoint need one in `data/game/bots/webwalk/waypoints_manual.json`.
 * `NewAreaRoutesTest` walks from the 377 map into every area and out again. Add new areas to `NewAreaRoutes`.

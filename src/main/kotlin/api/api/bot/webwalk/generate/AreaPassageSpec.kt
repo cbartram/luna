@@ -9,6 +9,7 @@ import game.obj.crossings.AreaCrossing
 import game.obj.crossings.CrossingRule
 import game.obj.crossings.ImportedObjects
 import game.obj.crossings.MeiyerditchBoat
+import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
 import game.obj.entrances.ScurriusLair
 import io.luna.game.model.Position
@@ -17,7 +18,7 @@ import io.luna.game.model.`object`.GameObject
 
 /**
  * The ways through the imported areas that are not doors, ladders or stairs: every [AreaCrossing], the boats of
- * Meiyerditch and Zul-Andra, and the lair of Scurrius. Each is one click that takes the bot from one tile to another.
+ * Meiyerditch, Gwenith and Zul-Andra, and the lair of Scurrius. Each is one click that takes the bot from one tile to another.
  *
  * @author cbartram
  */
@@ -68,6 +69,8 @@ internal object AreaPassageSpec {
                     MeiyerditchBoat.BURGH_LANDING, policy = MeiyerditchBoat.POLICY),
             Passage(ScurriusLair.bars().toSet(), ScurriusLair.OUTSIDE, ScurriusLair.INSIDE),
             Passage(ScurriusLair.water().toSet(), ScurriusLair.INSIDE, ScurriusLair.OUTSIDE, option = 2),
+            Passage(GwenithBoat.ids().toSet(), GwenithBoat.VILLAGE, GwenithBoat.MAPLES),
+            Passage(GwenithBoat.ids().toSet(), GwenithBoat.MAPLES, GwenithBoat.VILLAGE),
             Passage(SacrificialBoat.ids().toSet(), SacrificialBoat.PIER, SacrificialBoat.SHRINE,
                     requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY))))
     }

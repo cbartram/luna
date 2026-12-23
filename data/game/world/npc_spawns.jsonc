@@ -152738,6 +152738,370 @@
       "frequency": "NORMAL"
     }
   },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 3049,
+      "y": 3203,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 3050,
+      "y": 3202,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 2803,
+      "y": 3419,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 2804,
+      "y": 3419,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 2949,
+      "y": 3146,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 2949,
+      "y": 3147,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 2772,
+      "y": 3227,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 2771,
+      "y": 3227,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 2676,
+      "y": 3145,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 2677,
+      "y": 3146,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 3705,
+      "y": 3497,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 3705,
+      "y": 3496,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 3678,
+      "y": 2954,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 3678,
+      "y": 2955,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 2152,
+      "y": 3120,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 2152,
+      "y": 3121,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 3145,
+      "y": 2826,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 3146,
+      "y": 2826,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 3508,
+      "y": 3092,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 3508,
+      "y": 3091,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 3274,
+      "y": 3146,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 3274,
+      "y": 3147,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 2676,
+      "y": 3275,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 2676,
+      "y": 3276,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 2641,
+      "y": 3694,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 2641,
+      "y": 3693,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1331)
+  {
+    "old_school_id": 1331,
+    "position": {
+      "x": 2658,
+      "y": 2674,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Trader Crewmember (Old School id 1334)
+  {
+    "old_school_id": 1334,
+    "position": {
+      "x": 2659,
+      "y": 2675,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
   // Tropical wagtail (Old School id 5548) x12
   {
     "old_school_id": 5548,

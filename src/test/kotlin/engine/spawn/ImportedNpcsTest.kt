@@ -3,7 +3,10 @@ package engine.spawn
 import api.bot.webwalk.TestCache
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import game.content.charterShips.CharterPort
+import game.content.charterShips.CharterShips
 import game.npc.spawn.ferries.Ferryman
+import io.luna.game.model.Position
 import io.luna.game.model.collision.CollisionFlag
 import io.luna.util.parser.impl.ImportedNpcs
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -57,12 +60,18 @@ class ImportedNpcsTest {
         }
 
         /**
-         * The squares with imported NPCs, those of the ferry landings and [CLASSIC_SQUARES].
+         * The new squares: those with imported NPCs, those of the ferry landings and [CLASSIC_SQUARES]. The crews of the
+         * charter ships do not count, because they stand on the 377 map too.
          */
-        private val squares: Set<Pair<Int, Int>> by lazy {
-            val imported = ImportedNpcs.all().values.toSet()
+        private val newSquares: Set<Pair<Int, Int>> by lazy {
+            val imported = ImportedNpcs.all().values.toSet() - CharterShips.CREW
             spawns.filter { it.id in imported }.map { it.x / 64 to it.y / 64 }.toSet() + CLASSIC_SQUARES +
                 Ferryman.values().map { it.landing.x / 64 to it.landing.y / 64 }
+        }
+
+        private val squares: Set<Pair<Int, Int>> by lazy {
+            newSquares + CharterPort.entries.map { it.dock.x / 64 to it.dock.y / 64 } +
+                spawns.filter { it.id in CharterShips.CREW }.map { it.x / 64 to it.y / 64 }
         }
 
         private val map: NewerMap by lazy { NewerMap(squares) }
@@ -107,8 +116,9 @@ class ImportedNpcsTest {
         for (spawn in spawns.filter { it.x / 64 to it.y / 64 in squares }.sortedBy { it.id in imported }) {
             val definition = map.npcs[spawn.id]
             val name = "${definition.name} ${spawn.id} at ${spawn.x}, ${spawn.y}, ${spawn.z}"
+            val judged = spawn.id in imported || spawn.x / 64 to spawn.y / 64 in newSquares
             if (definition.name == "Fishing spot") {
-                if (!map.isWater(spawn.x, spawn.y, spawn.z)) problems += "$name is not in the water"
+                if (judged && !map.isWater(spawn.x, spawn.y, spawn.z)) problems += "$name is not in the water"
                 continue
             }
             for (x in spawn.x until spawn.x + definition.size) {
@@ -119,7 +129,7 @@ class ImportedNpcsTest {
                         spawn.flies -> flags and CollisionFlag.LOC == 0
                         else -> flags and SOLID == 0 && !map.isWater(x, y, spawn.z)
                     }
-                    if (!free) problems += "$name stands in something"
+                    if (judged && !free) problems += "$name stands in something"
                     val other = taken.put(Triple(x, y, spawn.z), spawn)
                     if (other != null && spawn.id in imported) problems += "$name stands in ${map.npcs[other.id].name}"
                 }
@@ -135,6 +145,19 @@ class ImportedNpcsTest {
             val at = ferryman.landing
             assertEquals(0, map.flags(at.x, at.y, at.z) and SOLID, "$ferryman")
             assertTrue(!map.isWater(at.x, at.y, at.z), "$ferryman")
+        }
+    }
+
+    @Test
+    fun charterShipsLandOnDryGroundBesideTheirCrew() {
+        TestCache.require377()
+        val crews = spawns.filter { it.id in CharterShips.CREW }.groupBy { CharterPort.near(Position(it.x, it.y, it.z)) }
+        assertEquals(CharterPort.entries.toSet(), crews.keys)
+        for (port in CharterPort.entries) {
+            val at = port.dock
+            assertEquals(CharterShips.CREW, crews.getValue(port).map { it.id }.toSet(), "$port")
+            assertEquals(0, map.flags(at.x, at.y, at.z) and SOLID, "$port")
+            assertTrue(!map.isWater(at.x, at.y, at.z), "$port")
         }
     }
 }

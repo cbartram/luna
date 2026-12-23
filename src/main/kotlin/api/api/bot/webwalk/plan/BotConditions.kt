@@ -3,12 +3,15 @@ package api.bot.webwalk.plan
 import api.bot.webwalk.walk.crossing.AltarCrossing
 import api.bot.webwalk.walk.crossing.AbyssCrossing
 import api.bot.webwalk.walk.crossing.CanoeCrossing
+import api.bot.webwalk.walk.crossing.CharterShipCrossing
 import api.bot.webwalk.walk.crossing.BillTeachCrossing
 import api.bot.webwalk.walk.crossing.BorderGateCrossing
 import api.bot.webwalk.walk.crossing.JarvaldCrossing
 import api.bot.webwalk.walk.crossing.WaterbirthPartyCrossing
 import game.content.waterbirth.Jarvald
 import game.content.canoes.CanoeType
+import game.content.charterShips.CharterPort
+import game.content.charterShips.CharterShips
 import api.bot.webwalk.walk.crossing.EssenceMineCrossing
 import api.bot.webwalk.walk.crossing.BrimhavenCrossing
 import api.bot.webwalk.walk.crossing.ProductionAccessCrossing
@@ -153,6 +156,9 @@ object BotConditions {
                 } +
                 CanoeType.entries.associate { type ->
                     CanoeCrossing.flag(type) to { bot: Bot -> CanoeCrossing.canBuild(bot, type) }
+                } +
+                CharterPort.entries.filter { it.quest != null }.associate { port ->
+                    CharterShipCrossing.flag(port) to { bot: Bot -> CharterShips.isOpen(bot, port) }
                 } +
                 Altar.entries.associate { altar -> AltarCrossing.flag(altar) to { bot: Bot -> AltarCrossing.canEnter(bot, altar) } } +
                 EssenceMineWizard.entries.associate { wizard -> EssenceMineCrossing.exitFlag(wizard) to { bot: Bot ->

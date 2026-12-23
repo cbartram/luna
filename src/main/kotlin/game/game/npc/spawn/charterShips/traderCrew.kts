@@ -1,13 +1,15 @@
 package game.npc.spawn.charterShips
 
+import game.content.charterShips.CharterShips
 import game.npc.spawn.ImportedShop
 import io.luna.game.model.item.shop.Shop
 
 /*
- * The crew members of Trader Stan's charter ships. Their ships do not sail yet.
+ * The goods of Trader Stan's crew, who also sell trips on his charter ships.
  */
 
-ImportedShop.create("Trader Stan's Trading Post", 1331, 1334, pricing = Shop.StockPricing(0.15, 0.02, 2.5), general = true) {
+ImportedShop.create(CharterShips.SHOP, *CharterShips.CREW_NUMBERS, pricing = Shop.StockPricing(0.15, 0.02, 2.5),
+                    general = true, greets = false) {
     1931 x 5 every 10 // Pot
     1935 x 2 every 100 // Jug
     1735 x 2 every 100 // Shears

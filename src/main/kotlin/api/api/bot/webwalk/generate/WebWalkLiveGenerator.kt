@@ -39,6 +39,7 @@ import game.item.degradable.jewellery.TeleportJewellery
 import game.obj.entrances.Entrance
 import game.obj.doors.QuestDoors
 import game.obj.entrances.EvilChickenLair
+import game.obj.entrances.GwenithBoat
 import game.skill.magic.teleportSpells.TeleportAction
 import game.skill.magic.teleportSpells.TeleportSpell
 import engine.bank.Banking
@@ -288,12 +289,14 @@ object WebWalkLiveGenerator {
             .ifPresent { entrance(it, climbs, report) }
         essenceWizards(climbs, report)
         climbs += AbyssRouteGenerator.gather(report, { climbingTiles(it).firstOrNull() }, ::standableNear)
+        GwenithBoat.find()?.let { areaPassages += it }
         climbs += AreaPassageSpec.gather(areaPassages, report)
         climbs += PiscatorisRouteGenerator.gather(report, ::standableNear)
         climbs += BrimhavenRouteGenerator.gather(report)
         climbs += KillerwattRouteGenerator.gather(report)
         climbs += GliderRouteGenerator.gather(report)
         climbs += CanoeRouteGenerator.gather(report)
+        climbs += CharterShipRouteGenerator.gather(report)
         climbs += SpiritTreeRouteGenerator.gather(report)
         climbs += ContextualItemRouteGenerator.gather(report)
         climbs += MoleRouteGenerator.gather(report)
