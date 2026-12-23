@@ -26,7 +26,7 @@ object TestCache {
     fun require377() {
         val missing = files.map { directory.resolve(it) }.filterNot(Files::isRegularFile)
         val message = "Missing 377 cache files: $missing. Install the cache in data/game/cache with " +
-                "./gradlew installCache; gradle/cache.gradle.kts identifies the archive."
+                "./gradlew installCache; cache.properties identifies the archive."
         if (System.getenv("LUNA_REQUIRE_377_CACHE") == "true") {
             assertTrue(missing.isEmpty(), message)
         } else {

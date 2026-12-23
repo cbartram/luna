@@ -4,3 +4,6 @@ src/test/resources/api/bot/webwalk/obstacles.jsonc text eol=lf
 # Shell scripts run inside Linux containers, even when built from a Windows checkout.
 /gradlew text eol=lf
 *.sh text eol=lf
+
+# The Dockerfile reads it with sh, and luna-client holds the same bytes.
+/cache.properties text eol=lf

@@ -1,6 +1,8 @@
 # Fork only, keep out of upstream PRs. Builds and tests the server, packages that build into the image, publishes it
 # to ghcr.io/cbartram/luna as latest and sha-<commit>, then points the homelab's luna ArgoCD Application at it.
 # Pull requests run the build, the tests and the image build, and never publish or deploy.
+#
+# The game cache has a workflow of its own, cache.yml. This one takes the version that cache.properties names.
 name: CI
 
 on:
@@ -13,6 +15,11 @@ on:
   pull_request:
     branches: [ "master" ]
   workflow_dispatch:
+    inputs:
+      clean:
+        description: Compile everything again instead of continuing from the last build
+        type: boolean
+        default: false
 
 # Pull request runs give way to newer pushes to the same branch. Every other run gets a group of its own, because
 # GitHub cancels a queued run whenever another one joins its group, and each master commit should be tested and get
@@ -25,10 +32,14 @@ permissions:
   contents: read
 
 jobs:
+  # One job, because each further one waits for a runner, checks out and passes files on, which takes most of a minute.
   build:
-    name: Build and test
+    name: Build, test and publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
 
     steps:
     - uses: actions/checkout@v5
@@ -49,18 +60,53 @@ jobs:
     - name: Test the dashboard's modules
       run: node --test "src/test/js/*.test.js"
 
-    # Caches Gradle's downloads between runs. See https://github.com/gradle/actions/blob/main/setup-gradle/README.md
+    # Keeps Gradle, its plugins and the libraries between runs. Versions before 4.2 use a cache service that GitHub has
+    # shut down, and only warn about it.
     - name: Set up Gradle
-      uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+      uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
-    # test depends on installCache, which downloads the revision 377 cache and checks its SHA-256. Tests that decode
-    # map data, such as PaterdomusGateTest, need it, and LUNA_REQUIRE_377_CACHE fails them rather than skipping them.
-    # The build cache is on, and test does not declare the data/ files it reads as inputs, so --rerun keeps a data only
-    # commit from reusing an earlier result.
-    - name: Build and test
+    # The classes of the last master build and what Gradle and Kotlin know about them, so that only what changed is
+    # compiled. A full compile takes four minutes. The key never matches, so the newest build with the same prefix is
+    # taken. The paths have to be the same in the step that saves them.
+    - name: Restore the last build
+      if: ${{ !inputs.clean }}
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          .gradle
+          build/classes
+          build/generated
+          build/kotlin
+          build/resources
+          build/tmp
+        key: classes-${{ hashFiles('*.gradle.kts', 'gradle.properties', 'gradle/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: classes-${{ hashFiles('*.gradle.kts', 'gradle.properties', 'gradle/**') }}-
+
+    # Without Gradle's own build cache, which would bring back the classes that a clean run is meant to replace.
+    - name: Compile
+      run: ./gradlew installDist testClasses --no-build-cache
+
+    - name: Save this build for the next run
+      if: github.ref == 'refs/heads/master'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          .gradle
+          build/classes
+          build/generated
+          build/kotlin
+          build/resources
+          build/tmp
+        key: classes-${{ hashFiles('*.gradle.kts', 'gradle.properties', 'gradle/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    # test depends on installCache, which downloads the game cache and checks its SHA-256. Tests that decode map data,
+    # such as PaterdomusGateTest, need it, and LUNA_REQUIRE_377_CACHE fails them rather than skipping them. test
+    # does not declare the data/ files it reads as inputs, so --rerun keeps a data only commit from reusing an earlier
+    # result.
+    - name: Test
       env:
         LUNA_REQUIRE_377_CACHE: "true"
-      run: ./gradlew installDist test --rerun
+      run: ./gradlew test --rerun --no-build-cache
 
     # A failure inside runTest reports the wrapper's line; the XML results hold the real one.
     - name: Upload test reports
@@ -75,44 +121,16 @@ jobs:
         if-no-files-found: ignore
         overwrite: true
 
-    # The image job packages these jars, so the published image holds exactly the build that passed the tests.
-    - name: Upload the server build
-      uses: actions/upload-artifact@v4
-      with:
-        name: luna-lib
-        path: build/install/luna/lib/
-        retention-days: 3
-        compression-level: 0
-        if-no-files-found: error
-        overwrite: true
-
-  image:
-    name: Docker image
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-    - uses: actions/checkout@v5
-
-    # The Dockerfile copies the server's jars from /src/build/install/luna/lib in its build stage, so they go to the
-    # same path inside the folder that replaces that stage in the build step.
-    - name: Download the server build
-      uses: actions/download-artifact@v4
-      with:
-        name: luna-lib
-        path: ${{ runner.temp }}/luna-build/src/build/install/luna/lib
-
-    - name: Image tag
-      id: tag
-      run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-
-    # Only the final stage runs under emulation, and it only adds a user and edits two files.
-    - name: Set up QEMU
-      uses: docker/setup-qemu-action@v3
+    # Named build contexts replace the Dockerfile stages of the same name, so the image holds the tested jars and the
+    # cache they were tested with. Without them, the Dockerfile compiles and downloads by itself, as on a desktop. The
+    # source comes from git, because the tests can leave files in data/.
+    - name: Collect what goes into the image
+      run: |
+        mkdir -p "$RUNNER_TEMP"/{source,build/src/build/install/luna,cache}
+        git archive HEAD | tar -x -C "$RUNNER_TEMP/source"
+        cp -r build/install/luna/lib "$RUNNER_TEMP/build/src/build/install/luna/lib"
+        cp -r data/game/cache "$RUNNER_TEMP/cache/cache"
+        echo "TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
@@ -132,25 +150,27 @@ jobs:
         images: ghcr.io/${{ github.repository }}
         tags: |
           type=raw,value=latest,enable={{is_default_branch}}
-          type=raw,value=${{ steps.tag.outputs.tag }}
+          type=raw,value=${{ env.TAG }}
 
-    # A named build context replaces the Dockerfile stage of the same name, so the image takes the tested jars instead
-    # of compiling them again. Without build-contexts, the Dockerfile compiles from source, as it does on a desktop.
-    - name: Build and push
+    # Only for amd64, which every node of the homelab is. The layers that rarely change, such as the game cache, come from
+    # the last image.
+    - name: Build and push the image
       uses: docker/build-push-action@v6
       with:
-        context: .
-        build-contexts: build=${{ runner.temp }}/luna-build
-        platforms: linux/amd64,linux/arm64
+        context: ${{ runner.temp }}/source
+        build-contexts: |
+          build=${{ runner.temp }}/build
+          cache=${{ runner.temp }}/cache
+        platforms: linux/amd64
         push: ${{ github.event_name != 'pull_request' }}
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+        cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:latest
+        cache-to: type=inline
 
   deploy:
     name: Deploy to homelab
-    needs: image
+    needs: build
     if: >-
       github.repository == 'cbartram/luna' &&
       github.event_name != 'pull_request' &&
@@ -218,4 +238,15 @@ jobs:
         echo "Deploying $tag (luna ran ${deployed:-no tag parameter})"
         argocd app set luna -p image.tag="$tag" -p image.pullPolicy=IfNotPresent --grpc-web
         argocd app sync luna --grpc-web
-        argocd app wait luna --health --timeout 900 --grpc-web
+
+        # `argocd app wait` hears that the server is up when ArgoCD compares the app the next time, which takes up to two
+        # minutes. A refresh makes it compare now.
+        deadline=$((SECONDS + 900))
+        until [[ $(argocd app get luna --refresh -o json --grpc-web | jq -r .status.health.status) == Healthy ]]; do
+          if (( SECONDS > deadline )); then
+            echo "::error::luna is not healthy after 15 minutes."
+            exit 1
+          fi
+          sleep 5
+        done
+        echo "luna is healthy"

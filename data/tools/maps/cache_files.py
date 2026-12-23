@@ -187,8 +187,21 @@ class ClassicCache:
     def write_zip(self, target):
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
             for name, content in zip(STORES, [self.data] + self.indexes):
-                # A fixed time makes the same input give the same zip.
-                archive.writestr(zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0)), bytes(content), zipfile.ZIP_DEFLATED)
+                # A fixed time and system make the same input give the same zip, on Windows and on Linux.
+                entry = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+                entry.create_system = 0
+                archive.writestr(entry, bytes(content), zipfile.ZIP_DEFLATED)
+
+
+def pack(content):
+    """
+    Compresses a file as gzip. The header is written here because the one of gzip.compress names the system that Python
+    runs on, and the checksum that the client compares covers the header too.
+    """
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -zlib.MAX_WBITS)
+    body = deflate.compress(content) + deflate.flush()
+    trailer = zlib.crc32(content).to_bytes(4, "little") + len(content).to_bytes(4, "little")
+    return b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff" + body + trailer
 
 
 class VersionList:
@@ -209,7 +222,7 @@ class VersionList:
     def add(self, store, content):
         """Packs a file behind the last one of its store and returns its number."""
         file = self.count(store)
-        packed = gzip.compress(content, 9, mtime=0)
+        packed = pack(content)
         self[self.KINDS[store] + "_version"].extend((1).to_bytes(2, "big"))
         self[self.KINDS[store] + "_crc"].extend(zlib.crc32(packed).to_bytes(4, "big"))
         if store == ClassicCache.MODELS:

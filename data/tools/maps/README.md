@@ -13,7 +13,6 @@ From the `luna` folder, with the server and the client stopped:
 ```bash
 python -I data/tools/maps/import_maps.py --classic ../luna-cache/luna-cache.zip \
     --newer path/to/newer/cache --out ../luna-cache/luna-cache-maps.zip
-rm data/game/cache/main_file_cache.*
 ./gradlew installCache -PcacheZip=../luna-cache/luna-cache-maps.zip
 ```
 
@@ -33,15 +32,12 @@ start without the numbers of all areas.
 
 ## Publish
 
-The same input gives the same zip, byte for byte. The number files belong to it: commit the ones of the same run, because
-the numbers change whenever the areas do. With another cache the doors, gates and NPCs have other numbers, and
-`ImportedObjectsTest` and `ImportedNpcsTest` fail. To give the zip to everybody:
+`release.py` does all of the above with one command and gives the result a version, see
+[Publishing a new version](../../../docs/CACHE.md#publishing-a-new-version).
 
-1. Run the tests of both repositories with the new zip.
-2. Upload it to the bucket `luna-static` with the command in `manifests/seaweedfs/README.md` in kube-services. A
-   published zip is never replaced.
-3. Change the URL and SHA-256 in `Dockerfile` and `gradle/cache.gradle.kts` here, and in `build.gradle` in `luna-client`.
-4. Push both repositories together and release a client, because a client with the old cache does not show the new areas.
+The same input gives the same zip, byte for byte, on Windows and on Linux. The number files belong to it: commit the ones
+of the same run, because the numbers change whenever the areas do. With another cache the doors, gates and NPCs have other
+numbers, and `ImportedObjectsTest` and `ImportedNpcsTest` fail.
 
 ## What it adds
 

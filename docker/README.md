@@ -110,7 +110,7 @@ reachable through its network interface.
 
 `JAVA_OPTS` sets the JVM options. The default, `-XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:MaxGCPauseMillis=20
 -XX:InitiatingHeapOccupancyPercent=35`, sizes the heap to 75% of the container's memory limit. Give the container a
-memory limit, or set `-Xmx` directly. The [benchmarks](../data/benchmarks) ran 1,500 bots with a 6 GiB heap.
+memory limit, or set `-Xmx` directly. Upstream's benchmarks ran 1,500 bots with a 6 GiB heap.
 
 ## Replacing shipped files
 
@@ -168,10 +168,15 @@ environment:
 The listener does not handle TLS, so a public HTTPS site needs a proxy in front of it. See the
 `io.luna.net.websocket` package documentation for the other settings.
 
+## On an ARM machine
+
+The published image is for amd64. On an ARM machine, such as a Mac with Apple silicon, build your own from the checkout
+with `docker compose up -d --build`.
+
 ## Building with another cache
 
-The image has the cache that CI tests against: the revision 377 one with newer map areas added. Use the same one for the
-client. To use another one, pass its URL and SHA-256:
+The image has the cache that [`cache.properties`](../cache.properties) names, see [The game cache](../docs/CACHE.md). The
+client needs the same version. To use another one, pass its URL and SHA-256:
 
 ```bash
 docker build -t luna --build-arg LUNA_CACHE_URL=https://example.com/cache.zip --build-arg LUNA_CACHE_SHA256=<hash> .

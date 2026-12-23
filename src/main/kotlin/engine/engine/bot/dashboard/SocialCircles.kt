@@ -41,10 +41,10 @@ internal object SocialCircles {
      */
     fun friendships(bots: List<IndexedBot>): List<Pair<String, String>> {
         val liked = HashSet<Pair<String, String>>()
-        for (bot in bots) {
-            for (tie in bot.ties) {
-                if (tie.liking >= BotPeopleMemory.FRIENDSHIP && tie.grudge < BotPeopleMemory.GRUDGE_HELD) {
-                    liked += bot.username to tie.name
+        for ((username, _, _, _, _, _, ties) in bots) {
+            for ((name, grudge, liking) in ties) {
+                if (liking >= BotPeopleMemory.FRIENDSHIP && grudge < BotPeopleMemory.GRUDGE_HELD) {
+                    liked += username to name
                 }
             }
         }

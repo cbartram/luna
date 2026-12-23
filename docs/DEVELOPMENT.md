@@ -46,7 +46,7 @@ server finds `data/`. Run `./gradlew installCache` once first, because a direct 
 | `./gradlew test` | Runs the whole test suite, about six minutes |
 | `./gradlew test --tests "*PlayerTradeCashAndBuyingTest"` | Runs one test class |
 | `./gradlew classes` | Checks that Java and Kotlin compile, without starting anything |
-| `./gradlew installCache` | Installs the game cache. `run` and `test` do this for you, so their first run needs a network connection or `-PcacheZip=path/to/cache.zip` |
+| `./gradlew installCache` | Installs the [game cache](CACHE.md). `run` and `test` do this for you, so their first run needs a network connection or `-PcacheZip=path/to/cache.zip` |
 | `./gradlew rsakeygen` | Writes a new RSA key pair to `build/rsakeygen` |
 | `./gradlew renderWebWalkMap -Pplane=0 -Pscale=3` | Draws the bots' walking graph over the world map as a PNG |
 | `./gradlew renderDashboardMap` | Draws the world map of the [bot dashboard](DASHBOARD.md) into `data/dashboard/map` |
@@ -75,7 +75,9 @@ A small bot count makes the server start faster and keeps the log readable while
 | `data/game/` | Definitions, spawns, bot data, and the saves your world writes |
 | `data/net/` | RSA keys, packet sizes, and the IP ban list |
 | `docker/`, `Dockerfile`, `compose.yaml` | The Docker image |
+| `cache.properties` | The version and download of the [game cache](CACHE.md) |
 | `gradle/cache.gradle.kts` | The task that installs the game cache |
+| `data/tools/maps/` | The importer that builds the game cache |
 
 The repeated folder in `src/main/kotlin/game/game/` is intentional. The first `game` is a Gradle source root and the
 second starts the Kotlin package.

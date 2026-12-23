@@ -1,5 +1,4 @@
 /wip
-run.bat
 /data/game/bots/items/economy/prices.json
 data/archives
 /data/game/saved_players
@@ -91,7 +90,8 @@ gradle-app.setting
 # Log file
 *.log
 /data/logs
-/data/benchmarks/benchmark-*/**/*.md
+/data/dumps/*.json
+!/data/dumps/items.json
 
 # Package Files #
 *.jar

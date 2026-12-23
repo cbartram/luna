@@ -32,8 +32,6 @@
 Luna is a high performance RuneScape server for the #377 protocol. It combines classic 2006 style gameplay
 with **autonomous player bots** that train, trade, fight, and progress alongside you.
 
-<img src="./data/resources/marketplace.gif" width="543" height="392" alt="Players gathering in the marketplace">
-
 This repository is a fork of [luna-rs/luna](https://github.com/luna-rs/luna) by lare96. It adds a published Docker
 image, settings through environment variables, and a setup that takes one command.
 
@@ -105,6 +103,7 @@ On Windows, `./gradlew` works in PowerShell and Git Bash. In the classic Command
 | [Getting started](docs/GETTING_STARTED.md) | Every way to run the server and client, common settings, playing with friends, and troubleshooting |
 | [Development](docs/DEVELOPMENT.md) | IDE setup, everyday commands, project layout, your first plugin, and tests |
 | [Bot dashboard](docs/DASHBOARD.md) | Turning on the web page that shows what the bots are doing, signing in, and its routes |
+| [Game cache](docs/CACHE.md) | What the server and the client need the cache for, its versions, and publishing a new one |
 | [Docker](docker/README.md) | The image, its data volume, settings, and upgrades |
 | [Contributing](CONTRIBUTING.md) | How to propose and submit a change |
 | [Upstream wiki](https://github.com/luna-rs/luna/wiki) | Plugins, events, bots, and security in depth |
@@ -123,8 +122,7 @@ they fought, trained skills, and traded. All **6,001 world ticks** finished with
 processing budget. Tick processing averaged 109.17 ms, and 99% of ticks finished in 191.12 ms
 or less.
 
-- [View benchmark reports](data/benchmarks)
-- [Run your own benchmarks](data/tools/benchmark)
+The reports and the tools to run your own are in the [upstream repository](https://github.com/luna-rs/luna/tree/master/data/benchmarks).
 
 # Play Luna 2006
 
