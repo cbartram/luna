@@ -3692,6 +3692,22 @@ enum class SubZone(
         parent = { PRIFDDINAS }),
 
     /**
+     * Five maple trees below the cliffs north of Gwenith, which a row boat leads to.
+     */
+    GWENITH_MAPLES(
+        inside = Position(2210, 3426),
+        area = SimpleBoxArea.of(2204, 3424, 2217, 3432),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The five southern gold rocks west of Gwenith. The other five are in reach of a black dragon.
+     */
+    GWENITH_GOLD_ROCKS(
+        inside = Position(2166, 3416),
+        area = SimpleBoxArea.of(2159, 3411, 2170, 3416),
+        parent = { PRIFDDINAS }),
+
+    /**
      * Three yews in the resource area west of Corsair Cove.
      */
     CORSAIR_RESOURCE_YEWS(

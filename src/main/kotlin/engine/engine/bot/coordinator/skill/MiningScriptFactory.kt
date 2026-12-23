@@ -73,6 +73,7 @@ object MiningScriptFactory : SkillingScriptFactory(SKILL_MINING) {
         SubZone.SHILO_VILLAGE to setOf(GEM_ROCK),
         SubZone.UNKAH_MINE to setOf(IRON, SILVER, COAL),
         SubZone.NECROPOLIS_MINE to setOf(IRON, COAL),
+        SubZone.GWENITH_GOLD_ROCKS to setOf(GOLD),
         SubZone.NECROPOLIS_QUARRY to setOf(SANDSTONE, GRANITE),
         SubZone.DEEP_WILDERNESS_RUNITE_ROCKS to setOf(RUNE)
     )

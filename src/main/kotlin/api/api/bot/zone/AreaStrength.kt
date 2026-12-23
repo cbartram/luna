@@ -15,6 +15,12 @@ import io.luna.game.model.mob.bot.Bot
 internal enum class AreaStrength(private val combatLevel: Int, private vararg val areas: SimpleBoxArea) {
 
     /**
+     * The gold rocks west of Gwenith, where two of the dire wolves around Prifddinas hunt. It comes before [PRIFDDINAS],
+     * which it is a part of, because the first area counts.
+     */
+    GWENITH_GOLD_ROCKS(90, box(2150, 3400, 2175, 3430)),
+
+    /**
      * Prifddinas and Gwenith. Dire wolves of level 88 hunt in the forest before the city.
      */
     PRIFDDINAS(60, box(2112, 3264, 2303, 3455)),
