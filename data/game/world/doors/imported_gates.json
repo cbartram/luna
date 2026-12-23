@@ -1,0 +1,6 @@
+[
+  {"closed": 18287, "open": 19048, "side": "LEFT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 18288, "open": 19049, "side": "RIGHT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 18376, "open": 19050, "side": "LEFT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 18377, "open": 19051, "side": "RIGHT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"}
+]

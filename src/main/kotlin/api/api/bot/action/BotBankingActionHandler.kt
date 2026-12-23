@@ -57,7 +57,6 @@ class BotBankingActionHandler(private val bot: Bot, private val handler: BotActi
          * Positions of the bank booths used by bots in the home area.
          */
         val HOME_BANK_POSITIONS = listOf(
-            Position(3186, 3446),
             Position(3186, 3444),
             Position(3186, 3442),
             Position(3186, 3440),

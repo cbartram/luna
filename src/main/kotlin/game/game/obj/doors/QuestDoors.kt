@@ -79,12 +79,12 @@ object QuestDoors {
     val shipyardGateIds = setOf(2438, 2439)
 
     /**
-     * The Temple of Ikov's public doors, including the surface doors and the secret wall.
+     * The Temple of Ikov's public doors, including the secret wall.
      */
     val ikovPassages = mapOf(89 to Position(2662, 9803), 90 to Position(2661, 9803),
         92 to Position(2648, 9857), IkovDungeon.WARRIOR_DOOR to IkovDungeon.warriorDoor,
         94 to Position(2662, 9815), 95 to Position(2661, 9815),
-        IkovDungeon.SHINY_KEY_DOOR to IkovDungeon.shinyKeyDoor, 102 to Position(3176, 3481),
+        IkovDungeon.SHINY_KEY_DOOR to IkovDungeon.shinyKeyDoor,
         IkovDungeon.SECRET_WALL to IkovDungeon.secretWall)
 
     const val CRANDOR_SECRET_WALL = 2606
@@ -109,7 +109,7 @@ object QuestDoors {
         // TODO Fight Arena: the Khazard armour and cell keys.
         81 to 1532,
         // Temple of Ikov's passages are public. Its levers and encounters record story progress separately.
-        89 to 1562, 90 to 1563, 92 to 1532, 93 to 1532, 94 to 1562, 95 to 1563, 99 to 1532, 102 to 1538,
+        89 to 1562, 90 to 1563, 92 to 1532, 93 to 1532, 94 to 1562, 95 to 1563, 99 to 1532,
         // TODO Sheep Herder: the plague jacket and trousers.
         166 to 166, 167 to 167,
         // TODO Tai Bwo Wannai Trio: the village hut doors.
@@ -117,7 +117,7 @@ object QuestDoors {
         // The Waterfall Quest records the native keyed crossing in Baxtorian's cavern.
         2002 to 2003,
         // Guidor, the Mourner Headquarters and the Royal Training Camp.
-        2032 to 2033, 2034 to 2035, 2039 to 2040, 2041 to 2042, 2050 to 2050, 2051 to 2051, 2058 to 2059,
+        2032 to 2032, 2034 to 2035, 2039 to 2040, 2041 to 2042, 2050 to 2050, 2051 to 2051, 2058 to 2059,
         2060 to 2061,
         // Plague City passages are public. Quest interactions record the book, warrant and key separately.
         2054 to 2055, 2526 to 2527, 2528 to 2529, 2534 to 2536, 2535 to 2536, 2537 to 2538,
@@ -131,7 +131,7 @@ object QuestDoors {
         2246 to 2246, 2247 to 2247, 2259 to 1562, 2260 to 1563, 2261 to 2261,
         2262 to 2262,
         // Shield of Arrav checks membership at the quest handovers. The hideouts stay open.
-        2397 to 1534, 2398 to 1534, 2399 to 1534,
+        2397 to 1534, 2398 to 2398, 2399 to 2399,
         // Public Witchaven Dungeon passages.
         2427 to 2428, 2429 to 2428, 2430 to 2428, 2431 to 2428,
         // The shipyard gates are public. Its worker checks the password for the quest's lumber order.

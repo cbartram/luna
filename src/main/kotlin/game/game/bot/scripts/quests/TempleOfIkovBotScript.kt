@@ -27,7 +27,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class TempleOfIkovBotScript(bot: Bot, private val data: Data = Data()) : BotScript(bot) {
     companion object {
         private val inn = Position(2573, 3321)
-        private val house = Position(3176, 3476)
+        private val house = Position(3122, 3483)
         private val winelda = Position(2656, 9875)
         private val guardian = Position(2638, 9901)
         private val bows = listOf(857, 855, 861, 859)

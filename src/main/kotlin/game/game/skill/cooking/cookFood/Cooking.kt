@@ -54,7 +54,7 @@ object Cooking {
         12102,
         12269,
         14919
-    ) + imported("Range", "Cooking range", "Simple stove")
+    ) + imported("Range", "Cooking range", "Simple stove", "Oven")
 
     /**
      * All object ids that can be used as cooking sources.

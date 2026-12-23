@@ -56,7 +56,13 @@ object NewAreaRoutes {
                                        SubZone.PHASMATYS_FOREST_HOLLOW_TREES, SubZone.PHASMATYS_SWAMP_CRABS,
                                        SubZone.PHASMATYS_FOREST_SWAMP_CRABS),
         Position(2358, 3640) to listOf(SubZone.PISCATORIS_WOODS),
-        Position(3236, 9858) to listOf(SubZone.SCURRIUS_LAIR))
+        Position(3236, 9858) to listOf(SubZone.SCURRIUS_LAIR),
+        Position(3222, 3219) to listOf(SubZone.GRAND_EXCHANGE, SubZone.VARROCK_SQUARE, SubZone.HOME,
+                                       SubZone.VARROCK_HOME_GATHERING, SubZone.VARROCK_EAST_BANK,
+                                       SubZone.VARROCK_SW_MINE, SubZone.VARROCK_SE_MINE, SubZone.LUMBER_YARD_YEWS,
+                                       SubZone.VARROCK_PALACE_YEWS, SubZone.WEST_VARROCK_TREES,
+                                       SubZone.EAST_EDGEVILLE_TREES, SubZone.VARROCK_TEA_STALL,
+                                       SubZone.VARROCK_DARK_WIZARDS, SubZone.EAST_VARROCK_UNICORNS))
 
     /**
      * What bots work at in the new areas, and how many of it a bot has to be able to reach.
@@ -77,6 +83,13 @@ object NewAreaRoutes {
               SubZone.NECROPOLIS_TEAKS to (trees(Tree.TEAK) to 5), SubZone.DESERT_COAST_TEAKS to (trees(Tree.TEAK) to 2),
               SubZone.DESERT_COAST_MAHOGANIES to (trees(Tree.MAHOGANY) to 2),
               SubZone.PISCATORIS_WOODS to (trees(Tree.OAK) to 3),
+              SubZone.WEST_VARROCK_TREES to (trees(Tree.OAK) to 10),
+              SubZone.EAST_EDGEVILLE_TREES to (trees(Tree.NORMAL) to 10),
+              SubZone.LUMBER_YARD_YEWS to (trees(Tree.YEW) to 2),
+              SubZone.VARROCK_PALACE_YEWS to (trees(Tree.YEW) to 3),
+              SubZone.VARROCK_SW_MINE to (rocks(Ore.CLAY, Ore.TIN, Ore.IRON, Ore.SILVER) to 10),
+              SubZone.VARROCK_SE_MINE to (rocks(Ore.COPPER, Ore.TIN, Ore.IRON) to 15),
+              SubZone.HOME to (Smithing.ANVIL_OBJECTS to 1),
               SubZone.UNKAH_MINE to (rocks(Ore.IRON, Ore.SILVER, Ore.COAL) to 7),
               SubZone.NECROPOLIS_MINE to (rocks(Ore.IRON, Ore.COAL) to 7),
               SubZone.NECROPOLIS_QUARRY to (rocks(Ore.SANDSTONE, Ore.GRANITE) to 8),

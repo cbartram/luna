@@ -4,7 +4,8 @@ Adds map squares of a newer Old School cache to the revision 377 cache. The serv
 any other 377 cache, so the protocol stays as it is. It needs Python 3.8 or newer and nothing else.
 
 The cache files are not in the repository, and neither is the result. Bring your own copy of the newer cache. The
-importer was written for revision 243, whose map squares are not encrypted.
+importer was written for revision 243, whose map squares are not encrypted. Take a cache from before a holiday event:
+number 2778 of OpenRS2 is from 1 December, and two weeks later Varrock is covered with snow and presents.
 
 ## Use
 
@@ -46,23 +47,37 @@ east of Morytania, the south and east of the desert, the peninsula south of the 
 of Scurrius in the Varrock Sewers. Prifddinas is stored away from the surface on the newer map. It
 is put on the surface, where that map has an empty lawn, so players walk in through its gates.
 
+It also replaces Varrock and its surroundings with the newer city: the Grand Exchange, the rebuilt palace and museum with
+its basement, and the corner east of Edgeville that Lucien's house moved to. Desks and clerks of the exchange stand there,
+but nobody can trade with it yet.
+
 ## What changes on the way
 
 * **Objects** that differ from the 377 ones get numbers after the last 377 one, because the client has 15 bits for them.
 * **Varbits** of the newer game do not exist, so an object takes the shape a new player sees. `CHOSEN_SHAPES` overrides
   that.
 * **Doors** with new numbers get an open form, which is the closed one with the option "Close". `LEAVES` says which ones
-  swing as a leaf of a double door. Both numbers go into `data/game/world/doors/imported_doors.json` and
-  `imported_double_doors.json`.
+  swing as a leaf of a double door, and `GATES` which ones as a gate. Both numbers go into
+  `data/game/world/doors/imported_doors.json`, `imported_double_doors.json` and `imported_gates.json`. `OPEN_FORMS` names
+  the open form of doors that also stand open on the newer map.
+* **Stand-ins** in `STAND_INS` take over the number of a 377 object, with the newer look. Use them when a replaced square
+  had a door or a machine that a script names, so that the script and its conditions keep working. The importer stops if
+  that number is still used elsewhere on the map. `STAYS_CLASSIC` keeps the 377 object itself, for those that follow a
+  varbit of Luna.
+* **Options** without a script are taken off: `SCENERY` lists objects that only stand there, and
+  `LEFT_OUT_OBJECT_OPTIONS` single options. `LEFT_OUT_KINDS` leaves objects out altogether.
 * **Gates and barriers** that a script handles are in `SCRIPTED`. Scripts name them by their newer number, which
   `data/game/world/imported_objects.json` turns into the one in the cache. The scripts are in
   `src/main/kotlin/game/game/obj/crossings`.
 * **`LEFT_OUT`** has single objects that would shut a place off for good.
-* **The sea** is blocked. The newer map leaves it open for boats.
-* **Textures** past the client's 50 become the average colour of the texture.
+* **The sea** is blocked. The newer map leaves it open for boats. Banks that are open on the 377 map too stay open.
+* **City walls** of the areas in `WALLS_WITH_FLOOR` get the floor of their walkway on the ground as well. Otherwise the
+  world map and the dashboard's map show black strips there.
+* **Textures** past the client's 50, and the three that have another picture there, become the average colour of the
+  texture. An object that shows another texture than its model gets a copy of the model with that texture.
 * **Minimap icons** keep their picture where the 377 client has it. `CLOSEST_ICONS` picks one for the pictures that no
   377 object has. The importer lists the sprites of those that are left out, because Luna has nothing like them,
-  such as poll booths and the starts of newer quests.
+  such as poll booths and the starts of newer quests. Replaced squares keep the quest icons of the 377 map (`KEPT_ICONS`).
 * **Coasts** in `COASTS` only keep that part of their square, and the rest of it is open water.
 * **Replaced squares** keep the rectangles in `KEPT` as they are in the 377 cache.
 * **Animations** that move bones instead of vertex labels are left out, except those of NPCs and graphics, see below.
@@ -70,6 +85,19 @@ is put on the surface, where that map has an empty lawn, so players walk in thro
 
 The way in and out of the lair of Scurrius has a script of its own, in
 `src/main/kotlin/game/game/obj/entrances/ScurriusLair.kt`.
+
+### Replacing a square of the 377 map
+
+The scripts of the server know the old square by numbers and by tiles. After an import, look at each of these:
+
+* Doors, ladders, trees, rocks and stations are found by name and option. Anything a script names by number needs an entry
+  in `STAND_INS`, or its new name in the enum of the skill. A stand-in for a quest door keeps the quest's condition. Without
+  one it becomes an ordinary door.
+* Tiles in the code that are blocked now, or whose object moved: `KnownStairs`, `SpecialLadder`, `AgilityShortcut`, bank
+  anchors in `Zone`, the `inside` of a `SubZone`, clue scrolls and the bot scripts of quests.
+* Spawns in `npc_spawns.jsonc` and `item_spawns.json` that end up in a wall.
+* Entries in the door files whose closed form was only in that square.
+* `obstacles.jsonc` in the test resources. Compare it with the old one: only doors of the replaced squares may change.
 
 ## NPCs
 

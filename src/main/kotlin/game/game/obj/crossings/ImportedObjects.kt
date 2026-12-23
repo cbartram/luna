@@ -2,6 +2,7 @@ package game.obj.crossings
 
 import com.google.gson.JsonParser
 import io.luna.game.model.def.GameObjectDefinition
+import io.luna.game.model.`object`.GameObject
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -47,4 +48,16 @@ object ImportedObjects {
         else GameObjectDefinition.ALL.filterNotNull().filter {
             it.id() >= FIRST && it.name in names && it.actions.contains(action)
         }
+
+    /**
+     * If [obj] is the 377 object [id], or an imported one with the same name and options. On the squares that the
+     * importer replaced, such as those of Varrock, the ladders, stairs and sinks stand where the 377 ones did and have
+     * other numbers.
+     */
+    fun standsFor(obj: GameObject, id: Int): Boolean {
+        if (obj.id == id) return true
+        if (obj.id < FIRST) return false
+        val imported = obj.def() ?: return false
+        return GameObjectDefinition.ALL.get(id).filter { it.name == imported.name && it.actions == imported.actions }.isPresent
+    }
 }

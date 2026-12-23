@@ -152,12 +152,14 @@ object Banking {
     }
 
     /**
-     * Whether [definition] is a bank booth or bank chest that can be used.
+     * Whether [definition] is a bank booth, a booth of the Grand Exchange with a banker behind it, or a bank chest that
+     * can be used.
      */
     private fun isBankObject(definition: GameObjectDefinition): Boolean {
         val name = definition.name
         val actions = definition.actions
-        return (name.equals("Bank booth", ignoreCase = true) || isBankChest(definition)) &&
+        return (name.equals("Bank booth", ignoreCase = true) || name == "Grand Exchange booth" ||
+            isBankChest(definition)) &&
             (actions.contains("Open") || actions.contains("Use") || hasQuickOption(definition))
     }
 

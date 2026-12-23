@@ -3,6 +3,7 @@
  */
 package game.content.treasureTrails
 
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 
 /**
@@ -76,14 +77,23 @@ object EasyClues {
     val byId = all.associateBy { it.id }
     val byCasket = all.filter { it.casket != -1 }.associateBy { it.casket }
 
-    val closedChests = setOf(375, 376)
+    val closedChests by lazy { setOf(375, 376) + imported("Closed chest", "Open") }
     val openChests = setOf(378, 379)
-    val emptyCrate = setOf(354, 356, 357, 358, 366, 3813, 3814, 3815, 5355, 5356, 5357, 7513, 8912, 9381, 9382, 9533, 9534, 9535, 10279, 10280, 10281, 10282, 10298, 10380, 10381, 11485, 11486, 11488, 11599, 11970, 12104, 12105, 12874, 12877, 12879, 12961, 12977)
+    val emptyCrate by lazy {
+        setOf(354, 356, 357, 358, 366, 3813, 3814, 3815, 5355, 5356, 5357, 7513, 8912, 9381, 9382, 9533, 9534, 9535, 10279, 10280, 10281, 10282, 10298, 10380, 10381, 11485, 11486, 11488, 11599, 11970, 12104, 12105, 12874, 12877, 12879, 12961, 12977) + imported("Crate", "Search") + imported("Crates", "Search")
+    }
     val emptyCrates = setOf(355, 12963, 12978)
-    val emptyBoxes = setOf(359, 360, 361, 3685, 3686, 3687, 9536, 11600)
+    val emptyBoxes by lazy { setOf(359, 360, 361, 3685, 3686, 3687, 9536, 11600) + imported("Boxes", "Search") }
     val emptyDrawer = setOf(349, 351, 353, 3191, 5619)
-    val drawer = setOf(348, 350, 352, 3190, 5618)
-    val drawerOpen = mapOf(348 to 349, 350 to 351, 352 to 353, 3190 to 3191, 5618 to 3191)
+    val drawer by lazy { setOf(348, 350, 352, 3190, 5618) + imported("Drawers", "Open") }
+    val drawerOpen by lazy {
+        mapOf(348 to 349, 350 to 351, 352 to 353, 3190 to 3191, 5618 to 3191) + imported("Drawers", "Open").associateWith { 349 }
+    }
+
+    /**
+     * The furniture of the imported areas that is called [name] and offers [action].
+     */
+    private fun imported(name: String, action: String) = ImportedObjects.named(setOf(name), action).map { it.id() }.toSet()
 
     val trailItems = setOf(
         2677, 2678, 2679, 2680, 2681, 2682, 2683, 2684, 2685, 2686, 2687, 2688, 2689, 2690, 2691,

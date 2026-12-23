@@ -25,14 +25,15 @@ class ShieldOfArravBotScript(bot: Bot, private val data: ArravData = ArravData()
     companion object {
         private val reldo = Position(3209, 3495)
         private val bookcase = Position(3212, 3493)
-        private val baraek = Position(3218, 3435)
+        private val baraek = Position(3217, 3435)
         private val straven = Position(3246, 9780)
         private val jonny = Position(3223, 3395)
         private val tramp = Position(3208, 3391)
         private val katrine = Position(3186, 3385)
         private val store = Position(3245, 3385, 1)
         private val storeLadder = Position(3252, 3384)
-        private val storeDoor = Position(3251, 3385)
+        private val storeDoor = Position(3251, 3386)
+        private val storeInside = Position(3251, 3385)
         private val chest = Position(3235, 9761)
         private val phoenixDoor = Position(3247, 9779)
         private const val PHOENIX_HIDEOUT_DOOR = 2397
@@ -44,8 +45,8 @@ class ShieldOfArravBotScript(bot: Bot, private val data: ArravData = ArravData()
         private val cupboardStairHead = Position(3188, 3392, 1)
         private val cupboardDoor = Position(3185, 3388)
         private val square = Position(3207, 3428)
-        private val curator = Position(3255, 3445)
-        private val king = Position(3222, 3476)
+        private val curator = Position(3257, 3447)
+        private val king = Position(3222, 3472)
         private var Bot.arravRetryAt by Attr.long().persist("shield_of_arrav_bot_retry_at")
 
         fun eligible(bot: Bot): Boolean = !Quest.completed(bot) && ActionSafety.NON_COMBAT.allows(bot) &&
@@ -193,22 +194,21 @@ class ShieldOfArravBotScript(bot: Bot, private val data: ArravData = ArravData()
     private fun inStoreUpperFloor(): Boolean = bot.z == store.z && bot.position.isWithinDistance(store, 10)
 
     private fun atStoreLadder(): Boolean =
-        bot.position == storeDoor || bot.position == storeLadder || bot.position == storeLadder.translate(-1, 0)
+        bot.position == storeInside || bot.position == storeLadder || bot.position == storeLadder.translate(-1, 0)
 
     private suspend fun enterWeaponsStore(): Boolean {
         if (!atStoreLadder()) {
-            if (!actions.walk(storeDoor.translate(0, 1))) return false
+            if (!actions.walk(storeDoor)) return false
             val door = actions.objectAt(Quest.WEAPONS_STORE_DOOR, storeDoor) ?: return false
             if (!handler.inventory.useItem(Quest.STORE_KEY).onObject(door, actions::live) ||
-                !actions.await { bot.position == storeDoor && !bot.isLocked }) return false
+                !actions.await { bot.position == storeInside && !bot.isLocked }) return false
         }
         return actions.click(1747, storeLadder) && actions.await { inStoreUpperFloor() && isActionSafe() }
     }
 
     private suspend fun leaveWeaponsStore(): Boolean {
-        val outside = storeDoor.translate(0, 1)
-        return actions.walk(storeDoor) && actions.click(Quest.WEAPONS_STORE_DOOR, storeDoor) &&
-            actions.await { bot.position == outside && !bot.isLocked }
+        return actions.walk(storeInside) && actions.click(Quest.WEAPONS_STORE_DOOR, storeDoor) &&
+            actions.await { bot.position == storeDoor && !bot.isLocked }
     }
 
     private suspend fun completeWithPartner(): Boolean {

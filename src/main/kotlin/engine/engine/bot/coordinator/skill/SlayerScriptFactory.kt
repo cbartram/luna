@@ -101,7 +101,6 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 80, setOf("Jelly")),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 90, setOf("Turoth")),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 100, setOf("Kurask")),
-        Camp(SubZone.EAST_EDGEVILLE_TREES, 25, setOf("Bear")),
         Camp(SubZone.LEGENDS_GUILD_MINE, 25, setOf("Bear")),
         Camp(SubZone.YANILLE_DUNGEON_CHAOS_DRUIDS, 30, setOf("Giant bat")),
         Camp(SubZone.CHAOS_DRUID_TOWER_DUNGEON, 55, setOf("Giant bat")),

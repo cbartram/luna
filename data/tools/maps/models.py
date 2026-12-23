@@ -4,6 +4,8 @@ from types import SimpleNamespace
 from cache_files import u16
 
 CLASSIC_TEXTURES = 50
+# Textures that the client has with another picture under the same number. The first two are plain blue.
+OTHER_PICTURES = {10, 42, 45}
 MAX_TEXTURE_TRIANGLES = 64
 HIGHEST_PRIORITY = 11
 
@@ -124,15 +126,30 @@ def skin(data):
     return vertices, bones
 
 
-def convert(data, texture_colours, new_labels=None):
+def has_texture(texture):
+    """Whether the 377 client shows the same picture for a texture."""
+    return texture < CLASSIC_TEXTURES and texture not in OTHER_PICTURES
+
+
+def textures_of(data):
+    """The textures on the faces of a model."""
+    part = _layout(data)
+    if part.separate:
+        return {u16(data, part.textures + face * 2) - 1 for face in range(part.faces)} - {-1} if part.has_textures else set()
+    return {u16(data, part.colours + face * 2) for face in range(part.faces)
+            if data[part.kinds + face] & 2} if part.has_kinds else set()
+
+
+def convert(data, texture_colours, new_labels=None, swaps=()):
     """
     Converts a model of any newer layout.
 
     A face with a texture the 377 client does not have gets the average colour of that texture instead.
 
     :param new_labels: a label for every vertex in place of its own, which its animations are made for.
+    :param swaps: pairs of a texture and the one to show in its place.
     """
-    part = _layout(data)
+    part, swaps = _layout(data), dict(swaps)
     vertices, faces, triangles, separate = part.vertices, part.faces, part.triangles, part.separate
     has_kinds, has_alpha, has_labels, has_textures = part.has_kinds, part.has_alpha, part.has_labels, part.has_textures
     has_vertex_labels, priority, size_texture_faces = part.has_vertex_labels, part.priority, part.size_texture_faces
@@ -155,7 +172,7 @@ def convert(data, texture_colours, new_labels=None):
     def texture_face(face, kind, texture, corners):
         if corners not in used and len(used) < MAX_TEXTURE_TRIANGLES:
             used.append(corners)
-        if texture >= CLASSIC_TEXTURES or corners not in used:
+        if not has_texture(texture) or corners not in used:
             out_kinds[face] = kind & 1
             paint(face, texture_colours[texture])
         else:
@@ -170,13 +187,14 @@ def convert(data, texture_colours, new_labels=None):
         for face in range(faces):
             kind = data[kinds + face] if has_kinds else 0
             texture = u16(data, textures + face * 2) - 1 if has_textures else -1
+            texture = swaps.get(texture, texture)
             triangle = -1
             if texture >= 0 and next_texture_face < size_texture_faces:
                 triangle = data[texture_faces + next_texture_face] - 1
                 next_texture_face += 1
             if kind == 2 or kind == 3 and texture >= 0:
                 out_alpha[face] = 255
-            elif texture >= CLASSIC_TEXTURES:
+            elif texture >= 0 and not has_texture(texture):
                 out_kinds[face] = kind
                 paint(face, texture_colours[texture])
             elif texture >= 0:
@@ -196,7 +214,8 @@ def convert(data, texture_colours, new_labels=None):
             kind = data[kinds + face]
             if kind & 2:
                 texture = u16(data, colours + face * 2)
-                if texture >= CLASSIC_TEXTURES:
+                texture = swaps.get(texture, texture)
+                if not has_texture(texture):
                     out_kinds[face] = kind & 1
                     paint(face, texture_colours[texture])
                 else:

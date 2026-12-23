@@ -80,6 +80,7 @@ object DwarfMulticannon {
         Zone(3253, 3425, 3253, 3427), // Varrock east
         Zone(3250, 3416, 3257, 3424, 0..1),
         Zone(3180, 3433, 3190, 3447, 0..1), // Varrock west
+        Zone(3147, 3472, 3182, 3507), // Grand Exchange
         Zone(3265, 3161, 3272, 3173), // Al Kharid
         Zone(3088, 3240, 3097, 3246), // Draynor
         Zone(3011, 3357, 3014, 3358), // Falador east

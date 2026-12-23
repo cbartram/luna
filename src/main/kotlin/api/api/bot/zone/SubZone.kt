@@ -810,6 +810,14 @@ enum class SubZone(
         parent = { VARROCK }),
 
     /**
+     * The Grand Exchange inside its walls, with the bankers in the middle.
+     */
+    GRAND_EXCHANGE(
+        inside = Position(3164, 3482),
+        area = SimpleBoxArea.of(3141, 3469, 3188, 3513),
+        parent = { VARROCK }),
+
+    /**
      * The main varrock square containing the fountain water source.
      */
     VARROCK_SQUARE(
@@ -822,7 +830,7 @@ enum class SubZone(
      * standing patches that keep the roads and entrance clear; HOME retains its west-bank facility geometry.
      */
     VARROCK_HOME_GATHERING(
-        inside = Position(3207, 3435),
+        inside = Position(3209, 3436),
         area = SimpleBoxArea.of(3198, 3420, 3228, 3453),
         parent = { VARROCK }),
 
@@ -1799,8 +1807,8 @@ enum class SubZone(
      * - Oak trees
      */
     EAST_EDGEVILLE_TREES(
-        inside = Position(3145, 3493),
-        area = SimpleBoxArea.of(3100, 3460, 3170, 3518),
+        inside = Position(3129, 3498),
+        area = SimpleBoxArea.of(3100, 3460, 3136, 3518),
         parent =
             { EDGEVILLE }),
 

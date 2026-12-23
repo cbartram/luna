@@ -16,6 +16,7 @@ on(ServerLaunchEvent::class) {
                       Doors.Kind.DOUBLE to "double_doors.json",
                       Doors.Kind.DOUBLE to "imported_double_doors.json",
                       Doors.Kind.GATE to "gates.json",
+                      Doors.Kind.GATE to "imported_gates.json",
                       Doors.Kind.CURTAIN to "curtains.json")
     // An open id can be shared by several doors, but its click handler must only be registered once.
     val registered = HashSet<Int>()

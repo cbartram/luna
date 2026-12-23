@@ -302,7 +302,7 @@ object SpecialCrossings {
         setOf(QuestDoors.MISCELLANIA_THRONE_DOOR), cost = 4)
     private val IKOV_PASSAGES = CrossingSpec(ConditionalDoorCrossing.ID, QuestDoors.ikovPassages.keys, cost = 4,
         placements = QuestDoors.ikovPassages.map { (id, position) ->
-            val offset = if (id in setOf(89, 90, 94, 95, 102)) -1 else 1
+            val offset = if (id in setOf(89, 90, 94, 95)) -1 else 1
             CrossingPlacement(id, position, position, position.translate(0, offset))
         })
     private val GRAND_TREE_ROOT_DOOR = CrossingSpec(ConditionalDoorCrossing.ID, setOf(GrandTree.ROOT_DOOR), cost = 4,

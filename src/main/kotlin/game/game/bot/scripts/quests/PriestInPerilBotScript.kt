@@ -28,7 +28,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class PriestInPerilBotScript(bot: Bot, private val data: PriestInPerilData = PriestInPerilData()) : BotScript(bot) {
     companion object {
-        private val palace = Position(3222, 3476)
+        private val palace = Position(3222, 3472)
         private val door = Position(3408, 3489)
         private val guardian = Position(3405, 9902)
         private val monk = Position(3411, 3489)

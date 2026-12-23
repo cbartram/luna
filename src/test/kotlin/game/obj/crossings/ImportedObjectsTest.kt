@@ -35,7 +35,7 @@ class ImportedObjectsTest {
         val placed = cache.mapIndexTable.objectSet.map { it.objectId }.toSet()
         cache.close()
 
-        for (file in listOf("imported_doors.json", "imported_double_doors.json")) {
+        for (file in listOf("imported_doors.json", "imported_double_doors.json", "imported_gates.json")) {
             val doors = Files.newBufferedReader(Path.of("data/game/world/doors", file)).use {
                 JsonParser.parseReader(it).asJsonArray
             }

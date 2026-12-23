@@ -11,6 +11,7 @@ import api.bot.script.BotScriptData
 import com.google.gson.JsonObject
 import game.content.gertrudesCat.GertrudeDialogue
 import game.content.gertrudesCat.GertrudesCat as Quest
+import game.obj.crossings.ImportedObjects
 import game.skill.agility.LumberYardFence
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -216,8 +217,9 @@ class GertrudesCatBotScript(bot: Bot) : BotScript(bot) {
         if (bot.z == to) return true
         val tile = Quest.ladder.translate(0, 0, bot.z)
         if (!walk(ladderStand.translate(0, 0, bot.z), 0)) return false
-        val ladder = bot.world.locator.findNearestObject(tile, 0) { it.id == if (up) UP_LADDER else DOWN_LADDER }
-            ?: return false
+        val ladder = bot.world.locator.findNearestObject(tile, 0) {
+            ImportedObjects.standsFor(it, if (up) UP_LADDER else DOWN_LADDER)
+        } ?: return false
         return handler.interactions.interactLocally(1, ladder, allowed = ::live) &&
             waitFor(8.seconds) { bot.z == to && !bot.isLocked }
     }

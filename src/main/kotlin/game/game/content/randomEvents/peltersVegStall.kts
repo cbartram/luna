@@ -6,6 +6,7 @@
 package game.content.randomEvents
 
 import api.shop.dsl.ShopHandler
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.item.shop.BuyPolicy
 import io.luna.game.model.item.shop.Currency
 import io.luna.game.model.item.shop.RestockPolicy
@@ -24,5 +25,6 @@ ShopHandler.create("Pelter's Veg Stall") {
 
     open {
         object1 += 6839
+        object1 += ImportedObjects.number(20885)
     }
 }

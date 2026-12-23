@@ -13,7 +13,7 @@ import io.luna.game.model.`object`.GameObject
  */
 object LumberYardFence {
     const val ID = 2618
-    val tile = Position(3305, 3493)
+    val tile = Position(3308, 3492)
     val south = tile.translate(0, -1)
     val north = tile.translate(0, 1)
 

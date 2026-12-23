@@ -56,7 +56,7 @@ object GertrudesCat {
 
     // The searchable crate NPCs in map square 51,54.
     val crates = listOf(Position(3305, 3500), Position(3310, 3499), Position(3307, 3507),
-                        Position(3303, 3506), Position(3298, 3514), Position(3311, 3511))
+                        Position(3303, 3506), Position(3298, 3514), Position(3315, 3515))
 
     private const val TITLE = "Gertrude's Cat"
     private const val CHOCOLATE_CAKE = 1897

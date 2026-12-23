@@ -5,7 +5,7 @@
 #     [without=<slot of an option>] [less=<newer model>]  # name
 #
 # The animations are those that the server plays, such as to attack, to block and to die. An NPC that changes with a
-# varbit is added as a new player sees it, or with the shape that has the given index. less= takes a model off, such as
+# varbit is added as a new player sees it, or with the shape that has the given index. takes a model off, such as
 # the hat that an NPC wears for an event.
 
 # Prifddinas, Gwenith and Zul-Andra (#50)
@@ -245,8 +245,8 @@
 3816  # Child
 3817  # Child
 3818  # Child
-3829 less=41465  # Stray dog
-3830 less=41465  # Stray dog
+3829  # Stray dog
+3830  # Stray dog
 3831  # Cat
 3832  # Cat
 8206  # Garth
@@ -352,7 +352,7 @@
 9744  # Werewolf
 9745  # Werewolf
 9746  # Auctioneer
-9749 less=41445  # Frank
+9749  # Frank
 9750  # Spectator
 9751  # Spectator
 9752  # Spectator
@@ -414,3 +414,13 @@
 # same three while he eats, his calls for rats in general, while he rages and while he eats, the rage, and death.
 7221 10686 10688 10689 10692 10693 10694 10696 10698 10695 10697 10699 10700 10701 10703 10704 10705  # Scurrius
 7223 4933 4934 4935  # Giant rat
+
+# The Grand Exchange
+1633  # Banker
+1613  # Banker
+1634  # Banker
+3089  # Banker
+2148  # Grand Exchange Clerk
+2149  # Grand Exchange Clerk
+2150  # Grand Exchange Clerk
+2151  # Grand Exchange Clerk

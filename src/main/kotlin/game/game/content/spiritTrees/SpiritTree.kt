@@ -1,5 +1,6 @@
 package game.content.spiritTrees
 
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 
 /**
@@ -14,7 +15,13 @@ enum class SpiritTree(val objectId: Int, val landing: Position, val option: Stri
     TREE_GNOME_VILLAGE(SpiritTrees.VILLAGE_TREE, Position(2542, 3169), "Tree Gnome Village."),
     GNOME_STRONGHOLD(SpiritTrees.STRONGHOLD_TREE, Position(2461, 3444), "Gnome stronghold."),
     BATTLEFIELD_OF_KHAZARD(SpiritTrees.YOUNG_TREE, Position(2555, 3259), "Battlefield of Khazard."),
-    VARROCK(SpiritTrees.YOUNG_TREE, Position(3179, 3507), "Forest north of Varrock.");
+    VARROCK(ImportedObjects.number(26262), Position(3185, 3508), "Grand Exchange.");
+
+    /**
+     * If this is a young tree, which only knows one destination and offers it at once.
+     */
+    val young: Boolean
+        get() = this == BATTLEFIELD_OF_KHAZARD || this == VARROCK
 
     /**
      * The destinations this tree offers, in dialogue order.

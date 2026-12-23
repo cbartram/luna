@@ -72,6 +72,8 @@ object FlourMill {
             plr.hopperFull = true
             plr.animation(OPERATE)
             plr.sendMessage("You put the grain in the hopper.")
+        } else {
+            plr.sendMessage("You don't have any grain to put in the hopper.")
         }
     }
 

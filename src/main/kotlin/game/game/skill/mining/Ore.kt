@@ -387,11 +387,12 @@ enum class Ore(rocks: List<Pair<Int, Int>>,
         val ITEM_MAP = values().associateBy { it.item }
 
         /**
-         * All empty rock object IDs, with the empty rocks 452 and 453 that are only ever placed as scenery. A rock
-         * mined down to a smaller rock that still has ore isn't empty.
+         * All empty rock object IDs, with the empty rocks 452 and 453 and those of the imported areas that are only ever
+         * placed as scenery. A rock mined down to a smaller rock that still has ore isn't empty.
          */
         val EMPTY_ROCKS: Set<Int> =
-            (values().flatMap { ore -> ore.rocks.map { it.second } } + listOf(452, 453) - ROCK_MAP.keys).toHashSet()
+            (values().flatMap { ore -> ore.rocks.map { it.second } } + listOf(452, 453) +
+                ImportedObjects.named(setOf("Rocks"), "Mine").map { it.id() } - ROCK_MAP.keys).toHashSet()
 
         /**
          * Ore rock object ID -> Empty rock object ID.

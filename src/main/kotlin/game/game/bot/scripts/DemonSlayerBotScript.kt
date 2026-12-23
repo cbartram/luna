@@ -13,6 +13,7 @@ import com.google.gson.JsonObject
 import game.content.demonSlayer.Delrith
 import game.content.demonSlayer.DemonSlayer as Quest
 import game.content.demonSlayer.DemonSlayerDialogue as Dialogue
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.item.Equipment
@@ -244,7 +245,9 @@ class DemonSlayerBotScript(bot: Bot, private val data: DemonSlayerData = DemonSl
     }
 
     private fun objectAt(id: Int, at: Position): GameObject? =
-        bot.world.locator.findObjectsOnTile(at) { it.id == id && it.state == EntityState.ACTIVE }.firstOrNull()
+        bot.world.locator.findObjectsOnTile(at) {
+            ImportedObjects.standsFor(it, id) && it.state == EntityState.ACTIVE
+        }.firstOrNull()
 
     private fun carries(id: Int): Boolean = bot.inventory.contains(id)
 

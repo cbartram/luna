@@ -15,6 +15,7 @@ import game.content.piratesTreasure.PiratesTreasure as Quest
 import game.content.sailing.ShipRoute
 import game.npc.spawn.karamja.bananaCrateBananas
 import game.npc.spawn.karamja.bananaCrateJob
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.item.shop.ShopInterface
@@ -306,5 +307,5 @@ class PiratesTreasureBotScript(bot: Bot) : BotScript(bot) {
         handler.webWalkTo(position, radius, attempts = 2, fallback = false)
 
     private fun obj(id: Int, position: Position) =
-        bot.world.locator.findNearestObject(position, 0) { it.id == id }
+        bot.world.locator.findNearestObject(position, 0) { ImportedObjects.standsFor(it, id) }
 }

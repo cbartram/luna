@@ -32,7 +32,7 @@ object SpiritTreeCrossing : CrossingHandler {
             return "could not talk to the spirit tree at $from"
         }
 
-        if (from.objectId == SpiritTrees.YOUNG_TREE) {
+        if (from.young) {
             if (!choose(context, SpiritTrees.ACCEPT_YOUNG_TREE)) return "the young spirit tree did not offer travel"
         } else {
             if (!choose(context, SpiritTrees.ASK_DESTINATIONS) || !choose(context, to.option)) {

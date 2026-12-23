@@ -15,8 +15,9 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, KEPT, LEAVES, LEFT_OUT, LEFT_OUT_OPTIONS,  # noqa: E402
-                   OPTIONS, SCRIPTED, SIZES)
+from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS, LEAVES, LEFT_OUT,  # noqa: E402
+                   LEFT_OUT_KINDS, LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS, OPEN_FORMS, OPTIONS, SCENERY, SCRIPTED,
+                   SIZES, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
 from definitions import Animations, Floors, Graphics, Items, Npcs, Objects  # noqa: E402
 from models import convert  # noqa: E402
@@ -31,17 +32,27 @@ GROUND_DECORATION = 22
 STRAIGHT_WALL, DIAGONAL_WALL = 0, 9
 
 
-def convert_ground(tiles, floors):
+def convert_ground(tiles, floors, classic=None):
     """
     Changes newer tiles to 377 ones. Boats sail on the newer sea, so its tiles are not marked as blocked there, and a
     player would walk on the water. A tile under a bridge or a pier stays as it is, because the walkable one is above.
+    So does the edge of a bank that is open on the 377 map too, whose tiles are given for a replaced square.
     """
     for (plane, x, y), tile in tiles.items():
         bridged = plane == 0 and tiles[1, x, y].flags & BRIDGE
-        if floors.is_water(tile.overlay) and not bridged:
+        bank = classic is not None and not (tile.flags | classic[plane, x, y].flags) & BLOCKED
+        if floors.is_water(tile.overlay) and not bridged and not bank:
             tile.flags |= BLOCKED
         tile.overlay = floors.overlay(tile.overlay)
         tile.underlay = floors.underlay(tile.underlay)
+
+
+def lay_floor_in_walls(tiles):
+    """Gives ground without a floor the one of the storey above it, unless that is a bridge."""
+    for (plane, x, y), tile in tiles.items():
+        above = tiles[1, x, y]
+        if plane == 0 and not tile.overlay and not tile.underlay and above.overlay and not above.flags & BRIDGE:
+            tile.overlay, tile.shape = above.overlay, above.shape
 
 
 def inside(rectangles, x, y):
@@ -53,15 +64,20 @@ def write_numbers(folder, objects, doors, scripted):
     Writes the 377 numbers that the server needs: the new doors in the form of its own door files, and the objects that
     its scripts name by their newer numbers.
     """
-    lists = {"imported_doors.json": [], "imported_double_doors.json": []}
+    lists = {"imported_doors.json": [], "imported_double_doors.json": [], "imported_gates.json": []}
     for newer, closed in sorted(doors.items()):
         door = {"closed": closed, "open": objects.open_door(newer)}
-        if newer in LEAVES:
+        if newer in GATES:
+            door.update(side=GATES[newer], open_sound="GATE_OPEN", close_sound="GATE_CLOSE")
+            lists["imported_gates.json"].append(door)
+        elif newer in LEAVES:
             door["side"] = LEAVES[newer]
-        lists["imported_double_doors.json" if newer in LEAVES else "imported_doors.json"].append(door)
+            lists["imported_double_doors.json"].append(door)
+        else:
+            lists["imported_doors.json"].append(door)
     for name, entries in lists.items():
         lines = ",\n".join("  " + json.dumps(entry) for entry in entries)
-        (folder / "doors" / name).write_text(f"[\n{lines}\n]\n", encoding="utf-8", newline="\n")
+        (folder / "doors" / name).write_text(f"[\n{lines}\n]\n" if lines else "[]\n", encoding="utf-8", newline="\n")
     write_json(folder / "imported_objects.json", scripted)
 
 
@@ -132,9 +148,12 @@ def main():
     colours = {texture: u16(content, 2) for texture, content in newer.files(9, 0).items()}
     floors = Floors(config[name_hash("flo.dat")], used, newer, colours)
     animations = Animations(config[name_hash("seq.dat")], newer, versions)
-    objects = Objects(config, newer, animations, versions, convert, colours, CLOSEST_ICONS, SIZES, OPTIONS)
+    objects = Objects(config, newer, animations, versions, convert, colours, CLOSEST_ICONS, SIZES, OPTIONS, STAND_INS,
+                      SCENERY, LEFT_OUT_OBJECT_OPTIONS, OPEN_FORMS)
 
     placed, doors, scripted = 0, {}, {}
+    # The 377 objects on the map that keep their look, on the parts that stay as they are and on the new ones.
+    kept_numbers = set()
     dropped, kinds, icons = Counter(), Counter(), Counter()
     for area in arguments.only or AREAS:
         for (x, y), source in AREAS[area].items():
@@ -144,8 +163,10 @@ def main():
                 files = newer.files(5, source[0] << 8 | source[1])
                 if not files:
                     raise SystemExit(f"the newer cache has no square {source}")
-                ground = read_ground(files[0], 2)
-                convert_ground(ground, floors)
+                ground, replaced = read_ground(files[0], 2), present.get(x << 8 | y)
+                convert_ground(ground, floors, replaced and read_ground(classic.unpacked(classic.MAPS, replaced[0]), 1))
+                if area in WALLS_WITH_FLOOR:
+                    lay_floor_in_walls(ground)
                 coast, kept = COASTS.get((x, y), [(0, 0, 63, 63)]), KEPT.get((x, y), [])
                 water = open_sea(floors.water)
                 for plane, tile_x, tile_y in ground:
@@ -156,10 +177,15 @@ def main():
                     terrain, scenery = (classic.unpacked(classic.MAPS, file) for file in present[x << 8 | y])
                     ground.update((at, tile) for at, tile in read_ground(terrain, 1).items() if inside(kept, *at[1:]))
                     standing = [thing for thing in read_objects(scenery) if inside(kept, *thing[1:3])]
+                    kept_numbers.update(number for number, *_ in standing)
                 for number, dx, dy, plane, kind, rotation in read_objects(files[1]):
                     if not inside(coast, dx, dy) or inside(kept, dx, dy):
                         continue
-                    if (number, x << 6 | dx, y << 6 | dy, plane) in LEFT_OUT:
+                    if (number, x << 6 | dx, y << 6 | dy, plane) in LEFT_OUT or number in LEFT_OUT_KINDS:
+                        continue
+                    if number in STAYS_CLASSIC:
+                        standing.append((STAYS_CLASSIC[number], dx, dy, plane, kind, rotation))
+                        kept_numbers.add(STAYS_CLASSIC[number])
                         continue
                     chosen = objects.standing(number, CHOSEN_SHAPES)
                     if chosen is None:
@@ -172,7 +198,8 @@ def main():
                     element = None if objects.keeps_classic(chosen) else objects.shape(chosen).icon
                     if element is not None and objects.icons.number(element) is None:
                         icons[objects.icons.pictures.get(element)] += 1
-                    if not objects.keeps_classic(chosen) and objects.shape(chosen).is_closed_door(kind):
+                    new_look = not objects.keeps_classic(chosen) and chosen not in STAND_INS
+                    if new_look and objects.shape(chosen).is_closed_door(kind):
                         # The server swings straight walls, and diagonal ones if they are single doors.
                         if kind != STRAIGHT_WALL and (kind != DIAGONAL_WALL or chosen in LEAVES):
                             raise SystemExit(f"the server cannot open door {chosen} of type {kind}")
@@ -180,6 +207,14 @@ def main():
                     if chosen in SCRIPTED and scripted.setdefault(chosen, added) != added:
                         raise SystemExit(f"object {chosen} has two numbers")
                     standing.append((added, dx, dy, plane, kind, rotation))
+                    if added < objects.classic_count and chosen not in STAND_INS:
+                        kept_numbers.add(added)
+                if replaced:
+                    marks = [thing for thing in read_objects(classic.unpacked(classic.MAPS, replaced[1]))
+                             if objects.classic_shape(thing[0]).icon in KEPT_ICONS and not inside(kept, *thing[1:3])]
+                    places = {thing[1:5] for thing in marks}
+                    standing = [thing for thing in standing if thing[1:5] not in places] + marks
+                    kept_numbers.update(thing[0] for thing in marks)
             ground, scenery = write_ground(ground), write_objects(standing)
             if max(len(ground), len(scenery)) > MOST_BYTES:
                 raise SystemExit(f"square {x},{y} is too large for the client: {len(ground)} and {len(scenery)} bytes")
@@ -187,12 +222,17 @@ def main():
             placed += len(standing)
             kinds["replaced" if (x << 8 | y) in present else "added"] += 1
 
+    untouched = [files[1] for square, files in versions.squares().items() if present.get(square) == files]
+    for scenery in untouched:
+        kept_numbers.update(number for number, *_ in read_objects(classic.unpacked(classic.MAPS, scenery)))
+    if spread := kept_numbers & objects.taken_over.keys():
+        raise SystemExit(f"377 numbers in STAND_INS are still on other parts of the map: {sorted(spread)}")
     missing = SCRIPTED - scripted.keys()
     if missing and not arguments.only:
         raise SystemExit(f"scripts need objects that are not on the map: {sorted(missing)}")
     write_numbers(arguments.numbers, objects, doors, scripted)
 
-    npcs = Npcs(config, newer, animations, objects.model, colours, LEFT_OUT_OPTIONS)
+    npcs = Npcs(config, newer, animations, objects.model, LEFT_OUT_OPTIONS)
     import_npcs(arguments.npcs, npcs)
     write_json(arguments.numbers / "imported_npcs.json", npcs.numbers)
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
@@ -208,7 +248,7 @@ def main():
     config[name_hash("seq.dat")] = animations.write()
     config[name_hash("spotanim.dat")] = graphics.write()
     config[name_hash("flo.dat")] = floors.write()
-    config[name_hash("loc.dat")], config[name_hash("loc.idx")] = bytes(objects.data), bytes(objects.index)
+    config[name_hash("loc.dat")], config[name_hash("loc.idx")] = objects.write()
     config[name_hash("obj.dat")], config[name_hash("obj.idx")] = bytes(items.data), bytes(items.index)
     config[name_hash("npc.dat")], config[name_hash("npc.idx")] = bytes(npcs.data), bytes(npcs.index)
     config_archive = write_archive(config)

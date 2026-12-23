@@ -55,7 +55,7 @@ class TreeStump(val tree: Tree, val treeId: Int, val stumpId: Int) {
     enum class Stump(val tree: Tree, all: Map<Int, Int>, imported: Set<String> = emptySet()) {
         // Alive tree ID -> Dead tree ID.
         NORMAL(tree = Tree.NORMAL,
-               imported = setOf("Tree", "Evergreen tree"),
+               imported = setOf("Tree", "Evergreen tree", "Dying tree"),
                all = mapOf(1276 to 1342,
                            1277 to 1343,
                            1278 to 1342,
@@ -102,6 +102,7 @@ class TreeStump(val tree: Tree, val treeId: Int, val stumpId: Int) {
                         3037 to 1357,
                         8467 to 8468)),
         WILLOW(tree = Tree.WILLOW,
+               imported = setOf("Willow tree"),
                all = mapOf(1308 to 7399,
                            5551 to 5554,
                            5552 to 5554,

@@ -9,6 +9,8 @@ import io.luna.game.event.impl.LoginEvent
 
 for (hopper in FlourMill.HOPPERS) {
     useItem(GRAIN).onObject(hopper) { FlourMill.fillHopper(plr) }
+    // Only the hopper of the Cooks' Guild has an option of its own, "Fill".
+    object1(hopper) { FlourMill.fillHopper(plr) }
 }
 
 for (controls in FlourMill.CONTROLS) {

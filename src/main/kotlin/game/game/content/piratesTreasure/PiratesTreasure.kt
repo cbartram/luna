@@ -53,7 +53,7 @@ object PiratesTreasure {
 
     val exportCrateTile = Position(2943, 3151)
     val groceryCrateTile = Position(3009, 3207)
-    val chestTile = Position(3218, 3396, 1)
+    val chestTile = Position(3219, 3396, 1)
     val treasureTile = Position(2999, 3383)
 
     private const val TITLE = "Pirate's Treasure"

@@ -31,6 +31,9 @@ AREAS = {
     "piscatoris": {**block((36, 37), (55, 56)), **block((35, 35), (55, 57)), **sea(*block((33, 34), (55, 58)))},
     # The end of the Varrock Sewers, with the lair of Scurrius behind the broken bars.
     "scurrius": {(51, 154): (51, 154)},
+    # Varrock with the Grand Exchange, the house west of it that Lucien moved to, and the basement of the museum. The
+    # cache has to be from before an event, because Varrock is covered with snow in December.
+    "varrock": {**block((49, 51), (52, 54)), (48, 54): (48, 54), (27, 77): (27, 77)},
 }
 
 # Squares of which only the coast is wanted: rectangles that stay, by their corner tiles from 0 to 63, as west, south,
@@ -47,6 +50,7 @@ COASTS = {
 KEPT = {
     (36, 56): [(23, 52, 63, 63)],  # The mine and the ferry of the Piscatoris Fishing Colony, whose rocks can be mined
     (37, 55): [(13, 0, 63, 28), (38, 29, 63, 63)],  # The shore north of the Tree Gnome Stronghold
+    (48, 54): [(0, 0, 43, 63), (44, 0, 63, 11), (44, 36, 63, 63)],  # Edgeville and the river, without Lucien's house
 }
 
 # Minimap icons, by the number of their sprite in the newer cache, that no object of the 377 cache has under the same
@@ -61,6 +65,10 @@ CLOSEST_ICONS = {
     1518: 49,  # Agility shortcut, shown as agility training
     1534: 12,  # Dungeon that the newer map links to, shown as a dungeon
 }
+
+# Minimap icons, by their 377 picture, that replaced squares keep from the 377 map: the starts of quests. The newer map
+# marks quests that Luna does not have in the same way.
+KEPT_ICONS = {6}
 
 # For objects whose shape depends on a varbit: which one of its shapes to use instead of the first. Most are the ways
 # through Meiyerditch as they are once somebody has opened them, because Luna lacks the quest that does.
@@ -88,13 +96,78 @@ LEFT_OUT = {
 }
 
 # Options for objects that have none on the newer map, by the number of the option there. Without one the client does not
-# let a player click them.
+# let a player click them. None takes one off.
 OPTIONS = {
+    26262: {30: b"Talk-to", 31: None},  # Spirit tree, whose first option belongs to a quest
+    2402: {30: None, 31: b"Search"},  # Bookcase of the Shield of Arrav, whose script answers the second option
     44049: {30: b"Open"},  # Gates of Menaphos
+}
+
+# Areas whose city walls get the floor of their walkway on the ground as well. The newer map has none there, which the
+# world map and the dashboard's map show as black strips. In the game the walls are black on top while roofs are hidden, as
+# in Old School, because the objects inside of them are.
+WALLS_WITH_FLOOR = {"varrock"}
+
+# Newer objects that take over the number of a 377 one, because the scripts of the server name it. That number then has
+# the newer look, so nothing else on the map may use it. The scripts need no change, and the doors keep their conditions.
+# Scripts go by the place of an option in the menu, so compare those too. OPTIONS moves one.
+STAND_INS = {
+    2032: 2032,  # Door of Guidor's bedroom
+    2050: 2050, 2051: 2051,  # Gate to the south east of Varrock
+    2398: 2398, 2399: 2399,  # Doors of the Phoenix Gang's weapon store and of the Black Arm Gang
+    24958: 2712,  # Door of the Cooks' Guild
+    2586: 2715, 2607: 2719,  # Hopper of the Cooks' Guild and its controls
+    11696: 10094,  # Dairy churn of the Cooks' Guild
+    2402: 2402,  # Bookcase with the book about the Shield of Arrav
+    17424: 2843,  # Drain of the palace kitchen
+    2619: 2619, 2620: 2620,  # Barrels and crates of the lumber yard
+    2618: 2618,  # Broken fence of the lumber yard
+    16518: 9300,  # Fence south of Varrock that can be jumped over
+    16533: 9315,  # Stepping stone west of the Champions' Guild
+    16529: 9311, 16530: 9312,  # Tunnel under the wall of the Grand Exchange
+}
+
+# Newer objects for which the 377 one stands on the map as it is, because its shape follows a varbit that Luna sets.
+STAYS_CLASSIC = {
+    34816: 2455,  # Ruins of the earth altar, which open for a tiara
+    14960: 1781,  # Flour bin of the Cooks' Guild, which fills
+}
+
+# Objects without a place in Luna, by their newer number: clans, treasure trail caches and loot chests.
+LEFT_OUT_KINDS = {
+    41724, 41728, 41730, 43470, 46323,
+    28970, 28981, 28983, 28985, 28986, 29055, 34736, 34737,
+}
+
+# Objects that only stand there, by their newer number. They come without options, because nothing in Luna answers them.
+SCENERY = {
+    532, 11788,  # Doors that do not open
+    26797, 26801,  # Poll booths
+    23625, 23628,  # Bushes whose berries lie on the ground beside them
+    5094, 23055, 23636, 50116, 26462,  # Combat scroll, broken cart, plaque, census and barrel of staves
+    2149, 7142, 16168, 23057, 40308, 62412,  # Ways to places and quests that Luna lacks
+    14412, 14413, 14414, 14832, 14833, 14834, 14835, 14836, 14841,  # Rooftop agility course
+    # Varrock Museum
+    24390, 24391, 24392, 24452, 24534, 24535, 24556, 24557, 24558, 24559,
+    *range(24539, 24552), *range(24590, 24604), *range(24605, 24619), *range(24620, 24664),
+}
+
+# Options of objects for something that Luna does not have.
+LEFT_OUT_OBJECT_OPTIONS = {"Collect", "Exchange"}
+
+# The open form of closed doors, for those that also stand open on the newer map. The others get one made for them.
+OPEN_FORMS = {11773: 11772, 11775: 11774, 11780: 11778}
+
+# The side of each leaf of a closed gate, whose two leaves swing as one around the left one.
+GATES = {
+    15510: "LEFT", 15512: "RIGHT", 15514: "LEFT", 15516: "RIGHT",  # Wheat and sheep fields of Varrock
 }
 
 # The side that the hinge is on, for closed doors that swing as a leaf of a double door. Others are single doors.
 LEAVES = {
+    11766: "LEFT", 11767: "RIGHT",  # Fences around Varrock
+    24560: "LEFT", 24561: "RIGHT", 24567: "LEFT", 24565: "RIGHT",  # Varrock Museum and its dig
+    33155: "LEFT", 33156: "RIGHT",  # Vegetable garden south east of Varrock
     37938: "LEFT", 37937: "RIGHT",  # Crombwick Manor in Slepe
     39251: "LEFT", 39253: "RIGHT",  # Darkmeyer
     39507: "LEFT",  # Slepe, a mirrored door without a second leaf
@@ -115,6 +188,9 @@ SCRIPTED = {
     41326,  # Shantay pass at Unkah
     31616,  # Magical Barrier of the Myths' Guild
     57723,  # Energy Barrier south of Port Phasmatys
+    26262,  # Spirit tree of the Grand Exchange
+    20885,  # Crate of rotten tomatoes beside the stocks of Varrock
+    24428,  # Stairs down to the basement of the Varrock Museum
     # Meiyerditch
     17955, 17961, 17958, 17959, 17960,  # Boat and the rocks beside it
     18034, 18036, 18037, 18038,  # Hole in the city wall and the rubble under it
@@ -129,7 +205,7 @@ SCRIPTED = {
 
 # Options of newer NPCs that belong to something Luna does not have. The NPCs come without them.
 LEFT_OUT_OPTIONS = {
-    "Collect", "Exchange",  # Grand Exchange, and the store of the tool leprechaun
+    "Collect", "Exchange", "History", "Sets",  # Grand Exchange, and the store of the tool leprechaun
     "Relocate", "Redecorate", "Buy-plank",  # Construction
     "Catch", "Tease", "Fur Clothing",  # Hunter
     "Sing", "Enchant", "Repair",  # Crystal and Barrows equipment

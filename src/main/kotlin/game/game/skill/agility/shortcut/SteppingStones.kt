@@ -48,10 +48,10 @@ object SteppingStones {
     }
 
     /**
-     * The River Lum stones between Draynor Manor and the Champions' Guild, and the stones in south-eastern Karamja.
+     * The River Lum stone between Draynor Manor and the Champions' Guild, and the stones in south-eastern Karamja.
      */
     val ROWS = listOf(
-        Row(31, 45, 255, (3150..3153).map { 9315 to Position(it, 3363) },
+        Row(31, 45, 255, listOf(9315 to Position(3151, 3363)),
             Position(3149, 3363) to Position(3154, 3363), 0 to -1),
         Row(30, 50, 253, listOf(2333 to Position(2925, 2950), 2334 to Position(2925, 2949),
                                 2335 to Position(2925, 2948)),

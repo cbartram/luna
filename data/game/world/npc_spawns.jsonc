@@ -111076,25 +111076,12 @@
   {
     "id": 59,
     "position": {
-      "x": 3145,
-      "y": 3481,
+      "x": 3131,
+      "y": 3486,
       "z": 0
     },
     "wander": {
       "radius": 10,
-      "frequency": "NORMAL"
-    }
-  },
-  // Bear (id 106)
-  {
-    "id": 106,
-    "position": {
-      "x": 3146,
-      "y": 3508,
-      "z": 0
-    },
-    "wander": {
-      "radius": 8,
       "frequency": "NORMAL"
     }
   },
@@ -111102,8 +111089,8 @@
   {
     "id": 59,
     "position": {
-      "x": 3148,
-      "y": 3478,
+      "x": 3134,
+      "y": 3483,
       "z": 0
     },
     "wander": {
@@ -111114,8 +111101,8 @@
   {
     "id": 59,
     "position": {
-      "x": 3149,
-      "y": 3482,
+      "x": 3135,
+      "y": 3487,
       "z": 0
     },
     "wander": {
@@ -111123,25 +111110,12 @@
       "frequency": "NORMAL"
     }
   },
-  // Bear (id 106)
-  {
-    "id": 106,
-    "position": {
-      "x": 3160,
-      "y": 3512,
-      "z": 0
-    },
-    "wander": {
-      "radius": 8,
-      "frequency": "NORMAL"
-    }
-  },
   // Rat (id 47)
   {
     "id": 47,
     "position": {
-      "x": 3173,
-      "y": 3478,
+      "x": 3119,
+      "y": 3485,
       "z": 0
     },
     "wander": {
@@ -111153,8 +111127,8 @@
   {
     "id": 272,
     "position": {
-      "x": 3176,
-      "y": 3476,
+      "x": 3122,
+      "y": 3483,
       "z": 0
     },
     "wander": {
@@ -111166,8 +111140,8 @@
   {
     "id": 47,
     "position": {
-      "x": 3176,
-      "y": 3480,
+      "x": 3122,
+      "y": 3487,
       "z": 0
     },
     "wander": {
@@ -111178,8 +111152,8 @@
   {
     "id": 47,
     "position": {
-      "x": 3179,
-      "y": 3478,
+      "x": 3125,
+      "y": 3485,
       "z": 0
     },
     "wander": {
@@ -118723,7 +118697,7 @@
   {
     "id": 547,
     "position": {
-      "x": 3218,
+      "x": 3217,
       "y": 3435,
       "z": 0
     },
@@ -119025,8 +118999,8 @@
   {
     "id": 646,
     "position": {
-      "x": 3255,
-      "y": 3445,
+      "x": 3257,
+      "y": 3447,
       "z": 0
     },
     "wander": {
@@ -119251,7 +119225,7 @@
     "id": 648,
     "position": {
       "x": 3222,
-      "y": 3476,
+      "y": 3472,
       "z": 0
     },
     "wander": {
@@ -126168,8 +126142,8 @@
   {
     "id": 767,
     "position": {
-      "x": 3311,
-      "y": 3511,
+      "x": 3315,
+      "y": 3515,
       "z": 0
     },
     "wander": {
@@ -159940,5 +159914,105 @@
       "y": 9866,
       "z": 0
     }
+  },
+  // Banker (Old School id 1633)
+  {
+    "old_school_id": 1633,
+    "position": {
+      "x": 3163,
+      "y": 3489,
+      "z": 0
+    },
+    "default_direction": "WEST"
+  },
+  // Banker (Old School id 1613)
+  {
+    "old_school_id": 1613,
+    "position": {
+      "x": 3163,
+      "y": 3490,
+      "z": 0
+    },
+    "default_direction": "WEST"
+  },
+  // Banker (Old School id 1634)
+  {
+    "old_school_id": 1634,
+    "position": {
+      "x": 3166,
+      "y": 3489,
+      "z": 0
+    },
+    "default_direction": "EAST"
+  },
+  // Banker (Old School id 3089)
+  {
+    "old_school_id": 3089,
+    "position": {
+      "x": 3166,
+      "y": 3490,
+      "z": 0
+    },
+    "default_direction": "EAST"
+  },
+  // Grand Exchange Clerk (Old School id 2149)
+  {
+    "old_school_id": 2149,
+    "position": {
+      "x": 3164,
+      "y": 3488,
+      "z": 0
+    },
+    "default_direction": "SOUTH"
+  },
+  // Grand Exchange Clerk (Old School id 2148)
+  {
+    "old_school_id": 2148,
+    "position": {
+      "x": 3165,
+      "y": 3488,
+      "z": 0
+    },
+    "default_direction": "SOUTH"
+  },
+  // Grand Exchange Clerk (Old School id 2151)
+  {
+    "old_school_id": 2151,
+    "position": {
+      "x": 3164,
+      "y": 3491,
+      "z": 0
+    },
+    "default_direction": "NORTH"
+  },
+  // Grand Exchange Clerk (Old School id 2150)
+  {
+    "old_school_id": 2150,
+    "position": {
+      "x": 3165,
+      "y": 3491,
+      "z": 0
+    },
+    "default_direction": "NORTH"
+  },
+  // Banker (id 494)
+  {
+    "id": 494,
+    "position": {
+      "x": 3147,
+      "y": 3448,
+      "z": 0
+    },
+    "default_direction": "NORTH"
+  },
+  // Banker (id 495)
+  {
+    "id": 495,
+    "position": {
+      "x": 3148,
+      "y": 3448,
+      "z": 0
+    },
+    "default_direction": "NORTH"
   }
 ]

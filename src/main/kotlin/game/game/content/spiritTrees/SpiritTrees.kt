@@ -28,7 +28,7 @@ object SpiritTrees {
     const val VILLAGE_TREE = 1294
 
     /**
-     * The young spirit trees north of Varrock and on the Battlefield of Khazard.
+     * The young spirit tree on the Battlefield of Khazard. The one in the Grand Exchange is [SpiritTree.VARROCK].
      */
     const val YOUNG_TREE = 1317
 

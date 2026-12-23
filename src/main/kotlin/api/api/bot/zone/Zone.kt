@@ -234,9 +234,13 @@ enum class Zone(val price: Int,
                                  Position(3253, 3419, 0),
                                  Position(3252, 3419, 0),
                                  Position(3186, 3444, 0),
-                                 Position(3186, 3446, 0),
                                  Position(3186, 3440, 0),
-                                 Position(3186, 3442, 0))),
+                                 Position(3186, 3442, 0),
+                                 // The bankers of the Grand Exchange.
+                                 Position(3163, 3489, 0),
+                                 Position(3163, 3490, 0),
+                                 Position(3166, 3489, 0),
+                                 Position(3166, 3490, 0))),
     /**
      * Falador and its western mines, northern Goblin Village and southern farms. Both city banks are registered.
      */

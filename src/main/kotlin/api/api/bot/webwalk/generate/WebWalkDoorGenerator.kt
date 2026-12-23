@@ -58,6 +58,7 @@ object WebWalkDoorGenerator {
                                     Triple("double_doors.json", EdgeType.DOOR, Swing.DOUBLE),
                                     Triple("imported_double_doors.json", EdgeType.DOOR, Swing.DOUBLE),
                                     Triple("gates.json", EdgeType.GATE, Swing.GATE),
+                                    Triple("imported_gates.json", EdgeType.GATE, Swing.GATE),
                                     Triple("curtains.json", EdgeType.CURTAIN, Swing.CURTAIN))
 
     /**

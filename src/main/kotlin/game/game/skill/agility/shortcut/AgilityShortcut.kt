@@ -51,8 +51,8 @@ enum class AgilityShortcut(val level: Int,
                    listOf(Position(2948, 3309), Position(2948, 3313)),
                    crossing = { plr, from, to, _ -> ShortcutMoves.underWall(plr, from, to) }),
 
-    VARROCK_TUNNEL(21, 0.0, listOf(9311 to Position(3189, 3493), 9312 to Position(3192, 3493)),
-                   listOf(Position(3188, 3493), Position(3193, 3493)),
+    VARROCK_TUNNEL(21, 0.0, listOf(9311 to Position(3138, 3516), 9312 to Position(3141, 3513)),
+                   listOf(Position(3137, 3516), Position(3142, 3513)),
                    crossing = { plr, from, to, _ -> ShortcutMoves.underWall(plr, from, to) }),
 
     YANILLE_TUNNEL(16, 0.0, listOf(9301 to Position(2575, 3108), 9302 to Position(2575, 3111)),

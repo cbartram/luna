@@ -7,6 +7,7 @@ import api.bot.script.BotScriptData
 import api.bot.webwalk.plan.BankAccess
 import com.google.gson.JsonObject
 import game.content.merlinsCrystal.MerlinVisitor
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.EntityState
 import io.luna.game.model.Entity
 import io.luna.game.model.Position
@@ -37,7 +38,7 @@ internal class QuestBotActions(private val bot: Bot) {
             it.isAlive && (it !is MerlinVisitor || it.owner === bot) }.firstOrNull()
 
     fun objectAt(id: Int, at: Position): GameObject? = bot.world.locator.findObjectsOnTile(at) {
-        it.id == id && it.state == EntityState.ACTIVE && it.view.isViewableFor(bot)
+        ImportedObjects.standsFor(it, id) && it.state == EntityState.ACTIVE && it.view.isViewableFor(bot)
     }.firstOrNull()
 
     suspend fun walk(at: Position, radius: Int = 0): Boolean =

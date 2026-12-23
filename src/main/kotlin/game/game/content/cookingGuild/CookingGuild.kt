@@ -10,8 +10,8 @@ import io.luna.game.model.`object`.GameObject
 
 /**
  * Cooks' Guild entry rules from Lost City's revision 377 cooking_guild script. Current Cooking
- * level and a worn chef's hat are required on entry; leaving never requires either. The cache's
- * south-facing door stores the indoor tile at [DOOR_POSITION] and opens onto [OUTSIDE].
+ * level and a worn chef's hat are required on entry; leaving never requires either. The door is stored on the tile
+ * outside, [OUTSIDE], and opens onto the tile north of it.
  *
  * @author lare96
  */
@@ -24,14 +24,14 @@ object CookingGuild {
     /**
      * Cache-confirmed doorway and exterior stand used for native entry, before climbing upstairs.
      */
-    val DOOR_POSITION = Position(3143, 3444)
+    val DOOR_POSITION = Position(3143, 3443)
     val OUTSIDE = Position(3143, 3443)
 
     /**
-     * The guild's three-floor footprint; the exterior stand is deliberately excluded.
+     * The guild's three-floor footprint with its bank in the east; the exterior stand is deliberately excluded.
      */
     fun inside(position: Position): Boolean = position.z in 0..2 &&
-        position.x in 3138..3146 && position.y in 3444..3453
+        position.x in 3138..3148 && position.y in 3444..3453
 
     /**
      * Checks current access without opening dialogue or treating a carried hat as worn.
@@ -70,13 +70,12 @@ object CookingGuild {
     }
 
     /**
-     * The source check_axis result means inside for this south-facing door. The shared passage's
-     * forward flag therefore describes leaving, and must be inverted for the admission check.
+     * The door is stored outside, so the shared passage's forward flag describes entering.
      *
      * @author lare96
      */
     private class Crossing(plr: Player, door: GameObject) :
-        DoorPassageAction(plr, door, DoorType(DOOR, 1535, null, null, null, 3)) {
-        override fun checkAccess(entering: Boolean): Boolean = CookingGuild.checkAccess(mob, !entering)
+        DoorPassageAction(plr, door, DoorType(DOOR, DOOR, null, null, null, 3)) {
+        override fun checkAccess(entering: Boolean): Boolean = CookingGuild.checkAccess(mob, entering)
     }
 }

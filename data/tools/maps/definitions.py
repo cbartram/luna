@@ -4,7 +4,7 @@ import re
 from copy import copy
 
 from cache_files import name_hash, number, u16
-from models import CLASSIC_TEXTURES, skin
+from models import has_texture, skin, textures_of
 from skeletal import Motion, Rig, Skin
 
 NONE = 0xffff
@@ -70,8 +70,12 @@ class ObjectShape:
         return kind in WALLS and 17 not in self.marks and any(text.lower() == b"open" for text in self.options.values())
 
     def footprint(self):
-        """What has to be equal for an object of one cache to stand in for the same one of the other."""
-        return (self.name.lower(), self.width, self.length, tuple(self.types or ()), self.models is None,
+        """
+        What has to be equal for an object of one cache to stand in for the same one of the other. Numbers of objects
+        without a name are used for something else now and then, which only shows in their models.
+        """
+        models = tuple(self.models or ()) if self.name in (b"", b"null") else self.models is None
+        return (self.name.lower(), self.width, self.length, tuple(self.types or ()), models,
                 17 in self.marks, 18 in self.marks, 74 in self.marks)
 
 
@@ -285,7 +289,7 @@ class Floors:
         if self.is_water(newer):
             return self.water
         floor = self.overlays[newer - 1]
-        if floor["texture"] >= CLASSIC_TEXTURES:
+        if floor["texture"] >= 0 and not has_texture(floor["texture"]):
             floor = dict(floor, colour=rgb(self.texture_colours[floor["texture"]]), texture=-1)
         return self._number(("overlay", newer), floor)
 
@@ -598,7 +602,13 @@ class Objects:
     MOST_BYTES = 65000
 
     def __init__(self, archive, newer, animations, versions, convert_model, texture_colours, closest_icons, sizes,
-                 options):
+                 options, stand_ins, scenery, left_out, open_forms):
+        """
+        :param stand_ins: the 377 number that a newer object takes over, for some.
+        :param scenery: the newer objects that lose their options.
+        :param left_out: the options that Luna has nothing for.
+        :param open_forms: the newer number of the open form, for some closed doors.
+        """
         data, index = archive[name_hash("loc.dat")], archive[name_hash("loc.idx")]
         self.classic_count = u16(index, 0)
         self.data, self.index = bytearray(data), bytearray(index)
@@ -618,6 +628,9 @@ class Objects:
         self.labels = {}
         self.too_large = set()
         self.sizes, self.options = sizes, options
+        self.stand_ins, self.scenery, self.left_out, self.open_forms = stand_ins, scenery, left_out, open_forms
+        # The new definitions of 377 numbers that were taken over.
+        self.taken_over = {}
         self.icons = Icons(newer, [self.classic_shape(i) for i in range(self.classic_count)],
                            [self.shape(i) if i in self.newer else None for i in range(self.classic_count)],
                            closest_icons)
@@ -631,6 +644,8 @@ class Objects:
             shape = self.shapes[newer] = read_newer_object(self.newer[newer])
             shape.width, shape.length = self.sizes.get(newer, (shape.width, shape.length))
             shape.options.update(self.options.get(newer, {}))
+            shape.options = {attribute: text for attribute, text in shape.options.items()
+                             if text and newer not in self.scenery and text.decode("latin-1") not in self.left_out}
         return self.shapes[newer]
 
     def classic_shape(self, classic):
@@ -640,7 +655,7 @@ class Objects:
         return self.classic[classic]
 
     def keeps_classic(self, newer):
-        return newer < self.classic_count and self.classic_shape(newer).footprint() == self.shape(newer).footprint()
+        return newer < self.classic_count and newer not in self.stand_ins and self.classic_shape(newer).footprint() == self.shape(newer).footprint()
 
     def standing(self, newer, chosen):
         """
@@ -673,6 +688,8 @@ class Objects:
         looks the same and has another option.
         """
         key = newer, "open"
+        if newer in self.open_forms:
+            return self.number(self.open_forms[newer], False)
         if key not in self.numbers:
             shape = copy(self.shape(newer))
             shape.options = {attribute: b"Close" if text.lower() == b"open" else text
@@ -695,15 +712,16 @@ class Objects:
             icon = self.icons.number(shape.icon)
             if icon is not None:
                 values[60] = 2, icon
-        colours = list(shape.colours)
-        for old, new in shape.textures:
-            if old in self.texture_colours and new in self.texture_colours:
-                colours.append((self.texture_colours[old], self.texture_colours[new]))
-        models = [self.model(model) for model in shape.models or []]
+        models = [self.model(model, textures=shape.textures) for model in shape.models or []]
         if not models or None in models:
             return None
         animation = None if shape.animation is None else self.animations.number(shape.animation)
-        content = write_object(shape, models, animation, colours, marks, values)
+        content = write_object(shape, models, animation, shape.colours, marks, values)
+        if newer in self.stand_ins:
+            classic = self.stand_ins[newer]
+            if self.taken_over.setdefault(classic, content) != content:
+                raise SystemExit(f"two objects take over the 377 number {classic}")
+            return classic
         added = self.count
         if added > self.LIMIT:
             raise ValueError("no room for another object")
@@ -712,22 +730,36 @@ class Objects:
         self.index[:2] = (added + 1).to_bytes(2, "big")
         return added
 
-    def model(self, model, labels=None):
+    def write(self):
+        """The definitions and their index, with those that were taken over in their old places."""
+        data, index = bytearray(self.data[:2]), bytearray(self.index)
+        for classic in range(self.classic_count):
+            content = self.taken_over.get(classic, self.data[self.offsets[classic]:self.offsets[classic + 1]])
+            index[2 + classic * 2:4 + classic * 2] = len(content).to_bytes(2, "big")
+            data += content
+        return bytes(data + self.data[self.offsets[self.classic_count]:]), bytes(index)
+
+    def model(self, model, labels=None, textures=()):
         """
         The 377 number of a newer model, or None if it is too large for the client. NPCs and graphics share them.
 
         :param labels: those that `Animations.skin` made for it.
+        :param textures: pairs of a texture and the one that a definition shows in its place.
         """
         if self.labels.setdefault(model, labels) != labels:
             raise SystemExit(f"model {model} is used with and without bones, which is not supported")
-        if model not in self.models:
-            content, vertices, faces = self.convert_model(self.cache.group(7, model), self.texture_colours, labels)
+        data = self.cache.group(7, model) if textures or model not in self.models else None
+        present = textures_of(data) if textures else ()
+        swaps = tuple(pair for pair in textures if pair[0] in present and pair[1] in self.texture_colours)
+        key = (model, swaps) if swaps else model
+        if key not in self.models:
+            content, vertices, faces = self.convert_model(data, self.texture_colours, labels, swaps)
             if max(vertices, faces) > self.MOST_CORNERS or len(content) > self.MOST_BYTES:
-                self.too_large.add(model)
-                self.models[model] = None
+                self.too_large.add(key)
+                self.models[key] = None
             else:
-                self.models[model] = self.versions.add(self.versions.cache.MODELS, content)
-        return self.models[model]
+                self.models[key] = self.versions.add(self.versions.cache.MODELS, content)
+        return self.models[key]
 
 
 class NpcShape:
@@ -830,13 +862,13 @@ class Npcs:
     # An NPC has 13 bits in the packet that shows it to players, and all of them set would end the list.
     LIMIT = 0x1ffe
 
-    def __init__(self, archive, newer, animations, model, texture_colours, left_out):
+    def __init__(self, archive, newer, animations, model, left_out):
         """:param left_out: the options that Luna has nothing for."""
         self.left_out = left_out
         self.data, self.index = bytearray(archive[name_hash("npc.dat")]), bytearray(archive[name_hash("npc.idx")])
         self.classic_count = self.count
         self.newer = newer.files(2, 9)
-        self.animations, self.model, self.texture_colours = animations, model, texture_colours
+        self.animations, self.model = animations, model
         self.numbers = {}
         # What the client cannot draw or play, as lines for the report.
         self.problems = []
@@ -882,17 +914,15 @@ class Npcs:
             raise SystemExit(f"NPC {newer} has no model {less} to leave out. It has {shape.models}")
         worn = [model for model in shape.models if model != less]
         plays = [shape.stand if stand is None else stand, *(shape.walk if walk is None else [walk]), *extra]
-        models = [self.model(model, labels) for model, labels in zip(worn, self.animations.skin(worn, plays))]
-        heads = [self.model(model) for model in shape.heads]
+        models = [self.model(model, labels, shape.textures)
+                  for model, labels in zip(worn, self.animations.skin(worn, plays))]
+        heads = [self.model(model, textures=shape.textures) for model in shape.heads]
         if not models or None in models:
             raise SystemExit(f"NPC {newer} has no model that the client can draw")
         if None in heads:
             self.problems.append(f"NPC {newer} has no chat head, because a model of it is too large")
             heads = []
-        colours = list(shape.colours)
-        for old, new in shape.textures:
-            if old in self.texture_colours and new in self.texture_colours:
-                colours.append((self.texture_colours[old], self.texture_colours[new]))
+        colours = shape.colours
         # One animation for all directions if the turns cannot be played.
         ways = [walk] * 4 if walk is not None else shape.walk
         ways = [self._animation(newer, way, "walk") for way in ways]

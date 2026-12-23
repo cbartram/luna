@@ -33,7 +33,7 @@ object LaterClues {
         Clue(3512, tier = TrailTier.EASY, text = "Search the drawers in a house|in Draynor Village.", position = Position(3097, 3277, 0), kind = Kind.EMPTY_DRAWER), // easy_vague027
         Clue(3513, tier = TrailTier.EASY, text = "Speak to the staff of Sinclair|mansion.", npcId = 809), // easy_vague028
         Clue(3514, tier = TrailTier.EASY, text = "Someone watching the fights at|the Duel Arena is your next|destination.", npcId = 969), // easy_vague029
-        Clue(3515, tier = TrailTier.EASY, text = "Search for a crate in Varrock|Castle.", position = Position(3224, 3492, 0), targetObjects = setOf(356)), // easy_vague030
+        Clue(3515, tier = TrailTier.EASY, text = "Search for a crate in Varrock|Castle.", position = Position(3224, 3492, 0), kind = Kind.EMPTY_CRATE), // easy_vague030
         Clue(3516, tier = TrailTier.EASY, map = 9108, position = Position(2612, 3482, 0), casket = 3517), // easy_map004
         Clue(3518, tier = TrailTier.EASY, map = 9275, position = Position(3109, 3153, 0), casket = 3519), // easy_map005
         Clue(7236, tier = TrailTier.EASY, map = 17537, position = Position(2970, 3415, 0), casket = 7237), // easy_map006

@@ -1,7 +1,15 @@
 [
-  {"closed": 16975, "open": 17866, "side": "RIGHT"},
-  {"closed": 16976, "open": 17867, "side": "LEFT"},
-  {"closed": 16487, "open": 17870, "side": "LEFT"},
-  {"closed": 16488, "open": 17871, "side": "RIGHT"},
-  {"closed": 16923, "open": 17874, "side": "LEFT"}
+  {"closed": 18837, "open": 19044, "side": "LEFT"},
+  {"closed": 18838, "open": 19045, "side": "RIGHT"},
+  {"closed": 18881, "open": 19060, "side": "LEFT"},
+  {"closed": 18882, "open": 19061, "side": "RIGHT"},
+  {"closed": 18883, "open": 19062, "side": "RIGHT"},
+  {"closed": 18884, "open": 19063, "side": "LEFT"},
+  {"closed": 18848, "open": 19065, "side": "LEFT"},
+  {"closed": 18849, "open": 19066, "side": "RIGHT"},
+  {"closed": 16981, "open": 19068, "side": "RIGHT"},
+  {"closed": 16982, "open": 19069, "side": "LEFT"},
+  {"closed": 16492, "open": 19072, "side": "LEFT"},
+  {"closed": 16493, "open": 19073, "side": "RIGHT"},
+  {"closed": 16929, "open": 19076, "side": "LEFT"}
 ]
