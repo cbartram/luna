@@ -2,6 +2,7 @@ package api.bot.action
 
 import api.bot.script.InventoryProductionFixtures
 import api.predef.*
+import engine.controllers.WildernessLocatableController.wildernessLevel
 import game.skill.magic.teleportSpells.HomeTeleport
 import game.skill.magic.teleportSpells.HomeTeleportRitual.Companion.CAST_TICKS
 import game.skill.magic.teleportSpells.TeleportAction
@@ -17,6 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.util.function.Predicate
@@ -178,12 +180,22 @@ class BotHomeTeleportTest {
 
     @Test
     fun aBotTooDeepInTheWildernessDoesNotEvenTry() = runTest {
-        val combat = bot.actionHandler.combat
-        val hunter = mock(Player::class.java)
-        hunted(hunter)
-        `when`(bot.position).thenReturn(Position(3100, 3720))
+        hunted(mock(Player::class.java))
+        bot.wildernessLevel = TeleportAction.MAX_WILDERNESS_LEVEL + 1
         assertFalse(BotHomeTeleport.cast(bot))
-        verify(combat, never()).runFrom(hunter)
+        assertEquals(0L, currentTime)
+    }
+
+    @Test
+    fun aBotThatIsStillHuntedAfterHalfAMinuteGivesUp() = runTest {
+        val output = bot.output
+        val reflex = bot.reflex
+        hunted(mock(Player::class.java))
+        assertFalse(BotHomeTeleport.cast(bot))
+        assertEquals(30_000L, currentTime)
+        verify(reflex).isDisableCombatReflex = false
+        verify(output, never()).clickButton(HomeTeleport.BUTTON)
+        assertFalse(BotHomeTeleport.available(bot))
     }
 
     @Test

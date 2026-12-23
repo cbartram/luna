@@ -31,9 +31,10 @@ object BotHomeTeleport {
     private const val RETRY_DELAY = 60_000L
 
     /**
-     * How long a bot tries to get clear of danger. A fight is only over ten seconds after the last hit.
+     * How many ticks a bot tries to get clear of danger, which is 30 seconds. A fight is only over ten seconds after the
+     * last hit.
      */
-    private val CLEAR_TIMEOUT = 30.seconds
+    private const val CLEAR_TICKS = 50
 
     /**
      * The most time that the cast can take.
@@ -70,7 +71,7 @@ object BotHomeTeleport {
             ?: BotRoadDanger.prowler(bot)
 
     /**
-     * Runs from whatever threatens [bot] until nothing does and its last fight is over, for up to [CLEAR_TIMEOUT]. The bot
+     * Runs from whatever threatens [bot] until nothing does and its last fight is over, for up to [CLEAR_TICKS]. The bot
      * doesn't fight back meanwhile, except against a player in the Wilderness.
      *
      * @return `true` if the bot can sit down where it is now.
@@ -79,9 +80,11 @@ object BotHomeTeleport {
         val combat = bot.actionHandler.combat
         val previousDisabled = bot.combat.isExplicitlyDisabled
         val previousReflex = bot.reflex.isDisableCombatReflex
-        val giveUpAt = System.currentTimeMillis() + CLEAR_TIMEOUT.inWholeMilliseconds
         try {
-            while (System.currentTimeMillis() < giveUpAt && bot.isAlive && !bot.isLocked) {
+            repeat(CLEAR_TICKS) {
+                if (!bot.isAlive || bot.isLocked) {
+                    return false
+                }
                 val threat = threat(bot)
                 if (threat == null && !bot.combat.inCombat()) {
                     return true
