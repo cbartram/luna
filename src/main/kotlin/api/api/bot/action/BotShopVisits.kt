@@ -3,6 +3,7 @@ package api.bot.action
 import api.bot.Suspendable.delay
 import api.bot.script.BotScript.ActionSafety
 import api.bot.webwalk.walk.crossing.NativeDialogueControl
+import api.bot.zone.AreaStrength
 import api.predef.ext.get
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -151,7 +152,8 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
                 }
             }
         }
-        return candidates.filter { (npc) -> npc.state == EntityState.ACTIVE && npc.isAlive }
+        return candidates.filter { (npc) -> npc.state == EntityState.ACTIVE && npc.isAlive &&
+                AreaStrength.blocker(bot, npc.position) == null }
             .sortedWith(compareBy<Pair<Npc, Shop.NpcSeller>> { it.first.position.z != bot.position.z }
                 .thenBy { bot.position.computeLongestDistance(it.first.position) })
     }

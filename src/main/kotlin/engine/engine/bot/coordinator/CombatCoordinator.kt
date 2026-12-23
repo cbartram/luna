@@ -131,6 +131,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             Camp(SubZone.WIZARDS_TOWER, 10, setOf("Wizard")),
             Camp(SubZone.ROCK_CRABS, 10, setOf("Rock Crab")),
             Camp(SubZone.WATERBIRTH_SURFACE_CRABS, 35, setOf("Rock Crab")),
+            Camp(SubZone.PHASMATYS_SWAMP_CRABS, 45, setOf(RockCrabBotScript.SWAMP_CRAB)),
+            Camp(SubZone.PHASMATYS_FOREST_SWAMP_CRABS, 45, setOf(RockCrabBotScript.SWAMP_CRAB)),
             Camp(SubZone.HAM_CULT, 15, setOf("H.A.M. Guard")),
             Camp(SubZone.AL_KHARID_PALACE, 15, setOf("Al-Kharid warrior")),
             Camp(SubZone.BARBARIAN_VILLAGE, 20, setOf("Barbarian")),

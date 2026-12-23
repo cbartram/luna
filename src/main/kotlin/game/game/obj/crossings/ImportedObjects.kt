@@ -1,6 +1,7 @@
 package game.obj.crossings
 
 import com.google.gson.JsonParser
+import io.luna.game.model.def.GameObjectDefinition
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -13,6 +14,11 @@ import java.nio.file.Path
  * @author cbartram
  */
 object ImportedObjects {
+
+    /**
+     * The first number after the objects of the 377 cache.
+     */
+    private const val FIRST = 14_974
 
     private val FILE = Path.of("data", "game", "world", "imported_objects.json")
 
@@ -31,4 +37,14 @@ object ImportedObjects {
     fun number(id: Int): Int = requireNotNull(all[id]) {
         "Object $id is not in $FILE. Add it to SCRIPTED in data/tools/maps/areas.py and run the importer."
     }
+
+    /**
+     * Finds the imported objects that are called one of [names] and offer [action], such as trees and rocks. Their
+     * numbers need no entry in the file. There are none in a cache without the imported areas.
+     */
+    fun named(names: Set<String>, action: String): List<GameObjectDefinition> =
+        if (names.isEmpty()) emptyList()
+        else GameObjectDefinition.ALL.filterNotNull().filter {
+            it.id() >= FIRST && it.name in names && it.actions.contains(action)
+        }
 }

@@ -18,12 +18,13 @@ import kotlin.time.Duration.Companion.minutes
 /**
  * Describes pickpocket and stall methods with matching locations. Personality retains the
  * training method odds and early target progression; unavailable methods fall back to basic pickpocketing.
- * Watchmen at 65, Gnomes at 75 and Heroes at 80 extend both training and profit pickpocket selection through
- * the same level/personality policy. Existing pickpocket scripts own food, stun handling, loot and banking;
+ * Watchmen at 65, Gnomes at 75, Heroes at 80, the vyres of Darkmeyer at 82 and the elves of Prifddinas at 85 extend
+ * both training and profit pickpocket selection through the same level/personality policy. Existing pickpocket scripts own food, stun handling, loot and banking;
  * profit outings pickpocket or steal gems and offer saleable loot at the market on completion.
  * Confident bots with a PK profile can pickpocket the two outdoor Wilderness rogues, subject to their normal death-loss
  * budget. Others have no such budget and would be turned away.
  * Native crafting, magic and scimitar stalls join the same level/personality selection as other stalls.
+ * The stalls of Prifddinas are left out, because three guards walk between them and catch nearly every thief.
  * Eligible training bots also attempt Rogues' Den with its independent Agility and Thieving point budgets.
  *
  * @author lare96
@@ -102,7 +103,9 @@ object ThievingScriptFactory : SkillingScriptFactory(SKILL_THIEVING) {
             },
             npc(setOf(WATCHMAN), SubZone.YANILLE_WATCHMEN),
             npc(setOf(GNOME), SubZone.GNOME_STRONGHOLD_THIEVING),
-            npc(setOf(HERO), SubZone.ARDOUGNE_SQUARE_THIEVING)
+            npc(setOf(HERO), SubZone.ARDOUGNE_SQUARE_THIEVING),
+            npc(setOf(ELF), SubZone.PRIFDDINAS_CENTRE).takeIf { SubZone.PRIFDDINAS_CENTRE.entryBlocker(bot) == null },
+            npc(setOf(VYRE), SubZone.DARKMEYER_STREETS).takeIf { SubZone.DARKMEYER_STREETS.entryBlocker(bot) == null }
         )
         val activity = getBestSkillingActivity(bot, level, { it.level }, options)
             ?: error("No pickpocket activity is available at level $level.")

@@ -102,20 +102,6 @@ class PickpocketBotScript(
     constructor(bot: Bot, data: PickpocketData) : this(bot, data.npcs, data.duration, data.zones,
         data.sellOnCompletion)
 
-    /**
-     * The normalized set of NPC names accepted as valid pickpocket targets.
-     *
-     * Each [ThievingNpcType] may expose multiple possible NPC names. This set flattens those aliases into one lookup
-     * table so target filtering can quickly check whether a visible NPC belongs to the configured target pool.
-     */
-    private var npcNames = run {
-        val names = HashSet<String>()
-        for (type in npcs) {
-            names.addAll(type.names)
-        }
-        names
-    }
-
     override suspend fun onExecuteSkilling(searching: Boolean) {
         if (bot.emotions.isNervousAboutHp && !handler.inventory.eatAnyFood()) {
             bot.log("No food in inventory, banking for more.")
@@ -179,7 +165,7 @@ class PickpocketBotScript(
     override suspend fun find(searchBase: Position, searchRadius: Int): MutableCollection<Npc> {
         return world.locator.findNpcs(searchBase.setZ(bot.position.z), searchRadius, true) {
             val def = it.def()
-            def.actions.elementAtOrNull(2)?.equals("Pickpocket") == true && def.name in npcNames
+            def.actions.elementAtOrNull(2)?.equals("Pickpocket") == true && ThievingNpcType.forNpc(def) in npcs
         }
     }
 

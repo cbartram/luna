@@ -1,5 +1,6 @@
 package game.skill.smithing
 
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.def.GameObjectDefinition
 
 /**
@@ -22,7 +23,8 @@ object Smithing {
     /**
      * All anvil object IDs.
      */
-    val ANVIL_OBJECTS = setOf(2782, 2783, 4306, 6150)
+    val ANVIL_OBJECTS = setOf(2782, 2783, 4306, 6150) +
+        ImportedObjects.named(setOf("Anvil"), "Smith").map { it.id() }
 
     /**
      * Retrieves all object IDs with the interaction action "Smelt."

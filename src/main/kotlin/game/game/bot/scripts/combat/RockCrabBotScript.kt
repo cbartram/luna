@@ -23,7 +23,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Power-trains on the rock crabs north of Rellekka. The bot picks a spot next to the disguised rocks, stands there and
+ * Power-trains on the rock crabs north of Rellekka and the swamp crabs around Port Phasmatys. The bot picks a spot next to the disguised rocks, stands there and
  * fights whatever wakes up. It never loots. Eating and prayer are handled the same way as in [NpcCombatScript].
  *
  * After [RockCrabs.TOLERANCE_MINUTES] the crabs stop waking for the bot. Once it notices, it walks far enough away for
@@ -55,7 +55,7 @@ class RockCrabBotScript(bot: Bot,
                         magicOnly: Boolean = false) :
     NpcCombatScript(bot, duration, zones,
                     ImmutableSetMultimap.Builder<SubZone, String>().apply {
-                        zones.forEach { put(it, NAME) }
+                        zones.forEach { put(it, crabsOf(it)) }
                     }.build(), purpose, spell, slayerTask, slayerMaster, magicOnly) {
 
     companion object {
@@ -66,9 +66,21 @@ class RockCrabBotScript(bot: Bot,
         const val NAME = "Rock Crab"
 
         /**
+         * The name of an awake swamp crab, which sleeps disguised as a log.
+         */
+        const val SWAMP_CRAB = "Swamp Crab"
+
+        private val SWAMP_CAMPS = setOf(SubZone.PHASMATYS_SWAMP_CRABS, SubZone.PHASMATYS_FOREST_SWAMP_CRABS)
+
+        /**
          * Native disguised crabs share awakening and tolerance; Waterbirth's nearby hobgoblins need stronger bots.
          */
-        val CAMPS = setOf(SubZone.ROCK_CRABS, SubZone.WATERBIRTH_SURFACE_CRABS)
+        val CAMPS = setOf(SubZone.ROCK_CRABS, SubZone.WATERBIRTH_SURFACE_CRABS) + SWAMP_CAMPS
+
+        /**
+         * The name of the awake crabs of [zone].
+         */
+        fun crabsOf(zone: SubZone): String = if (zone in SWAMP_CAMPS) SWAMP_CRAB else NAME
 
         /**
          * How far around a spot, in tiles, the bot counts and wakes rocks.

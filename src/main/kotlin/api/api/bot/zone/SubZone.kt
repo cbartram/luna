@@ -3609,6 +3609,238 @@ enum class SubZone(
     TOMBS_OF_AMASCUT_ENTRANCE(
         inside = Position(3355, 2711),
         area = SimpleBoxArea.of(3336, 2696, 3376, 2728),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * Three yews in the south east of Prifddinas, beside the eastern bank.
+     */
+    PRIFDDINAS_YEWS(
+        inside = Position(2267, 3314),
+        area = SimpleBoxArea.of(2256, 3304, 2272, 3320),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * Three yews outside the southern wall of Prifddinas.
+     */
+    PRIFDDINAS_GATE_YEWS(
+        inside = Position(2275, 3276),
+        area = SimpleBoxArea.of(2268, 3268, 2286, 3286),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * Four magic trees in the west of Prifddinas.
+     */
+    PRIFDDINAS_MAGICS(
+        inside = Position(2210, 3342),
+        area = SimpleBoxArea.of(2199, 3339, 2215, 3355),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * Three teak trees in the north east of Prifddinas, which nobody asks a fee for.
+     */
+    PRIFDDINAS_TEAKS(
+        inside = Position(2286, 3368),
+        area = SimpleBoxArea.of(2281, 3366, 2290, 3375),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * Three mahogany trees in the north east of Prifddinas, which nobody asks a fee for.
+     */
+    PRIFDDINAS_MAHOGANIES(
+        inside = Position(2279, 3374),
+        area = SimpleBoxArea.of(2274, 3373, 2284, 3384),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The furnace and the three anvils beside the eastern bank of Prifddinas.
+     */
+    PRIFDDINAS_SMITHY(
+        inside = Position(2262, 3301),
+        area = SimpleBoxArea.of(2256, 3296, 2268, 3306),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The spinning wheel in the west of Prifddinas.
+     */
+    PRIFDDINAS_SPINNING_WHEEL(
+        inside = Position(2200, 3321),
+        area = SimpleBoxArea.of(2193, 3316, 2206, 3326),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The flax field between the northern gate of Prifddinas and its western bank.
+     */
+    PRIFDDINAS_FLAX(
+        inside = Position(2227, 3360),
+        area = SimpleBoxArea.of(2222, 3350, 2232, 3367),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The cage, harpoon and big net spots on the coast west of Prifddinas.
+     */
+    PRIFDDINAS_COAST_FISHING(
+        inside = Position(2166, 3373),
+        area = SimpleBoxArea.of(2160, 3343, 2172, 3378),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The cage, harpoon and big net spots of Gwenith.
+     */
+    GWENITH_FISHING(
+        inside = Position(2226, 3427),
+        area = SimpleBoxArea.of(2218, 3418, 2242, 3446),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * Three yews in the resource area west of Corsair Cove.
+     */
+    CORSAIR_RESOURCE_YEWS(
+        inside = Position(2472, 2890),
+        area = SimpleBoxArea.of(2467, 2882, 2482, 2894),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * Four maple trees in the resource area west of Corsair Cove.
+     */
+    CORSAIR_RESOURCE_MAPLES(
+        inside = Position(2478, 2898),
+        area = SimpleBoxArea.of(2473, 2892, 2487, 2903),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * The cage and harpoon spots on the coast of the resource area west of Corsair Cove.
+     */
+    CORSAIR_RESOURCE_FISHING(
+        inside = Position(2455, 2892),
+        area = SimpleBoxArea.of(2448, 2884, 2466, 2898),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * The net and bait spots west of the town of Corsair Cove.
+     */
+    CORSAIR_COVE_FISHING(
+        inside = Position(2514, 2839),
+        area = SimpleBoxArea.of(2504, 2832, 2520, 2844),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * Four magic trees west of the Myths' Guild.
+     */
+    MYTHS_GUILD_MAGICS(
+        inside = Position(2444, 2843),
+        area = SimpleBoxArea.of(2439, 2838, 2448, 2850),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * The range beside the bank chest of the Myths' Guild, on the first floor.
+     */
+    MYTHS_GUILD_RANGE(
+        inside = Position(2465, 2847, 1),
+        area = SimpleBoxArea.of(2460, 2843, 2468, 2851, 1),
+        parent = { CORSAIR_COVE }),
+
+    /**
+     * Three yews outside the southern barrier of Port Phasmatys.
+     */
+    PORT_PHASMATYS_YEWS(
+        inside = Position(3676, 3444),
+        area = SimpleBoxArea.of(3668, 3438, 3682, 3452),
+        parent = { PORT_PHASMATYS }),
+
+    /**
+     * Four yews on the road between Port Phasmatys and Slepe.
+     */
+    SLEPE_ROAD_YEWS(
+        inside = Position(3683, 3387),
+        area = SimpleBoxArea.of(3673, 3375, 3693, 3393),
+        parent = { SLEPE }, bankZone = { PORT_PHASMATYS }),
+
+    /**
+     * Hollow trees in the forest south west of Port Phasmatys.
+     */
+    PHASMATYS_FOREST_HOLLOW_TREES(
+        inside = Position(3611, 3427),
+        area = SimpleBoxArea.of(3600, 3405, 3632, 3436),
+        parent = { PORT_PHASMATYS }),
+
+    /**
+     * Five swamp crabs outside the southern barrier of Port Phasmatys, disguised as logs.
+     */
+    PHASMATYS_SWAMP_CRABS(
+        inside = Position(3689, 3437),
+        area = SimpleBoxArea.of(3680, 3432, 3702, 3450),
+        parent = { PORT_PHASMATYS }),
+
+    /**
+     * Seven swamp crabs at the western edge of the forest south west of Port Phasmatys.
+     */
+    PHASMATYS_FOREST_SWAMP_CRABS(
+        inside = Position(3594, 3425),
+        area = SimpleBoxArea.of(3586, 3414, 3606, 3431),
+        parent = { PORT_PHASMATYS }),
+
+    /**
+     * The streets of Darkmeyer, where the vyres of the noble houses stroll.
+     */
+    DARKMEYER_STREETS(
+        inside = Position(3610, 3365),
+        area = SimpleBoxArea.of(3592, 3336, 3668, 3396),
+        parent = { DARKMEYER }),
+
+    /**
+     * The mine north east of Unkah, with iron, silver, coal, copper and tin.
+     */
+    UNKAH_MINE(
+        inside = Position(3172, 2872),
+        area = SimpleBoxArea.of(3160, 2862, 3182, 2878),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * The cage and harpoon spots on the coast between Unkah and Menaphos.
+     */
+    MENAPHOS_COAST_FISHING(
+        inside = Position(3143, 2801),
+        area = SimpleBoxArea.of(3136, 2790, 3148, 2806),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * The mine east of the Necropolis, with clay, iron, coal and one adamantite rock.
+     */
+    NECROPOLIS_MINE(
+        inside = Position(3377, 2775),
+        area = SimpleBoxArea.of(3371, 2768, 3386, 2785),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * Five sandstone and five granite rocks in the west of the Necropolis.
+     */
+    NECROPOLIS_QUARRY(
+        inside = Position(3317, 2707),
+        area = SimpleBoxArea.of(3312, 2700, 3326, 2714),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * Five teak trees east of the Necropolis.
+     */
+    NECROPOLIS_TEAKS(
+        inside = Position(3441, 2788),
+        area = SimpleBoxArea.of(3432, 2782, 3446, 2794),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * Two teak trees on the east coast of the desert.
+     */
+    DESERT_COAST_TEAKS(
+        inside = Position(3508, 3070),
+        area = SimpleBoxArea.of(3502, 3064, 3516, 3078),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
+     * Two mahogany trees on the east coast of the desert.
+     */
+    DESERT_COAST_MAHOGANIES(
+        inside = Position(3508, 3015),
+        area = SimpleBoxArea.of(3500, 3006, 3514, 3020),
         parent = { KHARIDIAN_DESERT });
 
     companion object {
@@ -3743,7 +3975,7 @@ enum class SubZone(
             bot.subZones.any { it == TYRAS_CAMP || it == ZUL_ANDRA_TOWN || it == ZULRAH_SHRINE } -> null
             bot.agility.level < IsafdarForest.REQUIRED_LEVEL ->
                 "the dense forest needs level ${IsafdarForest.REQUIRED_LEVEL} Agility"
-            else -> null
+            else -> AreaStrength.blocker(bot, inside)
         }
 
         RIMMINGTON_RATS -> if (this in bot.subZones) null else "Melzar's Maze is locked"
@@ -3756,7 +3988,7 @@ enum class SubZone(
             else -> null
         }
 
-        else -> null
+        else -> AreaStrength.blocker(bot, inside)
     }
 
     /**

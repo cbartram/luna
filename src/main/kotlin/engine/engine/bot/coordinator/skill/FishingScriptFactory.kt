@@ -161,6 +161,30 @@ object FishingScriptFactory : SkillingScriptFactory(SKILL_FISHING) {
         ),
 
         /**
+         * The coasts of Prifddinas and Gwenith.
+         */
+        ELVEN_COAST(
+            tools = setOf(LOBSTER_POT, HARPOON, BIG_NET, SHARK_HARPOON),
+            zones = { mutableListOf(SubZone.GWENITH_FISHING, SubZone.PRIFDDINAS_COAST_FISHING) }
+        ),
+
+        /**
+         * The southern coasts, at the resource area of Corsair Cove and north of Menaphos.
+         */
+        SOUTHERN_COAST(
+            tools = setOf(LOBSTER_POT, HARPOON),
+            zones = { mutableListOf(SubZone.CORSAIR_RESOURCE_FISHING, SubZone.MENAPHOS_COAST_FISHING) }
+        ),
+
+        /**
+         * Net and bait fishing beside the town of Corsair Cove.
+         */
+        CORSAIR_COVE(
+            tools = setOf(SMALL_NET, FISHING_ROD),
+            zones = { mutableListOf(SubZone.CORSAIR_COVE_FISHING) }
+        ),
+
+        /**
          * Karambwan vessel fishing on northeast Karamja.
          */
         KARAMBWAN(
@@ -345,11 +369,13 @@ object FishingScriptFactory : SkillingScriptFactory(SKILL_FISHING) {
      * randomly to add variety between bots.
      *
      * The chosen zone group's provider is then evaluated against the bot so personality-based zone selection can be
-     * applied. Guild access uses current Fishing so a drained bot cannot be selected for a restricted dock.
+     * applied. Guild access uses current Fishing so a drained bot cannot be selected for a restricted dock. Groups
+     * without a single zone that the bot can enter are left out.
      */
     private fun getZones(bot: Bot, tool: Tool): MutableList<SubZone> {
         val zones = FishingZone.entries.filter { tool in it.tools && bot.fishing.level >= it.requiredLevel }
 
-        return zones.random().zones(bot)
+        return zones.filter { group -> group.zones(bot).any { it.entryBlocker(bot) == null } }.ifEmpty { zones }
+            .random().zones(bot)
     }
 }

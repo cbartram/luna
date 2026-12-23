@@ -167,7 +167,11 @@ class CutTreeBotScript(bot: Bot, val trees: Set<Tree>, duration: Duration, zones
     private var pickedUp: Int? = null
 
 
-    private val hardwood = trees.any { it == Tree.TEAK || it == Tree.MAHOGANY }
+    /**
+     * Whether this session works in the grove of Tai Bwo Wannai, which asks for a fee. Hardwoods elsewhere are free.
+     */
+    private val hardwood = trees.any { it == Tree.TEAK || it == Tree.MAHOGANY } &&
+        SubZone.TAI_BWO_WANNAI_HARDWOOD_GROVE in zones
 
     override fun requirements(): Boolean {
         return logTrainingPlan?.let(::logTrainingActive) != false &&

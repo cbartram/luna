@@ -1,5 +1,7 @@
 package game.skill.cooking.cookFood
 
+import game.obj.crossings.ImportedObjects
+
 /**
  * Shared Cooking object definitions.
  *
@@ -29,7 +31,7 @@ object Cooking {
         5632,
         5981,
         10433
-    )
+    ) + imported("Fire")
 
     /**
      * Range object ids.
@@ -52,10 +54,13 @@ object Cooking {
         12102,
         12269,
         14919
-    )
+    ) + imported("Range", "Cooking range", "Simple stove")
 
     /**
      * All object ids that can be used as cooking sources.
      */
     val COOKING_OBJECTS = FIRES + RANGES
+
+    private fun imported(vararg names: String): Set<Int> =
+        ImportedObjects.named(names.toSet(), "Cook").map { it.id() }.toSet()
 }

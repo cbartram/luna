@@ -112,3 +112,9 @@ something in it is named:
   both of Trader Stan's crew in `npc_spawns.jsonc`. Bots then sail to it and from it.
 * Corridors of more than 25 tiles without a waypoint need one in `data/game/bots/webwalk/waypoints_manual.json`.
 * `NewAreaRoutesTest` walks from the 377 map into every area and out again. Add new areas to `NewAreaRoutes`.
+* Trees, rocks, stalls, ranges, anvils and spinning wheels work by their name and option, see `ImportedObjects.named`. A
+  tree or rock with a new name needs that name in `TreeStump.kt` or `Ore.kt`.
+* A place to work at needs a `SubZone` and an entry in its factory in
+  `src/main/kotlin/engine/engine/bot/coordinator/skill`, or in `ProductionZones.kt` for stations.
+* `AreaStrength.kt` says how strong a bot has to be to go to an area on its own, for work and for shops. Set the level by
+  the monsters that attack on sight there and on the way.

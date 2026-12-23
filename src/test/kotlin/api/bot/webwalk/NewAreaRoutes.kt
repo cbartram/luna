@@ -3,12 +3,21 @@ package api.bot.webwalk
 import api.bot.webwalk.generate.*
 import api.bot.zone.SubZone
 import api.bot.zone.Zone
+import game.obj.resource.harvestable.FlaxResource
+import game.skill.crafting.textileCrafting.TextileType
+import game.skill.mining.Ore
+import game.skill.smithing.Smithing
+import game.skill.woodcutting.cutTree.Tree
+import game.skill.woodcutting.cutTree.TreeStump
 import io.luna.LunaContext
+import io.luna.game.cache.codec.ItemDefinitionDecoder
 import io.luna.game.cache.codec.MapDecoder
 import io.luna.game.cache.codec.ObjectDefinitionDecoder
 import io.luna.game.cache.codec.VarBitDefinitionDecoder
 import io.luna.game.cache.codec.VarpDefinitionDecoder
 import io.luna.game.model.Position
+import io.luna.game.model.def.GameObjectDefinition
+import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.path.route.RouteStrategy
 import io.luna.game.model.path.route.StepValidator
 import io.luna.game.plugin.PluginBootstrap
@@ -16,7 +25,7 @@ import java.nio.file.Path
 
 /**
  * Loads the real map and walks from the 377 map into each imported area and out again, through the doors, passages and
- * barriers that the web gives to bots. [NewAreaRoutesTest] runs it in a process of its own, because definitions and
+ * barriers that the web gives to bots. Where bots have work to do, it counts the trees, rocks and stations in reach. [NewAreaRoutesTest] runs it in a process of its own, because definitions and
  * script bindings can only be loaded once. Darkmeyer is left out, because the way there leads over ladders.
  *
  * @author cbartram
@@ -28,13 +37,52 @@ object NewAreaRoutes {
      */
     private val ROUTES = mapOf(
         Position(2240, 3250) to listOf(SubZone.TYRAS_CAMP, SubZone.ZUL_ANDRA_TOWN, SubZone.PRIFDDINAS_CENTRE,
-                                       SubZone.GWENITH),
+                                       SubZone.GWENITH, SubZone.PRIFDDINAS_YEWS, SubZone.PRIFDDINAS_GATE_YEWS,
+                                       SubZone.PRIFDDINAS_MAGICS, SubZone.PRIFDDINAS_TEAKS,
+                                       SubZone.PRIFDDINAS_MAHOGANIES, SubZone.PRIFDDINAS_SMITHY,
+                                       SubZone.PRIFDDINAS_SPINNING_WHEEL, SubZone.PRIFDDINAS_FLAX,
+                                       SubZone.PRIFDDINAS_COAST_FISHING,
+                                       SubZone.GWENITH_FISHING),
         Position(2560, 2960) to listOf(SubZone.CORSAIR_COVE_TOWN, SubZone.CORSAIR_COVE_RESOURCE_AREA,
-                                       SubZone.MYTHS_GUILD),
-        Position(3426, 2900) to listOf(SubZone.MENAPHOS, SubZone.UNKAH, SubZone.TOMBS_OF_AMASCUT_ENTRANCE),
-        Position(3660, 3516) to listOf(SubZone.THEATRE_OF_BLOOD_ENTRANCE, SubZone.SLEPE_TOWN),
+                                       SubZone.MYTHS_GUILD, SubZone.CORSAIR_RESOURCE_YEWS,
+                                       SubZone.CORSAIR_RESOURCE_MAPLES, SubZone.CORSAIR_RESOURCE_FISHING,
+                                       SubZone.CORSAIR_COVE_FISHING, SubZone.MYTHS_GUILD_MAGICS),
+        Position(3426, 2900) to listOf(SubZone.MENAPHOS, SubZone.UNKAH, SubZone.TOMBS_OF_AMASCUT_ENTRANCE,
+                                       SubZone.UNKAH_MINE, SubZone.MENAPHOS_COAST_FISHING, SubZone.NECROPOLIS_MINE,
+                                       SubZone.NECROPOLIS_QUARRY, SubZone.NECROPOLIS_TEAKS,
+                                       SubZone.DESERT_COAST_TEAKS, SubZone.DESERT_COAST_MAHOGANIES),
+        Position(3660, 3516) to listOf(SubZone.THEATRE_OF_BLOOD_ENTRANCE, SubZone.SLEPE_TOWN,
+                                       SubZone.PORT_PHASMATYS_YEWS, SubZone.SLEPE_ROAD_YEWS,
+                                       SubZone.PHASMATYS_FOREST_HOLLOW_TREES, SubZone.PHASMATYS_SWAMP_CRABS,
+                                       SubZone.PHASMATYS_FOREST_SWAMP_CRABS),
         Position(2358, 3640) to listOf(SubZone.PISCATORIS_WOODS),
         Position(3236, 9858) to listOf(SubZone.SCURRIUS_LAIR))
+
+    /**
+     * What bots work at in the new areas, and how many of it a bot has to be able to reach.
+     */
+    private val WORK by lazy {
+        fun trees(tree: Tree) = TreeStump.ALIVE_TREE_MAP[tree]
+        fun rocks(vararg ores: Ore) = ores.flatMap { Ore.ORE_MAP[it] }.toSet()
+        mapOf(SubZone.PRIFDDINAS_YEWS to (trees(Tree.YEW) to 3), SubZone.PRIFDDINAS_GATE_YEWS to (trees(Tree.YEW) to 3),
+              SubZone.PRIFDDINAS_MAGICS to (trees(Tree.MAGIC) to 4), SubZone.PRIFDDINAS_TEAKS to (trees(Tree.TEAK) to 3),
+              SubZone.PRIFDDINAS_MAHOGANIES to (trees(Tree.MAHOGANY) to 3),
+              SubZone.CORSAIR_RESOURCE_YEWS to (trees(Tree.YEW) to 3),
+              SubZone.CORSAIR_RESOURCE_MAPLES to (trees(Tree.MAPLE) to 4),
+              SubZone.MYTHS_GUILD_MAGICS to (trees(Tree.MAGIC) to 4),
+              SubZone.PORT_PHASMATYS_YEWS to (trees(Tree.YEW) to 3), SubZone.SLEPE_ROAD_YEWS to (trees(Tree.YEW) to 4),
+              SubZone.PHASMATYS_FOREST_HOLLOW_TREES to (trees(Tree.HOLLOW) to 5),
+              SubZone.NECROPOLIS_TEAKS to (trees(Tree.TEAK) to 5), SubZone.DESERT_COAST_TEAKS to (trees(Tree.TEAK) to 2),
+              SubZone.DESERT_COAST_MAHOGANIES to (trees(Tree.MAHOGANY) to 2),
+              SubZone.PISCATORIS_WOODS to (trees(Tree.OAK) to 3),
+              SubZone.UNKAH_MINE to (rocks(Ore.IRON, Ore.SILVER, Ore.COAL) to 7),
+              SubZone.NECROPOLIS_MINE to (rocks(Ore.IRON, Ore.COAL) to 7),
+              SubZone.NECROPOLIS_QUARRY to (rocks(Ore.SANDSTONE, Ore.GRANITE) to 8),
+              SubZone.PRIFDDINAS_SMITHY to (Smithing.ANVIL_OBJECTS + Smithing.FURNACE_OBJECTS to 4),
+              SubZone.PRIFDDINAS_SPINNING_WHEEL to (TextileType.SPINNING_WHEEL.objectIds to 1),
+              SubZone.PRIFDDINAS_FLAX to (GameObjectDefinition.ALL.filterNotNull().filter(FlaxResource::isResource)
+                  .map { it.id() }.toSet() to 10))
+    }
 
     /**
      * Says so when the walks are done. Everything printed after a "PROBLEM" is a failure.
@@ -53,7 +101,7 @@ object NewAreaRoutes {
         }
         val cache = context.cache
         cache.open()
-        cache.runDecoders(context, ObjectDefinitionDecoder(), VarBitDefinitionDecoder(), VarpDefinitionDecoder(),
+        cache.runDecoders(context, ItemDefinitionDecoder(), ObjectDefinitionDecoder(), VarBitDefinitionDecoder(), VarpDefinitionDecoder(),
                           MapDecoder())
         cache.waitForDecoders()
         context.world.collisionManager.build(false)
@@ -99,12 +147,22 @@ object NewAreaRoutes {
             }
             return seen
         }
+        val placed = context.world.objects.staticIterator().asSequence()
+            .filter { obj -> WORK.any { (area, work) -> obj.id in work.first && obj.position in area.area } }.toList()
         for ((start, areas) in ROUTES) {
             val out = reach(start)
             for (area in areas) {
                 if (area.inside !in area.area) problems += "$area does not contain its own arrival"
                 if (area.inside !in out) problems += "$area cannot be reached from $start"
                 else if (start !in reach(area.inside)) problems += "there is no way from $area back to $start"
+                val (ids, needed) = WORK[area] ?: continue
+                val workable = placed.filter { it.id in ids && it.position in area.area }.count { obj ->
+                    (-1..obj.sizeX()).any { dx -> (-1..obj.sizeY()).any { dy ->
+                        val stand = obj.position.translate(dx, dy)
+                        stand in out && context.world.collisionManager.reached(stand, obj, InteractionPolicy.STANDARD_SIZE)
+                    } }
+                }
+                if (workable < needed) problems += "only $workable of $needed targets of $area are in reach"
             }
         }
         problems += CharterShores.problems(::reach)

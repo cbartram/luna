@@ -129,6 +129,7 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         taskCamp(SubZone.ELID_CROCODILES_WEST_BANK, 65, SlayerTaskType.CROCODILE),
         taskCamp(SubZone.ELID_CROCODILES_EAST_BANK, 65, SlayerTaskType.CROCODILE),
         taskCamp(SubZone.TROLLHEIM_MOUNTAIN_TROLLS, 90, SlayerTaskType.TROLL),
+        taskCamp(SubZone.PRIFDDINAS_CENTRE, 100, SlayerTaskType.ELF),
         taskCamp(SubZone.KARAMJA_HARPIE_SWARMS, 65, SlayerTaskType.HARPIE_BUG_SWARM),
         taskCamp(SubZone.ASGARNIAN_ICE, 45, SlayerTaskType.ICE_WARRIOR),
         taskCamp(SubZone.ASGARNIAN_ICE, 50, SlayerTaskType.ICE_GIANT),

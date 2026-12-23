@@ -979,7 +979,7 @@ open class NpcCombatScript(bot: Bot,
     override fun placeQuality(zone: SubZone): Double {
         if (!rangedCampTraining) return super.placeQuality(zone)
         val selected = loadout ?: return super.placeQuality(zone)
-        val targets = if (zone in RockCrabBotScript.CAMPS) listOf(RockCrabBotScript.NAME) else names[zone]
+        val targets = if (zone in RockCrabBotScript.CAMPS) listOf(RockCrabBotScript.crabsOf(zone)) else names[zone]
         return BotCombatGearScore.rangedCamp(bot, selected, targets).takeIf { it > 0.0 }
             ?: java.lang.Double.MIN_NORMAL
     }

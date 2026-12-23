@@ -25,7 +25,8 @@ on(ServerLaunchEvent::class) {
         // Add listeners for "Use"
         object1(id) {
             if (questBank?.passes(plr) == false) return@object1
-            if (id == Banking.SHANTAY_CHEST) {
+            // A chest has no banker to talk to.
+            if (Banking.bankingDefinition(id)?.let(Banking::isBankChest) == true) {
                 plr.bank.open()
                 return@object1
             }

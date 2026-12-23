@@ -4,17 +4,20 @@ import api.drops.DropTable
 import api.drops.DropTableHandler
 import api.predef.ext.*
 import com.google.common.collect.ImmutableMap
+import game.obj.crossings.ImportedObjects
 
 /**
  * Represents a stall that can be stolen from. The [globalRefresh] property determines if stalls become empty for all
  * players, or just the player stealing.
  *
+ * @param stalls The full stalls of the 377 cache with their empty stalls.
  * @param owners The names of the NPCs who stop a theft they can see.
  * @param attempt The message sent when a theft starts, if the stall has one.
  * @param stolen The words for each item in "You steal ...", by item name.
+ * @param imported The name of these stalls in the imported areas.
  * @author lare96
  */
-enum class ThievingStallType(val stalls: Set<Pair<Int, Int>>,
+enum class ThievingStallType(stalls: Set<Pair<Int, Int>>,
                              val level: Int,
                              val xp: Double,
                              val respawnTicks: Int,
@@ -22,7 +25,8 @@ enum class ThievingStallType(val stalls: Set<Pair<Int, Int>>,
                              val owners: Set<String> = emptySet(),
                              val attempt: String? = null,
                              val stolen: Map<String, String> = emptyMap(),
-                             val globalRefresh: Boolean = true) {
+                             val globalRefresh: Boolean = true,
+                             imported: String? = null) {
     VEGETABLE(stalls = setOf(4706 to 4276,
                              4708 to 4276),
               level = 2,
@@ -68,6 +72,7 @@ enum class ThievingStallType(val stalls: Set<Pair<Int, Int>>,
                  "Necklace mould" x 1 chance (1 of 3)
              }),
     SILK(stalls = setOf(2560 to 634),
+         imported = "Silk stall",
          level = 20,
          xp = 24.0,
          respawnTicks = 8,
@@ -138,12 +143,14 @@ enum class ThievingStallType(val stalls: Set<Pair<Int, Int>>,
          stolen = mapOf("Raw salmon" to "a salmon", "Raw tuna" to "a tuna", "Raw lobster" to "a lobster")),
     SILVER(stalls = setOf(2565 to 634,
                           6164 to 6984),
+           imported = "Silver stall",
            level = 50,
            xp = 54.0,
            respawnTicks = 32,
            drops = DropTableHandler.createSingleton { "Silver ore" x 1 },
            owners = setOf("Silver merchant")),
     SPICE(stalls = setOf(2564 to 634),
+          imported = "Spice stall",
           level = 65,
           xp = 81.0,
           respawnTicks = 64,
@@ -168,6 +175,7 @@ enum class ThievingStallType(val stalls: Set<Pair<Int, Int>>,
              }),
     GEM(stalls = setOf(2562 to 634,
                        6162 to 6984),
+        imported = "Gem stall",
         level = 75,
         xp = 160.0,
         respawnTicks = 180,
@@ -178,6 +186,12 @@ enum class ThievingStallType(val stalls: Set<Pair<Int, Int>>,
             "Uncut diamond" x 1 chance (1 of 128)
         },
         owners = setOf("Gem merchant"));
+
+    /**
+     * The full stalls and the empty stall that each leaves. Imported stalls leave the same one as the first 377 stall.
+     */
+    val stalls: Set<Pair<Int, Int>> = stalls + ImportedObjects.named(setOfNotNull(imported), "Steal-from")
+        .map { it.id() to stalls.first().second }
 
     companion object {
 

@@ -1,6 +1,7 @@
 package api.bot.script
 
 import api.bot.action.BotJungleCure
+import api.bot.action.BotPyramidTravel
 import api.bot.action.BotActionHandler.Companion.WEB_WALK_AREA_RADIUS
 import api.bot.action.food.BotFood
 import api.bot.bank.BankChoice
@@ -648,6 +649,11 @@ abstract class ZonedBotScript(bot: Bot, var duration: Duration, val zones: Mutab
         if (bank == BankAccess.COINS && zone in bot.subZones && bot.position.z == zone.arrival.z) {
             if (bot.bank.isOpen) bot.overlays.closeWindows()
             return true
+        }
+        if (BotPyramidTravel.leadsThroughPass(bot, zone) && BotPyramidTravel.canSupplyPass(bot)) {
+            // A pass is fetched or bought on the way. Without a way through, the ordinary trip can still teleport.
+            if (BotPyramidTravel.travel(bot, handler, zone.arrival, bank, WEB_WALK_AREA_RADIUS) { isActionSafe() }) return true
+            if (!isActionSafe()) return false
         }
         if (zone.arrivalSpread > 0) {
             val focus = arrivalFocus(zone) ?: zone.arrival

@@ -1,6 +1,8 @@
 package game.skill.woodcutting.cutTree
 
 import com.google.common.collect.ImmutableSetMultimap
+import game.obj.crossings.ImportedObjects
+import io.luna.game.model.def.GameObjectDefinition
 
 /**
  * A class representing a tree stump.
@@ -46,10 +48,14 @@ class TreeStump(val tree: Tree, val treeId: Int, val stumpId: Int) {
 
     /**
      * An enum representing all tree stumps for all tree types.
+     *
+     * @param all The trees of the 377 cache with their stumps.
+     * @param imported The names of these trees in the imported areas.
      */
-    enum class Stump(val tree: Tree, val all: Map<Int, Int>) {
+    enum class Stump(val tree: Tree, all: Map<Int, Int>, imported: Set<String> = emptySet()) {
         // Alive tree ID -> Dead tree ID.
         NORMAL(tree = Tree.NORMAL,
+               imported = setOf("Tree", "Evergreen tree"),
                all = mapOf(1276 to 1342,
                            1277 to 1343,
                            1278 to 1342,
@@ -91,6 +97,7 @@ class TreeStump(val tree: Tree, val treeId: Int, val stumpId: Int) {
         ACHEY(tree = Tree.ACHEY,
               all = mapOf(2023 to 3371)),
         OAK(tree = Tree.OAK,
+            imported = setOf("Oak tree"),
             all = mapOf(1281 to 1356,
                         3037 to 1357,
                         8467 to 8468)),
@@ -101,21 +108,37 @@ class TreeStump(val tree: Tree, val treeId: Int, val stumpId: Int) {
                            5553 to 5554,
                            8488 to 8489)),
         MAPLE(tree = Tree.MAPLE,
+              imported = setOf("Maple tree"),
               all = mapOf(1307 to 7400,
                           4674 to 1342,
                           8444 to 8445)),
         HOLLOW(tree = Tree.HOLLOW,
+               imported = setOf("Hollow tree"),
                all = mapOf(2289 to 2310,
                            4060 to 4061)),
         TEAK(tree = Tree.TEAK,
+             imported = setOf("Teak tree"),
              all = mapOf(9036 to 9037)),
         MAHOGANY(tree = Tree.MAHOGANY,
+                 imported = setOf("Mahogany tree"),
                  all = mapOf(9034 to 9035)),
         YEW(tree = Tree.YEW,
+            imported = setOf("Yew tree"),
             all = mapOf(1309 to 7402,
                         8513 to 8514)),
         MAGIC(tree = Tree.MAGIC,
+              imported = setOf("Magic tree"),
               all = mapOf(1306 to 7401,
-                          8409 to 8410)),
+                          8409 to 8410));
+
+        /**
+         * Alive tree ID -> dead tree ID, with the trees of the imported areas. Those come without stumps, so each leaves
+         * a 377 stump of the same tree that covers as many tiles.
+         */
+        val all: Map<Int, Int> = all + ImportedObjects.named(imported, "Chop down").associate { tree ->
+            tree.id() to (all.values.firstOrNull { stump ->
+                GameObjectDefinition.ALL.get(stump).filter { it.sizeX == tree.sizeX && it.sizeY == tree.sizeY }.isPresent
+            } ?: all.values.first())
+        }
     }
 }

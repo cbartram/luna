@@ -4,6 +4,7 @@ import api.predef.*
 import api.predef.ext.*
 import com.google.common.collect.ImmutableSetMultimap
 import game.content.familyCrest.FamilyCrestQuest
+import game.obj.crossings.ImportedObjects
 import game.skill.Skills
 import io.luna.game.model.Position
 import io.luna.game.model.area.Area
@@ -13,13 +14,15 @@ import io.luna.game.model.`object`.GameObject
 /**
  * An enumerated type representing all ores that can be mined with [Pickaxe]s.
  *
+ * @param rocks The rocks of the 377 cache with their empty rocks.
  * @param name The name of the ore in messages, if not the name of [item].
  * @param rollsGems If each attempt is preceded by the gem roll.
  * @param sizes The sizes the rock gives, rolled from the first to the last until one succeeds, in place of [item],
  * [exp] and [chance].
+ * @param importedRocks The name of the rocks with this ore in the imported areas.
  * @author lare96
  */
-enum class Ore(val rocks: List<Pair<Int, Int>>,
+enum class Ore(rocks: List<Pair<Int, Int>>,
                val level: Int,
                val item: Int,
                val respawnTicks: Int?,
@@ -27,7 +30,8 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                val chance: Pair<Int, Int>,
                name: String? = null,
                val rollsGems: Boolean = true,
-               val sizes: List<OreSize> = emptyList()) {
+               val sizes: List<OreSize> = emptyList(),
+               importedRocks: String? = null) {
     RUNE_ESSENCE(rocks = listOf(2491 to -1),
                  level = 1,
                  item = 1436,
@@ -55,6 +59,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                         12941 to 4994,
                         12942 to 4995,
                         12943 to 4996),
+         importedRocks = "Clay rocks",
          level = 1,
          item = 434,
          respawnTicks = 2,
@@ -85,6 +90,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                        4979 to 4994,
                        4980 to 4995,
                        4981 to 4996),
+        importedRocks = "Tin rocks",
         level = 1,
         item = 438,
         respawnTicks = 4,
@@ -104,6 +110,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                           4976 to 4994,
                           4977 to 4995,
                           4978 to 4996),
+           importedRocks = "Copper rocks",
            level = 1,
            item = 436,
            respawnTicks = 4,
@@ -137,6 +144,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
         }
     },
     SANDSTONE(rocks = listOf(10946 to -1),
+              importedRocks = "Sandstone rocks",
               level = 35,
               item = 6971,
               respawnTicks = null,
@@ -149,6 +157,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                              OreSize(item = 6973, exp = 40.0, chance = 16 to 100),
                              OreSize(item = 6971, exp = 30.0, chance = 25 to 200))),
     GRANITE(rocks = listOf(10947 to -1),
+            importedRocks = "Granite rocks",
             level = 45,
             item = 6979,
             respawnTicks = null,
@@ -177,6 +186,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                         4982 to 4994,
                         4983 to 4995,
                         4984 to 4996),
+         importedRocks = "Iron rocks",
          level = 15,
          item = 440,
          respawnTicks = 9,
@@ -192,6 +202,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                           11948 to 11555,
                           11949 to 11556,
                           11950 to 11557),
+           importedRocks = "Silver rocks",
            level = 20,
            item = 442,
            respawnTicks = 100,
@@ -213,6 +224,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                         4985 to 4994,
                         4986 to 4995,
                         4987 to 4996),
+         importedRocks = "Coal rocks",
          level = 30,
          item = 453,
          respawnTicks = 50,
@@ -232,6 +244,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                         5989 to 5992,
                         5990 to 5992,
                         5991 to 5992),
+         importedRocks = "Gold rocks",
          level = 40,
          item = 444,
          respawnTicks = 100,
@@ -291,6 +304,7 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
                            4991 to 4994,
                            4992 to 4995,
                            4993 to 4996),
+            importedRocks = "Adamantite rocks",
             level = 70,
             item = 449,
             respawnTicks = 400,
@@ -306,6 +320,13 @@ enum class Ore(val rocks: List<Pair<Int, Int>>,
          respawnTicks = 1200,
          exp = 125.0,
          chance = 10 to 18);
+
+    /**
+     * The rocks with this ore and the empty rock that each leaves. Imported rocks leave the same one as the first 377
+     * rock, because the imported areas have no empty rocks.
+     */
+    val rocks: List<Pair<Int, Int>> = rocks + ImportedObjects.named(setOfNotNull(importedRocks), "Mine")
+        .map { it.id() to rocks.first().second }
 
     /**
      * The name of the type of ore.

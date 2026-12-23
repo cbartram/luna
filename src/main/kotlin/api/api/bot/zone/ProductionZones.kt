@@ -21,14 +21,15 @@ object ProductionZones {
      * Native anvils with ordinary parent banking; existing Varrock smithing remains available.
      */
     val ANVILS = listOf(SubZone.HOME, SubZone.SEERS_VILLAGE_ANVILS,
-        SubZone.YANILLE_ANVILS, SubZone.RELLEKKA_WORKSHOP)
+        SubZone.YANILLE_ANVILS, SubZone.RELLEKKA_WORKSHOP, SubZone.PRIFDDINAS_SMITHY)
 
     /**
      * Native Smelt furnaces shared by ores, jewellery, cannonballs and molten glass.
      */
     val FURNACES = listOf(SubZone.AL_KHARID_BANK, SubZone.FALADOR_WEST_BANK,
         SubZone.LUMBRIDGE_FURNACE, SubZone.ARDOUGNE_FURNACE, SubZone.RELLEKKA_WORKSHOP,
-        SubZone.PORT_PHASMATYS_FURNACE, SubZone.SHILO_VILLAGE_FURNACE)
+        SubZone.PORT_PHASMATYS_FURNACE, SubZone.SHILO_VILLAGE_FURNACE,
+        SubZone.PRIFDDINAS_SMITHY)
 
     /**
      * Registered ranges with an authenticated native object and an ordinary player approach.
@@ -36,7 +37,7 @@ object ProductionZones {
     val RANGES = listOf(SubZone.LUMBRIDGE_CASTLE_RANGE, SubZone.LUMBRIDGE_SOUTH_RANGE,
         SubZone.CATHERBY_SOUTH_RANGE, SubZone.CATHERBY_NORTH_RANGE, SubZone.SEERS_VILLAGE_RANGE,
         SubZone.ARDOUGNE_NORTH_RANGE, SubZone.ARDOUGNE_SOUTH_RANGE, SubZone.YANILLE_WEST_RANGE,
-        SubZone.FALADOR_EAST_RANGE)
+        SubZone.FALADOR_EAST_RANGE, SubZone.MYTHS_GUILD_RANGE)
 
     /**
      * Workshops containing both native shaping wheels and firing ovens.
@@ -49,7 +50,7 @@ object ProductionZones {
     val SPINNING = listOf(SubZone.FLAX_SPINNING_MAIN, SubZone.SEERS_VILLAGE_MAIN,
         SubZone.LUMBRIDGE_SPINNING_WHEEL, SubZone.FALADOR_SPINNING_WHEEL, SubZone.RELLEKKA_WORKSHOP,
         SubZone.GNOME_STRONGHOLD_WEST_SPINNING, SubZone.GNOME_STRONGHOLD_EAST_SPINNING,
-        SubZone.GNOME_STRONGHOLD_NORTH_SPINNING)
+        SubZone.GNOME_STRONGHOLD_NORTH_SPINNING, SubZone.PRIFDDINAS_SPINNING_WHEEL)
 
     /**
      * Public bank work areas kept separate from overlapping furnace and firemaking destinations.
@@ -78,13 +79,13 @@ object ProductionZones {
         SubZone.YANILLE_DAIRY_COW, SubZone.SEERS_VILLAGE_DAIRY_COW)
 
     /**
-     * Existing Seers flax and connected native field clusters in Rellekka and the Gnome Stronghold.
+     * Existing Seers flax and connected native field clusters in Rellekka, the Gnome Stronghold and Prifddinas.
      */
     val FLAX = listOf(SubZone.SOUTH_SEERS_VILLAGE_FLAX, SubZone.RELLEKKA_FLAX_1,
         SubZone.GNOME_STRONGHOLD_FLAX_1, SubZone.GNOME_STRONGHOLD_FLAX_2,
         SubZone.GNOME_STRONGHOLD_FLAX_3, SubZone.GNOME_STRONGHOLD_FLAX_4,
         SubZone.GNOME_STRONGHOLD_FLAX_5, SubZone.GNOME_STRONGHOLD_FLAX_6,
-        SubZone.GNOME_STRONGHOLD_FLAX_7)
+        SubZone.GNOME_STRONGHOLD_FLAX_7, SubZone.PRIFDDINAS_FLAX)
 
     /**
      * Retains skill-themed marketplaces and the existing Draynor fallback, adding public bank work areas.

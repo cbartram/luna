@@ -1,5 +1,6 @@
 package engine.bot.coordinator.skill
 
+import api.bot.action.BotPyramidTravel
 import api.bot.script.BotScript
 import api.bot.script.ProfitGatheringGoal
 import api.bot.script.VoidBotScript
@@ -11,6 +12,7 @@ import game.skill.mining.Mining
 import api.bot.script.findsPacked
 import io.luna.game.model.mob.bot.memory.BotPlacesMemory.Resource
 import api.bot.script.recentEscape
+import api.bot.zone.AreaStrength
 import api.bot.zone.SubZone
 import api.predef.*
 import game.bot.scripts.skills.MineBotScript
@@ -69,6 +71,9 @@ object MiningScriptFactory : SkillingScriptFactory(SKILL_MINING) {
         SubZone.RELLEKKA_EAST_MINE to setOf(IRON, MITHRIL),
         SubZone.ESSENCE_MINE to setOf(RUNE_ESSENCE),
         SubZone.SHILO_VILLAGE to setOf(GEM_ROCK),
+        SubZone.UNKAH_MINE to setOf(IRON, SILVER, COAL),
+        SubZone.NECROPOLIS_MINE to setOf(IRON, COAL),
+        SubZone.NECROPOLIS_QUARRY to setOf(SANDSTONE, GRANITE),
         SubZone.DEEP_WILDERNESS_RUNITE_ROCKS to setOf(RUNE)
     )
 
@@ -193,6 +198,8 @@ object MiningScriptFactory : SkillingScriptFactory(SKILL_MINING) {
         }
         val activities = ArrayList<BotSkillingActivity<Ore>>()
         for ((zone, supported) in rocks) {
+            if (AreaStrength.blocker(bot, zone.inside) != null ||
+                BotPyramidTravel.leadsThroughPass(bot, zone) && !BotPyramidTravel.canSupplyPass(bot)) continue
             if (zone == SubZone.CRAFTING_GUILD_MINE &&
                 (bot.crafting.level < CraftingGuild.REQUIRED_LEVEL || !bot.itemTracker.contains(CraftingGuild.BROWN_APRON))) {
                 continue

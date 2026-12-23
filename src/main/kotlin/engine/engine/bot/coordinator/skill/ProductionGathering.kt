@@ -93,8 +93,7 @@ internal object ProductionGathering {
         val level = currentLevel(bot, WoodcuttingScriptFactory.skillId)
         if (Axe.entries.none { it.level <= level && ProfitGatheringGoal.physical(bot, it.id) > 0L }) return null
         val tree = WoodcuttingScriptFactory.routes.keys.firstOrNull { it.logId == id && it.level <= level } ?: return null
-        if ((tree == Tree.TEAK || tree == Tree.MAHOGANY) && !CutTreeBotScript.groveSuppliesOwned(bot)) return null
-        val zones = WoodcuttingScriptFactory.routes.getValue(tree).filter { reachable(bot, it) }
+        val zones = WoodcuttingScriptFactory.openZones(bot, tree)
         return if (zones.isEmpty()) null else tree to zones
     }
 

@@ -204,10 +204,7 @@ object BotProductionPlanner {
             if (deferred[recipe.key]?.after?.let { it > now } == true) continue
             val tree = Tree.entries.firstOrNull { it.logId in recipe.materials && it.level <= woodcuttingLevel }
                 ?: continue
-            if ((tree == Tree.TEAK || tree == Tree.MAHOGANY) && !CutTreeBotScript.groveSuppliesOwned(bot)) continue
-            val zones = WoodcuttingScriptFactory.routes[tree].orEmpty().filter {
-                it.entryBlocker(bot) == null && bot.recentEscape?.avoids(it) != true
-            }
+            val zones = WoodcuttingScriptFactory.openZones(bot, tree)
             if (zones.isEmpty()) continue
             val operations = fullLogOperations(bot, recipe, duration)
             if (operations < 1) continue
