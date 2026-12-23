@@ -104,7 +104,7 @@ tasks.withType<KotlinCompile>().all {
 tasks.named<Test>("test") {
     useJUnitPlatform()
     // Decoding the cache's map data, which some tests do, needs more than the default heap.
-    maxHeapSize = "2g"
+    maxHeapSize = "4g"
 }
 
 tasks.register<JavaExec>("migrateIpAddresses") {
