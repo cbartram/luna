@@ -42,6 +42,7 @@ import game.obj.doors.QuestDoors
 import game.obj.entrances.EvilChickenLair
 import game.obj.entrances.GwenithBoat
 import game.skill.magic.teleportSpells.HomeTeleport
+import game.skill.magic.teleportSpells.HomeTeleportRitual
 import game.skill.magic.teleportSpells.TeleportAction
 import game.skill.magic.teleportSpells.TeleportSpell
 import engine.bank.Banking
@@ -508,7 +509,8 @@ object WebWalkLiveGenerator {
         for (special in SpecialTeleport.entries) {
             add("item_${special.name.lowercase()}", TeleportKind.SPECIAL, special.name, null, special.destination, 10, 20)
         }
-        add(CapabilitySnapshot.HOME_TELEPORT, TeleportKind.HOME, null, null, HomeTeleport.DESTINATION, SPELL_TICKS)
+        add(CapabilitySnapshot.HOME_TELEPORT, TeleportKind.HOME, null, null, HomeTeleport.DESTINATION,
+            HomeTeleportRitual.CAST_TICKS)
         report.count("teleports", teleports.size)
         return teleports
     }

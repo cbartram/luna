@@ -120,6 +120,18 @@ Old School number with `ImportedNpcs.graphic(2640)`.
 
 The client joins a graphic with the character that shows it, and draws at most 8,192 faces as one model.
 
+## Animations of players
+
+`animations.txt` lists the newer animations that players play, such as those of a spell, one number each. Only append
+lines here too. Their new numbers go into `data/game/world/imported_animations.json` with those of the NPCs, and scripts
+name them by the Old School number with `ImportedNpcs.animation(4847)`.
+
+* An animation that puts something into a hand of the player brings that item along, behind the 377 ones. The server
+  leaves those out (`ItemDefinition.SIZE`), so nobody can own one.
+* Animations that move bones do not work for players.
+* A client whose cache lacks the animation loses the connection when it sees a player play it. Everybody needs the new
+  client before a server with an animation that can be seen anywhere goes live.
+
 ## Bots
 
 Bots plan their trips on a graph that the server makes from the map at every start. A new area is part of it once

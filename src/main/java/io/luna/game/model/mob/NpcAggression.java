@@ -156,33 +156,46 @@ public class NpcAggression {
      * @param profile The aggression profile currently governing this NPC.
      */
     private void scanPlayers(World world, NpcAggressionProfile profile) {
-        NpcAggressionPolicy policy = profile.getPolicy();
-        int radius = profile.getHuntRange();
-        if (radius == 0) {
+        if (profile.getHuntRange() == 0) {
             return;
         }
-        if (radius == -1) {
-            radius = attacker.isBoss() ? Position.VIEWING_DISTANCE : radius(policy);
-        }
         for (Player victim : world.getLocator().findViewablePlayers(attacker)) {
-            // Bots are ignored for the first 48h of playtime.
-            boolean ignored = victim.isBot() && victim.getTimePlayed().toDays() < 2;
-            if (ignored || !victim.isWithinDistance(attacker, radius)) {
-                continue;
-            }
-            if (CombatRestriction.permits(attacker, victim) &&
-                    attacker.getCombat().isWithinLeash(victim) && attacker.getCombat().checkMultiCombat(victim) &&
-                    !isTolerantOf(victim) &&
-                    checkPolicy(victim, policy) &&
-                    !Greegree.disguises(victim) &&
-                    victim.isAlive() &&
-                    !victim.isLocked() &&
-                    (!profile.requiresLineOfSight() ||
-                            world.getCollisionManager().raycast(attacker.getPosition(), victim.getPosition()))) {
+            if (attacksOnSight(victim, 0)) {
                 attacker.getCombat().attack(victim);
                 return;
             }
         }
+    }
+
+    /**
+     * Determines if this NPC attacks {@code victim} on sight where they both are, once it has nothing else to fight.
+     *
+     * @param victim The player.
+     * @param margin How many tiles further away than its range the player may be, to allow for how the NPC wanders.
+     * @return {@code true} if it does.
+     */
+    public boolean attacksOnSight(Player victim, int margin) {
+        NpcAggressionProfile profile = attacker.getAggressionProfile();
+        if (profile == null || profile.getHuntRange() == 0 || !attacker.getCombat().isAttackable()) {
+            return false;
+        }
+        NpcAggressionPolicy policy = profile.getPolicy();
+        int radius = profile.getHuntRange();
+        if (radius == -1) {
+            radius = attacker.isBoss() ? Position.VIEWING_DISTANCE : radius(policy);
+        }
+        // Bots are ignored for the first 48h of playtime.
+        boolean ignored = victim.isBot() && victim.getTimePlayed().toDays() < 2;
+        return !ignored && victim.isWithinDistance(attacker, radius + margin) &&
+                CombatRestriction.permits(attacker, victim) &&
+                attacker.getCombat().isWithinLeash(victim) && attacker.getCombat().checkMultiCombat(victim) &&
+                !isTolerantOf(victim) &&
+                checkPolicy(victim, policy) &&
+                !Greegree.disguises(victim) &&
+                victim.isAlive() &&
+                !victim.isLocked() &&
+                (!profile.requiresLineOfSight() || attacker.getWorld().getCollisionManager()
+                        .raycast(attacker.getPosition(), victim.getPosition()));
     }
 
     /**

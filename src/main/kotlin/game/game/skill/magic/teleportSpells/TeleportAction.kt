@@ -86,17 +86,24 @@ open class TeleportAction(plr: Player,
      * Applies native teleport restrictions before costs are consumed or teleport side effects begin.
      */
     private fun checkCast(): List<Item>? {
-        if (!canTeleport()) {
-            return null
-        }
-        if (mob.status.isTeleBlocked()) {
-            mob.sendMessage("A magical force stops you from teleporting.")
-            return null
-        }
-        if (!mob.controllers.checkTeleport(this)) {
+        if (!isAllowed()) {
             return null
         }
         return Magic.checkRequirements(mob, level, requirements, spellbook = spellbook)
+    }
+
+    /**
+     * Whether the player may teleport from where they are, whatever the teleport costs. Tells them why if they may not.
+     */
+    fun isAllowed(): Boolean {
+        if (!canTeleport()) {
+            return false
+        }
+        if (mob.status.isTeleBlocked()) {
+            mob.sendMessage("A magical force stops you from teleporting.")
+            return false
+        }
+        return mob.controllers.checkTeleport(this)
     }
 
     override fun run(): Boolean = !canTeleport() || !style.step(this)

@@ -7,11 +7,17 @@ import game.player.command.CommandInput
 import game.skill.magic.Magic.findLandingTile
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.block.Animation
+import io.luna.game.model.mob.block.Graphic
 
 /**
  * Home Teleport, the first spell of every spellbook. It takes a player or bot of any Magic level to Lumbridge, costs no
- * runes and gives no experience, and can be cast once every [COOLDOWN]. Everything else is as for the other teleport
- * spells: it works up to level 20 Wilderness, and not while teleblocked or in a place that forbids teleports.
+ * runes and gives no experience, and can be cast once every [COOLDOWN].
+ *
+ * It is the way out for those who have no other, and no escape from a fight: it can't be cast in combat, takes 14 seconds,
+ * and ends when the caster is attacked or moves (see [HomeTeleportRitual]). A cast that ends early doesn't use it up. As
+ * for the other teleport spells, it works up to level 20 Wilderness, and not while teleblocked or in a place that forbids
+ * teleports.
  *
  * The 377 cache has no widget for it. The client adds one to both spellbooks, which clicks [BUTTON].
  *
@@ -43,6 +49,16 @@ object HomeTeleport {
      * Where the spell leads, which is where the Lumbridge teleport leads.
      */
     val DESTINATION: Position = TeleportSpell.LUMBRIDGE.destination
+
+    /**
+     * The caster has faded away already, so they only appear at the other end.
+     */
+    private val ARRIVAL = TeleportSequence {
+        it.land()
+        it.mob.animation(Animation.CANCEL)
+        it.mob.graphic(Graphic.NULL)
+        false
+    }
 
     /**
      * When this player last teleported home, in epoch milliseconds.
@@ -84,20 +100,42 @@ object HomeTeleport {
     fun arrived(plr: Player): Boolean = plr.position.isWithinDistance(DESTINATION, LANDING_RADIUS)
 
     /**
-     * Casts the spell for [plr], with the animation of the spellbook that they are on.
+     * Whether [plr] is casting the spell, and has not left yet.
+     */
+    fun isCasting(plr: Player): Boolean = plr.actions.first(HomeTeleportRitual::class.java) != null
+
+    /**
+     * Ends the cast of [plr] without a teleport, if there is one.
+     */
+    fun stopCasting(plr: Player) {
+        plr.actions.first(HomeTeleportRitual::class.java)?.interrupt()
+    }
+
+    /**
+     * Starts to cast the spell for [plr], who stops what they are doing.
      */
     fun cast(plr: Player) {
-        if (mustWait(plr)) {
+        if (isCasting(plr) || mustWait(plr)) {
             return
         }
-        plr.submitAction(object : TeleportAction(plr, level = LEVEL,
-                                                 destination = findLandingTile(DESTINATION, LANDING_RADIUS),
-                                                 style = TeleportStyle.SPELLBOOK_TO_STYLE[plr.spellbook]
-                                                     ?: TeleportStyle.REGULAR) {
+        if (plr.combat.inCombat()) {
+            plr.sendMessage("You can't cast Home Teleport during combat.")
+            return
+        }
+        val teleport = object : TeleportAction(plr, level = LEVEL,
+                                               destination = findLandingTile(DESTINATION, LANDING_RADIUS),
+                                               style = ARRIVAL) {
             override fun onTeleport() {
                 startCooldown(plr)
                 plr.sendMessage("You teleport home to Lumbridge.")
             }
-        })
+        }
+        if (!teleport.isAllowed()) {
+            return
+        }
+        // Interrupts whatever else the player does, too.
+        plr.overlays.closeWindows()
+        plr.walking.clear()
+        plr.submitAction(HomeTeleportRitual(plr, teleport))
     }
 }

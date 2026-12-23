@@ -11,3 +11,9 @@
 2642  # Fur
 2643  # Fur hits
 2644  # Bricks fall
+
+# Home Teleport
+800  # The circle is drawn
+802  # The circle lights up
+803  # Light rises from it
+804  # The caster leaves

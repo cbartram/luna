@@ -1,5 +1,5 @@
 """
-Adds map squares and NPCs of a newer Old School cache to a revision 377 cache, for the server and the client alike.
+Adds map squares, NPCs, graphics and animations of a newer Old School cache to a revision 377 cache, for the server and the client alike.
 
     python -I data/tools/maps/import_maps.py --classic luna-cache.zip --newer cache/ --out luna-cache-maps.zip
 
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, KEPT, LEAVES, LEFT_OUT, LEFT_OUT_OPTIONS,  # noqa: E402
                    OPTIONS, SCRIPTED, SIZES)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
-from definitions import Animations, Floors, Graphics, Npcs, Objects  # noqa: E402
+from definitions import Animations, Floors, Graphics, Items, Npcs, Objects  # noqa: E402
 from models import convert  # noqa: E402
 from terrain import (BLOCKED, BRIDGE, OPEN_SEA, open_sea, read_ground, read_objects, write_ground,  # noqa: E402
                      write_objects)
@@ -92,13 +92,13 @@ def import_npcs(path, npcs):
             raise SystemExit(f"NPC {newer} in {path.name} has unknown words: {', '.join(choices)}")
 
 
-def import_graphics(path, graphics):
-    """Adds the graphics of a list, in its order. A line has the newer number, and a remark behind #."""
+def read_list(path):
+    """The numbers of a list, in its order. A line has the newer number, and a remark behind #."""
     lines = path.read_text(encoding="utf-8").splitlines()
     listed = [int(word) for line in lines for word in line.split("#")[0].split()]
     if len(listed) != len(set(listed)):
-        raise SystemExit(f"{path.name} has a graphic twice")
-    graphics.add(listed)
+        raise SystemExit(f"{path.name} has a number twice")
+    return listed
 
 
 def main():
@@ -112,6 +112,8 @@ def main():
                         help="the list of NPCs to add, npcs.txt in this folder by default")
     parser.add_argument("--graphics", default=Path(__file__).resolve().parent / "graphics.txt", type=Path,
                         help="the list of graphics to add, graphics.txt in this folder by default")
+    parser.add_argument("--animations", default=Path(__file__).resolve().parent / "animations.txt", type=Path,
+                        help="the list of player animations to add, animations.txt in this folder by default")
     parser.add_argument("--only", nargs="*", choices=AREAS, help="areas to add, all of them by default")
     arguments = parser.parse_args()
     if arguments.only and arguments.numbers == parser.get_default("numbers"):
@@ -194,7 +196,10 @@ def main():
     import_npcs(arguments.npcs, npcs)
     write_json(arguments.numbers / "imported_npcs.json", npcs.numbers)
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
-    import_graphics(arguments.graphics, graphics)
+    graphics.add(read_list(arguments.graphics))
+    items = Items(config, newer, objects.model)
+    for animation in read_list(arguments.animations):
+        animations.player(animation, items.number)
     write_json(arguments.numbers / "imported_graphics.json", graphics.numbers)
     write_json(arguments.numbers / "imported_animations.json",
                {key[0]: number for key, number in animations.numbers.items()
@@ -204,6 +209,7 @@ def main():
     config[name_hash("spotanim.dat")] = graphics.write()
     config[name_hash("flo.dat")] = floors.write()
     config[name_hash("loc.dat")], config[name_hash("loc.idx")] = bytes(objects.data), bytes(objects.index)
+    config[name_hash("obj.dat")], config[name_hash("obj.idx")] = bytes(items.data), bytes(items.index)
     config[name_hash("npc.dat")], config[name_hash("npc.idx")] = bytes(npcs.data), bytes(npcs.index)
     config_archive = write_archive(config)
     if len(config_archive) > MOST_CONFIG_BYTES:
@@ -221,7 +227,8 @@ def main():
     print(f"{sum(icons.values())} minimap icons left out, because Luna has nothing like them. By sprite: "
           + ", ".join(f"{sprite} x{count}" for sprite, count in sorted(icons.items(), key=str)))
     print(f"{len(doors)} kinds of new doors and {len(scripted)} objects with scripts, numbers in {arguments.numbers}")
-    print(f"{len(npcs.numbers)} NPCs added, from number {npcs.classic_count} on, and {len(graphics.numbers)} graphics")
+    print(f"{len(npcs.numbers)} NPCs added, from number {npcs.classic_count} on, {len(graphics.numbers)} graphics, and "
+          f"{len(items.numbers)} item(s) for the hands of players")
     for models, skin in animations.skins.values():
         print(f"models {models} moved by bones: {skin.total / max(1, skin.measured):.1f} units from their place on "
               f"average and {skin.furthest:.0f} at most")

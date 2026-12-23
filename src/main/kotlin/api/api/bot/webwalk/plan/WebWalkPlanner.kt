@@ -37,8 +37,9 @@ import java.util.SplittableRandom
  * - Edges can be taken from any node: walks, doors, ladders and the like, ships, and teleports. Teleports are not stored
  *   in the graph for each bot. Instead the ones that the snapshot allows are taken from wherever a bot is, as long as it
  *   meets their requirements there (which is how a bot deep in the wilderness has to walk out first). The cost of a
- *   teleport doesn't depend on where it is cast from, except for one thing: one that lands in the wilderness costs
- *   [PlannerCosts.wildernessEntry] more when cast from outside it. So each teleport is only tried from the cheapest place
+ *   teleport doesn't depend on where it is cast from, except for two things: one that lands in the wilderness costs
+ *   [PlannerCosts.wildernessEntry] more when cast from outside it, and the long cast of Home Teleport is penalised inside
+ *   it like a walk that takes as long. So each teleport is only tried from the cheapest place
  *   outside the wilderness and the cheapest place inside it that it can be used from, see [search]. Fairy rings can be
  *   taken from any ring to any other, if the bot has the [CapabilitySnapshot.FAIRY_RINGS] unlock.
  * - The search is Dijkstra's algorithm. A* would need a heuristic that teleports can't break, and the graph is small enough
@@ -912,6 +913,9 @@ class WebWalkPlanner(private val graph: WebWalkGraph,
         // first from inside it, are the cheapest places to cast it from, and it isn't tried from any other. That is
         // only so for a label that hasn't spent anything that is counted: one that has may not be able to pay for what
         // comes after, so the teleport is still tried from the labels after it.
+        // Home Teleport, during which a bot can be attacked, also costs more the deeper in the wilderness it is cast. It is
+        // still tried from the first place inside only, because the walk to a lower level costs more than that saves, and
+        // from the first place outside.
         val triedOutside = BooleanArray(request.teleports.size)
         val triedInside = BooleanArray(request.teleports.size)
         var untried = request.teleports.size
@@ -986,15 +990,17 @@ class WebWalkPlanner(private val graph: WebWalkGraph,
                         TeleportKind.JEWELLERY, TeleportKind.SPECIAL -> costs.chargePenalty
                         TeleportKind.HOME -> costs.homePenalty
                     }
+                    val exposed = teleport.kind == TeleportKind.HOME
                     step(label, indexed.to, EdgeType.TELEPORT, teleport.cost.toDouble(), penalty, teleport = teleport,
-                         exposed = false, spend = budget.teleportSpends[teleport.id])
+                         exposed = exposed, spend = budget.teleportSpends[teleport.id])
                     if (unspent) {
-                        // Landing outside the wilderness costs the same from inside it as from outside it.
+                        // Landing outside the wilderness costs the same from inside it as from outside it, or more if the
+                        // bot is exposed.
                         val anywhere = level(indexed.to) == 0
                         if (wild || anywhere) {
                             triedInside[index] = true
                         }
-                        if (!wild || anywhere) {
+                        if (!wild || anywhere && !exposed) {
                             triedOutside[index] = true
                         }
                         if (triedInside[index] && triedOutside[index]) {

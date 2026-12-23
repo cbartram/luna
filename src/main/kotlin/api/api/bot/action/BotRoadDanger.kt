@@ -81,6 +81,11 @@ object BotRoadDanger {
     private const val EASY_SCORE = 0.4
 
     /**
+     * How many tiles more than a monster's range a bot keeps from it, because it wanders.
+     */
+    private const val PROWL_MARGIN = 2
+
+    /**
      * How far, in tiles, a bot looks for other monsters that would join a fight on the road.
      */
     private const val PACK_RADIUS = 8
@@ -173,6 +178,15 @@ object BotRoadDanger {
             bot.walking.isRunning = true
         }
     }
+
+    /**
+     * Finds a monster that is after the bot, or that has nothing else to fight and would attack it on sight if it stayed
+     * where it is.
+     */
+    fun prowler(bot: Bot): Npc? = world.locator.findViewableNpcs(bot) { npc ->
+        npc.isAlive && (npc.combat.target === bot || npc.combat.target == null && !npc.isLocked &&
+            !npc.combat.isRetreating && npc.aggression.attacksOnSight(bot, PROWL_MARGIN))
+    }.firstOrNull()
 
     /**
      * Determines if a kind of monster has killed the bot.

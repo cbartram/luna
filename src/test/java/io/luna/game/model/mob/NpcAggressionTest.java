@@ -121,6 +121,15 @@ class NpcAggressionTest {
         verify(npc.getCombat(), times(attacks ? 1 : 0)).attack(player);
     }
 
+    @ParameterizedTest
+    @CsvSource({"10, 0, true", "11, 0, false", "11, 2, true", "12, 2, true", "13, 2, false"})
+    void theMarginReachesFurtherThanTheAttack(int distance, int margin, boolean attacks) {
+        Player player = addPlayer(ORIGIN.translate(distance, distance));
+
+        assertEquals(attacks, aggression.attacksOnSight(player, margin));
+        verify(npc.getCombat(), never()).attack(player);
+    }
+
     @Test
     void playersOnAnotherPlaneRemainIneligible() {
         Player player = addPlayer(new Position(ORIGIN.getX(), ORIGIN.getY(), 1));

@@ -1,0 +1,11 @@
+# Animations of the newer cache that players play, to add behind all others, in the order of their new numbers. Only append
+# lines: a line in between gives every animation after it another number.
+#
+# <newer animation>  # what it shows
+
+# Home Teleport
+4847  # Draws a circle with a stick
+4850  # Sits down
+4853  # Reads
+4855  # Light rises
+4857  # Leaves

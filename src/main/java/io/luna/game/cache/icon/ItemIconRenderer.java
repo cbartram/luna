@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import io.luna.game.cache.Archive;
 import io.luna.game.cache.Cache;
 import io.luna.game.cache.CacheUtils;
+import io.luna.game.model.def.ItemDefinition;
 import io.netty.buffer.ByteBuf;
 
 import java.awt.image.BufferedImage;
@@ -93,7 +94,7 @@ public final class ItemIconRenderer {
     private static List<ItemLook> readLooks(ByteBuf data, ByteBuf index) {
         ImmutableList.Builder<ItemLook> looks = ImmutableList.builder();
         int start = Short.BYTES;
-        for (int left = index.readUnsignedShort(); left > 0; left--) {
+        for (int left = Math.min(index.readUnsignedShort(), ItemDefinition.SIZE); left > 0; left--) {
             data.readerIndex(start);
             looks.add(ItemLook.read(data));
             start += index.readUnsignedShort();

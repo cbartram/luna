@@ -337,6 +337,8 @@ class Animations:
     """
 
     MOST_FRAMES = 255
+    # What a hand holds is the number of the item plus this one.
+    FIRST_ITEM = 512
     # The client unpacks a file into a buffer of 65,000 bytes.
     MOST_BYTES = 60000
 
@@ -365,6 +367,19 @@ class Animations:
         if key not in self.numbers:
             self.numbers[key] = self._add(self.sequences[newer], rules) if newer in self.sequences else None
         return self.numbers[key]
+
+    def player(self, newer, held):
+        """
+        Adds an animation that players play, with its rules and with what it puts into their hands.
+
+        :param held: gives the 377 number of a newer item.
+        """
+        key = (newer, "rules")
+        if key in self.numbers:
+            raise SystemExit(f"animation {newer} is listed twice, or an NPC already plays it")
+        self.numbers[key] = self._add(self.sequences[newer], True, held) if newer in self.sequences else None
+        if self.numbers[key] is None:
+            raise SystemExit(f"the client cannot play animation {newer}")
 
     def _motion(self, file):
         if file not in self.motions:
@@ -418,8 +433,8 @@ class Animations:
         self.waiting.setdefault(rig, []).append((added, content))
         return added
 
-    def _add(self, data, rules):
-        frames, durations, loop, kept, bones = self._read(data)
+    def _add(self, data, rules, held=None):
+        frames, durations, loop, kept, bones, hands = self._read(data)
         try:
             numbers = [self._frame(frame) for frame in frames[:self.MOST_FRAMES]]
         except KeyError:
@@ -435,6 +450,11 @@ class Animations:
             self.data += b"\x02" + loop.to_bytes(2, "big")
         if rules:
             self.data += kept
+        if held is not None:
+            for attribute, item in hands.items():
+                # The number 0 is an empty hand.
+                item = item and held(item - self.FIRST_ITEM) + self.FIRST_ITEM
+                self.data += bytes([attribute]) + item.to_bytes(2, "big")
         self.data += b"\0"
         self.count += 1
         return self.count - 1
@@ -442,10 +462,11 @@ class Animations:
     @staticmethod
     def _read(data):
         """
-        The frames, how long each is shown, how many are repeated, the attributes about priority as they are stored, and
-        for one that moves bones its file with the first and the last cycle. Stops at the first attribute after them.
+        The frames, how long each is shown, how many are repeated, the attributes about priority as they are stored, for
+        one that moves bones its file with the first and the last cycle, and what is in each hand by its attribute.
+        Stops at the first attribute after them.
         """
-        reader = Reader(data)
+        reader, hands = Reader(data), {}
         frames, durations, loop, kept, file, bones = [], [], None, bytearray(), None, None
         while attribute := reader.take(1):
             if attribute == 1:
@@ -456,7 +477,7 @@ class Animations:
             elif attribute == 2:
                 loop = reader.take(2)
             elif attribute in (6, 7):
-                reader.take(2)
+                hands[attribute] = reader.take(2)
             elif attribute in (5, 8, 9, 10, 11):
                 kept += bytes([attribute, reader.take(1)])
             elif attribute == 16:
@@ -474,7 +495,7 @@ class Animations:
                 bones = file, reader.take(2), reader.take(2)
             else:
                 break
-        return frames, durations, loop, bytes(kept), bones
+        return frames, durations, loop, bytes(kept), bones, hands
 
     def _frame(self, frame):
         if frame not in self.frame_numbers:
@@ -956,3 +977,57 @@ class Graphics:
     def write(self):
         self.data[:2] = self.count.to_bytes(2, "big")
         return bytes(self.data)
+
+
+class Items:
+    """
+    Adds newer items behind the 377 ones, only for animations that put them into a hand. The server gives them to nobody.
+    """
+
+    # The attributes that nothing needs which is only shown in a hand, with their sizes. Options end with a zero.
+    LEFT_OUT = {13: 1, 15: 0, 75: 2, 94: 2, 95: 2, 148: 2}
+    OPTIONS = range(30, 40)
+
+    def __init__(self, archive, newer, model):
+        self.data, self.index = bytearray(archive[name_hash("obj.dat")]), bytearray(archive[name_hash("obj.idx")])
+        self.newer = newer.files(2, 10)
+        self.model = model
+        self.numbers = {}
+
+    def number(self, newer):
+        """The 377 number of a newer item."""
+        if newer not in self.numbers:
+            self.numbers[newer] = self._add(newer)
+        return self.numbers[newer]
+
+    def _add(self, newer):
+        reader, out = Reader(self.newer[newer]), bytearray()
+        while attribute := reader.take(1):
+            if attribute == 44:
+                out += b"\x01" + self._shape(newer, reader)
+            elif attribute in (45, 48):
+                # In the hand of a man or a woman, with how much higher it is held.
+                out += bytes([23 if attribute == 45 else 25]) + self._shape(newer, reader) + bytes([reader.take(1)])
+            elif attribute in (4, 5, 6, 7, 8):
+                out += bytes([attribute]) + reader.take(2).to_bytes(2, "big")
+            elif attribute in (2, 3):
+                out += bytes([attribute]) + reader.text(0) + b"\n"
+            elif attribute in self.OPTIONS:
+                reader.text(0)
+            elif attribute in self.LEFT_OUT:
+                reader.take(self.LEFT_OUT[attribute])
+            else:
+                raise SystemExit(f"item {newer} has the unknown attribute {attribute}")
+        out += b"\0"
+        added = u16(self.index, 0)
+        self.data += out
+        self.index += len(out).to_bytes(2, "big")
+        self.index[:2] = (added + 1).to_bytes(2, "big")
+        self.data[:2] = self.index[:2]
+        return added
+
+    def _shape(self, newer, reader):
+        number = self.model(reader.take(4))
+        if number is None:
+            raise SystemExit(f"a model of item {newer} is too large for the client")
+        return number.to_bytes(2, "big")

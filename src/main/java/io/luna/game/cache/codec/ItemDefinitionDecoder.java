@@ -114,7 +114,8 @@ public final class ItemDefinitionDecoder extends CacheDecoder<ItemDefinition> {
         ByteBuf idxBuf = archive.getFileData("obj.idx");
 
         try {
-            int count = idxBuf.readShort();
+            // The ones behind are only there for the hands of players in an animation, see data/tools/maps.
+            int count = Math.min(idxBuf.readShort(), ItemDefinition.SIZE);
             int index = 2;
             int[] indices = new int[count];
             for (int i = 0; i < count; i++) {

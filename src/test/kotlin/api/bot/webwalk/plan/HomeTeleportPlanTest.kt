@@ -10,8 +10,10 @@ import api.bot.webwalk.model.TeleportKind
 import api.bot.webwalk.model.WebWalkEdge
 import api.bot.webwalk.model.WebWalkGraph
 import api.bot.webwalk.model.WebWalkNode
+import engine.controllers.WildernessLocatableController
 import game.item.greegree.GreegreeController
 import game.skill.magic.teleportSpells.HomeTeleport
+import game.skill.magic.teleportSpells.HomeTeleportRitual
 import game.skill.magic.teleportSpells.TeleportAction
 import io.luna.game.model.Position
 import io.luna.game.model.item.Item
@@ -25,7 +27,8 @@ import org.mockito.Mockito.`when`
 
 /**
  * Checks when bots teleport home: out of a place without another way out, and on trips that it makes much shorter, but
- * not on short ones, and never while the spell isn't ready.
+ * not on short ones, never while the spell isn't ready or they are in a fight, and not in the Wilderness if they can step
+ * out of it first.
  *
  * @author cbartram
  */
@@ -36,26 +39,31 @@ class HomeTeleportPlanTest {
         private val TOWN = Position(3222, 3230)
         private val NEAR = Position(3100, 3230)
         private val FAR = Position(2600, 3230)
+        private val DITCH = Position(3000, 3515)
+        private val WILDERNESS = Position(3000, 3540)
 
         @JvmStatic
         @BeforeAll
         fun definitions() = InventoryProductionFixtures.initializeCombat()
     }
 
-    private val home = TeleportDefinition(CapabilitySnapshot.HOME_TELEPORT, TeleportKind.HOME, null, null, HomeTeleport.DESTINATION, "t:home", 5,
-                                          Requirements(maxWilderness = TeleportAction.MAX_WILDERNESS_LEVEL))
+    private val home = TeleportDefinition(CapabilitySnapshot.HOME_TELEPORT, TeleportKind.HOME, null, null, HomeTeleport.DESTINATION, "t:home",
+                                          HomeTeleportRitual.CAST_TICKS, Requirements(maxWilderness = TeleportAction.MAX_WILDERNESS_LEVEL))
 
     /**
-     * A town by the landing place, a near and a far village on the road to it, and a cave that nothing leads out of.
+     * A town by the landing place, a near and a far village on the road to it, a cave that nothing leads out of, and a spot
+     * just inside the Wilderness, with a long road from there to the town.
      */
     private val planner = run {
         fun node(id: String, position: Position, kind: NodeKind = NodeKind.WAYPOINT) =
-            WebWalkNode(id, position, kind, wildernessLevel = 0)
+            WebWalkNode(id, position, kind, wildernessLevel = WildernessLocatableController.levelAt(position))
         WebWalkPlanner(WebWalkGraph(
             listOf(node("cave", CAVE), node("town", TOWN), node("near", NEAR), node("far", FAR),
+                   node("ditch", DITCH), node("wilderness", WILDERNESS),
                    node("t:home", HomeTeleport.DESTINATION, NodeKind.TELEPORT_DEST)),
             listOf(WebWalkEdge("t:home", "town", EdgeType.WALK, 6), WebWalkEdge("near", "town", EdgeType.WALK, 61),
-                   WebWalkEdge("far", "near", EdgeType.WALK, 250)),
+                   WebWalkEdge("far", "near", EdgeType.WALK, 250), WebWalkEdge("ditch", "town", EdgeType.WALK, 400),
+                   WebWalkEdge("wilderness", "ditch", EdgeType.WALK, 13)),
             listOf(home), emptyList(), emptyList()), StraightLineWalkEstimator)
     }
 
@@ -75,6 +83,23 @@ class HomeTeleportPlanTest {
         assertEquals(1, teleports(FAR))
         assertEquals(0, teleports(NEAR))
         assertTrue(legs(FAR, ready = false)!!.none { it.type == EdgeType.TELEPORT })
+    }
+
+    @Test
+    fun aBotStepsOutOfTheWildernessBeforeItSitsDownToCast() {
+        val legs = legs(WILDERNESS).orEmpty()
+        val cast = legs.indexOfFirst { it.teleport?.kind == TeleportKind.HOME }
+        assertTrue(cast > 0, "$legs")
+        assertEquals(0, WildernessLocatableController.levelAt(legs[cast].from), "$legs")
+    }
+
+    @Test
+    fun aBotInAFightHasToGetOutAnotherWay() {
+        val bot = InventoryProductionFixtures.bot()
+        assertTrue(BotHomeTeleport.available(bot))
+        `when`(bot.combat.inCombat()).thenReturn(true)
+        assertFalse(BotHomeTeleport.available(bot))
+        assertEquals(emptySet<String>(), TeleportAvailability.usable(bot, listOf(home)))
     }
 
     @Test

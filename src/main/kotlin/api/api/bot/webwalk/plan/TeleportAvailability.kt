@@ -25,7 +25,7 @@ import io.luna.game.model.mob.bot.Bot
  *   items in the inventory, and equipment. The requirements are enforced in development mode too, although the game itself
  *   lets anyone cast anything for free there, so that bots plan the way they would on a real server.
  * - a teleport by jewellery if it carries a piece with a charge left, in its inventory or equipped (see [charges]).
- * - Home Teleport, which is free, once every five minutes (see [BotHomeTeleport.available]).
+ * - Home Teleport, which is free, once every five minutes and not in combat (see [BotHomeTeleport.available]).
  *
  * Nothing can be used while teleblocked. Where a teleport can be used from, such as not deep in the wilderness, is the
  * requirements of its definition, which the planner checks.
