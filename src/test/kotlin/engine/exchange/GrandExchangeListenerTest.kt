@@ -36,7 +36,7 @@ internal class GrandExchangeListenerTest {
         var filledWhenTold = 0
         var stateWhenTold: OfferState? = null
         var reacted = false
-        exchange.addListener { event ->
+        exchange.addUnsavedListener { event ->
             if (event is ExchangeEvent.Traded && !reacted) {
                 reacted = true
                 // The buy offer has finished all its trades, although only the first one has been told.
@@ -57,7 +57,7 @@ internal class GrandExchangeListenerTest {
 
     @Test
     fun aListenerThatThrowsKeepsNothingFromTheOthers() {
-        exchange.addListener { throw IllegalStateException("Broken listener.") }
+        exchange.addUnsavedListener { throw IllegalStateException("Broken listener.") }
         val heard = record()
         exchange.place("a", SELL, 1, 1, 10)
         exchange.place("b", BUY, 1, 1, 10)
@@ -67,7 +67,7 @@ internal class GrandExchangeListenerTest {
 
     @Test
     fun aListenerThatThrowsAnErrorIsHiddenFromTheCallerAndTheOthers() {
-        exchange.addListener { throw AssertionError("Broken listener.") }
+        exchange.addUnsavedListener { throw AssertionError("Broken listener.") }
         val heard = record()
         exchange.place("a", SELL, 1, 1, 10)
         val result = exchange.place("b", BUY, 1, 1, 10)
@@ -83,7 +83,7 @@ internal class GrandExchangeListenerTest {
 
     private fun record(): List<String> {
         val heard = mutableListOf<String>()
-        exchange.addListener { event ->
+        exchange.addUnsavedListener { event ->
             heard += when (event) {
                 is ExchangeEvent.Placed -> "placed ${event.offer.id}"
                 is ExchangeEvent.Traded -> "traded ${event.trade.buy.id}/${event.trade.sell.id}"

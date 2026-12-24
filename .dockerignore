@@ -29,6 +29,7 @@ data/archives/
 data/logs/
 data/game/saved_players/
 data/game/save_recovery.json*
+data/game/exchange/
 data/game/bots/saved_bots/
 data/game/bots/logs/
 data/game/bots/clans.json

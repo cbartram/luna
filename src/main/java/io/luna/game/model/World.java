@@ -1,5 +1,6 @@
 package io.luna.game.model;
 
+import engine.exchange.ExchangeService;
 import io.luna.LunaContext;
 import io.luna.game.GameService;
 import io.luna.game.LoginService;
@@ -29,6 +30,7 @@ import io.luna.util.SqlConnectionPool;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -189,6 +191,11 @@ public final class World {
      * Persistence subsystem for saving/loading player data.
      */
     private final PersistenceService persistenceService;
+
+    /**
+     * The Grand Exchange, or {@code null} until {@link #loadExchange()}.
+     */
+    private ExchangeService exchange;
 
     /**
      * Serializer registry used by persistence.
@@ -352,6 +359,15 @@ public final class World {
     }
 
     /**
+     * Reads the Grand Exchange from the disk. This runs before saves are recovered and before anybody can log in.
+     *
+     * @throws IOException If it cannot be read, which has to stop the server.
+     */
+    public void loadExchange() throws IOException {
+        exchange = ExchangeService.load(this);
+    }
+
+    /**
      * Runs one iteration of the main game loop.
      * <p>
      * This method should <strong>never</strong> be called by anything other than the {@link GameService}.
@@ -376,6 +392,10 @@ public final class World {
 
         // Process all tasks.
         tasks.runTaskIteration();
+
+        if (exchange != null) {
+            exchange.tick();
+        }
 
         // Handle world synchronization.
         preSynchronize();
@@ -650,6 +670,13 @@ public final class World {
      */
     public PersistenceService getPersistenceService() {
         return persistenceService;
+    }
+
+    /**
+     * @return The Grand Exchange, or {@code null} in a world that has not loaded it.
+     */
+    public ExchangeService getExchange() {
+        return exchange;
     }
 
     /**

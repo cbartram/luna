@@ -4,7 +4,7 @@ import java.util.TreeMap
 import java.util.TreeSet
 
 /**
- * The offers of one account, its running buy limits and since when it has been logged out.
+ * The offers of one account, its running buy limits, since when it has been logged out and its last finished offers.
  *
  * @author cbartram
  */
@@ -12,10 +12,25 @@ internal class ExchangeAccount {
 
     var awaySince: Long? = null
 
+    /** Set for an account that seems not to exist. Its offers do not trade. It is not saved. */
+    var parked = false
+
     val slots = TreeMap<Int, BookEntry>()
 
     /** By the group name of an item, or by its id if it has no group. */
     val limits = HashMap<Any, BuyLimit>()
+
+    /** The oldest first. */
+    val history = ArrayDeque<FinishedOffer>()
+
+    fun addHistory(finished: FinishedOffer) {
+        history.addLast(finished)
+        if (history.size > HISTORY_SIZE) history.removeFirst()
+    }
+
+    private companion object {
+        const val HISTORY_SIZE = 40
+    }
 }
 
 /**
@@ -59,10 +74,14 @@ internal class BuyWindow(
 internal class BookEntry(
     var offer: ExchangeOffer,
     val owner: ExchangeAccount,
-    val group: String?,
-    val limit: Int?,
-    val counted: BuyLimit
-)
+    var group: String?,
+    var limit: Int?,
+    var counted: BuyLimit
+) {
+
+    /** If the item is on the exchange. An offer of one that is not keeps its place and does not trade. */
+    var listed = true
+}
 
 /**
  * The open offers for one item, each side in the order in which it trades: the best price first, then the oldest.

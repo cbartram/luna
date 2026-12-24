@@ -25,6 +25,9 @@ import java.util.function.LongSupplier
  * This class moves no items or coins. Whoever places an offer takes what it holds from the owner first, and whoever
  * [collect]s from it gives that to the owner. It also does not check [ExchangeSettings.enabled].
  *
+ * It writes nothing to the disk. [ExchangeStore] is told about every change as it happens, and rebuilds the offers,
+ * the buy limits and the history from those changes after a restart, without matching them again.
+ *
  * All of its state belongs to the game thread. It is not safe to call from any other thread.
  *
  * @param slots How many offers one account can have at once.
@@ -78,7 +81,10 @@ class GrandExchange(
         NO_FREE_SLOT,
 
         /** The slot that was asked for is in use or does not exist. */
-        SLOT_UNAVAILABLE
+        SLOT_UNAVAILABLE,
+
+        /** The exchange cannot keep its changes on the disk right now. */
+        UNAVAILABLE
     }
 
     /**
@@ -115,6 +121,15 @@ class GrandExchange(
 
     private var nextId = 1L
 
+    /** Hears every change the moment it is made, unlike the listeners. It must not call back. */
+    internal var recorder: ((ExchangeEvent) -> Unit)? = null
+
+    /** Says when the changes cannot be kept, so that nothing is made that could be lost. */
+    internal var gate: ExchangeGate = ExchangeGate.OPEN
+
+    /** If offers may have been left crossing because the [gate] was closed. */
+    internal var skippedMatching = false
+
     init {
         require(slots > 0) { "exchange.slots must be at least 1." }
         require(offlinePauseDays > 0) { "exchange.offline_pause_days must be at least 1." }
@@ -126,9 +141,11 @@ class GrandExchange(
     }
 
     /**
-     * Adds a listener for everything that happens from now on.
+     * Adds a listener for everything that happens from now on. It hears of a change at once, before it is on the disk, so
+     * a crash can still take it back. Nothing that a player is told or that is recorded may hang on it, which is what
+     * [ExchangeService.addSavedListener] is for.
      */
-    fun addListener(listener: ExchangeListener) {
+    fun addUnsavedListener(listener: ExchangeListener) {
         listeners += listener
     }
 
@@ -147,6 +164,7 @@ class GrandExchange(
         if (price < 1) return PlaceResult.Refused(Refusal.PRICE)
         if (quantity > Int.MAX_VALUE / price) return PlaceResult.Refused(Refusal.TOO_EXPENSIVE)
         if (!isListed.test(itemId)) return PlaceResult.Refused(Refusal.NOT_LISTED)
+        if (!gate.isAvailable) return PlaceResult.Refused(Refusal.UNAVAILABLE)
 
         val used = accounts[account]?.slots
         val free = if (slot != null) {
@@ -169,7 +187,7 @@ class GrandExchange(
         entries[offer.id] = entry
         entry.owner.slots[free] = entry
         book(itemId).side(type).add(entry)
-        pending += ExchangeEvent.Placed(offer)
+        emit(ExchangeEvent.Placed(offer))
         match(entry, now)
         val result = PlaceResult.Placed(entry.offer)
         publish()
@@ -181,9 +199,10 @@ class GrandExchange(
      * that it traded before has been collected.
      *
      * @param account The owner of the offer.
-     * @return `false` if the account has no open offer with this id.
+     * @return `false` if the account has no open offer with this id, or if changes cannot be kept right now.
      */
     fun abort(account: String, offerId: Long): Boolean {
+        if (!gate.isAvailable) return false
         val entry = ownedBy(account, offerId) ?: return false
         val offer = entry.offer
         if (offer.state != OfferState.OPEN) return false
@@ -193,7 +212,9 @@ class GrandExchange(
             state = OfferState.ABORTED,
             readyItems = offer.readyItems + offer.heldItems,
             readyCoins = offer.readyCoins + offer.heldCoins)
-        pending += ExchangeEvent.Aborted(entry.offer, clock.asLong)
+        val now = clock.asLong
+        if (entry.offer.filled > 0) entry.owner.addHistory(FinishedOffer(entry.offer, now))
+        emit(ExchangeEvent.Aborted(entry.offer, now))
         publish()
         return true
     }
@@ -203,10 +224,11 @@ class GrandExchange(
      * which frees its slot.
      *
      * @param account The owner of the offer.
-     * @return `false`, with nothing changed, if the account has no such offer, both amounts are zero, or either amount
-     * is negative or more than is ready.
+     * @return `false`, with nothing changed, if the account has no such offer, both amounts are zero, either amount
+     * is negative or more than is ready, or the offer is not [ExchangeStore.isSaved] yet.
      */
     fun collect(account: String, offerId: Long, items: Int, coins: Long): Boolean {
+        if (!gate.isAvailable || !gate.isSaved(offerId)) return false
         val entry = ownedBy(account, offerId) ?: return false
         val offer = entry.offer
         if (items !in 0..offer.readyItems || coins !in 0..offer.readyCoins || (items == 0 && coins == 0L)) {
@@ -218,7 +240,7 @@ class GrandExchange(
             entries.remove(offerId)
             entry.owner.slots.remove(offer.slot)
         }
-        pending += ExchangeEvent.Collected(entry.offer, items, coins)
+        emit(ExchangeEvent.Collected(entry.offer, items, coins))
         publish()
         return true
     }
@@ -231,7 +253,7 @@ class GrandExchange(
         val owner = account(account)
         if (owner.awaySince != null) return
         owner.awaySince = at
-        pending += ExchangeEvent.Away(account, at)
+        emit(ExchangeEvent.Away(account, at))
         publish()
     }
 
@@ -241,11 +263,12 @@ class GrandExchange(
      */
     fun loggedIn(account: String) {
         val owner = accounts[account] ?: return
+        owner.parked = false
         val now = clock.asLong
         renew(now)
         if (owner.awaySince != null) {
             owner.awaySince = null
-            pending += ExchangeEvent.Away(account, null)
+            emit(ExchangeEvent.Away(account, null))
         }
         matchOpen(owner, null, now)
         publish()
@@ -332,6 +355,177 @@ class GrandExchange(
     fun book(itemId: Int, type: OfferType): List<ExchangeOffer> =
         books[itemId]?.side(type)?.map { it.offer } ?: emptyList()
 
+    /**
+     * The last 40 offers of an account that finished, or were aborted after a part had traded, the newest first. An
+     * offer is as it was at that moment, so what has been collected since is still counted as ready in it.
+     */
+    fun historyOf(account: String): List<FinishedOffer> = accounts[account]?.history?.reversed() ?: emptyList()
+
+    /**
+     * Matches every offer that is left crossing. Buy offers go by price and then age over all accounts, so that the best
+     * one is served first. It is what brings the book up to date after a restart or after the disk was failing.
+     */
+    internal fun matchCrossing() {
+        val now = clock.asLong
+        renew(now)
+        skippedMatching = false
+        entries.values
+            .filter { it.offer.state == OfferState.OPEN && it.offer.type == OfferType.BUY }
+            .sortedWith(compareByDescending<BookEntry> { it.offer.price }.thenBy { it.offer.id })
+            .forEach { match(it, now) }
+        publish()
+    }
+
+    /**
+     * Every account that has an offer, a running buy limit or a history.
+     */
+    internal fun accountsKept(): Set<String> = accounts.filterValues { owner ->
+        owner.slots.isNotEmpty() || owner.history.isNotEmpty() || owner.limits.values.any { it.window != null }
+    }.keys.toSet()
+
+    /**
+     * Keeps the offers of an account from trading until it [loggedIn], for an account that seems not to exist. Nothing
+     * is changed that is saved, so the next start decides again.
+     */
+    internal fun park(account: String) {
+        accounts[account]?.parked = true
+    }
+
+    /**
+     * Looks up again what the item list says about every offer, for offers that were restored before the list was read.
+     * An offer of an item that has left the list keeps its place and does not trade.
+     */
+    internal fun refresh() {
+        for (entry in entries.values) {
+            val item = definition.apply(entry.offer.itemId)
+            entry.group = item?.group()?.orElse(null)
+            entry.limit = item?.let { scaledLimit(it) }
+            entry.counted = entry.owner.limits.getOrPut(entry.group ?: entry.offer.itemId) { BuyLimit() }
+            entry.listed = isListed.test(entry.offer.itemId)
+            if (!entry.listed && entry.offer.state == OfferState.OPEN) {
+                logger.warn("Offer {} of {} is for item {}, which is not on the exchange. It will not trade.",
+                    entry.offer.id, entry.offer.account, entry.offer.itemId)
+            }
+        }
+    }
+
+    /**
+     * Everything that [restore] needs to make the exchange again.
+     */
+    internal fun state(): ExchangeState {
+        val limits = ArrayList<BuyCount>()
+        val away = LinkedHashMap<String, Long>()
+        val history = ArrayList<FinishedOffer>()
+        for (name in accounts.keys.sorted()) {
+            val owner = accounts.getValue(name)
+            owner.awaySince?.let { away[name] = it }
+            owner.limits.values.mapNotNull { it.window }
+                .sortedWith(compareBy<BuyWindow> { it.start }.thenBy { it.itemId })
+                .forEach { limits += BuyCount(name, it.itemId, it.group, it.start, it.bought) }
+            history += owner.history
+        }
+        return ExchangeState(nextId, offers(), limits, away, history)
+    }
+
+    /**
+     * Fills an empty exchange with a saved state. No events are sent and nothing is matched.
+     */
+    internal fun restore(state: ExchangeState) {
+        check(entries.isEmpty() && accounts.isEmpty()) { "Only an empty exchange can be restored." }
+        state.offers.forEach(::insert)
+        state.limits.forEach(::count)
+        state.away.forEach { (name, since) -> account(name).awaySince = since }
+        state.history.forEach { account(it.offer.account).addHistory(it) }
+        nextId = maxOf(nextId, state.nextId)
+    }
+
+    /**
+     * Applies a change that was recorded earlier, as it was. Nothing is matched and no tax or limit is worked out. No
+     * events are sent.
+     *
+     * @throws IllegalStateException If the change does not fit the offers.
+     */
+    internal fun apply(event: ExchangeEvent) {
+        when (event) {
+            is ExchangeEvent.Placed -> insert(event.offer)
+            is ExchangeEvent.Traded -> {
+                val trade = event.trade
+                event.count?.let(::count)
+                for (offer in listOf(trade.buy, trade.sell)) {
+                    replace(offer)
+                    if (offer.state == OfferState.FINISHED) {
+                        account(offer.account).addHistory(FinishedOffer(offer, trade.time))
+                    }
+                }
+            }
+            is ExchangeEvent.Aborted -> {
+                replace(event.offer)
+                if (event.offer.filled > 0) {
+                    account(event.offer.account).addHistory(FinishedOffer(event.offer, event.time))
+                }
+            }
+            is ExchangeEvent.Collected -> {
+                replace(event.offer)
+                if (event.offer.isDone) {
+                    entries.remove(event.offer.id)
+                    accounts.getValue(event.offer.account).slots.remove(event.offer.slot)
+                }
+            }
+            is ExchangeEvent.LimitStarted ->
+                count(BuyCount(event.account, event.itemId, event.group, event.since, 0))
+            is ExchangeEvent.LimitEnded ->
+                accounts[event.account]?.limits?.get(event.group ?: event.itemId)?.window = null
+            is ExchangeEvent.Away -> account(event.account).awaySince = event.since
+        }
+    }
+
+    /**
+     * Puts a recorded offer in its slot, and into the book if it is open.
+     */
+    private fun insert(offer: ExchangeOffer) {
+        val owner = account(offer.account)
+        check(offer.id !in entries) { "Offer ${offer.id} is there twice." }
+        check(offer.slot !in owner.slots) { "Slot ${offer.slot} of ${offer.account} holds two offers." }
+        val entry = BookEntry(offer, owner, null, null, owner.limits.getOrPut(offer.itemId) { BuyLimit() })
+        entries[offer.id] = entry
+        owner.slots[offer.slot] = entry
+        if (offer.state == OfferState.OPEN) book(offer.itemId).side(offer.type).add(entry)
+        nextId = maxOf(nextId, offer.id + 1)
+    }
+
+    /**
+     * Replaces an offer with a later state of itself.
+     */
+    private fun replace(offer: ExchangeOffer) {
+        val entry = checkNotNull(entries[offer.id]) { "There is no offer ${offer.id}." }
+        val old = entry.offer
+        check(old.account == offer.account && old.type == offer.type && old.itemId == offer.itemId &&
+                old.price == offer.price && old.slot == offer.slot) { "Offer ${offer.id} was $old, not $offer." }
+        if (old.state == OfferState.OPEN && offer.state != OfferState.OPEN) {
+            books.getValue(old.itemId).side(old.type).remove(entry)
+        }
+        entry.offer = offer
+    }
+
+    /**
+     * Sets a running buy limit to a recorded count.
+     */
+    private fun count(count: BuyCount) {
+        val limit = account(count.account).limits.getOrPut(count.group ?: count.itemId) { BuyLimit() }
+        var window = limit.window
+        if (window == null || window.start != count.since) {
+            window = BuyWindow(limit, count.account, count.itemId, count.group, count.since)
+            limit.window = window
+            windows.add(window)
+        }
+        window.bought = count.bought
+    }
+
+    private fun emit(event: ExchangeEvent) {
+        recorder?.invoke(event)
+        pending += event
+    }
+
     private fun ownedBy(account: String, offerId: Long) = entries[offerId]?.takeIf { it.offer.account == account }
 
     private fun account(name: String) = accounts.getOrPut(name) { ExchangeAccount() }
@@ -347,7 +541,7 @@ class GrandExchange(
      * How many of an open offer may trade now. An offer for which this is zero is passed over and keeps its place.
      */
     private fun tradeable(entry: BookEntry, now: Long): Int {
-        if (isPaused(entry.owner, now)) return 0
+        if (!entry.listed || entry.owner.parked || isPaused(entry.owner, now)) return 0
         val limit = entry.limit
         if (limit == null || entry.offer.type == OfferType.SELL) return entry.offer.remaining
         return minOf(entry.offer.remaining, leftOfLimit(entry.counted.window, limit, now))
@@ -377,7 +571,7 @@ class GrandExchange(
             window = BuyWindow(buy.counted, buy.offer.account, buy.offer.itemId, buy.group, now)
             buy.counted.window = window
             windows.add(window)
-            pending += ExchangeEvent.LimitStarted(window.account, window.itemId, window.group, now)
+            emit(ExchangeEvent.LimitStarted(window.account, window.itemId, window.group, now))
         }
         window.bought += quantity
     }
@@ -393,7 +587,7 @@ class GrandExchange(
             // A window that a later one has replaced holds nothing back.
             if (window.counted.window !== window) continue
             window.counted.window = null
-            pending += ExchangeEvent.LimitEnded(window.account, window.itemId, window.group)
+            emit(ExchangeEvent.LimitEnded(window.account, window.itemId, window.group))
             accounts.getValue(window.account).slots.values.filterTo(freed) {
                 it.offer.state == OfferState.OPEN && it.offer.type == OfferType.BUY && it.counted === window.counted
             }
@@ -424,6 +618,10 @@ class GrandExchange(
      * Trades one open offer against the other side of its book.
      */
     private fun match(entry: BookEntry, now: Long) {
+        if (!gate.isAvailable) {
+            skippedMatching = true
+            return
+        }
         if (tradeable(entry, now) == 0) return
         val type = entry.offer.type
         val book = books.getValue(entry.offer.itemId)
@@ -472,7 +670,13 @@ class GrandExchange(
             readyCoins = sold.readyCoins + coins - tax,
             tax = sold.tax + tax,
             state = stateAfter(sold, quantity))
-        pending += ExchangeEvent.Traded(ExchangeTrade(bought.itemId, quantity, price, tax, buy.offer, sell.offer, now))
+        for (side in listOf(buy, sell)) {
+            if (side.offer.state == OfferState.FINISHED) side.owner.addHistory(FinishedOffer(side.offer, now))
+        }
+        val count = buy.counted.window?.takeIf { buy.limit != null }
+            ?.let { BuyCount(it.account, it.itemId, it.group, it.start, it.bought) }
+        emit(ExchangeEvent.Traded(
+            ExchangeTrade(bought.itemId, quantity, price, tax, buy.offer, sell.offer, now), count))
     }
 
     private fun stateAfter(offer: ExchangeOffer, quantity: Int) =

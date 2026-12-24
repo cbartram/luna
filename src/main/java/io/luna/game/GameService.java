@@ -106,6 +106,7 @@ public final class GameService extends AbstractScheduledService {
             loadPlugins();
             runSynchronizationTasks();
             world.start();
+            startExchange();
 
             // Players won't be able to log in until startup tasks are complete, so it's fine to block the game thread.
             runKotlinTasks(ServerLaunchEvent::new, "Waiting for Kotlin startup tasks to complete...");
@@ -116,6 +117,21 @@ public final class GameService extends AbstractScheduledService {
 
             // Release the lock in LunaServer so networking can begin accepting logins.
             onlineLock.complete(null);
+        }
+
+        /**
+         * Makes the Grand Exchange ready, before anybody can log in or place an offer.
+         */
+        private void startExchange() {
+            try {
+                if (world.getExchange() != null) {
+                    world.getExchange().start();
+                }
+            } catch (Exception e) {
+                logger.fatal("Error starting the Grand Exchange!", e);
+                LoggingConfigurationFactory.shutdownLogging();
+                System.exit(1);
+            }
         }
 
         /**
@@ -326,6 +342,22 @@ public final class GameService extends AbstractScheduledService {
         } catch (Exception e) {
             logger.fatal("Luna could not be terminated gracefully!", e);
             throw e;
+        } finally {
+            // Also after a step above has failed, so that what waits for the disk is still written.
+            closeExchange();
+        }
+    }
+
+    /**
+     * Writes the Grand Exchange down. This comes after the players are saved, since nobody can change an offer then.
+     */
+    private void closeExchange() {
+        try {
+            if (world.getExchange() != null) {
+                world.getExchange().close();
+            }
+        } catch (Exception e) {
+            logger.fatal("The Grand Exchange could not be closed.", e);
         }
     }
 

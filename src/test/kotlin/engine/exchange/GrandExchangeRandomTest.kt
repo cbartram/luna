@@ -13,7 +13,8 @@ import kotlin.random.Random
 
 /**
  * Runs thousands of random operations on the Grand Exchange and, after each one, compares it with [SimpleExchange] and
- * counts every coin and item, with and without buy limits and the tax. A failure names the seed and the step.
+ * counts every coin and item, with and without buy limits and the tax. Every few hundred steps the exchange is made again
+ * from its files and goes on from there. A failure names the seed and the step.
  *
  * @author cbartram
  */
@@ -46,7 +47,11 @@ internal class GrandExchangeRandomTest {
 
         private var now = 0L
 
-        private val exchange = GrandExchange(SLOTS, PAUSE_DAYS, { now }, { true }, { definition(it) }, taxPercent)
+        private val disk = FakeDisk()
+
+        private lateinit var store: ExchangeStore
+
+        private var exchange = open()
 
         private val simple = SimpleExchange(PAUSE_DAYS, { definition(it) }, taxPercent)
 
@@ -72,8 +77,26 @@ internal class GrandExchangeRandomTest {
 
         private var tradesAtLogin = 0
 
+        private fun open(): GrandExchange {
+            val opened = GrandExchange(SLOTS, PAUSE_DAYS, { now }, { true }, { definition(it) }, taxPercent)
+            store = ExchangeStore(opened, disk, threaded = false, compactAfter = 700)
+            store.load()
+            opened.refresh()
+            return opened
+        }
+
+        private fun write() {
+            while (store.writeNext()) continue
+            if (store.wantsSnapshot) store.snapshot()
+            while (store.writeNext()) continue
+        }
+
         init {
-            exchange.addListener { event ->
+            listen()
+        }
+
+        private fun listen() {
+            exchange.addUnsavedListener { event ->
                 when (event) {
                     is ExchangeEvent.Placed -> heard[event.offer.id] = event.offer
                     is ExchangeEvent.Aborted -> heard[event.offer.id] = event.offer
@@ -99,9 +122,14 @@ internal class GrandExchangeRandomTest {
         fun run(steps: Int) {
             for (step in 0 until steps) {
                 val where = "seed $seed step $step"
+                if (step % 500 == 499) {
+                    exchange = open()
+                    listen()
+                }
                 trades.clear()
                 simple.trades.clear()
                 operate(where)
+                write()
                 assertEquals(simple.trades, trades, where)
                 tradeCount += trades.size
                 val offers = exchange.offers()

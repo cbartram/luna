@@ -182,7 +182,7 @@ public final class JsonGameSerializer extends GameSerializer {
     /**
      * Replaces a JSON snapshot only after its new contents have been written and flushed.
      */
-    static void writeAtomically(Path file, String json) throws IOException {
+    public static void writeAtomically(Path file, String json) throws IOException {
         Path temp = Files.createTempFile(file.getParent(), file.getFileName() + ".", ".tmp");
         try {
             try (FileChannel output = FileChannel.open(temp, StandardOpenOption.WRITE)) {

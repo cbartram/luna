@@ -34,6 +34,14 @@ data class ExchangeTrade(
 }
 
 /**
+ * How much an account has bought against one running buy limit, which is that of [group], or of [itemId] if there is no
+ * group. The 4 hours began at [since].
+ *
+ * @author cbartram
+ */
+data class BuyCount(val account: String, val itemId: Int, val group: String?, val since: Long, val bought: Long)
+
+/**
  * A change on the Grand Exchange. The events hold the results of everything that happened to the offers, so they can be
  * applied in order to rebuild the offers without matching them again. The buy limits follow from
  * [LimitStarted], [LimitEnded] and the quantity of each [Traded] for its buyer.
@@ -45,8 +53,10 @@ sealed interface ExchangeEvent {
     /** An offer was placed. Nothing of it has traded yet, trades that it causes follow. */
     data class Placed(val offer: ExchangeOffer) : ExchangeEvent
 
-    /** Two offers traded. */
-    data class Traded(val trade: ExchangeTrade) : ExchangeEvent
+    /**
+     * Two offers traded. [count] is the buyer's buy limit right after it, or `null` if the item has none.
+     */
+    data class Traded(val trade: ExchangeTrade, val count: BuyCount? = null) : ExchangeEvent
 
     /** An offer was ended by its owner at [time], and what it still held is ready to collect. */
     data class Aborted(val offer: ExchangeOffer, val time: Long) : ExchangeEvent

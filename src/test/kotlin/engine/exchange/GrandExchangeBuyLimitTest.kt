@@ -202,7 +202,7 @@ internal class GrandExchangeBuyLimitTest {
     @Test
     fun listenersHearWhenTheFourHoursStartAndEnd() {
         val heard = mutableListOf<ExchangeEvent>()
-        exchange.addListener {
+        exchange.addUnsavedListener {
             if (it is ExchangeEvent.LimitStarted || it is ExchangeEvent.LimitEnded || it is ExchangeEvent.Traded) {
                 heard += it
             }
@@ -267,7 +267,7 @@ internal class GrandExchangeBuyLimitTest {
         }
     }, buyLimitMultiplier = multiplier)
 
-    private fun listen() = exchange.addListener { if (it is ExchangeEvent.Traded) trades += it.trade }
+    private fun listen() = exchange.addUnsavedListener { if (it is ExchangeEvent.Traded) trades += it.trade }
 
     private fun place(account: String, type: OfferType, quantity: Int, price: Int, item: Int = ITEM) =
         (exchange.place(account, type, item, quantity, price) as PlaceResult.Placed).offer

@@ -90,3 +90,10 @@ data class ExchangeOffer(
     val isDone: Boolean
         get() = state != OfferState.OPEN && readyItems == 0 && readyCoins == 0L
 }
+
+/**
+ * An offer that finished, or was aborted after a part had traded, as it was at [time].
+ *
+ * @author cbartram
+ */
+data class FinishedOffer(val offer: ExchangeOffer, val time: Long)

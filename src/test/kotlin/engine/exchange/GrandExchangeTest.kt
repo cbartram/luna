@@ -29,7 +29,7 @@ internal class GrandExchangeTest {
     private val trades = mutableListOf<ExchangeTrade>()
 
     init {
-        exchange.addListener { if (it is ExchangeEvent.Traded) trades += it.trade }
+        exchange.addUnsavedListener { if (it is ExchangeEvent.Traded) trades += it.trade }
     }
 
     @Test

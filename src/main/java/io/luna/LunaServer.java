@@ -156,6 +156,8 @@ public final class LunaServer {
     private void startWorld(FileChannel migrationLock) throws Exception {
         var world = context.getWorld();
         UsernameMigration.run(world);
+        // The exchange comes first: recovered saves may belong to changes that it has to take in.
+        world.loadExchange();
         world.getPersistenceService().recoverOnStartup();
 
         boolean production = !Luna.settings().game().betaMode();

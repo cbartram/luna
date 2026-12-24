@@ -110,7 +110,7 @@ internal class GrandExchangeTaxTest {
 
     private fun sell(exchange: GrandExchange, item: Int, quantity: Int, price: Int): ExchangeTrade {
         val trades = mutableListOf<ExchangeTrade>()
-        exchange.addListener { if (it is ExchangeEvent.Traded) trades += it.trade }
+        exchange.addUnsavedListener { if (it is ExchangeEvent.Traded) trades += it.trade }
         exchange.place("buyer", BUY, item, quantity, price)
         exchange.place("seller", SELL, item, quantity, price)
         return trades.single()
