@@ -13,6 +13,7 @@ import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
 
 on(ServerLaunchEvent::class) {
     world.exchange?.addSavedListener { ExchangeNews.announce(world, it) }
+    world.exchange?.addSavedListener { ExchangePrices.heard(world.economy, it) }
     // Registered before the first tick, so that the dashboard misses nothing of the start of the server.
     world.exchange?.addSavedListener { ExchangeRecorder.live.heard(world, it) }
 }

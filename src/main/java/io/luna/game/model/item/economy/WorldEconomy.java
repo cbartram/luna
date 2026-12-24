@@ -41,7 +41,8 @@ import static org.apache.logging.log4j.util.Unbox.box;
  * The economy service stores one active {@link ItemPriceData} snapshot per tracked tradeable item. Completed trades are
  * queued with {@link #addTrade(CompletedTradeData)} and processed on a fixed schedule. Each processed trade is
  * interpreted as one of the supported economy sample types, then used to move affected item prices toward the observed
- * trade value.
+ * trade value. Trades of the Grand Exchange are queued with {@link #addExchangeTrade(ExchangeFill)} and pass the same
+ * limits as trades by hand.
  * <p>
  * Prices can be persisted through JSON or SQL depending on the active serializer configuration. JSON mode writes the
  * entire active price map to disk. SQL mode writes only pending active-price updates and price-history snapshots through
@@ -128,6 +129,11 @@ public final class WorldEconomy extends AbstractScheduledService {
      * Completed trades waiting to be processed by the next economy update cycle.
      */
     private final Queue<CompletedTradeData> trades = new ConcurrentLinkedQueue<>();
+
+    /**
+     * Trades of the Grand Exchange waiting to be sampled by the next economy update cycle.
+     */
+    private final ExchangeSamples exchangeSamples = new ExchangeSamples();
 
     /**
      * Completed bot purchases waiting for the economy service to process them.
@@ -286,7 +292,7 @@ public final class WorldEconomy extends AbstractScheduledService {
 
     @Override
     protected void runOneIteration() throws Exception {
-        if (trades.isEmpty() && shopPurchases.isEmpty() && guidePriceEdits.isEmpty() &&
+        if (trades.isEmpty() && exchangeSamples.isEmpty() && shopPurchases.isEmpty() && guidePriceEdits.isEmpty() &&
                 priceUpdates.isEmpty() && historyUpdates.isEmpty() && prices.size() == lastPricesAmount) {
             return;
         }
@@ -302,6 +308,8 @@ public final class WorldEconomy extends AbstractScheduledService {
 
             processTrade(tradeData);
         }
+
+        exchangeSamples.take().forEach(this::processExchangeSample);
 
         for (ShopPurchase purchase; (purchase = shopPurchases.poll()) != null; ) {
             itemForCoins(purchase.item(), purchase.coins(), SampleType.SHOP_PURCHASE, null);
@@ -363,6 +371,25 @@ public final class WorldEconomy extends AbstractScheduledService {
      */
     public void addTrade(CompletedTradeData entry) {
         trades.add(entry);
+    }
+
+    /**
+     * Queues a trade of the Grand Exchange for the next economy update cycle. See {@link ExchangeSamples} for how the
+     * trades of two offers, and of one offer with many others, are combined.
+     *
+     * @param fill The completed trade, of which only one that a crash can no longer undo may be given.
+     */
+    public void addExchangeTrade(ExchangeFill fill) {
+        exchangeSamples.add(fill);
+    }
+
+    /**
+     * Forgets what is remembered about an offer of the Grand Exchange that ended without a trade.
+     *
+     * @param offer The id of the offer.
+     */
+    public void endExchangeOffer(long offer) {
+        exchangeSamples.end(offer);
     }
 
     /**
@@ -530,22 +557,41 @@ public final class WorldEconomy extends AbstractScheduledService {
         ItemPriceData data = resolvePriceData(tradedItem.id());
         if (data == null || !Double.isFinite(offerPrice) || offerPrice <= 0) return;
 
-        double realPrice = data.price;
         if (trade != null) {
-            long now = currentTime.getAsLong();
-            boolean extreme = offerPrice < realPrice / 8.0 || offerPrice > realPrice * 8.0;
-            var window = recentTrades.computeIfAbsent(data.id, key -> new RecentTradeWindow());
-            if (!window.record(trade.getTraderA(), trade.getTraderB(), offerPrice, trade.getTimestamp(),
-                    now, tradeCycle, extreme)) return;
-            boolean accepted = extreme ? window.corroboratesExtreme(offerPrice, trade.getTimestamp(), now, tradeCycle) :
-                    withinRange(offerPrice, realPrice) || window.corroborates(offerPrice, now);
-            publishRecentReference(data.id, window, now);
-            if (!accepted) return;
-        } else if (!withinRange(offerPrice, realPrice)) {
-            return;
+            sampleSale(data, offerPrice, type, tradedItem.amount(), trade.getTraderA(), trade.getTraderB(),
+                    trade.getTimestamp());
+        } else if (withinRange(offerPrice, data.price)) {
+            applyPriceSample(data, offerPrice, type, tradedItem.amount());
         }
+    }
 
-        applyPriceSample(data, offerPrice, type, tradedItem.amount());
+    /**
+     * Samples one sale between two accounts for coins, within the limits of the item's recent trades.
+     */
+    private void sampleSale(ItemPriceData data, double offerPrice, SampleType type, long amount, String traderA,
+                            String traderB, long timestamp) {
+        long now = currentTime.getAsLong();
+        double realPrice = data.price;
+        boolean extreme = offerPrice < realPrice / 8.0 || offerPrice > realPrice * 8.0;
+        var window = recentTrades.computeIfAbsent(data.id, key -> new RecentTradeWindow());
+        if (!window.record(traderA, traderB, offerPrice, timestamp, now, tradeCycle, extreme)) return;
+        boolean accepted = extreme ? window.corroboratesExtreme(offerPrice, timestamp, now, tradeCycle) :
+                withinRange(offerPrice, realPrice) || window.corroborates(offerPrice, now);
+        publishRecentReference(data.id, window, now);
+        if (accepted) {
+            applyPriceSample(data, offerPrice, type, amount);
+        }
+    }
+
+    /**
+     * Samples trades of the Grand Exchange as sales for coins. An item that cannot be traded any more has no price.
+     */
+    private void processExchangeSample(ExchangeSamples.Sample sample) {
+        if (ItemDefinition.ALL.get(sample.itemId()).isEmpty()) return;
+        ItemPriceData data = resolvePriceData(sample.itemId());
+        if (data == null) return;
+        sampleSale(data, sample.price(), SampleType.ITEM_FOR_COINS, sample.quantity(), sample.traderA(), sample.traderB(),
+                sample.time());
     }
 
     /**

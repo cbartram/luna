@@ -9,6 +9,8 @@ import engine.bot.coordinator.skill.ScriptFixtures
 import io.luna.game.event.impl.LoginEvent
 import io.luna.game.event.impl.LogoutEvent
 import io.luna.game.model.def.ItemExchangeDefinition
+import io.luna.game.model.item.economy.ExchangeFill
+import io.luna.game.model.item.economy.WorldEconomy
 import io.luna.game.model.mob.Player
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -20,6 +22,8 @@ import org.mockito.Mockito.`when`
 import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
+import org.mockito.Mockito.verifyNoInteractions
+import org.mockito.Mockito.verifyNoMoreInteractions
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Optional
@@ -72,6 +76,46 @@ internal class ExchangeServiceTest {
         server.service.close()
 
         assertTrue(disk.files.isEmpty())
+    }
+
+    @Test
+    fun aTradeReachesThePricesOnceItIsSavedAndNotAgainAfterARestart() {
+        val economy = mock(WorldEconomy::class.java)
+        val server = start()
+        server.service.addSavedListener { ExchangePrices.heard(economy, it) }
+        server.grandExchange.place("seller", SELL, 0, 5, 10)
+        server.grandExchange.place("buyer", BUY, 0, 5, 12)
+        server.service.tick()
+        verifyNoInteractions(economy)
+
+        server.write()
+        server.service.tick()
+        verify(economy).addExchangeTrade(ExchangeFill(0, 5, 10, "buyer", "seller", 2, 1, false, false, now))
+
+        val next = start()
+        next.service.addSavedListener { ExchangePrices.heard(economy, it) }
+        next.write()
+        next.service.tick()
+        verifyNoMoreInteractions(economy)
+    }
+
+    @Test
+    fun aTradeThatACrashUndidReachesThePricesOnceWhenItIsMadeAgain() {
+        val economy = mock(WorldEconomy::class.java)
+        placeWithoutTrades {
+            place("seller", SELL, 0, 5, 10)
+            place("buyer", BUY, 0, 5, 12)
+        }
+
+        repeat(2) {
+            val server = start()
+            server.service.addSavedListener { ExchangePrices.heard(economy, it) }
+            server.write()
+            server.service.tick()
+        }
+
+        verify(economy).addExchangeTrade(ExchangeFill(0, 5, 10, "buyer", "seller", 2, 1, false, false, now))
+        verifyNoMoreInteractions(economy)
     }
 
     @Test
