@@ -1,6 +1,7 @@
 {
   // Calibrated using the isolated two-year population simulation.
-  "enabled": true,
+  // Off in this fork: bots neither take long breaks nor retire.
+  "enabled": false,
   "reference_hours": 8,
   // Per reference period (decimal probabilities, interpolated by lifetime hours).
   "progression": [
