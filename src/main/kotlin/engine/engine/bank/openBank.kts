@@ -1,6 +1,7 @@
 package engine.bank
 
 import api.predef.*
+import engine.exchange.ExchangeDesk
 import game.content.bankPin.BankPin
 import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
 import io.luna.game.model.mob.Player
@@ -17,10 +18,19 @@ on(ServerLaunchEvent::class) {
         npc2(id, { _, _ -> Banking.BANKER_POLICY }) { plr.bank.open() }
     }
 
+    // "Collect" is the third option of every banker, and of every bank object.
+    for (id in Banking.bankingNpcs) {
+        npc3(id, { _, _ -> Banking.BANKER_POLICY }) { ExchangeDesk.collect(plr) }
+    }
+
     // Load all banking objects, make them open the bank.
     Banking.loadBankingObjects()
     for (id in Banking.bankingObjects) {
         val questBank = QuestBank.forObject(id)
+
+        object3(id) {
+            if (questBank?.passes(plr) != false) ExchangeDesk.collect(plr)
+        }
 
         // Add listeners for "Use"
         object1(id) {
@@ -48,9 +58,13 @@ on(ServerLaunchEvent::class) {
     }
 }
 
-// Arnold Lydspor keeps the Piscatoris Fishing Colony's bank. His "Bank" is the third click, after "Trade".
+// Arnold Lydspor keeps the Piscatoris Fishing Colony's bank. His "Bank" is the third click, after "Trade", so he has no
+// "Collect".
 // TODO Once Swan Song is added, his bank only opens once the quest is done.
 npc3(3824) { plr.bank.open() }
+
+// Gundai keeps the bank of the Mage Arena. His other clicks are in mageArenaHandlers.kts.
+npc3(902) { ExchangeDesk.collect(plr) }
 
 /**
  * Opens the NPC main banker dialogue.

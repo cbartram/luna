@@ -27,8 +27,8 @@ CLASSIC = "https://github.com/luna-rs/luna-client/releases/download/v1.0/luna-ca
 CLASSIC_SHA256 = "db6401aeb2dc0d3c3b4340dad70488cdb8cddad5e69685772a7effa3e68fe1e2"
 # The Old School cache that the new areas come from. OpenRS2 keeps every cache under a fixed number.
 NEWER = "https://archive.openrs2.org/caches/runescape/{}/disk.zip"
-# The first version with the screens and sprites of data/tools/interfaces. Older ones are built without them, so that
-# --check still gives the file that was published.
+# The first version with the screens and sprites of data/tools/interfaces and the options of the Grand Exchange. Older
+# ones are built without them, so that --check still gives the file that was published.
 PACKS_SINCE = "2.1.0"
 
 
@@ -94,9 +94,10 @@ def parts(version):
 def build(version, newer, numbers, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     importer = Path(__file__).resolve().parent / "import_maps.py"
+    older = parts(version) < parts(PACKS_SINCE)
     subprocess.run([sys.executable, "-I", str(importer), "--classic", str(classic_cache()), "--newer", str(newer),
-                    "--numbers", str(numbers), "--out", str(out)], check=True)
-    if parts(version) >= parts(PACKS_SINCE):
+                    "--numbers", str(numbers), "--out", str(out)] + ["--without-exchange"] * older, check=True)
+    if not older:
         packer = Path(__file__).resolve().parents[1] / "interfaces" / "pack.py"
         subprocess.run([sys.executable, "-I", str(packer), "--cache", str(out), "--newer", str(newer),
                         "--numbers", str(numbers), "--known", str(NUMBERS / "imported_widgets.json"),

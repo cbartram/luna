@@ -51,6 +51,13 @@ It also replaces Varrock and its surroundings with the newer city: the Grand Exc
 its basement, and the corner east of Edgeville that Lucien's house moved to. Desks and clerks of the exchange stand there,
 but nobody can trade with it yet.
 
+## Options of the Grand Exchange
+
+The clerks get "Exchange" and "History", and the booths in front of them "Exchange" and "Collect" (`KEPT_NPC_OPTIONS` and
+`KEPT_OBJECT_OPTIONS`). Every banker, bank booth and bank chest of both maps gets "Collect" as its third option, where
+that place is free (`add_collect` in `definitions.py`, which follows `Banking` of the server). No number changes by this.
+`--without-exchange` leaves all of it out. `release.py` passes it for versions before 2.1.0.
+
 ## What changes on the way
 
 * **Objects** that differ from the 377 ones get numbers after the last 377 one, because the client has 15 bits for them.

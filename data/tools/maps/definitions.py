@@ -231,6 +231,76 @@ def rgb(colour):
     return int.from_bytes(bytes(round(part * 255) for part in parts), "big")
 
 
+def read_classic_npc(data):
+    """The name and the options of a 377 NPC, the latter by their attribute."""
+    name, options, reader = b"", {}, Reader(data)
+    while attribute := reader.take(1):
+        if attribute == 2:
+            name = reader.text(b"\n")
+        elif attribute == 3:
+            reader.text(b"\n")
+        elif 30 <= attribute < 40:
+            options[attribute] = reader.text(b"\n")
+        elif attribute in (1, 60):
+            reader.take(2 * reader.take(1))
+        elif attribute == 40:
+            reader.take(4 * reader.take(1))
+        elif attribute == 106:
+            reader.take(4)
+            reader.take(2 * (reader.take(1) + 1))
+        elif attribute == 17:
+            reader.take(8)
+        elif attribute in (13, 14, 90, 91, 92, 95, 97, 98, 102, 103):
+            reader.take(2)
+        elif attribute in (12, 100, 101):
+            reader.take(1)
+        elif attribute not in (93, 99, 107):
+            raise ValueError(f"unknown attribute {attribute}")
+    return name, options
+
+
+# "Collect" is the third option in the menu of a bank, as in Old School. The menu of an NPC has one more option before it,
+# because its second one is that of an attack.
+OBJECT_COLLECT, NPC_COLLECT = 32, 33
+SHANTAY_CHEST = 2693
+
+
+def _object_bank(number, content):
+    """If an object is a bank that a player can use, by the rules of `Banking` in the server."""
+    shape = read_classic_object(content)
+    name, options = shape.name.lower(), set(shape.options.values())
+    named = name in (b"bank booth", b"bank chest", b"grand exchange booth") or number == SHANTAY_CHEST
+    usable = options & {b"Open", b"Use", b"Use-quickly"} or shape.options.get(31) == b"Bank"
+    return shape.options if named and usable else None
+
+
+def add_collect(data, index, npcs, bankers=()):
+    """
+    Gives every banker, or every bank object, the option "Collect" where no other option is in its place. Returns the
+    definitions and their index.
+
+    :param npcs: if these are NPCs, and not objects.
+    :param bankers: the NPCs that keep a bank without being called a banker.
+    """
+    attribute = NPC_COLLECT if npcs else OBJECT_COLLECT
+    offset, out, lengths = 2, bytearray(data[:2]), bytearray(index[:2])
+    for defined in range(u16(index, 0)):
+        length = u16(index, 2 + defined * 2)
+        content = bytes(data[offset:offset + length])
+        offset += length
+        if npcs:
+            name, options = read_classic_npc(content)
+            if b"banker" not in name.lower() and defined not in bankers:
+                options = None
+        else:
+            options = _object_bank(defined, content)
+        if options is not None and attribute not in options:
+            content = content[:-1] + bytes([attribute]) + b"Collect\n\0"
+        out += content
+        lengths += len(content).to_bytes(2, "big")
+    return bytes(out + data[offset:]), bytes(lengths)
+
+
 class Floors:
     """
     Gives newer floors a number in flo.dat, where underlays and overlays share one list.
@@ -602,12 +672,13 @@ class Objects:
     MOST_BYTES = 65000
 
     def __init__(self, archive, newer, animations, versions, convert_model, texture_colours, closest_icons, sizes,
-                 options, stand_ins, scenery, left_out, open_forms):
+                 options, stand_ins, scenery, left_out, open_forms, kept_options):
         """
         :param stand_ins: the 377 number that a newer object takes over, for some.
         :param scenery: the newer objects that lose their options.
         :param left_out: the options that Luna has nothing for.
         :param open_forms: the newer number of the open form, for some closed doors.
+        :param kept_options: the options of left_out that some newer objects keep, by their number.
         """
         data, index = archive[name_hash("loc.dat")], archive[name_hash("loc.idx")]
         self.classic_count = u16(index, 0)
@@ -629,6 +700,7 @@ class Objects:
         self.too_large = set()
         self.sizes, self.options = sizes, options
         self.stand_ins, self.scenery, self.left_out, self.open_forms = stand_ins, scenery, left_out, open_forms
+        self.kept_options = kept_options
         # The new definitions of 377 numbers that were taken over.
         self.taken_over = {}
         self.icons = Icons(newer, [self.classic_shape(i) for i in range(self.classic_count)],
@@ -644,8 +716,10 @@ class Objects:
             shape = self.shapes[newer] = read_newer_object(self.newer[newer])
             shape.width, shape.length = self.sizes.get(newer, (shape.width, shape.length))
             shape.options.update(self.options.get(newer, {}))
+            kept = self.kept_options.get(newer, ())
             shape.options = {attribute: text for attribute, text in shape.options.items()
-                             if text and newer not in self.scenery and text.decode("latin-1") not in self.left_out}
+                             if text and newer not in self.scenery
+                             and (text.decode("latin-1") not in self.left_out or text.decode("latin-1") in kept)}
         return self.shapes[newer]
 
     def classic_shape(self, classic):
@@ -862,9 +936,12 @@ class Npcs:
     # An NPC has 13 bits in the packet that shows it to players, and all of them set would end the list.
     LIMIT = 0x1ffe
 
-    def __init__(self, archive, newer, animations, model, left_out):
-        """:param left_out: the options that Luna has nothing for."""
-        self.left_out = left_out
+    def __init__(self, archive, newer, animations, model, left_out, kept_options):
+        """
+        :param left_out: the options that Luna has nothing for.
+        :param kept_options: the options of left_out that some newer NPCs keep, by their number.
+        """
+        self.left_out, self.kept_options = left_out, kept_options
         self.data, self.index = bytearray(archive[name_hash("npc.dat")]), bytearray(archive[name_hash("npc.idx")])
         self.classic_count = self.count
         self.newer = newer.files(2, 9)
@@ -940,8 +1017,10 @@ class Npcs:
             out += b"\x0d" + numbers([standing])
         if ways[0] is not None:
             out += b"\x11" + numbers(ways)
+        kept = self.kept_options.get(newer, ())
         for attribute, text in sorted(shape.options.items()):
-            if attribute - 29 != without and text.decode("latin-1") not in self.left_out:
+            option = text.decode("latin-1")
+            if attribute - 29 != without and (option not in self.left_out or option in kept):
                 out += bytes([attribute]) + text + b"\n"
         if colours:
             out += bytes([40, len(colours)]) + b"".join(numbers(pair) for pair in colours)
