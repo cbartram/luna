@@ -95,6 +95,17 @@ LEFT_OUT = {
     (17644, 3604, 3292, 0), (17644, 3637, 3322, 0),
 }
 
+# Single objects that another one takes the place of, by their newer number, x, y and plane, with the newer number of the
+# other one. None leaves the place empty. Those that go keep their definition, so the numbers of all others stay the same.
+REPLACED = {
+    # The clan hall portal of the Grand Exchange is a piece of the wall with a frame, so the wall has a gap without it. The
+    # gap has unseen walls, and so do the braziers and the sword and shield, which hang in front of it.
+    **{(20980, 3186, y, 0): 23795 for y in range(3471, 3474)},
+    **{(20980, 3186, y, 1): 23777 for y in range(3471, 3474)},
+    (38848, 3185, 3471, 0): None, (38848, 3185, 3473, 0): None,
+    (41725, 3185, 3471, 0): None, (41726, 3185, 3473, 0): None, (41727, 3185, 3472, 0): None,
+}
+
 # Options for objects that have none on the newer map, by the number of the option there. Without one the client does not
 # let a player click them. None takes one off.
 OPTIONS = {

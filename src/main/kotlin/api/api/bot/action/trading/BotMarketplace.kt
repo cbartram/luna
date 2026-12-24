@@ -15,15 +15,16 @@ import io.luna.game.model.mob.bot.Bot
 /**
  * Trading rectangles and suitable portable production skills for each bot marketplace.
  *
- * Arrival uses the parent zone's existing anchor and travel fallback. The activity subzone identifies
- * the session destination; [anchors] identify the precise ground-floor tiles used for work and trading.
+ * Bots arrive at the inside point of the activity subzone, which identifies the session destination;
+ * [anchors] identify the precise ground-floor tiles used for work and trading.
  * Overlapping rectangles are deduplicated. Collision is checked when positions are requested so closed
  * doors or newly blocked tiles are not permanently cached as usable destinations.
  *
  * Skill associations describe bank-only production. They never provide a furnace, range, anvil, wheel
- * or resource that the selected recipe still needs. Varrock remains the general-purpose marketplace.
+ * or resource that the selected recipe still needs. Varrock, whose traders stand around the desks of the
+ * Grand Exchange, remains the general-purpose marketplace.
  *
- * @property parent Existing parent zone supplying arrival, banking and travel.
+ * @property parent The town that the market belongs to.
  * @property activityZone Saved zoned-script destination for this market.
  * @property skills Skills whose portable production fits the market; empty means general-purpose.
  * @property anchors Rectangles supplied for trading and stationary production.
@@ -32,11 +33,7 @@ import io.luna.game.model.mob.bot.Bot
 enum class BotMarketplace(val parent: Zone, val activityZone: SubZone, val skills: Set<Int>,
                           val anchors: List<SimpleBoxArea>) {
     VARROCK(Zone.VARROCK, SubZone.VARROCK_MARKETPLACE, emptySet(), listOf(
-        SimpleBoxArea.of(3173, 3433, 3178, 3445),
-        SimpleBoxArea.of(3180, 3433, 3184, 3447),
-        SimpleBoxArea.of(3191, 3433, 3197, 3447),
-        SimpleBoxArea.of(3173, 3448, 3190, 3454),
-        SimpleBoxArea.of(3173, 3427, 3197, 3432)
+        SimpleBoxArea.of(3154, 3479, 3175, 3500)
     )),
     EDGEVILLE(Zone.EDGEVILLE, SubZone.EDGEVILLE_MARKETPLACE,
         setOf(SKILL_FLETCHING, SKILL_CRAFTING, SKILL_HERBLORE, SKILL_MAGIC, SKILL_PRAYER), listOf(
@@ -107,9 +104,9 @@ enum class BotMarketplace(val parent: Zone, val activityZone: SubZone, val skill
     }
 
     /**
-     * Parent-zone arrival anchor; precise work tiles are selected after travel or banking.
+     * Where bots enter the market; precise work tiles are selected after travel or banking.
      */
-    val arrival: Position get() = parent.anchor
+    val arrival: Position get() = activityZone.inside
 
     /**
      * Unique geometry retained independently of mutable collision state.

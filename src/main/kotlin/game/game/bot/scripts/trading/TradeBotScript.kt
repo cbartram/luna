@@ -938,7 +938,7 @@ class TradeBotScript(bot: Bot,
             deferTrading("The trading position became unavailable during banking.")
             return
         }
-        prepared = handler.webWalkTo(marketplace.parent) &&
+        prepared = handler.webWalkTo(marketplace.activityZone) &&
                 handler.webWalkTo(tile, fallback = false) && bot.position == tile
         if (!prepared) endSession("Could not return to an available marketplace tile.")
     }
@@ -1118,7 +1118,7 @@ class TradeBotScript(bot: Bot,
             }
             browsingMarket = partner.marketplace
             val tile = approachTile(partner, Position.VIEWING_DISTANCE)
-            if (tile == null || !handler.webWalkTo(partner.marketplace.parent) ||
+            if (tile == null || !handler.webWalkTo(partner.marketplace.activityZone) ||
                 !handler.webWalkTo(tile, fallback = false)) {
                 addBlacklisted(partner.bot.username, 5.minutes)
                 return@withinVisitDeadline

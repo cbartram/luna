@@ -603,7 +603,7 @@ class PlayerTradeAdvertisementNegotiationTest {
         `when`(seller.overlays).thenReturn(AbstractOverlaySet(seller))
         `when`(seller.type).thenReturn(EntityType.PLAYER)
         `when`(seller.index).thenReturn(816)
-        `when`(seller.position).thenReturn(Position(3181, 3450))
+        `when`(seller.position).thenReturn(BotMarketplace.VARROCK.arrival.translate(1, 0))
         `when`(seller.contextMenu.contains(TRADE)).thenReturn(true)
         check(seller.inventory.add(Item(314, 100)))
         check(seller.inventory.add(Item(1779)))

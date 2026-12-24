@@ -16,8 +16,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS, LEAVES, LEFT_OUT,  # noqa: E402
-                   LEFT_OUT_KINDS, LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS, OPEN_FORMS, OPTIONS, SCENERY, SCRIPTED,
-                   SIZES, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR)
+                   LEFT_OUT_KINDS, LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS, OPEN_FORMS, OPTIONS, REPLACED, SCENERY,
+                   SCRIPTED, SIZES, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
 from definitions import Animations, Floors, Graphics, Items, Npcs, Objects  # noqa: E402
 from models import convert  # noqa: E402
@@ -155,6 +155,7 @@ def main():
     # The 377 objects on the map that keep their look, on the parts that stay as they are and on the new ones.
     kept_numbers = set()
     dropped, kinds, icons = Counter(), Counter(), Counter()
+    replacing = set()
     for area in arguments.only or AREAS:
         for (x, y), source in AREAS[area].items():
             if source is OPEN_SEA:
@@ -206,6 +207,12 @@ def main():
                         doors[chosen] = added
                     if chosen in SCRIPTED and scripted.setdefault(chosen, added) != added:
                         raise SystemExit(f"object {chosen} has two numbers")
+                    place = number, x << 6 | dx, y << 6 | dy, plane
+                    if place in REPLACED:
+                        replacing.add(place)
+                        if REPLACED[place] is None:
+                            continue
+                        added = objects.number(REPLACED[place], kind == GROUND_DECORATION)
                     standing.append((added, dx, dy, plane, kind, rotation))
                     if added < objects.classic_count and chosen not in STAND_INS:
                         kept_numbers.add(added)
@@ -230,6 +237,9 @@ def main():
     missing = SCRIPTED - scripted.keys()
     if missing and not arguments.only:
         raise SystemExit(f"scripts need objects that are not on the map: {sorted(missing)}")
+    unfound = REPLACED.keys() - replacing
+    if unfound and not arguments.only:
+        raise SystemExit(f"objects to replace are not on the map: {sorted(unfound)}")
     write_numbers(arguments.numbers, objects, doors, scripted)
 
     npcs = Npcs(config, newer, animations, objects.model, LEFT_OUT_OPTIONS)

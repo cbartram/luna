@@ -70,6 +70,8 @@ but nobody can trade with it yet.
   `data/game/world/imported_objects.json` turns into the one in the cache. The scripts are in
   `src/main/kotlin/game/game/obj/crossings`.
 * **`LEFT_OUT`** has single objects that would shut a place off for good.
+* **`REPLACED`** puts another object in the place of a single one, or nothing. The portal to the clan hall in the Grand
+  Exchange is a piece of the wall, so ordinary wall fills its gap, and what hung around it is gone.
 * **The sea** is blocked. The newer map leaves it open for boats. Banks that are open on the 377 map too stay open.
 * **City walls** of the areas in `WALLS_WITH_FLOOR` get the floor of their walkway on the ground as well. Otherwise the
   world map and the dashboard's map show black strips there.

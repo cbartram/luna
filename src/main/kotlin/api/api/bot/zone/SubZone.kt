@@ -305,8 +305,9 @@ enum class SubZone(
      * anchor use a local inside point after arriving in the parent zone.
      */
     VARROCK_MARKETPLACE(
-        inside = VARROCK.anchor,
-        area = SimpleBoxArea.of(3173, 3427, 3197, 3454), parent = { VARROCK }),
+        // The floor of the Grand Exchange around its desks.
+        inside = Position(3164, 3482),
+        area = SimpleBoxArea.of(3154, 3479, 3175, 3500), parent = { VARROCK }),
     EDGEVILLE_MARKETPLACE(
         inside = EDGEVILLE.anchor,
         area = SimpleBoxArea.of(3086, 3485, 3098, 3501), parent = { EDGEVILLE }),

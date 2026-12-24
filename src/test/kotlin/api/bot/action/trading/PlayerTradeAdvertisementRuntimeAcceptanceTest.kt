@@ -119,7 +119,7 @@ internal class AdvertisementRuntimeFixture(marketOverride: PlayerTradeAdvertisem
         `when`(bot.isLocked).thenReturn(false)
         `when`(bot.rights).thenReturn(PlayerRights.PLAYER)
         `when`(bot.world).thenReturn(world)
-        `when`(bot.position).thenReturn(Position(3180, 3450))
+        `when`(bot.position).thenReturn(BotMarketplace.VARROCK.arrival)
         `when`(bot.ignores).thenReturn(HashSet())
         `when`(bot.friends).thenReturn(HashSet())
         `when`(bot.contextMenu.contains(TRADE)).thenReturn(true)

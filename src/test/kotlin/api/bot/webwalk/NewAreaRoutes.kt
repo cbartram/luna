@@ -1,5 +1,6 @@
 package api.bot.webwalk
 
+import api.bot.action.trading.BotMarketplace
 import api.bot.webwalk.generate.*
 import api.bot.zone.SubZone
 import api.bot.zone.Zone
@@ -57,7 +58,7 @@ object NewAreaRoutes {
                                        SubZone.PHASMATYS_FOREST_SWAMP_CRABS),
         Position(2358, 3640) to listOf(SubZone.PISCATORIS_WOODS),
         Position(3236, 9858) to listOf(SubZone.SCURRIUS_LAIR),
-        Position(3222, 3219) to listOf(SubZone.GRAND_EXCHANGE, SubZone.VARROCK_SQUARE, SubZone.HOME,
+        Position(3222, 3219) to listOf(SubZone.GRAND_EXCHANGE, SubZone.VARROCK_MARKETPLACE, SubZone.VARROCK_SQUARE, SubZone.HOME,
                                        SubZone.VARROCK_HOME_GATHERING, SubZone.VARROCK_EAST_BANK,
                                        SubZone.VARROCK_SW_MINE, SubZone.VARROCK_SE_MINE, SubZone.LUMBER_YARD_YEWS,
                                        SubZone.VARROCK_PALACE_YEWS, SubZone.WEST_VARROCK_TREES,
@@ -180,6 +181,10 @@ object NewAreaRoutes {
                 if (workable < needed) problems += "only $workable of $needed targets of $area are in reach"
             }
         }
+        val floor = BotMarketplace.VARROCK.positions
+        val cutOff = floor - reach(BotMarketplace.VARROCK.arrival)
+        if (floor.size < 400) problems += "traders have only ${floor.size} tiles in the Grand Exchange"
+        if (cutOff.isNotEmpty()) problems += "traders cannot reach $cutOff in the Grand Exchange"
         problems += CharterShores.problems(::reach)
         for (zone in listOf(Zone.PRIFDDINAS, Zone.ZUL_ANDRA, Zone.CORSAIR_COVE, Zone.VER_SINHAZA, Zone.SLEPE)) {
             if (ROUTES.keys.none { zone.anchor in reach(it) }) problems += "the anchor of $zone cannot be reached"
