@@ -1,6 +1,7 @@
 package engine.combat.drops
 
 import io.luna.util.GsonUtils
+import io.luna.util.parser.impl.ImportedNpcs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -66,6 +67,17 @@ class NpcDropDataTest {
     @Test
     fun noMonsterPaysInCoinsAndTradingSticks() {
         for (table in all) assertTrue(table.perKill(995) == 0.0 || table.perKill(6306) == 0.0, table.ids.toString())
+    }
+
+    /**
+     * Item 617 is a single coin that does not stack, so an amount of it lands on the ground as separate piles.
+     */
+    @Test
+    fun coinsAreDroppedAsOneStack() {
+        for (table in all) assertTrue(table.drops.none { it.id == 617 }, table.ids.toString())
+        for (npc in listOf(9182, 3717, 9756, 8297)) {
+            assertTrue(table(ImportedNpcs.npc(npc)).perKill(995) > 0, "Old School NPC $npc")
+        }
     }
 
     @Test
