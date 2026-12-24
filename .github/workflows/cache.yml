@@ -11,6 +11,7 @@ on:
     paths:
       - "cache.properties"
       - "data/tools/maps/**"
+      - "data/tools/interfaces/**"
       - "data/game/world/**/imported_*.json"
       - ".github/workflows/cache.yml"
   workflow_dispatch:
@@ -50,6 +51,9 @@ jobs:
         with:
           path: build/cache-inputs
           key: cache-inputs-${{ steps.name.outputs.openrs2 }}
+
+      - name: Test the interface packer
+        run: python3 -I data/tools/interfaces/test_pack.py
 
       - name: Build it and compare it with cache.properties
         run: python3 -I data/tools/maps/release.py --check

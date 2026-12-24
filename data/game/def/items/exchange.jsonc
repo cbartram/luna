@@ -1,0 +1,1990 @@
+/*
+  The items that may be traded on the Grand Exchange. Written by data/tools/exchange/items.py, do not edit.
+
+  limit is how many can be bought in 4 hours. Items with the same group share one limit.
+  tax_free items are sold without sales tax. An item also has to be tradeable.
+*/
+[
+  {"id": 2, "limit": 11000}, // Steel cannonball
+  {"id": 6, "limit": 70}, // Cannon base
+  {"id": 8, "limit": 70}, // Cannon stand
+  {"id": 10, "limit": 70}, // Cannon barrels
+  {"id": 12, "limit": 70}, // Cannon furnace
+  {"id": 28, "limit": 15}, // Insect repellent
+  {"id": 30, "limit": 15}, // Bucket of wax
+  {"id": 36, "limit": 40}, // Candle
+  {"id": 39, "limit": 10000}, // Bronze arrowtips
+  {"id": 40, "limit": 10000}, // Iron arrowtips
+  {"id": 41, "limit": 10000}, // Steel arrowtips
+  {"id": 42, "limit": 10000}, // Mithril arrowtips
+  {"id": 43, "limit": 10000}, // Adamant arrowtips
+  {"id": 44, "limit": 10000}, // Rune arrowtips
+  {"id": 45, "limit": 11000}, // Opal bolt tips
+  {"id": 46, "limit": 11000}, // Pearl bolt tips
+  {"id": 47, "limit": 11000}, // Barb bolttips
+  {"id": 48, "limit": 10000}, // Longbow (u)
+  {"id": 50, "limit": 10000}, // Shortbow (u)
+  {"id": 52, "limit": 7000}, // Arrow shaft
+  {"id": 53, "limit": 11000}, // Headless arrow
+  {"id": 54, "limit": 10000}, // Oak shortbow (u)
+  {"id": 56, "limit": 10000}, // Oak longbow (u)
+  {"id": 58, "limit": 10000}, // Willow longbow (u)
+  {"id": 60, "limit": 10000}, // Willow shortbow (u)
+  {"id": 62, "limit": 10000}, // Maple longbow (u)
+  {"id": 64, "limit": 10000}, // Maple shortbow (u)
+  {"id": 66, "limit": 10000}, // Yew longbow (u)
+  {"id": 68, "limit": 10000}, // Yew shortbow (u)
+  {"id": 70, "limit": 10000}, // Magic longbow (u)
+  {"id": 72, "limit": 10000}, // Magic shortbow (u)
+  {"id": 91, "limit": 10000}, // Guam potion (unf)
+  {"id": 93, "limit": 10000}, // Marrentill potion (unf)
+  {"id": 95, "limit": 10000}, // Tarromin potion (unf)
+  {"id": 97, "limit": 10000}, // Harralander potion (unf)
+  {"id": 99, "limit": 10000}, // Ranarr potion (unf)
+  {"id": 101, "limit": 10000}, // Irit potion (unf)
+  {"id": 103, "limit": 10000}, // Avantoe potion (unf)
+  {"id": 105, "limit": 10000}, // Kwuarm potion (unf)
+  {"id": 107, "limit": 10000}, // Cadantine potion (unf)
+  {"id": 109, "limit": 10000}, // Dwarf weed potion (unf)
+  {"id": 111, "limit": 10000}, // Torstol potion (unf)
+  {"id": 113, "limit": 2000, "group": "Strength potion"}, // Strength potion(4)
+  {"id": 115, "limit": 2000, "group": "Strength potion"}, // Strength potion(3)
+  {"id": 117, "limit": 2000, "group": "Strength potion"}, // Strength potion(2)
+  {"id": 119, "limit": 2000, "group": "Strength potion"}, // Strength potion(1)
+  {"id": 121, "limit": 2000, "group": "Attack potion"}, // Attack potion(3)
+  {"id": 123, "limit": 2000, "group": "Attack potion"}, // Attack potion(2)
+  {"id": 125, "limit": 2000, "group": "Attack potion"}, // Attack potion(1)
+  {"id": 127, "limit": 2000, "group": "Restore potion"}, // Restore potion(3)
+  {"id": 129, "limit": 2000, "group": "Restore potion"}, // Restore potion(2)
+  {"id": 131, "limit": 2000, "group": "Restore potion"}, // Restore potion(1)
+  {"id": 133, "limit": 2000, "group": "Defence potion"}, // Defence potion(3)
+  {"id": 135, "limit": 2000, "group": "Defence potion"}, // Defence potion(2)
+  {"id": 137, "limit": 2000, "group": "Defence potion"}, // Defence potion(1)
+  {"id": 139, "limit": 2000, "group": "Prayer potion"}, // Prayer potion(3)
+  {"id": 141, "limit": 2000, "group": "Prayer potion"}, // Prayer potion(2)
+  {"id": 143, "limit": 2000, "group": "Prayer potion"}, // Prayer potion(1)
+  {"id": 145, "limit": 2000, "group": "Super attack"}, // Super attack(3)
+  {"id": 147, "limit": 2000, "group": "Super attack"}, // Super attack(2)
+  {"id": 149, "limit": 2000, "group": "Super attack"}, // Super attack(1)
+  {"id": 151, "limit": 2000, "group": "Fishing potion"}, // Fishing potion(3)
+  {"id": 153, "limit": 2000, "group": "Fishing potion"}, // Fishing potion(2)
+  {"id": 155, "limit": 2000, "group": "Fishing potion"}, // Fishing potion(1)
+  {"id": 157, "limit": 2000, "group": "Super strength"}, // Super strength(3)
+  {"id": 159, "limit": 2000, "group": "Super strength"}, // Super strength(2)
+  {"id": 161, "limit": 2000, "group": "Super strength"}, // Super strength(1)
+  {"id": 163, "limit": 2000, "group": "Super defence"}, // Super defence(3)
+  {"id": 165, "limit": 2000, "group": "Super defence"}, // Super defence(2)
+  {"id": 167, "limit": 2000, "group": "Super defence"}, // Super defence(1)
+  {"id": 169, "limit": 2000, "group": "Ranging potion"}, // Ranging potion(3)
+  {"id": 171, "limit": 2000, "group": "Ranging potion"}, // Ranging potion(2)
+  {"id": 173, "limit": 2000, "group": "Ranging potion"}, // Ranging potion(1)
+  {"id": 175, "limit": 2000, "group": "Antipoison"}, // Antipoison(3)
+  {"id": 177, "limit": 2000, "group": "Antipoison"}, // Antipoison(2)
+  {"id": 179, "limit": 2000, "group": "Antipoison"}, // Antipoison(1)
+  {"id": 181, "limit": 2000, "group": "Superantipoison"}, // Superantipoison(3)
+  {"id": 183, "limit": 2000, "group": "Superantipoison"}, // Superantipoison(2)
+  {"id": 185, "limit": 2000, "group": "Superantipoison"}, // Superantipoison(1)
+  {"id": 187, "limit": 2000}, // Weapon poison
+  {"id": 189, "limit": 2000, "group": "Zamorak brew"}, // Zamorak brew(3)
+  {"id": 191, "limit": 2000, "group": "Zamorak brew"}, // Zamorak brew(2)
+  {"id": 193, "limit": 2000, "group": "Zamorak brew"}, // Zamorak brew(1)
+  {"id": 197, "limit": 2000}, // Poison chalice
+  {"id": 199, "limit": 13000}, // Grimy guam leaf
+  {"id": 201, "limit": 13000}, // Grimy marrentill
+  {"id": 203, "limit": 13000}, // Grimy tarromin
+  {"id": 205, "limit": 13000}, // Grimy harralander
+  {"id": 207, "limit": 11000}, // Grimy ranarr weed
+  {"id": 209, "limit": 13000}, // Grimy irit leaf
+  {"id": 211, "limit": 13000}, // Grimy avantoe
+  {"id": 213, "limit": 13000}, // Grimy kwuarm
+  {"id": 215, "limit": 11000}, // Grimy cadantine
+  {"id": 217, "limit": 11000}, // Grimy dwarf weed
+  {"id": 219, "limit": 11000}, // Grimy torstol
+  {"id": 221, "limit": 13000}, // Eye of newt
+  {"id": 223, "limit": 13000}, // Red spiders' eggs
+  {"id": 225, "limit": 13000}, // Limpwurt root
+  {"id": 227, "limit": 13000}, // Vial of water
+  {"id": 229, "limit": 13000}, // Vial
+  {"id": 231, "limit": 13000}, // Snape grass
+  {"id": 233, "limit": 40, "tax_free": true}, // Pestle and mortar
+  {"id": 235, "limit": 13000}, // Unicorn horn dust
+  {"id": 237, "limit": 13000}, // Unicorn horn
+  {"id": 239, "limit": 13000}, // White berries
+  {"id": 241, "limit": 13000}, // Dragon scale dust
+  {"id": 243, "limit": 13000}, // Blue dragon scale
+  {"id": 245, "limit": 11000}, // Wine of Zamorak
+  {"id": 247, "limit": 13000}, // Jangerberries
+  {"id": 249, "limit": 13000}, // Guam leaf
+  {"id": 251, "limit": 13000}, // Marrentill
+  {"id": 253, "limit": 13000}, // Tarromin
+  {"id": 255, "limit": 13000}, // Harralander
+  {"id": 257, "limit": 11000}, // Ranarr weed
+  {"id": 259, "limit": 13000}, // Irit leaf
+  {"id": 261, "limit": 13000}, // Avantoe
+  {"id": 263, "limit": 13000}, // Kwuarm
+  {"id": 265, "limit": 11000}, // Cadantine
+  {"id": 267, "limit": 11000}, // Dwarf weed
+  {"id": 269, "limit": 11000}, // Torstol
+  {"id": 272, "limit": 15}, // Fish food
+  {"id": 273, "limit": 15}, // Poison (item)
+  {"id": 288, "limit": 15}, // Goblin mail
+  {"id": 299, "limit": 18000}, // Mithril seeds
+  {"id": 301, "limit": 40}, // Lobster pot
+  {"id": 303, "limit": 40}, // Small fishing net
+  {"id": 305, "limit": 40}, // Big fishing net
+  {"id": 307, "limit": 40}, // Fishing rod
+  {"id": 309, "limit": 40}, // Fly fishing rod
+  {"id": 311, "limit": 40}, // Harpoon
+  {"id": 313, "limit": 8000}, // Fishing bait
+  {"id": 314, "limit": 30000}, // Feather
+  {"id": 315, "limit": 6000, "tax_free": true}, // Shrimps
+  {"id": 317, "limit": 15000}, // Raw shrimps
+  {"id": 319, "limit": 15000}, // Anchovies
+  {"id": 321, "limit": 13000}, // Raw anchovies
+  {"id": 325, "limit": 6000}, // Sardine
+  {"id": 327, "limit": 15000}, // Raw sardine
+  {"id": 329, "limit": 6000, "tax_free": true}, // Salmon
+  {"id": 331, "limit": 15000}, // Raw salmon
+  {"id": 333, "limit": 6000}, // Trout
+  {"id": 335, "limit": 15000}, // Raw trout
+  {"id": 339, "limit": 6000}, // Cod
+  {"id": 341, "limit": 15000}, // Raw cod
+  {"id": 345, "limit": 15000}, // Raw herring
+  {"id": 347, "limit": 6000, "tax_free": true}, // Herring
+  {"id": 349, "limit": 15000}, // Raw pike
+  {"id": 351, "limit": 6000, "tax_free": true}, // Pike
+  {"id": 353, "limit": 15000}, // Raw mackerel
+  {"id": 355, "limit": 6000, "tax_free": true}, // Mackerel
+  {"id": 359, "limit": 15000}, // Raw tuna
+  {"id": 361, "limit": 6000, "tax_free": true}, // Tuna
+  {"id": 363, "limit": 15000}, // Raw bass
+  {"id": 365, "limit": 6000, "tax_free": true}, // Bass
+  {"id": 371, "limit": 15000}, // Raw swordfish
+  {"id": 373, "limit": 6000}, // Swordfish
+  {"id": 377, "limit": 15000}, // Raw lobster
+  {"id": 379, "limit": 6000, "tax_free": true}, // Lobster
+  {"id": 383, "limit": 15000}, // Raw shark
+  {"id": 385, "limit": 10000}, // Shark
+  {"id": 389, "limit": 15000}, // Raw manta ray
+  {"id": 391, "limit": 10000}, // Manta ray
+  {"id": 395, "limit": 15000}, // Raw sea turtle
+  {"id": 397, "limit": 10000}, // Sea turtle
+  {"id": 401, "limit": 13000}, // Seaweed
+  {"id": 403, "limit": 13000}, // Edible seaweed
+  {"id": 405, "limit": 50}, // Casket
+  {"id": 407, "limit": 11000}, // Oyster
+  {"id": 411, "limit": 11000}, // Oyster pearl
+  {"id": 413, "limit": 11000}, // Oyster pearls
+  {"id": 426, "limit": 150}, // Priest gown (top)
+  {"id": 428, "limit": 150}, // Priest gown (bottom)
+  {"id": 434, "limit": 13000}, // Clay
+  {"id": 436, "limit": 13000}, // Copper ore
+  {"id": 438, "limit": 13000}, // Tin ore
+  {"id": 440, "limit": 13000}, // Iron ore
+  {"id": 442, "limit": 13000}, // Silver ore
+  {"id": 444, "limit": 30000}, // Gold ore
+  {"id": 447, "limit": 13000}, // Mithril ore
+  {"id": 449, "limit": 4500}, // Adamantite ore
+  {"id": 451, "limit": 4500}, // Runite ore
+  {"id": 453, "limit": 13000}, // Coal
+  {"id": 464, "limit": 2000}, // Strange fruit
+  {"id": 526, "limit": 3000}, // Bones
+  {"id": 528, "limit": 3000}, // Burnt bones
+  {"id": 530, "limit": 3000}, // Bat bones
+  {"id": 532, "limit": 3000}, // Big bones
+  {"id": 534, "limit": 3000}, // Babydragon bones
+  {"id": 536, "limit": 7500}, // Dragon bones
+  {"id": 538, "limit": 125}, // Druid's robe
+  {"id": 540, "limit": 125}, // Druid's robe top
+  {"id": 542, "limit": 125}, // Monk's robe
+  {"id": 544, "limit": 125}, // Monk's robe top
+  {"id": 546, "limit": 125}, // Shade robe top
+  {"id": 548, "limit": 125}, // Shade robe
+  {"id": 554, "limit": 50000}, // Fire rune
+  {"id": 555, "limit": 50000}, // Water rune
+  {"id": 556, "limit": 50000}, // Air rune
+  {"id": 557, "limit": 50000}, // Earth rune
+  {"id": 558, "limit": 18000, "tax_free": true}, // Mind rune
+  {"id": 559, "limit": 18000}, // Body rune
+  {"id": 560, "limit": 25000}, // Death rune
+  {"id": 561, "limit": 18000}, // Nature rune
+  {"id": 562, "limit": 18000}, // Chaos rune
+  {"id": 563, "limit": 18000}, // Law rune
+  {"id": 564, "limit": 18000}, // Cosmic rune
+  {"id": 565, "limit": 25000}, // Blood rune
+  {"id": 566, "limit": 25000}, // Soul rune
+  {"id": 567, "limit": 10000}, // Unpowered orb
+  {"id": 569, "limit": 11000}, // Fire orb
+  {"id": 571, "limit": 11000}, // Water orb
+  {"id": 573, "limit": 11000}, // Air orb
+  {"id": 575, "limit": 11000}, // Earth orb
+  {"id": 577, "limit": 125}, // Blue wizard robe
+  {"id": 579, "limit": 125}, // Blue wizard hat
+  {"id": 581, "limit": 125}, // Black robe
+  {"id": 590, "limit": 40}, // Tinderbox
+  {"id": 592, "limit": 13000}, // Ashes
+  {"id": 596, "limit": 40}, // Unlit torch
+  {"id": 621, "limit": 18000}, // Ship ticket
+  {"id": 626, "limit": 150}, // Pink boots
+  {"id": 628, "limit": 150}, // Green boots
+  {"id": 630, "limit": 150}, // Blue boots
+  {"id": 632, "limit": 150}, // Cream boots
+  {"id": 634, "limit": 150}, // Turquoise boots
+  {"id": 636, "limit": 150}, // Pink robe top
+  {"id": 638, "limit": 150}, // Green robe top
+  {"id": 640, "limit": 150}, // Blue robe top
+  {"id": 642, "limit": 150}, // Cream robe top
+  {"id": 644, "limit": 150}, // Turquoise robe top
+  {"id": 646, "limit": 150}, // Pink robe bottoms
+  {"id": 648, "limit": 150}, // Green robe bottoms
+  {"id": 650, "limit": 150}, // Blue robe bottoms
+  {"id": 652, "limit": 150}, // Cream robe bottoms
+  {"id": 654, "limit": 150}, // Turquoise robe bottoms
+  {"id": 656, "limit": 150}, // Pink hat
+  {"id": 658, "limit": 150}, // Green hat
+  {"id": 660, "limit": 150}, // Blue hat
+  {"id": 662, "limit": 150}, // Cream hat
+  {"id": 664, "limit": 150}, // Turquoise hat
+  {"id": 751, "limit": 150}, // Gnomeball
+  {"id": 753, "limit": 600}, // Cadava berries
+  {"id": 800, "limit": 7000}, // Bronze thrownaxe
+  {"id": 801, "limit": 7000}, // Iron thrownaxe
+  {"id": 802, "limit": 7000}, // Steel thrownaxe
+  {"id": 803, "limit": 7000}, // Mithril thrownaxe
+  {"id": 804, "limit": 11000}, // Adamant thrownaxe
+  {"id": 805, "limit": 11000}, // Rune thrownaxe
+  {"id": 806, "limit": 7000, "tax_free": true}, // Bronze dart
+  {"id": 807, "limit": 7000, "tax_free": true}, // Iron dart
+  {"id": 808, "limit": 7000, "tax_free": true}, // Steel dart
+  {"id": 809, "limit": 7000}, // Mithril dart
+  {"id": 810, "limit": 11000}, // Adamant dart
+  {"id": 811, "limit": 11000}, // Rune dart
+  {"id": 812, "limit": 7000}, // Bronze dart(p)
+  {"id": 813, "limit": 7000}, // Iron dart (p)
+  {"id": 814, "limit": 7000}, // Steel dart(p)
+  {"id": 815, "limit": 7000}, // Mithril dart(p)
+  {"id": 816, "limit": 11000}, // Adamant dart(p)
+  {"id": 817, "limit": 11000}, // Rune dart(p)
+  {"id": 819, "limit": 13000}, // Bronze dart tip
+  {"id": 820, "limit": 13000}, // Iron dart tip
+  {"id": 821, "limit": 13000}, // Steel dart tip
+  {"id": 822, "limit": 20000}, // Mithril dart tip
+  {"id": 823, "limit": 20000}, // Adamant dart tip
+  {"id": 824, "limit": 11000}, // Rune dart tip
+  {"id": 825, "limit": 7000}, // Bronze javelin
+  {"id": 826, "limit": 7000}, // Iron javelin
+  {"id": 827, "limit": 7000}, // Steel javelin
+  {"id": 828, "limit": 7000}, // Mithril javelin
+  {"id": 829, "limit": 11000}, // Adamant javelin
+  {"id": 830, "limit": 11000}, // Rune javelin
+  {"id": 831, "limit": 7000}, // Bronze javelin(p)
+  {"id": 832, "limit": 7000}, // Iron javelin(p)
+  {"id": 833, "limit": 7000}, // Steel javelin(p)
+  {"id": 834, "limit": 7000}, // Mithril javelin(p)
+  {"id": 835, "limit": 11000}, // Adamant javelin(p)
+  {"id": 836, "limit": 7000}, // Rune javelin(p)
+  {"id": 837, "limit": 125}, // Crossbow
+  {"id": 839, "limit": 18000}, // Longbow
+  {"id": 841, "limit": 18000}, // Shortbow
+  {"id": 843, "limit": 18000}, // Oak shortbow
+  {"id": 845, "limit": 18000}, // Oak longbow
+  {"id": 847, "limit": 18000}, // Willow longbow
+  {"id": 849, "limit": 18000}, // Willow shortbow
+  {"id": 851, "limit": 18000}, // Maple longbow
+  {"id": 853, "limit": 18000}, // Maple shortbow
+  {"id": 855, "limit": 18000}, // Yew longbow
+  {"id": 857, "limit": 18000}, // Yew shortbow
+  {"id": 859, "limit": 18000}, // Magic longbow
+  {"id": 861, "limit": 18000}, // Magic shortbow
+  {"id": 863, "limit": 7000}, // Iron knife
+  {"id": 864, "limit": 7000}, // Bronze knife
+  {"id": 865, "limit": 7000}, // Steel knife
+  {"id": 866, "limit": 7000}, // Mithril knife
+  {"id": 867, "limit": 11000}, // Adamant knife
+  {"id": 868, "limit": 11000}, // Rune knife
+  {"id": 869, "limit": 7000}, // Black knife
+  {"id": 870, "limit": 7000}, // Bronze knife(p)
+  {"id": 871, "limit": 7000}, // Iron knife(p)
+  {"id": 872, "limit": 7000}, // Steel knife(p)
+  {"id": 873, "limit": 7000}, // Mithril knife(p)
+  {"id": 874, "limit": 7000}, // Black knife(p)
+  {"id": 875, "limit": 11000}, // Adamant knife(p)
+  {"id": 876, "limit": 7000}, // Rune knife(p)
+  {"id": 877, "limit": 7000}, // Bronze bolts
+  {"id": 878, "limit": 11000}, // Bronze bolts (p)
+  {"id": 879, "limit": 11000}, // Opal bolts
+  {"id": 880, "limit": 11000}, // Pearl bolts
+  {"id": 881, "limit": 7000}, // Barbed bolts
+  {"id": 882, "limit": 7000, "tax_free": true}, // Bronze arrow
+  {"id": 883, "limit": 7000}, // Bronze arrow(p)
+  {"id": 884, "limit": 7000, "tax_free": true}, // Iron arrow
+  {"id": 885, "limit": 7000}, // Iron arrow(p)
+  {"id": 886, "limit": 7000, "tax_free": true}, // Steel arrow
+  {"id": 887, "limit": 7000}, // Steel arrow(p)
+  {"id": 888, "limit": 7000}, // Mithril arrow
+  {"id": 889, "limit": 7000}, // Mithril arrow(p)
+  {"id": 890, "limit": 11000}, // Adamant arrow
+  {"id": 891, "limit": 11000}, // Adamant arrow(p)
+  {"id": 892, "limit": 11000}, // Rune arrow
+  {"id": 893, "limit": 11000}, // Rune arrow(p)
+  {"id": 946, "limit": 40}, // Knife
+  {"id": 948, "limit": 18000}, // Bear fur
+  {"id": 950, "limit": 18000}, // Silk
+  {"id": 952, "limit": 40, "tax_free": true}, // Spade
+  {"id": 954, "limit": 250}, // Rope
+  {"id": 958, "limit": 18000}, // Grey wolf fur
+  {"id": 960, "limit": 13000}, // Plank
+  {"id": 962, "limit": 4}, // Christmas cracker
+  {"id": 970, "limit": 13000}, // Papyrus
+  {"id": 973, "limit": 13000}, // Charcoal
+  {"id": 975, "limit": 15}, // Machete
+  {"id": 981, "limit": 50}, // Disk of Returning
+  {"id": 983, "limit": 15}, // Brass key
+  {"id": 985, "limit": 11000}, // Tooth half of key
+  {"id": 987, "limit": 11000}, // Loop half of key
+  {"id": 989, "limit": 11000}, // Crystal key
+  {"id": 991, "limit": 11000}, // Muddy key
+  {"id": 993, "limit": 11000}, // Sinister key
+  {"id": 1005, "limit": 150}, // White apron
+  {"id": 1007, "limit": 150}, // Red cape
+  {"id": 1009, "limit": 150}, // Brass necklace
+  {"id": 1011, "limit": 150}, // Blue skirt
+  {"id": 1013, "limit": 150}, // Pink skirt
+  {"id": 1015, "limit": 150}, // Black skirt
+  {"id": 1017, "limit": 125}, // Wizard hat
+  {"id": 1019, "limit": 150}, // Black cape
+  {"id": 1021, "limit": 150}, // Blue cape
+  {"id": 1023, "limit": 150}, // Yellow cape
+  {"id": 1025, "limit": 150}, // Right eye patch
+  {"id": 1027, "limit": 150}, // Green cape
+  {"id": 1029, "limit": 150}, // Purple cape
+  {"id": 1031, "limit": 150}, // Orange cape
+  {"id": 1033, "limit": 15}, // Zamorak monk bottom
+  {"id": 1035, "limit": 15}, // Zamorak monk top
+  {"id": 1038, "limit": 5}, // Red partyhat
+  {"id": 1040, "limit": 5}, // Yellow partyhat
+  {"id": 1042, "limit": 5}, // Blue partyhat
+  {"id": 1044, "limit": 5}, // Green partyhat
+  {"id": 1046, "limit": 5}, // Purple partyhat
+  {"id": 1048, "limit": 5}, // White partyhat
+  {"id": 1050, "limit": 5}, // Santa hat
+  {"id": 1053, "limit": 5}, // Green halloween mask
+  {"id": 1055, "limit": 5}, // Blue halloween mask
+  {"id": 1057, "limit": 5}, // Red halloween mask
+  {"id": 1059, "limit": 125}, // Leather gloves
+  {"id": 1061, "limit": 125}, // Leather boots
+  {"id": 1063, "limit": 125}, // Leather vambraces
+  {"id": 1065, "limit": 125}, // Green d'hide vambraces
+  {"id": 1067, "limit": 125}, // Iron platelegs
+  {"id": 1069, "limit": 125}, // Steel platelegs
+  {"id": 1071, "limit": 125}, // Mithril platelegs
+  {"id": 1073, "limit": 125}, // Adamant platelegs
+  {"id": 1075, "limit": 125}, // Bronze platelegs
+  {"id": 1077, "limit": 125}, // Black platelegs
+  {"id": 1079, "limit": 70}, // Rune platelegs
+  {"id": 1081, "limit": 125}, // Iron plateskirt
+  {"id": 1083, "limit": 125}, // Steel plateskirt
+  {"id": 1085, "limit": 125}, // Mithril plateskirt
+  {"id": 1087, "limit": 125}, // Bronze plateskirt
+  {"id": 1089, "limit": 125}, // Black plateskirt
+  {"id": 1091, "limit": 125}, // Adamant plateskirt
+  {"id": 1093, "limit": 70}, // Rune plateskirt
+  {"id": 1095, "limit": 125}, // Leather chaps
+  {"id": 1097, "limit": 125}, // Studded chaps
+  {"id": 1099, "limit": 125}, // Green d'hide chaps
+  {"id": 1101, "limit": 125}, // Iron chainbody
+  {"id": 1103, "limit": 125}, // Bronze chainbody
+  {"id": 1105, "limit": 125}, // Steel chainbody
+  {"id": 1107, "limit": 125}, // Black chainbody
+  {"id": 1109, "limit": 125}, // Mithril chainbody
+  {"id": 1111, "limit": 125}, // Adamant chainbody
+  {"id": 1113, "limit": 70}, // Rune chainbody
+  {"id": 1115, "limit": 125}, // Iron platebody
+  {"id": 1117, "limit": 125}, // Bronze platebody
+  {"id": 1119, "limit": 125}, // Steel platebody
+  {"id": 1121, "limit": 125}, // Mithril platebody
+  {"id": 1123, "limit": 125}, // Adamant platebody
+  {"id": 1125, "limit": 125}, // Black platebody
+  {"id": 1127, "limit": 70}, // Rune platebody
+  {"id": 1129, "limit": 125}, // Leather body
+  {"id": 1131, "limit": 125}, // Hardleather body
+  {"id": 1133, "limit": 125}, // Studded body
+  {"id": 1135, "limit": 125}, // Green d'hide body
+  {"id": 1137, "limit": 125}, // Iron med helm
+  {"id": 1139, "limit": 125}, // Bronze med helm
+  {"id": 1141, "limit": 125}, // Steel med helm
+  {"id": 1143, "limit": 125}, // Mithril med helm
+  {"id": 1145, "limit": 125}, // Adamant med helm
+  {"id": 1147, "limit": 70}, // Rune med helm
+  {"id": 1149, "limit": 8}, // Dragon med helm
+  {"id": 1151, "limit": 125}, // Black med helm
+  {"id": 1153, "limit": 125}, // Iron full helm
+  {"id": 1155, "limit": 125}, // Bronze full helm
+  {"id": 1157, "limit": 125}, // Steel full helm
+  {"id": 1159, "limit": 125}, // Mithril full helm
+  {"id": 1161, "limit": 125}, // Adamant full helm
+  {"id": 1163, "limit": 70}, // Rune full helm
+  {"id": 1165, "limit": 125}, // Black full helm
+  {"id": 1167, "limit": 125}, // Leather cowl
+  {"id": 1169, "limit": 125}, // Coif
+  {"id": 1171, "limit": 125}, // Wooden shield
+  {"id": 1173, "limit": 125}, // Bronze sq shield
+  {"id": 1175, "limit": 125}, // Iron sq shield
+  {"id": 1177, "limit": 125}, // Steel sq shield
+  {"id": 1179, "limit": 125}, // Black sq shield
+  {"id": 1181, "limit": 125}, // Mithril sq shield
+  {"id": 1183, "limit": 125}, // Adamant sq shield
+  {"id": 1185, "limit": 70}, // Rune sq shield
+  {"id": 1187, "limit": 70}, // Dragon sq shield
+  {"id": 1189, "limit": 125}, // Bronze kiteshield
+  {"id": 1191, "limit": 125}, // Iron kiteshield
+  {"id": 1193, "limit": 125}, // Steel kiteshield
+  {"id": 1195, "limit": 125}, // Black kiteshield
+  {"id": 1197, "limit": 125}, // Mithril kiteshield
+  {"id": 1199, "limit": 125}, // Adamant kiteshield
+  {"id": 1201, "limit": 70}, // Rune kiteshield
+  {"id": 1203, "limit": 125}, // Iron dagger
+  {"id": 1205, "limit": 125}, // Bronze dagger
+  {"id": 1207, "limit": 125}, // Steel dagger
+  {"id": 1209, "limit": 125}, // Mithril dagger
+  {"id": 1211, "limit": 125}, // Adamant dagger
+  {"id": 1213, "limit": 70}, // Rune dagger
+  {"id": 1215, "limit": 70}, // Dragon dagger
+  {"id": 1217, "limit": 125}, // Black dagger
+  {"id": 1219, "limit": 125}, // Iron dagger(p)
+  {"id": 1221, "limit": 125}, // Bronze dagger(p)
+  {"id": 1223, "limit": 125}, // Steel dagger(p)
+  {"id": 1225, "limit": 125}, // Mithril dagger(p)
+  {"id": 1227, "limit": 125}, // Adamant dagger(p)
+  {"id": 1229, "limit": 70}, // Rune dagger(p)
+  {"id": 1231, "limit": 70}, // Dragon dagger(p)
+  {"id": 1233, "limit": 125}, // Black dagger(p)
+  {"id": 1237, "limit": 125}, // Bronze spear
+  {"id": 1239, "limit": 125}, // Iron spear
+  {"id": 1241, "limit": 125}, // Steel spear
+  {"id": 1243, "limit": 125}, // Mithril spear
+  {"id": 1245, "limit": 125}, // Adamant spear
+  {"id": 1247, "limit": 70}, // Rune spear
+  {"id": 1249, "limit": 70}, // Dragon spear
+  {"id": 1251, "limit": 125}, // Bronze spear(p)
+  {"id": 1253, "limit": 125}, // Iron spear(p)
+  {"id": 1255, "limit": 125}, // Steel spear(p)
+  {"id": 1257, "limit": 125}, // Mithril spear(p)
+  {"id": 1259, "limit": 125}, // Adamant spear(p)
+  {"id": 1261, "limit": 70}, // Rune spear(p)
+  {"id": 1263, "limit": 70}, // Dragon spear(p)
+  {"id": 1265, "limit": 40}, // Bronze pickaxe
+  {"id": 1267, "limit": 40}, // Iron pickaxe
+  {"id": 1269, "limit": 40}, // Steel pickaxe
+  {"id": 1271, "limit": 40}, // Adamant pickaxe
+  {"id": 1273, "limit": 40}, // Mithril pickaxe
+  {"id": 1275, "limit": 40}, // Rune pickaxe
+  {"id": 1277, "limit": 125}, // Bronze shortsword
+  {"id": 1279, "limit": 125}, // Iron shortsword
+  {"id": 1281, "limit": 125}, // Steel shortsword
+  {"id": 1283, "limit": 125}, // Black shortsword
+  {"id": 1285, "limit": 125}, // Mithril shortsword
+  {"id": 1287, "limit": 125}, // Adamant shortsword
+  {"id": 1289, "limit": 70}, // Rune shortsword
+  {"id": 1291, "limit": 125}, // Bronze longsword
+  {"id": 1293, "limit": 125}, // Iron longsword
+  {"id": 1295, "limit": 125}, // Steel longsword
+  {"id": 1297, "limit": 125}, // Black longsword
+  {"id": 1299, "limit": 125}, // Mithril longsword
+  {"id": 1301, "limit": 125}, // Adamant longsword
+  {"id": 1303, "limit": 70}, // Rune longsword
+  {"id": 1305, "limit": 70}, // Dragon longsword
+  {"id": 1307, "limit": 125}, // Bronze 2h sword
+  {"id": 1309, "limit": 125}, // Iron 2h sword
+  {"id": 1311, "limit": 125}, // Steel 2h sword
+  {"id": 1313, "limit": 125}, // Black 2h sword
+  {"id": 1315, "limit": 125}, // Mithril 2h sword
+  {"id": 1317, "limit": 125}, // Adamant 2h sword
+  {"id": 1319, "limit": 70}, // Rune 2h sword
+  {"id": 1321, "limit": 125}, // Bronze scimitar
+  {"id": 1323, "limit": 125}, // Iron scimitar
+  {"id": 1325, "limit": 125}, // Steel scimitar
+  {"id": 1327, "limit": 125}, // Black scimitar
+  {"id": 1329, "limit": 125}, // Mithril scimitar
+  {"id": 1331, "limit": 125}, // Adamant scimitar
+  {"id": 1333, "limit": 70}, // Rune scimitar
+  {"id": 1335, "limit": 125}, // Iron warhammer
+  {"id": 1337, "limit": 125}, // Bronze warhammer
+  {"id": 1339, "limit": 125}, // Steel warhammer
+  {"id": 1341, "limit": 125}, // Black warhammer
+  {"id": 1343, "limit": 125}, // Mithril warhammer
+  {"id": 1345, "limit": 125}, // Adamant warhammer
+  {"id": 1347, "limit": 70}, // Rune warhammer
+  {"id": 1349, "limit": 40}, // Iron axe
+  {"id": 1351, "limit": 40}, // Bronze axe
+  {"id": 1353, "limit": 40}, // Steel axe
+  {"id": 1355, "limit": 40}, // Mithril axe
+  {"id": 1357, "limit": 40}, // Adamant axe
+  {"id": 1359, "limit": 40}, // Rune axe
+  {"id": 1361, "limit": 40}, // Black axe
+  {"id": 1363, "limit": 125}, // Iron battleaxe
+  {"id": 1365, "limit": 125}, // Steel battleaxe
+  {"id": 1367, "limit": 125}, // Black battleaxe
+  {"id": 1369, "limit": 125}, // Mithril battleaxe
+  {"id": 1371, "limit": 125}, // Adamant battleaxe
+  {"id": 1373, "limit": 70}, // Rune battleaxe
+  {"id": 1375, "limit": 125}, // Bronze battleaxe
+  {"id": 1377, "limit": 70}, // Dragon battleaxe
+  {"id": 1379, "limit": 125}, // Staff
+  {"id": 1381, "limit": 125}, // Staff of air
+  {"id": 1383, "limit": 125}, // Staff of water
+  {"id": 1385, "limit": 125}, // Staff of earth
+  {"id": 1387, "limit": 125}, // Staff of fire
+  {"id": 1389, "limit": 125}, // Magic staff
+  {"id": 1391, "limit": 11000}, // Battlestaff
+  {"id": 1393, "limit": 18000}, // Fire battlestaff
+  {"id": 1395, "limit": 18000}, // Water battlestaff
+  {"id": 1397, "limit": 18000}, // Air battlestaff
+  {"id": 1399, "limit": 18000}, // Earth battlestaff
+  {"id": 1401, "limit": 18000}, // Mystic fire staff
+  {"id": 1403, "limit": 18000}, // Mystic water staff
+  {"id": 1405, "limit": 18000}, // Mystic air staff
+  {"id": 1407, "limit": 18000}, // Mystic earth staff
+  {"id": 1420, "limit": 125}, // Iron mace
+  {"id": 1422, "limit": 125}, // Bronze mace
+  {"id": 1424, "limit": 125}, // Steel mace
+  {"id": 1426, "limit": 125}, // Black mace
+  {"id": 1428, "limit": 125}, // Mithril mace
+  {"id": 1430, "limit": 125}, // Adamant mace
+  {"id": 1432, "limit": 70}, // Rune mace
+  {"id": 1434, "limit": 70}, // Dragon mace
+  {"id": 1436, "limit": 20000}, // Rune essence
+  {"id": 1438, "limit": 11000}, // Air talisman
+  {"id": 1440, "limit": 11000}, // Earth talisman
+  {"id": 1442, "limit": 11000}, // Fire talisman
+  {"id": 1444, "limit": 11000}, // Water talisman
+  {"id": 1446, "limit": 11000}, // Body talisman
+  {"id": 1448, "limit": 11000}, // Mind talisman
+  {"id": 1452, "limit": 11000}, // Chaos talisman
+  {"id": 1454, "limit": 11000}, // Cosmic talisman
+  {"id": 1456, "limit": 11000}, // Death talisman
+  {"id": 1462, "limit": 11000}, // Nature talisman
+  {"id": 1464, "limit": 18000}, // Archery ticket
+  {"id": 1470, "limit": 11000}, // Red bead
+  {"id": 1472, "limit": 11000}, // Yellow bead
+  {"id": 1474, "limit": 11000}, // Black bead
+  {"id": 1476, "limit": 11000}, // White bead
+  {"id": 1478, "limit": 5}, // Amulet of accuracy
+  {"id": 1511, "limit": 15000}, // Logs
+  {"id": 1513, "limit": 12000}, // Magic logs
+  {"id": 1515, "limit": 12000}, // Yew logs
+  {"id": 1517, "limit": 15000}, // Maple logs
+  {"id": 1519, "limit": 15000}, // Willow logs
+  {"id": 1521, "limit": 15000}, // Oak logs
+  {"id": 1523, "limit": 250}, // Lockpick
+  {"id": 1539, "limit": 13000}, // Steel nails
+  {"id": 1540, "limit": 125}, // Anti-dragon shield
+  {"id": 1550, "limit": 11000}, // Garlic
+  {"id": 1552, "limit": 15}, // Seasoned sardine
+  {"id": 1573, "limit": 15}, // Doogle leaves
+  {"id": 1592, "limit": 40}, // Ring mould
+  {"id": 1595, "limit": 40}, // Amulet mould
+  {"id": 1597, "limit": 40}, // Necklace mould
+  {"id": 1599, "limit": 40}, // Holy mould
+  {"id": 1601, "limit": 11000}, // Diamond
+  {"id": 1603, "limit": 13000}, // Ruby
+  {"id": 1605, "limit": 13000}, // Emerald
+  {"id": 1607, "limit": 13000}, // Sapphire
+  {"id": 1609, "limit": 13000}, // Opal
+  {"id": 1611, "limit": 13000}, // Jade
+  {"id": 1613, "limit": 11000}, // Red topaz
+  {"id": 1615, "limit": 11000}, // Dragonstone
+  {"id": 1617, "limit": 10000}, // Uncut diamond
+  {"id": 1619, "limit": 10000}, // Uncut ruby
+  {"id": 1621, "limit": 10000}, // Uncut emerald
+  {"id": 1623, "limit": 10000}, // Uncut sapphire
+  {"id": 1625, "limit": 10000}, // Uncut opal
+  {"id": 1627, "limit": 10000}, // Uncut jade
+  {"id": 1629, "limit": 10000}, // Uncut red topaz
+  {"id": 1631, "limit": 10000}, // Uncut dragonstone
+  {"id": 1635, "limit": 18000}, // Gold ring
+  {"id": 1637, "limit": 10000}, // Sapphire ring
+  {"id": 1639, "limit": 10000}, // Emerald ring
+  {"id": 1641, "limit": 10000}, // Ruby ring
+  {"id": 1643, "limit": 10000}, // Diamond ring
+  {"id": 1645, "limit": 10000}, // Dragonstone ring
+  {"id": 1654, "limit": 18000}, // Gold necklace
+  {"id": 1656, "limit": 18000}, // Sapphire necklace
+  {"id": 1658, "limit": 18000}, // Emerald necklace
+  {"id": 1660, "limit": 18000}, // Ruby necklace
+  {"id": 1662, "limit": 18000}, // Diamond necklace
+  {"id": 1664, "limit": 10000}, // Dragon necklace
+  {"id": 1673, "limit": 18000}, // Gold amulet (u)
+  {"id": 1675, "limit": 10000}, // Sapphire amulet (u)
+  {"id": 1677, "limit": 10000}, // Emerald amulet (u)
+  {"id": 1679, "limit": 10000}, // Ruby amulet (u)
+  {"id": 1681, "limit": 10000}, // Diamond amulet (u)
+  {"id": 1683, "limit": 10000}, // Dragonstone amulet (u)
+  {"id": 1692, "limit": 18000}, // Gold amulet
+  {"id": 1694, "limit": 10000}, // Sapphire amulet
+  {"id": 1696, "limit": 10000}, // Emerald amulet
+  {"id": 1698, "limit": 10000}, // Ruby amulet
+  {"id": 1700, "limit": 10000}, // Diamond amulet
+  {"id": 1702, "limit": 10000}, // Dragonstone amulet
+  {"id": 1704, "limit": 10000}, // Amulet of glory
+  {"id": 1712, "limit": 10000}, // Amulet of glory(4)
+  {"id": 1714, "limit": 10000}, // Unstrung symbol
+  {"id": 1716, "limit": 10000}, // Unblessed symbol
+  {"id": 1718, "limit": 125}, // Holy symbol
+  {"id": 1720, "limit": 10000}, // Unstrung emblem
+  {"id": 1722, "limit": 10000}, // Unpowered symbol
+  {"id": 1724, "limit": 125}, // Unholy symbol
+  {"id": 1725, "limit": 125}, // Amulet of strength
+  {"id": 1727, "limit": 125}, // Amulet of magic
+  {"id": 1729, "limit": 125}, // Amulet of defence
+  {"id": 1731, "limit": 125}, // Amulet of power
+  {"id": 1733, "limit": 40, "tax_free": true}, // Needle
+  {"id": 1734, "limit": 18000}, // Thread
+  {"id": 1735, "limit": 40, "tax_free": true}, // Shears
+  {"id": 1737, "limit": 13000}, // Wool
+  {"id": 1739, "limit": 13000}, // Cowhide
+  {"id": 1741, "limit": 13000}, // Leather
+  {"id": 1743, "limit": 13000}, // Hard leather
+  {"id": 1745, "limit": 13000}, // Green dragon leather
+  {"id": 1747, "limit": 11000}, // Black dragonhide
+  {"id": 1749, "limit": 11000}, // Red dragonhide
+  {"id": 1751, "limit": 13000}, // Blue dragonhide
+  {"id": 1753, "limit": 13000}, // Green dragonhide
+  {"id": 1755, "limit": 40, "tax_free": true}, // Chisel
+  {"id": 1757, "limit": 40}, // Brown apron
+  {"id": 1759, "limit": 13000}, // Ball of wool
+  {"id": 1761, "limit": 13000}, // Soft clay
+  {"id": 1763, "limit": 150}, // Red dye
+  {"id": 1765, "limit": 150}, // Yellow dye
+  {"id": 1767, "limit": 150}, // Blue dye
+  {"id": 1769, "limit": 150}, // Orange dye
+  {"id": 1771, "limit": 150}, // Green dye
+  {"id": 1773, "limit": 150}, // Purple dye
+  {"id": 1775, "limit": 13000}, // Molten glass
+  {"id": 1777, "limit": 13000}, // Bow string
+  {"id": 1779, "limit": 13000}, // Flax
+  {"id": 1781, "limit": 13000}, // Soda ash
+  {"id": 1783, "limit": 13000}, // Bucket of sand
+  {"id": 1785, "limit": 40, "tax_free": true}, // Glassblowing pipe
+  {"id": 1787, "limit": 10000}, // Unfired pot
+  {"id": 1789, "limit": 10000}, // Unfired pie dish
+  {"id": 1791, "limit": 10000}, // Unfired bowl
+  {"id": 1793, "limit": 11000}, // Woad leaf
+  {"id": 1794, "limit": 15}, // Bronze wire
+  {"id": 1823, "limit": 2000}, // Waterskin(4)
+  {"id": 1831, "limit": 10000}, // Waterskin(0)
+  {"id": 1833, "limit": 150}, // Desert shirt
+  {"id": 1835, "limit": 150}, // Desert robe
+  {"id": 1837, "limit": 150}, // Desert boots
+  {"id": 1854, "limit": 18000}, // Shantay pass (item)
+  {"id": 1859, "limit": 11000}, // Raw ugthanki meat
+  {"id": 1861, "limit": 11000}, // Ugthanki meat
+  {"id": 1865, "limit": 11000}, // Pitta bread
+  {"id": 1869, "limit": 11000}, // Chopped tomato
+  {"id": 1871, "limit": 11000}, // Chopped onion
+  {"id": 1873, "limit": 11000}, // Chopped ugthanki
+  {"id": 1875, "limit": 11000}, // Onion & tomato
+  {"id": 1877, "limit": 11000}, // Ugthanki & onion
+  {"id": 1879, "limit": 11000}, // Ugthanki & tomato
+  {"id": 1881, "limit": 11000}, // Kebab mix
+  {"id": 1885, "limit": 10000}, // Ugthanki kebab
+  {"id": 1887, "limit": 40}, // Cake tin
+  {"id": 1891, "limit": 6000, "tax_free": true}, // Cake
+  {"id": 1897, "limit": 6000}, // Chocolate cake
+  {"id": 1905, "limit": 2000}, // Asgarnian ale
+  {"id": 1907, "limit": 2000}, // Wizard's mind bomb
+  {"id": 1909, "limit": 2000}, // Greenman's ale
+  {"id": 1911, "limit": 2000}, // Dragon bitter
+  {"id": 1913, "limit": 2000}, // Dwarven stout
+  {"id": 1915, "limit": 2000}, // Grog
+  {"id": 1917, "limit": 2000}, // Beer
+  {"id": 1919, "limit": 10000}, // Beer glass
+  {"id": 1921, "limit": 13000}, // Bowl of water
+  {"id": 1923, "limit": 13000}, // Bowl
+  {"id": 1925, "limit": 13000}, // Bucket
+  {"id": 1927, "limit": 13000}, // Bucket of milk
+  {"id": 1929, "limit": 13000}, // Bucket of water
+  {"id": 1931, "limit": 13000}, // Pot
+  {"id": 1933, "limit": 13000}, // Pot of flour
+  {"id": 1935, "limit": 13000}, // Jug
+  {"id": 1937, "limit": 13000}, // Jug of water
+  {"id": 1939, "limit": 13000}, // Swamp tar
+  {"id": 1941, "limit": 13000}, // Swamp paste
+  {"id": 1942, "limit": 13000}, // Potato
+  {"id": 1944, "limit": 13000}, // Egg
+  {"id": 1947, "limit": 13000}, // Grain
+  {"id": 1949, "limit": 150}, // Chef's hat
+  {"id": 1951, "limit": 13000}, // Redberries
+  {"id": 1953, "limit": 13000}, // Pastry dough
+  {"id": 1955, "limit": 13000}, // Cooking apple
+  {"id": 1957, "limit": 13000}, // Onion
+  {"id": 1959, "limit": 50}, // Pumpkin
+  {"id": 1961, "limit": 50}, // Easter egg
+  {"id": 1963, "limit": 13000}, // Banana
+  {"id": 1965, "limit": 6000}, // Cabbage
+  {"id": 1969, "limit": 50}, // Spinach roll
+  {"id": 1971, "limit": 6000}, // Kebab
+  {"id": 1973, "limit": 13000}, // Chocolate bar
+  {"id": 1975, "limit": 13000}, // Chocolate dust
+  {"id": 1978, "limit": 2000}, // Cup of tea
+  {"id": 1980, "limit": 13000}, // Empty cup
+  {"id": 1982, "limit": 13000}, // Tomato
+  {"id": 1985, "limit": 13000}, // Cheese
+  {"id": 1987, "limit": 20000}, // Grapes
+  {"id": 1989, "limit": 50}, // Half full wine jug
+  {"id": 1993, "limit": 6000}, // Jug of wine
+  {"id": 2003, "limit": 10000}, // Stew
+  {"id": 2007, "limit": 11000}, // Spice
+  {"id": 2011, "limit": 10000}, // Curry
+  {"id": 2015, "limit": 13000}, // Vodka
+  {"id": 2017, "limit": 13000}, // Whisky
+  {"id": 2019, "limit": 13000}, // Gin
+  {"id": 2021, "limit": 13000}, // Brandy
+  {"id": 2023, "limit": 15}, // Cocktail guide
+  {"id": 2025, "limit": 40}, // Cocktail shaker
+  {"id": 2026, "limit": 13000}, // Cocktail glass
+  {"id": 2028, "limit": 2000}, // Premade blurb' sp.
+  {"id": 2030, "limit": 2000}, // Premade choc s'dy
+  {"id": 2032, "limit": 2000}, // Premade dr' dragon
+  {"id": 2034, "limit": 2000}, // Premade fr' blast
+  {"id": 2036, "limit": 2000}, // Premade p' punch
+  {"id": 2038, "limit": 2000}, // Premade sgg
+  {"id": 2040, "limit": 2000}, // Premade wiz blz'd
+  {"id": 2048, "limit": 2000}, // Pineapple punch
+  {"id": 2054, "limit": 2000}, // Wizard blizzard
+  {"id": 2064, "limit": 2000}, // Blurberry special
+  {"id": 2074, "limit": 2000}, // Choc saturday
+  {"id": 2080, "limit": 2000}, // Short green guy
+  {"id": 2084, "limit": 2000}, // Fruit blast
+  {"id": 2092, "limit": 2000}, // Drunk dragon
+  {"id": 2102, "limit": 13000}, // Lemon
+  {"id": 2104, "limit": 13000}, // Lemon chunks
+  {"id": 2106, "limit": 13000}, // Lemon slices
+  {"id": 2108, "limit": 13000}, // Orange
+  {"id": 2110, "limit": 13000}, // Orange chunks
+  {"id": 2112, "limit": 13000}, // Orange slices
+  {"id": 2114, "limit": 13000}, // Pineapple
+  {"id": 2116, "limit": 13000}, // Pineapple chunks
+  {"id": 2118, "limit": 13000}, // Pineapple ring
+  {"id": 2120, "limit": 13000}, // Lime
+  {"id": 2122, "limit": 13000}, // Lime chunks
+  {"id": 2124, "limit": 13000}, // Lime slices
+  {"id": 2126, "limit": 13000}, // Dwellberries
+  {"id": 2128, "limit": 13000}, // Equa leaves
+  {"id": 2130, "limit": 13000}, // Pot of cream
+  {"id": 2132, "limit": 13000}, // Raw beef
+  {"id": 2134, "limit": 13000}, // Raw rat meat
+  {"id": 2136, "limit": 13000}, // Raw bear meat
+  {"id": 2138, "limit": 13000}, // Raw chicken
+  {"id": 2140, "limit": 6000, "tax_free": true}, // Cooked chicken
+  {"id": 2142, "limit": 6000, "tax_free": true}, // Cooked meat
+  {"id": 2150, "limit": 13000}, // Swamp toad (item)
+  {"id": 2152, "limit": 13000}, // Toad's legs
+  {"id": 2162, "limit": 13000}, // King worm
+  {"id": 2164, "limit": 40}, // Batta tin
+  {"id": 2165, "limit": 40}, // Crunchy tray
+  {"id": 2166, "limit": 40}, // Gnomebowl mould
+  {"id": 2167, "limit": 15}, // Gianne's cook book
+  {"id": 2169, "limit": 13000}, // Gnome spice
+  {"id": 2171, "limit": 13000}, // Gianne dough
+  {"id": 2185, "limit": 6000}, // Chocolate bomb
+  {"id": 2187, "limit": 6000}, // Tangled toad's legs
+  {"id": 2191, "limit": 6000}, // Worm hole
+  {"id": 2195, "limit": 6000}, // Veg ball
+  {"id": 2205, "limit": 6000}, // Worm crunchies
+  {"id": 2209, "limit": 6000}, // Chocchip crunchies
+  {"id": 2213, "limit": 6000}, // Spicy crunchies
+  {"id": 2217, "limit": 6000}, // Toad crunchies
+  {"id": 2219, "limit": 6000}, // Premade w'm batta
+  {"id": 2221, "limit": 6000}, // Premade t'd batta
+  {"id": 2223, "limit": 6000}, // Premade c+t batta
+  {"id": 2225, "limit": 6000}, // Premade fr't batta
+  {"id": 2227, "limit": 6000}, // Premade veg batta
+  {"id": 2229, "limit": 6000}, // Premade choc bomb
+  {"id": 2231, "limit": 6000}, // Premade ttl
+  {"id": 2233, "limit": 6000}, // Premade worm hole
+  {"id": 2235, "limit": 6000}, // Premade veg ball
+  {"id": 2237, "limit": 6000}, // Premade w'm crun'
+  {"id": 2239, "limit": 6000}, // Premade ch' crunch
+  {"id": 2241, "limit": 6000}, // Premade s'y crunch
+  {"id": 2243, "limit": 6000}, // Premade t'd crunch
+  {"id": 2253, "limit": 6000}, // Worm batta
+  {"id": 2255, "limit": 6000}, // Toad batta
+  {"id": 2259, "limit": 6000}, // Cheese+tom batta
+  {"id": 2277, "limit": 6000}, // Fruit batta
+  {"id": 2281, "limit": 6000}, // Vegetable batta
+  {"id": 2283, "limit": 11000}, // Pizza base
+  {"id": 2289, "limit": 10000}, // Plain pizza
+  {"id": 2293, "limit": 10000}, // Meat pizza
+  {"id": 2297, "limit": 10000}, // Anchovy pizza
+  {"id": 2301, "limit": 10000}, // Pineapple pizza
+  {"id": 2307, "limit": 13000}, // Bread dough
+  {"id": 2309, "limit": 6000, "tax_free": true}, // Bread
+  {"id": 2313, "limit": 500}, // Pie dish
+  {"id": 2315, "limit": 13000}, // Pie shell
+  {"id": 2317, "limit": 13000}, // Uncooked apple pie
+  {"id": 2319, "limit": 13000}, // Uncooked meat pie
+  {"id": 2321, "limit": 13000}, // Uncooked berry pie
+  {"id": 2323, "limit": 10000}, // Apple pie
+  {"id": 2325, "limit": 15}, // Redberry pie
+  {"id": 2327, "limit": 10000, "tax_free": true}, // Meat pie
+  {"id": 2337, "limit": 15}, // Raw oomlie
+  {"id": 2341, "limit": 15}, // Wrapped oomlie
+  {"id": 2343, "limit": 15}, // Cooked oomlie wrap
+  {"id": 2347, "limit": 40, "tax_free": true}, // Hammer
+  {"id": 2349, "limit": 10000}, // Bronze bar
+  {"id": 2351, "limit": 10000}, // Iron bar
+  {"id": 2353, "limit": 10000}, // Steel bar
+  {"id": 2355, "limit": 10000}, // Silver bar
+  {"id": 2357, "limit": 10000}, // Gold bar
+  {"id": 2359, "limit": 10000}, // Mithril bar
+  {"id": 2361, "limit": 10000}, // Adamantite bar
+  {"id": 2363, "limit": 10000}, // Runite bar
+  {"id": 2366, "limit": 50}, // Shield left half
+  {"id": 2368, "limit": 50}, // Shield right half
+  {"id": 2370, "limit": 13000}, // Steel studs
+  {"id": 2428, "limit": 2000, "group": "Attack potion"}, // Attack potion(4)
+  {"id": 2430, "limit": 2000, "group": "Restore potion"}, // Restore potion(4)
+  {"id": 2432, "limit": 2000, "group": "Defence potion"}, // Defence potion(4)
+  {"id": 2434, "limit": 2000, "group": "Prayer potion"}, // Prayer potion(4)
+  {"id": 2436, "limit": 2000, "group": "Super attack"}, // Super attack(4)
+  {"id": 2438, "limit": 2000, "group": "Fishing potion"}, // Fishing potion(4)
+  {"id": 2440, "limit": 2000, "group": "Super strength"}, // Super strength(4)
+  {"id": 2442, "limit": 2000, "group": "Super defence"}, // Super defence(4)
+  {"id": 2444, "limit": 2000, "group": "Ranging potion"}, // Ranging potion(4)
+  {"id": 2446, "limit": 2000, "group": "Antipoison"}, // Antipoison(4)
+  {"id": 2448, "limit": 2000, "group": "Superantipoison"}, // Superantipoison(4)
+  {"id": 2450, "limit": 2000, "group": "Zamorak brew"}, // Zamorak brew(4)
+  {"id": 2452, "limit": 2000, "group": "Antifire potion"}, // Antifire potion(4)
+  {"id": 2454, "limit": 2000, "group": "Antifire potion"}, // Antifire potion(3)
+  {"id": 2456, "limit": 2000, "group": "Antifire potion"}, // Antifire potion(2)
+  {"id": 2458, "limit": 2000, "group": "Antifire potion"}, // Antifire potion(1)
+  {"id": 2460, "limit": 150}, // Assorted flowers
+  {"id": 2462, "limit": 150}, // Red flowers
+  {"id": 2464, "limit": 150}, // Blue flowers
+  {"id": 2466, "limit": 150}, // Yellow flowers
+  {"id": 2468, "limit": 150}, // Purple flowers
+  {"id": 2470, "limit": 150}, // Orange flowers
+  {"id": 2472, "limit": 150}, // Mixed flowers
+  {"id": 2474, "limit": 150}, // White flowers
+  {"id": 2476, "limit": 150}, // Black flowers
+  {"id": 2481, "limit": 11000}, // Lantadyme
+  {"id": 2483, "limit": 10000}, // Lantadyme potion (unf)
+  {"id": 2485, "limit": 11000}, // Grimy lantadyme
+  {"id": 2487, "limit": 125}, // Blue d'hide vambraces
+  {"id": 2489, "limit": 70}, // Red d'hide vambraces
+  {"id": 2491, "limit": 70}, // Black d'hide vambraces
+  {"id": 2493, "limit": 125}, // Blue d'hide chaps
+  {"id": 2495, "limit": 70}, // Red d'hide chaps
+  {"id": 2497, "limit": 70}, // Black d'hide chaps
+  {"id": 2499, "limit": 125}, // Blue d'hide body
+  {"id": 2501, "limit": 70}, // Red d'hide body
+  {"id": 2503, "limit": 70}, // Black d'hide body
+  {"id": 2505, "limit": 13000}, // Blue dragon leather
+  {"id": 2507, "limit": 11000}, // Red dragon leather
+  {"id": 2509, "limit": 11000}, // Black dragon leather
+  {"id": 2520, "limit": 150}, // Brown toy horsey
+  {"id": 2522, "limit": 150}, // White toy horsey
+  {"id": 2524, "limit": 150}, // Black toy horsey
+  {"id": 2526, "limit": 150}, // Grey toy horsey
+  {"id": 2550, "limit": 15000}, // Ring of recoil
+  {"id": 2552, "limit": 15000, "tax_free": true}, // Ring of dueling(8)
+  {"id": 2568, "limit": 10000}, // Ring of forging
+  {"id": 2570, "limit": 10000}, // Ring of life
+  {"id": 2572, "limit": 10000}, // Ring of wealth
+  {"id": 2577, "limit": 8}, // Ranger boots
+  {"id": 2579, "limit": 8}, // Wizard boots
+  {"id": 2581, "limit": 8}, // Robin Hood hat
+  {"id": 2583, "limit": 8}, // Black platebody (t)
+  {"id": 2585, "limit": 8}, // Black platelegs (t)
+  {"id": 2587, "limit": 8}, // Black full helm (t)
+  {"id": 2589, "limit": 8}, // Black kiteshield (t)
+  {"id": 2591, "limit": 8}, // Black platebody (g)
+  {"id": 2593, "limit": 8}, // Black platelegs (g)
+  {"id": 2595, "limit": 8}, // Black full helm (g)
+  {"id": 2597, "limit": 8}, // Black kiteshield (g)
+  {"id": 2599, "limit": 8}, // Adamant platebody (t)
+  {"id": 2601, "limit": 8}, // Adamant platelegs (t)
+  {"id": 2603, "limit": 8}, // Adamant kiteshield (t)
+  {"id": 2605, "limit": 8}, // Adamant full helm (t)
+  {"id": 2607, "limit": 8}, // Adamant platebody (g)
+  {"id": 2609, "limit": 8}, // Adamant platelegs (g)
+  {"id": 2611, "limit": 8}, // Adamant kiteshield (g)
+  {"id": 2613, "limit": 8}, // Adamant full helm (g)
+  {"id": 2615, "limit": 8}, // Rune platebody (g)
+  {"id": 2617, "limit": 8}, // Rune platelegs (g)
+  {"id": 2619, "limit": 8}, // Rune full helm (g)
+  {"id": 2621, "limit": 8}, // Rune kiteshield (g)
+  {"id": 2623, "limit": 8}, // Rune platebody (t)
+  {"id": 2625, "limit": 8}, // Rune platelegs (t)
+  {"id": 2627, "limit": 8}, // Rune full helm (t)
+  {"id": 2629, "limit": 8}, // Rune kiteshield (t)
+  {"id": 2631, "limit": 4}, // Highwayman mask
+  {"id": 2633, "limit": 4}, // Blue beret
+  {"id": 2635, "limit": 4}, // Black beret
+  {"id": 2637, "limit": 4}, // White beret
+  {"id": 2639, "limit": 4}, // Tan cavalier
+  {"id": 2641, "limit": 4}, // Dark cavalier
+  {"id": 2643, "limit": 4}, // Black cavalier
+  {"id": 2645, "limit": 4}, // Red headband
+  {"id": 2647, "limit": 4}, // Black headband
+  {"id": 2649, "limit": 4}, // Brown headband
+  {"id": 2651, "limit": 4}, // Pirate's hat
+  {"id": 2653, "limit": 8}, // Zamorak platebody
+  {"id": 2655, "limit": 8}, // Zamorak platelegs
+  {"id": 2657, "limit": 8}, // Zamorak full helm
+  {"id": 2659, "limit": 8}, // Zamorak kiteshield
+  {"id": 2661, "limit": 8}, // Saradomin platebody
+  {"id": 2663, "limit": 8}, // Saradomin platelegs
+  {"id": 2665, "limit": 8}, // Saradomin full helm
+  {"id": 2667, "limit": 8}, // Saradomin kiteshield
+  {"id": 2669, "limit": 8}, // Guthix platebody
+  {"id": 2671, "limit": 8}, // Guthix platelegs
+  {"id": 2673, "limit": 8}, // Guthix full helm
+  {"id": 2675, "limit": 8}, // Guthix kiteshield
+  {"id": 2859, "limit": 13000}, // Wolf bones
+  {"id": 2861, "limit": 7000}, // Wolfbone arrowtips
+  {"id": 2862, "limit": 13000}, // Achey tree logs
+  {"id": 2864, "limit": 7000}, // Ogre arrow shaft
+  {"id": 2865, "limit": 7000}, // Flighted ogre arrow
+  {"id": 2866, "limit": 7000}, // Ogre arrow
+  {"id": 2876, "limit": 13000}, // Raw chompy
+  {"id": 2878, "limit": 6000}, // Cooked chompy
+  {"id": 2890, "limit": 70}, // Elemental shield
+  {"id": 2894, "limit": 150}, // Grey boots
+  {"id": 2896, "limit": 150}, // Grey robe top
+  {"id": 2898, "limit": 150}, // Grey robe bottoms
+  {"id": 2900, "limit": 150}, // Grey hat
+  {"id": 2902, "limit": 150}, // Grey gloves
+  {"id": 2904, "limit": 150}, // Red boots
+  {"id": 2906, "limit": 150}, // Red robe top
+  {"id": 2908, "limit": 150}, // Red robe bottoms
+  {"id": 2910, "limit": 150}, // Red hat
+  {"id": 2912, "limit": 150}, // Red gloves
+  {"id": 2914, "limit": 150}, // Yellow boots
+  {"id": 2916, "limit": 150}, // Yellow robe top
+  {"id": 2918, "limit": 150}, // Yellow robe bottoms
+  {"id": 2920, "limit": 150}, // Yellow hat
+  {"id": 2922, "limit": 150}, // Yellow gloves
+  {"id": 2924, "limit": 150}, // Teal boots
+  {"id": 2926, "limit": 150}, // Teal robe top
+  {"id": 2928, "limit": 150}, // Teal robe bottoms
+  {"id": 2930, "limit": 150}, // Teal hat
+  {"id": 2932, "limit": 150}, // Teal gloves
+  {"id": 2934, "limit": 150}, // Purple boots
+  {"id": 2936, "limit": 150}, // Purple robe top
+  {"id": 2938, "limit": 150}, // Purple robe bottoms
+  {"id": 2940, "limit": 150}, // Purple hat
+  {"id": 2942, "limit": 150}, // Purple gloves
+  {"id": 2955, "limit": 2000}, // Moonlight mead
+  {"id": 2961, "limit": 15}, // Silver sickle
+  {"id": 2970, "limit": 13000}, // Mort myre fungus
+  {"id": 2972, "limit": 13000}, // Mort myre stem
+  {"id": 2974, "limit": 13000}, // Mort myre pear
+  {"id": 2976, "limit": 40}, // Sickle mould
+  {"id": 2997, "limit": 4}, // Pirate's hook
+  {"id": 2998, "limit": 13000}, // Toadflax
+  {"id": 3000, "limit": 11000}, // Snapdragon
+  {"id": 3002, "limit": 10000}, // Toadflax potion (unf)
+  {"id": 3004, "limit": 10000}, // Snapdragon potion (unf)
+  {"id": 3008, "limit": 2000, "group": "Energy potion", "tax_free": true}, // Energy potion(4)
+  {"id": 3010, "limit": 2000, "group": "Energy potion", "tax_free": true}, // Energy potion(3)
+  {"id": 3012, "limit": 2000, "group": "Energy potion", "tax_free": true}, // Energy potion(2)
+  {"id": 3014, "limit": 2000, "group": "Energy potion", "tax_free": true}, // Energy potion(1)
+  {"id": 3016, "limit": 2000, "group": "Super energy"}, // Super energy(4)
+  {"id": 3018, "limit": 2000, "group": "Super energy"}, // Super energy(3)
+  {"id": 3020, "limit": 2000, "group": "Super energy"}, // Super energy(2)
+  {"id": 3022, "limit": 2000, "group": "Super energy"}, // Super energy(1)
+  {"id": 3024, "limit": 2000, "group": "Super restore"}, // Super restore(4)
+  {"id": 3026, "limit": 2000, "group": "Super restore"}, // Super restore(3)
+  {"id": 3028, "limit": 2000, "group": "Super restore"}, // Super restore(2)
+  {"id": 3030, "limit": 2000, "group": "Super restore"}, // Super restore(1)
+  {"id": 3032, "limit": 2000, "group": "Agility potion"}, // Agility potion(4)
+  {"id": 3034, "limit": 2000, "group": "Agility potion"}, // Agility potion(3)
+  {"id": 3036, "limit": 2000, "group": "Agility potion"}, // Agility potion(2)
+  {"id": 3038, "limit": 2000, "group": "Agility potion"}, // Agility potion(1)
+  {"id": 3040, "limit": 2000, "group": "Magic potion"}, // Magic potion(4)
+  {"id": 3042, "limit": 2000, "group": "Magic potion"}, // Magic potion(3)
+  {"id": 3044, "limit": 2000, "group": "Magic potion"}, // Magic potion(2)
+  {"id": 3046, "limit": 2000, "group": "Magic potion"}, // Magic potion(1)
+  {"id": 3049, "limit": 13000}, // Grimy toadflax
+  {"id": 3051, "limit": 11000}, // Grimy snapdragon
+  {"id": 3053, "limit": 8}, // Lava battlestaff
+  {"id": 3054, "limit": 8}, // Mystic lava staff
+  {"id": 3093, "limit": 7000}, // Black dart
+  {"id": 3094, "limit": 7000}, // Black dart(p)
+  {"id": 3095, "limit": 125}, // Bronze claws
+  {"id": 3096, "limit": 125}, // Iron claws
+  {"id": 3097, "limit": 125}, // Steel claws
+  {"id": 3098, "limit": 125}, // Black claws
+  {"id": 3099, "limit": 125}, // Mithril claws
+  {"id": 3100, "limit": 125}, // Adamant claws
+  {"id": 3101, "limit": 70}, // Rune claws
+  {"id": 3105, "limit": 200}, // Climbing boots
+  {"id": 3107, "limit": 15}, // Spiked boots
+  {"id": 3122, "limit": 70}, // Granite shield
+  {"id": 3123, "limit": 7500}, // Shaikahan bones
+  {"id": 3125, "limit": 3000}, // Jogre bones
+  {"id": 3138, "limit": 11000}, // Potato cactus
+  {"id": 3140, "limit": 70}, // Dragon chainbody
+  {"id": 3142, "limit": 13000}, // Raw karambwan
+  {"id": 3144, "limit": 10000}, // Cooked karambwan
+  {"id": 3157, "limit": 15}, // Karambwan vessel
+  {"id": 3159, "limit": 15}, // Karambwan vessel (baited)
+  {"id": 3162, "limit": 15}, // Sliced banana
+  {"id": 3183, "limit": 3000}, // Monkey bones
+  {"id": 3188, "limit": 40}, // Cleaning cloth
+  {"id": 3190, "limit": 125}, // Bronze halberd
+  {"id": 3192, "limit": 125}, // Iron halberd
+  {"id": 3194, "limit": 125}, // Steel halberd
+  {"id": 3196, "limit": 125}, // Black halberd
+  {"id": 3198, "limit": 125}, // Mithril halberd
+  {"id": 3200, "limit": 125}, // Adamant halberd
+  {"id": 3202, "limit": 70}, // Rune halberd
+  {"id": 3204, "limit": 70}, // Dragon halberd
+  {"id": 3211, "limit": 13000}, // Limestone
+  {"id": 3216, "limit": 15}, // Barrel
+  {"id": 3226, "limit": 13000}, // Raw rabbit
+  {"id": 3228, "limit": 6000}, // Cooked rabbit
+  {"id": 3239, "limit": 13000}, // Bark
+  {"id": 3325, "limit": 11000}, // Vampyre dust
+  {"id": 3327, "limit": 150}, // Myre snelm
+  {"id": 3329, "limit": 150}, // Blood'n'tar snelm
+  {"id": 3331, "limit": 150}, // Ochre snelm
+  {"id": 3333, "limit": 150}, // Bruise blue snelm
+  {"id": 3335, "limit": 150}, // Broken bark snelm
+  {"id": 3337, "limit": 150}, // Pointed myre snelm
+  {"id": 3339, "limit": 150}, // Pointed blood'n'tar snelm
+  {"id": 3341, "limit": 150}, // Pointed ochre snelm
+  {"id": 3343, "limit": 150}, // Pointed bruise blue snelm
+  {"id": 3345, "limit": 13000}, // Blamish myre shell (round)
+  {"id": 3347, "limit": 13000}, // Blamish red shell (round)
+  {"id": 3349, "limit": 13000}, // Blamish ochre shell (round)
+  {"id": 3351, "limit": 13000}, // Blamish blue shell (round)
+  {"id": 3353, "limit": 13000}, // Blamish bark shell
+  {"id": 3355, "limit": 13000}, // Blamish myre shell (pointed)
+  {"id": 3357, "limit": 13000}, // Blamish red shell (pointed)
+  {"id": 3359, "limit": 13000}, // Blamish ochre shell (pointed)
+  {"id": 3361, "limit": 13000}, // Blamish blue shell (pointed)
+  {"id": 3363, "limit": 13000}, // Thin snail
+  {"id": 3365, "limit": 13000}, // Lean snail
+  {"id": 3367, "limit": 13000}, // Fat snail
+  {"id": 3369, "limit": 6000}, // Thin snail meat
+  {"id": 3371, "limit": 6000}, // Lean snail meat
+  {"id": 3373, "limit": 6000}, // Fat snail meat
+  {"id": 3379, "limit": 13000}, // Raw slimy eel
+  {"id": 3381, "limit": 6000}, // Cooked slimy eel
+  {"id": 3385, "limit": 70}, // Splitbark helm
+  {"id": 3387, "limit": 70}, // Splitbark body
+  {"id": 3389, "limit": 70}, // Splitbark legs
+  {"id": 3391, "limit": 70}, // Splitbark gauntlets
+  {"id": 3393, "limit": 70}, // Splitbark boots
+  {"id": 3396, "limit": 7500}, // Loar remains
+  {"id": 3398, "limit": 7500}, // Phrin remains
+  {"id": 3400, "limit": 7500}, // Riyl remains
+  {"id": 3402, "limit": 7500}, // Asyn remains
+  {"id": 3404, "limit": 7500}, // Fiyr remains
+  {"id": 3406, "limit": 10000}, // Unfinished potion
+  {"id": 3408, "limit": 2000, "group": "Serum 207"}, // Serum 207 (4)
+  {"id": 3410, "limit": 2000, "group": "Serum 207"}, // Serum 207 (3)
+  {"id": 3412, "limit": 2000, "group": "Serum 207"}, // Serum 207 (2)
+  {"id": 3414, "limit": 2000, "group": "Serum 207"}, // Serum 207 (1)
+  {"id": 3420, "limit": 10000}, // Limestone brick
+  {"id": 3422, "limit": 10000}, // Olive oil(4)
+  {"id": 3424, "limit": 10000}, // Olive oil(3)
+  {"id": 3426, "limit": 10000}, // Olive oil(2)
+  {"id": 3428, "limit": 10000}, // Olive oil(1)
+  {"id": 3430, "limit": 2000}, // Sacred oil(4)
+  {"id": 3432, "limit": 2000}, // Sacred oil(3)
+  {"id": 3434, "limit": 2000}, // Sacred oil(2)
+  {"id": 3436, "limit": 2000}, // Sacred oil(1)
+  {"id": 3438, "limit": 11000}, // Pyre logs
+  {"id": 3440, "limit": 11000}, // Oak pyre logs
+  {"id": 3442, "limit": 11000}, // Willow pyre logs
+  {"id": 3444, "limit": 11000}, // Maple pyre logs
+  {"id": 3446, "limit": 11000}, // Yew pyre logs
+  {"id": 3448, "limit": 11000}, // Magic pyre logs
+  {"id": 3470, "limit": 11000}, // Fine cloth
+  {"id": 3472, "limit": 8}, // Black plateskirt (t)
+  {"id": 3473, "limit": 8}, // Black plateskirt (g)
+  {"id": 3474, "limit": 8}, // Adamant plateskirt (t)
+  {"id": 3475, "limit": 8}, // Adamant plateskirt (g)
+  {"id": 3476, "limit": 8}, // Rune plateskirt (g)
+  {"id": 3477, "limit": 8}, // Rune plateskirt (t)
+  {"id": 3478, "limit": 8}, // Zamorak plateskirt
+  {"id": 3479, "limit": 8}, // Saradomin plateskirt
+  {"id": 3480, "limit": 8}, // Guthix plateskirt
+  {"id": 3481, "limit": 8}, // Gilded platebody
+  {"id": 3483, "limit": 8}, // Gilded platelegs
+  {"id": 3485, "limit": 8}, // Gilded plateskirt
+  {"id": 3486, "limit": 8}, // Gilded full helm
+  {"id": 3488, "limit": 8}, // Gilded kiteshield
+  {"id": 3678, "limit": 40}, // Flamtaer hammer
+  {"id": 3749, "limit": 70}, // Archer helm
+  {"id": 3751, "limit": 70}, // Berserker helm
+  {"id": 3753, "limit": 70}, // Warrior helm
+  {"id": 3755, "limit": 70}, // Farseer helm
+  {"id": 3759, "limit": 150}, // Fremennik cyan cloak
+  {"id": 3761, "limit": 150}, // Fremennik brown cloak
+  {"id": 3763, "limit": 150}, // Fremennik blue cloak
+  {"id": 3765, "limit": 150}, // Fremennik green cloak
+  {"id": 3767, "limit": 150}, // Fremennik brown shirt
+  {"id": 3769, "limit": 150}, // Fremennik grey shirt
+  {"id": 3771, "limit": 150}, // Fremennik beige shirt
+  {"id": 3773, "limit": 150}, // Fremennik red shirt
+  {"id": 3775, "limit": 150}, // Fremennik blue shirt
+  {"id": 3777, "limit": 150}, // Fremennik red cloak
+  {"id": 3779, "limit": 150}, // Fremennik grey cloak
+  {"id": 3781, "limit": 150}, // Fremennik yellow cloak
+  {"id": 3783, "limit": 150}, // Fremennik teal cloak
+  {"id": 3785, "limit": 150}, // Fremennik purple cloak
+  {"id": 3787, "limit": 150}, // Fremennik pink cloak
+  {"id": 3789, "limit": 150}, // Fremennik black cloak
+  {"id": 3791, "limit": 150}, // Fremennik boots
+  {"id": 3793, "limit": 150}, // Fremennik robe
+  {"id": 3795, "limit": 150}, // Fremennik skirt
+  {"id": 3797, "limit": 150}, // Fremennik hat
+  {"id": 3799, "limit": 150}, // Fremennik gloves
+  {"id": 3801, "limit": 2000}, // Keg of beer
+  {"id": 3803, "limit": 2000}, // Beer tankard
+  {"id": 3827, "limit": 5}, // Saradomin page 1
+  {"id": 3828, "limit": 5}, // Saradomin page 2
+  {"id": 3829, "limit": 5}, // Saradomin page 3
+  {"id": 3830, "limit": 5}, // Saradomin page 4
+  {"id": 3831, "limit": 5}, // Zamorak page 1
+  {"id": 3832, "limit": 5}, // Zamorak page 2
+  {"id": 3833, "limit": 5}, // Zamorak page 3
+  {"id": 3834, "limit": 5}, // Zamorak page 4
+  {"id": 3835, "limit": 5}, // Guthix page 1
+  {"id": 3836, "limit": 5}, // Guthix page 2
+  {"id": 3837, "limit": 5}, // Guthix page 3
+  {"id": 3838, "limit": 5}, // Guthix page 4
+  {"id": 3853, "limit": 10000, "tax_free": true}, // Games necklace(8)
+  {"id": 4012, "limit": 6000}, // Monkey nuts
+  {"id": 4014, "limit": 6000}, // Monkey bar
+  {"id": 4016, "limit": 6000}, // Banana stew
+  {"id": 4087, "limit": 70}, // Dragon platelegs
+  {"id": 4089, "limit": 125}, // Mystic hat
+  {"id": 4091, "limit": 125}, // Mystic robe top
+  {"id": 4093, "limit": 125}, // Mystic robe bottom
+  {"id": 4095, "limit": 125}, // Mystic gloves
+  {"id": 4097, "limit": 125}, // Mystic boots
+  {"id": 4099, "limit": 70}, // Mystic hat (dark)
+  {"id": 4101, "limit": 70}, // Mystic robe top (dark)
+  {"id": 4103, "limit": 70}, // Mystic robe bottom (dark)
+  {"id": 4105, "limit": 70}, // Mystic gloves (dark)
+  {"id": 4107, "limit": 70}, // Mystic boots (dark)
+  {"id": 4109, "limit": 70}, // Mystic hat (light)
+  {"id": 4111, "limit": 70}, // Mystic robe top (light)
+  {"id": 4113, "limit": 70}, // Mystic robe bottom (light)
+  {"id": 4115, "limit": 70}, // Mystic gloves (light)
+  {"id": 4117, "limit": 70}, // Mystic boots (light)
+  {"id": 4119, "limit": 125}, // Bronze boots
+  {"id": 4121, "limit": 125}, // Iron boots
+  {"id": 4123, "limit": 125}, // Steel boots
+  {"id": 4125, "limit": 125}, // Black boots
+  {"id": 4127, "limit": 125}, // Mithril boots
+  {"id": 4129, "limit": 125}, // Adamant boots
+  {"id": 4131, "limit": 70}, // Rune boots
+  {"id": 4151, "limit": 70}, // Abyssal whip
+  {"id": 4153, "limit": 70}, // Granite maul
+  {"id": 4156, "limit": 40}, // Mirror shield
+  {"id": 4161, "limit": 8000}, // Bag of salt
+  {"id": 4162, "limit": 40}, // Rock hammer
+  {"id": 4164, "limit": 70}, // Facemask
+  {"id": 4166, "limit": 70}, // Earmuffs
+  {"id": 4168, "limit": 70}, // Nose peg
+  {"id": 4170, "limit": 70}, // Slayer's staff
+  {"id": 4207, "limit": 70}, // Crystal weapon seed
+  {"id": 4298, "limit": 15}, // Ham shirt
+  {"id": 4300, "limit": 15}, // Ham robe
+  {"id": 4302, "limit": 15}, // Ham hood
+  {"id": 4304, "limit": 15}, // Ham cloak
+  {"id": 4306, "limit": 15}, // Ham logo
+  {"id": 4308, "limit": 15}, // Ham gloves
+  {"id": 4310, "limit": 15}, // Ham boots
+  {"id": 4315, "limit": 150}, // Team-1 cape
+  {"id": 4317, "limit": 150}, // Team-2 cape
+  {"id": 4319, "limit": 150}, // Team-3 cape
+  {"id": 4321, "limit": 150}, // Team-4 cape
+  {"id": 4323, "limit": 150}, // Team-5 cape
+  {"id": 4325, "limit": 150}, // Team-6 cape
+  {"id": 4327, "limit": 150}, // Team-7 cape
+  {"id": 4329, "limit": 150}, // Team-8 cape
+  {"id": 4331, "limit": 150}, // Team-9 cape
+  {"id": 4333, "limit": 150}, // Team-10 cape
+  {"id": 4335, "limit": 150}, // Team-11 cape
+  {"id": 4337, "limit": 150}, // Team-12 cape
+  {"id": 4339, "limit": 150}, // Team-13 cape
+  {"id": 4341, "limit": 150}, // Team-14 cape
+  {"id": 4343, "limit": 150}, // Team-15 cape
+  {"id": 4345, "limit": 150}, // Team-16 cape
+  {"id": 4347, "limit": 150}, // Team-17 cape
+  {"id": 4349, "limit": 150}, // Team-18 cape
+  {"id": 4351, "limit": 150}, // Team-19 cape
+  {"id": 4353, "limit": 150}, // Team-20 cape
+  {"id": 4355, "limit": 150}, // Team-21 cape
+  {"id": 4357, "limit": 150}, // Team-22 cape
+  {"id": 4359, "limit": 150}, // Team-23 cape
+  {"id": 4361, "limit": 150}, // Team-24 cape
+  {"id": 4363, "limit": 150}, // Team-25 cape
+  {"id": 4365, "limit": 150}, // Team-26 cape
+  {"id": 4367, "limit": 150}, // Team-27 cape
+  {"id": 4369, "limit": 150}, // Team-28 cape
+  {"id": 4371, "limit": 150}, // Team-29 cape
+  {"id": 4373, "limit": 150}, // Team-30 cape
+  {"id": 4375, "limit": 150}, // Team-31 cape
+  {"id": 4377, "limit": 150}, // Team-32 cape
+  {"id": 4379, "limit": 150}, // Team-33 cape
+  {"id": 4381, "limit": 150}, // Team-34 cape
+  {"id": 4383, "limit": 150}, // Team-35 cape
+  {"id": 4385, "limit": 150}, // Team-36 cape
+  {"id": 4387, "limit": 150}, // Team-37 cape
+  {"id": 4389, "limit": 150}, // Team-38 cape
+  {"id": 4391, "limit": 150}, // Team-39 cape
+  {"id": 4393, "limit": 150}, // Team-40 cape
+  {"id": 4395, "limit": 150}, // Team-41 cape
+  {"id": 4397, "limit": 150}, // Team-42 cape
+  {"id": 4399, "limit": 150}, // Team-43 cape
+  {"id": 4401, "limit": 150}, // Team-44 cape
+  {"id": 4403, "limit": 150}, // Team-45 cape
+  {"id": 4405, "limit": 150}, // Team-46 cape
+  {"id": 4407, "limit": 150}, // Team-47 cape
+  {"id": 4409, "limit": 150}, // Team-48 cape
+  {"id": 4411, "limit": 150}, // Team-49 cape
+  {"id": 4413, "limit": 150}, // Team-50 cape
+  {"id": 4417, "limit": 2000, "group": "Guthix rest"}, // Guthix rest(4)
+  {"id": 4419, "limit": 2000, "group": "Guthix rest"}, // Guthix rest(3)
+  {"id": 4421, "limit": 2000, "group": "Guthix rest"}, // Guthix rest(2)
+  {"id": 4423, "limit": 2000, "group": "Guthix rest"}, // Guthix rest(1)
+  {"id": 4436, "limit": 15}, // Airtight pot
+  {"id": 4438, "limit": 100}, // Unfired pot lid
+  {"id": 4440, "limit": 15}, // Pot lid
+  {"id": 4456, "limit": 13000}, // Bowl of hot water
+  {"id": 4458, "limit": 13000}, // Cup of water
+  {"id": 4460, "limit": 13000}, // Cup of hot water
+  {"id": 4517, "limit": 6000}, // Giant frog legs
+  {"id": 4522, "limit": 40}, // Oil lamp
+  {"id": 4525, "limit": 10000}, // Empty oil lamp
+  {"id": 4527, "limit": 10000}, // Empty candle lantern
+  {"id": 4529, "limit": 40}, // Candle lantern (white)
+  {"id": 4532, "limit": 40}, // Candle lantern (black)
+  {"id": 4535, "limit": 10000}, // Empty oil lantern
+  {"id": 4537, "limit": 40}, // Oil lantern
+  {"id": 4540, "limit": 10000}, // Oil lantern frame
+  {"id": 4542, "limit": 10000}, // Lantern lens
+  {"id": 4544, "limit": 10000}, // Bullseye lantern (unf)
+  {"id": 4546, "limit": 10000}, // Bullseye lantern (empty)
+  {"id": 4548, "limit": 10000}, // Bullseye lantern
+  {"id": 4551, "limit": 125}, // Spiny helmet
+  {"id": 4580, "limit": 8}, // Black spear
+  {"id": 4582, "limit": 8}, // Black spear(p)
+  {"id": 4585, "limit": 70}, // Dragon plateskirt
+  {"id": 4587, "limit": 70}, // Dragon scimitar
+  {"id": 4591, "limit": 15}, // Kharidian headpiece
+  {"id": 4593, "limit": 15}, // Fake beard
+  {"id": 4595, "limit": 15}, // Karidian disguise
+  {"id": 4600, "limit": 125}, // Willow blackjack
+  {"id": 4608, "limit": 15}, // Super kebab
+  {"id": 4627, "limit": 2000}, // Bandit's brew
+  {"id": 4668, "limit": 15}, // Garlic powder
+  {"id": 4675, "limit": 70}, // Ancient staff
+  {"id": 4684, "limit": 15}, // Linen (Icthlarin's Little Helper)
+  {"id": 4687, "limit": 15}, // Bucket of sap
+  {"id": 4689, "limit": 15}, // Pile of salt
+  {"id": 4694, "limit": 18000}, // Steam rune
+  {"id": 4695, "limit": 18000}, // Mist rune
+  {"id": 4696, "limit": 18000}, // Dust rune
+  {"id": 4697, "limit": 18000}, // Smoke rune
+  {"id": 4698, "limit": 18000}, // Mud rune
+  {"id": 4699, "limit": 18000}, // Lava rune
+  {"id": 4708, "limit": 15}, // Ahrim's hood
+  {"id": 4710, "limit": 15}, // Ahrim's staff
+  {"id": 4712, "limit": 15}, // Ahrim's robetop
+  {"id": 4714, "limit": 15}, // Ahrim's robeskirt
+  {"id": 4716, "limit": 15}, // Dharok's helm
+  {"id": 4718, "limit": 15}, // Dharok's greataxe
+  {"id": 4720, "limit": 15}, // Dharok's platebody
+  {"id": 4722, "limit": 15}, // Dharok's platelegs
+  {"id": 4724, "limit": 15}, // Guthan's helm
+  {"id": 4726, "limit": 15}, // Guthan's warspear
+  {"id": 4728, "limit": 15}, // Guthan's platebody
+  {"id": 4730, "limit": 15}, // Guthan's chainskirt
+  {"id": 4732, "limit": 15}, // Karil's coif
+  {"id": 4734, "limit": 15}, // Karil's crossbow
+  {"id": 4736, "limit": 15}, // Karil's leathertop
+  {"id": 4738, "limit": 15}, // Karil's leatherskirt
+  {"id": 4740, "limit": 11000}, // Bolt rack
+  {"id": 4745, "limit": 15}, // Torag's helm
+  {"id": 4747, "limit": 15}, // Torag's hammers
+  {"id": 4749, "limit": 15}, // Torag's platebody
+  {"id": 4751, "limit": 15}, // Torag's platelegs
+  {"id": 4753, "limit": 15}, // Verac's helm
+  {"id": 4755, "limit": 15}, // Verac's flail
+  {"id": 4757, "limit": 15}, // Verac's brassard
+  {"id": 4759, "limit": 15}, // Verac's plateskirt
+  {"id": 4773, "limit": 11000}, // Bronze brutal
+  {"id": 4778, "limit": 11000}, // Iron brutal
+  {"id": 4783, "limit": 11000}, // Steel brutal
+  {"id": 4788, "limit": 11000}, // Black brutal
+  {"id": 4793, "limit": 11000}, // Mithril brutal
+  {"id": 4798, "limit": 11000}, // Adamant brutal
+  {"id": 4803, "limit": 11000}, // Rune brutal
+  {"id": 4812, "limit": 3000}, // Zogre bones
+  {"id": 4819, "limit": 13000}, // Bronze nails
+  {"id": 4820, "limit": 13000}, // Iron nails
+  {"id": 4821, "limit": 13000}, // Black nails
+  {"id": 4822, "limit": 13000}, // Mithril nails
+  {"id": 4823, "limit": 13000}, // Adamantite nails
+  {"id": 4824, "limit": 13000}, // Rune nails
+  {"id": 4825, "limit": 10000}, // Unstrung comp bow
+  {"id": 4827, "limit": 70}, // Comp ogre bow
+  {"id": 4830, "limit": 7500}, // Fayrg bones
+  {"id": 4832, "limit": 7500}, // Raurg bones
+  {"id": 4834, "limit": 7500}, // Ourg bones
+  {"id": 4842, "limit": 2000, "group": "Relicym's balm"}, // Relicym's balm(4)
+  {"id": 4844, "limit": 2000, "group": "Relicym's balm"}, // Relicym's balm(3)
+  {"id": 4846, "limit": 2000, "group": "Relicym's balm"}, // Relicym's balm(2)
+  {"id": 4848, "limit": 2000, "group": "Relicym's balm"}, // Relicym's balm(1)
+  {"id": 4850, "limit": 3000}, // Ogre coffin key
+  {"id": 4860, "limit": 15}, // Ahrim's hood 0
+  {"id": 4866, "limit": 15}, // Ahrim's staff 0
+  {"id": 4872, "limit": 15}, // Ahrim's robetop 0
+  {"id": 4878, "limit": 15}, // Ahrim's robeskirt 0
+  {"id": 4884, "limit": 15}, // Dharok's helm 0
+  {"id": 4890, "limit": 15}, // Dharok's greataxe 0
+  {"id": 4896, "limit": 15}, // Dharok's platebody 0
+  {"id": 4902, "limit": 15}, // Dharok's platelegs 0
+  {"id": 4908, "limit": 15}, // Guthan's helm 0
+  {"id": 4914, "limit": 15}, // Guthan's warspear 0
+  {"id": 4920, "limit": 15}, // Guthan's platebody 0
+  {"id": 4926, "limit": 15}, // Guthan's chainskirt 0
+  {"id": 4932, "limit": 15}, // Karil's coif 0
+  {"id": 4938, "limit": 15}, // Karil's crossbow 0
+  {"id": 4944, "limit": 15}, // Karil's leathertop 0
+  {"id": 4950, "limit": 15}, // Karil's leatherskirt 0
+  {"id": 4956, "limit": 15}, // Torag's helm 0
+  {"id": 4962, "limit": 15}, // Torag's hammers 0
+  {"id": 4968, "limit": 15}, // Torag's platebody 0
+  {"id": 4974, "limit": 15}, // Torag's platelegs 0
+  {"id": 4980, "limit": 15}, // Verac's helm 0
+  {"id": 4986, "limit": 15}, // Verac's flail 0
+  {"id": 4992, "limit": 15}, // Verac's brassard 0
+  {"id": 4998, "limit": 15}, // Verac's plateskirt 0
+  {"id": 5001, "limit": 13000}, // Raw cave eel
+  {"id": 5003, "limit": 10000}, // Cave eel
+  {"id": 5014, "limit": 4}, // Mining helmet
+  {"id": 5016, "limit": 4}, // Bone spear
+  {"id": 5018, "limit": 4}, // Bone club
+  {"id": 5024, "limit": 150}, // Woven top (brown)
+  {"id": 5026, "limit": 150}, // Woven top (yellow)
+  {"id": 5028, "limit": 150}, // Woven top (blue)
+  {"id": 5030, "limit": 150}, // Shirt (brown)
+  {"id": 5032, "limit": 150}, // Shirt (yellow)
+  {"id": 5034, "limit": 150}, // Shirt (lilac)
+  {"id": 5036, "limit": 150}, // Trousers (brown)
+  {"id": 5038, "limit": 150}, // Trousers (lilac)
+  {"id": 5040, "limit": 150}, // Trousers (blue)
+  {"id": 5042, "limit": 150}, // Shorts (brown)
+  {"id": 5044, "limit": 150}, // Shorts (yellow)
+  {"id": 5046, "limit": 150}, // Shorts (blue)
+  {"id": 5048, "limit": 150}, // Skirt (brown)
+  {"id": 5050, "limit": 150}, // Skirt (lilac)
+  {"id": 5052, "limit": 150}, // Skirt (blue)
+  {"id": 5075, "limit": 11000}, // Bird nest (empty)
+  {"id": 5096, "limit": 600}, // Marigold seed
+  {"id": 5097, "limit": 600}, // Rosemary seed
+  {"id": 5098, "limit": 200}, // Nasturtium seed
+  {"id": 5099, "limit": 600}, // Woad seed
+  {"id": 5100, "limit": 600}, // Limpwurt seed
+  {"id": 5101, "limit": 600}, // Redberry seed
+  {"id": 5102, "limit": 600}, // Cadavaberry seed
+  {"id": 5103, "limit": 600}, // Dwellberry seed
+  {"id": 5104, "limit": 200}, // Jangerberry seed
+  {"id": 5105, "limit": 200}, // Whiteberry seed
+  {"id": 5106, "limit": 200}, // Poison ivy seed
+  {"id": 5280, "limit": 200}, // Cactus seed
+  {"id": 5281, "limit": 200}, // Belladonna seed
+  {"id": 5282, "limit": 200}, // Mushroom spore
+  {"id": 5283, "limit": 200}, // Apple tree seed
+  {"id": 5284, "limit": 200}, // Banana tree seed
+  {"id": 5285, "limit": 200}, // Orange tree seed
+  {"id": 5286, "limit": 200}, // Curry tree seed
+  {"id": 5287, "limit": 200}, // Pineapple seed
+  {"id": 5288, "limit": 200}, // Papaya tree seed
+  {"id": 5289, "limit": 200}, // Palm tree seed
+  {"id": 5290, "limit": 200}, // Calquat tree seed
+  {"id": 5291, "limit": 600}, // Guam seed
+  {"id": 5292, "limit": 600}, // Marrentill seed
+  {"id": 5293, "limit": 600}, // Tarromin seed
+  {"id": 5294, "limit": 600}, // Harralander seed
+  {"id": 5295, "limit": 200}, // Ranarr seed
+  {"id": 5296, "limit": 600}, // Toadflax seed
+  {"id": 5297, "limit": 600}, // Irit seed
+  {"id": 5298, "limit": 200}, // Avantoe seed
+  {"id": 5299, "limit": 200}, // Kwuarm seed
+  {"id": 5300, "limit": 200}, // Snapdragon seed
+  {"id": 5301, "limit": 200}, // Cadantine seed
+  {"id": 5302, "limit": 200}, // Lantadyme seed
+  {"id": 5303, "limit": 200}, // Dwarf weed seed
+  {"id": 5304, "limit": 200}, // Torstol seed
+  {"id": 5305, "limit": 2000}, // Barley seed
+  {"id": 5306, "limit": 2000}, // Jute seed
+  {"id": 5307, "limit": 2000}, // Hammerstone seed
+  {"id": 5308, "limit": 2000}, // Asgarnian seed
+  {"id": 5309, "limit": 2000}, // Yanillian seed
+  {"id": 5310, "limit": 2000}, // Krandorian seed
+  {"id": 5311, "limit": 2000}, // Wildblood seed
+  {"id": 5312, "limit": 200}, // Acorn
+  {"id": 5313, "limit": 200}, // Willow seed
+  {"id": 5314, "limit": 200}, // Maple seed
+  {"id": 5315, "limit": 200}, // Yew seed
+  {"id": 5316, "limit": 200}, // Magic seed
+  {"id": 5318, "limit": 600}, // Potato seed
+  {"id": 5319, "limit": 600}, // Onion seed
+  {"id": 5320, "limit": 600}, // Sweetcorn seed
+  {"id": 5321, "limit": 200}, // Watermelon seed
+  {"id": 5322, "limit": 600}, // Tomato seed
+  {"id": 5323, "limit": 600}, // Strawberry seed
+  {"id": 5324, "limit": 600}, // Cabbage seed
+  {"id": 5325, "limit": 40, "tax_free": true}, // Gardening trowel
+  {"id": 5329, "limit": 40, "tax_free": true}, // Secateurs
+  {"id": 5331, "limit": 40, "tax_free": true}, // Watering can
+  {"id": 5341, "limit": 40, "tax_free": true}, // Rake
+  {"id": 5343, "limit": 40, "tax_free": true}, // Seed dibber
+  {"id": 5345, "limit": 150}, // Gardening boots
+  {"id": 5350, "limit": 10000}, // Empty plant pot
+  {"id": 5352, "limit": 10000}, // Unfired plant pot
+  {"id": 5354, "limit": 2000}, // Filled plant pot
+  {"id": 5370, "limit": 200}, // Oak sapling
+  {"id": 5371, "limit": 200}, // Willow sapling
+  {"id": 5372, "limit": 200}, // Maple sapling
+  {"id": 5373, "limit": 200}, // Yew sapling
+  {"id": 5374, "limit": 200}, // Magic sapling
+  {"id": 5376, "limit": 10000}, // Basket
+  {"id": 5386, "limit": 600}, // Apples(5)
+  {"id": 5396, "limit": 600}, // Oranges(5)
+  {"id": 5406, "limit": 200}, // Strawberries(5)
+  {"id": 5416, "limit": 600}, // Bananas(5)
+  {"id": 5418, "limit": 10000}, // Empty sack
+  {"id": 5438, "limit": 600}, // Potatoes(10)
+  {"id": 5458, "limit": 600}, // Onions(10)
+  {"id": 5478, "limit": 600}, // Cabbages(10)
+  {"id": 5496, "limit": 200}, // Apple sapling
+  {"id": 5497, "limit": 200}, // Banana sapling
+  {"id": 5498, "limit": 200}, // Orange sapling
+  {"id": 5499, "limit": 200}, // Curry sapling
+  {"id": 5500, "limit": 200}, // Pineapple sapling
+  {"id": 5501, "limit": 200}, // Papaya sapling
+  {"id": 5502, "limit": 200}, // Palm sapling
+  {"id": 5503, "limit": 200}, // Calquat sapling
+  {"id": 5504, "limit": 11000}, // Strawberry
+  {"id": 5516, "limit": 40}, // Elemental talisman
+  {"id": 5521, "limit": 10000}, // Binding necklace
+  {"id": 5523, "limit": 40}, // Tiara mould
+  {"id": 5525, "limit": 10000}, // Tiara
+  {"id": 5527, "limit": 40}, // Air tiara
+  {"id": 5529, "limit": 40}, // Mind tiara
+  {"id": 5531, "limit": 40}, // Water tiara
+  {"id": 5533, "limit": 40}, // Body tiara
+  {"id": 5535, "limit": 40}, // Earth tiara
+  {"id": 5537, "limit": 40}, // Fire tiara
+  {"id": 5539, "limit": 40}, // Cosmic tiara
+  {"id": 5541, "limit": 40}, // Nature tiara
+  {"id": 5543, "limit": 40}, // Chaos tiara
+  {"id": 5547, "limit": 40}, // Death tiara
+  {"id": 5574, "limit": 125}, // Initiate sallet
+  {"id": 5575, "limit": 125}, // Initiate hauberk
+  {"id": 5576, "limit": 125}, // Initiate cuisse
+  {"id": 5616, "limit": 7000}, // Bronze arrow(p+)
+  {"id": 5617, "limit": 7000}, // Iron arrow(p+)
+  {"id": 5618, "limit": 7000}, // Steel arrow(p+)
+  {"id": 5619, "limit": 7000}, // Mithril arrow(p+)
+  {"id": 5620, "limit": 11000}, // Adamant arrow(p+)
+  {"id": 5621, "limit": 11000}, // Rune arrow(p+)
+  {"id": 5622, "limit": 7000}, // Bronze arrow(p++)
+  {"id": 5623, "limit": 7000}, // Iron arrow(p++)
+  {"id": 5624, "limit": 7000}, // Steel arrow(p++)
+  {"id": 5625, "limit": 7000}, // Mithril arrow(p++)
+  {"id": 5626, "limit": 11000}, // Adamant arrow(p++)
+  {"id": 5627, "limit": 11000}, // Rune arrow(p++)
+  {"id": 5628, "limit": 7000}, // Bronze dart(p+)
+  {"id": 5629, "limit": 7000}, // Iron dart(p+)
+  {"id": 5630, "limit": 7000}, // Steel dart(p+)
+  {"id": 5631, "limit": 7000}, // Black dart(p+)
+  {"id": 5632, "limit": 7000}, // Mithril dart(p+)
+  {"id": 5633, "limit": 11000}, // Adamant dart(p+)
+  {"id": 5634, "limit": 11000}, // Rune dart(p+)
+  {"id": 5635, "limit": 7000}, // Bronze dart(p++)
+  {"id": 5636, "limit": 7000}, // Iron dart(p++)
+  {"id": 5637, "limit": 7000}, // Steel dart(p++)
+  {"id": 5638, "limit": 7000}, // Black dart(p++)
+  {"id": 5639, "limit": 7000}, // Mithril dart(p++)
+  {"id": 5640, "limit": 11000}, // Adamant dart(p++)
+  {"id": 5641, "limit": 11000}, // Rune dart(p++)
+  {"id": 5642, "limit": 7000}, // Bronze javelin(p+)
+  {"id": 5643, "limit": 7000}, // Iron javelin(p+)
+  {"id": 5644, "limit": 7000}, // Steel javelin(p+)
+  {"id": 5645, "limit": 7000}, // Mithril javelin(p+)
+  {"id": 5646, "limit": 11000}, // Adamant javelin(p+)
+  {"id": 5647, "limit": 11000}, // Rune javelin(p+)
+  {"id": 5648, "limit": 7000}, // Bronze javelin(p++)
+  {"id": 5649, "limit": 7000}, // Iron javelin(p++)
+  {"id": 5650, "limit": 7000}, // Steel javelin(p++)
+  {"id": 5651, "limit": 7000}, // Mithril javelin(p++)
+  {"id": 5652, "limit": 11000}, // Adamant javelin(p++)
+  {"id": 5653, "limit": 11000}, // Rune javelin(p++)
+  {"id": 5654, "limit": 7000}, // Bronze knife(p+)
+  {"id": 5655, "limit": 7000}, // Iron knife(p+)
+  {"id": 5656, "limit": 7000}, // Steel knife(p+)
+  {"id": 5657, "limit": 7000}, // Mithril knife(p+)
+  {"id": 5658, "limit": 7000}, // Black knife(p+)
+  {"id": 5659, "limit": 7000}, // Adamant knife(p+)
+  {"id": 5660, "limit": 7000}, // Rune knife(p+)
+  {"id": 5661, "limit": 7000}, // Bronze knife(p++)
+  {"id": 5662, "limit": 7000}, // Iron knife(p++)
+  {"id": 5663, "limit": 7000}, // Steel knife(p++)
+  {"id": 5664, "limit": 7000}, // Mithril knife(p++)
+  {"id": 5665, "limit": 7000}, // Black knife(p++)
+  {"id": 5666, "limit": 7000}, // Adamant knife(p++)
+  {"id": 5667, "limit": 7000}, // Rune knife(p++)
+  {"id": 5668, "limit": 125}, // Iron dagger(p+)
+  {"id": 5670, "limit": 125}, // Bronze dagger(p+)
+  {"id": 5672, "limit": 125}, // Steel dagger(p+)
+  {"id": 5674, "limit": 125}, // Mithril dagger(p+)
+  {"id": 5676, "limit": 125}, // Adamant dagger(p+)
+  {"id": 5678, "limit": 70}, // Rune dagger(p+)
+  {"id": 5680, "limit": 70}, // Dragon dagger(p+)
+  {"id": 5682, "limit": 125}, // Black dagger(p+)
+  {"id": 5686, "limit": 125}, // Iron dagger(p++)
+  {"id": 5688, "limit": 125}, // Bronze dagger(p++)
+  {"id": 5690, "limit": 125}, // Steel dagger(p++)
+  {"id": 5692, "limit": 125}, // Mithril dagger(p++)
+  {"id": 5694, "limit": 125}, // Adamant dagger(p++)
+  {"id": 5696, "limit": 70}, // Rune dagger(p++)
+  {"id": 5698, "limit": 70}, // Dragon dagger(p++)
+  {"id": 5700, "limit": 125}, // Black dagger(p++)
+  {"id": 5704, "limit": 125}, // Bronze spear(p+)
+  {"id": 5706, "limit": 125}, // Iron spear(p+)
+  {"id": 5708, "limit": 125}, // Steel spear(p+)
+  {"id": 5710, "limit": 125}, // Mithril spear(p+)
+  {"id": 5712, "limit": 125}, // Adamant spear(p+)
+  {"id": 5714, "limit": 70}, // Rune spear(p+)
+  {"id": 5716, "limit": 70}, // Dragon spear(p+)
+  {"id": 5718, "limit": 125}, // Bronze spear(p++)
+  {"id": 5720, "limit": 125}, // Iron spear(p++)
+  {"id": 5722, "limit": 125}, // Steel spear(p++)
+  {"id": 5724, "limit": 125}, // Mithril spear(p++)
+  {"id": 5726, "limit": 125}, // Adamant spear(p++)
+  {"id": 5728, "limit": 70}, // Rune spear(p++)
+  {"id": 5730, "limit": 70}, // Dragon spear(p++)
+  {"id": 5734, "limit": 8}, // Black spear(p+)
+  {"id": 5736, "limit": 8}, // Black spear(p++)
+  {"id": 5739, "limit": 2000}, // Asgarnian ale(m)
+  {"id": 5741, "limit": 2000}, // Mature wmb
+  {"id": 5743, "limit": 2000}, // Greenman's ale(m)
+  {"id": 5745, "limit": 2000}, // Dragon bitter(m)
+  {"id": 5747, "limit": 2000}, // Dwarven stout(m)
+  {"id": 5749, "limit": 2000}, // Moonlight mead(m)
+  {"id": 5751, "limit": 2000}, // Axeman's folly
+  {"id": 5753, "limit": 2000}, // Axeman's folly(m)
+  {"id": 5755, "limit": 2000}, // Chef's delight
+  {"id": 5757, "limit": 2000}, // Chef's delight(m)
+  {"id": 5759, "limit": 2000}, // Slayer's respite
+  {"id": 5761, "limit": 2000}, // Slayer's respite(m)
+  {"id": 5763, "limit": 2000}, // Cider
+  {"id": 5765, "limit": 2000}, // Mature cider
+  {"id": 5767, "limit": 11000}, // Ale yeast
+  {"id": 5769, "limit": 10000}, // Calquat keg
+  {"id": 5777, "limit": 2000}, // Dwarven stout(4)
+  {"id": 5785, "limit": 2000}, // Asgarnian ale(4)
+  {"id": 5793, "limit": 2000}, // Greenmans ale(4)
+  {"id": 5801, "limit": 2000}, // Mind bomb(4)
+  {"id": 5809, "limit": 2000}, // Dragon bitter(4)
+  {"id": 5817, "limit": 2000}, // Moonlight mead(4)
+  {"id": 5825, "limit": 2000}, // Axeman's folly(4)
+  {"id": 5833, "limit": 2000}, // Chef's delight(4)
+  {"id": 5841, "limit": 2000}, // Slayer's respite(4)
+  {"id": 5849, "limit": 2000}, // Cider(4)
+  {"id": 5857, "limit": 2000}, // Dwarven stout(m4)
+  {"id": 5865, "limit": 2000}, // Asgarnian ale(m4)
+  {"id": 5873, "limit": 2000}, // Greenmans ale(m4)
+  {"id": 5881, "limit": 2000}, // Mind bomb(m4)
+  {"id": 5889, "limit": 2000}, // Dragon bitter(m4)
+  {"id": 5897, "limit": 2000}, // Moonlight mead(m4)
+  {"id": 5905, "limit": 2000}, // Axeman's folly(m4)
+  {"id": 5913, "limit": 2000}, // Chef's delight(m4)
+  {"id": 5921, "limit": 2000}, // Slayer's respite(m4)
+  {"id": 5929, "limit": 2000}, // Cider(m4)
+  {"id": 5931, "limit": 13000}, // Jute fibre
+  {"id": 5933, "limit": 11000}, // Willow branch
+  {"id": 5935, "limit": 11000}, // Coconut milk
+  {"id": 5937, "limit": 2000}, // Weapon poison(+)
+  {"id": 5940, "limit": 2000}, // Weapon poison(++)
+  {"id": 5943, "limit": 4000, "group": "Antidote+"}, // Antidote+(4)
+  {"id": 5945, "limit": 4000, "group": "Antidote+"}, // Antidote+(3)
+  {"id": 5947, "limit": 4000, "group": "Antidote+"}, // Antidote+(2)
+  {"id": 5949, "limit": 4000, "group": "Antidote+"}, // Antidote+(1)
+  {"id": 5952, "limit": 4000, "group": "Antidote++"}, // Antidote++(4)
+  {"id": 5954, "limit": 4000, "group": "Antidote++"}, // Antidote++(3)
+  {"id": 5956, "limit": 4000, "group": "Antidote++"}, // Antidote++(2)
+  {"id": 5958, "limit": 4000, "group": "Antidote++"}, // Antidote++(1)
+  {"id": 5968, "limit": 600}, // Tomatoes(5)
+  {"id": 5970, "limit": 11000}, // Curry leaf
+  {"id": 5972, "limit": 11000}, // Papaya fruit
+  {"id": 5974, "limit": 11000}, // Coconut
+  {"id": 5980, "limit": 11000}, // Calquat fruit
+  {"id": 5982, "limit": 11000}, // Watermelon
+  {"id": 5984, "limit": 11000}, // Watermelon slice
+  {"id": 5986, "limit": 11000}, // Sweetcorn
+  {"id": 5988, "limit": 11000}, // Cooked sweetcorn
+  {"id": 5992, "limit": 11000}, // Apple mush
+  {"id": 5994, "limit": 11000}, // Hammerstone hops
+  {"id": 5996, "limit": 11000}, // Asgarnian hops
+  {"id": 5998, "limit": 11000}, // Yanillian hops
+  {"id": 6000, "limit": 11000}, // Krandorian hops
+  {"id": 6002, "limit": 11000}, // Wildblood hops
+  {"id": 6004, "limit": 11000}, // Mushroom
+  {"id": 6006, "limit": 11000}, // Barley
+  {"id": 6008, "limit": 11000}, // Barley malt
+  {"id": 6010, "limit": 600}, // Marigolds
+  {"id": 6012, "limit": 600}, // Nasturtiums
+  {"id": 6014, "limit": 600}, // Rosemary
+  {"id": 6016, "limit": 11000}, // Cactus spine
+  {"id": 6018, "limit": 11000}, // Poison ivy berries
+  {"id": 6020, "limit": 13000}, // Leaves
+  {"id": 6026, "limit": 7500}, // Yew leaves
+  {"id": 6032, "limit": 2000}, // Compost
+  {"id": 6034, "limit": 2000}, // Supercompost
+  {"id": 6036, "limit": 2000}, // Plant cure
+  {"id": 6038, "limit": 11000}, // Magic string
+  {"id": 6043, "limit": 11000}, // Oak roots
+  {"id": 6045, "limit": 11000}, // Willow roots
+  {"id": 6047, "limit": 11000}, // Maple roots
+  {"id": 6049, "limit": 11000}, // Yew roots
+  {"id": 6051, "limit": 11000}, // Magic roots
+  {"id": 6055, "limit": 600}, // Weeds
+  {"id": 6061, "limit": 11000}, // Bronze bolts (p+)
+  {"id": 6062, "limit": 11000}, // Bronze bolts (p++)
+  {"id": 6128, "limit": 70}, // Rock-shell helm
+  {"id": 6129, "limit": 70}, // Rock-shell plate
+  {"id": 6130, "limit": 70}, // Rock-shell legs
+  {"id": 6131, "limit": 70}, // Spined helm
+  {"id": 6133, "limit": 70}, // Spined body
+  {"id": 6135, "limit": 70}, // Spined chaps
+  {"id": 6137, "limit": 70}, // Skeletal helm
+  {"id": 6139, "limit": 70}, // Skeletal top
+  {"id": 6141, "limit": 70}, // Skeletal bottoms
+  {"id": 6143, "limit": 125}, // Spined boots
+  {"id": 6145, "limit": 125}, // Rock-shell boots
+  {"id": 6147, "limit": 125}, // Skeletal boots
+  {"id": 6149, "limit": 125}, // Spined gloves
+  {"id": 6151, "limit": 125}, // Rock-shell gloves
+  {"id": 6153, "limit": 125}, // Skeletal gloves
+  {"id": 6155, "limit": 11000}, // Dagannoth hide
+  {"id": 6157, "limit": 11000}, // Rock-shell chunk
+  {"id": 6159, "limit": 11000}, // Rock-shell shard
+  {"id": 6161, "limit": 11000}, // Rock-shell splinter
+  {"id": 6163, "limit": 11000}, // Skull piece
+  {"id": 6165, "limit": 11000}, // Ribcage piece
+  {"id": 6167, "limit": 11000}, // Fibula piece
+  {"id": 6169, "limit": 11000}, // Circular hide
+  {"id": 6171, "limit": 11000}, // Flattened hide
+  {"id": 6173, "limit": 11000}, // Stretched hide
+  {"id": 6211, "limit": 11000}, // Teak pyre logs
+  {"id": 6213, "limit": 11000}, // Mahogany pyre logs
+  {"id": 6215, "limit": 125}, // Broodoo shield (10) (poison)
+  {"id": 6235, "limit": 125}, // Broodoo shield (poison)
+  {"id": 6237, "limit": 125}, // Broodoo shield (10) (disease)
+  {"id": 6257, "limit": 125}, // Broodoo shield (disease)
+  {"id": 6259, "limit": 125}, // Broodoo shield (10) (combat)
+  {"id": 6279, "limit": 125}, // Broodoo shield (combat)
+  {"id": 6281, "limit": 100}, // Thatch spar light
+  {"id": 6283, "limit": 100}, // Thatch spar med
+  {"id": 6285, "limit": 100}, // Thatch spar dense
+  {"id": 6287, "limit": 13000}, // Snake hide
+  {"id": 6289, "limit": 13000}, // Snakeskin
+  {"id": 6291, "limit": 13000}, // Spider carcass
+  {"id": 6297, "limit": 6000}, // Spider on stick
+  {"id": 6299, "limit": 6000}, // Spider on shaft
+  {"id": 6305, "limit": 13000}, // Skewer stick
+  {"id": 6306, "limit": 18000}, // Trading sticks
+  {"id": 6311, "limit": 5}, // Gout tuber
+  {"id": 6313, "limit": 15}, // Opal machete
+  {"id": 6315, "limit": 15}, // Jade machete
+  {"id": 6317, "limit": 15}, // Red topaz machete
+  {"id": 6319, "limit": 100}, // Proboscis
+  {"id": 6322, "limit": 125}, // Snakeskin body
+  {"id": 6324, "limit": 125}, // Snakeskin chaps
+  {"id": 6326, "limit": 125}, // Snakeskin bandana
+  {"id": 6328, "limit": 125}, // Snakeskin boots
+  {"id": 6330, "limit": 125}, // Snakeskin vambraces
+  {"id": 6332, "limit": 11000}, // Mahogany logs
+  {"id": 6333, "limit": 13000}, // Teak logs
+  {"id": 6335, "limit": 150}, // Tribal mask (poison)
+  {"id": 6337, "limit": 150}, // Tribal mask (disease)
+  {"id": 6339, "limit": 150}, // Tribal mask (combat)
+  {"id": 6341, "limit": 150}, // Tribal top (brown)
+  {"id": 6343, "limit": 150}, // Villager robe (brown)
+  {"id": 6345, "limit": 150}, // Villager hat (brown)
+  {"id": 6347, "limit": 150}, // Villager armband (brown)
+  {"id": 6349, "limit": 150}, // Villager sandals (brown)
+  {"id": 6351, "limit": 150}, // Tribal top (blue)
+  {"id": 6353, "limit": 150}, // Villager robe (blue)
+  {"id": 6355, "limit": 150}, // Villager hat (blue)
+  {"id": 6357, "limit": 150}, // Villager sandals (blue)
+  {"id": 6359, "limit": 150}, // Villager armband (blue)
+  {"id": 6361, "limit": 150}, // Tribal top (yellow)
+  {"id": 6363, "limit": 150}, // Villager robe (yellow)
+  {"id": 6365, "limit": 150}, // Villager hat (yellow)
+  {"id": 6367, "limit": 150}, // Villager sandals (yellow)
+  {"id": 6369, "limit": 150}, // Villager armband (yellow)
+  {"id": 6371, "limit": 150}, // Tribal top (pink)
+  {"id": 6373, "limit": 150}, // Villager robe (pink)
+  {"id": 6375, "limit": 150}, // Villager hat (pink)
+  {"id": 6377, "limit": 150}, // Villager sandals (pink)
+  {"id": 6379, "limit": 150}, // Villager armband (pink)
+  {"id": 6382, "limit": 150}, // Fez
+  {"id": 6384, "limit": 150}, // Desert top
+  {"id": 6386, "limit": 150}, // Desert robes
+  {"id": 6388, "limit": 150}, // Desert top (overcoat)
+  {"id": 6390, "limit": 150}, // Desert legs
+  {"id": 6392, "limit": 150}, // Menaphite purple hat
+  {"id": 6394, "limit": 150}, // Menaphite purple top
+  {"id": 6396, "limit": 150}, // Menaphite purple robe
+  {"id": 6398, "limit": 150}, // Menaphite purple kilt
+  {"id": 6400, "limit": 150}, // Menaphite red hat
+  {"id": 6402, "limit": 150}, // Menaphite red top
+  {"id": 6404, "limit": 150}, // Menaphite red robe
+  {"id": 6406, "limit": 150}, // Menaphite red kilt
+  {"id": 6408, "limit": 125}, // Oak blackjack(o)
+  {"id": 6410, "limit": 125}, // Oak blackjack(d)
+  {"id": 6412, "limit": 125}, // Willow blackjack(o)
+  {"id": 6414, "limit": 125}, // Willow blackjack(d)
+  {"id": 6416, "limit": 125}, // Maple blackjack
+  {"id": 6418, "limit": 125}, // Maple blackjack(o)
+  {"id": 6420, "limit": 125}, // Maple blackjack(d)
+  {"id": 6470, "limit": 50, "group": "Compost potion"}, // Compost potion(4)
+  {"id": 6472, "limit": 50, "group": "Compost potion"}, // Compost potion(3)
+  {"id": 6474, "limit": 50, "group": "Compost potion"}, // Compost potion(2)
+  {"id": 6476, "limit": 50, "group": "Compost potion"}, // Compost potion(1)
+  {"id": 6522, "limit": 11000}, // Toktz-xil-ul
+  {"id": 6523, "limit": 70}, // Toktz-xil-ak
+  {"id": 6524, "limit": 70}, // Toktz-ket-xil
+  {"id": 6525, "limit": 70}, // Toktz-xil-ek
+  {"id": 6526, "limit": 70}, // Toktz-mej-tal
+  {"id": 6527, "limit": 70}, // Tzhaar-ket-em
+  {"id": 6528, "limit": 70}, // Tzhaar-ket-om
+  {"id": 6562, "limit": 8}, // Mud battlestaff
+  {"id": 6563, "limit": 8}, // Mystic mud staff
+  {"id": 6568, "limit": 70}, // Obsidian cape
+  {"id": 6571, "limit": 11000}, // Uncut onyx
+  {"id": 6573, "limit": 11000}, // Onyx
+  {"id": 6575, "limit": 10000}, // Onyx ring
+  {"id": 6577, "limit": 10000}, // Onyx necklace
+  {"id": 6579, "limit": 10000}, // Onyx amulet (u)
+  {"id": 6581, "limit": 10000}, // Onyx amulet
+  {"id": 6583, "limit": 70}, // Ring of stone
+  {"id": 6585, "limit": 8}, // Amulet of fury
+  {"id": 6587, "limit": 125}, // White claws
+  {"id": 6589, "limit": 125}, // White battleaxe
+  {"id": 6591, "limit": 125}, // White dagger
+  {"id": 6593, "limit": 125}, // White dagger(p)
+  {"id": 6595, "limit": 125}, // White dagger(p+)
+  {"id": 6597, "limit": 125}, // White dagger(p++)
+  {"id": 6599, "limit": 125}, // White halberd
+  {"id": 6601, "limit": 125}, // White mace
+  {"id": 6603, "limit": 125}, // White magic staff
+  {"id": 6605, "limit": 125}, // White shortsword
+  {"id": 6607, "limit": 125}, // White longsword
+  {"id": 6609, "limit": 125}, // White 2h sword
+  {"id": 6611, "limit": 125}, // White scimitar
+  {"id": 6613, "limit": 125}, // White warhammer
+  {"id": 6615, "limit": 125}, // White chainbody
+  {"id": 6617, "limit": 125}, // White platebody
+  {"id": 6619, "limit": 125}, // White boots
+  {"id": 6621, "limit": 125}, // White med helm
+  {"id": 6623, "limit": 125}, // White full helm
+  {"id": 6625, "limit": 125}, // White platelegs
+  {"id": 6627, "limit": 125}, // White plateskirt
+  {"id": 6629, "limit": 125}, // White gloves
+  {"id": 6631, "limit": 125}, // White sq shield
+  {"id": 6633, "limit": 125}, // White kiteshield
+  {"id": 6667, "limit": 100}, // Empty fishbowl
+  {"id": 6681, "limit": 100}, // Ground guam
+  {"id": 6685, "limit": 2000, "group": "Saradomin brew"}, // Saradomin brew(4)
+  {"id": 6687, "limit": 2000, "group": "Saradomin brew"}, // Saradomin brew(3)
+  {"id": 6689, "limit": 2000, "group": "Saradomin brew"}, // Saradomin brew(2)
+  {"id": 6691, "limit": 2000, "group": "Saradomin brew"}, // Saradomin brew(1)
+  {"id": 6693, "limit": 11000}, // Crushed nest
+  {"id": 6697, "limit": 11000}, // Pat of butter
+  {"id": 6701, "limit": 13000}, // Baked potato
+  {"id": 6703, "limit": 13000}, // Potato with butter
+  {"id": 6705, "limit": 13000}, // Potato with cheese
+  {"id": 6724, "limit": 8}, // Seercull
+  {"id": 6729, "limit": 7500}, // Dagannoth bones
+  {"id": 6731, "limit": 8}, // Seers ring
+  {"id": 6733, "limit": 8}, // Archers ring
+  {"id": 6735, "limit": 8}, // Warrior ring
+  {"id": 6737, "limit": 8}, // Berserker ring
+  {"id": 6739, "limit": 40}, // Dragon axe
+  {"id": 6750, "limit": 15}, // Black desert shirt
+  {"id": 6752, "limit": 15}, // Black desert robe
+  {"id": 6760, "limit": 8}, // Guthix mjolnir
+  {"id": 6762, "limit": 8}, // Saradomin mjolnir
+  {"id": 6764, "limit": 8}, // Zamorak mjolnir
+  {"id": 6794, "limit": 6000}, // Choc-ice
+  {"id": 6809, "limit": 70}, // Granite legs
+  {"id": 6812, "limit": 7500}, // Wyvern bones
+  {"id": 6814, "limit": 18000}, // Fur
+  {"id": 6889, "limit": 15}, // Mage's book
+  {"id": 6891, "limit": 15}, // Arena book
+  {"id": 6908, "limit": 125}, // Beginner wand
+  {"id": 6910, "limit": 125}, // Apprentice wand
+  {"id": 6912, "limit": 70}, // Teacher wand
+  {"id": 6914, "limit": 70}, // Master wand
+  {"id": 6916, "limit": 125}, // Infinity top
+  {"id": 6918, "limit": 125}, // Infinity hat
+  {"id": 6920, "limit": 125}, // Infinity boots
+  {"id": 6922, "limit": 125}, // Infinity gloves
+  {"id": 6924, "limit": 125}, // Infinity bottoms
+  {"id": 6959, "limit": 150}, // Pink cape
+  {"id": 6962, "limit": 6000}, // Triangle sandwich
+  {"id": 6971, "limit": 100}, // Sandstone (1kg)
+  {"id": 6973, "limit": 100}, // Sandstone (2kg)
+  {"id": 6975, "limit": 100}, // Sandstone (5kg)
+  {"id": 6977, "limit": 100}, // Sandstone (10kg)
+  {"id": 6979, "limit": 100}, // Granite (500g)
+  {"id": 6981, "limit": 100}, // Granite (2kg)
+  {"id": 6983, "limit": 100}, // Granite (5kg)
+  {"id": 7051, "limit": 40}, // Unlit bug lantern
+  {"id": 7054, "limit": 13000}, // Chilli potato
+  {"id": 7056, "limit": 13000}, // Egg potato
+  {"id": 7058, "limit": 13000}, // Mushroom potato
+  {"id": 7060, "limit": 13000}, // Tuna potato
+  {"id": 7062, "limit": 13000}, // Chilli con carne
+  {"id": 7064, "limit": 13000}, // Egg and tomato
+  {"id": 7066, "limit": 13000}, // Mushroom & onion
+  {"id": 7068, "limit": 13000}, // Tuna and corn
+  {"id": 7070, "limit": 13000}, // Minced meat
+  {"id": 7072, "limit": 13000}, // Spicy sauce
+  {"id": 7074, "limit": 13000}, // Chopped garlic
+  {"id": 7076, "limit": 13000}, // Uncooked egg
+  {"id": 7078, "limit": 13000}, // Scrambled egg
+  {"id": 7080, "limit": 13000}, // Sliced mushrooms
+  {"id": 7082, "limit": 13000}, // Fried mushrooms
+  {"id": 7084, "limit": 13000}, // Fried onions
+  {"id": 7086, "limit": 13000}, // Chopped tuna
+  {"id": 7088, "limit": 13000}, // Sweetcorn (bowl)
+  {"id": 7110, "limit": 150}, // Stripy pirate shirt (beige)
+  {"id": 7112, "limit": 150}, // Pirate bandana (white)
+  {"id": 7114, "limit": 150}, // Pirate boots
+  {"id": 7116, "limit": 150}, // Pirate leggings (beige)
+  {"id": 7122, "limit": 150}, // Stripy pirate shirt (red)
+  {"id": 7124, "limit": 150}, // Pirate bandana (red)
+  {"id": 7126, "limit": 150}, // Pirate leggings (red)
+  {"id": 7128, "limit": 150}, // Stripy pirate shirt (blue)
+  {"id": 7130, "limit": 150}, // Pirate bandana (blue)
+  {"id": 7132, "limit": 150}, // Pirate leggings (blue)
+  {"id": 7134, "limit": 150}, // Stripy pirate shirt (brown)
+  {"id": 7136, "limit": 150}, // Pirate bandana (brown)
+  {"id": 7138, "limit": 150}, // Pirate leggings (brown)
+  {"id": 7158, "limit": 8}, // Dragon 2h sword
+  {"id": 7159, "limit": 70}, // Insulated boots
+  {"id": 7162, "limit": 15}, // Pie recipe book
+  {"id": 7168, "limit": 13000}, // Raw mud pie
+  {"id": 7170, "limit": 11000}, // Mud pie
+  {"id": 7176, "limit": 13000}, // Raw garden pie
+  {"id": 7178, "limit": 10000}, // Garden pie
+  {"id": 7186, "limit": 13000}, // Raw fish pie
+  {"id": 7188, "limit": 10000}, // Fish pie
+  {"id": 7196, "limit": 13000}, // Raw admiral pie
+  {"id": 7198, "limit": 10000}, // Admiral pie
+  {"id": 7206, "limit": 13000}, // Raw wild pie
+  {"id": 7208, "limit": 10000}, // Wild pie
+  {"id": 7216, "limit": 13000}, // Raw summer pie
+  {"id": 7218, "limit": 10000}, // Summer pie
+  {"id": 7223, "limit": 6000}, // Roast rabbit
+  {"id": 7225, "limit": 11000}, // Iron spit
+  {"id": 7228, "limit": 100}, // Cooked chompy (roasted)
+  {"id": 7319, "limit": 4}, // Red boater
+  {"id": 7321, "limit": 4}, // Orange boater
+  {"id": 7323, "limit": 4}, // Green boater
+  {"id": 7325, "limit": 4}, // Blue boater
+  {"id": 7327, "limit": 4}, // Black boater
+  {"id": 7329, "limit": 250}, // Red firelighter
+  {"id": 7330, "limit": 250}, // Green firelighter
+  {"id": 7331, "limit": 250}, // Blue firelighter
+  {"id": 7332, "limit": 70}, // Black shield (h1)
+  {"id": 7334, "limit": 70}, // Adamant shield (h1)
+  {"id": 7336, "limit": 70}, // Rune shield (h1)
+  {"id": 7338, "limit": 70}, // Black shield (h2)
+  {"id": 7340, "limit": 70}, // Adamant shield (h2)
+  {"id": 7342, "limit": 70}, // Rune shield (h2)
+  {"id": 7344, "limit": 70}, // Black shield (h3)
+  {"id": 7346, "limit": 70}, // Adamant shield (h3)
+  {"id": 7348, "limit": 70}, // Rune shield (h3)
+  {"id": 7350, "limit": 70}, // Black shield (h4)
+  {"id": 7352, "limit": 70}, // Adamant shield (h4)
+  {"id": 7354, "limit": 70}, // Rune shield (h4)
+  {"id": 7356, "limit": 70}, // Black shield (h5)
+  {"id": 7358, "limit": 70}, // Adamant shield (h5)
+  {"id": 7360, "limit": 70}, // Rune shield (h5)
+  {"id": 7362, "limit": 8}, // Studded body (g)
+  {"id": 7364, "limit": 8}, // Studded body (t)
+  {"id": 7366, "limit": 8}, // Studded chaps (g)
+  {"id": 7368, "limit": 8}, // Studded chaps (t)
+  {"id": 7370, "limit": 8}, // Green d'hide body (g)
+  {"id": 7372, "limit": 8}, // Green d'hide body (t)
+  {"id": 7374, "limit": 8}, // Blue d'hide body (g)
+  {"id": 7376, "limit": 8}, // Blue d'hide body (t)
+  {"id": 7378, "limit": 8}, // Green d'hide chaps (g)
+  {"id": 7380, "limit": 8}, // Green d'hide chaps (t)
+  {"id": 7382, "limit": 8}, // Blue d'hide chaps (g)
+  {"id": 7384, "limit": 8}, // Blue d'hide chaps (t)
+  {"id": 7386, "limit": 4}, // Blue skirt (g)
+  {"id": 7388, "limit": 4}, // Blue skirt (t)
+  {"id": 7390, "limit": 4}, // Blue wizard robe (g)
+  {"id": 7392, "limit": 4}, // Blue wizard robe (t)
+  {"id": 7394, "limit": 4}, // Blue wizard hat (g)
+  {"id": 7396, "limit": 4}, // Blue wizard hat (t)
+  {"id": 7398, "limit": 8}, // Enchanted robe
+  {"id": 7399, "limit": 8}, // Enchanted top
+  {"id": 7400, "limit": 8}, // Enchanted hat
+  {"id": 7416, "limit": 50}, // Mole claw
+  {"id": 7418, "limit": 50}, // Mole skin
+  {"id": 7433, "limit": 50}, // Wooden spoon
+  {"id": 7435, "limit": 50}, // Egg whisk
+  {"id": 7437, "limit": 50}, // Spork
+  {"id": 7439, "limit": 50}, // Spatula
+  {"id": 7441, "limit": 50}, // Frying pan
+  {"id": 7443, "limit": 50}, // Skewer
+  {"id": 7445, "limit": 50}, // Rolling pin
+  {"id": 7447, "limit": 50}, // Kitchen knife
+  {"id": 7449, "limit": 50}, // Meat tenderiser
+  {"id": 7451, "limit": 50}, // Cleaver
+  {"id": 7466, "limit": 15}, // Cornflour
+  {"id": 7468, "limit": 15}, // Pot of cornflour
+  {"id": 7521, "limit": 6000}, // Cooked giant crab meat
+  {"id": 7566, "limit": 11000}, // Raw jubbly
+  {"id": 7568, "limit": 10000}, // Cooked jubbly
+  {"id": 7650, "limit": 13000}, // Silver dust
+  {"id": 7660, "limit": 2000, "group": "Guthix balance"}, // Guthix balance(4)
+  {"id": 7662, "limit": 2000, "group": "Guthix balance"}, // Guthix balance(3)
+  {"id": 7664, "limit": 2000, "group": "Guthix balance"}, // Guthix balance(2)
+  {"id": 7666, "limit": 2000, "group": "Guthix balance"}, // Guthix balance(1)
+  {"id": 7668, "limit": 8}, // Gadderhammer
+  {"id": 7759, "limit": 150}, // Toy soldier
+  {"id": 7761, "limit": 150}, // Toy soldier (wound)
+  {"id": 7763, "limit": 150}, // Toy doll
+  {"id": 7765, "limit": 150}, // Toy doll (wound)
+  {"id": 7767, "limit": 150}, // Toy mouse
+  {"id": 7769, "limit": 150}, // Toy mouse (wound)
+  {"id": 7771, "limit": 150}, // Toy cat
+  {"id": 7801, "limit": 11000}, // Snake hide (swamp)
+  {"id": 7919, "limit": 10000}, // Bottle of wine
+  {"id": 7936, "limit": 30000}, // Pure essence
+  {"id": 7939, "limit": 7500}, // Tortoise shell
+  {"id": 7944, "limit": 13000}, // Raw monkfish
+  {"id": 7946, "limit": 13000} // Monkfish
+]

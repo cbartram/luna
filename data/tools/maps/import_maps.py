@@ -15,17 +15,25 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS, LEAVES, LEFT_OUT,  # noqa: E402
-                   LEFT_OUT_KINDS, LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS, OPEN_FORMS, OPTIONS, REPLACED, SCENERY,
-                   SCRIPTED, SIZES, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR)
+from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS, KEPT_NPC_OPTIONS,  # noqa: E402
+                   KEPT_OBJECT_OPTIONS, LEAVES, LEFT_OUT, LEFT_OUT_KINDS, LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS,
+                   OPEN_FORMS, OPTIONS, REPLACED, SCENERY, SCRIPTED, SIZES, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
-from definitions import Animations, Floors, Graphics, Items, Npcs, Objects  # noqa: E402
+from definitions import Animations, Floors, Graphics, Items, Npcs, Objects, add_collect  # noqa: E402
 from models import convert  # noqa: E402
 from terrain import (BLOCKED, BRIDGE, OPEN_SEA, open_sea, read_ground, read_objects, write_ground,  # noqa: E402
                      write_objects)
 
 # The client unpacks a file into a buffer of this many bytes.
 MOST_BYTES = 65000
+# The NPCs that keep a bank without being called a banker: Emerald Benedict, TzHaar-Ket-Zuh, Gundai of the Mage Arena, and
+# Yusuf of Corsair Cove, who is a newer one.
+#
+# Others whose scripts open the bank get no "Collect":
+# * Fadli (958), the open chest of the Duel Arena (3194), the Culinaromancer's chest (12309) and Arnold Lydspor (3824)
+#   have "Buy", "Shut", "Buy-items" and "Bank" in its place.
+# * Cornelius (3569) and Shantay (836) have no "Collect" in Old School either.
+CLASSIC_BANKERS, NEWER_BANKERS = (2271, 2619, 902), (7994,)
 # The largest file that the client reads from its cache, `FileStore` in its client.java.
 MOST_CONFIG_BYTES = 600000
 GROUND_DECORATION = 22
@@ -131,6 +139,8 @@ def main():
     parser.add_argument("--animations", default=Path(__file__).resolve().parent / "animations.txt", type=Path,
                         help="the list of player animations to add, animations.txt in this folder by default")
     parser.add_argument("--only", nargs="*", choices=AREAS, help="areas to add, all of them by default")
+    parser.add_argument("--without-exchange", action="store_true",
+                        help="leave out the options of the Grand Exchange, as the 2.0 versions of the cache do")
     arguments = parser.parse_args()
     if arguments.only and arguments.numbers == parser.get_default("numbers"):
         parser.error("--only needs --numbers, because the server does not start with the numbers of only some areas")
@@ -149,7 +159,8 @@ def main():
     floors = Floors(config[name_hash("flo.dat")], used, newer, colours)
     animations = Animations(config[name_hash("seq.dat")], newer, versions)
     objects = Objects(config, newer, animations, versions, convert, colours, CLOSEST_ICONS, SIZES, OPTIONS, STAND_INS,
-                      SCENERY, LEFT_OUT_OBJECT_OPTIONS, OPEN_FORMS)
+                      SCENERY, LEFT_OUT_OBJECT_OPTIONS, OPEN_FORMS,
+                      {} if arguments.without_exchange else KEPT_OBJECT_OPTIONS)
 
     placed, doors, scripted = 0, {}, {}
     # The 377 objects on the map that keep their look, on the parts that stay as they are and on the new ones.
@@ -242,7 +253,8 @@ def main():
         raise SystemExit(f"objects to replace are not on the map: {sorted(unfound)}")
     write_numbers(arguments.numbers, objects, doors, scripted)
 
-    npcs = Npcs(config, newer, animations, objects.model, LEFT_OUT_OPTIONS)
+    npcs = Npcs(config, newer, animations, objects.model, LEFT_OUT_OPTIONS,
+                {} if arguments.without_exchange else KEPT_NPC_OPTIONS)
     import_npcs(arguments.npcs, npcs)
     write_json(arguments.numbers / "imported_npcs.json", npcs.numbers)
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
@@ -261,6 +273,11 @@ def main():
     config[name_hash("loc.dat")], config[name_hash("loc.idx")] = objects.write()
     config[name_hash("obj.dat")], config[name_hash("obj.idx")] = bytes(items.data), bytes(items.index)
     config[name_hash("npc.dat")], config[name_hash("npc.idx")] = bytes(npcs.data), bytes(npcs.index)
+    if not arguments.without_exchange:
+        bankers = CLASSIC_BANKERS + tuple(npcs.numbers[banker] for banker in NEWER_BANKERS if banker in npcs.numbers)
+        for kind, people in (("loc", False), ("npc", True)):
+            data, index = name_hash(kind + ".dat"), name_hash(kind + ".idx")
+            config[data], config[index] = add_collect(config[data], config[index], people, bankers)
     config_archive = write_archive(config)
     if len(config_archive) > MOST_CONFIG_BYTES:
         raise SystemExit(f"the definitions are too large for the client: {len(config_archive)} bytes")

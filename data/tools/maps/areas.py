@@ -199,6 +199,7 @@ SCRIPTED = {
     41326,  # Shantay pass at Unkah
     31616,  # Magical Barrier of the Myths' Guild
     57723,  # Energy Barrier south of Port Phasmatys
+    10060, 10061,  # Booths of the Grand Exchange, with a banker and with a clerk
     26262,  # Spirit tree of the Grand Exchange
     20885,  # Crate of rotten tomatoes beside the stocks of Varrock
     24428,  # Stairs down to the basement of the Varrock Museum
@@ -222,3 +223,8 @@ LEFT_OUT_OPTIONS = {
     "Sing", "Enchant", "Repair",  # Crystal and Barrows equipment
     "Pay (north)", "Pay (south)", "Statistics", "Pet", "Join", "Charter", "Take-net", "Deposit-all",
 }
+
+# Options of the lists of left out ones that the Grand Exchange has after all, by the newer number of who keeps them.
+# Bankers, bank booths and bank chests get "Collect" from `add_collect` in definitions.py.
+KEPT_OBJECT_OPTIONS = {10061: {"Exchange", "Collect"}}  # The booth in front of a clerk
+KEPT_NPC_OPTIONS = {clerk: {"Exchange", "History"} for clerk in range(2148, 2152)}

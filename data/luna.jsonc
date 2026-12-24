@@ -181,6 +181,21 @@
     // The base value an item stack must have for a bot to loot it. Affected by combat level, intelligence, and greed.
     "base_loot_value": 15000
   },
+  // The Grand Exchange, where buy and sell offers meet.
+  "exchange": {
+    // If new offers can be placed.
+    "enabled": false,
+    // How many offers one account can have at once.
+    "slots": 8,
+    // After how many days logged out the offers of an account stop trading, until it logs in again.
+    "offline_pause_days": 7,
+    // If sellers pay the sales tax of Old School. The coins leave the game. It counts for trades from the next start on.
+    "tax_enabled": false,
+    // The tax in percent of the price of each item, rounded down and at most 5,000,000 coins for each item.
+    "tax_percent": 2,
+    // What the 4 hour buy limit of every item is multiplied by.
+    "buy_limit_multiplier": 1.0
+  },
   // A web page for admins that shows what every bot is doing. See docs/DASHBOARD.md.
   "dashboard": {
     "enabled": false,

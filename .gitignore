@@ -3,6 +3,7 @@
 data/archives
 /data/game/saved_players
 /data/game/save_recovery.json*
+/data/game/exchange/
 /data/game/bots/saved_bots
 /data/game/bots/login_requests.json
 /data/game/bots/webwalk/banks.jsonc
@@ -105,6 +106,9 @@ gradle-app.setting
 /data/game/cache/
 /src/main/kotlin/engine/sandbox/
 /data/game/bots/logs/
+
+# Compiled Python of the cache tools
+__pycache__/
 
 /data/game/bots/clans.json
 

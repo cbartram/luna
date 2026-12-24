@@ -8,6 +8,9 @@ import api.bot.zone.Zone
 import api.drops.DropTableHandler
 import api.predef.*
 import api.predef.ext.*
+import api.widget.BarColour
+import api.widget.OptionButton
+import api.widget.ProgressBar
 import engine.bot.coordinator.skill.SmithingScriptFactory
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import engine.bot.economy.BotProductionMetrics
@@ -50,9 +53,12 @@ import io.luna.game.model.mob.varp.Varp
 import io.luna.game.model.`object`.ObjectType
 import io.luna.net.msg.out.FullScreenInterfaceMessageWriter
 import io.luna.net.msg.out.SoundMessageWriter
+import io.luna.net.msg.out.WidgetItemsMessageWriter
+import io.luna.net.msg.out.WidgetTextMessageWriter
 import io.luna.util.CacheDumpUtils
 import io.luna.util.NumberUtils
 import io.luna.util.RandomUtils
+import io.luna.util.parser.impl.ImportedWidgets
 import java.lang.Boolean.parseBoolean
 import java.util.*
 import kotlin.time.Duration.Companion.hours
@@ -539,6 +545,76 @@ cmd("mypos", RIGHTS_DEV) {
 cmd("interface", RIGHTS_DEV) {
     val id = asInt(0)
     plr.overlays.open(StandardInterface(id))
+}
+
+/**
+ * Shows the bars of the second test screen at 0, 40 and 100 percent.
+ */
+fun showTestBars(player: Player, colour: BarColour) {
+    for ((bar, percent) in listOf("empty" to 0L, "part" to 40L, "full" to 100L)) {
+        ProgressBar("exchange_parts.$bar").show(player, colour, percent)
+    }
+}
+
+/**
+ * A command that opens the packer's test screen, which only a cache packed with --test has. See
+ * data/tools/interfaces/README.md.
+ */
+cmd("getest", RIGHTS_DEV) {
+    if (!ImportedWidgets.isInCache("exchange_test")) {
+        plr.sendMessage("This cache has no test screen. Pack one with data/tools/interfaces/pack.py --test.")
+    } else {
+        plr.overlays.open(StandardInterface(ImportedWidgets.id("exchange_test")))
+        plr.queue(WidgetTextMessageWriter("Sent by the server", ImportedWidgets.id("exchange_test.text")))
+        plr.queue(WidgetItemsMessageWriter(ImportedWidgets.id("exchange_test.item"), listOf(Item(4151))))
+    }
+}
+
+/**
+ * The button of the test screen. The server only hears it while that screen is open.
+ */
+if (ImportedWidgets.isInCache("exchange_test")) {
+    button(ImportedWidgets.id("exchange_test.confirm")) {
+        plr.queue(WidgetTextMessageWriter("The button reached the server", ImportedWidgets.id("exchange_test.text")))
+        plr.sendMessage("The button reached the server.")
+    }
+}
+
+/**
+ * A command that opens the second test screen of the packer: an empty window, progress bars at 0, 40 and 100 percent
+ * and a button with three options over the first bar. It needs a cache packed with --test.
+ */
+cmd("geparts", RIGHTS_DEV) {
+    if (!ImportedWidgets.isInCache("exchange_parts")) {
+        plr.sendMessage("This cache has no test screen. Pack one with data/tools/interfaces/pack.py --test.")
+    } else {
+        plr.overlays.open(StandardInterface(ImportedWidgets.id("exchange_parts")))
+        showTestBars(plr, BarColour.ORANGE)
+        OptionButton("exchange_parts.slot").showAll(plr)
+    }
+}
+
+/**
+ * The options of the second test screen: each shows the bars in a colour. "Abort offer" also takes itself away, as an
+ * aborted offer has no such option.
+ */
+if (ImportedWidgets.isInCache("exchange_parts")) {
+    val slot = OptionButton("exchange_parts.slot")
+    button(slot.id(1)) {
+        showTestBars(plr, BarColour.ORANGE)
+        slot.showAll(plr)
+        plr.sendMessage("View offer.")
+    }
+    button(slot.id(2)) {
+        showTestBars(plr, BarColour.RED)
+        slot.showOnly(plr, 1, 3)
+        plr.sendMessage("Abort offer.")
+    }
+    button(slot.id(3)) {
+        showTestBars(plr, BarColour.GREEN)
+        slot.showAll(plr)
+        plr.sendMessage("Modify offer.")
+    }
 }
 
 /**

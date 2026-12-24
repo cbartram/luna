@@ -41,6 +41,7 @@ import io.luna.util.parser.impl.MusicDefinitionFileParser;
 import io.luna.util.parser.impl.NpcCombatDefinitionFileParser;
 import io.luna.util.parser.impl.WantedItemDefinitionFileParser;
 import io.luna.util.parser.impl.ItemEconomyDefinitionFileParser;
+import io.luna.util.parser.impl.ItemExchangeDefinitionFileParser;
 import io.luna.util.parser.impl.WeaponAnimationDefinitionFileParser;
 import io.luna.util.parser.impl.WeaponSoundDefinitionFileParser;
 import io.luna.util.parser.impl.WeaponDefinitionFileParser;
@@ -155,6 +156,8 @@ public final class LunaServer {
     private void startWorld(FileChannel migrationLock) throws Exception {
         var world = context.getWorld();
         UsernameMigration.run(world);
+        // The exchange comes first: recovered saves may belong to changes that it has to take in.
+        world.loadExchange();
         world.getPersistenceService().recoverOnStartup();
 
         boolean production = !Luna.settings().game().betaMode();
@@ -362,6 +365,7 @@ public final class LunaServer {
         context.getCache().waitForDecoders();
         new MusicDefinitionFileParser().run();
         new ItemEconomyDefinitionFileParser().run();
+        new ItemExchangeDefinitionFileParser().run();
     }
 
     /**

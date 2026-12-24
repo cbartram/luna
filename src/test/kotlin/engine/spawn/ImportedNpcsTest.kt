@@ -87,7 +87,9 @@ class ImportedNpcsTest {
             val (words, name) = line.split("  # ")
             val definition = map.npcs[ImportedNpcs.npc(words.split(" ")[0].toInt())]
             assertEquals(name, definition.name, line)
-            assertTrue(definition.actions.none { it == "Collect" || it == "Enchant" }, line)
+            assertTrue("Enchant" !in definition.actions, line)
+            // Only bankers collect from the Grand Exchange, and only in a cache that has its options.
+            assertTrue("Collect" !in definition.actions || name == "Banker" || name == "Yusuf", line)
         }
     }
 

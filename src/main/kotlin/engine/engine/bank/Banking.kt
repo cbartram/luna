@@ -132,7 +132,7 @@ object Banking {
      * Loads all banking objects based on definitions from the cache.
      */
     fun loadBankingObjects() {
-        for (definition in GameObjectDefinition.ALL) {
+        for (definition in GameObjectDefinition.ALL.filterNotNull()) {
             if (bankingDefinition(definition.id()) != null) {
                 loadObjects += definition.id()
             }
