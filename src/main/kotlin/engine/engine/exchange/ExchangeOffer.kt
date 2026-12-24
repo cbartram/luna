@@ -41,9 +41,11 @@ enum class OfferState {
  * @param slot Which of the owner's slots the offer is in, from 0.
  * @param placedAt When the offer was placed, in milliseconds.
  * @param filled How many have traded.
- * @param coins The coins that traded: what a buyer paid, or what a seller was given.
+ * @param coins The coins that traded: what a buyer paid, or what a seller was given after tax.
  * @param readyItems The items that wait to be collected.
  * @param readyCoins The coins that wait to be collected. A sell offer can earn more than one stack holds.
+ * @param tax The sales tax taken from a sell offer, which together with [coins] is what its buyers paid. 0 for a buy
+ * offer.
  * @author cbartram
  */
 data class ExchangeOffer(
@@ -59,7 +61,8 @@ data class ExchangeOffer(
     val coins: Long = 0,
     val readyItems: Int = 0,
     val readyCoins: Long = 0,
-    val state: OfferState = OfferState.OPEN
+    val state: OfferState = OfferState.OPEN,
+    val tax: Long = 0
 ) {
 
     /**

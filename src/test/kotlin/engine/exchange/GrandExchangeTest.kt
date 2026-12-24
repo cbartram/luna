@@ -24,7 +24,7 @@ internal class GrandExchangeTest {
 
     private var now = 1_000_000L
 
-    private val exchange = GrandExchange(8, 7, { now }, { true })
+    private val exchange = GrandExchange(8, 7, { now }, { true }, { null })
 
     private val trades = mutableListOf<ExchangeTrade>()
 

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
  */
 internal class GrandExchangeListenerTest {
 
-    private val exchange = GrandExchange(8, 7, { 5L }, { true })
+    private val exchange = GrandExchange(8, 7, { 5L }, { true }, { null })
 
     @Test
     fun everyChangeIsToldInTheOrderItHappened() {
@@ -89,6 +89,8 @@ internal class GrandExchangeListenerTest {
                 is ExchangeEvent.Traded -> "traded ${event.trade.buy.id}/${event.trade.sell.id}"
                 is ExchangeEvent.Aborted -> "aborted ${event.offer.id}"
                 is ExchangeEvent.Collected -> "collected ${event.offer.id}"
+                is ExchangeEvent.LimitStarted -> "limit ${event.account} ${event.itemId}"
+                is ExchangeEvent.LimitEnded -> "limit over ${event.account} ${event.itemId}"
                 is ExchangeEvent.Away -> "away ${event.account} ${event.since}"
             }
         }

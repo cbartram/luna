@@ -9,7 +9,10 @@ package engine.exchange
 class ExchangeSettings(
     private val enabled: Boolean = false,
     private val slots: Int = 8,
-    private val offlinePauseDays: Int = 7
+    private val offlinePauseDays: Int = 7,
+    private val taxEnabled: Boolean = false,
+    private val taxPercent: Int = 2,
+    private val buyLimitMultiplier: Double = 1.0
 ) {
 
     /**
@@ -27,4 +30,19 @@ class ExchangeSettings(
      * After how many days logged out the offers of an account stop trading.
      */
     fun offlinePauseDays() = offlinePauseDays
+
+    /**
+     * If sellers pay the sales tax. Only [GrandExchange] reads this, others ask [GrandExchange.saleTax].
+     */
+    fun taxEnabled() = taxEnabled
+
+    /**
+     * The sales tax in percent of the price of each item.
+     */
+    fun taxPercent() = taxPercent
+
+    /**
+     * What the buy limit of every item is multiplied by.
+     */
+    fun buyLimitMultiplier() = buyLimitMultiplier
 }

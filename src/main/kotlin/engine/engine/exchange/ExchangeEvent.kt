@@ -5,7 +5,8 @@ package engine.exchange
  *
  * @param itemId The unnoted id of the item.
  * @param quantity How many changed hands.
- * @param price What was paid for each.
+ * @param price What was paid for each, before tax.
+ * @param tax The sales tax that the seller paid for all of them. 0 while the tax is off.
  * @param time When they traded, in milliseconds.
  * @author cbartram
  */
@@ -13,6 +14,7 @@ data class ExchangeTrade(
     val itemId: Int,
     val quantity: Int,
     val price: Int,
+    val tax: Long,
     val buy: ExchangeOffer,
     val sell: ExchangeOffer,
     val time: Long
@@ -33,7 +35,8 @@ data class ExchangeTrade(
 
 /**
  * A change on the Grand Exchange. The events hold the results of everything that happened to the offers, so they can be
- * applied in order to rebuild the offers without matching them again.
+ * applied in order to rebuild the offers without matching them again. The buy limits follow from
+ * [LimitStarted], [LimitEnded] and the quantity of each [Traded] for its buyer.
  *
  * @author cbartram
  */
@@ -50,6 +53,16 @@ sealed interface ExchangeEvent {
 
     /** [items] and [coins] were collected from an offer. The offer is gone if it [ExchangeOffer.isDone]. */
     data class Collected(val offer: ExchangeOffer, val items: Int, val coins: Long) : ExchangeEvent
+
+    /**
+     * The 4 hours of a buy limit began at [since], with nothing bought yet. It replaces any earlier count of the same
+     * limit, which is that of [group], or of [itemId] if there is no group. It comes before the [Traded] that counts
+     * first against it.
+     */
+    data class LimitStarted(val account: String, val itemId: Int, val group: String?, val since: Long) : ExchangeEvent
+
+    /** A buy limit that began with these values is back in full, and its count is gone. */
+    data class LimitEnded(val account: String, val itemId: Int, val group: String?) : ExchangeEvent
 
     /** An account logged out at [since], or logged in if that is `null`. */
     data class Away(val account: String, val since: Long?) : ExchangeEvent
