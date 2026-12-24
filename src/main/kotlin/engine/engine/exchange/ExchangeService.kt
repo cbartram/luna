@@ -106,10 +106,12 @@ class ExchangeService internal constructor(
 
     /**
      * Opens what one player or bot is doing on the exchange, which ends what it had open before.
+     *
+     * @param collectOnly For the collection box of a bank, whose session neither places nor aborts.
      */
-    fun open(player: Player): ExchangeSession {
+    fun open(player: Player, collectOnly: Boolean = false): ExchangeSession {
         end(player.username)
-        val session = ExchangeSession(this, player)
+        val session = ExchangeSession(this, player, collectOnly)
         sessions[player.username] = session
         return session
     }

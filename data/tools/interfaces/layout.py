@@ -122,20 +122,20 @@ def window(width, height, title, parts=()):
     ])
 
 
-def progress_bar(name, x, y, width=BAR_WIDTH):
+def progress_bar(name, x, y, width=BAR_WIDTH, height=BAR_HEIGHT):
     """
     The two parts of an empty progress bar: its outline, 2 pixels wider and higher than the inside, and the layer `name`.
-    The inside is `width` by 13 pixels. The layer holds a box of each colour just left of it, which the server moves
+    The inside is `width` by `height` pixels. The layer holds a box of each colour just left of it, which the server moves
     right by the number of filled pixels.
     """
-    fills = [Rect(f"{name}.{colour_name}", -width, 0, width, BAR_HEIGHT, colour=colour, filled=True)
+    fills = [Rect(f"{name}.{colour_name}", -width, 0, width, height, colour=colour, filled=True)
              for colour_name, colour in BAR_COLOURS.items()]
     return [
-        Rect(f"{name}.outline", x, y, width + 2, BAR_HEIGHT + 2),
-        Layer(name, x + 1, y + 1, width, BAR_HEIGHT, parts=[
-            Rect(f"{name}.background", 0, 0, width, BAR_HEIGHT, colour=BAR_EMPTY, filled=True),
+        Rect(f"{name}.outline", x, y, width + 2, height + 2),
+        Layer(name, x + 1, y + 1, width, height, parts=[
+            Rect(f"{name}.background", 0, 0, width, height, colour=BAR_EMPTY, filled=True),
             *fills,
             Rect(f"{name}.shade_top", 0, 0, width, 3, filled=True, alpha=BAR_SHADE),
-            Rect(f"{name}.shade_left", 0, 3, 3, BAR_HEIGHT - 3, filled=True, alpha=BAR_SHADE),
+            Rect(f"{name}.shade_left", 0, 3, 3, height - 3, filled=True, alpha=BAR_SHADE),
         ]),
     ]

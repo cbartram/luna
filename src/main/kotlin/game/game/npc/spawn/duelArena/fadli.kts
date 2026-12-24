@@ -8,11 +8,13 @@ package game.npc.spawn.duelArena
 import api.predef.*
 import api.shop.dsl.ShopHandler
 import engine.bank.Banking
+import engine.exchange.ExchangeDesk
 import io.luna.game.model.item.shop.BuyPolicy
 import io.luna.game.model.item.shop.Currency
 import io.luna.game.model.item.shop.RestockPolicy
 import io.luna.game.model.item.shop.Shop
 import io.luna.game.model.item.shop.ShopInterface
+import io.luna.game.model.mob.dialogue.DialogueQueueBuilder.DialogueOption
 import io.luna.game.model.mob.dialogue.DialogueUtils
 
 // Lost City inventory: duel_rottenfruitshop.
@@ -35,10 +37,11 @@ ShopHandler.create("Shop of Distaste") {
 val FADLI = 958
 
 npc1(FADLI, { _, _ -> Banking.BANKER_POLICY }) {
-    plr.newDialogue()
-        .player("Hi.")
-        .npc(FADLI, "What?")
-        .options("What do you do?", {
+    // His third click opens the bank, so the collection box is only in this menu.
+    val collect = DialogueOption(ExchangeDesk.COLLECT_OPTION, ExchangeDesk::collectDialogue)
+        .takeIf { ExchangeDesk.hasCollectionBox(plr) }
+    val options = listOfNotNull(
+        DialogueOption("What do you do?") {
             it.newDialogue()
                 .player("What do you do?")
                 .npc(FADLI, *DialogueUtils.splitChatLines("You can store your stuff here if you want. You can dump " +
@@ -49,19 +52,23 @@ npc1(FADLI, { _, _ -> Banking.BANKER_POLICY }) {
                                                               "warrior in Al Kharid!"))
                 .player("Easy, tiger!")
                 .open()
-        }, "What is this place?", {
+        },
+        DialogueOption("What is this place?") {
             it.newDialogue()
                 .player("What is this place?")
                 .npc(FADLI, "Isn't it obvious?")
                 .npc(FADLI, "This is the Duel Arena...duh!")
                 .open()
-        }, "I'd like to access my bank, please.", {
+        },
+        DialogueOption("I'd like to access my bank, please.") {
             it.newDialogue()
                 .player("I'd like to access my bank, please.")
                 .npc(FADLI, "Sure.")
                 .then { it.bank.open() }
                 .open()
-        }, "Do you watch any matches?", {
+        },
+        collect,
+        DialogueOption("Do you watch any matches?") {
             it.newDialogue()
                 .player("Do you watch any matches?")
                 .npc(FADLI, "When I can.")
@@ -71,6 +78,10 @@ npc1(FADLI, { _, _ -> Banking.BANKER_POLICY }) {
                 .then { it.overlays.open(ShopInterface(world, "Shop of Distaste")) }
                 .open()
         })
+    plr.newDialogue()
+        .player("Hi.")
+        .npc(FADLI, "What?")
+        .options(options)
         .open()
 }
 

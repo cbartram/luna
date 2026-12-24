@@ -10,7 +10,7 @@ import io.luna.util.parser.impl.ImportedWidgets
  * front of one, and "Collect" on a banker, bank booth or bank chest. The screens open from here.
  *
  * The exchange is open while `exchange.enabled` is on and the cache has its screens. Otherwise every click says that it is
- * not. The history and the collection box have no screen yet and say so.
+ * not. The collection box needs only its own screen. The history has no screen yet and says so.
  *
  * A clerk says it in a dialogue. A booth has nobody to say it, so it goes to the chatbox.
  *
@@ -22,6 +22,11 @@ object ExchangeDesk {
      * What a click on the exchange answers while it is closed.
      */
     const val NOT_OPEN = "The Grand Exchange is not open yet."
+
+    /**
+     * What a banker is asked for the collection box.
+     */
+    const val COLLECT_OPTION = "I'd like to collect items from the Grand Exchange."
 
     /**
      * If the offers can be opened for this player.
@@ -53,9 +58,37 @@ object ExchangeDesk {
     fun history(plr: Player, clerk: Int? = null) = answer(plr, clerk, noScreenYet(plr))
 
     /**
-     * Opens the collection box.
+     * If the collection box can be opened for this player.
      */
-    fun collect(plr: Player) = plr.sendMessage(noScreenYet(plr))
+    fun hasCollectionBox(plr: Player): Boolean =
+        plr.world?.exchange?.isEnabled == true && ImportedWidgets.isInCache(CollectionBoxInterface.SCREEN)
+
+    /**
+     * Opens the collection box in a new session that only collects. An account with a Bank PIN that has not been entered
+     * gets the keypad first, and the box once the PIN is right.
+     */
+    fun collect(plr: Player) {
+        if (!hasCollectionBox(plr)) {
+            plr.sendMessage(NOT_OPEN)
+            return
+        }
+        if (!plr.bank.passesOpenCheck()) {
+            afterPin(plr, ::collect)
+            return
+        }
+        val session = plr.world.exchange!!.open(plr, collectOnly = true)
+        plr.overlays.open(CollectionBoxInterface(session))
+    }
+
+    /**
+     * The player says [COLLECT_OPTION] to a banker, and gets the collection box.
+     */
+    fun collectDialogue(plr: Player) {
+        plr.newDialogue()
+            .player(COLLECT_OPTION)
+            .then { collect(it) }
+            .open()
+    }
 
     /**
      * Goes on with [then] once the player has entered their Bank PIN on the keypad that is open. Without a keypad it

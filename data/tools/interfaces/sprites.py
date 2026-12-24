@@ -14,6 +14,7 @@ SLOT_SHEET = "ge_slot_"
 # The name of a sheet of a narrowed button has the number of the sprite before the size, such as `ge_cut_812_47x20`.
 CUT_SHEET = "ge_cut_"
 STONE_SHEET = "ge_stone_"
+PANEL_SHEET = "ge_panel_"
 # The count of a palette is one byte and includes the see-through entry.
 MOST_COLOURS = 254
 
@@ -98,16 +99,34 @@ def slot_frame(newer, width, height):
     if width < 64 or height < 64:
         raise SystemExit(f"a slot of {width}x{height} is too small for its corners, it needs 64x64")
     pixels, tile = canvas(newer, width, height)
+    border(tile, width, height)
+    tile(995, 0, 5, width, 32)
+    tile(996, 0, 7, 32, 32)
+    tile(997, width - 32, 7, 32, 32)
+    return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
+
+
+def panel_frame(newer, width, height):
+    """
+    A box of the collection box of Old School as one frame: the darker background with the border of an offer slot around
+    it, without a line under a title.
+    """
+    if width < 64 or height < 64:
+        raise SystemExit(f"a box of {width}x{height} is too small for its corners, it needs 64x64")
+    pixels, tile = canvas(newer, width, height)
+    tile(1040, 0, 0, width, height)
+    border(tile, width, height)
+    return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
+
+
+def border(tile, width, height):
+    """The four edges and corners of a box, as client script 770 of the newer cache puts them together."""
     tile(987, 16, -13, width - 32, 32)
     tile(989, 16, height - 20, width - 32, 32)
     tile(988, -14, 16, 32, height - 32)
     tile(990, width - 20, 16, 32, height - 32)
     for number, right, bottom in ((991, 0, 0), (992, 1, 0), (993, 0, 1), (994, 1, 1)):
         tile(number, right * (width - 32), bottom * (height - 32), 32, 32)
-    tile(995, 0, 5, width, 32)
-    tile(996, 0, 7, 32, 32)
-    tile(997, width - 32, 7, 32, 32)
-    return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
 
 
 def cut_button(newer, number, width, height):
@@ -149,7 +168,7 @@ def stone_button(newer, fill, width, height):
 def generated(newer, name):
     """The size and the frame of a sheet that the packer draws itself, or `None` for any other name."""
     for start, draw in ((FRAME_SHEET, window_frame), (SLOT_SHEET, slot_frame), (CUT_SHEET, cut_button),
-                        (STONE_SHEET, stone_button)):
+                        (STONE_SHEET, stone_button), (PANEL_SHEET, panel_frame)):
         if name.startswith(start):
             *numbers, size = name[len(start):].split("_")
             width, height = (int(number) for number in size.split("x"))

@@ -7,7 +7,8 @@ import io.luna.game.model.mob.Player
 import io.luna.util.parser.impl.ImportedWidgets
 
 /*
- * The buttons of the Grand Exchange screens. A click that arrives while the screen is not open does nothing.
+ * The buttons of the Grand Exchange screens and of the collection box. A click that arrives while its screen is not open
+ * does nothing.
  *
  * @author cbartram
  */
@@ -33,7 +34,30 @@ fun detailOption(name: String, option: Int, action: ExchangeOfferDetail.() -> Un
     }
 }
 
+/** Registers [action] for a button of the collection box. */
+fun boxButton(id: Int, action: CollectionBoxInterface.() -> Unit) {
+    button(id) { plr.overlays.getOverlay(CollectionBoxInterface::class.java)?.action() }
+}
+
 // The published cache may not have the screens yet.
+if (ImportedWidgets.isInCache(CollectionBoxInterface.SCREEN)) {
+    val box = CollectionBoxInterface.SCREEN
+    boxButton(ImportedWidgets.id("$box.inventory")) { collectAll(toBank = false) }
+    boxButton(ImportedWidgets.id("$box.bank")) { collectAll(toBank = true) }
+    for (slot in 0 until CollectionBoxInterface.SLOTS) {
+        val items = OptionButton("$box.box${slot + 1}.items_options")
+        boxButton(items.id(CollectionBoxInterface.NOTES)) { collect(slot, items = true, toBank = false) }
+        boxButton(items.id(CollectionBoxInterface.ITEMS)) {
+            collect(slot, items = true, toBank = false, asItems = true)
+        }
+        boxButton(items.id(CollectionBoxInterface.PLAIN)) { collect(slot, items = true, toBank = false) }
+        boxButton(items.id(CollectionBoxInterface.BANK)) { collect(slot, items = true, toBank = true) }
+        val coins = OptionButton("$box.box${slot + 1}.coins_options")
+        boxButton(coins.id(CollectionBoxInterface.COINS_COLLECT)) { collect(slot, items = false, toBank = false) }
+        boxButton(coins.id(CollectionBoxInterface.COINS_BANK)) { collect(slot, items = false, toBank = true) }
+    }
+}
+
 if (ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) &&
     ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS)
 ) {

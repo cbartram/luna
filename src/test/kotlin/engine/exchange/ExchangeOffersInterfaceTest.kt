@@ -100,10 +100,12 @@ internal class ExchangeOffersInterfaceTest {
                 WidgetDefinition.ALL.storeDefinition(keypad)
             }
             // Opening a window looks its definition up. The published cache has none of the screen.
-            val window = ImportedWidgets.id("exchange_offers")
-            if (WidgetDefinition.ALL.lookupAll { it.id() == window }.isEmpty()) {
-                WidgetDefinition.ALL.storeDefinition(WidgetDefinition(window, -1, WidgetDefinition.WidgetType.CONTAINER,
-                    emptyArray(), emptyArray(), false, emptyArray(), "", "", -1, -1, 0, 0))
+            for (window in listOf("exchange_offers", "collection_box").map(ImportedWidgets::id)) {
+                if (WidgetDefinition.ALL.lookupAll { it.id() == window }.isEmpty()) {
+                    WidgetDefinition.ALL.storeDefinition(WidgetDefinition(window, -1,
+                        WidgetDefinition.WidgetType.CONTAINER, emptyArray(), emptyArray(), false, emptyArray(), "",
+                        "", -1, -1, 0, 0))
+                }
             }
         }
 
@@ -444,11 +446,12 @@ internal class ExchangeOffersInterfaceTest {
         assertEquals(2, server.held(alice.inventory, LOGS))
     }
 
-    /** Runs [action] as with a cache that has the screen, which the published one does not. */
+    /** Runs [action] as with a cache that has the screens, which the published one does not. */
     private fun <T> withScreenInCache(action: () -> T): T =
         mockStatic(ImportedWidgets::class.java, CALLS_REAL_METHODS).use { widgets ->
             widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) }.thenReturn(true)
             widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS) }.thenReturn(true)
+            widgets.`when`<Boolean> { ImportedWidgets.isInCache(CollectionBoxInterface.SCREEN) }.thenReturn(true)
             action()
         }
 
@@ -537,8 +540,9 @@ internal class ExchangeOffersInterfaceTest {
 
             post(added, clerk, NpcThirdClickEvent(alice, npc))
             verify(dialogue).npc(clerk, ExchangeOfferScreen.NOT_READY)
+            alice.overlays.closeWindows()
             post(added, booth.id, ObjectThirdClickEvent(alice, booth))
-            assertEquals(ExchangeOfferScreen.NOT_READY, messages("alice").last())
+            assertTrue(alice.overlays.getOverlay(CollectionBoxInterface::class.java)!!.session.isOpen)
         }
     }
 

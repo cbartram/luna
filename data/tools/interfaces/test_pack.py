@@ -398,9 +398,16 @@ class ExchangeScreensTest(unittest.TestCase):
                    *(f"detail.{name}" for name in detail)]
         expected = {f"exchange_offers.{name}": widgets.BUTTON for name in buttons}
         expected["exchange_offers.close"] = widgets.CLOSE
+        box_buttons = ["inventory", "bank",
+                       *(f"box{box}.items_options.{number}" for box in range(1, 9) for number in range(1, 5)),
+                       *(f"box{box}.coins_options.{number}" for box in range(1, 9) for number in range(1, 3))]
+        expected.update({f"collection_box.{name}": widgets.BUTTON for name in box_buttons})
+        expected["collection_box.close"] = widgets.CLOSE
         self.assertEqual(expected, {name: widget["action"] for name, widget in packed.items() if widget.get("action")})
         for name in buttons:
             self.assertTrue(packed[f"exchange_offers.{name}"]["option"], name)
+        for name in box_buttons:
+            self.assertTrue(packed[f"collection_box.{name}"]["option"], name)
         # Of all the grids only the player's own items have an option.
         self.assertEqual({"exchange_items.items": ("Offer",)},
                          {name: tuple(widget["options"]) for name, widget in packed.items()
@@ -424,6 +431,48 @@ class ExchangeScreensTest(unittest.TestCase):
         confirm, yes = box("detail.confirm.confirm"), box("detail.warning.yes")
         self.assertTrue(yes[0] >= confirm[0] + confirm[2] or yes[0] + yes[2] <= confirm[0]
                         or yes[1] >= confirm[1] + confirm[3] or yes[1] + yes[3] <= confirm[1], (confirm, yes))
+
+
+class CollectionBoxTest(unittest.TestCase):
+    """Where the eight boxes of the collection box are, and which button is where and what it says."""
+
+    def setUp(self):
+        self.box = next(screen for screen in screens.SCREENS if screen.name == "collection_box")
+        self.window = self.box.parts[0]
+        self.parts = {part.name: part for part in self.window.parts}
+
+    def test_the_window_and_the_boxes_are_in_their_places(self):
+        self.assertEqual((460, 247, "Collection Box"),
+                         (self.window.width, self.window.height, self.parts["title"].text))
+        places = [(x, y) for y in (44, 128) for x in (15, 125, 235, 345)]
+        for number, (x, y) in enumerate(places, start=1):
+            for name in (f"box{number}.frame", f"box{number}.offer"):
+                part = self.parts[name]
+                self.assertEqual((x, y, 100, 74), (part.x, part.y, part.width, part.height), name)
+            self.assertTrue(self.parts[f"box{number}.offer"].hidden)
+
+    def test_each_button_of_a_box_is_on_its_item_box_and_says_what_it_does(self):
+        for number in range(1, 9):
+            inside = {part.name: part for part in self.parts[f"box{number}.offer"].parts}
+            for kind, x, options in (
+                    ("items", 8, ("Collect-notes", "Collect-items", "Collect", "Bank")),
+                    ("coins", 52, ("Collect", "Bank"))):
+                button = inside[f"box{number}.{kind}_options"]
+                self.assertEqual((x, 30, 40, 36, options),
+                                 (button.x, button.y, button.width, button.height, tuple(button.options)))
+                under = inside[f"box{number}.{kind}_box"]
+                self.assertEqual((x, 30), (under.x, under.y))
+                grid = inside[f"box{number}.{kind}"]
+                self.assertEqual((x + 4, 32), (grid.x, grid.y))
+
+    def test_each_button_below_the_boxes_is_in_its_place_and_says_what_it_does(self):
+        for name, x, text, option in (("inventory", 140, "Inventory", "Collect to inventory"),
+                                      ("bank", 235, "Bank", "Collect to bank")):
+            button = self.parts[name]
+            self.assertEqual((x, 211, 85, 22, option),
+                             (button.x, button.y, button.width, button.height, button.option))
+            label = self.parts[f"{name}_text"]
+            self.assertEqual((x, text), (label.x, label.text))
 
 
 if __name__ == "__main__":

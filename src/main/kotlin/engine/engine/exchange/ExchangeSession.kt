@@ -40,7 +40,8 @@ enum class ExchangeRefusal(val message: String) {
     NOTHING_READY("You have nothing to collect."),
     INVENTORY_FULL("You don't have enough space in your inventory."),
     BANK_FULL("You don't have enough space in your bank."),
-    FAILED("Something went wrong. Please try again.")
+    FAILED("Something went wrong. Please try again."),
+    COLLECT_ONLY("You can only make and abort offers at the Grand Exchange.")
 }
 
 /**
@@ -100,11 +101,14 @@ sealed interface ExchangeResult {
  * It ends when it is closed, when its owner moves, logs out or dies, and when another one is opened for the same
  * account. An ended session refuses everything. A refusal is sent to the player as a message.
  *
+ * A session of the collection box, [collectOnly], collects and does nothing else, wherever its owner stands.
+ *
  * Slots are numbered from 0. All of it belongs to the game thread.
  *
  * @author cbartram
  */
-class ExchangeSession internal constructor(private val service: ExchangeService, val player: Player) {
+class ExchangeSession internal constructor(private val service: ExchangeService, val player: Player,
+                                           val collectOnly: Boolean = false) {
 
     /** The slot that is being set up or looked at. */
     var slot: Int? = null
@@ -177,6 +181,7 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
      */
     fun confirm(): ExchangeResult {
         if (!isOpen) return refuse(ExchangeRefusal.SESSION_ENDED)
+        if (collectOnly) return refuse(ExchangeRefusal.COLLECT_ONLY)
         val type = type
         val item = itemId
         if (type == null || item == null) return refuse(ExchangeRefusal.INCOMPLETE)
@@ -198,6 +203,7 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
      */
     fun abort(slot: Int): ExchangeResult {
         if (!isOpen) return refuse(ExchangeRefusal.SESSION_ENDED)
+        if (collectOnly) return refuse(ExchangeRefusal.COLLECT_ONLY)
         return told(ExchangeTransfers.abort(service, player, slot))
     }
 

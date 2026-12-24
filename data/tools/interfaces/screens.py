@@ -33,6 +33,8 @@ OUTLINE, INNER_OUTLINE, FIELD = 0x5a5245, 0x383023, 0x342d24
 VALUE = ITEM_NAME = 0xffb83f
 # The width of the inside of the progress bar of an offer's status. `ExchangeOfferDetail` in luna has it too.
 STATUS_BAR = 290
+# The width of the inside of the progress bar of a box of the collection box. `CollectionBoxInterface` has it too.
+BOX_BAR = 38
 
 
 
@@ -218,6 +220,49 @@ def offer_detail():
     ])
 
 
+def collection_box_slot(number, x, y):
+    """
+    One of the eight boxes of the collection box, 100 by 74 pixels. The layer `offer` with the progress of its offer, what
+    it is of, and what is ready of it shows while the slot of the offer is used: the items on the left, the coins on the
+    right. Positions are those of client scripts 789 and 792.
+    """
+    name = f"box{number}"
+    return [
+        Sprite(f"{name}.frame", x, y, 100, 74, sprite="ge_panel_100x74,0"),
+        Layer(f"{name}.offer", x, y, 100, 74, hidden=True, parts=[
+            *progress_bar(f"{name}.bar", 8, 8, width=BOX_BAR, height=16),
+            Layer(f"{name}.buy", 49, 8, 20, 18, hidden=True, parts=[
+                Sprite(f"{name}.buy.sign", 0, 0, 20, 18, sprite="ge_buy_sell,0"),
+            ]),
+            Layer(f"{name}.sell", 49, 8, 20, 18, hidden=True, parts=[
+                Sprite(f"{name}.sell.sign", 0, 0, 20, 18, sprite="ge_buy_sell,1"),
+            ]),
+            Items(f"{name}.item", 66, 0, 1, 1),
+            Sprite(f"{name}.items_box", 8, 30, 40, 36, sprite="ge_item_box,0"),
+            Sprite(f"{name}.coins_box", 52, 30, 40, 36, sprite="ge_item_box,0"),
+            Items(f"{name}.items", 12, 32, 1, 1),
+            Items(f"{name}.coins", 56, 32, 1, 1),
+            small(f"{name}.waiting", 0, 61, 100),
+            Options(f"{name}.items_options", 8, 30, 40, 36,
+                    options=("Collect-notes", "Collect-items", "Collect", "Bank")),
+            Options(f"{name}.coins_options", 52, 30, 40, 36, options=("Collect", "Bank")),
+        ]),
+    ]
+
+
+def collection_box():
+    """The window that collects from the offers at a bank, which the server opens. Positions are those of interface 402."""
+    boxes = [part
+             for row, y in enumerate((44, 128))
+             for column, x in enumerate((15, 125, 235, 345))
+             for part in collection_box_slot(row * 4 + column + 1, x, y)]
+    buttons = [part
+               for name, x, text, option in (("inventory", 140, "Inventory", "Collect to inventory"),
+                                             ("bank", 235, "Bank", "Collect to bank"))
+               for part in box_button(name, x, 211, 85, 22, ("ge_box_button,0", "ge_box_button,1"), text, option, SMALL)]
+    return Interface("collection_box", parts=[window(460, 247, "Collection Box", parts=[*boxes, *buttons])])
+
+
 def offer_items():
     """The player's items beside the window, in the place of the tabs, 4 wide and 7 high."""
     return Interface("exchange_items", width=190, height=261, parts=[
@@ -225,7 +270,7 @@ def offer_items():
     ])
 
 # The screens that players get.
-SCREENS = [offer_slots(), offer_items()]
+SCREENS = [offer_slots(), offer_items(), collection_box()]
 
 # Only packed with --test. They have fixed places at the end of the free numbers, so they never move those of a screen.
 TEST_SCREENS = [

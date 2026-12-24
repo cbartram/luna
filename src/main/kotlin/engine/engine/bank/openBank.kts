@@ -70,13 +70,22 @@ npc3(902) { ExchangeDesk.collect(plr) }
  * Opens the NPC main banker dialogue.
  */
 fun openDialogue(plr: Player, id: Int) {
-    plr.newDialogue()
-        .npc(id, "Good day, how may I help you?")
-        .options("I'd like to access my bank account, please.", { accessAccountDialogue(it) },
-                 "I'd like to check my PIN settings.", { pinSettingsDialogue(it) },
-                 "What is this place?", { areaInfoDialogue(it, id) },
-                 "How can I save space with banknotes?", { banknoteInfoDialogue(it, id) },
-                 "Didn't you used to be called the bank of Varrock?", { oldNameInfoDialogue(it, id) }).open()
+    val dialogue = plr.newDialogue().npc(id, "Good day, how may I help you?")
+    if (ExchangeDesk.hasCollectionBox(plr)) {
+        // A menu holds five options, so the question about the old name is only asked from "What is this place?".
+        dialogue.options("I'd like to access my bank account, please.", { accessAccountDialogue(it) },
+                         "I'd like to check my PIN settings.", { pinSettingsDialogue(it) },
+                         ExchangeDesk.COLLECT_OPTION, { ExchangeDesk.collectDialogue(it) },
+                         "What is this place?", { areaInfoDialogue(it, id) },
+                         "How can I save space with banknotes?", { banknoteInfoDialogue(it, id) })
+    } else {
+        dialogue.options("I'd like to access my bank account, please.", { accessAccountDialogue(it) },
+                         "I'd like to check my PIN settings.", { pinSettingsDialogue(it) },
+                         "What is this place?", { areaInfoDialogue(it, id) },
+                         "How can I save space with banknotes?", { banknoteInfoDialogue(it, id) },
+                         "Didn't you used to be called the bank of Varrock?", { oldNameInfoDialogue(it, id) })
+    }
+    dialogue.open()
 }
 
 /**

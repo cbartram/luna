@@ -1,5 +1,7 @@
 package game.content.mageArena
 
+import engine.exchange.ExchangeDesk
+import io.luna.game.model.mob.dialogue.DialogueQueueBuilder.DialogueOption
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.item.shop.ShopInterface
@@ -75,9 +77,14 @@ object MageArenaDialogue {
     }
 
     fun gundai(player: Player) {
+        val bank = DialogueOption("Cool, I'd like to access my bank account please.") { it.bank.open() }
+        val collect = DialogueOption(ExchangeDesk.COLLECT_OPTION, ExchangeDesk::collectDialogue)
+            .takeIf { ExchangeDesk.hasCollectionBox(player) }
+        val bye = DialogueOption("Well, now I know.") {
+            it.newDialogue().npc(902, "Knowledge is power my friend.").open()
+        }
         player.newDialogue().npc(902, "I'm a banker, the only one around these dangerous parts.")
-            .options("Cool, I'd like to access my bank account please.", { it.bank.open() },
-                "Well, now I know.", { it.newDialogue().npc(902, "Knowledge is power my friend.").open() }).open()
+            .options(listOfNotNull(bank, collect, bye)).open()
     }
 
     fun lundail(player: Player) {
