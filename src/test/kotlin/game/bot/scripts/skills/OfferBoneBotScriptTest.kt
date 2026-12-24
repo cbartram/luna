@@ -3,6 +3,7 @@ package game.bot.scripts.skills
 import api.bot.script.InventoryProductionFixtures
 import api.predef.*
 import com.google.gson.JsonObject
+import engine.bot.coordinator.skill.PrayerScriptFactory
 import game.bot.scripts.skills.OfferBoneBotScript.OfferBoneData
 import game.skill.prayer.Bone
 import io.luna.game.model.item.Item
@@ -66,6 +67,13 @@ class OfferBoneBotScriptTest {
         assertEquals(Bone.DRAGON_BONES, script?.bone)
         assertEquals(12, script?.load)
         assertEquals(45.minutes, script?.duration)
+    }
+
+    @Test
+    fun aFewGoodBonesGoToTheAltarBesideAPileOfOthers() {
+        val bot = fighter(Item(Bone.BONES.id, 200), Item(Bone.DRAGON_BONES.id, 20))
+        val script = PrayerScriptFactory.ownedTraining(bot, 2.hours) as? OfferBoneBotScript
+        assertEquals(Bone.DRAGON_BONES, script?.bone)
     }
 
     @Test

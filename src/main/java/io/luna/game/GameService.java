@@ -567,6 +567,8 @@ public final class GameService extends AbstractScheduledService {
         var world = context.getWorld();
         var loginService = world.getLoginService();
         var logoutService = world.getLogoutService();
+        var botSchedule = world.getBotManager().getScheduleService();
+        botSchedule.stopAsync();
         long drainDeadline = System.nanoTime() + SHUTDOWN_TASK_TIMEOUT_NANOS;
 
         // Stop all coroutines.
@@ -601,6 +603,7 @@ public final class GameService extends AbstractScheduledService {
         // Will stop any current and future logins/logouts.
         loginService.stopAsync().awaitTerminated();
         logoutService.stopAsync().awaitTerminated();
+        botSchedule.flushForShutdown();
 
         // Close cache resource.
         context.getCache().close();

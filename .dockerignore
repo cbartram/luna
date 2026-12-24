@@ -33,7 +33,7 @@ data/game/exchange/
 data/game/bots/saved_bots/
 data/game/bots/logs/
 data/game/bots/clans.json
-data/game/bots/login_requests.json
+data/game/bots/login_requests.json*
 data/game/bots/items/economy/
 data/game/bots/webwalk/banks.jsonc
 data/game/bots/webwalk/ships.jsonc

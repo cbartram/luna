@@ -15,7 +15,6 @@ import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotGearSelector
 import game.bot.scripts.BarrowsBotScript
-import game.bot.scripts.GiantMoleTrip
 import game.bot.scripts.food.BuyFoodNearbyScript
 import game.player.item.consume.food.Food
 import game.player.item.consume.potion.Potion

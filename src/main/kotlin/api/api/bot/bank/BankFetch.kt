@@ -23,7 +23,7 @@ import io.luna.game.model.mob.varp.PersistentVarp
  * ([Result.NoRoom]) unless the order says what may make room ([Order.makeRoom], [Order.bankRest]).
  *
  * [store], [depositAll] and [makeRoom] are the usual orders, by name. [visit] is the visit alone, for a script with a
- * step of its own at the open bank.
+ * step of its own at the open bank. [atOpenBank] is an order at a bank that a trip has open already.
  *
  * Which items, how many and what the script keeps are the script's to say. Which food counts and how it is taken is
  * [BankFood]'s.
@@ -437,6 +437,16 @@ object BankFetch {
         val built = Order(bot).apply(order)
         built.settled()?.let { return it }
         return visit(bot, route, restoreNoteMode, allowed) { fill(bot, built, allowed) }
+    }
+
+    /**
+     * Carries out an [order] at the bank the bot has open, and leaves the bank open: for a step of a [BankTrip] that
+     * takes all of something or none of it, which a kit's supplies can't say.
+     */
+    suspend fun atOpenBank(bot: Bot, allowed: () -> Boolean = { true }, order: Order.() -> Unit): Result {
+        if (!allowed()) return Result.Interrupted
+        if (!bot.bank.isOpen) return Result.NoBank
+        return fill(bot, Order(bot).apply(order)) { bot.bank.isOpen && allowed() }
     }
 
     /**

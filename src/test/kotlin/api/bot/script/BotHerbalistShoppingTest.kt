@@ -86,7 +86,7 @@ class BotHerbalistShoppingTest {
         assertTrue(HerbloreScriptFactory.shouldUseDruidicFallback(bot, 1))
         assertNull(BotAimJobs.work(bot, Skill.HERBLORE, 30.minutes), "Nothing to brew yet, and no quest.")
 
-        val trip = BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes)!!
+        val trip = BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes, 12.minutes)!!
         assertInstanceOf(TradeBotScript::class.java, trip.script)
         assertTrue(trip.items.single() in setOf(199, 249), "items=${trip.items}")
         assertInstanceOf(TradeBotScript::class.java, HerbloreScriptFactory.getTrainingScript(bot, 1, ArrayList()))
@@ -95,10 +95,10 @@ class BotHerbalistShoppingTest {
     @Test
     fun afterAskingInVainTheQuestIsNext() {
         val bot = beginner(herbalist)
-        val visit = BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes)!!.script as TradeBotScript
+        val visit = BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes, 12.minutes)!!.script as TradeBotScript
         runBlocking<Unit> { visit.completed() }
 
-        val quest = BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes)!!
+        val quest = BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes, 12.minutes)!!
         assertInstanceOf(DruidicRitualBotScript::class.java, quest.script)
         assertEquals(emptySet<Int>(), quest.items)
         assertInstanceOf(DruidicRitualBotScript::class.java, HerbloreScriptFactory.getTrainingScript(bot, 1, ArrayList()))
@@ -107,14 +107,14 @@ class BotHerbalistShoppingTest {
     @Test
     fun aHerbalistWithoutCoinsGoesForTheQuest() {
         val bot = beginner(herbalist, coins = 0)
-        assertInstanceOf(DruidicRitualBotScript::class.java, BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes)!!.script)
+        assertInstanceOf(DruidicRitualBotScript::class.java, BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes, 12.minutes)!!.script)
     }
 
     @Test
     fun everybodyElseStartsWithTheQuest() {
         val bot = beginner(other)
         assertInstanceOf(DruidicRitualBotScript::class.java, BotAimJobs.work(bot, Skill.HERBLORE, 30.minutes))
-        assertNull(BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes))
+        assertNull(BotAimJobs.supply(bot, Skill.HERBLORE, 12.minutes, 12.minutes))
         assertInstanceOf(DruidicRitualBotScript::class.java, HerbloreScriptFactory.getTrainingScript(bot, 1, ArrayList()))
     }
 

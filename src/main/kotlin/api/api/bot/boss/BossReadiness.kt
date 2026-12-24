@@ -7,9 +7,6 @@ import engine.bot.gear.BotCombatGearScore
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import engine.combat.prayer.CombatPrayer
-import game.bot.scripts.ChaosElementalTrip
-import game.bot.scripts.GiantMoleTrip
-import game.bot.scripts.KalphiteQueenTrip
 import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.item.Equipment

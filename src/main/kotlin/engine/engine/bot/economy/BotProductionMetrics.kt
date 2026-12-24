@@ -108,14 +108,45 @@ object BotProductionMetrics {
      * @author lare96
      */
     enum class RunecraftingStage {
-        SKILL_ROLL, SELECTED, PLAN, NO_PLAN, ACQUISITION, PURCHASE, ALTAR, CRAFTED, ALTERNATIVE
+        SKILL_ROLL, SELECTED, PLAN, NO_PLAN, ACQUISITION, PURCHASE, ALTAR, CRAFTED, ALTERNATIVE, ALTAR_BATCH, ESSENCE_CONSUMED
     }
+
+    /**
+     * Actual native furnace flow and bounded visit outcomes.
+     *
+     * @author lare96
+     */
+    enum class FurnaceStage { SELECTED, FUNDING, ARRIVED, STALLED, ORE_CONSUMED, BAR_CREATED, BAR_COLLECTED }
+
+    private val furnace = LongArray(FurnaceStage.entries.size)
+
+    fun recordFurnace(stage: FurnaceStage, quantity: Long = 1L) {
+        if (quantity > 0L) furnace[stage.ordinal] += minOf(quantity, Long.MAX_VALUE - furnace[stage.ordinal])
+    }
+
+    fun furnaceCounts(): Map<FurnaceStage, Long> =
+        FurnaceStage.entries.associateWith { furnace[it.ordinal] }
 
     private val runecrafting = LongArray(RunecraftingStage.entries.size)
 
-    fun recordRunecrafting(stage: RunecraftingStage) {
-        runecrafting[stage.ordinal]++
+    fun recordRunecrafting(stage: RunecraftingStage, quantity: Long = 1L) {
+        if (quantity > 0L) runecrafting[stage.ordinal] += minOf(quantity, Long.MAX_VALUE - runecrafting[stage.ordinal])
     }
+
+    /**
+     * Native Prayer outcomes, counted after an actual bone or bonemeal is consumed.
+     *
+     * @author lare96
+     */
+    enum class PrayerStage { BURIED, WORSHIPPED }
+
+    private val prayer = LongArray(PrayerStage.entries.size)
+
+    fun recordPrayer(stage: PrayerStage) {
+        if (prayer[stage.ordinal] < Long.MAX_VALUE) prayer[stage.ordinal]++
+    }
+
+    fun prayerCounts(): Map<PrayerStage, Long> = PrayerStage.entries.associateWith { prayer[it.ordinal] }
 
     fun runecraftingCounts(): Map<RunecraftingStage, Long> =
         RunecraftingStage.entries.associateWith { runecrafting[it.ordinal] }

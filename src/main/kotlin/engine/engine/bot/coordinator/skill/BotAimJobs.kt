@@ -20,6 +20,7 @@ import api.predef.herblore
 import api.predef.randBoolean
 import api.predef.SKILL_MINING
 import api.predef.SKILL_RUNECRAFTING
+import api.predef.SKILL_SMITHING
 import api.predef.SKILL_SLAYER
 import api.predef.SKILL_THIEVING
 import api.predef.SKILL_WOODCUTTING
@@ -113,6 +114,8 @@ object BotAimJobs {
             skill == SKILL_RUNECRAFTING -> RunecraftingScriptFactory.getAimScript(bot, duration, AimStock.OWNED)
             skill == SKILL_HERBLORE && BotHerbalist.brewsPrayer(bot) -> prayerPotions(bot, level, duration)
                 ?: BotProductionPlanner.select(bot, skill, level, true, duration, aimStock = AimStock.OWNED)
+            skill == SKILL_SMITHING -> BotProductionPlanner.selectSmithing(bot, level, true, duration,
+                allowBlastFurnace = true, aimStock = AimStock.OWNED)
             productionAim(skill) -> BotProductionPlanner.select(bot, skill, level, true, duration,
                 aimStock = AimStock.OWNED) ?: if (skill == SKILL_HERBLORE && !BotHerbalist.isHerbalist(bot)) ritual(bot, level) else null
             skill == SKILL_SLAYER -> SlayerBotScript(bot, duration).takeIf { ordinaryReadiness(bot, skill) > 0.0 }
@@ -124,7 +127,7 @@ object BotAimJobs {
     /**
      * Uses the existing shopping, direct trade and gathering paths for the aim's next usable manufacturing attempt.
      */
-    fun supply(bot: Bot, skill: Int, duration: Duration): Supply? {
+    fun supply(bot: Bot, skill: Int, duration: Duration, essenceBudget: Duration): Supply? {
         if (duration <= Duration.ZERO || !BotCombatActionHandler.wantsToTrain(bot, skill)) return null
         if (skill == SKILL_FARMING) {
             val script = FarmingScriptFactory.aimVisit(bot, duration, acquire = true) ?: return null
@@ -136,6 +139,20 @@ object BotAimJobs {
             herbalistTrip(bot, duration)?.let { return it }
 
         val level = minOf(bot.skill(skill).staticLevel, bot.skill(skill).level)
+        if (skill == SKILL_SMITHING) {
+            val script = BotProductionPlanner.selectSmithing(bot, level, true, duration,
+                allowBlastFurnace = true, aimStock = AimStock.ACQUIRE)
+            if (script != null) {
+                val observed = when (script) {
+                    is game.bot.scripts.BlastFurnaceBotScript ->
+                        game.content.blastFurnace.BlastFurnace.ingredients(script.selectedBar).mapTo(linkedSetOf()) { it.id } +
+                            script.selectedBar.id
+                    is api.bot.script.InventoryBotScript -> script.productionPlan?.targets()?.keys.orEmpty()
+                    else -> emptySet()
+                }
+                return Supply(bounded(script, skill, duration) ?: return null, observed)
+            }
+        }
         val purchase = if (skill == SKILL_RUNECRAFTING)
             RunecraftingScriptFactory.getAimScript(bot, duration, AimStock.ACQUIRE)
         else BotProductionPlanner.select(bot, skill, level, true, duration, aimStock = AimStock.ACQUIRE)
@@ -144,6 +161,12 @@ object BotAimJobs {
             return Supply(bounded(purchase, skill, duration) ?: return null, observed)
         }
 
+        if (skill == SKILL_RUNECRAFTING) {
+            RunecraftingScriptFactory.essenceRestock(bot, level, essenceBudget, training = true, aimErrand = true)?.let {
+                val item = it.profitGathering?.itemId ?: return null
+                return Supply(bounded(it, skill, essenceBudget) ?: return null, setOf(item))
+            }
+        }
         val tried = hashSetOf<Int>()
         for (recipe in recipes(bot, skill)) {
             for ((id, amount) in recipe.materials) {

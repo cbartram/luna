@@ -15,6 +15,7 @@ import api.bot.script.*
 import api.predef.*
 import api.predef.ext.totalItemAmount
 import game.bot.scripts.BlastFurnaceBotScript
+import game.bot.scripts.skills.CraftRuneBotScript.Companion.RUNE_ESSENCE
 import game.bot.scripts.skills.HerbloreVialRefill
 import game.bot.scripts.skills.BlowGlassBotScript
 import game.bot.scripts.skills.CutTreeBotScript
@@ -275,29 +276,47 @@ object BotProductionPlanner {
     }
 
     /**
-     * Compares native furnace/anvil plans with an owned-ore Blast Furnace visit.
+     * Prioritizes useful ore processing and routes selected smelting to the shared furnace.
      * Only the chosen method reserves work or publishes market demand.
      */
     internal fun selectSmithing(bot: Bot, level: Int, training: Boolean, duration: Duration,
-                               allowBlastFurnace: Boolean): BotScript? {
+                               allowBlastFurnace: Boolean, mode: ProductionMode? = null,
+                               outputDeficits: Map<Int, Int> = emptyMap(), aimStock: AimStock? = null): BotScript? {
+        if (duration <= Duration.ZERO || !BotCombatActionHandler.mayGainExperience(bot, SKILL_SMITHING) ||
+            training && !BotCombatActionHandler.wantsToTrain(bot, SKILL_SMITHING)) return null
+        val deficits = outputDeficits.takeIf { mode == ProductionMode.PRODUCTION }
+        val acquire = aimStock != AimStock.OWNED
         val visit = if (allowBlastFurnace)
-            BlastFurnaceBotScript.quoteVisit(bot, level, duration.inWholeMilliseconds, training) else null
+            BlastFurnaceBotScript.quoteVisit(bot, level, duration.inWholeMilliseconds, training, acquire, deficits)
+        else null
         var furnace: BlastFurnaceBotScript? = null
-        val acceptVisit: ((Double) -> Boolean)? = visit?.let { proposal ->
-            val score = BlastFurnaceBotScript.visitScore(bot, proposal, training)
-            val choose: (Double) -> Boolean = { alternative ->
-                if (score <= alternative) false
-                else {
-                    furnace = BlastFurnaceBotScript.startVisit(bot, proposal, duration.inWholeMilliseconds)
-                    if (furnace != null) BotProductionMetrics.recordDecision(bot, Source.PLANNER, Reason.SELECTED,
-                        "blast_furnace:" + proposal.bar.name.lowercase(), SKILL_SMITHING)
-                    furnace != null
-                }
+        fun startVisit(proposal: BlastFurnaceBotScript.Companion.Visit): Boolean {
+            furnace = BlastFurnaceBotScript.startVisit(bot, proposal, duration.inWholeMilliseconds)
+                ?.also { it.trainingGoal = SKILL_SMITHING.takeIf { training } }
+            if (furnace != null) {
+                BotProductionMetrics.recordFurnace(BotProductionMetrics.FurnaceStage.SELECTED)
+                BotProductionMetrics.recordDecision(bot, Source.PLANNER, Reason.SELECTED,
+                    "blast_furnace:" + proposal.bar.name.lowercase(), SKILL_SMITHING)
             }
-            choose
+            return furnace != null
         }
+        if (visit != null && (BlastFurnaceBotScript.preferredVisit(bot, visit) || deficits != null) &&
+            startVisit(visit)) return furnace
+        if (!training && mode == null && aimStock == null && allowBlastFurnace) {
+            SmithingScriptFactory.ownedCannonballProfit(bot, level, duration)?.let { return it }
+        }
+        val route: ((ProductionRecipe?) -> Boolean)? = if (allowBlastFurnace) { recipe ->
+            val bar = recipe?.takeIf { it.key.startsWith("smelt:") }
+                ?.products?.keys?.firstNotNullOfOrNull { BarType.ID_TO_BAR[it] }
+            if (recipe != null && bar == null) false
+            else {
+                val proposal = if (bar == null) visit else BlastFurnaceBotScript.quoteVisit(bot, level,
+                    duration.inWholeMilliseconds, training, acquire, deficits, preferredBar = bar)
+                proposal != null && startVisit(proposal)
+            }
+        } else null
         val ordinary = select(bot, SKILL_SMITHING, level, training, duration,
-            smithingAlternative = acceptVisit)
+            mode = mode, outputDeficits = outputDeficits, aimStock = aimStock, smithingAlternative = route)
         return furnace ?: ordinary
     }
 
@@ -316,7 +335,7 @@ object BotProductionPlanner {
                outputDeficits: Map<Int, Int> = emptyMap(),
                completedPlan: ProductionPlan? = null,
                aimStock: AimStock? = null,
-               smithingAlternative: ((Double) -> Boolean)? = null): InventoryBotScript? {
+               smithingAlternative: ((ProductionRecipe?) -> Boolean)? = null): InventoryBotScript? {
         val production = mode == ProductionMode.PRODUCTION
         fun rejected(reason: Reason): InventoryBotScript? {
             val previous = BotProductionMetrics.latestDecision(bot)
@@ -378,7 +397,7 @@ object BotProductionPlanner {
             else entry to native
         }
         if (candidates.isEmpty()) {
-            if (smithingAlternative?.invoke(0.0) == true) {
+            if (smithingAlternative?.invoke(null) == true) {
                 history.remove(key)
                 return null
             }
@@ -453,7 +472,7 @@ object BotProductionPlanner {
         val fundedRunecrafting = runecrafting && merchantOutput != null && directOnly && !training
         val fundedBinding = fundedRunecrafting && keyPrefix?.startsWith(RunecraftingScriptFactory.BIND_TIARA_KEY) == true
         val bankedRunecrafting = runecrafting && training
-        val operationLimit = if (production || fundedBinding) ProductionEconomics.MAX_PRODUCTION_OPERATIONS
+        val operationLimit = if (production || fundedBinding || skill == SKILL_SMITHING) ProductionEconomics.MAX_PRODUCTION_OPERATIONS
             else ProductionEconomics.operationLimit(skill, training)
         val workMillis = minOf(duration.inWholeMilliseconds, deadlineLimit - now)
         val runeSources = HashMap<Int, RuneSupply?>()
@@ -564,7 +583,7 @@ object BotProductionPlanner {
                 }
             } else if (path.stages.size == 1) {
                 val load = batchCapacity(recipe, inventorySize)
-                if (bankedRunecrafting || fundedBinding || selectSmithing || crystalKeys) {
+                if (bankedRunecrafting || fundedBinding || skill == SKILL_SMITHING || crystalKeys) {
                     workCapacity(recipe, load, workMillis, operationLimit)
                 } else load
             } else {
@@ -842,29 +861,11 @@ object BotProductionPlanner {
             else compareByDescending<Candidate> { it.useful }.thenByDescending { it.stocked }.thenByDescending { it.score }
                 .thenByDescending { it.path.stages.last().recipe.level })
         }
-        if (smithingAlternative != null) {
-            val inventorySize = bot.inventory.capacity()
-            val nativeScore = preferred.asSequence().filter { it.stocked || it.barPurchase != null }.maxOfOrNull { candidate ->
-                val recipe = candidate.path.economy
-                val operations = candidate.quote.operations
-                val loads = candidate.path.stages.sumOf {
-                    val capacity = batchCapacity(it.recipe, inventorySize).coerceAtLeast(1)
-                    (operations * it.operations + capacity - 1) / capacity
-                }
-                val ticks = candidate.path.stages.sumOf { processingTicks(it.recipe) * operations * it.operations } +
-                    90.0 + loads * 25.0
-                val net = (candidate.quote.outputValue - candidate.quote.inputValue).toDouble() * operations
-                val xp = recipe.experience * operations
-                if (training && xp > 0.0) xp / ticks / (1.0 + (-net).coerceAtLeast(0.0) / xp)
-                else net / ticks
-            } ?: 0.0
-            if (smithingAlternative(nativeScore)) {
-                history.remove(key)
-                return null
-            }
-        }
         val chosen = when {
-            preferred.isEmpty() -> return rejected(lastRejection)
+            preferred.isEmpty() -> {
+                if (smithingAlternative?.invoke(null) == true) { history.remove(key); return null }
+                return rejected(lastRejection)
+            }
             merchantOutput != null -> preferred.maxBy { it.score }
             production -> RandomUtils.weightedRoll(preferred.associateWith {
                 it.score.coerceAtLeast(0.001)
@@ -873,7 +874,13 @@ object BotProductionPlanner {
             bot.personality.isDumb && randBoolean() -> preferred.last()
             else -> preferred.take(8).random()
         }
-        val deadline = now + if (bankedRunecrafting || mode != null) workMillis else minOf(workMillis, 10 * 60_000L)
+        if (smithingAlternative?.invoke(chosen.path.stages.singleOrNull()?.recipe
+                ?: chosen.path.stages.last().recipe) == true) {
+            history.remove(key)
+            return null
+        }
+        val deadline = now + if (bankedRunecrafting || mode != null || skill == SKILL_SMITHING)
+            workMillis else minOf(workMillis, 10 * 60_000L)
         val stockGoal = if (production) completedPlan?.stockGoal ?: chosen.path.stages.last().recipe.valuedProducts.keys
             .map(::productionOutput).firstNotNullOfOrNull { id ->
                 outputDeficits[id]?.let { missing ->
@@ -1070,8 +1077,13 @@ object BotProductionPlanner {
             for (shop in shops) add(shop.unitPrice to shop.quantity)
             addAll(trades)
         }
-        val price = prices.minOfOrNull { it.first } ?: return null
-        return RuneSupply(prices.filter { it.first <= price }.sumOf { it.second.toLong() }, price)
+        val cheapest = prices.minOfOrNull { it.first } ?: return null
+        if (id != RUNE_ESSENCE && id != PURE_ESSENCE)
+            return RuneSupply(prices.filter { it.first == cheapest }.sumOf { it.second.toLong() }, cheapest)
+        val guide = bot.world.economy.getPrice(id).coerceIn(1L, Int.MAX_VALUE.toLong())
+        val ceiling = maxOf(cheapest, guide + maxOf(1L, guide / 4))
+        val affordable = prices.filter { it.first <= ceiling }
+        return RuneSupply(affordable.sumOf { it.second.toLong() }, affordable.maxOf { it.first })
     }
 
     private fun singlePurchasePrice(bot: Bot, id: Int, amount: Int): Long? {

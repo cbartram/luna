@@ -88,7 +88,7 @@ class PoisonStatusEffect @JvmOverloads constructor(mob: Mob, severity: Int, rand
 
     private fun damageAt(severity: Int): Int = if (severity > 0) 1 + (severity - 1) / 5 else 0
 
-    override fun start(restored: Boolean) {
+    override fun startEffect(restored: Boolean) {
         if (mob is Player) {
             if (!restored) {
                 mob.sendMessage("You have been poisoned!")

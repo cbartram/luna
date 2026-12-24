@@ -1,5 +1,7 @@
 package game.content.blastFurnace
 
+import engine.bot.economy.BotProductionMetrics
+import io.luna.game.model.mob.bot.Bot
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
@@ -212,7 +214,9 @@ object BlastFurnace {
             player.sendMessage("You have already paid to use the furnace.")
             return true
         }
-        if (!player.inventory.remove(Item(995, FEE))) {
+        val fee = Item(995, FEE)
+        val paid = if (player.isBot) player.inventory.remove(fee) else player.inventory.removeExactly(fee)
+        if (!paid) {
             player.sendMessage("You need $FEE coins to use the furnace below level 60 Smithing.")
             return false
         }
@@ -505,6 +509,15 @@ object BlastFurnace {
             if (!hasOre(stock, recipe, includeBelt = false)) continue
             for (ore in recipe) stock.ores[oreIds.indexOf(ore.id)] -= ore.amount
             stock.bars[bar.ordinal]++
+            if (player is Bot) {
+                BotProductionMetrics.recordFurnace(BotProductionMetrics.FurnaceStage.ORE_CONSUMED,
+                    recipe.sumOf { it.amount }.toLong())
+                BotProductionMetrics.recordFurnace(BotProductionMetrics.FurnaceStage.BAR_CREATED)
+                recipe.forEachIndexed { index, ore ->
+                    BotProductionMetrics.recordConversion(ore.id, ore.amount.toLong(),
+                        bar.id.takeIf { index == 0 }, if (index == 0) 1L else 0L)
+                }
+            }
             stock.hot = true
             val goldsmith = bar == BarType.GOLD && player.equipment.computeIdForIndex(Equipment.HANDS) == 776
             player.smithing.addExperience(bar.smeltXp * if (goldsmith) 2.5 else 1.0)
@@ -556,6 +569,7 @@ object BlastFurnace {
         }
         if (!player.inventory.add(Item(bar.id, count))) return 0
         stock.bars[bar.ordinal] -= count
+        if (player is Bot) BotProductionMetrics.recordFurnace(BotProductionMetrics.FurnaceStage.BAR_COLLECTED, count.toLong())
         if (totalBars(player) == 0) stock.hot = false
         publish(player)
         return count
