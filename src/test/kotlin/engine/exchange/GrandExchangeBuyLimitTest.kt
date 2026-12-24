@@ -259,6 +259,22 @@ internal class GrandExchangeBuyLimitTest {
         assertEquals(0, real.offer(four.offer.id)!!.filled)
     }
 
+    @Test
+    fun aUsedUpLimitIsListedUntilItIsBack() {
+        place("seller", SELL, 9, 100)
+        place("buyer", BUY, 9, 100)
+        assertEquals(emptyList<UsedUpLimit>(), exchange.usedUpLimits("buyer"))
+
+        val first = now
+        place("seller", SELL, 1, 100)
+        place("buyer", BUY, 1, 100)
+        assertEquals(listOf(UsedUpLimit(ITEM, 10, 10, first + WINDOW)), exchange.usedUpLimits("buyer"))
+        assertEquals(emptyList<UsedUpLimit>(), exchange.usedUpLimits("seller"))
+
+        now = first + WINDOW
+        assertEquals(emptyList<UsedUpLimit>(), exchange.usedUpLimits("buyer"))
+    }
+
     private fun exchange(multiplier: Double = 1.0) = GrandExchange(8, 7, { now }, { true }, { item ->
         when (item) {
             ITEM -> ItemExchangeDefinition(item, 10, Optional.empty(), false)

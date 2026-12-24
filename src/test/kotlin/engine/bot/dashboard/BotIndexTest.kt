@@ -1,5 +1,7 @@
 package engine.bot.dashboard
 
+import engine.exchange.ExchangeOffer
+import engine.exchange.OfferType
 import api.bot.boss.BossReadiness
 import api.bot.boss.BossTarget
 import api.bot.script.InventoryProductionFixtures
@@ -113,6 +115,26 @@ class BotIndexTest {
         val left = index.all(world).single()
         assertFalse(left.online)
         assertEquals(12, left.levels[Skill.MINING])
+    }
+
+    @Test fun whatOffersHoldIsPartOfTheWealthOfBotsAndOfflineBots() {
+        val bot = BotDetailFixture("trader").bot
+        online += bot
+        tick(0)
+        val before = index.all(world).single()
+        `when`(world.exchange!!.offers()).thenReturn(listOf(
+            // 6 x 100 coins still held and 4 items to collect.
+            ExchangeOffer(1, "trader", OfferType.BUY, 379, 10, 100, 0, 0, filled = 4, coins = 400, readyItems = 4),
+            ExchangeOffer(2, "a player", OfferType.SELL, 379, 9, 100, 0, 0)))
+
+        tick(BotIndex.LASTS_TICKS.toLong())
+        val online = index.all(world).single()
+        assertEquals(before.wealth + 640 to before.coins + 600, online.wealth to online.coins)
+
+        this.online.clear()
+        tick(2L * BotIndex.LASTS_TICKS)
+        val offline = index.all(world).single()
+        assertEquals(online.wealth to online.coins, offline.wealth to offline.coins)
     }
 
     @Test fun combatLevelOfASaveIsThatOfTheGame() {

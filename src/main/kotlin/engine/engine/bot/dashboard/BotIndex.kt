@@ -85,8 +85,20 @@ class BotIndex {
             }
         }
         latestTick = now
-        return ImmutableList.copyOf(bots.values.map { it.copy(online = it.username in online) }
-            .sortedBy { it.username }).also { latest = it }
+        val offered = holdings(world)
+        return ImmutableList.copyOf(bots.values.map {
+            val held = offered[it.username] ?: Holdings.NOTHING
+            it.copy(online = it.username in online, wealth = it.wealth + held.worth, coins = it.coins + held.coins)
+        }.sortedBy { it.username }).also { latest = it }
+    }
+
+    /**
+     * What the offers of each account hold on the Grand Exchange now.
+     */
+    private fun holdings(world: World): Map<String, Holdings> {
+        val offers = world.exchange?.offers().orEmpty()
+        return offers.groupBy { it.account }
+            .mapValues { (_, own) -> Holdings.of(own) { world.economy.peekPrice(it) } }
     }
 
     /**
@@ -134,8 +146,9 @@ class BotIndex {
  *
  * @property personality The name of the personality template the bot was made from.
  * @property levels The level of each skill by its id, without boosts or drains.
- * @property wealth What its items were worth when it was recorded, coins included.
- * @property coins How many coins it has.
+ * @property wealth What its items were worth when it was recorded, coins included. From [BotIndex.all], it also has
+ * what its Grand Exchange offers hold.
+ * @property coins How many coins it has, in the same way.
  * @property ties How it feels about the people it knows.
  * @property seen When it was last online, or `null` if the save does not say.
  * @property online Whether it is online now.

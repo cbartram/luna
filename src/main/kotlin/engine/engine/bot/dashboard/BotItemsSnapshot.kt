@@ -31,13 +31,22 @@ import io.luna.game.persistence.PlayerData
  *  "wealth": 28900}
  * ```
  *
- * @property wealth The value of the three containers together, coins included.
+ * @property wealth The value of the three containers together, coins included, and of [offers].
+ * @property offers What the Grand Exchange offers of the bot hold, or `null` if they hold nothing.
  * @author cbartram
  */
 data class BotItemsSnapshot(val inventory: InventorySnapshot,
                             val equipment: EquipmentSnapshot,
                             val bank: BankSnapshot,
-                            val wealth: Long) {
+                            val wealth: Long,
+                            val offers: Long? = null) {
+
+    /**
+     * This with what the Grand Exchange offers of the bot hold, which is part of its wealth.
+     */
+    internal fun withOffers(held: Holdings): BotItemsSnapshot =
+        if (held.worth == 0L) this else copy(wealth = wealth + held.worth, offers = held.worth)
+
     companion object {
 
         /**
@@ -48,7 +57,7 @@ data class BotItemsSnapshot(val inventory: InventorySnapshot,
             val inventory = InventorySnapshot.of(bot.inventory, economy)
             val equipment = EquipmentSnapshot.of(bot.equipment, economy)
             val bank = BankSnapshot.of(bot.bank, economy)
-            return of(inventory, equipment, bank)
+            return of(inventory, equipment, bank).withOffers(Holdings.of(bot.world, bot.username))
         }
 
         /**

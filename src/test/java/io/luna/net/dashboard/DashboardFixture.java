@@ -220,6 +220,10 @@ final class DashboardFixture {
 
     final BotDashboardSnapshots snapshots;
 
+    final World world;
+
+    final BotRepository bots;
+
     /**
      * Works on the thread that asks. It does not follow the bots, so nothing is written.
      */
@@ -243,8 +247,21 @@ final class DashboardFixture {
         this("{\"enabled\": true, \"token\": \"" + TOKEN + "\"}", PasswordStrength.LOW);
     }
 
-    @SuppressWarnings("unchecked")
     DashboardFixture(String settings, PasswordStrength passwordStrength) {
+        this(settings, passwordStrength, Path.of("build", "no-history"));
+    }
+
+    /**
+     * A dashboard that takes the token, for a test that writes records.
+     *
+     * @param history The folder for them.
+     */
+    DashboardFixture(Path history) {
+        this("{\"enabled\": true, \"token\": \"" + TOKEN + "\"}", PasswordStrength.LOW, history);
+    }
+
+    @SuppressWarnings("unchecked")
+    private DashboardFixture(String settings, PasswordStrength passwordStrength, Path history) {
         accounts = new AdminAccounts(username -> {
             savesRead.add(username);
             if (saveFailure != null) {
@@ -264,7 +281,7 @@ final class DashboardFixture {
             builds++;
             return Collections.emptyIterator();
         });
-        World world = mock(World.class);
+        world = mock(World.class);
         when(world.getPlayers()).thenReturn(players);
         when(world.getCurrentTick()).thenAnswer(call -> currentTick);
         when(world.getPlayer(any(String.class))).thenAnswer(call -> {
@@ -272,7 +289,7 @@ final class DashboardFixture {
             botBuilds.merge(username, 1, Integer::sum);
             return Optional.ofNullable(online.get(username));
         });
-        BotRepository bots = mock(BotRepository.class);
+        bots = mock(BotRepository.class);
         when(bots.getSavedNames()).thenReturn(botNames);
         when(world.getBots()).thenReturn(bots);
         PersistenceService persistence = mock(PersistenceService.class);
@@ -299,7 +316,7 @@ final class DashboardFixture {
             return result;
         });
         snapshots = new BotDashboardSnapshots(world, game, () -> QUIET_SERVER, true, clock);
-        insights = new BotInsights(world, game, () -> QUIET_SERVER, Path.of("build", "no-history"), clock, new BotIndex(),
+        insights = new BotInsights(world, game, () -> QUIET_SERVER, history, clock, new BotIndex(),
                 new BotNews(clock), MoreExecutors.newDirectExecutorService());
         new BotRoutes(snapshots, insights, auth).addTo(router);
         new InsightRoutes(insights).addTo(router);

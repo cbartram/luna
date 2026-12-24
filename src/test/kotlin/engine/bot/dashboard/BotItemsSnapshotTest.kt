@@ -1,5 +1,8 @@
 package engine.bot.dashboard
 
+import engine.exchange.ExchangeOffer
+import engine.exchange.OfferType
+import org.junit.jupiter.api.Assertions.assertNull
 import api.bot.script.InventoryProductionFixtures
 import io.luna.game.model.World
 import io.luna.game.model.def.NoteDefinition
@@ -57,6 +60,7 @@ class BotItemsSnapshotTest {
         `when`(world.economy).thenReturn(economy)
         bot = InventoryProductionFixtures.bot()
         `when`(bot.world).thenReturn(world)
+        `when`(bot.username).thenReturn("owner")
         equipment = Equipment(bot).also { it.stopEvents() }
         `when`(bot.equipment).thenReturn(equipment)
         bank = bot.bank
@@ -69,6 +73,16 @@ class BotItemsSnapshotTest {
     }
 
     private fun snapshot() = BotItemsSnapshot.of(bot)
+
+    @Test fun whatGrandExchangeOffersHoldIsPartOfTheWealth() {
+        assertNull(snapshot().offers)
+        // Two lobsters on sale and 500 coins to collect.
+        `when`(bot.world.exchange!!.offersOf("owner"))
+            .thenReturn(listOf(ExchangeOffer(1, "owner", OfferType.SELL, LOBSTER, 2, 200, 0, 0, readyCoins = 500)))
+
+        val held = 2 * economy.peekPrice(LOBSTER) + 500
+        assertEquals(held to held, snapshot().offers to snapshot().wealth)
+    }
 
     @Test fun botWithoutItemsOwnsNothing() {
         assertEquals(BotItemsSnapshot(InventorySnapshot(emptyList(), 0), EquipmentSnapshot(emptyMap(), 0),

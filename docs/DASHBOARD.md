@@ -176,7 +176,8 @@ square root of their share, so that the few with high levels stay visible. Choos
 the leaders, below it the combat levels, and a table that compares the personalities. All of it follows the choice of a
 personality and of online or offline bots.
 
-The wealth of a bot that is offline is from when it logged out, or from the start of the server.
+The wealth of a bot that is offline is from when it logged out, or from the start of the server. What its Grand Exchange
+offers hold is as it is now, for online and offline bots.
 
 ### Social
 
@@ -248,7 +249,7 @@ Search for any item with a price by parts of its name, or click one anywhere on 
 Prices are written every 10 minutes, which is how often the game changes them, and trades as they happen, to the same folder
 as the history and for the same 7 days. Items that cost less than 20 coins are left out of the movers, because one coin more
 is a leap for them. Only trades with a bot are recorded, a real player in one of them is not named, and what is bought in
-shops does not count.
+shops does not count. Trades on the Grand Exchange count here beside those made by hand, and `exchange` marks them.
 
 ## The bot page
 
@@ -371,6 +372,10 @@ Answers are JSON with camelCase names. An error is `{"error": "<what went wrong>
 | `GET /api/economy` | Yes | Prices, trades and wealth of the last 24 hours, or of 7 days with `?hours=168` |
 | `GET /api/economy/items` | Yes | Every item with its price and trades, for the same times |
 | `GET /api/economy/items/{id}` | Yes | The prices and trades of one item, for the same times. 404 when no price of it is known |
+| `GET /api/exchange` | Yes | The Grand Exchange as a whole, for the last 24 hours, or 7 days with `?hours=168`. See [below](#the-grand-exchange) |
+| `GET /api/exchange/items` | Yes | Every item with an open offer or a trade on the exchange, for the same times |
+| `GET /api/exchange/items/{id}` | Yes | The order book and trades of one item or its note, for the same times. 404 when there is no such item |
+| `GET /api/exchange/bots/{username}` | Yes | What one bot does on the exchange, for the same times. 404 when there is no bot of exactly that name |
 | `GET /api/stream` | Yes | The fleet, live, as Server Sent Events. With `?watch=<username>` one bot as well |
 | `GET /api/icons` | Yes | How to ask for the icons of items, bosses and skills, see below |
 | `GET /api/icons/{id}-{version}.png` | Yes | The icon of an item, 32 pixels on each side. 404 for an item or a version that does not exist |
@@ -381,6 +386,7 @@ Answers are JSON with camelCase names. An error is `{"error": "<what went wrong>
 
 Every other path is a page from `src/main/resources/dashboard`. The KDoc of `PopulationSnapshot`, `SocialSnapshot`,
 `BossReadinessSnapshot`, `HistorySnapshot`, `HealthSnapshot`, `EconomySnapshot` and `MarketItemSnapshot` shows the JSON of those routes.
+The routes of the exchange are described here.
 
 ### The fleet
 
@@ -512,7 +518,7 @@ Nothing is recorded about players, except that they killed a bot or were killed 
 | `doing` | Its `activity`, its `scripts` from the top of the stack, and its `production` lines |
 | `wants` | What it is trying to get: `explicit`, `temporary`, `activity`, `toolUpgrades` and `supplies` |
 | `goals` | Its `ambition` and its `aim` |
-| `items` | Its `inventory`, `equipment` and `bank` with their values, and its `wealth` |
+| `items` | Its `inventory`, `equipment` and `bank` with their values, and its `wealth`. `offers` is what its Grand Exchange offers hold, which is part of the `wealth`, and is left out when they hold nothing |
 | `stats` | Its `skills`, hitpoints, prayer, energy and poison |
 | `mind` | The scores of its `emotions`, and what it remembers: its `diary`, `outlook`, `people`, `monsters`, `places`, `self` and `hours`, and all of it again as the lines of the developer item in `memory` |
 | `recent` | Its decision `log`, the `chat` it sent and its notable `acquisitions`, each with the oldest first |
@@ -530,6 +536,108 @@ has, and knows when it missed some. It starts again at 1 when the bot logs in.
 In `mind`, at most 32 sessions, 20 people, 20 kinds of monsters, 20 bosses and 12 places are sent, and `peopleKnown`,
 `monstersKnown`, `bossesKnown` (in `self`) and `placesKnown` tell how many there are. `playedSinceMillis` of a person is in the bot's time online, unlike every other
 time.
+
+### The Grand Exchange
+
+The four routes under `/api/exchange` answer 503 like the others when the game does not answer, and when 32 requests
+about the economy and the exchange are already waiting. Each has `time`, `hours` (24 or 168), `enabled`, which says if
+new offers can be placed, and `since`, from when on in that time the records are complete. While there is no exchange, or
+nothing was ever on it, `enabled` is `false` or the lists are empty, and no route is an error. Money and quantities can
+pass 2,147,483,647, so read them as whole numbers of up to 53 bits. Times are in epoch milliseconds and a property
+without a value is left out.
+
+**How old an answer is.** The exchange is copied at most once in 10 ticks (6 seconds) and the copy is shared, so all
+numbers of one answer belong to one tick, which `time` tells. The bot route copies the offers of its bot each time.
+
+**How far back it goes.** To keep its memory at about 100 MB, the server holds the newest 450,000 fills, how the newest
+500,000 offers of bots ended, and of each bot its last 100 ended offers. At 5 fills a second that is about 25 hours, so
+the numbers for 7 days then cover only the time from `since` on. `since` is also late while the records are young, and
+after a gap: where two looks at the market are more than an hour apart, because the server or the dashboard was off,
+`since` starts after it. No look is written while the exchange is off and empty, so such a time counts as a gap too. A
+shorter break is not noticed, and what was traded in it is missing.
+
+**Who is named.** Real players are never named. A trade between two real players is not recorded and counts nowhere. A
+trade of a bot with a player counts, with the player's side left out. The offers of players show in the order book of
+their item with their price and what is left to trade, and in the number of open offers. Coins and goods in offers,
+fill rates, times to fill and buy limits are those of bots only.
+
+**Trades.** Fills of the same two offers are one trade, at the time of the last fill. They are recorded once they are on
+the disk, so a trade that a crash undoes never shows up. The exchange is recorded only while the dashboard is on. Fills,
+finished offers and a look at the market every 10 minutes are kept for 7 days, in the files `exchange-fills-<day>.jsonl`,
+`exchange-offers-<day>.jsonl` and `exchange-market-<day>.jsonl` of `data/dashboard/history`, with days in UTC.
+
+A trade in `latest` has `time`, `id`, `name`, `quantity`, `price` (before tax), `value` (quantity times price), `tax`,
+`seller` and `buyer` (left out for a player), `buyerCameLast` (the sell offer was there first and set the price), and
+`sellerWaitedSeconds` and `buyerWaitedSeconds` for the sides that are bots.
+
+#### `GET /api/exchange`
+
+| Property | What it holds |
+| --- | --- |
+| `taxOn` | If the sales tax is on |
+| `now` | `openOffers`, `buyOffers` and `sellOffers`, with those of players. `coinsHeld` and `goodsValue` (by the guide price) in the offers of bots, what waits to be collected included |
+| `totals` | `all`, `exchange` and `hand` trades, each as `trades`, `quantity` and `value`. `tax` removed. `exchangeShare` of the trades, from 0 to 1. `endedOffers` and `filledOffers` of bots, the `filledShare` and `medianFillSeconds` |
+| `before` | The same as `totals` for the 24 hours before. Left out unless the records reach back over all of them, and always for 7 days, since only 7 days are kept |
+| `openBefore` | `openOffers`, `coinsHeld` and `goodsValue` at the start of the time. Left out while that is not known |
+| `hourly` | For each hour with a trade, its `exchange` and `hand` amounts and the `tax` |
+| `mostTraded` | Up to 20 items by value: `id`, `name`, `trades`, `quantity`, `value`, `lastPrice` |
+| `wanted`, `offered` | Up to 20 items with buy offers and nothing for sale, and the other way round: `id`, `name`, `quantity`, `offers`, and the best `price` |
+| `traders` | Up to 20 bots by value: `username`, `trades`, `bought`, `sold` (after tax), `value`, `profit` |
+| `latest` | The last 40 trades on the exchange, the newest first |
+
+The `value` of a trade on the exchange is what was paid. That of a trade by hand is its coins where coins are on one side
+only, and otherwise the guide value of its larger side. `profit` is explained with the bot route.
+
+#### `GET /api/exchange/items`
+
+`items` with `id`, `name`, `bestBuy` (the highest price of a buy offer), `bestSell` (the lowest of a sell offer), `wanted`
+and `offered` (quantities left), `trades`, `quantity` and `value` in the time, `lastPrice` of the last 7 days, the `guide`
+price and what it was `before`, at the start of the time.
+
+#### `GET /api/exchange/items/{id}`
+
+| Property | What it holds |
+| --- | --- |
+| `id`, `name`, `tradeable`, `guide`, `buyLimit` | The unnoted item. `tradeable` is `false` for what cannot be on the exchange. `buyLimit` is left out without one |
+| `bestBuy`, `bestSell`, `wanted`, `offered`, `buyOffers`, `sellOffers` | The order book as a whole, paused offers included |
+| `lastPrice`, `lastTrade` | Of the last 7 days |
+| `buyLevels`, `sellLevels` | Up to 200 prices of each side, the best first: `price`, `quantity` left, `offers` |
+| `offers` | Up to 200 buy offers and then 200 sell offers, in the order in which they trade: `type` (`BUY` or `SELL`), `username`, `quantity`, `filled`, `price`, `placedAt`, `paused`. A player's has only `type`, `price` and `quantity`, which is what is left |
+| `trades`, `quantity`, `value` | In the time |
+| `buyers`, `sellers` | Up to 10 by value: `username` (left out for all players together), `trades`, `quantity`, `value` |
+| `hourly` | For each hour with a trade: `buyerLast` and `sellerLast`, each the `quantity` and the average `price` |
+| `latest` | The last 40 trades |
+
+The guide price over time and the volume by hand are in `GET /api/economy/items/{id}`.
+
+#### `GET /api/exchange/bots/{username}`
+
+Real players get the same 404 as names that nobody has.
+
+| Property | What it holds |
+| --- | --- |
+| `used` | If the bot has an offer, or had one that ended or traded in the last 7 days |
+| `offers` | Its slots, from 0: `slot`, `type`, `id`, `name`, `quantity`, `filled`, `price`, `guide`, `placedAt`, `state` (`OPEN`, `FINISHED` or `ABORTED`), `paused`, and `readyItems` and `readyCoins` to collect, and the `tax` |
+| `finished` | Up to 100 offers that ended in the time, the newest first: `type`, `id`, `name`, `quantity`, `filled`, `price`, `coins`, `tax`, `placedAt`, `endedAt`, `reason` (`filled` or `aborted`) |
+| `earned`, `spent`, `tax`, `profit` | In the time. `earned` is after tax |
+| `items` | For each item traded in the time: `id`, `name`, `bought`, `spent`, `sold`, `earned`, `profit` |
+| `limits` | The buy limits that are used up: `id`, `name`, `limit`, `bought`, `resetsAt` |
+
+`profit` adds up, over the sales in the time, the price after tax less the price paid for the same number of items. Each
+sale uses the oldest recorded purchase of that item on the exchange that no earlier sale has used, and can use several.
+A sale, or the part of it, for which no recorded purchase is left adds nothing, though it counts in `earned`.
+
+The records do not know where an item came from, so the number is off in these cases:
+
+* A purchase older than the records (7 days, or less when `since` says so) is forgotten. A later sale of those items
+  takes the cost of a newer purchase instead, if there is one, and adds nothing otherwise.
+* The same happens when a bot sells items that it had before, gathered, or got from a shop or a trade by hand: the sale
+  takes the cost of a purchase on the exchange.
+* Items that a bot bought and then used up or traded away by hand still count as unsold, so a later sale takes their
+  cost.
+
+As the oldest records go, the profit of the same time can change. `bought`, `spent`, `sold`, `earned` and `tax` count the
+trades of the time alone.
 
 ### The icons
 

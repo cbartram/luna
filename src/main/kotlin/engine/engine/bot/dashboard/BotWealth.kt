@@ -31,12 +31,14 @@ internal class BotWealth(private val world: World) {
     private val priced = HashMap<String, Priced>()
 
     /**
-     * Finds out what [bot] is worth, coins included.
+     * Finds out what [bot] is worth, coins and what its Grand Exchange offers hold included.
      */
     fun of(bot: Bot): Long {
         val now = world.currentTick
         priced[bot.username]?.let { if (now < it.expires) return it.wealth }
-        val wealth = bot.itemTracker.entrySet().sumOf { world.economy.peekPrice(it.element) * it.count }
+        // Both are priced now, so that what moves between the inventory and an offer counts once.
+        val wealth = bot.itemTracker.entrySet().sumOf { world.economy.peekPrice(it.element) * it.count } +
+            Holdings.of(world, bot.username).worth
         val lasts = LEAST_TICKS + Math.floorMod(bot.username.hashCode(), LEAST_TICKS)
         priced[bot.username] = Priced(wealth, now + lasts)
         return wealth

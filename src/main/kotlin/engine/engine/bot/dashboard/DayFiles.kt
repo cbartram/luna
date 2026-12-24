@@ -43,6 +43,11 @@ internal class DayFiles<T : Any>(private val folder: Path, private val name: Str
     private var day: LocalDate? = null
 
     /**
+     * The days whose files this instance has written to.
+     */
+    private val begun = HashSet<LocalDate>()
+
+    /**
      * Whether a record could not be written, so that it is logged once.
      */
     private var failed = false
@@ -50,15 +55,33 @@ internal class DayFiles<T : Any>(private val folder: Path, private val name: Str
     /**
      * Reads every record that is kept, with the oldest first. A line that cannot be read is left out.
      */
-    fun read(now: Long): List<T> {
+    fun read(now: Long): List<T> = ArrayList<T>().also { records -> readEach(now) { records += it } }
+
+    /**
+     * Like [read], with one record at a time, so that they need not all be in memory together.
+     */
+    fun readEach(now: Long, action: (T) -> Unit) {
         val oldest = dayOf(now).minusDays(KEPT_DAYS)
-        return files().filterKeys { it >= oldest }.toSortedMap().values.flatMap { file ->
+        for (file in files().filterKeys { it >= oldest }.toSortedMap().values) {
             try {
-                Files.readAllLines(file).mapNotNull(::parse)
+                Files.newBufferedReader(file).use { reader ->
+                    reader.lineSequence().forEach { parse(it)?.let(action) }
+                }
             } catch (e: IOException) {
                 logger.warn("{} is missing in the history of the bot dashboard.", file, e)
-                emptyList()
             }
+        }
+    }
+
+    /**
+     * Deletes the files of which everything is older than [KEPT_DAYS]. Never throws.
+     */
+    fun prune(now: Long) {
+        try {
+            val oldest = dayOf(now).minusDays(KEPT_DAYS)
+            files().filterKeys { it < oldest }.values.forEach(Files::deleteIfExists)
+        } catch (e: IOException) {
+            logger.warn("Old history of the bot dashboard cannot be deleted from {}.", folder, e)
         }
     }
 
@@ -69,14 +92,15 @@ internal class DayFiles<T : Any>(private val folder: Path, private val name: Str
         val today = dayOf(time)
         try {
             // The last line may have been cut off when the server was killed, so the first one starts on its own.
-            val start = if (day == null) "\n" else ""
+            val start = if (today in begun) "" else "\n"
             Files.createDirectories(folder)
-            if (day != today) {
-                files().filterKeys { it < today.minusDays(KEPT_DAYS) }.values.forEach(Files::deleteIfExists)
-            }
+            if (day != today) prune(time)
             Files.writeString(folder.resolve("$name-$today.jsonl"), "$start${GSON.toJson(record)}\n", CREATE, APPEND)
             day = today
+            begun += today
         } catch (e: IOException) {
+            // Part of the line may be in the file, so the next record starts on its own.
+            begun -= today
             if (!failed) logger.warn("The history of the bot dashboard cannot be written to {}.", folder, e)
             failed = true
         }

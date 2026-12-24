@@ -92,6 +92,14 @@ data class ExchangeOffer(
 }
 
 /**
+ * A buy limit of which an account has nothing left until [resetsAt], in milliseconds. [itemId] is the item whose
+ * purchase started it.
+ *
+ * @author cbartram
+ */
+data class UsedUpLimit(val itemId: Int, val limit: Int, val bought: Long, val resetsAt: Long)
+
+/**
  * An offer that finished, or was aborted after a part had traded, as it was at [time].
  *
  * @author cbartram

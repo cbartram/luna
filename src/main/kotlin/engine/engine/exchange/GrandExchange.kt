@@ -323,6 +323,21 @@ class GrandExchange(
     }
 
     /**
+     * The buy limits that an account has used up and not yet got back. It changes nothing.
+     */
+    fun usedUpLimits(account: String): List<UsedUpLimit> {
+        val owner = accounts[account] ?: return emptyList()
+        val now = clock.asLong
+        return owner.limits.values.mapNotNull { counted ->
+            val window = counted.window?.takeUnless { isOver(it, now) } ?: return@mapNotNull null
+            val item = definition.apply(window.itemId) ?: return@mapNotNull null
+            val limit = scaledLimit(item)
+            if (window.bought < limit) null
+            else UsedUpLimit(window.itemId, limit, window.bought, window.start + LIMIT_WINDOW)
+        }.sortedBy { it.resetsAt }
+    }
+
+    /**
      * The sales tax that a sale would cost the seller now: a percentage of [price], rounded down and at most 5,000,000,
      * for each of the [quantity] items. It is 0 for an exempt item and for a price too low to be taxed.
      *

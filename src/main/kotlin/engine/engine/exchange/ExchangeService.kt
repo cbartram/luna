@@ -206,6 +206,8 @@ class ExchangeService internal constructor(
 
     fun leftToBuy(account: String, itemId: Int): Int? = grandExchange.leftToBuy(account, itemId)
 
+    fun usedUpLimits(account: String): List<UsedUpLimit> = grandExchange.usedUpLimits(account)
+
     fun saleTax(itemId: Int, price: Int, quantity: Int): Long? = grandExchange.saleTax(itemId, price, quantity)
 
     /**
