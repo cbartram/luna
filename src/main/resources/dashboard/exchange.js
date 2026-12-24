@@ -1,4 +1,4 @@
-import {momentOf, TimeChart} from './chart.js';
+import {NOT_RECORDED, momentOf, TimeChart} from './chart.js';
 import {create, setText} from './dom.js';
 import {compact, duration, number} from './format.js';
 import {Grid, botColumn} from './grid.js';
@@ -25,10 +25,13 @@ const MOST_LATEST = 40;
  * @param time When the answer was true, in epoch milliseconds.
  * @param hours How far back the answer goes.
  * @param since From when on the records are complete, or undefined without any.
- * @returns {{from: number, places: number, entries: object[], unrecorded: number}} An entry is undefined for an hour
- *     without a trade. `unrecorded` is how many places at the start ended before the records begin.
+ * @param handSince From when on trades by hand are recorded, which is when guide prices are, or undefined if that is not
+ *     known.
+ * @returns {{from: number, places: number, entries: object[], unrecorded: number, handUnrecorded: number}} An
+ *     entry is undefined for an hour without a trade. `unrecorded` and `handUnrecorded` are how many places at the start
+ *     ended before the records of the exchange and of trades by hand begin.
  */
-export function hoursOf(hourly, time, hours, since) {
+export function hoursOf(hourly, time, hours, since, handSince) {
   const from = Math.floor((time - hours * HOUR_MILLIS) / HOUR_MILLIS) * HOUR_MILLIS;
   const places = hours + 1;
   const entries = Array(places).fill(undefined);
@@ -38,21 +41,21 @@ export function hoursOf(hourly, time, hours, since) {
       entries[place] = hour;
     }
   }
-  const unrecorded = since === undefined ? 0
-      : Math.min(places, Math.max(0, Math.floor((since - from) / HOUR_MILLIS)));
-  return {from, places, entries, unrecorded};
+  const before = at => at === undefined ? 0 : Math.min(places, Math.max(0, Math.floor((at - from) / HOUR_MILLIS)));
+  return {from, places, entries, unrecorded: before(since), handUnrecorded: before(handSince)};
 }
 
 /**
  * The value traded in each place of the chart, on the exchange or by hand. An hour without a trade is 0, or null where
- * it is from before the records.
+ * it is from before the records of its kind.
  *
  * @param {{entries: object[], unrecorded: number}} hours What {@link hoursOf} found.
  * @param kind `exchange` or `hand`.
  */
-export function valuesOf({entries, unrecorded}, kind) {
+export function valuesOf({entries, unrecorded, handUnrecorded}, kind) {
+  const before = kind === 'exchange' ? unrecorded : handUnrecorded;
   return Array.from(entries, (entry, place) =>
-      place < unrecorded && !(entry?.[kind].trades > 0) ? null : entry?.[kind].value ?? 0);
+      place < before && !(entry?.[kind].trades > 0) ? null : entry?.[kind].value ?? 0);
 }
 
 /**
@@ -100,7 +103,7 @@ const ITEM_COLUMNS = [
     text: item => coins(gapOf(item)),
     // Offers cross only while one of them waits for its owner.
     hint: item => gapOf(item) === undefined ? undefined : gapOf(item) < 0
-        ? `${number(gapOf(item))} coins. Offers of players who are away are paused, so these do not trade.`
+        ? `${number(gapOf(item))} coins. Offers whose owners are away are paused, so these do not trade.`
         : `${number(gapOf(item))} coins from the best buy to the best sell`,
   },
   amount('wanted', 'Wanted', ({wanted}) => wanted),
@@ -323,7 +326,10 @@ export class ExchangeView {
     this.#changed();
   }
 
-  render() {
+  /**
+   * @param handSince From when on trades by hand are recorded.
+   */
+  render(handSince) {
     const {market} = this;
     const state = this.#find('#exchange-state');
     const since = this.#find('#exchange-since');
@@ -358,22 +364,24 @@ export class ExchangeView {
         tile.element.hidden = true;
       }
     }
-    this.#showVolume(market);
+    this.#showVolume(market, handSince);
     this.#showItems();
     this.#wanted.show(market.wanted);
     this.#offered.show(market.offered);
     this.#traders.show(market.traders);
   }
 
-  #showVolume({time, hours, hourly, totals, since}) {
+  #showVolume({time, hours, hourly, totals, since}, handSince) {
     const none = totals.all.trades === 0;
     this.#find('#volume-none').hidden = !none;
     this.#find('#volume-chart').hidden = none;
-    const found = hoursOf(hourly, time, hours, since);
-    const {from, places, entries, unrecorded} = found;
+    const found = hoursOf(hourly, time, hours, since, handSince);
+    const {from, places, entries, unrecorded, handUnrecorded} = found;
     const series = (name, kind) => ({
       name,
       color: `var(--${kind})`,
+      unrecorded: kind === 'hand' ? handUnrecorded : unrecorded,
+      unrecordedText: kind === 'hand' ? NOT_RECORDED : undefined,
       values: valuesOf(found, kind),
       more: place => {
         const trades = entries[place]?.[kind].trades ?? 0;
@@ -389,7 +397,8 @@ export class ExchangeView {
       places,
       stacked: true,
       bars: true,
-      unrecorded,
+      unrecorded: unrecorded || handUnrecorded,
+      unrecordedText: unrecorded ? 'Exchange not recorded' : NOT_RECORDED,
       fitTimes: true,
       series: [series('On the exchange', 'exchange'), series('By hand', 'hand')],
       text: number,

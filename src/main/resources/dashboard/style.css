@@ -15,6 +15,8 @@
   --chosen: color-mix(in srgb, var(--accent) 20%, var(--surface));
   --exchange: #338ced;
   --hand: #f2a600;
+  --buy: #2fc4c4;
+  --sell: #c456a8;
   --track: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --lit: color-mix(in srgb, var(--warning) 40%, var(--surface));
   --side: 1.25rem;
@@ -2991,6 +2993,434 @@ progress.boss-health::-moz-progress-bar {
   border: 0;
   border-radius: 50%;
   background: var(--mark);
+}
+
+/* The exchange on the page of an item. Buying and selling have these two colors, and always a word or a side too. */
+#item h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#item-facts .value,
+#item-now .value {
+  overflow-wrap: anywhere;
+}
+
+#item-facts,
+#item-now {
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+}
+
+#item-now h3 {
+  margin-bottom: 0.2rem;
+  color: var(--soft-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+#item-market {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  align-items: start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+#item-traders {
+  margin-top: 1rem;
+}
+
+.side {
+  white-space: nowrap;
+}
+
+.side::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.3rem;
+  border-radius: 0.15rem;
+  background: var(--buy);
+}
+
+.side.sell::before {
+  border-radius: 50%;
+  background: var(--sell);
+}
+
+.book-titles,
+.book-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 2px;
+}
+
+.book-titles {
+  margin-bottom: 0.25rem;
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+}
+
+.book-titles .sell {
+  justify-self: end;
+}
+
+.book-steps {
+  overflow-y: auto;
+  max-height: 30rem;
+  scrollbar-width: thin;
+}
+
+.book-side {
+  padding: 0;
+  list-style: none;
+}
+
+.book-steps p {
+  padding: 0.3rem 0;
+}
+
+.book-steps .sell + p {
+  text-align: right;
+}
+
+button.step {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 1px 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+button.step:hover,
+button.step[aria-pressed='true'] {
+  background: var(--raised);
+}
+
+button.step[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+button.step:focus-visible {
+  outline-offset: -2px;
+}
+
+.sell button.step {
+  flex-direction: row-reverse;
+}
+
+.step .price {
+  flex: none;
+  padding: 0 0.2rem;
+}
+
+.step .room {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  position: relative;
+  min-width: 3rem;
+  height: 1.5rem;
+}
+
+.sell .step .room {
+  justify-content: flex-start;
+}
+
+.step .bar {
+  min-width: 3px;
+  border-radius: 4px 0 0 4px;
+  background: color-mix(in srgb, var(--buy) 40%, var(--surface));
+  border-right: 2px solid var(--buy);
+}
+
+.sell .step .bar {
+  border-right: 0;
+  border-left: 2px solid var(--sell);
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--sell) 45%, var(--surface));
+}
+
+.step .quantity {
+  position: absolute;
+  right: 0.35rem;
+  align-self: center;
+}
+
+.sell .step .quantity {
+  right: auto;
+  left: 0.35rem;
+}
+
+#item-offers-panel .grid-frame {
+  max-height: 30rem;
+}
+
+#item-offers .named {
+  position: sticky;
+  left: 0;
+  min-width: 7rem;
+  background: var(--surface);
+}
+
+#item-offers td.named {
+  z-index: 1;
+}
+
+#item-offers thead .named {
+  z-index: 2;
+}
+
+#item-traders .grid .named,
+#item-offers .grid .named {
+  min-width: 7rem;
+}
+
+.filled {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.filled progress {
+  width: 3.5rem;
+}
+
+#item-all-offers {
+  margin-bottom: 0.6rem;
+}
+
+#item-offers td .change {
+  display: inline;
+}
+
+.sort {
+  display: none;
+}
+
+#item-latest-panel {
+  margin-top: 1rem;
+}
+
+#item-trades.untaxed .tax {
+  display: none;
+}
+
+.when {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.when .kind {
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+}
+
+/* A week of hours is close together on a narrow screen. */
+@media (max-width: 40rem) {
+  #item-prices .line.dotted {
+    stroke-width: 5;
+  }
+
+  #item-prices .line.dotted.square {
+    stroke-width: 4;
+  }
+
+  #item-prices .line.dotted.ring {
+    stroke-width: 6;
+  }
+
+  #item-prices .line.dotted.hole {
+    stroke-width: 2.5;
+  }
+
+  /* What is offered now comes before how the price moved. */
+  #item-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #item-now {
+    order: -2;
+  }
+
+  #item-market {
+    order: -1;
+  }
+
+  #item-facts,
+  #item-now {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  #item-facts li,
+  #item-now li {
+    padding: 0.6rem 0.75rem;
+  }
+
+  :is(#item-facts, #item-now) li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* A scrollbar lies over the end of each line on some phones. */
+  #item-offers-panel .grid-frame,
+  #item-trades .grid-frame {
+    padding-right: 0.75rem;
+  }
+
+  /* Each offer takes two lines, so that nothing has to be scrolled sideways, and a list sorts them. */
+  .sort {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--soft-ink);
+    white-space: nowrap;
+  }
+
+  .sort select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #item-offers .grid,
+  #item-offers .grid tbody {
+    display: block;
+    position: relative;
+  }
+
+  /* The titles are still read out with their cells. */
+  #item-offers .grid thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  #item-offers .grid th button {
+    display: none;
+  }
+
+  #item-offers .grid th::after {
+    content: attr(data-title);
+  }
+
+  #item-offers .grid tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+
+  #item-offers .grid tbody tr {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  #item-offers .grid :is(th, td) {
+    position: static;
+    min-width: 0;
+    padding: 0 0.6rem 0 0;
+    border: 0;
+  }
+
+  #item-offers .grid td {
+    padding: 0;
+  }
+
+  #item-offers td:nth-child(3) {
+    grid-column: 3;
+  }
+
+  #item-offers td:nth-child(n + 4) {
+    grid-row: 2;
+    color: var(--soft-ink);
+    font-size: 0.8125rem;
+  }
+
+  #item-offers td:nth-child(4),
+  #item-offers td:nth-child(5) {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  #item-offers td:nth-child(6) {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  #item-offers td:nth-child(7) {
+    grid-column: 3;
+  }
+
+  /* An offer says either how much of it has traded or, for a player, what is left. */
+  #item-offers tr:has(.filled:not([hidden])) td:nth-child(4),
+  #item-offers td:nth-child(5):has(.filled[hidden]),
+  #item-offers .filled progress {
+    display: none;
+  }
+
+  #item-offers td:nth-child(4)::after {
+    content: ' left';
+  }
+
+  #item-offers .filled span::after {
+    content: ' filled';
+  }
+
+  #item-offers td:nth-child(6)::before {
+    content: 'Guide ';
+  }
+
+  #item-offers td:nth-child(7):not(:empty)::after {
+    content: ' old';
+  }
+
+  #item-trades .grid :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+
+  #item-trades .when {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.chart-plot .line.dotted.square {
+  stroke-linecap: square;
+  stroke-width: 6;
+}
+
+.chart-plot .line.dotted.ring {
+  stroke-width: 9;
+}
+
+.chart-plot .line.dotted.hole {
+  stroke: var(--surface);
+  stroke-width: 4;
+}
+
+.mark.dot.square {
+  border-radius: 0;
+}
+
+.mark.dot.ring {
+  border: 2px solid var(--mark);
+  background: transparent;
+}
+
+@media (max-width: 78rem) {
+  #item-market {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* It goes below the filters and the time of the last update. */

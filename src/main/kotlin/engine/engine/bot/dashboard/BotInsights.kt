@@ -1,6 +1,7 @@
 package engine.bot.dashboard
 
 import api.bot.isRealBot
+import engine.exchange.OfferType
 import engine.bot.gear.BotItemTracker.Companion.itemOwnershipRevision
 import engine.exchange.ExchangeOffer
 import io.luna.game.GameService
@@ -260,18 +261,22 @@ class BotInsights @JvmOverloads constructor(private val world: World,
      *
      * @param id The id of the item or of its bank note. Any text will do.
      * @param hours As for [history].
+     * @param side `BUY` or `SELL`, to list only the offers of one price. Any text will do.
+     * @param price That price. Without both of them the best offers of each side are listed.
      * @return Nothing if there is no such item.
      */
-    fun exchangeItem(id: String, hours: String?): CompletableFuture<Optional<ExchangeItemSnapshot>> {
+    fun exchangeItem(id: String, hours: String?, side: String?, price: String?):
+        CompletableFuture<Optional<ExchangeItemSnapshot>> {
         val item = id.toIntOrNull()?.takeIf { ItemDefinition.isIdValid(it) }
             ?.let { ItemDefinition.ALL.get(it).orElse(null) }
             ?: return CompletableFuture.completedFuture(Optional.empty())
         val unnoted = item.unnotedId.orElse(item.id())
+        val step = OfferType.entries.find { it.name == side }?.let { type -> price?.toIntOrNull()?.let { type to it } }
         return limited {
             game.sync(Supplier {
                 Triple(copy(), world.economy.peekPrice(unnoted), world.exchange?.buyLimit(unnoted))
             }).thenApplyAsync({ (copy, guide, limit) ->
-                Optional.of(market.item(copy, HistorySpan.of(hours), unnoted, guide, limit))
+                Optional.of(market.item(copy, HistorySpan.of(hours), unnoted, guide, limit, step))
             }, worker)
         }
     }

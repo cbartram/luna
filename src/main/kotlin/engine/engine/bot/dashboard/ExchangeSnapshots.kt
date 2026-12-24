@@ -327,8 +327,10 @@ internal class ExchangeSnapshots(private val history: EconomyHistory, private va
      * @param id The unnoted id of the item.
      * @param guide Its guide price now.
      * @param limit How many of it one account can buy in 4 hours, or `null` without a limit.
+     * @param step The side and price whose offers are listed, or `null` for the best ones of each side.
      */
-    fun item(copy: ExchangeCopy, span: HistorySpan, id: Int, guide: Long, limit: Int?): ExchangeItemSnapshot {
+    fun item(copy: ExchangeCopy, span: HistorySpan, id: Int, guide: Long, limit: Int?,
+             step: Pair<OfferType, Int>? = null): ExchangeItemSnapshot {
         val now = copy.time.toEpochMilli()
         val start = now - Duration.ofHours(span.hours.toLong()).toMillis()
         val kept = records.fillsOfItem(id, now - Duration.ofDays(DayFiles.KEPT_DAYS).toMillis())
@@ -369,7 +371,10 @@ internal class ExchangeSnapshots(private val history: EconomyHistory, private va
             lastPrice = kept.lastOrNull()?.price,
             lastTrade = kept.lastOrNull()?.let { Instant.ofEpochMilli(it.time) },
             buyLevels = levels(buys), sellLevels = levels(sells),
-            offers = ImmutableList.copyOf((buys.take(MOST_OFFERS) + sells.take(MOST_OFFERS)).map(::listed)),
+            offers = ImmutableList.copyOf(
+                (if (step == null) buys.take(MOST_OFFERS) + sells.take(MOST_OFFERS)
+                else (if (step.first == OfferType.BUY) buys else sells).filter { it.price == step.second }
+                    .take(MOST_OFFERS)).map(::listed)),
             trades = sum.trades, quantity = sum.quantity, value = sum.value,
             buyers = who { it.buyer }, sellers = who { it.seller },
             hourly = ImmutableList.copyOf(fills.groupBy { hourOf(it.time) }.map { (hour, of) ->

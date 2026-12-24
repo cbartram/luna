@@ -5,7 +5,7 @@ import {addressOf, arrange, compareText, create, setText} from './dom.js';
  */
 export class Grid {
 
-  #body = create('tbody');
+  #body = create('tbody', {role: 'rowgroup'});
 
   #keyOf;
 
@@ -31,7 +31,7 @@ export class Grid {
    * @param keyOf Reads what tells an entry apart from the others.
    * @param columns The columns from left to right. Each has a `title` and either a `text`, which writes the entry, or a
    *     `make`, which makes something with an `element` and a method `update(entry)`. `number` puts it on the right,
-   *     `wide` lets its text take more than one line, and `hint` says more about the entry. A column with a `sort` name
+   *     `wide` lets its text take more than one line, `mark` is a further class of its cells, and `hint` says more about the entry. A column with a `sort` name
    *     and a `value` can be sorted by, and `named` marks the column that names the entry.
    * @param none What to say while there are no entries.
    * @param sorting Makes the titles buttons. Its `column` and `descending` are the order before somebody chooses one,
@@ -42,7 +42,7 @@ export class Grid {
     this.#columns = columns;
     this.#none = create('p', {className: 'soft', hidden: true}, none);
     this.#sorting = sorting;
-    this.#headers = columns.map(column => {
+    this.#headers = columns.map((column, index) => {
       let title = column.title;
       if (sorting && column.sort) {
         title = create('button', {type: 'button'}, column.title);
@@ -51,12 +51,16 @@ export class Grid {
           sorting.sorted();
         });
       }
-      return create('th', {scope: 'col', className: classOf(column)}, title);
+      const header = create('th', {scope: 'col', className: classOf(column), role: 'columnheader',
+        ariaColIndex: String(index + 1)}, title);
+      header.dataset.title = column.title;
+      return header;
     });
-    const head = create('tr', {}, ...this.#headers);
+    const head = create('tr', {role: 'row'}, ...this.#headers);
     this.order = '';
     parent.append(create('div', {className: 'grid-frame'},
-        create('table', {className: 'grid'}, create('thead', {}, head), this.#body)), this.#none);
+        create('table', {className: 'grid', role: 'table'}, create('thead', {role: 'rowgroup'}, head), this.#body)),
+        this.#none);
   }
 
   /**
@@ -119,8 +123,9 @@ export class Grid {
   }
 
   #make() {
-    const cells = this.#columns.map(column => {
-      const cell = create('td', {className: classOf(column)});
+    const cells = this.#columns.map((column, index) => {
+      // The place of a cell stays known where others of its row are not shown.
+      const cell = create('td', {className: classOf(column), role: 'cell', ariaColIndex: String(index + 1)});
       const part = column.make?.();
       if (part) {
         cell.append(part.element);
@@ -128,7 +133,7 @@ export class Grid {
       return {column, cell, part};
     });
     return {
-      element: create('tr', {}, ...cells.map(({cell}) => cell)),
+      element: create('tr', {role: 'row'}, ...cells.map(({cell}) => cell)),
       update(entry) {
         for (const {column: {text, hint}, cell, part} of cells) {
           if (part) {
@@ -162,8 +167,8 @@ export function sortedBy(entries, value, descending) {
   });
 }
 
-function classOf({number, wide, named}) {
-  return [number && 'number', wide && 'wide', named && 'named'].filter(Boolean).join(' ');
+function classOf({number, wide, named, mark}) {
+  return [number && 'number', wide && 'wide', named && 'named', mark].filter(Boolean).join(' ');
 }
 
 /**

@@ -187,7 +187,7 @@ export class EconomyPage extends InsightPage {
     this.#showItems(traded);
     const {market} = this.#exchange;
     this.#latest.show(market === undefined ? latest : latestOf(market.latest, latest), time);
-    this.#exchange.render();
+    this.#exchange.render(pricesSince);
 
     const until = Math.floor(time / HOUR_MILLIS) * HOUR_MILLIS + HOUR_MILLIS;
     this.#coins.show({

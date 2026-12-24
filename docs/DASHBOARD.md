@@ -257,9 +257,22 @@ Search for any item with a price by parts of its name, or click one anywhere on 
 `#/item?id=453`, shows:
 
 * its guide price now, and by how much that changed in the last hour, day and week as far as prices are known,
-* the guide price over time, with a dot for what was paid on average in each hour. Only trades of nothing but this item for
-  nothing but coins count for that,
-* how many of it changed hands, in all and over time, and the last trades with it.
+* **on the exchange now:** the best buy and sell price, the gap between them in coins and percent, how many are wanted and
+  on offer, the last trade and the buy limit,
+* **the order book:** both sides by price with the quantity at each price, as bars that meet in the middle. A click on a
+  price, or Enter on it, lists its offers. The arrow keys move between the prices,
+* **the open offers**, to sort by any column: who made each, buy or sell, price, quantity, how much has traded, how far the
+  price is from the guide price, and age. A real player shows only as "a player" with a price and what is left,
+* the guide price over time, with marks for what was paid on average in each hour: by hand, and on the exchange apart for
+  trades in which the buyer came last and those in which the seller did. Only trades of nothing but this item for nothing
+  but coins count for that,
+* how many of it changed hands, in all and for each hour, by hand and on the exchange. A narrow window takes steps of 6
+  hours for 7 days,
+* who buys and who sells the most of it on the exchange, and the last trades with it, by hand and there, with their tax.
+
+An item that cannot be on the exchange, or has nothing there, shows one line instead of those parts. The numbers come from
+`/api/economy/items/{id}` and `/api/exchange/items/{id}`, which is asked for the offers of one price where it did not list
+all of them. The number of a bank note shows its item.
 
 Prices are written every 10 minutes, which is how often the game changes them, and trades as they happen, to the same folder
 as the history and for the same 7 days. Items that cost less than 20 coins are left out of the movers, because one coin more
@@ -622,6 +635,10 @@ price and what it was `before`, at the start of the time.
 | `buyers`, `sellers` | Up to 10 by value: `username` (left out for all players together), `trades`, `quantity`, `value` |
 | `hourly` | For each hour with a trade: `buyerLast` and `sellerLast`, each the `quantity` and the average `price` |
 | `latest` | The last 40 trades |
+
+With `?side=BUY` or `?side=SELL` and `price`, `offers` holds only the offers of that side at that price, up to 200, with
+the same rules for players. Everything else is as without them, and so it is when only one of the two is given or one
+cannot be read.
 
 The guide price over time and the volume by hand are in `GET /api/economy/items/{id}`.
 

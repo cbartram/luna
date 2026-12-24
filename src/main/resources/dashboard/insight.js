@@ -97,6 +97,15 @@ export class InsightPage {
   }
 
   /**
+   * Asks for what the page shows.
+   *
+   * @returns As {@link ask} does.
+   */
+  ask() {
+    return ask(this.route);
+  }
+
+  /**
    * What somebody chose, as texts by name. What is undefined is what the page starts with.
    */
   get state() {
@@ -162,7 +171,7 @@ export class InsightPage {
     if (this.answer === undefined) {
       setText(this.#updated, 'Waiting for the first answer');
     }
-    const {answer, problem, signedOut} = await ask(this.route);
+    const {answer, problem, signedOut} = await this.ask();
     if (asked !== this.#asked) {
       return;
     }

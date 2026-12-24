@@ -199,6 +199,39 @@ class ExchangeRoutesTest {
     }
 
     @Test
+    fun theOffersOfOnePriceAreListedAlsoBeyondTheBestOnes() {
+        exchange()
+        // More sell offers than the route lists, all better than the one at the end.
+        repeat(26) { n ->
+            val name = "bot_$n"
+            bot(name)
+            accounts[name] = server.create(name, listOf(Item(LOGS_NOTE, 8)))
+            repeat(8) { place(name, SELL, LOGS, 1, 100) }
+        }
+        place("seller_bot", SELL, LOGS, 3, 150)
+        place(PLAYER, SELL, LOGS, 4, 150)
+        place("buyer_bot", BUY, LOGS, 2, 90)
+
+        val all = get("/api/exchange/items/$LOGS")
+        assertEquals(0, all.list("offers").objects().count { it.number("price") == 150L })
+
+        val deep = get("/api/exchange/items/$LOGS?side=SELL&price=150")
+        val offers = deep.list("offers").objects()
+        assertEquals(listOf("seller_bot", null), offers.map { it.get("username")?.asString })
+        assertEquals(setOf("type", "quantity", "price"), offers[1].keySet())
+        assertEquals(all.list("sellLevels"), deep.list("sellLevels"))
+        assertFalse(ask("/api/exchange/items/$LOGS?side=SELL&price=150").json().toString().contains(PLAYER))
+
+        // The same limit holds for one price, and a price without offers has none.
+        assertEquals(200, get("/api/exchange/items/$LOGS?side=SELL&price=100").list("offers").size())
+        assertEquals(0, get("/api/exchange/items/$LOGS?side=BUY&price=150").list("offers").size())
+        // What names no step is left aside.
+        for (query in listOf("side=SELL", "price=150", "side=sell&price=150", "side=SELL&price=x")) {
+            assertEquals(all.list("offers").size(), get("/api/exchange/items/$LOGS?$query").list("offers").size(), query)
+        }
+    }
+
+    @Test
     fun theOrderBookMatchesTheExchange() {
         exchange()
         place("seller_bot", SELL, LOGS, 10, 100)

@@ -5,7 +5,7 @@ const HOUR_MILLIS = 3_600_000;
 
 const DAY_MILLIS = 24 * HOUR_MILLIS;
 
-const NOT_RECORDED = 'Not recorded';
+export const NOT_RECORDED = 'Not recorded';
 
 /**
  * Finds a round number at or above a value that divides into four equal steps.
@@ -36,7 +36,8 @@ export function rangeOf(values) {
   const unit = 10 ** Math.floor(Math.log10(spread / 2));
   for (const step of [0.5, 1, 2, 2.5, 5, 10, 20].map(step => step * unit).filter(Number.isInteger)) {
     const middle = Math.round((most + least) / 2 / step) * step;
-    if (middle - 2 * step <= least && middle + 2 * step >= most && middle >= 2 * step) {
+    // Room below and above, so that no line lies on an edge.
+    if (middle - 2 * step < least && middle + 2 * step > most && middle >= 2 * step) {
       return {bottom: middle - 2 * step, top: middle + 2 * step};
     }
   }
@@ -215,8 +216,10 @@ export class TimeChart {
    * @param seconds How long each value lasts.
    * @param places How many values there are.
    * @param series The lines or layers. Each has a `name`, a `color`, `dashed` for a limit, and one number in its `values`
-   *     for each place, or null where nothing is known. `more(place)` can return further lines for the readout.
-   *     A series that is `dotted` is a dot for each value instead of a line.
+   *     for each place, or null where nothing is known. One whose records begin elsewhere has `unrecorded` and
+   *     `unrecordedText` of its own, which stand for those of the chart. `more(place)` can return further lines for the readout.
+   *     A series that is `dotted` is a dot for each value instead of a line, and its `shape` can make the dots `square`
+   *     or a `ring`.
    * @param fitted Whether the scale may begin above 0, which only lines can do.
    * @param bars Whether each value is a bar instead of a point of a line. There is only one series then, unless they are
    *     stacked.
@@ -224,12 +227,13 @@ export class TimeChart {
    * @param starts When the server started, in epoch milliseconds.
    * @param unrecorded How many places at the start are from before the records. They are shaded, and what has no value
    *     there is written as not recorded.
+   * @param unrecordedText How that is written, where only some of the records are meant.
    * @param fitTimes Whether to leave out a time that would be cut off at an end of the chart.
    * @param text Writes a value.
    * @param scale Writes a value beside the chart.
    */
   show({name, from, seconds, places, series, stacked = false, fitted = false, bars = false, starts = [], unrecorded = 0,
-    fitTimes = false, text, scale = text}) {
+    unrecordedText = NOT_RECORDED, fitTimes = false, text, scale = text}) {
     // A bar that is missing leaves those above it standing.
     const layers = stacked ? stack(series.map(({values}) => bars ? values.map(value => value ?? 0) : values)) : [];
     const all = (stacked ? layers.at(-1)?.top ?? [] : series.flatMap(({values}) => values)).filter(value => value !== null);
@@ -239,32 +243,34 @@ export class TimeChart {
     const until = from + (places - 1) * seconds * 1000;
     // Stacked bars have room for half a bar at each end.
     const pad = stacked && bars ? 0.5 : 0;
-    this.#shown = {name, from, seconds, places, pad, unrecorded, series, text};
+    this.#shown = {name, from, seconds, places, pad, unrecorded, unrecordedText, series, text};
     this.#fit = fitTimes;
     this.#none.hidden = all.length > 0;
     this.#details.hidden = all.length === 0;
 
     this.#key.hidden = series.length < 2;
-    this.#key.replaceChildren(...series.map(({name, color, dashed, dotted}) => {
-      const mark = create('span', {className: `mark${dashed ? ' dashed' : ''}${dotted ? ' dot' : ''}${stacked ? ' area' : ''}`});
+    this.#key.replaceChildren(...series.map(({name, color, dashed, dotted, shape}) => {
+      const mark = create('span',
+          {className: `mark${dashed ? ' dashed' : ''}${dotted ? ` dot ${shape ?? ''}` : ''}${stacked ? ' area' : ''}`});
       mark.style.setProperty('--mark', color);
       return create('li', {}, mark, name);
-    }), ...unrecorded > 0 ? [create('li', {}, create('span', {className: 'mark area unrecorded'}), NOT_RECORDED)] : []);
+    }), ...unrecorded > 0 ? [create('li', {}, create('span', {className: 'mark area unrecorded'}), unrecordedText)] : []);
 
     this.#drawing.classList.toggle('with-bars', bars);
     this.#drawing.setAttribute('viewBox', `${pad === 0 ? 0 : -pad} 0 ${places - 1 + 2 * pad} 100`);
     this.#drawing.replaceChildren(
         ...unrecorded > 0 ? [svg('path', {class: 'unrecorded', d: `M${-pad} 0H${unrecorded - 0.5}V100H${-pad}Z`})] : [],
         ...[0, 25, 50, 75, 100].map(y => svg('path', {class: 'rule', d: `M${pad === 0 ? 0 : -pad} ${y}L${places - 1 + pad} ${y}`})),
-        ...series.map(({values, color, dashed, dotted}, index) => {
+        ...series.flatMap(({values, color, dashed, dotted, shape}, index) => {
           const above = values.map(value => value === null ? null : value - bottom);
           const path = svg('path', stacked && bars ? {class: 'stacked-bar', d: barsOf(layers[index].top, top, layers[index].floor)}
               : stacked ? {class: 'layer', d: band(layers[index], places, top)}
               : bars ? {class: 'bar', d: barsOf(values, top)}
-                  : dotted ? {class: 'line dotted', d: dotsOf(above, height)}
+                  : dotted ? {class: `line dotted ${shape ?? ''}`, d: dotsOf(above, height)}
                       : {class: dashed ? 'line dashed' : 'line', d: withDots(outline(above, places, height).line)});
           path.style.setProperty('--mark', color);
-          return path;
+          // A ring is a dot with a smaller one of the background on it.
+          return shape === 'ring' ? [path, svg('path', {class: 'line dotted hole', d: path.getAttribute('d')})] : [path];
         }));
     this.#scale.replaceChildren(...[4, 3, 2, 1, 0].map(quarter => create('span', {}, scale(bottom + height * quarter / 4))));
 
@@ -302,7 +308,7 @@ export class TimeChart {
    * Shows the values of the time under the pointer or the keyboard.
    */
   #mark() {
-    const {from, seconds, places, pad, unrecorded, series, text} = this.#shown;
+    const {from, seconds, places, pad, unrecorded, unrecordedText, series, text} = this.#shown;
     const chosen = this.#pointed ?? this.#focused;
     const hidden = chosen === undefined;
     this.#cursor.hidden = this.#tip.hidden = hidden;
@@ -317,14 +323,15 @@ export class TimeChart {
     this.#tip.style.setProperty('--at', at);
     this.#tip.classList.toggle('before', place > places / 2);
     this.#tip.replaceChildren(create('p', {className: 'soft'}, momentOf(from + place * seconds * 1000)),
-        ...known ? series.toReversed().filter(({values}) => before || values[place] !== null).flatMap(
-            ({name, color, values, more}) => {
+        ...known ? series.toReversed()
+            .filter(one => one.values[place] !== null || place < (one.unrecorded ?? unrecorded)).flatMap(
+            ({name, color, values, more, unrecordedText: own = unrecordedText}) => {
               const mark = create('span', {className: 'mark area'});
               mark.style.setProperty('--mark', color);
               const missing = values[place] === null;
-              return [create('p', {}, mark, name, create('strong', {}, missing ? NOT_RECORDED : text(values[place]))),
+              return [create('p', {}, mark, name, create('strong', {}, missing ? own : text(values[place]))),
                 ...(missing ? [] : more?.(place) ?? []).map(line => create('p', {className: 'soft more'}, line))];
-            }) : [create('p', {}, before ? NOT_RECORDED : 'Nothing is known')]);
+            }) : [create('p', {}, before ? unrecordedText : 'Nothing is known')]);
   }
 
   /**
@@ -334,13 +341,13 @@ export class TimeChart {
     if (!this.#details.open || this.#shown === undefined) {
       return;
     }
-    const {from, seconds, places, unrecorded, series, text} = this.#shown;
+    const {from, seconds, places, unrecorded, unrecordedText, series, text} = this.#shown;
     const rows = [];
     for (let place = places - 1; place >= 0; place--) {
       if (place < unrecorded || series.some(({values}) => values[place] !== null)) {
         rows.push(create('tr', {}, create('th', {scope: 'row'}, momentOf(from + place * seconds * 1000)),
-            ...series.map(({values}) => create('td', {className: 'number'},
-                values[place] !== null ? text(values[place]) : place < unrecorded ? NOT_RECORDED : ''))));
+            ...series.map(one => create('td', {className: 'number'}, one.values[place] !== null ? text(one.values[place])
+                : place < (one.unrecorded ?? unrecorded) ? one.unrecordedText ?? unrecordedText : ''))));
       }
     }
     this.#table.replaceChildren(create('thead', {}, create('tr', {}, create('th', {scope: 'col'}, 'From'),

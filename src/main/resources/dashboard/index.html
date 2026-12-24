@@ -344,6 +344,8 @@
         <h2><span id="item-icon"></span> <span id="item-name">Item</span></h2>
         <div id="item-spans" class="choices" role="group" aria-label="How far back"></div>
       </div>
+      <p id="item-exchange-state" class="soft notice" role="status" hidden></p>
+      <p id="item-exchange-since" class="soft notice" hidden></p>
       <div id="item-body" hidden>
         <ul id="item-facts">
           <li class="panel"><h3>Guide price</h3><p id="item-price" class="value"></p><p id="item-trend" class="soft"></p></li>
@@ -354,23 +356,50 @@
           <li class="panel"><h3>Quantity traded</h3><p id="item-traded" class="value"></p><p id="item-traded-note" class="soft"></p></li>
           <li class="panel"><h3>Average paid</h3><p id="item-paid" class="value"></p><p id="item-paid-note" class="soft"></p></li>
         </ul>
-        <div class="insight-columns">
-          <section class="panel whole">
+        <ul id="item-now" class="facts" aria-label="On the exchange now" hidden></ul>
+        <div id="item-market" hidden>
+          <section class="panel">
+            <h3>Order book</h3>
+            <p id="item-book-note" class="soft"></p>
+            <div id="item-book"></div>
+          </section>
+          <section id="item-offers-panel" class="panel">
+            <h3>Offers</h3>
+            <p id="item-offers-note" class="soft" role="status"></p>
+            <button id="item-all-offers" type="button" hidden>Show all offers</button>
+            <label class="sort">Sort by <select id="item-offers-sort"></select></label>
+            <div id="item-offers"></div>
+            <p id="item-players-note" class="soft" hidden>A real player shows only the price and the quantity left to trade.</p>
+          </section>
+        </div>
+        <div id="item-columns" class="insight-columns">
+          <section id="item-prices-panel" class="panel whole">
             <h3>Price</h3>
             <p id="item-prices-note" class="soft"></p>
             <div id="item-prices"></div>
           </section>
-          <section class="panel">
+          <section id="item-volume-panel" class="panel whole">
             <h3>Quantity traded over time</h3>
             <p id="item-volume-note" class="soft"></p>
             <div id="item-volume"></div>
           </section>
+        </div>
+        <div id="item-traders" class="insight-columns" hidden>
           <section class="panel">
-            <h3>Last trades with it</h3>
-            <ol id="item-trades" class="rows tall"></ol>
-            <p id="item-no-trades" class="soft" hidden>No bot has traded it in this time.</p>
+            <h3>Buys it the most</h3>
+            <p class="soft">On the exchange, by value.</p>
+            <div id="item-buyers"></div>
+          </section>
+          <section class="panel">
+            <h3>Sells it the most</h3>
+            <p class="soft">On the exchange, by value.</p>
+            <div id="item-sellers"></div>
           </section>
         </div>
+        <section id="item-latest-panel" class="panel">
+          <h3>Last trades with it</h3>
+          <div id="item-trades"></div>
+        </section>
       </div>
     </main>
 

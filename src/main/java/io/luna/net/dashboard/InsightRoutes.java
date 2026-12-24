@@ -63,7 +63,8 @@ final class InsightRoutes {
 
     private void exchangeItem(DashboardExchange exchange) {
         BotRoutes.answer(exchange,
-                insights.exchangeItem(exchange.pathParameter("id"), exchange.queryParameter("hours")),
+                insights.exchangeItem(exchange.pathParameter("id"), exchange.queryParameter("hours"),
+                        exchange.queryParameter("side"), exchange.queryParameter("price")),
                 found -> found.ifPresentOrElse(item -> exchange.json(HttpResponseStatus.OK, item),
                         () -> exchange.error(HttpResponseStatus.NOT_FOUND, "There is no such item.")));
     }

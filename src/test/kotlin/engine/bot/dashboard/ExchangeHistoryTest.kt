@@ -90,9 +90,12 @@ class ExchangeHistoryTest {
         // Whoever bought from a real player is the one that is named.
         assertEquals("b", day.latest[0].trader)
         assertNull(day.latest[0].partner)
+        // A sale by hand in the same hour counts in the whole, but not in what was on the exchange.
+        economy.traded(TradeSample(now - 5_000, "c", "d", listOf(TradedStack(7, 5, 450)),
+            listOf(TradedStack(BotIndex.COINS, 1_000, 1_000))))
         val volume = economy.item(7, HistorySpan.of("24"), Instant.ofEpochMilli(now)) { 90 }!!.volume.single()
-        assertEquals(listOf(2L, 8L, 800L, 2L, 8L), listOf(volume.trades.toLong(), volume.sold, volume.coins,
-            volume.exchangeTrades.toLong(), volume.exchangeAmount))
+        assertEquals(listOf(3L, 13L, 1_800L, 2L, 8L, 800L), listOf(volume.trades.toLong(), volume.sold, volume.coins,
+            volume.exchangeTrades.toLong(), volume.exchangeAmount, volume.exchangeCoins))
     }
 
     private fun botAnswer(records: ExchangeHistory, now: Long): ExchangeBotSnapshot {

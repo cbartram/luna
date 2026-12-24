@@ -41,9 +41,19 @@ test('an hour that ended before the records is not one without a trade', () => {
   const found = hoursOf(hourly, 100 * HOUR + 1000, 24, 79 * HOUR + 1000);
   assert.equal(found.unrecorded, 3);
   assert.deepEqual(valuesOf(found, 'exchange').slice(0, 4), [null, null, null, 0]);
-  assert.deepEqual(valuesOf(found, 'hand').slice(0, 4), [null, 9, null, 0]);
+  // Trades by hand have records of their own, so a quiet hour of theirs is 0.
+  assert.deepEqual(valuesOf(found, 'hand').slice(0, 4), [0, 9, 0, 0]);
   assert.equal(hoursOf([], 100 * HOUR + 1000, 24, 76 * HOUR + 1000).unrecorded, 0);
   assert.equal(hoursOf([], 100 * HOUR, 24, undefined).unrecorded, 0);
+});
+
+test('a quiet hour of trades by hand is unknown before guide prices were recorded', () => {
+  const amounts = (trades, value) => ({trades, value});
+  const hourly = [{time: 77 * HOUR, exchange: amounts(0, 0), hand: amounts(1, 9)}];
+  const found = hoursOf(hourly, 100 * HOUR + 1000, 24, undefined, 79 * HOUR + 1000);
+  assert.deepEqual([found.unrecorded, found.handUnrecorded], [0, 3]);
+  assert.deepEqual(valuesOf(found, 'hand').slice(0, 4), [null, 9, null, 0]);
+  assert.deepEqual(valuesOf(found, 'exchange').slice(0, 4), [0, 0, 0, 0]);
 });
 
 // Enough of a page for the parts that only build elements.

@@ -246,8 +246,9 @@ internal class EconomyHistory(folder: Path,
         }
         val exchangeTrades = fills.count { !it.repeats(start) }
         val exchangeAmount = fills.sumOf { it.quantity.toLong() }
+        val exchangeCoins = fills.sumOf { it.value }
         return VolumeSnapshot(time, hand.size + exchangeTrades, (sumsOf(hand)[id]?.amount ?: 0) + exchangeAmount,
-            sold + exchangeAmount, coins + fills.sumOf { it.value }, exchangeTrades, exchangeAmount)
+            sold + exchangeAmount, coins + exchangeCoins, exchangeTrades, exchangeAmount, exchangeCoins)
     }
 
     /**
@@ -609,6 +610,7 @@ data class MarketItemSnapshot(val time: Instant,
  * @property coins What was paid for the [sold] ones.
  * @property exchangeTrades How many of the [trades] were on the Grand Exchange.
  * @property exchangeAmount How many of the [amount] changed hands there.
+ * @property exchangeCoins What was paid for those, which [coins] includes.
  * @author cbartram
  */
 data class VolumeSnapshot(val time: Instant,
@@ -617,7 +619,8 @@ data class VolumeSnapshot(val time: Instant,
                           val sold: Long,
                           val coins: Long,
                           val exchangeTrades: Int = 0,
-                          val exchangeAmount: Long = 0)
+                          val exchangeAmount: Long = 0,
+                          val exchangeCoins: Long = 0)
 
 /**
  * One trade of a bot.
