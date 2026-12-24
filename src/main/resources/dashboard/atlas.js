@@ -10,7 +10,7 @@ export const BANDS = [
     name: 'SURFACE',
     title: 'Surface',
     holds: ({x, y}) => x < 6400 && y < 4096,
-    bounds: {minX: 2048, minY: 2560, maxX: 3839, maxY: 4031},
+    bounds: {minX: 2048, minY: 2304, maxX: 3839, maxY: 4095},
   },
   {
     name: 'SPECIAL',

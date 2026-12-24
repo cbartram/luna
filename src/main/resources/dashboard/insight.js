@@ -123,6 +123,8 @@ export class InsightPage {
     this.#page.hidden = false;
     this.refresh();
     if (opening) {
+      // In a narrow window all pages share the document's scroll position.
+      scrollTo(0, 0);
       this.load();
       loadIcons(true).then(again => again && this.refresh());
     }

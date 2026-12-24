@@ -15,11 +15,14 @@
   --chosen: color-mix(in srgb, var(--accent) 20%, var(--surface));
   --track: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --lit: color-mix(in srgb, var(--warning) 40%, var(--surface));
+  --side: 1.25rem;
   color-scheme: dark;
   background: var(--page);
   color: var(--ink);
   font: 0.875rem/1.45 system-ui, sans-serif;
   scrollbar-color: #3a4152 transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 * {
@@ -176,7 +179,7 @@ header {
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  padding: 0.6rem 1.25rem;
+  padding: 0.6rem var(--side);
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
@@ -213,7 +216,7 @@ header nav a[aria-current] {
   display: grid;
   grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
   gap: 1rem;
-  padding: 0 1.25rem 1.25rem;
+  padding: 0 var(--side) 1.25rem;
 }
 
 /*
@@ -236,8 +239,8 @@ header nav a[aria-current] {
   position: sticky;
   z-index: 3;
   top: 0;
-  margin: 0 -1.25rem -1rem;
-  padding: 1rem 1.25rem;
+  margin: 0 calc(-1 * var(--side)) -1rem;
+  padding: 1rem var(--side);
   background: var(--page);
 }
 
@@ -933,9 +936,13 @@ td .swatch,
   height: 100%;
   cursor: grab;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* A finger that moves up or down scrolls the page of a bot, like the mouse wheel. */
+/* One finger that moves up or down scrolls the page of a bot, like the mouse wheel. Two zoom the map. */
 #bot .map-canvas {
   touch-action: pan-y;
 }
@@ -960,10 +967,20 @@ td .swatch,
   position: absolute;
   bottom: 0.75rem;
   left: 0.75rem;
+  max-width: calc(100% - 1.5rem);
   padding: 0.25rem 0.7rem;
   border-radius: 0.5rem;
   background: var(--surface);
   color: var(--soft-ink);
+}
+
+/* At the top, because the lower edge of the map can be below the screen of a phone. */
+#map-position {
+  top: 0.75rem;
+  bottom: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .map-tip,
@@ -1011,7 +1028,7 @@ td .swatch,
 #bot {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  padding: 1rem 1.25rem 0;
+  padding: 1rem var(--side) 0;
 }
 
 #bot .toolbar {
@@ -1612,6 +1629,22 @@ progress::-moz-progress-bar {
   :where(#bots) thead th {
     top: 0;
   }
+
+  /* The names stay in view while the other columns scroll past. */
+  :where(#bots) :is(thead, tbody) .username {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    box-shadow: 1px 0 var(--line);
+  }
+
+  :where(#bots) thead .username {
+    z-index: 2;
+  }
+
+  :where(#bots) tbody tr:hover .username {
+    background: var(--raised);
+  }
 }
 
 @media (max-width: 60rem) {
@@ -1637,20 +1670,77 @@ progress::-moz-progress-bar {
     max-height: 24rem;
   }
 
+  /* The name and the account are one line, and the links another one that scrolls sideways. */
   header {
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    gap: 0.4rem 0.75rem;
+    padding-bottom: 0;
+  }
+
+  header h1 {
+    margin-right: auto;
+  }
+
+  header nav {
+    order: 1;
+    flex: 1 0 100%;
+    overflow-x: auto;
+    margin: 0 calc(-1 * var(--side));
+    padding: 0 var(--side) 0.5rem;
+    scrollbar-width: none;
+  }
+
+  header nav a {
+    flex: none;
+  }
+
+  #sign-out-message:not(:empty) {
+    order: 2;
+    flex-basis: 100%;
+    padding-bottom: 0.5rem;
+  }
+
+  #signed-in-as {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The filters go below the time of the last update, which then fits beside the title. */
+  .toolbar > .filters {
+    display: grid;
+    order: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .filters > * {
+    grid-column: 1 / -1;
+  }
+
+  .filters > :is(#zone, #script) {
+    grid-column: auto;
+  }
+
+  #search,
+  .filters select {
+    width: 100%;
+  }
+
+  #clear-filters:disabled {
+    display: none;
+  }
+
+  /* The map comes before the legend. It leaves room on the screen to scroll the page by, and keeps its size while the
+     browser hides its own bars. */
+  #fleet[data-view='map'] > #activities {
+    order: 1;
   }
 
   #map .map-frame {
     flex: none;
-    height: 60dvh;
-  }
-
-  #search,
-  .filters,
-  .filters select {
-    width: 100%;
+    height: 72svh;
   }
 }
 
@@ -2006,15 +2096,15 @@ a.chip .name {
 /* The pages about more than the bots that are online now. */
 .insight {
   overflow-y: auto;
-  padding: 0 1.25rem 1.25rem;
+  padding: 0 var(--side) 1.25rem;
 }
 
 .insight > .toolbar {
   position: sticky;
   z-index: 3;
   top: 0;
-  margin: 0 -1.25rem;
-  padding: 1rem 1.25rem;
+  margin: 0 calc(-1 * var(--side));
+  padding: 1rem var(--side);
   background: var(--page);
 }
 
@@ -2114,6 +2204,7 @@ button.plain[aria-pressed='true'] {
 
 .grid .wide {
   width: 45%;
+  min-width: 13rem;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -2803,7 +2894,7 @@ progress.boss-health::-moz-progress-bar {
   }
 }
 
-@media (max-width: 68rem) {
+@media (min-width: 60.01rem) and (max-width: 68rem) {
   header {
     flex-wrap: wrap;
     gap: 0.5rem 1rem;
@@ -2834,7 +2925,7 @@ progress.boss-health::-moz-progress-bar {
   }
 
   .social-parts .map-frame {
-    height: 60dvh;
+    height: 60svh;
   }
 }
 
@@ -2849,5 +2940,105 @@ progress.boss-health::-moz-progress-bar {
 
   .members :is(.doing, progress) {
     display: none;
+  }
+
+  :root {
+    --side: 0.75rem;
+  }
+
+  /* What a chart says about a time is at its other side, where the finger does not cover it and there is room. */
+  .chart-tip {
+    right: 0;
+    left: auto;
+  }
+
+  .chart-tip.before {
+    right: auto;
+    left: 3rem;
+  }
+
+  .trend-tip {
+    right: 0;
+    left: auto !important;
+    width: max-content;
+    max-width: 100%;
+    white-space: normal;
+    transform: none;
+  }
+
+  .trend-tip.before {
+    right: auto;
+    left: 0 !important;
+    transform: none;
+  }
+
+  /* Ten columns of counts leave no room for the icons. */
+  .heatmap {
+    border-spacing: 1px;
+  }
+
+  .heatmap th:first-child {
+    width: 6.25rem;
+  }
+
+  .heatmap .skill-icon {
+    display: none;
+  }
+
+  .heatmap td {
+    padding: 0;
+    font-size: 0.6875rem;
+  }
+
+  .heatmap button {
+    padding: 0 0.2rem;
+  }
+}
+
+/* Fingers need more room than a mouse, and iOS zooms into a field with smaller letters. */
+@media (pointer: coarse) {
+  input,
+  select {
+    font-size: 16px;
+  }
+
+  input,
+  select,
+  button:not(.plain),
+  header nav a {
+    min-height: 2.6rem;
+  }
+
+  header nav a {
+    display: flex;
+    align-items: center;
+  }
+
+  .zoom button {
+    min-width: 3.1rem;
+    min-height: 3.1rem;
+  }
+
+  #activity-counts button,
+  #feed-kinds button,
+  .heatmap button {
+    min-height: 2.3rem;
+  }
+
+  #feed-kinds button {
+    padding: 0.15rem 0.6rem;
+  }
+
+  :where(#bots) tbody :is(th, td) {
+    padding-block: 0.7rem;
+  }
+
+  .rows li,
+  #log-entries summary {
+    padding-block: 0.5rem;
+  }
+
+  .map-tip.pinned a {
+    padding: 0.6rem 0;
   }
 }

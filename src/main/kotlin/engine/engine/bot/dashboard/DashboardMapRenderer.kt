@@ -16,7 +16,7 @@ import javax.imageio.ImageIO
 /**
  * Draws the world map for the dashboard: the terrain, trees and walls of the cache, one image for each
  * [DashboardMapBand] and plane that has any. What the cache leaves empty is transparent, so that a plane can be shown
- * over the one below.
+ * over the one below. The surface is a square in an open sea: where it has no region, its ground floor is water.
  *
  * The `renderDashboardMap` Gradle task and the Docker image build run this. It takes about ten seconds and several
  * hundred megabytes, which a running game server should not spend, so the server only sends the files.
@@ -62,7 +62,11 @@ object DashboardMapRenderer {
         for (band in DashboardMapBand.entries) {
             val bounds = boundsOf(table, band) ?: continue
             for (plane in 0..3) {
-                val png = encode(render(table, floors, plane, bounds) ?: continue)
+                val image = render(table, floors, plane, bounds) ?: continue
+                if (band == DashboardMapBand.SURFACE && plane == 0) {
+                    floodEmptyRegions(image)
+                }
+                val png = encode(image)
                 // Browsers keep an image for good, so a new one needs a new name.
                 val version = CRC32().apply { update(png) }.value.toString(16).padStart(8, '0')
                 val file = "${band.name.lowercase()}-$plane-$version.png"
@@ -77,7 +81,8 @@ object DashboardMapRenderer {
     }
 
     /**
-     * Finds the smallest rectangle around the regions of a band, or `null` if the cache has none.
+     * Finds the smallest rectangle around the regions of a band, or `null` if the cache has none. That of the surface
+     * is made a square.
      */
     private fun boundsOf(table: MapIndexTable, band: DashboardMapBand): WebWalkMapRenderer.Bounds? {
         val corners = table.allRegions.map { it.absPosition }.filter { it.y in band.tiles }
@@ -85,8 +90,41 @@ object DashboardMapRenderer {
             return null
         }
         val last = Region.SIZE - 1
-        return WebWalkMapRenderer.Bounds(corners.minOf { it.x }, corners.minOf { it.y },
-                                         corners.maxOf { it.x } + last, corners.maxOf { it.y } + last)
+        val bounds = WebWalkMapRenderer.Bounds(corners.minOf { it.x }, corners.minOf { it.y },
+                                               corners.maxOf { it.x } + last, corners.maxOf { it.y } + last)
+        return if (band == DashboardMapBand.SURFACE) squareAround(bounds, band) else bounds
+    }
+
+    /**
+     * Adds regions on both sides of the shorter way across a rectangle, until it is a square. Where the band ends, they
+     * go to the other side, so that every tile keeps its real position and none belongs to another band.
+     */
+    private fun squareAround(bounds: WebWalkMapRenderer.Bounds, band: DashboardMapBand): WebWalkMapRenderer.Bounds {
+        val size = maxOf(bounds.width, bounds.height)
+        fun start(first: Int, length: Int, least: Int, most: Int): Int {
+            val before = (size - length) / Region.SIZE / 2 * Region.SIZE
+            return (first - before).coerceAtMost(most + 1 - size).coerceAtLeast(least)
+        }
+        val minX = start(bounds.minX, bounds.width, 0, Int.MAX_VALUE - 1)
+        val minY = start(bounds.minY, bounds.height, band.tiles.first, band.tiles.last)
+        return WebWalkMapRenderer.Bounds(minX, minY, minX + size - 1, minY + size - 1)
+    }
+
+    /**
+     * Paints water over every region of an image that has nothing in it. Tiles that are empty in a region with others
+     * stay as they are.
+     */
+    private fun floodEmptyRegions(image: BufferedImage) {
+        val pixels = (image.raster.dataBuffer as DataBufferInt).data
+        val side = Region.SIZE * SCALE
+        for (top in 0 until image.height step side) {
+            for (left in 0 until image.width step side) {
+                val rows = (top until top + side).map { it * image.width + left }
+                if (rows.all { row -> (row until row + side).all { pixels[it] == 0 } }) {
+                    rows.forEach { row -> pixels.fill(OPAQUE or WebWalkTerrain.PAINTED_WATER, row, row + side) }
+                }
+            }
+        }
     }
 
     /**

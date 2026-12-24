@@ -164,11 +164,14 @@ export class TimeChart {
   constructor(parent) {
     parent.append(this.#key, create('div', {className: 'chart'}, this.#scale, this.#plot, this.#times, this.#tip,
         this.#none), this.#details);
-    this.#plot.addEventListener('pointermove', event => {
-      const {left, width} = this.#plot.getBoundingClientRect();
-      this.#pointed = Math.round((event.clientX - left) / width * (this.#shown.places - 1));
-      this.#mark();
-    });
+    // A finger does not move before it presses.
+    for (const type of ['pointerdown', 'pointermove']) {
+      this.#plot.addEventListener(type, event => {
+        const {left, width} = this.#plot.getBoundingClientRect();
+        this.#pointed = Math.round((event.clientX - left) / width * (this.#shown.places - 1));
+        this.#mark();
+      });
+    }
     this.#plot.addEventListener('pointerleave', () => {
       this.#pointed = undefined;
       this.#mark();

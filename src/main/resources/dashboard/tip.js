@@ -3,7 +3,7 @@ import {swatch} from './marks.js';
 
 /**
  * Names the bots under the pointer on a map. A click opens the bot, or keeps the names there to choose from if several
- * bots stand on the tile.
+ * bots stand on the tile. A tap always keeps them, because a finger cannot point at a bot before it opens it.
  */
 export class BotTip {
 
@@ -46,11 +46,11 @@ export class BotTip {
     }
   }
 
-  click(bots, point) {
+  click(bots, point, tapped = false) {
     this.close();
-    if (bots.length === 1) {
+    if (bots.length === 1 && !tapped) {
       location.hash = addressOf(bots[0].username);
-    } else if (bots.length > 1) {
+    } else if (bots.length > 0) {
       this.#pinned = true;
       this.#element.hidden = false;
       this.#element.classList.add('pinned');
@@ -84,9 +84,12 @@ export class BotTip {
 }
 
 /**
- * Says more about the element under the pointer or with the keyboard focus, for every element with a `data-hint`.
+ * Says more about the element under the pointer or with the keyboard focus, for every element with a `data-hint`. After
+ * a tap it stays until the next one or until something scrolls.
  */
 export class HintTip {
+
+  #parent;
 
   #element;
 
@@ -95,13 +98,33 @@ export class HintTip {
   #focused = null;
 
   /**
+   * Scrolling moves things away from under the pointer, and moves what has the focus.
+   */
+  #scrolled = () => this.#point(null);
+
+  /**
+   * The parent does not hear of a tap elsewhere.
+   */
+  #tapped = ({target}) => {
+    if (!this.#parent.contains(target)) {
+      this.#point(null);
+    }
+  };
+
+  /**
    * @param parent The element with every hint in it.
    * @param element The element to say it with.
    */
   constructor(parent, element) {
+    this.#parent = parent;
     this.#element = element;
     parent.addEventListener('pointerover', event => this.#point(event.target.closest('[data-hint]')));
-    parent.addEventListener('pointerleave', () => this.#point(null));
+    parent.addEventListener('pointerleave', event => {
+      // A finger also leaves when it is lifted.
+      if (event.pointerType !== 'touch') {
+        this.#point(null);
+      }
+    });
     parent.addEventListener('focusin', ({target}) =>
         this.#focus(target.matches('[data-hint]:focus-visible') ? target : null));
     parent.addEventListener('focusout', () => this.#focus(null));
@@ -110,11 +133,6 @@ export class HintTip {
         this.#focus(null);
       }
     });
-    // Scrolling moves things away from under the pointer, and moves what has the focus.
-    parent.addEventListener('scroll', () => {
-      this.#pointed = null;
-      this.refresh();
-    }, {capture: true, passive: true});
   }
 
   /**
@@ -124,7 +142,13 @@ export class HintTip {
     const target = this.#pointed ?? this.#focused;
     const hint = target?.isConnected ? target.dataset.hint : '';
     this.#element.hidden = hint === '';
-    if (hint !== '') {
+    if (hint === '') {
+      removeEventListener('scroll', this.#scrolled, {capture: true});
+      removeEventListener('pointerdown', this.#tapped);
+    } else {
+      // The document may scroll as well as something in the parent.
+      addEventListener('scroll', this.#scrolled, {capture: true, passive: true});
+      addEventListener('pointerdown', this.#tapped);
       setText(this.#element, hint);
       this.#place(target);
     }

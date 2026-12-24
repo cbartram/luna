@@ -1,5 +1,6 @@
 import {BANDS, atlas} from './atlas.js';
 import {Choices} from './choices.js';
+import {setText} from './dom.js';
 import {drawMark} from './marks.js';
 import {BotTip} from './tip.js';
 import {MAXIMUM_ZOOM, MapView} from './view.js';
@@ -14,6 +15,7 @@ const REST_MILLIS = 400;
 
 const canvas = document.getElementById('map-canvas');
 const note = document.getElementById('map-note');
+const position = document.getElementById('map-position');
 
 /**
  * The world map with the bots on it, one band and plane at a time.
@@ -22,7 +24,8 @@ export class BotMap {
 
   #view = new MapView(canvas, {
     hovered: (markers, point) => this.#tip.hover(markers.map(marker => marker.bot), point),
-    clicked: (markers, point) => this.#tip.click(markers.map(marker => marker.bot), point),
+    clicked: (markers, point, tapped) => this.#tip.click(markers.map(marker => marker.bot), point, tapped),
+    pointed: tile => this.#showPosition(tile),
     moved: () => {
       this.#tip.close();
       this.#report();
@@ -133,6 +136,16 @@ export class BotMap {
     this.#tip.close();
     this.#render(true);
     this.#report();
+  }
+
+  /**
+   * Says which tile somebody points at, in the order that the game's `::move` command takes the numbers.
+   */
+  #showPosition(tile) {
+    position.hidden = tile === undefined;
+    if (tile) {
+      setText(position, `${tile.x}, ${tile.y}, ${this.#plane}`);
+    }
   }
 
   #report() {

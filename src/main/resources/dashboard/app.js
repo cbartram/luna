@@ -19,7 +19,8 @@ const token = document.getElementById('token');
 const message = document.getElementById('message');
 const signedInAs = document.getElementById('signed-in-as');
 const signOutMessage = document.getElementById('sign-out-message');
-const links = document.querySelectorAll('header nav a');
+const nav = document.querySelector('header nav');
+const links = nav.querySelectorAll('a');
 
 const fleetPage = new FleetPage(endSession);
 const botPage = new BotPage(endSession);
@@ -93,6 +94,11 @@ function showPage() {
   // An item is a part of the economy.
   const section = view === 'item' ? 'economy' : view;
   links.forEach(link => link.ariaCurrent = readAddress(link.hash).view === section ? 'page' : null);
+  // In a narrow window the links scroll sideways.
+  const current = nav.querySelector('[aria-current]');
+  if (current) {
+    nav.scrollLeft = current.offsetLeft - nav.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+  }
 }
 
 /**

@@ -60,6 +60,10 @@ follows them live, and nothing on it changes the game.
 * The time of the last update is in the top right corner, with a warning once it is more than 5 seconds old. A lost
   connection comes back by itself.
 
+* On a phone or in another narrow window the links at the top scroll sideways, the names stay in view while the table
+  does, and on the map page the legend is below the map. Hold a finger on a chart and move it sideways for single
+  values, and tap anything that has a hint to read it.
+
 ### The overview
 
 Three tiles show what the server uses now and how that went in the last hour. The number above each chart is what its
@@ -104,13 +108,17 @@ at what the bot was doing, and where, when it happened.
 `#/map`, or `Map` in the header, shows where the bots are. The filters are those of the home page.
 
 * Drag the map to move it and turn the wheel to zoom. With the keyboard, the arrow keys move it, `+` and `-` zoom and
-  `0` shows everything.
+  `0` shows everything. On a touch screen, one finger moves it and two zoom.
+* The corner at the top left says which tile the mouse is on, as `x, y, plane`, and the tile has an outline. These are
+  the numbers for `::move` in the game: `3222, 3218, 0` is `::move 3222 3218 0`. On a touch screen, tap a place to see
+  them.
 * Choose a part of the world and a plane at the top, each with how many bots are there. `Special areas` are places such
   as Zanaris and the minigames, and `Dungeons` is everything underground. `Instances` appears while a bot is in a copy
   of a place that was made for it, such as the Fight Cave. There is no image of those.
 * Point at a marker for the bot's name and activity, and click it to open the bot. When several bots stand on the tile,
-  the click lists them to choose from.
+  the click lists them to choose from. A tap always shows the names first, and a tap on a name opens the bot.
 * On the upper planes the ground floor shows through where they are empty.
+* The surface is a square. Where the game has no map around the land, water is drawn, but there is nothing to stand on.
 
 The images are drawn ahead of time, because that takes several hundred megabytes of memory and about ten seconds that a
 running server should not spend on it. The Docker image comes with them. Anywhere else, draw them once:
@@ -250,7 +258,8 @@ is doing, why and where comes before what it owns and wants.
 
 * The **map** follows the bot. The pink line is the way it came, which fades with age and has gaps where the bot
   teleported. The smaller markers are the other bots around, with their names as on the [map](#the-map). Drag the map to
-  look around, which stops following, and click `Follow` to go back to the bot. The mouse wheel scrolls the page.
+  look around, which stops following, and click `Follow` to go back to the bot. The mouse wheel scrolls the page, and so
+  does one finger that moves up or down. Two fingers zoom, and also move the map once it does not follow the bot.
 * The yellow dashed line to a flag is the trip the bot planned. It is straight from one point of the plan to the next,
   so it is not the exact path, and it has gaps where the bot does not walk, such as ladders, ships and teleports. The
   page reads it from the bot's decision log, where the server writes it (`WebWalkPlan.toString()`). When the page is
@@ -560,9 +569,9 @@ brothers are pink and see-through, because their models are.
       "band": "SURFACE",
       "plane": 0,
       "minX": 2048,
-      "minY": 2560,
+      "minY": 2304,
       "maxX": 3839,
-      "maxY": 4031,
+      "maxY": 4095,
       "scale": 2
     }
   ]
@@ -572,7 +581,8 @@ brothers are pink and see-through, because their models are.
 There is one for each `plane` with any ground in each `band`: `SURFACE`, `SPECIAL` and `DUNGEONS`. The other numbers are
 the first and last tiles on it and the pixels along the side of a tile. North is up, so tile `x, y` starts
 `(x - minX) * scale` pixels from the left and `(maxY - y) * scale` from the top. What the cache leaves empty is
-transparent.
+transparent, except on the ground floor of the surface: a region of 64 by 64 tiles with nothing in it is water there.
+The bounds of the surface are made a square with such regions, as far as its band goes.
 
 ### The live stream
 

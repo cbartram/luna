@@ -64,6 +64,11 @@ object WebWalkTerrain {
     private const val WATER = 0x2a4f9e
 
     /**
+     * The colour that [paint] gives to open water.
+     */
+    val PAINTED_WATER = dim(WATER)
+
+    /**
      * The id of the overlay that is water.
      */
     private const val WATER_OVERLAY = 6

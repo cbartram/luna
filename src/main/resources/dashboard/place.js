@@ -112,7 +112,7 @@ export class PlacePanel {
     this.#tip = new BotTip(elements.getElementById('bot-map-tip'), canvas);
     this.#view = new MapView(canvas, {
       hovered: (markers, point) => this.#tip.hover(markers.map(marker => marker.bot), point),
-      clicked: (markers, point) => this.#tip.click(markers.map(marker => marker.bot), point),
+      clicked: (markers, point, tapped) => this.#tip.click(markers.map(marker => marker.bot), point, tapped),
       moved: () => this.#moved(),
     });
     this.#view.wheel = false;
@@ -258,6 +258,7 @@ export class PlacePanel {
     const {plane} = this.#bot.position;
     const band = bandOf(this.#bot.position);
     this.#follow.ariaPressed = this.#following;
+    this.#view.steady = this.#following;
     this.#note.hidden = !atlas.empty;
     this.#view.update({
       bounds: atlas.boundsOf(band, [this.#bot.position]),

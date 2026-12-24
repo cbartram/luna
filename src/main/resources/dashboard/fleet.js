@@ -21,9 +21,9 @@ const summary = document.getElementById('summary');
 const noBots = document.getElementById('no-bots');
 
 /**
- * The elements that scroll. The table only does so by itself in a narrow window.
+ * The elements that scroll. In a narrow window that is the document, and the table by itself.
  */
-const SCROLLERS = [page, document.getElementById('bots')];
+const SCROLLERS = [document.scrollingElement, page, document.getElementById('bots')];
 
 /**
  * The ways to look at the fleet, and the parts of the page that each shows.

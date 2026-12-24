@@ -34,6 +34,8 @@ class DashboardMapRendererTest {
 
     private fun files() = Files.list(folder).use { files -> files.map { it.fileName.toString() }.sorted().toList() }
 
+    private fun DashboardMapImage.bounds() = listOf(minX, minY, maxX, maxY)
+
     /**
      * Reads the pixels of a tile the way [DashboardMapImage] says a page should find them.
      */
@@ -73,12 +75,54 @@ class DashboardMapRendererTest {
 
     @Test
     fun `an image covers whole regions`() {
-        val image = write(SmallWorld(setOf(Position(3200, 3200, 0), Position(3330, 3263, 0)))).images.single()
+        val image = write(SmallWorld(setOf(Position(3200, 9600, 0), Position(3330, 9663, 0)))).images.single()
 
-        assertEquals(listOf(3200, 3200, 3391, 3263), listOf(image.minX, image.minY, image.maxX, image.maxY))
+        assertEquals(listOf(3200, 9600, 3391, 9663), image.bounds())
         val png = ImageIO.read(folder.resolve(image.file).toFile())
         assertEquals(192 * image.scale, png.width)
         assertEquals(64 * image.scale, png.height)
+    }
+
+    @Test
+    fun `the surface is a square around its regions`() {
+        val wide = write(SmallWorld(setOf(Position(3200, 3200, 0), Position(3330, 3263, 0)))).images.single()
+        assertEquals(listOf(3200, 3136, 3391, 3327), wide.bounds())
+        val png = ImageIO.read(folder.resolve(wide.file).toFile())
+        assertEquals(192 * wide.scale, png.width)
+        assertEquals(png.width, png.height)
+
+        val high = write(SmallWorld(setOf(Position(3200, 3200, 0), Position(3200, 3330, 0)))).images.single()
+        assertEquals(listOf(3136, 3200, 3327, 3391), high.bounds())
+    }
+
+    @Test
+    fun `the square of the surface does not reach into another band`() {
+        val north = write(SmallWorld(setOf(Position(3200, 4040, 0), Position(3500, 4040, 0)))).images.single()
+
+        assertEquals(listOf(3200, 3776, 3519, 4095), north.bounds())
+        assertEquals(DashboardMapBand.SURFACE.tiles.last, north.maxY)
+    }
+
+    @Test
+    fun `the sea covers regions of the surface with nothing in them`() {
+        val world = SmallWorld(setOf(COURTYARD, Position(3330, 3218, 0), Position(3222, 3218, 1)))
+        val (ground, above) = write(world).images
+
+        val water = 0xff shl 24 or WebWalkTerrain.PAINTED_WATER
+        for ((x, y) in listOf(3264 to 3200, 3327 to 3263, 3200 to 3136, 3391 to 3327)) {
+            assertEquals(listOf(water), ground.tile(x, y).distinct(), "$x, $y")
+            assertEquals(listOf(EMPTY), above.tile(x, y).distinct(), "$x, $y")
+        }
+        // The rest of a region with something in it stays as the cache has it.
+        assertEquals(listOf(EMPTY), ground.tile(3200, 3200).distinct())
+        assertEquals(listOf(EMPTY), ground.tile(3391, 3263).distinct())
+    }
+
+    @Test
+    fun `there is no sea in the other bands`() {
+        val image = write(SmallWorld(setOf(Position(3200, 9600, 0), Position(3330, 9600, 0)))).images.single()
+
+        assertEquals(listOf(EMPTY), image.tile(3270, 9600).distinct())
     }
 
     @Test

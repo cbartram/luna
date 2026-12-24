@@ -4,7 +4,7 @@ package engine.bot.dashboard
  * The images of the world map that the dashboard shows bots on, as `map.json` lists them:
  * ```
  * {"images": [{"file": "surface-0-1c291ca3.png", "band": "SURFACE", "plane": 0,
- *              "minX": 2048, "minY": 2560, "maxX": 3839, "maxY": 4031, "scale": 2}]}
+ *              "minX": 2048, "minY": 2304, "maxX": 3839, "maxY": 4095, "scale": 2}]}
  * ```
  *
  * @author cbartram

@@ -116,11 +116,14 @@ export class Trend {
 
   constructor() {
     this.#drawing.append(this.#edge, this.#area, this.#peaks, this.#limit, this.#line);
-    this.#plot.addEventListener('pointermove', event => {
-      const {left, width} = this.#plot.getBoundingClientRect();
-      this.#pointed = Math.round((event.clientX - left) / width * (this.#shown.places - 1));
-      this.#mark();
-    });
+    // A finger does not move before it presses.
+    for (const type of ['pointerdown', 'pointermove']) {
+      this.#plot.addEventListener(type, event => {
+        const {left, width} = this.#plot.getBoundingClientRect();
+        this.#pointed = Math.round((event.clientX - left) / width * (this.#shown.places - 1));
+        this.#mark();
+      });
+    }
     this.#plot.addEventListener('pointerleave', () => {
       this.#pointed = undefined;
       this.#mark();

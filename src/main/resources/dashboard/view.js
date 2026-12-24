@@ -4,14 +4,26 @@
 export const MAXIMUM_ZOOM = 32;
 
 /**
- * How far from a marker the pointer still counts as on it, in pixels.
+ * How far from a marker the mouse or a finger still counts as on it, in pixels.
  */
 const REACH = 12;
+const TOUCH_REACH = 22;
 
 /**
- * How far the pointer may move between pressing and letting go for it to be a click, in pixels.
+ * How far the mouse or a finger may move between pressing and letting go for it to be a click, in pixels.
  */
 const CLICK_SLACK = 4;
+const TOUCH_SLACK = 10;
+
+/**
+ * The least distance between two fingers that counts, in pixels. Fingers that meet would zoom out without end.
+ */
+const LEAST_SPREAD = 20;
+
+/**
+ * The least size of the outline around the tile that is pointed at, in pixels.
+ */
+const LEAST_OUTLINE = 6;
 
 /**
  * How many tiles lie between the lines of the grid, which is the size of a region.
@@ -19,8 +31,8 @@ const CLICK_SLACK = 4;
 const GRID = 64;
 
 /**
- * A map on a canvas that can be dragged and zoomed. Positions are tiles, with north up, and a tile's middle is half a
- * tile from its position. Where there is no image, it shows a grid.
+ * A map on a canvas that can be dragged and zoomed, with the mouse, the keyboard or fingers. Positions are tiles, with
+ * north up, and a tile's middle is half a tile from its position. Where there is no image, it shows a grid.
  */
 export class MapView {
 
@@ -47,30 +59,55 @@ export class MapView {
   #scene = {bounds: undefined, images: [], markers: []};
 
   /**
-   * Where the pointer is on the canvas, or undefined while it is elsewhere.
+   * Where the mouse is on the canvas, or undefined while it is elsewhere. A finger never points without pressing.
    */
   #pointer;
+
+  /**
+   * The position that a finger tapped last, or undefined.
+   */
+  #tapped;
+
+  /**
+   * Where the mouse with its button down or up to two fingers are on the canvas, by the id of their pointer.
+   */
+  #pressed = new Map();
 
   /**
    * Where the map or a marker on it was grabbed, while it is.
    */
   #grabbed;
 
+  /**
+   * What two fingers hold while they pinch: the position `between` them, and the zoom for each pixel of their distance
+   * as `scale`.
+   */
+  #pinched;
+
   #frame;
 
   #sizes = new ResizeObserver(() => this.#resize());
 
   /**
-   * Whether the mouse wheel zooms. A map on a page that scrolls has to leave it alone.
+   * Whether the mouse wheel zooms, and one finger drags the map up and down. A map on a page that scrolls has to leave
+   * both alone.
    */
   wheel = true;
 
   /**
+   * Whether two fingers zoom in on the middle of the map, like the buttons, instead of on what is between them. A map
+   * that follows something stays on it that way.
+   */
+  steady = false;
+
+  /**
    * @param canvas The canvas, whose size its styles set.
    * @param listener Has these methods: `hovered(markers, point)` with the markers under the pointer, which may be none,
-   *     `clicked(markers, point)`, and `moved()` when somebody moves the map. A map whose markers can be dragged also has
-   *     `grabbed(marker)`, which returns what to tell about it: `pull(x, y)` with each position it is dragged to, and
-   *     `drop()` when it is let go. If it returns undefined, the map is dragged instead.
+   *     `clicked(markers, point, tapped)`, where `tapped` is whether it was a finger, and `moved()` when somebody moves
+   *     the map. A map whose markers can be dragged also has `grabbed(marker)`, which returns what to tell about it:
+   *     `pull(x, y)` with each position it is dragged to, and `drop()` when it is let go. If it returns undefined, the
+   *     map is dragged instead. A map that outlines the tile under the mouse, or the one tapped last, has
+   *     `pointed(tile)`, which gets its `x` and `y`, or undefined if there is none.
    */
   constructor(canvas, listener) {
     this.#canvas = canvas;
@@ -81,9 +118,22 @@ export class MapView {
     canvas.addEventListener('pointerdown', event => this.#press(event));
     canvas.addEventListener('pointermove', event => this.#move(event));
     canvas.addEventListener('pointerup', event => this.#release(event));
-    canvas.addEventListener('pointercancel', () => this.#letGo());
-    canvas.addEventListener('pointerleave', () => this.leave());
+    canvas.addEventListener('pointercancel', event => this.#release(event, true));
+    canvas.addEventListener('pointerleave', event => {
+      // A finger leaves whenever it is lifted, also while another one goes on.
+      if (event.pointerType !== 'touch') {
+        this.leave();
+      }
+    });
     canvas.addEventListener('keydown', event => this.#key(event));
+    // Two fingers belong to the map, also where the page scrolls with one.
+    for (const type of ['touchstart', 'touchmove']) {
+      canvas.addEventListener(type, event => {
+        if (event.targetTouches.length > 1 && event.cancelable) {
+          event.preventDefault();
+        }
+      }, {passive: false});
+    }
   }
 
   /**
@@ -115,6 +165,8 @@ export class MapView {
     this.#scene = scene;
     this.#place = place;
     this.#fitted = place === undefined;
+    this.#pinched = undefined;
+    this.#tapped = undefined;
     this.redraw();
   }
 
@@ -131,6 +183,9 @@ export class MapView {
     if (this.#grabbed) {
       // Somebody who starts to drag goes on from here.
       this.#grabbed.place = this.#place;
+    }
+    if (this.#pinched) {
+      this.#pinch();
     }
     this.redraw();
   }
@@ -159,6 +214,7 @@ export class MapView {
   fit() {
     this.#place = undefined;
     this.#fitted = true;
+    this.#pinched = undefined;
     this.#moved();
   }
 
@@ -170,10 +226,13 @@ export class MapView {
   }
 
   /**
-   * Forgets the pointer, for when the map is hidden from under it.
+   * Forgets the mouse and the fingers, for when the map is hidden from under them.
    */
   leave() {
     this.#pointer = undefined;
+    this.#tapped = undefined;
+    this.#pressed.clear();
+    this.#pinched = undefined;
     this.#letGo();
   }
 
@@ -235,6 +294,9 @@ export class MapView {
       under(context, (x, y) => this.#pointOf(x + 0.5, y + 0.5));
       context.restore();
     }
+    if (this.#listener.pointed) {
+      this.#outline(this.#pointedTile);
+    }
     const radius = this.#radius;
     for (const marker of markers) {
       const {x, y} = this.#pointOf(marker.x + 0.5, marker.y + 0.5);
@@ -269,6 +331,37 @@ export class MapView {
     context.stroke();
   }
 
+  /**
+   * Draws a white line with a dark edge around a tile, if there is one.
+   */
+  #outline(tile) {
+    if (!tile) {
+      return;
+    }
+    const context = this.#context;
+    const {x, y} = this.#pointOf(tile.x + 0.5, tile.y + 0.5);
+    const size = Math.max(LEAST_OUTLINE, this.#place.zoom);
+    for (const [style, width] of [['#0b0b0b', 3], ['#ffffff', 1]]) {
+      context.strokeStyle = style;
+      context.lineWidth = width;
+      context.strokeRect(x - size / 2, y - size / 2, size, size);
+    }
+  }
+
+  /**
+   * The tile under the mouse, or else the one tapped last. Undefined if there is none or it is not on the map.
+   */
+  get #pointedTile() {
+    const position = this.#pointer && this.#place ? this.#tileAt(this.#pointer) : this.#tapped;
+    if (!position) {
+      return undefined;
+    }
+    const {minX, minY, maxX, maxY} = this.#scene.bounds;
+    const x = Math.floor(position.x);
+    const y = Math.floor(position.y);
+    return x >= minX && y >= minY && x <= maxX && y <= maxY ? {x, y} : undefined;
+  }
+
   get #radius() {
     return Math.min(9, Math.max(5, this.#place.zoom * 0.45));
   }
@@ -297,13 +390,22 @@ export class MapView {
    * Zooms while the tile at a point stays where it is.
    */
   #zoomAt(factor, point) {
-    if (!this.#place) {
-      return;
+    if (this.#place) {
+      this.#bring(this.#tileAt(point), point, this.#place.zoom * factor);
     }
+  }
+
+  /**
+   * Moves the map so that a position is at a point of the canvas.
+   *
+   * @param position The position.
+   * @param point The point.
+   * @param wanted The pixels along the side of a tile, as far as the map can be zoomed.
+   */
+  #bring(position, point, wanted) {
     const least = this.#everything(this.#scene.bounds).zoom / 2;
-    const zoom = Math.min(MAXIMUM_ZOOM, Math.max(least, this.#place.zoom * factor));
-    const tile = this.#tileAt(point);
-    this.#goTo(tile.x - (point.x - this.#width / 2) / zoom, tile.y + (point.y - this.#height / 2) / zoom, zoom);
+    const zoom = Math.min(MAXIMUM_ZOOM, Math.max(least, wanted));
+    this.#goTo(position.x - (point.x - this.#width / 2) / zoom, position.y + (point.y - this.#height / 2) / zoom, zoom);
   }
 
   #goTo(x, y, zoom) {
@@ -328,12 +430,19 @@ export class MapView {
   }
 
   #press(event) {
-    if (this.#grabbed || event.button !== 0 || !this.#place) {
+    const pulling = this.#grabbed?.hold && this.#grabbed.dragged;
+    if (event.button !== 0 || !this.#place || this.#pressed.size === 2 || pulling) {
       return;
     }
     const point = {x: event.offsetX, y: event.offsetY};
     this.#canvas.setPointerCapture(event.pointerId);
-    const [marker] = this.#markersAt(point);
+    this.#pressed.set(event.pointerId, point);
+    if (this.#pressed.size === 2) {
+      this.#letGo();
+      this.#pinch();
+      return;
+    }
+    const [marker] = this.#markersAt(point, reachOf(event));
     const tile = this.#tileAt(point);
     this.#grabbed = {
       id: event.pointerId,
@@ -346,19 +455,58 @@ export class MapView {
     };
   }
 
+  /**
+   * Takes hold of the map with two fingers, where it is now.
+   */
+  #pinch() {
+    const {middle, distance} = this.#spread;
+    this.#pinched = {between: this.#tileAt(middle), scale: this.#place.zoom / distance};
+  }
+
+  /**
+   * The point that two fingers zoom in on, and their distance.
+   */
+  get #spread() {
+    const [one, other] = this.#pressed.values();
+    return {
+      middle: this.steady ? {x: this.#width / 2, y: this.#height / 2}
+          : {x: (one.x + other.x) / 2, y: (one.y + other.y) / 2},
+      distance: Math.max(LEAST_SPREAD, Math.hypot(one.x - other.x, one.y - other.y)),
+    };
+  }
+
   #move(event) {
+    const point = {x: event.offsetX, y: event.offsetY};
+    if (this.#pressed.has(event.pointerId)) {
+      this.#pressed.set(event.pointerId, point);
+    }
+    if (this.#pinched) {
+      const {middle, distance} = this.#spread;
+      this.#bring(this.#pinched.between, middle, distance * this.#pinched.scale);
+      return;
+    }
     const grabbed = this.#grabbed;
     if (grabbed && grabbed.id !== event.pointerId) {
       return;
     }
-    this.#pointer = {x: event.offsetX, y: event.offsetY};
+    const touches = event.pointerType === 'touch';
+    if (!touches) {
+      this.#pointer = point;
+    }
     if (!grabbed) {
       this.#hover();
+      if (this.#listener.pointed) {
+        this.redraw();
+      }
       return;
     }
-    const right = this.#pointer.x - grabbed.point.x;
-    const down = this.#pointer.y - grabbed.point.y;
-    if (!grabbed.dragged && Math.hypot(right, down) <= CLICK_SLACK) {
+    const right = point.x - grabbed.point.x;
+    const down = point.y - grabbed.point.y;
+    if (!grabbed.dragged && Math.hypot(right, down) <= (touches ? TOUCH_SLACK : CLICK_SLACK)) {
+      return;
+    }
+    if (!grabbed.dragged && touches && !this.wheel && Math.abs(down) > Math.abs(right)) {
+      // The browser is about to scroll the page with this finger.
       return;
     }
     grabbed.dragged = true;
@@ -368,7 +516,7 @@ export class MapView {
         // The next frame decides where the map is.
         return;
       }
-      const tile = this.#tileAt(this.#pointer);
+      const tile = this.#tileAt(point);
       grabbed.hold.pull(tile.x + grabbed.offset.x, tile.y + grabbed.offset.y);
       return;
     }
@@ -376,15 +524,32 @@ export class MapView {
     this.#goTo(x - right / zoom, y + down / zoom, zoom);
   }
 
-  #release(event) {
-    const grabbed = this.#grabbed;
-    if (grabbed?.id !== event.pointerId) {
+  /**
+   * @param event Tells which pointer was let go.
+   * @param cancelled Whether the browser took it away, to scroll the page for example, so that it is no click.
+   */
+  #release(event, cancelled = false) {
+    if (!this.#pressed.delete(event.pointerId)) {
       return;
     }
-    this.#letGo();
-    if (!grabbed.dragged) {
-      this.#listener.clicked(this.#markersAt(grabbed.point), grabbed.point);
+    if (this.#pinched) {
+      // The finger that stays goes on dragging.
+      const [[id, point]] = this.#pressed;
+      this.#pinched = undefined;
+      this.#grabbed = {id, point, place: this.#place, dragged: true};
+      return;
     }
+    const grabbed = this.#grabbed;
+    this.#letGo();
+    if (!grabbed || grabbed.dragged || cancelled || !this.#place) {
+      return;
+    }
+    const tapped = event.pointerType === 'touch';
+    if (tapped) {
+      this.#pointer = undefined;
+      this.#tapped = this.#tileAt(grabbed.point);
+    }
+    this.#listener.clicked(this.#markersAt(grabbed.point, reachOf(event)), grabbed.point, tapped);
   }
 
   #letGo() {
@@ -425,14 +590,18 @@ export class MapView {
     const markers = point && this.#place && !this.#grabbed ? this.#markersAt(point) : [];
     this.#canvas.classList.toggle('over', markers.length > 0);
     this.#listener.hovered(markers, point);
+    this.#listener.pointed?.(this.#pointedTile);
   }
 
   /**
    * Finds the marker nearest to a point, and every other one on the same tile. A marker may be between two tiles.
+   *
+   * @param point The point.
+   * @param reach How far away the marker may be, in pixels.
    */
-  #markersAt(point) {
+  #markersAt(point, reach = REACH) {
     let nearest;
-    let least = REACH;
+    let least = reach;
     for (const marker of this.#scene.markers) {
       const {x, y} = this.#pointOf(marker.x + 0.5, marker.y + 0.5);
       const distance = Math.hypot(x - point.x, y - point.y);
@@ -444,4 +613,8 @@ export class MapView {
     const tile = ({x, y}) => `${Math.round(x)} ${Math.round(y)}`;
     return nearest ? this.#scene.markers.filter(marker => tile(marker) === tile(nearest)) : [];
   }
+}
+
+function reachOf({pointerType}) {
+  return pointerType === 'touch' ? TOUCH_REACH : REACH;
 }

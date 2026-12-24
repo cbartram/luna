@@ -48,6 +48,8 @@ export class BotPage {
     this.#view = new BotView(username, elements, this.#signedOut);
     page.replaceChildren(elements);
     page.hidden = false;
+    // In a narrow window all pages share the document's scroll position.
+    scrollTo(0, 0);
     document.title = `${username} | ${title}`;
     this.#view.open();
   }
