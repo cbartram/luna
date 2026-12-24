@@ -3,7 +3,7 @@
 # Pull requests run the build, the tests and the image build, and never publish or deploy.
 #
 # The game cache has a workflow of its own, cache.yml. This one takes the version that cache.properties names.
-name: CI
+name: Server
 
 on:
   push:
