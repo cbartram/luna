@@ -9,7 +9,7 @@ import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.ItemExchangeDefinition
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
-import io.luna.game.model.mob.overlay.StandardInterface
+import io.luna.game.model.mob.overlay.InventoryOverlayInterface
 import io.luna.game.task.Task
 import io.luna.net.msg.out.WidgetItemsMessageWriter
 import io.luna.net.msg.out.WidgetVisibilityMessageWriter
@@ -18,9 +18,10 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /**
- * The first screen of the Grand Exchange: the eight offer slots, each empty with a buy and a sell bag, or with an offer
- * and its progress. It is the screen `exchange_offers` of `data/tools/interfaces/screens.py`, so it can only be opened
- * with a cache that has it, see [ExchangeDesk.open].
+ * The window of the Grand Exchange: the eight offer slots, each empty with a buy and a sell bag, or with an offer and
+ * its progress, and in their place one offer while it is set up or looked at, see [detail]. Beside it the player's items
+ * take the place of the tabs. These are the screens `exchange_offers` and `exchange_items` of
+ * `data/tools/interfaces/screens.py`, so it can only be opened with a cache that has them, see [ExchangeDesk.open].
  *
  * Opening it sends every slot. After that it looks at the offers on every tick and sends what changed. Closing it, or
  * opening another window over it, ends its [session].
@@ -31,7 +32,8 @@ import java.util.Locale
  *
  * @author cbartram
  */
-class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(ImportedWidgets.id(SCREEN)) {
+class ExchangeOffersInterface(val session: ExchangeSession) :
+    InventoryOverlayInterface(ImportedWidgets.id(SCREEN), ImportedWidgets.id(ITEMS)) {
 
     /** What a slot shows of its offer. */
     private data class Shown(val id: Long, val type: OfferType, val itemId: Int, val quantity: Int, val price: Int,
@@ -45,15 +47,24 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
 
     private var watcher: Task? = null
 
+    /** What the window shows of one offer. */
+    val detail = ExchangeOfferDetail(this)
+
     override fun open(player: Player) {
         super.open(player)
+        player.inventory.setSecondaryWidget(ImportedWidgets.id("$ITEMS.items"))
+        player.inventory.updateSecondaryWidget(player)
+        detail.showSlots()
         draw(all = true)
         watcher = object : Task(false, 1) {
             override fun execute() {
                 when {
                     !isOpen -> cancel()
                     !session.isOpen -> player.overlays.closeWindows(false)
-                    else -> draw()
+                    else -> {
+                        draw()
+                        detail.refresh()
+                    }
                 }
             }
         }.also { player.world.schedule(it) }
@@ -61,6 +72,7 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
 
     override fun onClose(player: Player) {
         watcher?.cancel()
+        player.inventory.clearSecondaryWidget()
         session.close()
     }
 
@@ -89,10 +101,18 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
     }
 
     /**
+     * "History", which is there beside the slots and beside one offer.
+     */
+    fun history() {
+        detail.dropQuestion()
+        ExchangeDesk.history(player)
+    }
+
+    /**
      * "Create Buy offer" and "Create Sell offer", the bags of an empty slot.
      */
     fun create(slot: Int, type: OfferType) {
-        if (!session.isOpen) return
+        if (!atSlots()) return
         if (session.offer(slot) != null) return draw()
         ExchangeOfferScreen.setUp(session, slot, type)
     }
@@ -101,8 +121,8 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
      * "View offer".
      */
     fun view(slot: Int) {
-        val offer = clicked(slot) ?: return
-        ExchangeOfferScreen.view(session, slot, offer.type)
+        clicked(slot) ?: return
+        ExchangeOfferScreen.view(session, slot)
     }
 
     /**
@@ -120,7 +140,7 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
      * "Collect to inventory" and "Collect to bank", for every slot.
      */
     fun collect(toBank: Boolean) {
-        if (!session.isOpen) return
+        if (!atSlots()) return
         val results = session.collectAll(toBank)
         if (results.any { it is ExchangeResult.Refused && it.reason == ExchangeRefusal.BANK_PIN }) {
             ExchangeDesk.afterPin(player) { ExchangeDesk.open(it) }
@@ -132,7 +152,7 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
      * "Repeat Offer": the last offer that was placed, in the first free slot.
      */
     fun repeat() {
-        if (!session.isOpen) return
+        if (!atSlots()) return
         val last = player.lastExchangeOffer()
         if (last == null) {
             player.sendMessage(NO_LAST_OFFER)
@@ -142,8 +162,7 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
             player.sendMessage(it.message)
             return
         }
-        val used = session.offers().mapTo(HashSet()) { it.slot }
-        val slot = (0 until minOf(SLOTS, Luna.settings().exchange().slots())).firstOrNull { it !in used }
+        val slot = freeSlot()
         if (slot == null) {
             player.sendMessage(ExchangeRefusal.NO_FREE_SLOT.message)
             return
@@ -174,7 +193,7 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
      * The offer in a slot that was clicked, if the slot still shows it.
      */
     private fun clicked(slot: Int): ExchangeOffer? {
-        if (!session.isOpen) return null
+        if (!atSlots()) return null
         val offer = session.offer(slot)
         if (offer == null || offer.id != shown[slot]?.id) {
             draw()
@@ -183,8 +202,17 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
         return offer
     }
 
+    /** The first slot without an offer, or `null`. */
+    internal fun freeSlot(): Int? {
+        val used = session.offers().mapTo(HashSet()) { it.slot }
+        return (0 until minOf(SLOTS, Luna.settings().exchange().slots())).firstOrNull { it !in used }
+    }
+
+    /** If a button of the slots can be clicked: they are what the window shows, and its session is open. */
+    private fun atSlots(): Boolean = session.isOpen && !detail.isShown
+
     /** How many of an item and of its notes the player carries. */
-    private fun carried(itemId: Int): Long {
+    internal fun carried(itemId: Int): Long {
         val kinds = setOf(itemId, ItemDefinition.ALL.retrieve(itemId).notedId.orElse(itemId))
         return player.inventory.sumOf { if (it != null && it.id in kinds && !it.isDynamic) it.amount.toLong() else 0L }
     }
@@ -234,6 +262,9 @@ class ExchangeOffersInterface(val session: ExchangeSession) : StandardInterface(
 
         /** The name of the screen in `imported_widgets.json`. */
         const val SCREEN = "exchange_offers"
+
+        /** The name of the player's items beside it. */
+        const val ITEMS = "exchange_items"
 
         /** The number of slots on the screen. */
         const val SLOTS = 8

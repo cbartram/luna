@@ -23,12 +23,12 @@ enum class BarColour(val part: String) {
  *
  * @author cbartram
  */
-class ProgressBar(private val boxes: Map<BarColour, Int>) {
+class ProgressBar(private val boxes: Map<BarColour, Int>, private val width: Int = WIDTH) {
 
     companion object {
 
         /**
-         * The number of pixels of a full bar, `BAR_WIDTH` of the packer.
+         * The number of pixels of a full bar, `BAR_WIDTH` of the packer, unless it was packed with another width.
          */
         const val WIDTH = 105
     }
@@ -36,7 +36,8 @@ class ProgressBar(private val boxes: Map<BarColour, Int>) {
     /**
      * The bar that is called [name] in `imported_widgets.json`, such as `exchange_parts.part`.
      */
-    constructor(name: String) : this(BarColour.entries.associateWith { ImportedWidgets.id("$name.${it.part}") })
+    constructor(name: String, width: Int = WIDTH) :
+        this(BarColour.entries.associateWith { ImportedWidgets.id("$name.${it.part}") }, width)
 
     /**
      * Fills [done] of [total] in [colour], so that `show(player, BarColour.GREEN, 40)` is 40% in green. Anything done
@@ -46,9 +47,9 @@ class ProgressBar(private val boxes: Map<BarColour, Int>) {
         require(total > 0) { "total must be above 0, not $total" }
         val pixels = when {
             done <= 0 -> 0
-            done >= total -> WIDTH
+            done >= total -> width
             // The product of the amount and the width may not fit in a long.
-            else -> (BigInteger.valueOf(done) * BigInteger.valueOf(WIDTH.toLong()) / BigInteger.valueOf(total))
+            else -> (BigInteger.valueOf(done) * BigInteger.valueOf(width.toLong()) / BigInteger.valueOf(total))
                 .toInt().coerceAtLeast(1)
         }
         for ((boxColour, id) in boxes) {

@@ -100,9 +100,11 @@ internal class ExchangeOffersInterfaceTest {
                 WidgetDefinition.ALL.storeDefinition(keypad)
             }
             // Opening a window looks its definition up. The published cache has none of the screen.
-            WidgetDefinition.ALL.storeDefinition(WidgetDefinition(ImportedWidgets.id("exchange_offers"), -1,
-                WidgetDefinition.WidgetType.CONTAINER, emptyArray(), emptyArray(), false, emptyArray(), "", "", -1,
-                -1, 0, 0))
+            val window = ImportedWidgets.id("exchange_offers")
+            if (WidgetDefinition.ALL.lookupAll { it.id() == window }.isEmpty()) {
+                WidgetDefinition.ALL.storeDefinition(WidgetDefinition(window, -1, WidgetDefinition.WidgetType.CONTAINER,
+                    emptyArray(), emptyArray(), false, emptyArray(), "", "", -1, -1, 0, 0))
+            }
         }
 
         @JvmStatic
@@ -291,11 +293,14 @@ internal class ExchangeOffersInterfaceTest {
     fun clicksOnAnEmptySlotOrAUsedOneLookAtTheOffer() {
         val alice = player(inventory = listOf(Item(LOGS_NOTE, 2)))
         val screen = open(alice)
-        screen.create(3, BUY)
-        screen.create(3, SELL)
         screen.view(3)
         screen.abort(3)
-        assertEquals(List(2) { ExchangeOfferScreen.NOT_READY }, messages("alice"))
+        assertEquals(emptyList<String>(), messages("alice"))
+
+        screen.create(3, SELL)
+        assertTrue(screen.detail.isShown)
+        assertEquals(SELL to 3, screen.session.type to screen.session.slot)
+        screen.detail.back()
 
         screen.session.setUp(SELL, 3)
         screen.session.itemId = LOGS
@@ -303,9 +308,9 @@ internal class ExchangeOffersInterfaceTest {
         screen.session.price = 10
         screen.session.confirm()
         screen.create(3, BUY)
-        assertEquals(2, messages("alice").size, "a bag of a used slot does nothing")
+        assertFalse(screen.detail.isShown, "a bag of a used slot does nothing")
         screen.view(3)
-        assertEquals(3, messages("alice").size)
+        assertTrue(screen.detail.isShown)
     }
 
     @Test
@@ -443,6 +448,7 @@ internal class ExchangeOffersInterfaceTest {
     private fun <T> withScreenInCache(action: () -> T): T =
         mockStatic(ImportedWidgets::class.java, CALLS_REAL_METHODS).use { widgets ->
             widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) }.thenReturn(true)
+            widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS) }.thenReturn(true)
             action()
         }
 
@@ -498,9 +504,7 @@ internal class ExchangeOffersInterfaceTest {
             click("collect_options.1") { collect(toBank = false) }
             click("collect_options.2") { collect(toBank = true) }
             click("repeat") { repeat() }
-            post(added, id("history"), ButtonClickEvent(plr, id("history")))
-            // The history has no screen yet, and this player's world has no exchange.
-            verify(plr).sendMessage(ExchangeDesk.NOT_OPEN)
+            click("history") { history() }
         }
     }
 
@@ -581,8 +585,12 @@ internal class ExchangeOffersInterfaceTest {
 
         place(alice, SELL, LOGS, 5, 70)
         assertEquals(LastOffer(SELL, LOGS, 5, 70), alice.lastExchangeOffer())
-        open(alice).repeat()
-        assertEquals(ExchangeOfferScreen.NOT_READY, messages("alice").last())
+        val again = open(alice)
+        again.repeat()
+        // Of the 5 that were sold, 3 are left.
+        assertEquals(listOf(LOGS, 3, 70),
+            listOf(again.session.itemId, again.session.quantity, again.session.price))
+        assertTrue(again.detail.isShown)
 
         place(alice, SELL, LOGS, 3, 70)
         open(alice).repeat()

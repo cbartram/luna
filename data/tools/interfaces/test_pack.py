@@ -217,6 +217,11 @@ class SharedPartsTest(unittest.TestCase):
         self.assertEqual([read["bar.shade_top"][0], read["bar.shade_left"][0]],
                          [child for child, _, _ in layer["children"]][-2:])
 
+    def test_a_bar_can_be_wider(self):
+        read = self.read(*progress_bar("bar", 0, 0, 290))
+        self.assertEqual(292, read["bar.outline"][1]["width"])
+        self.assertEqual((290, 290), (read["bar"][1]["width"], read["bar.green"][1]["width"]))
+
     def test_a_frame_gets_a_sheet_of_its_size(self):
         cache = FakeCache()
         interfaces = pack.number_screens([Interface("a", parts=[window(100, 80, "A")]),
@@ -234,16 +239,28 @@ class SharedPartsTest(unittest.TestCase):
         interfaces = pack.number_screens([Interface("a", parts=[
             Sprite("slot", 0, 0, 115, 110, sprite="ge_slot_115x110,0"),
             Sprite("button", 0, 0, 1, 1, sprite="ge_cut_812_1x1,0"),
+            Sprite("stone", 0, 0, 20, 20, sprite="ge_stone_1040_20x20,0"),
         ])])
         pack.pack(cache, FakeNewer(), {}, interfaces)
         media = read_archive(cache.read(0, 4))
         width, height, _ = sprites.read_sheet(media, "ge_slot_115x110", 0, name_hash)
         self.assertEqual((115, 110), (width, height))
         self.assertEqual([(0xff0000, 255)], sprites.read_sheet(media, "ge_cut_812_1x1", 0, name_hash)[2]["pixels"])
+        self.assertEqual((20, 20), sprites.read_sheet(media, "ge_stone_1040_20x20", 0, name_hash)[:2])
 
     def test_a_button_that_is_cut_larger_than_it_is_stops(self):
         with self.assertRaisesRegex(SystemExit, "cannot be cut"):
             sprites.cut_button(FakeNewer(), 812, 2, 1)
+
+    def test_a_stone_button_is_drawn_at_the_size_in_its_name(self):
+        width, height, frame = sprites.generated(FakeNewer(), "ge_stone_1040_40x20")
+        self.assertEqual((40, 20, 40, 20), (width, height, frame["width"], frame["height"]))
+        # The fake sprites are one red pixel, which fills all inside the outer pixel.
+        self.assertEqual((0xff0000, 255), frame["pixels"][10 * 40 + 20])
+
+    def test_a_stone_button_smaller_than_its_corners_stops(self):
+        with self.assertRaisesRegex(SystemExit, "too small"):
+            sprites.stone_button(FakeNewer(), 1040, 17, 20)
 
     def test_a_window_smaller_than_its_corners_stops(self):
         for width, height in ((49, 80), (100, 59)):
@@ -301,6 +318,112 @@ class PackTest(unittest.TestCase):
         self.assertEqual(0x800000, sprites.blend(0xff0000, 128, 0x000000))
         self.assertEqual(0x0000ff, sprites.blend(0x0000ff, 255, 0xffffff))
         self.assertEqual(1, sprites.blend(0x000000, 255, 0xffffff))
+
+
+class ExchangeScreensTest(unittest.TestCase):
+    """Which button of the exchange is where and what it says, so that two that are swapped fail."""
+
+    # The name of each button under `detail`: the layer that holds it, its place in that layer, its option and its text.
+    BUTTONS = {
+        "setup.quantity_minus": ("setup", 8, 4, "Remove 1", None),
+        "setup.quantity_plus": ("setup", 190, 4, "Add 1", None),
+        "setup.price_minus": ("setup", 220, 4, "Lower by 1 coin", None),
+        "setup.price_plus": ("setup", 444, 4, "Raise by 1 coin", None),
+        "setup.quantity_1": ("setup", 10, 21, "Add 1", "+1"),
+        "setup.quantity_10": ("setup", 51, 21, "Add 10", "+10"),
+        "setup.quantity_100": ("setup", 92, 21, "Add 100", "+100"),
+        "setup.quantity_more": ("setup", 133, 21, "Add 1,000 or all", "+1K"),
+        "setup.quantity_type": ("setup", 174, 21, "Enter quantity", "..."),
+        "setup.price_down": ("setup", 263, 21, "Lower by 5%", "-5%"),
+        "setup.price_guide": ("setup", 304, 21, "Guide price", ""),
+        "setup.price_type": ("setup", 345, 21, "Enter price", "..."),
+        "setup.price_up": ("setup", 386, 21, "Raise by 5%", "+5%"),
+        "setup.price_own_down_options": ("setup", 222, 26, ("Lower by your percentage", "Customise"), "X%"),
+        "setup.price_own_up_options": ("setup", 427, 26, ("Raise by your percentage", "Customise"), "X%"),
+        "confirm.confirm": ("confirm", 160, 13, "Confirm", "Confirm"),
+        "warning.no": ("warning", 194, 34, "No", "No"),
+        "warning.yes": ("warning", 330, 34, "Yes", "Yes"),
+        "status.abort": ("status.abortable", 0, 0, "Abort offer", None),
+        "status.items_options": ("status", 369, 12, ("Collect-notes", "Collect-items", "Bank"), None),
+        "status.coins_options": ("status", 418, 12, ("Collect", "Bank"), None),
+        "choose.choose": ("choose", 0, 0, "Choose item", ""),
+        "back": ("", 11, 217, "Back", None),
+    }
+    # The buttons beside the slots, with the whole name of the layer that holds them.
+    SLOTS_BUTTONS = {
+        "history": ("window", 8, 7, "History", "History"),
+        "repeat": ("slots", 3, -1, "Repeat Offer", "Repeat Offer"),
+        "collect_options": ("slots", 384, -1, ("Collect to inventory", "Collect to bank"), "Collect"),
+    }
+
+    def setUp(self):
+        # Every part of the window by its name, with the name of the layer that holds it.
+        self.parts = {}
+
+        def walk(parts, layer):
+            for part in parts:
+                self.parts[part.name] = (part, layer)
+                walk(getattr(part, "parts", []), part.name)
+
+        walk(screens.SCREENS[0].parts, "")
+
+    def test_each_button_is_in_its_place_and_says_what_it_does(self):
+        found = {}
+        for name, (part, layer) in self.parts.items():
+            option = tuple(part.options) if isinstance(part, Options) else part.option
+            if not name.startswith("detail.") or not option:
+                continue
+            short = name.removeprefix("detail.")
+            text = self.parts.get(name.removesuffix("_options") + "_text")
+            said = text[0].text if text else getattr(part, "text", None)
+            found[short] = (layer.removeprefix("detail").removeprefix("."), part.x, part.y, option, said)
+        self.assertEqual(self.BUTTONS, found)
+
+    def test_each_button_beside_the_slots_is_in_its_place_and_says_what_it_does(self):
+        found = {}
+        for name in self.SLOTS_BUTTONS:
+            part, layer = self.parts[name]
+            option = tuple(part.options) if isinstance(part, Options) else part.option
+            found[name] = (layer, part.x, part.y, option, self.parts[name.removesuffix("_options") + "_text"][0].text)
+        self.assertEqual(self.SLOTS_BUTTONS, found)
+
+    def test_the_packer_writes_buttons_that_the_server_takes(self):
+        packed = {name: widget for numbered in pack.number_screens(screens.SCREENS) for name, _, widget in numbered}
+        detail = [*(name for name in self.BUTTONS if not name.endswith("_options")),
+                  *(f"setup.price_own_{way}_options.{number}" for way in ("down", "up") for number in (1, 2)),
+                  *(f"status.items_options.{number}" for number in (1, 2, 3)),
+                  *(f"status.coins_options.{number}" for number in (1, 2))]
+        buttons = ["history", "repeat", "collect_options.1", "collect_options.2",
+                   *(f"slot{slot}.{part}" for slot in range(1, 9) for part in ("buy", "sell", "options.1", "options.2")),
+                   *(f"detail.{name}" for name in detail)]
+        expected = {f"exchange_offers.{name}": widgets.BUTTON for name in buttons}
+        expected["exchange_offers.close"] = widgets.CLOSE
+        self.assertEqual(expected, {name: widget["action"] for name, widget in packed.items() if widget.get("action")})
+        for name in buttons:
+            self.assertTrue(packed[f"exchange_offers.{name}"]["option"], name)
+        # Of all the grids only the player's own items have an option.
+        self.assertEqual({"exchange_items.items": ("Offer",)},
+                         {name: tuple(widget["options"]) for name, widget in packed.items()
+                          if widget["type"] == widgets.INVENTORY and any(widget.get("options") or ())})
+
+    def test_each_text_lies_on_its_button(self):
+        for name, (part, layer) in self.parts.items():
+            if not name.endswith("_text") or name.removesuffix("_text") not in self.parts:
+                continue
+            button, button_layer = self.parts[name.removesuffix("_text")]
+            self.assertEqual(button_layer, layer, name)
+            self.assertTrue(button.x <= part.x and part.x + part.width <= button.x + button.width, name)
+            self.assertTrue(button.y <= part.y and part.y + part.height <= button.y + button.height, name)
+
+    def test_nothing_that_says_yes_lies_where_confirm_was(self):
+        def box(name):
+            part, layer = self.parts[name]
+            top = self.parts[layer][0]
+            return top.x + part.x, top.y + part.y, part.width, part.height
+
+        confirm, yes = box("detail.confirm.confirm"), box("detail.warning.yes")
+        self.assertTrue(yes[0] >= confirm[0] + confirm[2] or yes[0] + yes[2] <= confirm[0]
+                        or yes[1] >= confirm[1] + confirm[3] or yes[1] + yes[3] <= confirm[1], (confirm, yes))
 
 
 if __name__ == "__main__":

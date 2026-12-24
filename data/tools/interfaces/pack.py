@@ -210,7 +210,7 @@ def write_archive_checked(cache, file, files):
 
 def drawn_sheets(interfaces):
     """The names of the sheets that the packer draws itself and the interfaces show, each once."""
-    starts = (sprites.FRAME_SHEET, sprites.SLOT_SHEET, sprites.CUT_SHEET)
+    starts = (sprites.FRAME_SHEET, sprites.SLOT_SHEET, sprites.CUT_SHEET, sprites.STONE_SHEET)
     names = (widget.get("sprite", "").split(",")[0] for numbered in interfaces for _, _, widget in numbered)
     return sorted({name for name in names if name.startswith(starts)})
 

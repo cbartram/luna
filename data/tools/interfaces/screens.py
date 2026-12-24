@@ -6,7 +6,8 @@ number.
 
 @author cbartram
 """
-from layout import BOLD, Interface, Items, Layer, Options, Rect, SMALL, Sprite, Text, WHITE, progress_bar, window
+from layout import (BOLD, Interface, Items, Layer, ORANGE, Options, Rect, SMALL, Sprite, Text, WHITE, progress_bar,
+                    window)
 
 # The sheets and the numbers of their frames in the newer cache.
 SHEETS = {
@@ -26,9 +27,18 @@ SHEETS = {
     # A button of 85 by 22 pixels, and the same while the mouse points at it.
     "ge_box_button": (812, 813),
 }
+# The colours of the two outlines of a box, and of the field that a value stands in.
+OUTLINE, INNER_OUTLINE, FIELD = 0x5a5245, 0x383023, 0x342d24
+# The colour of the description of an item and of a value.
+VALUE = ITEM_NAME = 0xffb83f
+# The width of the inside of the progress bar of an offer's status. `ExchangeOfferDetail` in luna has it too.
+STATUS_BAR = 290
 
-# The colour of the name of the item in an offer slot.
-ITEM_NAME = 0xffb83f
+
+
+def stone(width, height):
+    """How a stone button of this size looks, and how while the mouse points at it: with a darker inside."""
+    return tuple(f"ge_stone_{fill}_{width}x{height},0" for fill in (1040, 897))
 
 
 def offer_slot(number, x, y):
@@ -72,7 +82,7 @@ def offer_slots():
         window(484, 304, "Grand Exchange", parts=[
             Sprite("history", 8, 7, 47, 20, sprite="ge_cut_812_47x20,0", over="ge_cut_813_47x20,0", option="History"),
             Text("history_text", 8, 11, 47, 12, text="History", font=SMALL, centred=True),
-            # The contents. A later screen of the same window can take their place.
+            # The contents, and what takes their place while one offer is set up or looked at.
             Layer("slots", 6, 40, 472, 258, parts=[
                 Sprite("repeat", 3, -1, 85, 22, sprite="ge_box_button,0", over="ge_box_button,1", option="Repeat Offer"),
                 Text("repeat_text", 3, 4, 85, 12, text="Repeat Offer", font=SMALL, colour=WHITE, centred=True),
@@ -83,11 +93,139 @@ def offer_slots():
                 Options("collect_options", 384, -1, 85, 22, options=("Collect to inventory", "Collect to bank")),
                 *slots,
             ]),
+            offer_detail(),
         ]),
     ])
 
+
+def box(name, x, y, width, height):
+    """The double outline of a box."""
+    return [Rect(f"{name}_outline", x, y, width, height, colour=OUTLINE),
+            Rect(f"{name}_inner", x + 1, y + 1, width - 2, height - 2, colour=INNER_OUTLINE)]
+
+
+def small(name, x, y, width, text="", colour=ORANGE):
+    """A line of small text in the middle of its width."""
+    return Text(name, x, y, width, 12, text=text, font=SMALL, colour=colour, centred=True)
+
+
+def button(name, x, y, text, option):
+    """A button of 35 by 25 pixels with its text on it. The sprite is 35 by 35 and starts 5 pixels higher."""
+    return [Sprite(name, x, y, 35, 35, sprite="ge_button,0", over="ge_button,1", option=option),
+            small(f"{name}_text", x, y + 11, 35, text)]
+
+
+def own_button(name, x, y, option):
+    """The button of the player's own percentage, which a right click changes."""
+    return [Sprite(name, x, y, 35, 35, sprite="ge_button,0", over="ge_button,1"),
+            small(f"{name}_text", x, y + 11, 35, "X%"),
+            Options(f"{name}_options", x, y + 5, 35, 25, options=(option, "Customise"))]
+
+
+def box_button(name, x, y, width, height, sprites, text, option, font=SMALL):
+    """A button with white text in its middle. `sprites` are how it looks, and how while pointed at."""
+    return [Sprite(name, x, y, width, height, sprite=sprites[0], over=sprites[1], option=option),
+            Text(f"{name}_text", x, y + (height - 12) // 2, width, 12, text=text, font=font, colour=WHITE,
+                 centred=True)]
+
+
+def offer_detail():
+    """
+    What the window shows of one offer in place of the eight slots, 472 by 258 pixels: its item, quantity, price and
+    total. The server shows below them either the controls that set an offer up or what has become of a placed one.
+    Positions are those of client scripts 773, 779, 807, 819 and 821.
+    """
+    buttons = [("quantity_1", 10, "+1", "Add 1"), ("quantity_10", 51, "+10", "Add 10"),
+               ("quantity_100", 92, "+100", "Add 100"), ("quantity_more", 133, "+1K", "Add 1,000 or all"),
+               ("quantity_type", 174, "...", "Enter quantity")]
+    price_buttons = [("price_down", 263, "-5%", "Lower by 5%"), ("price_guide", 304, "", "Guide price"),
+                     ("price_type", 345, "...", "Enter price"), ("price_up", 386, "+5%", "Raise by 5%")]
+    return Layer("detail", 6, 40, 472, 258, hidden=True, parts=[
+        Sprite("detail.item_panel", 3, 0, 150, 91, sprite="ge_slot_150x91,0"),
+        Sprite("detail.name_panel", 152, 0, 317, 91, sprite="ge_slot_317x91,0"),
+        Text("detail.type", 3, 4, 150, 16, text="Buy offer", font=BOLD, centred=True),
+        Text("detail.name", 162, 4, 297, 16, font=BOLD),
+        Text("detail.description", 165, 29, 296, 60, colour=VALUE, font=SMALL),
+        Sprite("detail.item_box", 58, 31, 40, 36, sprite="ge_item_box,0"),
+        Items("detail.item", 62, 33, 1, 1),
+        Sprite("detail.guide_icon", 20, 68, 20, 18, sprite="ge_guide_price,0"),
+        small("detail.guide", 23, 72, 130),
+        Layer("detail.buy", 128, 5, 20, 18, hidden=True, parts=[
+            Sprite("detail.buy.sign", 0, 0, 20, 18, sprite="ge_buy_sell,0"),
+        ]),
+        Layer("detail.sell", 128, 5, 20, 18, hidden=True, parts=[
+            Sprite("detail.sell.sign", 0, 0, 20, 18, sprite="ge_buy_sell,1"),
+        ]),
+        Layer("detail.choose", 58, 31, 40, 36, hidden=True, parts=[
+            Sprite("detail.choose.search", 0, 0, 20, 18, sprite="ge_search,0"),
+            Text("detail.choose.choose", 0, 0, 40, 36, text="", option="Choose item"),
+        ]),
+        *box("detail.quantity_box", 3, 93, 213, 76),
+        *box("detail.price_box", 215, 93, 254, 76),
+        Text("detail.quantity_title", 3, 98, 213, 16, text="Quantity:", font=BOLD, centred=True),
+        Text("detail.price_title", 215, 98, 254, 16, text="Price per item:", font=BOLD, centred=True),
+        Rect("detail.quantity_field", 33, 118, 153, 20, colour=FIELD, filled=True),
+        Rect("detail.price_field", 245, 118, 194, 20, colour=FIELD, filled=True),
+        small("detail.quantity", 33, 122, 153, colour=VALUE),
+        small("detail.price", 245, 122, 194, colour=VALUE),
+        Rect("detail.total_field", 30, 172, 412, 20, colour=FIELD, filled=True),
+        Text("detail.total", 30, 174, 412, 16, font=BOLD, colour=WHITE, centred=True),
+        # A total that is too long for one line of the bold font stands here in two small ones.
+        Text("detail.total_long", 30, 171, 412, 22, font=SMALL, colour=WHITE, centred=True),
+        Rect("detail.divider", 1, 193, 470, 1, colour=OUTLINE),
+        Rect("detail.divider_shade", 1, 194, 470, 1, colour=INNER_OUTLINE),
+        Sprite("detail.back", 11, 217, 30, 23, sprite="ge_back,0", option="Back"),
+        # What to type while a number is asked for, whose prompt in the chatbox only says "Enter amount:".
+        small("detail.hint", 1, 197, 470),
+        # Positions in the four layers below are those of the contents less the top of the layer.
+        Layer("detail.setup", 0, 115, 472, 56, hidden=True, parts=[
+            Sprite("detail.setup.quantity_minus", 8, 4, 20, 18, sprite="ge_minus_plus,0", option="Remove 1"),
+            Sprite("detail.setup.quantity_plus", 190, 4, 20, 18, sprite="ge_minus_plus,1", option="Add 1"),
+            Sprite("detail.setup.price_minus", 220, 4, 20, 18, sprite="ge_minus_plus,0", option="Lower by 1 coin"),
+            Sprite("detail.setup.price_plus", 444, 4, 20, 18, sprite="ge_minus_plus,1", option="Raise by 1 coin"),
+            *(part for name, x, text, option in buttons + price_buttons
+              for part in button(f"detail.setup.{name}", x, 21, text, option)),
+            Sprite("detail.setup.price_guide_icon", 312, 29, 20, 18, sprite="ge_guide_price,0"),
+            *own_button("detail.setup.price_own_down", 222, 21, "Lower by your percentage"),
+            *own_button("detail.setup.price_own_up", 427, 21, "Raise by your percentage"),
+        ]),
+        Layer("detail.confirm", 0, 196, 472, 62, hidden=True, parts=[
+            *box_button("detail.confirm.confirm", 160, 13, 152, 40, stone(152, 40), "Confirm", "Confirm", BOLD),
+        ]),
+        Layer("detail.warning", 0, 196, 472, 62, hidden=True, parts=[
+            small("detail.warning.first", 50, 3, 420, "This price is less than a tenth of the guide price."),
+            small("detail.warning.second", 50, 17, 420, "Do you want to sell for so little?"),
+            # "Yes" is beside where "Confirm" was, so that a double click there does not answer.
+            *box_button("detail.warning.no", 194, 34, 85, 22, stone(85, 22), "No", "No"),
+            *box_button("detail.warning.yes", 330, 34, 85, 22, stone(85, 22), "Yes", "Yes"),
+        ]),
+        Layer("detail.status", 0, 196, 472, 62, hidden=True, parts=[
+            Text("detail.status.progress", 37, 0, 280, 45, font=SMALL, centred=True),
+            *progress_bar("detail.status.bar", 53, 43, STATUS_BAR),
+            Layer("detail.status.abortable", 325, 11, 20, 20, parts=[
+                Sprite("detail.status.abort", 0, 0, 20, 20, sprite="ge_status,0", option="Abort offer"),
+            ]),
+            Rect("detail.status.collect_field", 356, 0, 115, 61, colour=FIELD, filled=True),
+            Sprite("detail.status.items_box", 369, 12, 40, 36, sprite="ge_item_box,0"),
+            Sprite("detail.status.coins_box", 418, 12, 40, 36, sprite="ge_item_box,0"),
+            Items("detail.status.items", 373, 14, 1, 1),
+            Items("detail.status.coins", 422, 14, 1, 1),
+            small("detail.status.waiting", 356, 49, 115),
+            Options("detail.status.items_options", 369, 12, 40, 36,
+                    options=("Collect-notes", "Collect-items", "Bank")),
+            Options("detail.status.coins_options", 418, 12, 40, 36, options=("Collect", "Bank")),
+        ]),
+    ])
+
+
+def offer_items():
+    """The player's items beside the window, in the place of the tabs, 4 wide and 7 high."""
+    return Interface("exchange_items", width=190, height=261, parts=[
+        Items("items", 16, 8, 4, 7, options=("Offer",), pad_x=10, pad_y=4),
+    ])
+
 # The screens that players get.
-SCREENS = [offer_slots()]
+SCREENS = [offer_slots(), offer_items()]
 
 # Only packed with --test. They have fixed places at the end of the free numbers, so they never move those of a screen.
 TEST_SCREENS = [

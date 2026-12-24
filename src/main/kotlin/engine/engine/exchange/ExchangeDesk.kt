@@ -9,7 +9,7 @@ import io.luna.util.parser.impl.ImportedWidgets
  * Answers the clicks that lead to the Grand Exchange: "Exchange" and "History" on a clerk, "Exchange" on the booth in
  * front of one, and "Collect" on a banker, bank booth or bank chest. The screens open from here.
  *
- * The exchange is open while `exchange.enabled` is on and the cache has its screen. Otherwise every click says that it is
+ * The exchange is open while `exchange.enabled` is on and the cache has its screens. Otherwise every click says that it is
  * not. The history and the collection box have no screen yet and say so.
  *
  * A clerk says it in a dialogue. A booth has nobody to say it, so it goes to the chatbox.
@@ -27,7 +27,8 @@ object ExchangeDesk {
      * If the offers can be opened for this player.
      */
     fun isAvailable(plr: Player): Boolean =
-        plr.world?.exchange?.isEnabled == true && ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN)
+        plr.world?.exchange?.isEnabled == true && ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) &&
+            ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS)
 
     /**
      * Opens the offers, asked from the [clerk] with this NPC number, or from a booth.

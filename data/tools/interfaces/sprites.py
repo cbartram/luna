@@ -13,6 +13,7 @@ FRAME_SHEET = "ge_frame_"
 SLOT_SHEET = "ge_slot_"
 # The name of a sheet of a narrowed button has the number of the sprite before the size, such as `ge_cut_812_47x20`.
 CUT_SHEET = "ge_cut_"
+STONE_SHEET = "ge_stone_"
 # The count of a palette is one byte and includes the see-through entry.
 MOST_COLOURS = 254
 
@@ -127,9 +128,28 @@ def cut_button(newer, number, width, height):
     return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
 
 
+def stone_button(newer, fill, width, height):
+    """
+    A stone button of Old School at any size: the sprite `fill` tiled inside, the four edges 917 to 920 and the four
+    riveted corners 913 to 916, each of 9 by 9 pixels.
+    """
+    if width < 18 or height < 18:
+        raise SystemExit(f"a button of {width}x{height} is too small for its corners, it needs 18x18")
+    pixels, tile = canvas(newer, width, height)
+    tile(fill, 1, 1, width - 2, height - 2)
+    tile(917, 0, 0, 9, height)
+    tile(918, 0, 0, width, 9)
+    tile(919, width - 9, 0, 9, height)
+    tile(920, 0, height - 9, width, 9)
+    for number, right, bottom in ((913, 0, 0), (914, 1, 0), (915, 0, 1), (916, 1, 1)):
+        tile(number, right * (width - 9), bottom * (height - 9), 9, 9)
+    return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
+
+
 def generated(newer, name):
     """The size and the frame of a sheet that the packer draws itself, or `None` for any other name."""
-    for start, draw in ((FRAME_SHEET, window_frame), (SLOT_SHEET, slot_frame), (CUT_SHEET, cut_button)):
+    for start, draw in ((FRAME_SHEET, window_frame), (SLOT_SHEET, slot_frame), (CUT_SHEET, cut_button),
+                        (STONE_SHEET, stone_button)):
         if name.startswith(start):
             *numbers, size = name[len(start):].split("_")
             width, height = (int(number) for number in size.split("x"))

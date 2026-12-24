@@ -67,3 +67,22 @@ internal object SmallFont {
         return pieces
     }
 }
+
+/**
+ * The widths of the bold font of the client, for a line that has to fit a field.
+ *
+ * @author cbartram
+ */
+internal object BoldFont {
+
+    /** The advance of each character from the space to the tilde. */
+    private val WIDTHS = intArrayOf(
+        4, 4, 7, 14, 9, 12, 12, 4, 5, 5, 10, 8, 4, 8, 4, 7, 9, 7, 9, 8, 8, 8, 9, 7, 9, 9, 4, 5, 7, 9, 7, 9,
+        14, 9, 8, 8, 8, 7, 7, 9, 8, 6, 8, 8, 7, 10, 9, 9, 8, 9, 8, 8, 6, 9, 8, 10, 8, 8, 8, 6, 7, 6, 9, 10,
+        5, 8, 8, 7, 8, 8, 7, 8, 8, 4, 7, 7, 4, 10, 8, 8, 8, 8, 6, 8, 6, 8, 8, 9, 8, 8, 8, 6, 4, 6, 12
+    )
+
+    private const val OTHER = 8
+
+    fun width(text: String): Int = text.sumOf { WIDTHS.getOrElse(it - ' ') { OTHER } }
+}

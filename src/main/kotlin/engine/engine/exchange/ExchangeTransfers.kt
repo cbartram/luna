@@ -52,7 +52,7 @@ internal object ExchangeTransfers {
 
     private val logger = LogManager.getLogger()
 
-    private const val COINS = 995
+    internal const val COINS = 995
 
     /**
      * Why this player may not move items to or from the exchange now, or `null`. These are the times at which a bank

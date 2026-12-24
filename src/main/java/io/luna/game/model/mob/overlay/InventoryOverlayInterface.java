@@ -33,7 +33,7 @@ public class InventoryOverlayInterface extends StandardInterface {
     }
 
     @Override
-    public final void open(Player player) {
+    public void open(Player player) {
         player.queue(new InventoryOverlayMessageWriter(id, inventoryId));
     }
 

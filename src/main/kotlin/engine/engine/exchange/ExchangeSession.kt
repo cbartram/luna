@@ -48,6 +48,12 @@ enum class ExchangeRefusal(val message: String) {
  */
 internal var Player.lastOffer by Attr.string().persist("exchange_last_offer")
 
+/** The percentage of the player's own button that lowers a price, or 0 while none is chosen. */
+internal var Player.exchangeLowerPercent by Attr.int().persist("exchange_lower_percent")
+
+/** The percentage of the player's own button that raises a price, or 0 while none is chosen. */
+internal var Player.exchangeRaisePercent by Attr.int().persist("exchange_raise_percent")
+
 /**
  * The last offer that an account placed, for "Repeat Offer".
  *
@@ -151,6 +157,17 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
 
     /** The offer in a slot, or `null` if it is empty. */
     fun offer(slot: Int): ExchangeOffer? = service.offersOf(player.username).find { it.slot == slot }
+
+    /**
+     * The sales tax of selling [quantity] of an item at [price], 0 for an exempt or cheap one, or `null` while the tax is
+     * off.
+     */
+    fun saleTax(itemId: Int, price: Int, quantity: Int): Long? = service.saleTax(itemId, price, quantity)
+
+    /**
+     * If the last change of an offer is on the disk, so that it can be collected from.
+     */
+    fun isSaved(offerId: Long): Boolean = service.isSaved(offerId) && !service.isBusy
 
     /**
      * Places the offer that was set up. A sell offer takes its items or notes from the inventory. A buy offer takes its
