@@ -8,6 +8,8 @@ numbers of a palette of the sheet, where 0 is see-through. `RgbSprite` in luna-c
 """
 
 SPRITE_INDEX = 8
+# The sheet of a window frame is called this, followed by its width and height, such as `ge_frame_484x304`.
+FRAME_SHEET = "ge_frame_"
 # The count of a palette is one byte and includes the see-through entry.
 MOST_COLOURS = 254
 
@@ -53,6 +55,44 @@ def read_newer(data):
                   for i, index in enumerate(indexes)]
         frames.append({"x": xs[frame], "y": ys[frame], "width": w, "height": h, "pixels": pixels})
     return width, height, frames
+
+
+def window_frame(newer, width, height):
+    """
+    A window of Old School as one frame: the background, the four corners, the four edges and the line under the title,
+    each tiled from the top left of its box, as client script 228 of the newer cache puts them together.
+    """
+    if width < 50 or height < 60:
+        raise SystemExit(f"a window of {width}x{height} is too small for its corners, it needs 50x60")
+    pixels = [None] * (width * height)
+
+    def tile(number, left, top, box_width, box_height):
+        content = newer.files(SPRITE_INDEX, number)
+        if not content:
+            raise SystemExit(f"the newer cache has no sprite {number}")
+        sprite_width, sprite_height, frames = read_newer(content[0])
+        frame = frames[0]
+        for y in range(max(top, 0), min(top + box_height, height)):
+            row = (y - top) % sprite_height - frame["y"]
+            if not 0 <= row < frame["height"]:
+                continue
+            for x in range(max(left, 0), min(left + box_width, width)):
+                column = (x - left) % sprite_width - frame["x"]
+                if 0 <= column < frame["width"]:
+                    pixel = frame["pixels"][row * frame["width"] + column]
+                    if pixel is not None and pixel[1]:
+                        pixels[y * width + x] = pixel
+
+    tile(297, 1, 1, width - 2, height - 2)
+    for number, right, bottom in ((310, 0, 0), (311, 1, 0), (312, 0, 1), (313, 1, 1)):
+        tile(number, right * (width - 25), bottom * (height - 30), 25, 30)
+    # The edges are 36 wide boxes around a line of 6 pixels, so they reach 15 past the window.
+    tile(172, -15, 30, 36, height - 60)
+    tile(315, width - 21, 30, 36, height - 60)
+    tile(314, 25, -15, width - 50, 36)
+    tile(173, 25, height - 21, width - 50, 36)
+    tile(2546, 5, 14, width - 10, 26)
+    return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
 
 
 def blend(colour, alpha, background):

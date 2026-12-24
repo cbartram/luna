@@ -11,7 +11,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -67,6 +69,38 @@ final class ImportedWidgetsTest {
         long present = screen.stream().filter(widgets::containsKey).count();
 
         assertTrue(present == 0 || present == screen.size(), present + " of " + screen.size() + " widgets");
+    }
+
+    @Test
+    void packedPartsScreenHasEveryWidget() throws Exception {
+        Map<Integer, WidgetDefinition> widgets = installedWidgets();
+        Set<Integer> screen = ImportedWidgets.screenOf("exchange_parts", ImportedWidgets.all());
+
+        long present = screen.stream().filter(widgets::containsKey).count();
+        assumeTrue(present > 0, "the cache has no test screen");
+
+        assertEquals(screen.size(), present);
+    }
+
+    /**
+     * Each option is a button in a layer of its own, and the first option is the last of them, which a left click takes.
+     */
+    @Test
+    void packedOptionsAreStackedWithTheFirstOnTop() throws Exception {
+        Map<Integer, WidgetDefinition> widgets = installedWidgets();
+        assumeTrue(widgets.containsKey(ImportedWidgets.id("exchange_parts")), "the cache has no test screen");
+
+        List<Integer> children = widgets.get(ImportedWidgets.id("exchange_parts.window")).getChildren();
+        List<Integer> layers = new ArrayList<>();
+        for (int option = 1; option <= 3; option++) {
+            WidgetDefinition layer = widgets.get(ImportedWidgets.id("exchange_parts.slot." + option + ".layer"));
+            int button = ImportedWidgets.id("exchange_parts.slot." + option);
+            assertEquals(List.of(button), layer.getChildren());
+            assertEquals(1, widgets.get(button).getActionType());
+            layers.add(children.indexOf(layer.id()));
+        }
+        assertTrue(layers.get(0) > layers.get(1) && layers.get(1) > layers.get(2), layers.toString());
+        assertEquals(3, widgets.get(ImportedWidgets.id("exchange_parts.close")).getActionType());
     }
 
     @Test

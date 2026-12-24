@@ -8,6 +8,9 @@ import api.bot.zone.Zone
 import api.drops.DropTableHandler
 import api.predef.*
 import api.predef.ext.*
+import api.widget.BarColour
+import api.widget.OptionButton
+import api.widget.ProgressBar
 import engine.bot.coordinator.skill.SmithingScriptFactory
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import engine.bot.economy.BotProductionMetrics
@@ -545,6 +548,15 @@ cmd("interface", RIGHTS_DEV) {
 }
 
 /**
+ * Shows the bars of the second test screen at 0, 40 and 100 percent.
+ */
+fun showTestBars(player: Player, colour: BarColour) {
+    for ((bar, percent) in listOf("empty" to 0L, "part" to 40L, "full" to 100L)) {
+        ProgressBar("exchange_parts.$bar").show(player, colour, percent)
+    }
+}
+
+/**
  * A command that opens the packer's test screen, which only a cache packed with --test has. See
  * data/tools/interfaces/README.md.
  */
@@ -565,6 +577,43 @@ if (ImportedWidgets.isInCache("exchange_test")) {
     button(ImportedWidgets.id("exchange_test.confirm")) {
         plr.queue(WidgetTextMessageWriter("The button reached the server", ImportedWidgets.id("exchange_test.text")))
         plr.sendMessage("The button reached the server.")
+    }
+}
+
+/**
+ * A command that opens the second test screen of the packer: an empty window, progress bars at 0, 40 and 100 percent
+ * and a button with three options over the first bar. It needs a cache packed with --test.
+ */
+cmd("geparts", RIGHTS_DEV) {
+    if (!ImportedWidgets.isInCache("exchange_parts")) {
+        plr.sendMessage("This cache has no test screen. Pack one with data/tools/interfaces/pack.py --test.")
+    } else {
+        plr.overlays.open(StandardInterface(ImportedWidgets.id("exchange_parts")))
+        showTestBars(plr, BarColour.ORANGE)
+        OptionButton("exchange_parts.slot").showAll(plr)
+    }
+}
+
+/**
+ * The options of the second test screen: each shows the bars in a colour. "Abort offer" also takes itself away, as an
+ * aborted offer has no such option.
+ */
+if (ImportedWidgets.isInCache("exchange_parts")) {
+    val slot = OptionButton("exchange_parts.slot")
+    button(slot.id(1)) {
+        showTestBars(plr, BarColour.ORANGE)
+        slot.showAll(plr)
+        plr.sendMessage("View offer.")
+    }
+    button(slot.id(2)) {
+        showTestBars(plr, BarColour.RED)
+        slot.showOnly(plr, 1, 3)
+        plr.sendMessage("Abort offer.")
+    }
+    button(slot.id(3)) {
+        showTestBars(plr, BarColour.GREEN)
+        slot.showAll(plr)
+        plr.sendMessage("Modify offer.")
     }
 }
 

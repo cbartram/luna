@@ -17,7 +17,8 @@ import screens  # noqa: E402
 import sprites  # noqa: E402
 import widgets  # noqa: E402
 from cache_files import name_hash, read_archive, write_archive  # noqa: E402
-from layout import Interface, Items, Layer, Rect, Sprite, Text  # noqa: E402
+from layout import (BAR_WIDTH, Interface, Items, Layer, Options, Rect, Sprite, Text, progress_bar,  # noqa: E402
+                    window)
 
 # A layer of the cache with one rectangle, in an archive that declares 18,786 ids.
 OLD_WIDGETS = (18_786).to_bytes(2, "big") + b"\xff\xff\x00\x05" + b"".join(
@@ -167,6 +168,71 @@ class NumbersTest(unittest.TestCase):
                               (Rect("", 0, 0, 1, 1), "no name")):
             with self.assertRaisesRegex(SystemExit, message):
                 pack.number_screens([Interface("s", parts=[part])])
+
+
+class SharedPartsTest(unittest.TestCase):
+    def read(self, *parts):
+        """The widgets of a screen with these parts, by their names without that of the screen."""
+        numbered = pack.number_screens([Interface("s", parts=list(parts))])[0]
+        return {name.partition(".")[2]: (widget_id, widget) for name, widget_id, widget in numbered}
+
+    def test_a_window_is_in_the_middle_with_its_frame_first_and_a_close_button(self):
+        read = self.read(window(460, 247, "Box", parts=[Rect("inside", 1, 2, 3, 4)]))
+        layer_id, layer = read["window"]
+        self.assertEqual([(layer_id, 26, 43)], read[""][1]["children"])
+        self.assertEqual(read["frame"][0], layer["children"][0][0])
+        self.assertEqual("ge_frame_460x247,0", read["frame"][1]["sprite"])
+        self.assertEqual((read["inside"][0], 1, 2), layer["children"][-1])
+        self.assertEqual("Box", read["title"][1]["text"])
+        self.assertEqual(widgets.CLOSE, read["close"][1]["action"])
+
+    def test_the_first_option_is_the_last_button_and_each_has_its_own_layer(self):
+        read = self.read(Options("slot", 5, 6, 7, 8, options=("View", "Abort", "Modify")))
+        layers = [read[f"slot.{number}.layer"] for number in (3, 2, 1)]
+        self.assertEqual([(widget_id, 5, 6) for widget_id, _ in layers], read[""][1]["children"])
+        for number, option in enumerate(("View", "Abort", "Modify"), 1):
+            button_id, button = read[f"slot.{number}"]
+            self.assertEqual((widgets.BUTTON, option, widgets.TEXT, ""),
+                             (button["action"], button["option"], button["type"], button["text"]))
+            self.assertEqual([(button_id, 0, 0)], read[f"slot.{number}.layer"][1]["children"])
+
+    def test_options_without_a_text_stop(self):
+        for part in (Options("o", 0, 0, 1, 1), Options("o", 0, 0, 1, 1, options=("a", "")),
+                     Options("o", 0, 0, 1, 1, options=("a",), close=True),
+                     # Without its comma this is a string, not a tuple of one option.
+                     Options("o", 0, 0, 1, 1, options=("View offer"))):
+            with self.assertRaisesRegex(SystemExit, "list of options"):
+                self.read(part)
+
+    def test_an_empty_bar_has_its_boxes_just_left_of_the_layer(self):
+        read = self.read(*progress_bar("bar", 10, 20))
+        layer = read["bar"][1]
+        self.assertEqual((BAR_WIDTH, 13), (layer["width"], layer["height"]))
+        places = {child: (x, y) for child, x, y in layer["children"]}
+        for colour, value in (("orange", 0xd88020), ("green", 0x005f00), ("red", 0x8f0000)):
+            box_id, box = read[f"bar.{colour}"]
+            self.assertEqual(((-BAR_WIDTH, 0), BAR_WIDTH, value, True),
+                             (places[box_id], box["width"], box["colour"], box["filled"]))
+        # The shades lie over the boxes, so they come behind them.
+        self.assertEqual([read["bar.shade_top"][0], read["bar.shade_left"][0]],
+                         [child for child, _, _ in layer["children"]][-2:])
+
+    def test_a_frame_gets_a_sheet_of_its_size(self):
+        cache = FakeCache()
+        interfaces = pack.number_screens([Interface("a", parts=[window(100, 80, "A")]),
+                                          Interface("b", parts=[window(100, 80, "B")])])
+        self.assertEqual([(100, 80)], pack.frame_sizes(interfaces))
+        pack.pack(cache, FakeNewer(), {}, interfaces)
+        media = read_archive(cache.read(0, 4))
+        width, height, frame = sprites.read_sheet(media, "ge_frame_100x80", 0, name_hash)
+        self.assertEqual((100, 80, 100, 80), (width, height, frame["width"], frame["height"]))
+        # Every sprite of the fake cache is one red pixel, so the tiled background fills all inside the outer pixel.
+        self.assertEqual((0xff0000, 255), frame["pixels"][40 * 100 + 50])
+
+    def test_a_window_smaller_than_its_corners_stops(self):
+        for width, height in ((49, 80), (100, 59)):
+            with self.assertRaisesRegex(SystemExit, "too small"):
+                sprites.window_frame(FakeNewer(), width, height)
 
 
 class PackTest(unittest.TestCase):

@@ -3,7 +3,7 @@ Adds the screens and sprite sheets of `screens.py` to a revision 377 cache, and 
 
     python -I data/tools/interfaces/pack.py --cache luna-cache.zip --newer cache/ --numbers data/game/world --out out.zip
 
-`--test` adds the test screen too. A widget keeps the number that `imported_widgets.json` has for its name. Neither
+`--test` adds the test screens too. A widget keeps the number that `imported_widgets.json` has for its name. Neither
 input is changed, unless --out names one. See README.md in this folder.
 
 @author cbartram
@@ -72,6 +72,16 @@ def widgets_of(interface):
             number = layer(name, part.width, part.height, part.parts, part.hidden, part.scroll)
             siblings.append((number, part.x, part.y))
             return
+        if isinstance(part, layout.Options):
+            listed = isinstance(part.options, (tuple, list))
+            if part.close or part.option or not listed or not part.options or not all(part.options):
+                raise SystemExit(f"{name} takes a list of options, and no option or close of its own")
+            # The client lists the last of the buttons on one spot first, and a left click takes it.
+            for index in range(len(part.options), 0, -1):
+                button = layout.Text(f"{part.name}.{index}", 0, 0, part.width, part.height,
+                                     option=part.options[index - 1])
+                siblings.append((layer(f"{name}.{index}.layer", part.width, part.height, [button]), part.x, part.y))
+            return
         if isinstance(part, layout.Items) and len(part.options) > 5:
             raise SystemExit(f"{name} has {len(part.options)} options, an item grid holds 5")
         widget = {"width": part.width, "height": part.height}
@@ -87,6 +97,8 @@ def widgets_of(interface):
                           shadow=part.shadow, over_colour=part.over_colour)
         elif isinstance(part, layout.Sprite):
             widget.update(type=widgets.SPRITE, sprite=part.sprite)
+        elif isinstance(part, layout.Frame):
+            widget.update(type=widgets.SPRITE, sprite=f"{sprites.FRAME_SHEET}{part.width}x{part.height},0")
         elif isinstance(part, layout.Items):
             widget.update(type=widgets.INVENTORY, options=part.options, pad_x=part.pad_x, pad_y=part.pad_y)
         else:
@@ -196,10 +208,17 @@ def write_archive_checked(cache, file, files):
     return len(archive)
 
 
+def frame_sizes(interfaces):
+    """The sizes of the window frames that the interfaces show, each once."""
+    names = (widget.get("sprite", "") for numbered in interfaces for _, _, widget in numbered)
+    sizes = (name[len(sprites.FRAME_SHEET):].split(",")[0] for name in names if name.startswith(sprites.FRAME_SHEET))
+    return sorted({tuple(int(number) for number in size.split("x")) for size in sizes})
+
+
 def pack(cache, newer, sheets, interfaces):
     """
-    Changes the cache in memory, with the interfaces as `number_screens` returns them. Returns the sizes of the archives
-    that it wrote, by their number.
+    Changes the cache in memory, with the interfaces as `number_screens` returns them. Adds the sheets, and one for each
+    size of window frame that an interface shows. Returns the sizes of the archives that it wrote, by their number.
     """
     media = read_archive(cache.read(0, MEDIA))
     for name, numbers in sheets.items():
@@ -212,6 +231,9 @@ def pack(cache, newer, sheets, interfaces):
             width, height = max(width, w), max(height, h)
             frames.extend(listed)
         sprites.add_sheet(media, name, width, height, frames, BACKGROUND, name_hash)
+    for width, height in frame_sizes(interfaces):
+        sprites.add_sheet(media, f"{sprites.FRAME_SHEET}{width}x{height}", width, height,
+                          [sprites.window_frame(newer, width, height)], BACKGROUND, name_hash)
     sizes = {MEDIA: write_archive_checked(cache, MEDIA, media)}
     if interfaces:
         archive = read_archive(cache.read(0, INTERFACES))
@@ -240,7 +262,7 @@ def main():
     numbering.add_argument("--known", type=Path, default=KNOWN, help="the numbers to keep, by default the committed file")
     numbering.add_argument("--renumber", action="store_true",
                            help="number all screens anew, only while no released client has them")
-    parser.add_argument("--test", action="store_true", help="add the test screen, which players do not get")
+    parser.add_argument("--test", action="store_true", help="add the test screens, which players do not get")
     arguments = parser.parse_args()
     known = {} if arguments.renumber else read_numbers(arguments.known)
     cache = ClassicCache(arguments.cache)
@@ -250,7 +272,7 @@ def main():
     sizes = pack(cache, NewerCache(arguments.newer), screens.SHEETS, packed)
     cache.write_zip(arguments.out)
     write_numbers(arguments.numbers, interfaces, known)
-    print(f"added {len(screens.SHEETS)} sprite sheets and {len(packed)} interfaces, "
+    print(f"added {len(screens.SHEETS) + len(frame_sizes(packed))} sprite sheets and {len(packed)} interfaces, "
           + ", ".join(f"archive {file} has {size} of {MOST_BYTES} bytes" for file, size in sorted(sizes.items())))
 
 

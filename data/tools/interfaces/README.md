@@ -9,8 +9,8 @@ repository.
 
 | File | What it holds |
 | --- | --- |
-| `screens.py` | The sprite sheets, the screens and the test screen. This is the file to edit |
-| `layout.py` | The kinds of parts that a screen is described with |
+| `screens.py` | The sprite sheets, the screens and the test screens. This is the file to edit |
+| `layout.py` | The kinds of parts that a screen is described with, and the parts that screens share |
 | `pack.py` | Adds `screens.py` to a cache and writes the widget numbers |
 | `render.py` | Draws a packed interface to a PNG |
 | `widgets.py`, `sprites.py` | The formats of the 377 widgets and sprite sheets |
@@ -54,6 +54,39 @@ A part with `option` is a button. One with `close=True` is a button that closes 
 "Close". A part cannot be both, and a layer can be neither. `over` on a sprite shows another sprite while the mouse points
 at it, and `over_colour` does the same for text and boxes.
 
+## Parts that the screens share
+
+`layout.py` builds what more than one screen of the exchange has, and `api.widget` in the server drives it.
+
+```python
+Interface("exchange_history", parts=[
+    window(484, 304, "Grand Exchange Trade History", parts=[
+        *progress_bar("slot1", 24, 100),
+        Options("slot1_menu", 24, 60, 115, 110, options=("View offer", "Abort offer", "Modify offer")),
+    ]),
+])
+```
+
+**Window.** `window` is a layer in the middle of the game view with the parts `window`, `frame`, `title` and `close`. The
+positions of its parts count from its top left corner, and an interface holds one window. The packer draws the background,
+the border and the line under the title into one sprite for each size, such as `ge_frame_484x304`, so a window costs six
+widgets whatever its size. The smallest is 50 by 60. The server changes the title as it changes any text.
+
+**Progress bar.** `progress_bar` takes two places in `parts`, so it is written with a `*`. It is 107 by 15 pixels and
+costs eight widgets. Show it with `ProgressBar("exchange_history.slot1").show(plr, BarColour.GREEN, 40)`, or with the
+amount done and the total in place of the percent. That sends three small packets.
+
+**Button with several options.** `Options` shows nothing itself. It is a button for each option on the same spot, and the
+client lists them all in its right click menu, the first option at the top and on the left click. It costs two widgets for
+each option. Register them with `button(OptionButton("exchange_history.slot1_menu").id(1)) { }`, and offer some or all
+with `showOnly(plr, 1, 3)` and `showAll(plr)`. Put it behind no other button, so that it alone answers the left click.
+
+The client forgets a moved bar and a hidden option when its window closes, but not when the server opens the screen that
+is open already, and the server remembers hidden options. So show every bar and every option each time a screen opens.
+
+A layer is cut off at its own edges only, not at those of the layers around it. A progress bar inside a layer that
+scrolls would be drawn past it.
+
 ## Numbers
 
 A widget keeps its number by its name, `screen.part`, because a released client and the server have to agree on it. The
@@ -88,9 +121,15 @@ Then run `luna-client` with `./gradlew run -PcacheZip=/absolute/path/to/screens.
 The preview shows what the cache holds: no text or item that the server sends, and an empty frame for each item slot.
 `--hover exchange_test.confirm` shows what appears while the mouse points at a part.
 
-## The test screen
+## The test screens
 
-`--test` adds `exchange_test`: a text, two sprites, an item and a button. A developer opens it with `::getest`. Players do
-not get it, because `release.py` never passes `--test`. Its numbers start at 19900, so it moves no other screen, and
-`imported_widgets.json` lists them with or without it. To remove it for good, delete it from `TEST_SCREENS`, the `getest`
-command and the button below it in `developerCmd.kts`, and `ImportedWidgetsTest.testScreenIsInTheCacheAsDescribedOrNotAtAll`.
+`--test` adds two screens, which a developer opens in game:
+
+* `exchange_test`, with `::getest`: a text, two sprites, an item and a button.
+* `exchange_parts`, with `::geparts`: the empty window, progress bars at 0, 40 and 100 percent, and a button with three
+  options over the first bar, which colour the bars.
+
+Players do not get them, because `release.py` never passes `--test`. Their numbers start at 19900 and 19930, so they move
+no other screen, and `imported_widgets.json` lists them with or without them. To remove one for good, delete it from
+`TEST_SCREENS`, its command and buttons in `developerCmd.kts`, and its tests in `ImportedWidgetsTest` and
+`SharedExchangePartsTest`.
