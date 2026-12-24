@@ -84,6 +84,12 @@ class PinEntryInterface(val purpose: PinPurpose, val firstEntry: String? = null)
     val entered = StringBuilder()
 
     /**
+     * What happens instead of the bank opening, once a PIN for [PinPurpose.BANK] is right. Content that asks for the PIN
+     * from a window of its own sets this to return there.
+     */
+    var then: ((Player) -> Unit)? = null
+
+    /**
      * The digit each button stands for right now, in the order of [BUTTONS].
      */
     private var keypad = (0..9).toList()

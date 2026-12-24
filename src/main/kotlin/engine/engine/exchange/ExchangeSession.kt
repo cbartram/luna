@@ -1,5 +1,8 @@
 package engine.exchange
 
+import api.attr.Attr
+import api.attr.getValue
+import api.attr.setValue
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Player
 
@@ -34,9 +37,33 @@ enum class ExchangeRefusal(val message: String) {
     NO_OFFER("There is no offer in that slot."),
     NOT_OPEN("That offer has already ended."),
     NOTHING_TO_COLLECT("There is nothing to collect from that offer."),
+    NOTHING_READY("You have nothing to collect."),
     INVENTORY_FULL("You don't have enough space in your inventory."),
     BANK_FULL("You don't have enough space in your bank."),
     FAILED("Something went wrong. Please try again.")
+}
+
+/**
+ * What the last offer that an account placed was, as "type item quantity price", or empty.
+ */
+internal var Player.lastOffer by Attr.string().persist("exchange_last_offer")
+
+/**
+ * The last offer that an account placed, for "Repeat Offer".
+ *
+ * @author cbartram
+ */
+data class LastOffer(val type: OfferType, val itemId: Int, val quantity: Int, val price: Int)
+
+/**
+ * The last offer that this account placed, or `null` if it has placed none.
+ */
+fun Player.lastExchangeOffer(): LastOffer? {
+    val parts = lastOffer.split(' ')
+    if (parts.size != 4) return null
+    val type = OfferType.entries.find { it.name == parts[0] } ?: return null
+    val (item, quantity, price) = parts.drop(1).map { it.toIntOrNull() ?: return null }
+    return LastOffer(type, item, quantity, price)
 }
 
 /**
@@ -138,6 +165,8 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
         if (type == null || item == null) return refuse(ExchangeRefusal.INCOMPLETE)
         val result = ExchangeTransfers.place(service, player, type, item, quantity, price, slot)
         if (result is ExchangeResult.Placed) {
+            val placed = result.offer
+            player.lastOffer = "${placed.type.name} ${placed.itemId} ${placed.quantity} ${placed.price}"
             slot = result.offer.slot
             this.type = null
             itemId = null
@@ -171,10 +200,50 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
         return told(ExchangeTransfers.collect(service, player, slot, toBank, asItems, items, coins))
     }
 
+    /**
+     * Collects what every offer has ready, as [collect] does for one, with items that do not stack as notes in the
+     * inventory. What does not fit stays with its offer, and so does the offer whose last change is not on the disk yet.
+     * The others are still collected. A refusal that holds for all of them, such as a Bank PIN that has not been
+     * entered, ends it there. Each reason is told once.
+     *
+     * @return What became of each offer that had something ready, in the order of the slots, up to where it ended. With
+     * nothing ready, or an ended session, it is one refusal.
+     */
+    fun collectAll(toBank: Boolean = false): List<ExchangeResult> {
+        if (!isOpen) return listOf(refuse(ExchangeRefusal.SESSION_ENDED))
+        val ready = offers().filter { it.readyItems > 0 || it.readyCoins > 0 }
+        if (ready.isEmpty()) return listOf(refuse(ExchangeRefusal.NOTHING_READY))
+        val results = ArrayList<ExchangeResult>()
+        val told = HashSet<ExchangeRefusal>()
+        for (offer in ready) {
+            val result = ExchangeTransfers.collect(service, player, offer.slot, toBank, false, true, true)
+            results += result
+            val reason = when (result) {
+                is ExchangeResult.Refused -> result.reason
+                is ExchangeResult.Collected -> result.left
+                    ?.takeIf { it.readyItems > 0 || it.readyCoins > 0 }
+                    ?.let { if (toBank) ExchangeRefusal.BANK_FULL else ExchangeRefusal.INVENTORY_FULL }
+
+                else -> null
+            }
+            if (reason != null && told.add(reason)) player.sendMessage(reason.message)
+            if (result is ExchangeResult.Refused && result.reason !in OF_ONE_OFFER) break
+        }
+        return results
+    }
+
     private fun refuse(reason: ExchangeRefusal) = told(ExchangeResult.Refused(reason))
 
     private fun told(result: ExchangeResult): ExchangeResult {
         if (result is ExchangeResult.Refused) player.sendMessage(result.reason.message)
         return result
+    }
+
+    private companion object {
+
+        /** The refusals that say nothing about the next offer. */
+        val OF_ONE_OFFER = setOf(ExchangeRefusal.INVENTORY_FULL, ExchangeRefusal.BANK_FULL,
+            ExchangeRefusal.UNAVAILABLE, ExchangeRefusal.NO_OFFER, ExchangeRefusal.NOTHING_TO_COLLECT,
+            ExchangeRefusal.FAILED)
     }
 }

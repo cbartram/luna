@@ -72,6 +72,10 @@ positions of its parts count from its top left corner, and an interface holds on
 the border and the line under the title into one sprite for each size, such as `ge_frame_484x304`, so a window costs six
 widgets whatever its size. The smallest is 50 by 60. The server changes the title as it changes any text.
 
+**Drawn sheets.** A sprite can also name a sheet that the packer draws itself, at the size in its name.
+`ge_slot_115x110` is the border of an offer slot with the line under its title, and `ge_cut_812_47x20` is button 812 of
+the newer cache cut down to 47 by 20 pixels.
+
 **Progress bar.** `progress_bar` takes two places in `parts`, so it is written with a `*`. It is 107 by 15 pixels and
 costs eight widgets. Show it with `ProgressBar("exchange_history.slot1").show(plr, BarColour.GREEN, 40)`, or with the
 amount done and the total in place of the percent. That sends three small packets.

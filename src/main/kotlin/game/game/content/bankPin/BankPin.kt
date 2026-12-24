@@ -217,13 +217,14 @@ object BankPin {
     fun entered(plr: Player, keypad: PinEntryInterface) {
         val pin = keypad.entered.toString()
         when (keypad.purpose) {
-            PinPurpose.BANK, PinPurpose.SETTINGS, PinPurpose.PASSWORD_CHANGE -> checkPin(plr, pin, keypad.purpose)
+            PinPurpose.BANK, PinPurpose.SETTINGS, PinPurpose.PASSWORD_CHANGE -> checkPin(plr, pin, keypad)
             PinPurpose.NEW_PIN -> openKeypad(plr, PinPurpose.CONFIRM_PIN, pin)
             PinPurpose.CONFIRM_PIN -> confirmNewPin(plr, keypad.firstEntry!!, pin)
         }
     }
 
-    private fun checkPin(plr: Player, pin: String, purpose: PinPurpose) {
+    private fun checkPin(plr: Player, pin: String, keypad: PinEntryInterface) {
+        val purpose = keypad.purpose
         val changingPassword = purpose == PinPurpose.PASSWORD_CHANGE
         if (changingPassword && !requireActiveForPasswordChange(plr)) {
             plr.overlays.closeWindows()
@@ -253,7 +254,7 @@ object BankPin {
         }
         plr.overlays.closeWindows()
         when (purpose) {
-            PinPurpose.BANK -> plr.bank.open()
+            PinPurpose.BANK -> keypad.then?.invoke(plr) ?: plr.bank.open()
             PinPurpose.PASSWORD_CHANGE -> PasswordChange.prompt(plr, checkNotNull(grant))
             else -> showSettings(plr)
         }

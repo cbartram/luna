@@ -6,7 +6,7 @@ number.
 
 @author cbartram
 """
-from layout import BOLD, Interface, Items, Options, Rect, SMALL, Sprite, Text, WHITE, progress_bar, window
+from layout import BOLD, Interface, Items, Layer, Options, Rect, SMALL, Sprite, Text, WHITE, progress_bar, window
 
 # The sheets and the numbers of their frames in the newer cache.
 SHEETS = {
@@ -23,10 +23,71 @@ SHEETS = {
     "ge_item_box": (1120, 1121),
     "ge_back": (1122,),
     "ge_status": (1126, 1127),
+    # A button of 85 by 22 pixels, and the same while the mouse points at it.
+    "ge_box_button": (812, 813),
 }
 
+# The colour of the name of the item in an offer slot.
+ITEM_NAME = 0xffb83f
+
+
+def offer_slot(number, x, y):
+    """
+    One of the eight offer slots, 115 by 110 pixels: the layer `empty` with a bag to buy and one to sell, and the layer
+    `offer` with what is being traded. The server shows one of the two.
+    """
+    name = f"slot{number}"
+
+    def bag(kind, left, sprite, option):
+        return [Rect(f"{name}.{kind}_box", left, 43, 46, 45, colour=0x5a5245),
+                Sprite(f"{name}.{kind}", left + 5, 48, 35, 35, sprite=f"{sprite},0", over=f"{sprite},1", option=option)]
+
+    return [
+        Sprite(f"{name}.frame", x, y, 115, 110, sprite="ge_slot_115x110,0"),
+        Layer(f"{name}.empty", x, y, 115, 110, parts=[
+            Text(f"{name}.empty_title", 0, 4, 115, 16, text="Empty", font=BOLD, centred=True),
+            *bag("buy", 7, "ge_buy_bag", "Create Buy offer"),
+            *bag("sell", 62, "ge_sell_bag", "Create Sell offer"),
+        ]),
+        Layer(f"{name}.offer", x, y, 115, 110, hidden=True, parts=[
+            Text(f"{name}.type", 0, 4, 115, 16, text="Buy", font=BOLD, centred=True),
+            Sprite(f"{name}.item_box", 4, 32, 40, 36, sprite="ge_item_box,0"),
+            Items(f"{name}.item", 6, 34, 1, 1),
+            Text(f"{name}.item_name", 46, 34, 65, 32, colour=ITEM_NAME, font=SMALL),
+            *progress_bar(f"{name}.bar", 4, 74),
+            Text(f"{name}.price", 3, 92, 109, 12, font=SMALL, centred=True),
+            # Last, so that the options are above everything else in the slot and the first one is the left click.
+            Options(f"{name}.options", 0, 0, 115, 110, options=("View offer", "Abort offer")),
+        ]),
+    ]
+
+
+def offer_slots():
+    """The screen with the eight offer slots, which the server opens. Positions are those of client scripts 793 and 794."""
+    slots = [part
+             for row, y in enumerate((26, 144))
+             for column, x in enumerate((3, 120, 237, 354))
+             for part in offer_slot(row * 4 + column + 1, x, y)]
+    return Interface("exchange_offers", parts=[
+        window(484, 304, "Grand Exchange", parts=[
+            Sprite("history", 8, 7, 47, 20, sprite="ge_cut_812_47x20,0", over="ge_cut_813_47x20,0", option="History"),
+            Text("history_text", 8, 11, 47, 12, text="History", font=SMALL, centred=True),
+            # The contents. A later screen of the same window can take their place.
+            Layer("slots", 6, 40, 472, 258, parts=[
+                Sprite("repeat", 3, -1, 85, 22, sprite="ge_box_button,0", over="ge_box_button,1", option="Repeat Offer"),
+                Text("repeat_text", 3, 4, 85, 12, text="Repeat Offer", font=SMALL, colour=WHITE, centred=True),
+                Text("prompt", 0, 4, 472, 12, text="Select an offer slot to set up or view an offer.", font=SMALL,
+                     centred=True),
+                Sprite("collect", 384, -1, 85, 22, sprite="ge_box_button,0", over="ge_box_button,1"),
+                Text("collect_text", 384, 4, 85, 12, text="Collect", font=SMALL, colour=WHITE, centred=True),
+                Options("collect_options", 384, -1, 85, 22, options=("Collect to inventory", "Collect to bank")),
+                *slots,
+            ]),
+        ]),
+    ])
+
 # The screens that players get.
-SCREENS = []
+SCREENS = [offer_slots()]
 
 # Only packed with --test. They have fixed places at the end of the free numbers, so they never move those of a screen.
 TEST_SCREENS = [

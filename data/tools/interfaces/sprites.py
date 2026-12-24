@@ -8,8 +8,11 @@ numbers of a palette of the sheet, where 0 is see-through. `RgbSprite` in luna-c
 """
 
 SPRITE_INDEX = 8
-# The sheet of a window frame is called this, followed by its width and height, such as `ge_frame_484x304`.
+# Sheets that the packer draws itself. Each name is followed by the width and height, such as `ge_frame_484x304`.
 FRAME_SHEET = "ge_frame_"
+SLOT_SHEET = "ge_slot_"
+# The name of a sheet of a narrowed button has the number of the sprite before the size, such as `ge_cut_812_47x20`.
+CUT_SHEET = "ge_cut_"
 # The count of a palette is one byte and includes the see-through entry.
 MOST_COLOURS = 254
 
@@ -57,21 +60,21 @@ def read_newer(data):
     return width, height, frames
 
 
-def window_frame(newer, width, height):
-    """
-    A window of Old School as one frame: the background, the four corners, the four edges and the line under the title,
-    each tiled from the top left of its box, as client script 228 of the newer cache puts them together.
-    """
-    if width < 50 or height < 60:
-        raise SystemExit(f"a window of {width}x{height} is too small for its corners, it needs 50x60")
+def newer_frame(newer, number):
+    """The size and the first frame of a sprite of the newer cache."""
+    content = newer.files(SPRITE_INDEX, number)
+    if not content:
+        raise SystemExit(f"the newer cache has no sprite {number}")
+    width, height, frames = read_newer(content[0])
+    return width, height, frames[0]
+
+
+def canvas(newer, width, height):
+    """An empty picture, and a function that tiles a sprite of the newer cache over a box of it."""
     pixels = [None] * (width * height)
 
     def tile(number, left, top, box_width, box_height):
-        content = newer.files(SPRITE_INDEX, number)
-        if not content:
-            raise SystemExit(f"the newer cache has no sprite {number}")
-        sprite_width, sprite_height, frames = read_newer(content[0])
-        frame = frames[0]
+        sprite_width, sprite_height, frame = newer_frame(newer, number)
         for y in range(max(top, 0), min(top + box_height, height)):
             row = (y - top) % sprite_height - frame["y"]
             if not 0 <= row < frame["height"]:
@@ -82,6 +85,66 @@ def window_frame(newer, width, height):
                     pixel = frame["pixels"][row * frame["width"] + column]
                     if pixel is not None and pixel[1]:
                         pixels[y * width + x] = pixel
+
+    return pixels, tile
+
+
+def slot_frame(newer, width, height):
+    """
+    The border of an offer slot of Old School with the line under its title, which is 25 pixels down, as one frame that
+    is see-through inside, as client script 770 of the newer cache puts it together.
+    """
+    if width < 64 or height < 64:
+        raise SystemExit(f"a slot of {width}x{height} is too small for its corners, it needs 64x64")
+    pixels, tile = canvas(newer, width, height)
+    tile(987, 16, -13, width - 32, 32)
+    tile(989, 16, height - 20, width - 32, 32)
+    tile(988, -14, 16, 32, height - 32)
+    tile(990, width - 20, 16, 32, height - 32)
+    for number, right, bottom in ((991, 0, 0), (992, 1, 0), (993, 0, 1), (994, 1, 1)):
+        tile(number, right * (width - 32), bottom * (height - 32), 32, 32)
+    tile(995, 0, 5, width, 32)
+    tile(996, 0, 7, 32, 32)
+    tile(997, width - 32, 7, 32, 32)
+    return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
+
+
+def cut_button(newer, number, width, height):
+    """
+    A button of the newer cache at a smaller size: as much of its left and of its right as fits, and of its top and its
+    bottom. The see-through edge around the button is left out.
+    """
+    _, _, frame = newer_frame(newer, number)
+    if width > frame["width"] or height > frame["height"]:
+        raise SystemExit(f"sprite {number} is {frame['width']}x{frame['height']}, it cannot be cut to {width}x{height}")
+
+    def kept(size, full):
+        return [*range((size + 1) // 2), *range(full - size // 2, full)]
+
+    columns = kept(width, frame["width"])
+    pixels = [frame["pixels"][row * frame["width"] + column]
+              for row in kept(height, frame["height"]) for column in columns]
+    return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
+
+
+def generated(newer, name):
+    """The size and the frame of a sheet that the packer draws itself, or `None` for any other name."""
+    for start, draw in ((FRAME_SHEET, window_frame), (SLOT_SHEET, slot_frame), (CUT_SHEET, cut_button)):
+        if name.startswith(start):
+            *numbers, size = name[len(start):].split("_")
+            width, height = (int(number) for number in size.split("x"))
+            return width, height, draw(newer, *(int(number) for number in numbers), width, height)
+    return None
+
+
+def window_frame(newer, width, height):
+    """
+    A window of Old School as one frame: the background, the four corners, the four edges and the line under the title,
+    each tiled from the top left of its box, as client script 228 of the newer cache puts them together.
+    """
+    if width < 50 or height < 60:
+        raise SystemExit(f"a window of {width}x{height} is too small for its corners, it needs 50x60")
+    pixels, tile = canvas(newer, width, height)
 
     tile(297, 1, 1, width - 2, height - 2)
     for number, right, bottom in ((310, 0, 0), (311, 1, 0), (312, 0, 1), (313, 1, 1)):

@@ -221,13 +221,29 @@ class SharedPartsTest(unittest.TestCase):
         cache = FakeCache()
         interfaces = pack.number_screens([Interface("a", parts=[window(100, 80, "A")]),
                                           Interface("b", parts=[window(100, 80, "B")])])
-        self.assertEqual([(100, 80)], pack.frame_sizes(interfaces))
+        self.assertEqual(["ge_frame_100x80"], pack.drawn_sheets(interfaces))
         pack.pack(cache, FakeNewer(), {}, interfaces)
         media = read_archive(cache.read(0, 4))
         width, height, frame = sprites.read_sheet(media, "ge_frame_100x80", 0, name_hash)
         self.assertEqual((100, 80, 100, 80), (width, height, frame["width"], frame["height"]))
         # Every sprite of the fake cache is one red pixel, so the tiled background fills all inside the outer pixel.
         self.assertEqual((0xff0000, 255), frame["pixels"][40 * 100 + 50])
+
+    def test_a_slot_frame_and_a_cut_button_get_sheets_of_their_names(self):
+        cache = FakeCache()
+        interfaces = pack.number_screens([Interface("a", parts=[
+            Sprite("slot", 0, 0, 115, 110, sprite="ge_slot_115x110,0"),
+            Sprite("button", 0, 0, 1, 1, sprite="ge_cut_812_1x1,0"),
+        ])])
+        pack.pack(cache, FakeNewer(), {}, interfaces)
+        media = read_archive(cache.read(0, 4))
+        width, height, _ = sprites.read_sheet(media, "ge_slot_115x110", 0, name_hash)
+        self.assertEqual((115, 110), (width, height))
+        self.assertEqual([(0xff0000, 255)], sprites.read_sheet(media, "ge_cut_812_1x1", 0, name_hash)[2]["pixels"])
+
+    def test_a_button_that_is_cut_larger_than_it_is_stops(self):
+        with self.assertRaisesRegex(SystemExit, "cannot be cut"):
+            sprites.cut_button(FakeNewer(), 812, 2, 1)
 
     def test_a_window_smaller_than_its_corners_stops(self):
         for width, height in ((49, 80), (100, 59)):

@@ -208,17 +208,17 @@ def write_archive_checked(cache, file, files):
     return len(archive)
 
 
-def frame_sizes(interfaces):
-    """The sizes of the window frames that the interfaces show, each once."""
-    names = (widget.get("sprite", "") for numbered in interfaces for _, _, widget in numbered)
-    sizes = (name[len(sprites.FRAME_SHEET):].split(",")[0] for name in names if name.startswith(sprites.FRAME_SHEET))
-    return sorted({tuple(int(number) for number in size.split("x")) for size in sizes})
+def drawn_sheets(interfaces):
+    """The names of the sheets that the packer draws itself and the interfaces show, each once."""
+    starts = (sprites.FRAME_SHEET, sprites.SLOT_SHEET, sprites.CUT_SHEET)
+    names = (widget.get("sprite", "").split(",")[0] for numbered in interfaces for _, _, widget in numbered)
+    return sorted({name for name in names if name.startswith(starts)})
 
 
 def pack(cache, newer, sheets, interfaces):
     """
     Changes the cache in memory, with the interfaces as `number_screens` returns them. Adds the sheets, and one for each
-    size of window frame that an interface shows. Returns the sizes of the archives that it wrote, by their number.
+    drawn sheet that an interface shows. Returns the sizes of the archives that it wrote, by their number.
     """
     media = read_archive(cache.read(0, MEDIA))
     for name, numbers in sheets.items():
@@ -231,9 +231,9 @@ def pack(cache, newer, sheets, interfaces):
             width, height = max(width, w), max(height, h)
             frames.extend(listed)
         sprites.add_sheet(media, name, width, height, frames, BACKGROUND, name_hash)
-    for width, height in frame_sizes(interfaces):
-        sprites.add_sheet(media, f"{sprites.FRAME_SHEET}{width}x{height}", width, height,
-                          [sprites.window_frame(newer, width, height)], BACKGROUND, name_hash)
+    for name in drawn_sheets(interfaces):
+        width, height, frame = sprites.generated(newer, name)
+        sprites.add_sheet(media, name, width, height, [frame], BACKGROUND, name_hash)
     sizes = {MEDIA: write_archive_checked(cache, MEDIA, media)}
     if interfaces:
         archive = read_archive(cache.read(0, INTERFACES))
@@ -272,7 +272,7 @@ def main():
     sizes = pack(cache, NewerCache(arguments.newer), screens.SHEETS, packed)
     cache.write_zip(arguments.out)
     write_numbers(arguments.numbers, interfaces, known)
-    print(f"added {len(screens.SHEETS) + len(frame_sizes(packed))} sprite sheets and {len(packed)} interfaces, "
+    print(f"added {len(screens.SHEETS) + len(drawn_sheets(packed))} sprite sheets and {len(packed)} interfaces, "
           + ", ".join(f"archive {file} has {size} of {MOST_BYTES} bytes" for file, size in sorted(sizes.items())))
 
 
