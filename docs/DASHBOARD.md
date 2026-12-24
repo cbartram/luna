@@ -235,8 +235,23 @@ writes more than 100 lines in that time loses some, and the page says how many.
 
 ### Economy
 
-`#/economy` shows the last 24 hours or 7 days: which prices rose and fell the most, what is traded the most, the last
-trades, how many coins there are, and how wealth is spread over the bots.
+`#/economy` shows the last 24 hours or 7 days of the Grand Exchange and of trades by hand. The two have the same two
+colors all over the page.
+
+* **Numbers at the top:** trades and their value, open offers, the coins and goods that offers of bots hold, the part of
+  ended offers that filled, the median time to fill, and the tax removed (only while the tax is on or when some was
+  removed). Each says how it changed, where the records reach back far enough to compare.
+* **Volume over time:** the value traded for each hour.
+* **Items on the exchange**, to sort by any column and to search: best buy and sell price, the gap between them, wanted,
+  on offer, traded, value, last price, guide price and its change. The first 100 are shown.
+* **Wanted, and nobody sells** and **For sale, without a buyer**, the latest 40 trades, and who trades the most on the
+  exchange with their profit.
+* Which prices rose and fell the most, every item with a price, how many coins there are, and how wealth is spread over
+  the bots.
+
+The time, both searches and the sorting are in the address. A line at the top says when the exchange is off or nothing
+was traded on it, and from when on its numbers are complete. The numbers come from `/api/exchange`,
+`/api/exchange/items` and `/api/economy`.
 
 Search for any item with a price by parts of its name, or click one anywhere on the page. **The page of an item**,
 `#/item?id=453`, shows:

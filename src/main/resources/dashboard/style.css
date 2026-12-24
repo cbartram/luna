@@ -13,6 +13,8 @@
   --error: #ff9d9d;
   --warning: #fbb315;
   --chosen: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  --exchange: #338ced;
+  --hand: #f2a600;
   --track: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --lit: color-mix(in srgb, var(--warning) 40%, var(--surface));
   --side: 1.25rem;
@@ -2820,13 +2822,14 @@ progress.boss-health::-moz-progress-bar {
   font-size: inherit;
 }
 
-#item-search {
+.find {
   width: 100%;
   margin-bottom: 0.6rem;
   background: var(--well);
 }
 
-#items-note {
+#items-note,
+#exchange-items-note {
   margin-bottom: 0.4rem;
 }
 
@@ -2840,6 +2843,7 @@ progress.boss-health::-moz-progress-bar {
   gap: 0.5rem;
 }
 
+.facts,
 #item-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
@@ -2849,6 +2853,7 @@ progress.boss-health::-moz-progress-bar {
   list-style: none;
 }
 
+.facts .value,
 #item-facts .value {
   font-size: 1.25rem;
   font-weight: 650;
@@ -2863,6 +2868,113 @@ progress.boss-health::-moz-progress-bar {
 
 .chart-plot .bar {
   fill: var(--accent);
+}
+
+.chart-plot .stacked-bar {
+  fill: var(--mark);
+}
+
+/* A time from before the records. */
+.chart-plot .unrecorded {
+  fill: color-mix(in srgb, var(--soft-ink) 9%, transparent);
+}
+
+.mark.unrecorded {
+  background: color-mix(in srgb, var(--soft-ink) 25%, transparent);
+}
+
+#latest-panel:has(+ #traders-panel[hidden]) {
+  grid-column: 1 / -1;
+}
+
+#exchange-facts {
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+}
+
+#exchange-facts h3 {
+  margin-bottom: 0.2rem;
+  color: var(--soft-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+#exchange-facts .since-before {
+  font-variant-numeric: tabular-nums;
+}
+
+.notice {
+  margin-bottom: 0.75rem;
+}
+
+/* Trades on the exchange and by hand have these two colors all over the page. */
+.kind {
+  white-space: nowrap;
+}
+
+.kind::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.3rem;
+  border-radius: 0.15rem;
+}
+
+.kind.exchange::before {
+  background: var(--exchange);
+}
+
+.kind.hand::before {
+  background: var(--hand);
+}
+
+.rows .kind {
+  margin-right: 0.2rem;
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+}
+
+.grid th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+}
+
+.grid th button:hover {
+  background: none;
+  color: var(--ink);
+}
+
+.grid th[aria-sort='ascending'] button::after {
+  content: ' \25B2';
+  content: ' \25B2' / '';
+}
+
+.grid th[aria-sort='descending'] button::after {
+  content: ' \25BC';
+  content: ' \25BC' / '';
+}
+
+.grid .named {
+  min-width: 9rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The name stays while the numbers are scrolled sideways. */
+#exchange-items .grid .named {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+}
+
+#exchange-items .grid td.named {
+  z-index: 1;
+}
+
+#exchange-items .grid thead .named {
+  z-index: 2;
 }
 
 .chart-plot .with-bars {

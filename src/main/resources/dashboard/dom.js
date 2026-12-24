@@ -81,7 +81,7 @@ export class LiveList {
   /**
    * @param parent The element that holds the list and nothing else.
    * @param keyOf Reads what tells an entry apart from the others. It gets the entry and its index.
-   * @param make Makes an empty row, which has an `element` and a method `update(entry, time)`.
+   * @param make Makes an empty row for an entry, which has an `element` and a method `update(entry, time)`.
    */
   constructor(parent, keyOf, make) {
     this.#parent = parent;
@@ -102,7 +102,7 @@ export class LiveList {
         // The same line can be there twice.
         key += '+';
       }
-      const row = this.#rows.get(key) ?? this.#make();
+      const row = this.#rows.get(key) ?? this.#make(entry);
       row.update(entry, time);
       rows.set(key, row);
     });

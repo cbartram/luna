@@ -3,9 +3,9 @@ import {test} from 'node:test';
 import {addressOfItem, readAddress} from '../../main/resources/dashboard/address.js';
 import {tripOf, tripsOf} from '../../main/resources/dashboard/bosses.js';
 import {barsOf, rangeOf} from '../../main/resources/dashboard/chart.js';
-import {search} from '../../main/resources/dashboard/economy.js';
 import {GroupedLayout, around, circlesOf, feelingsByPersonality, relationsOf, viewOf} from '../../main/resources/dashboard/graph.js';
 import {pricesOver, trendOf, volumeOver} from '../../main/resources/dashboard/item.js';
+import {search} from '../../main/resources/dashboard/words.js';
 
 test('an item has an address', () => {
   const {view, asked} = readAddress(addressOfItem(453));

@@ -1,4 +1,4 @@
-import {addressOf, arrange, create, setText} from './dom.js';
+import {addressOf, arrange, compareText, create, setText} from './dom.js';
 
 /**
  * A plain table. A row keeps its elements while its key is there.
@@ -15,22 +15,93 @@ export class Grid {
 
   #rows = new Map();
 
+  #headers;
+
+  #sorting;
+
+  /**
+   * The column that it is sorted by and whether the order is turned around.
+   */
+  #sortedBy;
+
+  #descending;
+
   /**
    * @param parent The element for the table.
    * @param keyOf Reads what tells an entry apart from the others.
    * @param columns The columns from left to right. Each has a `title` and either a `text`, which writes the entry, or a
    *     `make`, which makes something with an `element` and a method `update(entry)`. `number` puts it on the right,
-   *     `wide` lets its text take more than one line, and `hint` says more about the entry.
+   *     `wide` lets its text take more than one line, and `hint` says more about the entry. A column with a `sort` name
+   *     and a `value` can be sorted by, and `named` marks the column that names the entry.
    * @param none What to say while there are no entries.
+   * @param sorting Makes the titles buttons. Its `column` and `descending` are the order before somebody chooses one,
+   *     and `sorted` is called after somebody did.
    */
-  constructor(parent, keyOf, columns, none) {
+  constructor(parent, keyOf, columns, none, sorting) {
     this.#keyOf = keyOf;
     this.#columns = columns;
     this.#none = create('p', {className: 'soft', hidden: true}, none);
-    const head = create('tr', {}, ...columns.map(column =>
-        create('th', {scope: 'col', className: classOf(column)}, column.title)));
+    this.#sorting = sorting;
+    this.#headers = columns.map(column => {
+      let title = column.title;
+      if (sorting && column.sort) {
+        title = create('button', {type: 'button'}, column.title);
+        title.addEventListener('click', () => {
+          this.#sortBy(column);
+          sorting.sorted();
+        });
+      }
+      return create('th', {scope: 'col', className: classOf(column)}, title);
+    });
+    const head = create('tr', {}, ...this.#headers);
+    this.order = '';
     parent.append(create('div', {className: 'grid-frame'},
         create('table', {className: 'grid'}, create('thead', {}, head), this.#body)), this.#none);
+  }
+
+  /**
+   * The name of the column that it is sorted by, after a minus if the order is turned around. It is empty for the order
+   * that it begins with.
+   */
+  get order() {
+    const {column, descending} = this.#sorting ?? {};
+    return this.#sortedBy === undefined || this.#sortedBy.sort === column && this.#descending === descending ? ''
+        : (this.#descending ? '-' : '') + this.#sortedBy.sort;
+  }
+
+  set order(order) {
+    if (!this.#sorting) {
+      return;
+    }
+    const chosen = this.#columns.find(column => column.sort === order.replace(/^-/, ''));
+    this.#sortedBy = chosen ?? this.#columns.find(column => column.sort === this.#sorting.column);
+    this.#descending = chosen ? order.startsWith('-') : this.#sorting.descending;
+    this.#showOrder();
+  }
+
+  /**
+   * Puts entries into the chosen order.
+   */
+  sorted(entries) {
+    return sortedBy(entries, this.#sortedBy.value, this.#descending);
+  }
+
+  /**
+   * Sorts by a column, or turns the order around if it is the chosen one. Numbers begin with the largest.
+   */
+  #sortBy(column) {
+    this.#descending = column === this.#sortedBy ? !this.#descending : column.number === true;
+    this.#sortedBy = column;
+    this.#showOrder();
+  }
+
+  #showOrder() {
+    this.#columns.forEach((column, index) => {
+      if (column.sort) {
+        this.#headers[index].ariaSort = column !== this.#sortedBy ? 'none'
+            : this.#descending ? 'descending' : 'ascending';
+      }
+    });
   }
 
   show(entries) {
@@ -74,8 +145,25 @@ export class Grid {
   }
 }
 
-function classOf({number, wide}) {
-  return [number && 'number', wide && 'wide'].filter(Boolean).join(' ');
+/**
+ * Sorts entries by a value, which is a text or a number. Entries without one come last in both directions, and equal
+ * ones keep their order.
+ */
+export function sortedBy(entries, value, descending) {
+  return [...entries].sort((a, b) => {
+    const left = value(a);
+    const right = value(b);
+    let order = (left === undefined) - (right === undefined);
+    if (order === 0 && left !== undefined) {
+      order = typeof left === 'number' ? left - right : compareText(left, right);
+      order = descending ? -order : order;
+    }
+    return order;
+  });
+}
+
+function classOf({number, wide, named}) {
+  return [number && 'number', wide && 'wide', named && 'named'].filter(Boolean).join(' ');
 }
 
 /**

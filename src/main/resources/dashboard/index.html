@@ -284,19 +284,50 @@
         <div id="economy-spans" class="choices" role="group" aria-label="How far back"></div>
         <p id="prices-since" class="soft"></p>
       </div>
+      <p id="exchange-state" class="notice" role="status" hidden></p>
+      <p id="exchange-since" class="soft notice" hidden></p>
+      <ul id="exchange-facts" class="facts" hidden></ul>
       <div class="insight-columns">
+        <section id="volume-panel" class="panel whole" hidden>
+          <h3>Volume over time</h3>
+          <p class="soft">The value traded for each hour.</p>
+          <p id="volume-none" class="soft" hidden>No trade in this time.</p>
+          <div id="volume-chart"></div>
+        </section>
+        <section id="items-panel" class="panel whole" hidden>
+          <h3>Items on the exchange</h3>
+          <input id="exchange-search" class="find" type="search" aria-label="Find an item on the exchange"
+                 placeholder="Find an item on the exchange" autocomplete="off" spellcheck="false">
+          <p id="exchange-items-note" class="soft" role="status"></p>
+          <div id="exchange-items"></div>
+        </section>
+        <section id="wanted-panel" class="panel" hidden>
+          <h3>Wanted, and nobody sells</h3>
+          <p class="soft">Items with buy offers only, the most coins first.</p>
+          <div id="wanted"></div>
+        </section>
+        <section id="offered-panel" class="panel" hidden>
+          <h3>For sale, without a buyer</h3>
+          <p class="soft">Items with sell offers only, the most coins first.</p>
+          <div id="offered"></div>
+        </section>
+        <section id="latest-panel" class="panel">
+          <h3>Latest trades</h3>
+          <ol id="latest-trades" class="rows tall"></ol>
+        </section>
+        <section id="traders-panel" class="panel" hidden>
+          <h3>Who trades the most</h3>
+          <p class="soft">On the exchange, by value.</p>
+          <div id="traders"></div>
+        </section>
         <section class="panel"><h3>Prices that rose</h3><div id="risen"></div></section>
         <section class="panel"><h3>Prices that fell</h3><div id="fallen"></div></section>
-        <section class="panel">
-          <h3>Items</h3>
-          <input id="item-search" type="search" aria-label="Find an item" placeholder="Find an item" autocomplete="off"
+        <section class="panel whole">
+          <h3>All items</h3>
+          <input id="item-search" class="find" type="search" aria-label="Find an item" placeholder="Find an item" autocomplete="off"
                  spellcheck="false">
           <p id="items-note" class="soft" role="status"></p>
           <div id="traded"></div>
-        </section>
-        <section class="panel">
-          <h3>Last trades</h3>
-          <ol id="latest-trades" class="rows tall"></ol>
         </section>
         <section id="coins-chart" class="panel"><h3>Coins in the world</h3></section>
         <section class="panel">

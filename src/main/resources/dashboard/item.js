@@ -1,6 +1,6 @@
 import {TimeChart, momentOf} from './chart.js';
 import {LiveList, create, setText} from './dom.js';
-import {Change, Trade} from './economy.js';
+import {Change, Trade} from './trade.js';
 import {compact, number} from './format.js';
 import {ItemIcon} from './icons.js';
 import {InsightPage} from './insight.js';

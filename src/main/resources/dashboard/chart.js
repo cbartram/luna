@@ -5,6 +5,8 @@ const HOUR_MILLIS = 3_600_000;
 
 const DAY_MILLIS = 24 * HOUR_MILLIS;
 
+const NOT_RECORDED = 'Not recorded';
+
 /**
  * Finds a round number at or above a value that divides into four equal steps.
  */
@@ -95,10 +97,13 @@ function dotsOf(values, height) {
 
 /**
  * Draws a bar around the place of each value above 0, which leaves a gap to its neighbors.
+ *
+ * @param floor Where each bar begins, if it stands on another one.
  */
-export function barsOf(values, top) {
-  return values.map((value, place) => value ? `M${place - 0.4} 100V${Math.round(1e4 * (1 - value / top)) / 100}h0.8V100Z` : '')
-      .join('');
+export function barsOf(values, top, floor = []) {
+  const at = value => Math.round(1e4 * (1 - value / top)) / 100;
+  return values.map((value, place) => value > (floor[place] ?? 0)
+      ? `M${place - 0.4} ${at(floor[place] ?? 0)}V${at(value)}h0.8V${at(floor[place] ?? 0)}Z` : '').join('');
 }
 
 /**
@@ -154,6 +159,11 @@ export class TimeChart {
 
   #shown;
 
+  /**
+   * Whether a time that does not fit under the chart is left out.
+   */
+  #fit = false;
+
   #pointed;
 
   #focused;
@@ -168,7 +178,8 @@ export class TimeChart {
     for (const type of ['pointerdown', 'pointermove']) {
       this.#plot.addEventListener(type, event => {
         const {left, width} = this.#plot.getBoundingClientRect();
-        this.#pointed = Math.round((event.clientX - left) / width * (this.#shown.places - 1));
+        const {places, pad} = this.#shown;
+        this.#pointed = Math.round((event.clientX - left) / width * (places - 1 + 2 * pad) - pad);
         this.#mark();
       });
     }
@@ -193,6 +204,9 @@ export class TimeChart {
       }
     });
     this.#details.addEventListener('toggle', () => this.#fillTable());
+    if (globalThis.ResizeObserver) {
+      new ResizeObserver(() => this.#fitTimes()).observe(this.#times);
+    }
   }
 
   /**
@@ -204,20 +218,29 @@ export class TimeChart {
    *     for each place, or null where nothing is known. `more(place)` can return further lines for the readout.
    *     A series that is `dotted` is a dot for each value instead of a line.
    * @param fitted Whether the scale may begin above 0, which only lines can do.
-   * @param bars Whether each value is a bar instead of a point of a line. There is only one series then.
+   * @param bars Whether each value is a bar instead of a point of a line. There is only one series then, unless they are
+   *     stacked.
    * @param stacked Whether they lie on top of each other, from the first one up.
    * @param starts When the server started, in epoch milliseconds.
+   * @param unrecorded How many places at the start are from before the records. They are shaded, and what has no value
+   *     there is written as not recorded.
+   * @param fitTimes Whether to leave out a time that would be cut off at an end of the chart.
    * @param text Writes a value.
    * @param scale Writes a value beside the chart.
    */
-  show({name, from, seconds, places, series, stacked = false, fitted = false, bars = false, starts = [], text, scale = text}) {
-    const layers = stacked ? stack(series.map(({values}) => values)) : [];
+  show({name, from, seconds, places, series, stacked = false, fitted = false, bars = false, starts = [], unrecorded = 0,
+    fitTimes = false, text, scale = text}) {
+    // A bar that is missing leaves those above it standing.
+    const layers = stacked ? stack(series.map(({values}) => bars ? values.map(value => value ?? 0) : values)) : [];
     const all = (stacked ? layers.at(-1)?.top ?? [] : series.flatMap(({values}) => values)).filter(value => value !== null);
     const {bottom, top} = fitted ? rangeOf(all) : {bottom: 0, top: roundTop(Math.max(0, ...all))};
     const height = top - bottom;
     // A value stands at the time its step begins, so the last one is at the right edge.
     const until = from + (places - 1) * seconds * 1000;
-    this.#shown = {name, from, seconds, places, series, text};
+    // Stacked bars have room for half a bar at each end.
+    const pad = stacked && bars ? 0.5 : 0;
+    this.#shown = {name, from, seconds, places, pad, unrecorded, series, text};
+    this.#fit = fitTimes;
     this.#none.hidden = all.length > 0;
     this.#details.hidden = all.length === 0;
 
@@ -226,15 +249,17 @@ export class TimeChart {
       const mark = create('span', {className: `mark${dashed ? ' dashed' : ''}${dotted ? ' dot' : ''}${stacked ? ' area' : ''}`});
       mark.style.setProperty('--mark', color);
       return create('li', {}, mark, name);
-    }));
+    }), ...unrecorded > 0 ? [create('li', {}, create('span', {className: 'mark area unrecorded'}), NOT_RECORDED)] : []);
 
     this.#drawing.classList.toggle('with-bars', bars);
-    this.#drawing.setAttribute('viewBox', `0 0 ${places - 1} 100`);
+    this.#drawing.setAttribute('viewBox', `${pad === 0 ? 0 : -pad} 0 ${places - 1 + 2 * pad} 100`);
     this.#drawing.replaceChildren(
-        ...[0, 25, 50, 75, 100].map(y => svg('path', {class: 'rule', d: `M0 ${y}L${places - 1} ${y}`})),
+        ...unrecorded > 0 ? [svg('path', {class: 'unrecorded', d: `M${-pad} 0H${unrecorded - 0.5}V100H${-pad}Z`})] : [],
+        ...[0, 25, 50, 75, 100].map(y => svg('path', {class: 'rule', d: `M${pad === 0 ? 0 : -pad} ${y}L${places - 1 + pad} ${y}`})),
         ...series.map(({values, color, dashed, dotted}, index) => {
           const above = values.map(value => value === null ? null : value - bottom);
-          const path = svg('path', stacked ? {class: 'layer', d: band(layers[index], places, top)}
+          const path = svg('path', stacked && bars ? {class: 'stacked-bar', d: barsOf(layers[index].top, top, layers[index].floor)}
+              : stacked ? {class: 'layer', d: band(layers[index], places, top)}
               : bars ? {class: 'bar', d: barsOf(values, top)}
                   : dotted ? {class: 'line dotted', d: dotsOf(above, height)}
                       : {class: dashed ? 'line dashed' : 'line', d: withDots(outline(above, places, height).line)});
@@ -243,12 +268,13 @@ export class TimeChart {
         }));
     this.#scale.replaceChildren(...[4, 3, 2, 1, 0].map(quarter => create('span', {}, scale(bottom + height * quarter / 4))));
 
-    const leftOf = time => `${100 * (time - from) / (until - from)}%`;
+    const leftOf = time => `${100 * ((time - from) / (seconds * 1000) + pad) / (places - 1 + 2 * pad)}%`;
     this.#times.replaceChildren(...timesBetween(from, until).map(({time, text}) => {
       const element = create('span', {}, text);
       element.style.left = leftOf(time);
       return element;
     }));
+    this.#fitTimes();
     this.#starts.replaceChildren(...starts.filter(time => time >= from).map(time => {
       const element = create('span', {title: `Server started ${momentOf(time)}`});
       element.style.left = leftOf(Math.min(time, until));
@@ -261,10 +287,22 @@ export class TimeChart {
   }
 
   /**
+   * Hides the times that would be cut off, if that was asked for.
+   */
+  #fitTimes() {
+    const width = this.#times.clientWidth;
+    for (const time of this.#times.children) {
+      const half = time.offsetWidth / 2;
+      time.style.visibility = this.#fit && width > 0 && (time.offsetLeft < half || time.offsetLeft > width - half)
+          ? 'hidden' : '';
+    }
+  }
+
+  /**
    * Shows the values of the time under the pointer or the keyboard.
    */
   #mark() {
-    const {from, seconds, places, series, text} = this.#shown;
+    const {from, seconds, places, pad, unrecorded, series, text} = this.#shown;
     const chosen = this.#pointed ?? this.#focused;
     const hidden = chosen === undefined;
     this.#cursor.hidden = this.#tip.hidden = hidden;
@@ -273,17 +311,20 @@ export class TimeChart {
     }
     const place = Math.min(places - 1, Math.max(0, chosen));
     const known = series.some(({values}) => values[place] !== null);
-    this.#cursor.style.left = `${100 * place / (places - 1)}%`;
-    this.#tip.style.setProperty('--at', place / (places - 1));
+    const before = place < unrecorded;
+    const at = (place + pad) / (places - 1 + 2 * pad);
+    this.#cursor.style.left = `${100 * at}%`;
+    this.#tip.style.setProperty('--at', at);
     this.#tip.classList.toggle('before', place > places / 2);
     this.#tip.replaceChildren(create('p', {className: 'soft'}, momentOf(from + place * seconds * 1000)),
-        ...known ? series.toReversed().filter(({values}) => values[place] !== null).flatMap(
+        ...known ? series.toReversed().filter(({values}) => before || values[place] !== null).flatMap(
             ({name, color, values, more}) => {
               const mark = create('span', {className: 'mark area'});
               mark.style.setProperty('--mark', color);
-              return [create('p', {}, mark, name, create('strong', {}, text(values[place]))),
-                ...(more?.(place) ?? []).map(line => create('p', {className: 'soft more'}, line))];
-            }) : [create('p', {}, 'Nothing is known')]);
+              const missing = values[place] === null;
+              return [create('p', {}, mark, name, create('strong', {}, missing ? NOT_RECORDED : text(values[place]))),
+                ...(missing ? [] : more?.(place) ?? []).map(line => create('p', {className: 'soft more'}, line))];
+            }) : [create('p', {}, before ? NOT_RECORDED : 'Nothing is known')]);
   }
 
   /**
@@ -293,13 +334,13 @@ export class TimeChart {
     if (!this.#details.open || this.#shown === undefined) {
       return;
     }
-    const {from, seconds, places, series, text} = this.#shown;
+    const {from, seconds, places, unrecorded, series, text} = this.#shown;
     const rows = [];
     for (let place = places - 1; place >= 0; place--) {
-      if (series.some(({values}) => values[place] !== null)) {
+      if (place < unrecorded || series.some(({values}) => values[place] !== null)) {
         rows.push(create('tr', {}, create('th', {scope: 'row'}, momentOf(from + place * seconds * 1000)),
             ...series.map(({values}) => create('td', {className: 'number'},
-                values[place] === null ? '' : text(values[place])))));
+                values[place] !== null ? text(values[place]) : place < unrecorded ? NOT_RECORDED : ''))));
       }
     }
     this.#table.replaceChildren(create('thead', {}, create('tr', {}, create('th', {scope: 'col'}, 'From'),

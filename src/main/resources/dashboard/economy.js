@@ -1,19 +1,18 @@
-import {addressOfItem} from './address.js';
 import {Spark, TimeChart, momentOf} from './chart.js';
-import {LiveList, addressOf, create, setText} from './dom.js';
-import {ago, compact, number} from './format.js';
+import {LiveList, setText} from './dom.js';
+import {ExchangeView, latestOf} from './exchange.js';
+import {compact, number} from './format.js';
 import {Bars, Grid} from './grid.js';
-import {ItemIcon} from './icons.js';
 import {InsightPage, ask} from './insight.js';
 import {SpanChoice} from './spans.js';
+import {Change, Deal, ItemName, Trade} from './trade.js';
+import {search} from './words.js';
 
 const REFRESH_SECONDS = 60;
 
 const HOUR_SECONDS = 3600;
 
 const HOUR_MILLIS = HOUR_SECONDS * 1000;
-
-const COINS = 995;
 
 /**
  * How many items a search shows.
@@ -40,17 +39,6 @@ export function hourly(samples, until, places, valueOf) {
 }
 
 /**
- * Finds items whose names have every word of a search. Those that start with it come first, and otherwise the order stays.
- */
-export function search(items, text) {
-  const wanted = text.trim().toLowerCase();
-  const words = wanted.split(/\s+/);
-  const found = items.filter(({name}) => words.every(word => name.toLowerCase().includes(word)));
-  const starts = ({name}) => name.toLowerCase().startsWith(wanted);
-  return [...found.filter(starts), ...found.filter(item => !starts(item))];
-}
-
-/**
  * Prices, trades and wealth.
  */
 export class EconomyPage extends InsightPage {
@@ -66,7 +54,7 @@ export class EconomyPage extends InsightPage {
   #fallen = this.#movers('#fallen', 'No price fell.');
 
   #traded = new Grid(this.find('#traded'), ({id}) => id, [
-    {title: 'Item', make: () => new ItemName()},
+    {title: 'Item', named: true, make: () => new ItemName()},
     {title: 'Price', number: true, text: ({price}) => price === undefined ? '' : compact(price),
       hint: ({price}) => price === undefined ? undefined : `${number(price)} coins`},
     {title: 'Change', make: () => new Change()},
@@ -87,7 +75,12 @@ export class EconomyPage extends InsightPage {
    */
   #problem;
 
-  #latest = new LiveList(this.find('#latest-trades'), ({time, trader}) => `${time} ${trader}`, () => new Trade());
+  #exchange = new ExchangeView(selector => this.find(selector), () => this.refresh());
+
+  #latest = new LiveList(this.find('#latest-trades'),
+      entry => entry.deal ? `${entry.time} ${entry.id} ${entry.seller} ${entry.buyer} ${entry.price}`
+          : `${entry.time} ${entry.trader}`,
+      entry => entry.deal ? new Deal() : new Trade());
 
   #coins = new TimeChart(this.find('#coins-chart'));
 
@@ -108,10 +101,11 @@ export class EconomyPage extends InsightPage {
   }
 
   get state() {
-    return {hours: this.#span.asked, search: this.#search.value.trim()};
+    return {hours: this.#span.asked, search: this.#search.value.trim(), ...this.#exchange.state};
   }
 
-  set state({hours, search = ''}) {
+  set state({hours, search = '', find, sort}) {
+    this.#exchange.state = {find, sort};
     if (search !== this.#search.value.trim()) {
       this.#search.value = search;
     }
@@ -122,9 +116,10 @@ export class EconomyPage extends InsightPage {
   }
 
   /**
-   * Also asks for the items again while somebody searches.
+   * Also asks about the exchange, and for the items again while somebody searches.
    */
   async load() {
+    this.#exchange.load(this.#span.hours);
     if (this.#search.value.trim() === '') {
       this.#items = undefined;
     } else {
@@ -149,6 +144,8 @@ export class EconomyPage extends InsightPage {
    */
   #showItems(traded) {
     const text = this.#search.value.trim();
+    // Without any trade, the note says so and there is no table to say it again.
+    this.find('#traded').hidden = text === '' && traded.length === 0;
     if (text === '') {
       this.#traded.show(traded);
       setText(this.find('#items-note'), traded.length === 0 ? 'No bot has traded in this time.'
@@ -166,7 +163,7 @@ export class EconomyPage extends InsightPage {
 
   #movers(selector, none) {
     return new Grid(this.find(selector), ({id}) => id, [
-      {title: 'Item', make: () => new ItemName()},
+      {title: 'Item', named: true, make: () => new ItemName()},
       {title: 'Price', number: true, text: ({price}) => compact(price),
         hint: ({before, price}) => `From ${number(before)} to ${number(price)} coins`},
       {title: 'Change', make: () => new Change()},
@@ -188,17 +185,20 @@ export class EconomyPage extends InsightPage {
     this.#risen.show(risen);
     this.#fallen.show(fallen);
     this.#showItems(traded);
-    this.#latest.show(latest, time);
+    const {market} = this.#exchange;
+    this.#latest.show(market === undefined ? latest : latestOf(market.latest, latest), time);
+    this.#exchange.render();
 
     const until = Math.floor(time / HOUR_MILLIS) * HOUR_MILLIS + HOUR_MILLIS;
     this.#coins.show({
       name: 'Coins in the world',
+      fitTimes: true,
       from: until - places * HOUR_MILLIS,
       seconds: HOUR_SECONDS,
       places,
       series: [
-        {name: 'Everything bots own', color: '#f2a600', values: hourly(coins, until, places, ({wealth}) => wealth)},
-        {name: 'Coins', color: '#338ced', values: hourly(coins, until, places, sample => sample.coins)},
+        {name: 'Everything bots own', color: '#a78bfa', values: hourly(coins, until, places, ({wealth}) => wealth)},
+        {name: 'Coins', color: '#2fb59a', values: hourly(coins, until, places, sample => sample.coins)},
       ],
       text: number,
       scale: compact,
@@ -217,84 +217,4 @@ export class EconomyPage extends InsightPage {
 
 function short(value) {
   return value >= 1000 && value < 1_000_000 ? `${value / 1000}K` : value >= 1_000_000 ? `${value / 1_000_000}M` : String(value);
-}
-
-/**
- * Writes by how much a price changed: +12%, or ×3.4 once it is more than twice as high.
- */
-export function changeOf(before, price) {
-  if (price > 2 * before) {
-    return `\u00d7${(price / before).toFixed(1)}`;
-  }
-  const change = 100 * (price - before) / before;
-  const text = Math.abs(change) < 10 ? Math.abs(change).toFixed(1) : String(Math.round(Math.abs(change)));
-  return `${change < 0 ? '\u2212' : '+'}${text}%`;
-}
-
-/**
- * By how much a price changed, with an arrow in the direction it went.
- */
-export class Change {
-
-  element = create('span', {className: 'change'});
-
-  /**
-   * @param entry Its `price` now and what it was `before`. Without one of them there is nothing to show.
-   */
-  update({price, before}) {
-    const known = price !== undefined && before !== undefined;
-    const way = !known || price === before ? 'same' : price > before ? 'up' : 'down';
-    this.element.className = `change ${way}`;
-    setText(this.element, !known ? '' : way === 'same' ? '0%' : changeOf(before, price));
-  }
-}
-
-/**
- * An item with its icon, which leads to its own page.
- */
-class ItemName {
-
-  #icon = new ItemIcon();
-
-  #name = create('a');
-
-  element = create('span', {className: 'item-name'}, this.#icon.element, this.#name);
-
-  update({id, name, amount = 1}) {
-    this.#icon.show({id, amount});
-    setText(this.#name, name);
-    this.#name.href = addressOfItem(id);
-  }
-}
-
-/**
- * One trade: who gave what to whom.
- */
-export class Trade {
-
-  #time = create('span', {className: 'time'});
-
-  #text = create('span', {className: 'text'});
-
-  element = create('li', {}, this.#time, this.#text);
-
-  #filled = false;
-
-  update({time, trader, partner, gave, got}, now) {
-    setText(this.#time, ago(now - time));
-    if (!this.#filled) {
-      this.#filled = true;
-      this.#text.append(create('a', {href: addressOf(trader)}, trader), ' gave ', ...listOf(gave), ' to ',
-          partner === undefined ? 'a player' : create('a', {href: addressOf(partner)}, partner), ' for ', ...listOf(got));
-    }
-  }
-}
-
-/**
- * Names the items of one side of a trade. All but coins are links.
- */
-function listOf(items) {
-  return items.length === 0 ? ['nothing'] : items.flatMap(({id, name, amount}, index) => [
-    index > 0 ? ', ' : '', amount === 1 ? '' : `${compact(amount)} `,
-    id === COINS ? name : create('a', {href: addressOfItem(id)}, name)]);
 }
