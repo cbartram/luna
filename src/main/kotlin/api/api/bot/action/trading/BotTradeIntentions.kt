@@ -11,6 +11,7 @@ import api.bot.action.BotPotionTrip
 import api.attr.Attr
 import game.bot.scripts.skills.AlchemyBotScript
 import api.bot.action.CombatLoadout
+import api.bot.script.BotHerbalist
 import api.bot.script.ProductionPlan
 import api.predef.ext.allSuitableFood
 import api.predef.ext.canUseWantedItem
@@ -408,6 +409,7 @@ object BotTradeIntentions {
      * Equipment candidates respect real requirements.
      */
     fun purchases(bot: Bot, now: Long = System.currentTimeMillis()): List<WantedItemDefinition> {
+        BotHerbalist.remember(bot)
         val result = LinkedHashMap<Int, WantedItemDefinition>()
         for ((id, plan) in supplyPlans(bot, now)) {
             val owned = bot.totalItemAmount(id)
@@ -562,6 +564,7 @@ object BotTradeIntentions {
         retained[DRAGON_SQUARE_SHIELD] = maxOf(retained[DRAGON_SQUARE_SHIELD] ?: 0, dragonShieldReserve(bot))
         retained.merge(CANNONBALL, CannonBotSupport.retainedAmmo(bot), ::maxOf)
         for ((id, amount) in PrayerBoneStock.reserves(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
+        for ((id, amount) in BotHerbalist.reserves(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotGearDemand.retained(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotPotionDemand.retainedStock(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotFoodDemand.retainedStock(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
@@ -628,7 +631,8 @@ object BotTradeIntentions {
      * Rechecks newly requested supplies during a suspended sale without rebuilding every equipment layout.
      */
     fun supplyTarget(bot: Bot, id: Int): Int = maxOf(supplyPlans(bot, System.currentTimeMillis())[id]?.target ?: 0,
-        BotPotionDemand.retainedStock(bot)[id] ?: 0, BotFoodDemand.retained(bot, id), PrayerBoneStock.reserve(bot, id))
+        BotPotionDemand.retainedStock(bot)[id] ?: 0, BotFoodDemand.retained(bot, id), PrayerBoneStock.reserve(bot, id),
+        BotHerbalist.reserves(bot)[id] ?: 0)
 
     /**
      * Reads one live sale reserve without copying or pruning the entire activity-supply map.
@@ -644,7 +648,8 @@ object BotTradeIntentions {
             BotSeasonalItems.reserve(bot, id),
             BotPotionDemand.retainedStock(bot)[id] ?: 0, BotFoodDemand.retained(bot, id),
             activeProductionPlan(bot, now)?.let { productionTarget(it, id) } ?: 0,
-            explicitSupplyPlan(bot, id)?.target ?: 0, PrayerBoneStock.reserve(bot, id))
+            explicitSupplyPlan(bot, id)?.target ?: 0, PrayerBoneStock.reserve(bot, id),
+            BotHerbalist.reserves(bot)[id] ?: 0)
         if (id == DRAGON_SQUARE_SHIELD) target = maxOf(target, dragonShieldReserve(bot))
         if (id == CANNONBALL) target = maxOf(target, CannonBotSupport.retainedAmmo(bot))
         val allocated = bot.scriptStack.findActive(AlchemyBotScript::class.java)

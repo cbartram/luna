@@ -6,6 +6,7 @@ import api.bot.action.trading.BotMarketExperience
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
 import api.bot.action.trading.NativeOutputDemand
+import api.bot.script.BotHerbalist
 import api.bot.script.ProductionRecipe
 import io.luna.game.model.mob.bot.Bot
 
@@ -20,7 +21,8 @@ internal class ProductionTrainingSupplies(private val bot: Bot) {
     private fun sources(id: Int): List<VisitQuote> = visits.getOrPut(id) {
         val guide = bot.world.economy.getPrice(id)
         val maximumAsk = if (guide > 0L)
-            BotMarketExperience.buy(bot, id, BotTradePrice.computePriceStrategy(bot).applyBuy(guide)) else 0L
+            BotHerbalist.highestBid(bot, id, guide,
+                BotMarketExperience.buy(bot, id, BotTradePrice.computePriceStrategy(bot).applyBuy(guide))) else 0L
         val order = compareBy<VisitQuote> { it.unitPrice }.thenBy { it.distance }
         val direct = NativeOutputDemand.traders(bot).mapNotNull { trader ->
             val offer = trader.profitGatheringSupply(id) ?: return@mapNotNull null

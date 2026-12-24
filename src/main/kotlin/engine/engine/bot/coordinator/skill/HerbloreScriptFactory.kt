@@ -2,6 +2,7 @@ package engine.bot.coordinator.skill
 
 import api.bot.action.BotSupplySources
 import api.bot.action.trading.BotCashBudget
+import api.bot.script.BotHerbalist
 import api.bot.script.InventoryBotScript
 import api.bot.script.BotScript
 import api.bot.zone.SubZone
@@ -36,7 +37,9 @@ import io.luna.game.model.mob.bot.Bot
 object HerbloreScriptFactory : SkillingScriptFactory(SKILL_HERBLORE) {
     override fun getTrainingScript(bot: Bot, level: Int, zones: MutableList<SubZone>): BotScript {
         val duration = getDuration(bot, skillId)
-        if (shouldUseDruidicFallback(bot, level)) return DruidicRitualBotScript(bot)
+        // Only herbalists shop for a whole step, everybody else goes straight for the quest.
+        if (shouldUseDruidicFallback(bot, level))
+            return BotHerbalist.supply(bot, duration)?.script ?: DruidicRitualBotScript(bot)
         getProductionScript(bot, level, true)?.let { return it }
         HerbGatheringScript.profitCandidate(bot, duration)?.let { return it }
         return IdentifyHerbBotScript(bot, Herb.GUAM_LEAF, duration)

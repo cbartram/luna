@@ -255,6 +255,9 @@ public final class WorldEconomy extends AbstractScheduledService {
         refreshLegacySeed(1048, 25, 400_000_000); // White partyhat
         refreshLegacySeed(1050, 160, 100_000_000); // Santa hat
         refreshLegacySeed(2422, 25, 500_000_000); // Alternate blue partyhat
+        for (int[] former : FormerHerbloreSeeds.PRICES) {
+            refreshLegacySeed(former[0], former[1]);
+        }
     }
 
     /**

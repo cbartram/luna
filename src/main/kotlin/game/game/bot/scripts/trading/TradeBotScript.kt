@@ -13,6 +13,7 @@ import api.bot.action.trading.BotTradeManager.tradeRequests
 import api.bot.action.trading.PlayerTradeAdvertisementMarket.Opportunity
 import api.bot.action.trading.PlayerTradeAdvertisementMarket.Pricing
 import api.bot.action.trading.PlayerTradeAdvertisementPolicy.Profile
+import api.bot.script.BotHerbalist
 import api.bot.script.BotScriptData
 import api.bot.script.BotScript
 import api.bot.script.ProductionPlan
@@ -89,6 +90,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * @property purchaseDeadline Optional absolute deadline for a targeted supply visit; zero keeps ordinary waits.
  * @property retryAt Optional earliest start for explicit callers; automatic retry cooldowns live on the bot.
  * @property saleTarget Optional exact commodity for a production sale; ordinary sale safeguards still apply.
+ * @property asking Whether a targeted purchase advertises for something that nobody was selling. Such a visit starts the
+ * same retry cooldown as an ordinary one.
  * @author lare96
  */
 class TradeBotScript(bot: Bot,
@@ -108,6 +111,7 @@ class TradeBotScript(bot: Bot,
                      private val fundedSale: NativeProductionSaleScript.SaleData? = null,
                      private val fundedRune: ProductionPlan? = null,
                      private val suppliesOnly: Boolean = false,
+                     private val asking: Boolean = false,
                      maximumPurchaseCoins: Int? = null) :
     ZonedBotScript(bot, duration, zone), SocialBotScript {
 
@@ -311,8 +315,9 @@ class TradeBotScript(bot: Bot,
             val price = quoted ?: run {
                 val guide = world.economy.getPrice(id)
                 if (guide <= 0) return null
-                BotMarketExperience.buy(bot, id, BotTradePrice.computePriceStrategy(bot).applyBuy(guide),
+                val ordinary = BotMarketExperience.buy(bot, id, BotTradePrice.computePriceStrategy(bot).applyBuy(guide),
                     limit?.maximumUnitPrice ?: Long.MAX_VALUE)
+                if (limit != null) ordinary else BotHerbalist.highestBid(bot, id, guide, ordinary)
             }
             val budget by lazy(LazyThreadSafetyMode.NONE) {
                 BotTradeManager.computeBudgetedCoinOffer(bot, BotTradePurpose.BUY, id,
@@ -432,6 +437,33 @@ class TradeBotScript(bot: Bot,
         }
         return null
     }
+
+    /**
+     * Whether this buying visit takes any of these Herblore goods: for the bot's own use, or because it trades in them.
+     */
+    internal fun asksForAny(ids: Collection<Int>): Boolean =
+        if (purpose == BotTradePurpose.MERCHANT_BUY) prepared &&
+            BotMerchantSpecialty.forBot(bot) == BotMerchantSpecialty.HERBS && ids.any(BotMerchantSpecialty.HERBS::accepts)
+        else wanted(ids) != null
+
+    /**
+     * The first of these goods that the bot is asking for right now for its own use and can pay for, or `null`.
+     */
+    internal fun wanted(ids: Collection<Int>): Int? {
+        val target = if (prepared && !negotiating) merchantPurchaseTarget()?.id else null
+        return ids.firstOrNull { it == target || profitGatheringPurchase(it) != null }
+    }
+
+    /**
+     * Whether the bot is buying herbs, secondaries or potions for its own use.
+     */
+    internal fun asksForHerblore(): Boolean =
+        purpose == BotTradePurpose.BUY && prepared && expected.any { HerbloreStock.isTraded(it.item.id) }
+
+    /**
+     * The time from which another seller may set out for this buyer, see [HerbloreStock.delivery].
+     */
+    internal var nextDeliveryAt = 0L
 
     internal fun fundedEssencePurchase(): BotTradeItem? {
         val plan = fundedRune ?: return null
@@ -1006,7 +1038,7 @@ class TradeBotScript(bot: Bot,
         if (reactivePlayer != null) return
         completedExposure?.let { BotMarketExperience.unsuccessful(bot, it) }
         completedExposure = null
-        if (ordinaryVisit) BotMarketCooldown.defer(bot, purpose)
+        if (ordinaryVisit || asking) BotMarketCooldown.defer(bot, purpose)
         if (suppliesOnly) return
         if (capacityBlocked) {
             storeOverflow()?.let { bot.scriptStack.push(it) }
@@ -2776,7 +2808,7 @@ class TradeBotScript(bot: Bot,
     }
 
     private fun hasExchangeStock(id: Int, amount: Int): Boolean {
-        if (ordinaryVisit && amount >= BotSupplyLots.MIN_LOT && BotSupplyLots.isSupply(id) &&
+        if (ordinaryVisit && amount >= BotSupplyLots.minimumLot(id) && BotSupplyLots.isSupply(id) &&
             BotTradeManager.canSellAsStack(itemDef(id))) return true
         val sale = fundedSale
         if (sale == null || sale.advertiseStock || sale.guard.itemId != id)

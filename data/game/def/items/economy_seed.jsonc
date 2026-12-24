@@ -217,317 +217,317 @@
   },
   {
     "id": 91, // Unfinished potion
-    "initial_price": 25,
+    "initial_price": 90,
     "initial_popularity": 5
   },
   {
     "id": 93, // Unfinished potion
-    "initial_price": 25,
+    "initial_price": 95,
     "initial_popularity": 5
   },
   {
     "id": 95, // Unfinished potion
-    "initial_price": 25,
+    "initial_price": 105,
     "initial_popularity": 5
   },
   {
     "id": 97, // Unfinished potion
-    "initial_price": 25,
+    "initial_price": 120,
     "initial_popularity": 5
   },
   {
     "id": 99, // Unfinished potion
-    "initial_price": 25,
+    "initial_price": 280,
     "initial_popularity": 5
   },
   {
     "id": 101, // Unfinished potion
-    "initial_price": 40,
+    "initial_price": 170,
     "initial_popularity": 5
   },
   {
     "id": 103, // Unfinished potion
-    "initial_price": 48,
+    "initial_price": 190,
     "initial_popularity": 5
   },
   {
     "id": 105, // Unfinished potion
-    "initial_price": 54,
+    "initial_price": 215,
     "initial_popularity": 5
   },
   {
     "id": 107, // Unfinished potion
-    "initial_price": 65,
+    "initial_price": 265,
     "initial_popularity": 5
   },
   {
     "id": 109, // Unfinished potion
-    "initial_price": 70,
+    "initial_price": 305,
     "initial_popularity": 5
   },
   {
     "id": 111, // Unfinished potion
-    "initial_price": 25,
+    "initial_price": 340,
     "initial_popularity": 5
   },
   {
     "id": 113, // Strength potion(4)
-    "initial_price": 28,
+    "initial_price": 250,
     "initial_popularity": 120
   },
   {
     "id": 115, // Strength potion(3)
-    "initial_price": 27,
+    "initial_price": 195,
     "initial_popularity": 80
   },
   {
     "id": 117, // Strength potion(2)
-    "initial_price": 26,
+    "initial_price": 140,
     "initial_popularity": 80
   },
   {
     "id": 119, // Strength potion(1)
-    "initial_price": 25,
+    "initial_price": 85,
     "initial_popularity": 80
   },
   {
     "id": 121, // Attack potion(3)
-    "initial_price": 27,
-    "initial_popularity": 80
-  },
-  {
-    "id": 123, // Attack potion(2)
-    "initial_price": 26,
-    "initial_popularity": 80
-  },
-  {
-    "id": 125, // Attack potion(1)
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 127, // Restore potion(3)
-    "initial_price": 88,
-    "initial_popularity": 80
-  },
-  {
-    "id": 129, // Restore potion(2)
-    "initial_price": 66,
-    "initial_popularity": 80
-  },
-  {
-    "id": 131, // Restore potion(1)
-    "initial_price": 44,
-    "initial_popularity": 80
-  },
-  {
-    "id": 133, // Defence potion(3)
-    "initial_price": 120,
-    "initial_popularity": 80
-  },
-  {
-    "id": 135, // Defence potion(2)
-    "initial_price": 90,
-    "initial_popularity": 80
-  },
-  {
-    "id": 137, // Defence potion(1)
-    "initial_price": 60,
-    "initial_popularity": 80
-  },
-  {
-    "id": 139, // Prayer potion(3)
-    "initial_price": 152,
-    "initial_popularity": 80
-  },
-  {
-    "id": 141, // Prayer potion(2)
-    "initial_price": 114,
-    "initial_popularity": 80
-  },
-  {
-    "id": 143, // Prayer potion(1)
-    "initial_price": 76,
-    "initial_popularity": 80
-  },
-  {
-    "id": 145, // Super attack(3)
-    "initial_price": 180,
-    "initial_popularity": 80
-  },
-  {
-    "id": 147, // Super attack(2)
     "initial_price": 135,
     "initial_popularity": 80
   },
   {
-    "id": 149, // Super attack(1)
-    "initial_price": 90,
-    "initial_popularity": 80
-  },
-  {
-    "id": 151, // Fishing potion(3)
-    "initial_price": 200,
-    "initial_popularity": 80
-  },
-  {
-    "id": 153, // Fishing potion(2)
-    "initial_price": 150,
-    "initial_popularity": 80
-  },
-  {
-    "id": 155, // Fishing potion(1)
+    "id": 123, // Attack potion(2)
     "initial_price": 100,
     "initial_popularity": 80
   },
   {
-    "id": 157, // Super strength(3)
+    "id": 125, // Attack potion(1)
+    "initial_price": 65,
+    "initial_popularity": 80
+  },
+  {
+    "id": 127, // Restore potion(3)
+    "initial_price": 225,
+    "initial_popularity": 80
+  },
+  {
+    "id": 129, // Restore potion(2)
+    "initial_price": 160,
+    "initial_popularity": 80
+  },
+  {
+    "id": 131, // Restore potion(1)
+    "initial_price": 95,
+    "initial_popularity": 80
+  },
+  {
+    "id": 133, // Defence potion(3)
+    "initial_price": 420,
+    "initial_popularity": 80
+  },
+  {
+    "id": 135, // Defence potion(2)
+    "initial_price": 290,
+    "initial_popularity": 80
+  },
+  {
+    "id": 137, // Defence potion(1)
+    "initial_price": 160,
+    "initial_popularity": 80
+  },
+  {
+    "id": 139, // Prayer potion(3)
+    "initial_price": 420,
+    "initial_popularity": 300
+  },
+  {
+    "id": 141, // Prayer potion(2)
+    "initial_price": 290,
+    "initial_popularity": 120
+  },
+  {
+    "id": 143, // Prayer potion(1)
+    "initial_price": 160,
+    "initial_popularity": 120
+  },
+  {
+    "id": 145, // Super attack(3)
+    "initial_price": 240,
+    "initial_popularity": 80
+  },
+  {
+    "id": 147, // Super attack(2)
+    "initial_price": 170,
+    "initial_popularity": 80
+  },
+  {
+    "id": 149, // Super attack(1)
+    "initial_price": 100,
+    "initial_popularity": 80
+  },
+  {
+    "id": 151, // Fishing potion(3)
+    "initial_price": 315,
+    "initial_popularity": 80
+  },
+  {
+    "id": 153, // Fishing potion(2)
     "initial_price": 220,
     "initial_popularity": 80
   },
   {
-    "id": 159, // Super strength(2)
-    "initial_price": 165,
-    "initial_popularity": 80
-  },
-  {
-    "id": 161, // Super strength(1)
-    "initial_price": 110,
-    "initial_popularity": 80
-  },
-  {
-    "id": 163, // Super defence(3)
-    "initial_price": 264,
-    "initial_popularity": 80
-  },
-  {
-    "id": 165, // Super defence(2)
-    "initial_price": 198,
-    "initial_popularity": 80
-  },
-  {
-    "id": 167, // Super defence(1)
-    "initial_price": 132,
-    "initial_popularity": 80
-  },
-  {
-    "id": 169, // Ranging potion(3)
-    "initial_price": 288,
-    "initial_popularity": 80
-  },
-  {
-    "id": 171, // Ranging potion(2)
-    "initial_price": 216,
-    "initial_popularity": 80
-  },
-  {
-    "id": 173, // Ranging potion(1)
-    "initial_price": 144,
-    "initial_popularity": 80
-  },
-  {
-    "id": 175, // Antipoison(3)
-    "initial_price": 288,
-    "initial_popularity": 80
-  },
-  {
-    "id": 177, // Antipoison(2)
-    "initial_price": 216,
-    "initial_popularity": 80
-  },
-  {
-    "id": 179, // Antipoison(1)
-    "initial_price": 144,
-    "initial_popularity": 80
-  },
-  {
-    "id": 181, // Superantipoison(3)
-    "initial_price": 288,
-    "initial_popularity": 5
-  },
-  {
-    "id": 183, // Superantipoison(2)
-    "initial_price": 216,
-    "initial_popularity": 5
-  },
-  {
-    "id": 185, // Superantipoison(1)
-    "initial_price": 144,
-    "initial_popularity": 5
-  },
-  {
-    "id": 187, // Weapon poison
-    "initial_price": 144,
-    "initial_popularity": 8
-  },
-  {
-    "id": 189, // Zamorak brew(3)
-    "initial_price": 175,
-    "initial_popularity": 80
-  },
-  {
-    "id": 191, // Zamorak brew(2)
-    "initial_price": 150,
-    "initial_popularity": 80
-  },
-  {
-    "id": 193, // Zamorak brew(1)
+    "id": 155, // Fishing potion(1)
     "initial_price": 125,
     "initial_popularity": 80
   },
   {
+    "id": 157, // Super strength(3)
+    "initial_price": 315,
+    "initial_popularity": 80
+  },
+  {
+    "id": 159, // Super strength(2)
+    "initial_price": 220,
+    "initial_popularity": 80
+  },
+  {
+    "id": 161, // Super strength(1)
+    "initial_price": 125,
+    "initial_popularity": 80
+  },
+  {
+    "id": 163, // Super defence(3)
+    "initial_price": 405,
+    "initial_popularity": 80
+  },
+  {
+    "id": 165, // Super defence(2)
+    "initial_price": 280,
+    "initial_popularity": 80
+  },
+  {
+    "id": 167, // Super defence(1)
+    "initial_price": 155,
+    "initial_popularity": 80
+  },
+  {
+    "id": 169, // Ranging potion(3)
+    "initial_price": 825,
+    "initial_popularity": 80
+  },
+  {
+    "id": 171, // Ranging potion(2)
+    "initial_price": 560,
+    "initial_popularity": 80
+  },
+  {
+    "id": 173, // Ranging potion(1)
+    "initial_price": 295,
+    "initial_popularity": 80
+  },
+  {
+    "id": 175, // Antipoison(3)
+    "initial_price": 285,
+    "initial_popularity": 80
+  },
+  {
+    "id": 177, // Antipoison(2)
+    "initial_price": 200,
+    "initial_popularity": 80
+  },
+  {
+    "id": 179, // Antipoison(1)
+    "initial_price": 115,
+    "initial_popularity": 80
+  },
+  {
+    "id": 181, // Superantipoison(3)
+    "initial_price": 285,
+    "initial_popularity": 5
+  },
+  {
+    "id": 183, // Superantipoison(2)
+    "initial_price": 200,
+    "initial_popularity": 5
+  },
+  {
+    "id": 185, // Superantipoison(1)
+    "initial_price": 115,
+    "initial_popularity": 5
+  },
+  {
+    "id": 187, // Weapon poison
+    "initial_price": 375,
+    "initial_popularity": 8
+  },
+  {
+    "id": 189, // Zamorak brew(3)
+    "initial_price": 510,
+    "initial_popularity": 80
+  },
+  {
+    "id": 191, // Zamorak brew(2)
+    "initial_price": 350,
+    "initial_popularity": 80
+  },
+  {
+    "id": 193, // Zamorak brew(1)
+    "initial_price": 190,
+    "initial_popularity": 80
+  },
+  {
     "id": 199, // Herb
-    "initial_price": 25,
+    "initial_price": 27,
     "initial_popularity": 60
   },
   {
     "id": 201, // Herb
-    "initial_price": 25,
+    "initial_price": 32,
     "initial_popularity": 60
   },
   {
     "id": 203, // Herb
-    "initial_price": 25,
-    "initial_popularity": 60
+    "initial_price": 40,
+    "initial_popularity": 250
   },
   {
     "id": 205, // Herb
-    "initial_price": 25,
-    "initial_popularity": 60
+    "initial_price": 54,
+    "initial_popularity": 250
   },
   {
     "id": 207, // Herb
-    "initial_price": 25,
-    "initial_popularity": 60
+    "initial_price": 198,
+    "initial_popularity": 400
   },
   {
     "id": 209, // Herb
-    "initial_price": 25,
+    "initial_price": 99,
     "initial_popularity": 60
   },
   {
     "id": 211, // Herb
-    "initial_price": 25,
+    "initial_price": 117,
     "initial_popularity": 60
   },
   {
     "id": 213, // Herb
-    "initial_price": 25,
+    "initial_price": 140,
     "initial_popularity": 60
   },
   {
     "id": 215, // Herb
-    "initial_price": 25,
+    "initial_price": 184,
     "initial_popularity": 60
   },
   {
     "id": 217, // Herb
-    "initial_price": 25,
+    "initial_price": 220,
     "initial_popularity": 60
   },
   {
     "id": 219, // Herb
-    "initial_price": 25,
+    "initial_price": 252,
     "initial_popularity": 60
   },
   {
@@ -537,17 +537,17 @@
   },
   {
     "id": 223, // Red spiders' eggs
-    "initial_price": 25,
+    "initial_price": 60,
     "initial_popularity": 40
   },
   {
     "id": 225, // Limpwurt root
-    "initial_price": 25,
-    "initial_popularity": 40
+    "initial_price": 50,
+    "initial_popularity": 250
   },
   {
     "id": 227, // Vial of water
-    "initial_price": 100,
+    "initial_price": 55,
     "initial_popularity": 40
   },
   {
@@ -557,8 +557,8 @@
   },
   {
     "id": 231, // Snape grass
-    "initial_price": 25,
-    "initial_popularity": 40
+    "initial_price": 75,
+    "initial_popularity": 400
   },
   {
     "id": 233, // Pestle and mortar
@@ -567,92 +567,92 @@
   },
   {
     "id": 235, // Unicorn horn dust
-    "initial_price": 25,
+    "initial_price": 35,
     "initial_popularity": 40
   },
   {
     "id": 237, // Unicorn horn
-    "initial_price": 25,
+    "initial_price": 30,
     "initial_popularity": 40
   },
   {
     "id": 239, // White berries
-    "initial_price": 25,
+    "initial_price": 70,
     "initial_popularity": 40
   },
   {
     "id": 241, // Dragon scale dust
-    "initial_price": 52,
+    "initial_price": 100,
     "initial_popularity": 40
   },
   {
     "id": 243, // Blue dragon scale
-    "initial_price": 50,
+    "initial_price": 90,
     "initial_popularity": 40
   },
   {
     "id": 245, // Wine of zamorak
-    "initial_price": 1079,
+    "initial_price": 400,
     "initial_popularity": 80
   },
   {
     "id": 247, // Jangerberries
-    "initial_price": 25,
+    "initial_price": 90,
     "initial_popularity": 5
   },
   {
     "id": 249, // Guam leaf
-    "initial_price": 25,
+    "initial_price": 30,
     "initial_popularity": 60
   },
   {
     "id": 251, // Marrentill
-    "initial_price": 25,
+    "initial_price": 35,
     "initial_popularity": 60
   },
   {
     "id": 253, // Tarromin
-    "initial_price": 25,
-    "initial_popularity": 60
+    "initial_price": 45,
+    "initial_popularity": 250
   },
   {
     "id": 255, // Harralander
-    "initial_price": 25,
-    "initial_popularity": 60
+    "initial_price": 60,
+    "initial_popularity": 250
   },
   {
     "id": 257, // Ranarr weed
-    "initial_price": 25,
-    "initial_popularity": 60
+    "initial_price": 220,
+    "initial_popularity": 400
   },
   {
     "id": 259, // Irit leaf
-    "initial_price": 40,
+    "initial_price": 110,
     "initial_popularity": 60
   },
   {
     "id": 261, // Avantoe
-    "initial_price": 48,
+    "initial_price": 130,
     "initial_popularity": 60
   },
   {
     "id": 263, // Kwuarm
-    "initial_price": 54,
+    "initial_price": 155,
     "initial_popularity": 60
   },
   {
     "id": 265, // Cadantine
-    "initial_price": 65,
+    "initial_price": 205,
     "initial_popularity": 60
   },
   {
     "id": 267, // Dwarf weed
-    "initial_price": 70,
+    "initial_price": 245,
     "initial_popularity": 60
   },
   {
     "id": 269, // Torstol
-    "initial_price": 75,
+    "initial_price": 280,
     "initial_popularity": 120
   },
   {
@@ -3482,12 +3482,12 @@
   },
   {
     "id": 1581, // Blamish snail slime
-    "initial_price": 25,
+    "initial_price": 30,
     "initial_popularity": 5
   },
   {
     "id": 1582, // Blamish oil
-    "initial_price": 25,
+    "initial_price": 180,
     "initial_popularity": 20
   },
   {
@@ -4422,8 +4422,8 @@
   },
   {
     "id": 1975, // Chocolate dust
-    "initial_price": 25,
-    "initial_popularity": 80
+    "initial_price": 30,
+    "initial_popularity": 150
   },
   {
     "id": 1977, // Chocolatey milk
@@ -4812,7 +4812,7 @@
   },
   {
     "id": 2152, // Toad's legs
-    "initial_price": 25,
+    "initial_price": 40,
     "initial_popularity": 40
   },
   {
@@ -5282,82 +5282,82 @@
   },
   {
     "id": 2428, // Attack potion(4)
-    "initial_price": 28,
+    "initial_price": 170,
     "initial_popularity": 120
   },
   {
     "id": 2430, // Restore potion(4)
-    "initial_price": 110,
+    "initial_price": 290,
     "initial_popularity": 80
   },
   {
     "id": 2432, // Defence potion(4)
-    "initial_price": 150,
+    "initial_price": 550,
     "initial_popularity": 120
   },
   {
     "id": 2434, // Prayer potion(4)
-    "initial_price": 190,
-    "initial_popularity": 120
+    "initial_price": 550,
+    "initial_popularity": 300
   },
   {
     "id": 2436, // Super attack(4)
-    "initial_price": 225,
+    "initial_price": 310,
     "initial_popularity": 120
   },
   {
     "id": 2438, // Fishing potion(4)
-    "initial_price": 250,
+    "initial_price": 410,
     "initial_popularity": 80
   },
   {
     "id": 2440, // Super strength(4)
-    "initial_price": 275,
+    "initial_price": 410,
     "initial_popularity": 120
   },
   {
     "id": 2442, // Super defence(4)
-    "initial_price": 330,
+    "initial_price": 530,
     "initial_popularity": 120
   },
   {
     "id": 2444, // Ranging potion(4)
-    "initial_price": 360,
+    "initial_price": 1090,
     "initial_popularity": 120
   },
   {
     "id": 2446, // Antipoison(4)
-    "initial_price": 360,
+    "initial_price": 370,
     "initial_popularity": 120
   },
   {
     "id": 2448, // Superantipoison(4)
-    "initial_price": 360,
+    "initial_price": 370,
     "initial_popularity": 8
   },
   {
     "id": 2450, // Zamorak brew(4)
-    "initial_price": 200,
+    "initial_price": 670,
     "initial_popularity": 80
   },
   {
     "id": 2452, // Antifire potion(4)
-    "initial_price": 330,
+    "initial_price": 610,
     "initial_popularity": 120
   },
   {
     "id": 2454, // Antifire potion(3)
-    "initial_price": 264,
+    "initial_price": 465,
     "initial_popularity": 80
   },
   {
     "id": 2456, // Antifire potion(2)
-    "initial_price": 198,
+    "initial_price": 320,
     "initial_popularity": 80
   },
   {
     "id": 2458, // Antifire potion(1)
-    "initial_price": 132,
+    "initial_price": 175,
     "initial_popularity": 80
   },
   {
@@ -5412,17 +5412,17 @@
   },
   {
     "id": 2481, // Lantadyme
-    "initial_price": 68,
+    "initial_price": 225,
     "initial_popularity": 60
   },
   {
     "id": 2483, // Unfinished potion
-    "initial_price": 68,
+    "initial_price": 285,
     "initial_popularity": 5
   },
   {
     "id": 2485, // Herb
-    "initial_price": 25,
+    "initial_price": 202,
     "initial_popularity": 60
   },
   {
@@ -6167,7 +6167,7 @@
   },
   {
     "id": 2970, // Mort myre fungi
-    "initial_price": 25,
+    "initial_price": 80,
     "initial_popularity": 40
   },
   {
@@ -6272,132 +6272,132 @@
   },
   {
     "id": 2998, // Toadflax
-    "initial_price": 48,
+    "initial_price": 90,
     "initial_popularity": 60
   },
   {
     "id": 3000, // Snapdragon
-    "initial_price": 59,
+    "initial_price": 190,
     "initial_popularity": 60
   },
   {
     "id": 3002, // Unfinished potion
-    "initial_price": 48,
+    "initial_price": 150,
     "initial_popularity": 5
   },
   {
     "id": 3004, // Unfinished potion
-    "initial_price": 59,
+    "initial_price": 250,
     "initial_popularity": 5
   },
   {
     "id": 3008, // Energy potion(4)
-    "initial_price": 146,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3010, // Energy potion(3)
-    "initial_price": 110,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3012, // Energy potion(2)
-    "initial_price": 72,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3014, // Energy potion(1)
-    "initial_price": 36,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3016, // Super energy(4)
-    "initial_price": 300,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3018, // Super energy(3)
     "initial_price": 230,
     "initial_popularity": 80
   },
   {
+    "id": 3010, // Energy potion(3)
+    "initial_price": 180,
+    "initial_popularity": 150
+  },
+  {
+    "id": 3012, // Energy potion(2)
+    "initial_price": 130,
+    "initial_popularity": 80
+  },
+  {
+    "id": 3014, // Energy potion(1)
+    "initial_price": 80,
+    "initial_popularity": 80
+  },
+  {
+    "id": 3016, // Super energy(4)
+    "initial_price": 430,
+    "initial_popularity": 80
+  },
+  {
+    "id": 3018, // Super energy(3)
+    "initial_price": 330,
+    "initial_popularity": 80
+  },
+  {
     "id": 3020, // Super energy(2)
-    "initial_price": 160,
+    "initial_price": 230,
     "initial_popularity": 80
   },
   {
     "id": 3022, // Super energy(1)
-    "initial_price": 90,
+    "initial_price": 130,
     "initial_popularity": 80
   },
   {
     "id": 3024, // Super restore(4)
-    "initial_price": 300,
+    "initial_price": 490,
     "initial_popularity": 120
   },
   {
     "id": 3026, // Super restore(3)
-    "initial_price": 240,
+    "initial_price": 375,
     "initial_popularity": 80
   },
   {
     "id": 3028, // Super restore(2)
-    "initial_price": 180,
+    "initial_price": 260,
     "initial_popularity": 80
   },
   {
     "id": 3030, // Super restore(1)
-    "initial_price": 120,
+    "initial_price": 145,
     "initial_popularity": 80
   },
   {
     "id": 3032, // Agility potion(4)
-    "initial_price": 200,
+    "initial_price": 290,
     "initial_popularity": 80
   },
   {
     "id": 3034, // Agility potion(3)
-    "initial_price": 150,
+    "initial_price": 225,
     "initial_popularity": 80
   },
   {
     "id": 3036, // Agility potion(2)
-    "initial_price": 100,
+    "initial_price": 160,
     "initial_popularity": 80
   },
   {
     "id": 3038, // Agility potion(1)
-    "initial_price": 50,
+    "initial_price": 95,
     "initial_popularity": 80
   },
   {
     "id": 3040, // Magic potion(4)
-    "initial_price": 300,
+    "initial_price": 590,
     "initial_popularity": 120
   },
   {
     "id": 3042, // Magic potion(3)
-    "initial_price": 250,
+    "initial_price": 450,
     "initial_popularity": 80
   },
   {
     "id": 3044, // Magic potion(2)
-    "initial_price": 200,
+    "initial_price": 310,
     "initial_popularity": 80
   },
   {
     "id": 3046, // Magic potion(1)
-    "initial_price": 150,
+    "initial_price": 170,
     "initial_popularity": 80
   },
   {
     "id": 3049, // Herb
-    "initial_price": 25,
+    "initial_price": 81,
     "initial_popularity": 60
   },
   {
     "id": 3051, // Herb
-    "initial_price": 25,
+    "initial_price": 171,
     "initial_popularity": 60
   },
   {
@@ -6522,7 +6522,7 @@
   },
   {
     "id": 3138, // Potato cactus
-    "initial_price": 25,
+    "initial_price": 90,
     "initial_popularity": 80
   },
   {
@@ -6937,22 +6937,22 @@
   },
   {
     "id": 3408, // Serum 207 (4)
-    "initial_price": 28,
+    "initial_price": 210,
     "initial_popularity": 80
   },
   {
     "id": 3410, // Serum 207 (3)
-    "initial_price": 27,
+    "initial_price": 165,
     "initial_popularity": 80
   },
   {
     "id": 3412, // Serum 207 (2)
-    "initial_price": 26,
+    "initial_price": 120,
     "initial_popularity": 80
   },
   {
     "id": 3414, // Serum 207 (1)
-    "initial_price": 25,
+    "initial_price": 75,
     "initial_popularity": 80
   },
   {
@@ -8897,7 +8897,7 @@
   },
   {
     "id": 5075, // Bird nest
-    "initial_price": 25,
+    "initial_price": 180,
     "initial_popularity": 40
   },
   {
@@ -9027,72 +9027,72 @@
   },
   {
     "id": 5291, // Guam seed
-    "initial_price": 5,
+    "initial_price": 10,
     "initial_popularity": 60
   },
   {
     "id": 5292, // Marrentill seed
-    "initial_price": 5,
+    "initial_price": 14,
     "initial_popularity": 60
   },
   {
     "id": 5293, // Tarromin seed
-    "initial_price": 7,
+    "initial_price": 20,
     "initial_popularity": 60
   },
   {
     "id": 5294, // Harralander seed
-    "initial_price": 12,
+    "initial_price": 30,
     "initial_popularity": 60
   },
   {
     "id": 5295, // Ranarr seed
-    "initial_price": 19,
-    "initial_popularity": 90
+    "initial_price": 250,
+    "initial_popularity": 150
   },
   {
     "id": 5296, // Toadflax seed
-    "initial_price": 34,
+    "initial_price": 60,
     "initial_popularity": 60
   },
   {
     "id": 5297, // Irit seed
-    "initial_price": 64,
+    "initial_price": 75,
     "initial_popularity": 60
   },
   {
     "id": 5298, // Avantoe seed
-    "initial_price": 64,
+    "initial_price": 90,
     "initial_popularity": 60
   },
   {
     "id": 5299, // Kwuarm seed
-    "initial_price": 64,
+    "initial_price": 110,
     "initial_popularity": 60
   },
   {
     "id": 5300, // Snapdragon seed
-    "initial_price": 64,
+    "initial_price": 140,
     "initial_popularity": 120
   },
   {
     "id": 5301, // Cadantine seed
-    "initial_price": 64,
+    "initial_price": 155,
     "initial_popularity": 60
   },
   {
     "id": 5302, // Lantadyme seed
-    "initial_price": 64,
+    "initial_price": 170,
     "initial_popularity": 60
   },
   {
     "id": 5303, // Dwarf weed seed
-    "initial_price": 64,
+    "initial_price": 190,
     "initial_popularity": 60
   },
   {
     "id": 5304, // Torstol seed
-    "initial_price": 64,
+    "initial_price": 220,
     "initial_popularity": 60
   },
   {
@@ -10337,7 +10337,7 @@
   },
   {
     "id": 6018, // Poisonivy berries
-    "initial_price": 65,
+    "initial_price": 90,
     "initial_popularity": 40
   },
   {
@@ -11617,27 +11617,27 @@
   },
   {
     "id": 6685, // Saradomin brew(4)
-    "initial_price": 200,
+    "initial_price": 550,
     "initial_popularity": 80
   },
   {
     "id": 6687, // Saradomin brew(3)
-    "initial_price": 175,
+    "initial_price": 420,
     "initial_popularity": 80
   },
   {
     "id": 6689, // Saradomin brew(2)
-    "initial_price": 150,
+    "initial_price": 290,
     "initial_popularity": 80
   },
   {
     "id": 6691, // Saradomin brew(1)
-    "initial_price": 125,
+    "initial_price": 160,
     "initial_popularity": 80
   },
   {
     "id": 6693, // Crushed nest
-    "initial_price": 25,
+    "initial_price": 200,
     "initial_popularity": 40
   },
   {

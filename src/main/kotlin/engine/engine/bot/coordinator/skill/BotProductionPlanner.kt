@@ -503,8 +503,11 @@ object BotProductionPlanner {
             minOf(budget, (transferable * BotTradeIntentions.budgetFraction(bot, BotTradePurpose.BUY)).toLong())
         }
         val current = bot.skill(skill)
+        // Bots gain so much more experience than a recipe gives that one potion can be worth a level. A Herblore batch
+        // therefore lasts until better potions are known, or nearly all of the time would go into fetching supplies.
+        val stockLevel = if (skill == SKILL_HERBLORE) BotHerbalist.stockLevel(current.staticLevel) else current.staticLevel + 1
         val remainingXp = if (!training) Double.MAX_VALUE else if (current.staticLevel < 99)
-            recipeExperience(SkillSet.experienceForLevel(current.staticLevel + 1) - current.experience).coerceAtLeast(1.0)
+            recipeExperience(SkillSet.experienceForLevel(stockLevel) - current.experience).coerceAtLeast(1.0)
         else recipeExperience(SkillSet.MAXIMUM_EXPERIENCE - current.experience).coerceAtLeast(0.0)
 
         /**
@@ -623,7 +626,16 @@ object BotProductionPlanner {
                     return@mapNotNull null
                 }
                 inputPrices.putAll(trainingSupplies.prices(recipe, stock, requested))
-            } else if (training && skill == SKILL_HERBLORE && path.stages.size == 2 &&
+            } else if (training && skill == SKILL_HERBLORE) {
+                // Nobody has to sell herbs or secondaries. Without a source the bot would leave for nothing.
+                val scarce = recipe.copy(materials = recipe.materials.filterKeys { it != water })
+                requested = trainingSupplies.limit(scarce, stock, requested)
+                if (requested == 0) {
+                    lastRejection = Reason.MATERIALS_UNAVAILABLE
+                    return@mapNotNull null
+                }
+            }
+            if (!fixedTrainingBatch && training && skill == SKILL_HERBLORE && path.stages.size == 2 &&
                 path.stages.all { it.operations == 1 } && native.key.startsWith("unfinished:") &&
                 path.stages.last().recipe.key.startsWith("potion:") && recipe.materials[water] == 1) {
                 val filled = HerbloreVialRefill.owned(bot, water)
@@ -816,6 +828,7 @@ object BotProductionPlanner {
             val usesStock = finished.filter { it.stocked && it.path.economy.materials.keys.any { id -> id in intermediates } }
             usesStock.ifEmpty { finished }.ifEmpty { available }
         } else available
+        val herbalist = training && skill == SKILL_HERBLORE && BotHerbalist.isHerbalist(bot)
         val preferred = if (merchantOutput != null) trainingChoices else {
             val suppliedPaths = trainingChoices.filter { it.stocked }.groupBy { it.path.stages.last().recipe.key }
             val executable = if (trainingChoices.any { it.refillVials })
@@ -823,7 +836,10 @@ object BotProductionPlanner {
             executable.filterNot { candidate ->
                 !candidate.fixedTrainingBatch && ProductionRecipePaths.hasSuppliedSuffix(candidate.path.stages,
                     suppliedPaths[candidate.path.stages.last().recipe.key].orEmpty().map { it.path.stages })
-            }.sortedWith(compareByDescending<Candidate> { it.useful }.thenByDescending { it.stocked }.thenByDescending { it.score }
+            }.sortedWith(if (herbalist) compareByDescending<Candidate> {
+                it.path.stages.last().recipe.key == BotHerbalist.PRAYER_RECIPE
+            }.thenByDescending { it.stocked }.thenByDescending { it.score }
+            else compareByDescending<Candidate> { it.useful }.thenByDescending { it.stocked }.thenByDescending { it.score }
                 .thenByDescending { it.path.stages.last().recipe.level })
         }
         if (smithingAlternative != null) {
@@ -853,7 +869,7 @@ object BotProductionPlanner {
             production -> RandomUtils.weightedRoll(preferred.associateWith {
                 it.score.coerceAtLeast(0.001)
             }) ?: return rejected(lastRejection)
-            bot.personality.isIntelligent || bot.personality.isDextrous -> preferred.first()
+            herbalist || bot.personality.isIntelligent || bot.personality.isDextrous -> preferred.first()
             bot.personality.isDumb && randBoolean() -> preferred.last()
             else -> preferred.take(8).random()
         }

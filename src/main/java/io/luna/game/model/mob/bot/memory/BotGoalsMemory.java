@@ -401,6 +401,17 @@ public final class BotGoalsMemory implements BotMemoryPart {
     }
 
     /**
+     * Keeps an aim that has stalled, for a bot that waits for supplies instead of giving up. The next stint still waits
+     * out the delay after the last unsuccessful one.
+     */
+    public void holdAim() {
+        if (aim != null) {
+            aim.emptyStints = 0;
+            aim.workedAt = memory.now();
+        }
+    }
+
+    /**
      * @return Whether the bot has an aim.
      */
     public boolean hasAim() {

@@ -260,7 +260,12 @@ object BotAim {
         (50.0 + 60.0 * ((drive - 0.35) / 0.55).coerceIn(0.0, 1.0) +
             30.0 * progress.coerceIn(0.0, 1.0)).minutes
 
+    /**
+     * @return Whether the bot buys supplies for work it has not started. A herbalist always does, since it owns none of
+     * the herbs of its next step.
+     */
     internal fun plansAhead(bot: Bot): Boolean {
+        if (BotHerbalist.isHerbalist(bot)) return true
         val intelligence = bot.personality.intelligence
         val chance = 0.45 + 0.4 * ((if (intelligence.isFinite()) intelligence else 0.7) - 0.7)
         // A fixed account fraction keeps the planning tendency stable across attempts and logins.

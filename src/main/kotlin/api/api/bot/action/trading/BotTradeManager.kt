@@ -2,6 +2,7 @@ package api.bot.action.trading
 
 import api.attr.Attr
 import api.bot.action.trading.BotTradeSpeechPool.BotTradeSpeech
+import api.bot.script.BotHerbalist
 import api.predef.*
 import api.predef.ext.*
 import com.google.common.math.IntMath
@@ -193,7 +194,9 @@ object BotTradeManager {
                     BotTradeSelection.merchantSales(candidates.map { quote ->
                         if (canSellAsStack(quote.item.itemDef)) quote
                         else BotTradeItem(Item(quote.item.id, 1), quote.price, quote.purpose, bot)
-                    }, nativeTrade = nativeTrade, bulkSupplies = routineSale)
+                    }, nativeTrade = nativeTrade, bulkSupplies = routineSale, collects = {
+                        BotMerchantSpecialty.forBot(bot) == BotMerchantSpecialty.HERBS && it in HerbloreStock
+                    })
                 } else if (nativeTrade) candidates.filter {
                     hasNativeSaleStock(bot, it.item.id, it.item.amount) || routineSale && bulkSupply(it)
                 }
@@ -219,7 +222,7 @@ object BotTradeManager {
                 val advertised = traders.mapNotNull { it.profitGatheringSupply(id) }.filter { it.price <= quote.price }
                     .sumOf { it.item.amount.toLong() }.coerceAtMost(limit.toLong()).toInt()
                 val amount = BotSupplyLots.saleQuantity(quote.item.amount, limit, funded, advertised,
-                    bot.memory?.market?.learnedSaleQuantity(id) ?: 0)
+                    bot.memory?.market?.learnedSaleQuantity(id) ?: 0, BotSupplyLots.minimumLot(id))
                 return@mapNotNull if (amount > 0)
                     BotTradeItem(Item(id, amount), quote.price, quote.purpose, bot) else null
             }
@@ -227,11 +230,12 @@ object BotTradeManager {
         }
     }
 
-    internal fun bulkSupply(quote: BotTradeItem): Boolean = quote.item.amount >= BotSupplyLots.MIN_LOT &&
+    internal fun bulkSupply(quote: BotTradeItem): Boolean = quote.item.amount >= BotSupplyLots.minimumLot(quote.item.id) &&
         BotSupplyLots.isSupply(quote.item.id) && canSellAsStack(quote.item.itemDef)
 
     /**
-     * Checks a direct sale's available quantity at the economy guide price for the base item.
+     * Checks a direct sale's available quantity at the economy guide price for the base item. Herblore stock
+     * qualifies in the small lots it is gathered in, whatever it is worth.
      * Notable stock can be withdrawn as notes, and individual unnoteable items keep their existing sale rules.
      */
     internal fun hasNativeSaleStock(bot: Bot, id: Int, amount: Int): Boolean {
@@ -239,6 +243,7 @@ object BotTradeManager {
         val definition = itemDef(id)
         val base = definition.unnotedId.orElse(id)
         return !canSellAsStack(definition) || amount >= NATIVE_SALE_MINIMUM_QUANTITY ||
+            base in HerbloreStock && amount >= BotSupplyLots.minimumLot(base) ||
             bot.world.economy.getRealPrice(base) * amount >= NATIVE_SALE_MINIMUM_VALUE
     }
 
@@ -549,7 +554,7 @@ object BotTradeManager {
                     if (deficit < 1 || !itemDef(item.id).isTradeable) continue
                     val quote = if (seasonal || BotEquipmentPreferences.isCosmetic(item.id))
                         BotMerchantValuation.cosmeticBuy(bot, item.id, price)
-                    else priceStrategy.applyBuy(price).coerceAtLeast(1)
+                    else BotHerbalist.highestBid(bot, item.id, price, priceStrategy.applyBuy(price).coerceAtLeast(1))
                     val limit = BotTradeIntentions.productionLimit(bot, item.id)?.maximumUnitPrice ?: Long.MAX_VALUE
                     candidates += BotTradeItem(Item(item.id, deficit),
                                                BotMarketExperience.buy(bot, item.id, quote,

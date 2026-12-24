@@ -9,20 +9,40 @@ import engine.bot.coordinator.skill.ProductionCatalogue
  * @author lare96
  */
 internal object BotSupplyLots {
-    const val MIN_LOT = 50
+    /**
+     * The smallest lot of an ordinary supply, and the depth one seller fills when nobody asks for more.
+     */
+    private const val ORDINARY_LOT = 50
+
+    /**
+     * The smallest lot of [HerbloreStock]. Gatherers bring home a handful at a time, and a brewer can use it.
+     */
+    private const val HERBLORE_LOT = 5
+
     private val inputs by lazy { ProductionCatalogue.entries.flatMap { it.inputs }.toSet() }
 
     fun isSupply(id: Int): Boolean = BotTradeSelection.supplyPriority(id) == 2 || id in inputs
+
+    /**
+     * The fewest of an item that are worth listing. Notes count as the item they stand for.
+     */
+    fun minimumLot(id: Int): Int = if (id in HerbloreStock) HERBLORE_LOT else ORDINARY_LOT
 
     /**
      * Maximum representable coin payment; actual lot sizes depend on demand, funds and stock.
      */
     fun paymentLimit(price: Long): Int = (Int.MAX_VALUE.toLong() / price.coerceAtLeast(1L)).coerceAtLeast(1L).toInt()
 
-    internal fun saleQuantity(surplus: Int, limit: Int, funded: Int, listed: Int, learned: Int = 0): Int {
-        val standingDepth = maxOf(MIN_LOT, funded, learned)
+    /**
+     * Fills what buyers have funded, or else the depth that competing sellers have left open.
+     *
+     * @param minimum The smallest lot worth listing without a funded buyer, see [minimumLot].
+     */
+    internal fun saleQuantity(surplus: Int, limit: Int, funded: Int, listed: Int, learned: Int = 0,
+                              minimum: Int = ORDINARY_LOT): Int {
+        val standingDepth = maxOf(ORDINARY_LOT, funded, learned)
         val room = maxOf(funded, standingDepth - listed)
         val amount = minOf(surplus, limit, room)
-        return if (amount >= MIN_LOT || funded > 0) amount.coerceAtLeast(0) else 0
+        return if (amount >= minimum || funded > 0) amount.coerceAtLeast(0) else 0
     }
 }

@@ -21,11 +21,15 @@ object BotTradeSelection {
      * Selects a bounded batch of common supplies before occasional equipment and miscellaneous stock.
      * Recorded samples order each category, followed by saturated full-stack value and item id.
      * Quantities and sampled unit quotes are retained for the current banking trip.
+     *
+     * @param collects Marks stock the merchant buys as its trade. It leads its category even without any samples, so
+     * that what was collected is offered again.
      */
     internal fun merchantSales(items: List<BotTradeItem>,
                                random: Random = Random.Default,
                                nativeTrade: Boolean = false,
                                bulkSupplies: Boolean = false,
+                               collects: (Int) -> Boolean = { false },
                                samples: (Int) -> Long = { world.economy.prices[it]?.samples ?: 0L }): List<BotTradeItem> {
         val settings = Luna.settings().bots()
         val eligible = items.filter { it.price > 0 && it.item.amount > 0 }.associateWith {
@@ -40,7 +44,8 @@ object BotTradeSelection {
         val byValue = compareByDescending<BotTradeItem> { eligible.getValue(it) }
             .thenByDescending { history.getValue(it) }.thenBy { it.item.id }
         val bySamples = compareByDescending<BotTradeItem> { history.getValue(it) }.then(byValue)
-        return supplyOrder(eligible.keys.sortedWith(bySamples), random) { supplyPriority(it.item.id) }
+        val collectedFirst = compareByDescending<BotTradeItem> { collects(it.item.id) }.then(bySamples)
+        return supplyOrder(eligible.keys.sortedWith(collectedFirst), random) { supplyPriority(it.item.id) }
             .take(settings.merchantSaleStackLimit())
     }
 

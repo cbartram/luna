@@ -184,10 +184,14 @@ object BotGoals {
         }
         bot.nextGoalReview = tick + REVIEW_TICKS
         checkAmbition(bot)
+        val learning = learnsHerblore(bot)
+        val brewing = learning || BotHerbalist.plansPrayer(bot) && canAim(bot, Skill.HERBLORE)
         if (goals.hasAim()) {
             val skill = goals.aimSkill()
             when {
                 bot.skill(skill).staticLevel >= goals.aimTarget() -> goals.aimReached()
+                brewing && skill != Skill.HERBLORE -> aimForHerblore(bot)
+                brewing && goals.stalled() -> goals.holdAim()
                 goals.stalled() -> {
                     goals.dropAim()
                     bot.memory.outlook.felt(BotOutlookMemory.Event.GAVE_UP_GOAL)
@@ -201,6 +205,7 @@ object BotGoals {
         if (!goals.hasAim()) {
             pickAim(bot)
         }
+        BotHerbalist.remember(bot)
     }
 
     /**
@@ -474,16 +479,43 @@ object BotGoals {
     }
 
     /**
-     * Sets an aim. Most often, by how focused the bot is, the aim serves the ambition; otherwise it is something on
-     * the side, most likely what the bot has been doing lately or a skill close to its next unlock.
+     * @return Whether the bot is a herbalist that still has to learn prayer potions, and may train for them.
+     */
+    private fun learnsHerblore(bot: Bot): Boolean = BotHerbalist.isLearning(bot) && canAim(bot, Skill.HERBLORE)
+
+    /**
+     * Sets the next milestone of a herbalist as the aim, or past the last one what the skill guide has next.
+     *
+     * @return Whether there is anything left to aim for.
+     */
+    private fun aimForHerblore(bot: Bot): Boolean {
+        val level = bot.skill(Skill.HERBLORE).staticLevel
+        val goals = bot.memory.goals
+        val step = BotHerbalist.step(level)
+            ?: target(Skill.HERBLORE, level, cap(bot, Skill.HERBLORE), goals.gap()) ?: return false
+        goals.setAim(Skill.HERBLORE, step.level, step.reason, level)
+        return true
+    }
+
+    /**
+     * Sets an aim. A herbalist goes for one milestone after the other until it knows prayer potions. Most often, by how
+     * focused the bot is, the aim serves the ambition; otherwise it is something on the side, most likely what the bot
+     * has been doing lately or a skill close to its next unlock.
      */
     private fun pickAim(bot: Bot) {
         val goals = bot.memory.goals
+        if (learnsHerblore(bot) && aimForHerblore(bot)) {
+            return
+        }
         val mayRestock = BotAim.plansAhead(bot)
         val readiness = Skill.IDS.asSequence().filter { canAim(bot, it) && !goals.recentlyDropped(it) }
             .associateWith { maxOf(BotAimJobs.readiness(bot, it, mayRestock), BotAimCombat.readiness(bot, it)) }
             .filterValues { it.isFinite() && it > 0.0 }
         if (readiness.isEmpty()) {
+            return
+        }
+        if (BotHerbalist.isHerbalist(bot) && Skill.HERBLORE in readiness &&
+            (goals.ambitionSkill() == Skill.HERBLORE || rand(0.5)) && aimForHerblore(bot)) {
             return
         }
         val smithing = specialistSmith(bot) && Skill.SMITHING in readiness &&

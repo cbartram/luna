@@ -26,7 +26,13 @@ enum class BotMerchantSpecialty(val advertisement: String, private val category:
     BARS("Buying all metal bars!", 16, listOf(2349, 2351, 2353, 2355, 2357, 2359, 2361, 2363)),
     SEEDS("Buying all seeds!", 32, listOf(5291, 5292, 5293, 5294, 5295, 5296, 5318, 5319)),
     LOGS("Buying all logs!", 64, listOf(1511, 1521, 1519, 1517, 1515, 1513)),
-    RAW_FISH("Buying all raw fish!", 128, listOf(317, 321, 327, 335, 331, 359, 377, 371, 383, 389, 395));
+    RAW_FISH("Buying all raw fish!", 128, listOf(317, 321, 327, 335, 331, 359, 377, 371, 383, 389, 395)),
+
+    /**
+     * Collects the handfuls that gatherers bring home into lots a brewer can use. The catalogue names what brewers
+     * need first: the herbs and secondaries of prayer, energy and strength potions.
+     */
+    HERBS("Buying all herbs and secondaries!", 256, listOf(207, 257, 231, 205, 255, 203, 253, 225, 221, 1975, 237));
 
     /**
      * Accepts tradeable stock within this advertised category, normalizing notes to the actual commodity.
@@ -60,13 +66,14 @@ enum class BotMerchantSpecialty(val advertisement: String, private val category:
         }
 
         /**
-         * Keeps forty percent of accounts general, with rune, equipment, broad supply and focused specialists.
+         * Keeps about a third of accounts general, with rune, equipment, broad supply, herb and focused specialists.
          */
         fun forAccount(username: String): BotMerchantSpecialty {
             val canonical = username.lowercase(Locale.ROOT).replace('_', ' ').trim().replace(spaces, " ")
             if (canonical.isEmpty()) return GENERAL
             return when (Math.floorMod(canonical.hashCode(), 100)) {
-                in 0..39 -> GENERAL
+                in 0..31 -> GENERAL
+                in 32..39 -> HERBS
                 in 40..54 -> RUNES
                 in 55..69 -> EQUIPMENT
                 in 70..84 -> SKILLING
@@ -111,6 +118,7 @@ enum class BotMerchantSpecialty(val advertisement: String, private val category:
             if (name.endsWith(" seed")) mask = mask or SEEDS.category or SKILLING.category
             if (name == "logs" || name.endsWith(" logs")) mask = mask or LOGS.category or SKILLING.category
             if (base in rawFish) mask = mask or RAW_FISH.category or SKILLING.category
+            if (base in HerbloreStock) mask = mask or HERBS.category or SKILLING.category
             categories[base] = Classification(item, wanted, equipment, mask)
             return mask
         }

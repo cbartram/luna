@@ -8,6 +8,7 @@ import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTrainingSupplies
 import api.bot.isRealBot
 import api.bot.action.trading.BotMarketCooldown
+import api.bot.action.trading.HerbloreStock
 import api.bot.action.trading.MerchantStoreBargains
 import api.bot.action.trading.BotMerchantCapital
 import api.attr.Attr
@@ -51,7 +52,8 @@ object MerchantingCoordinator : BotCoordinator {
     private var checkedBots = 0
 
     /**
-     * Gives ordinary bots short visits to an existing local marketplace between their usual activities.
+     * Gives ordinary bots short visits to an existing local marketplace between their usual activities, or to a brewer
+     * who waits in any market for something they can spare.
      */
     @JvmStatic
     fun nearbySupplies(bot: Bot): TradeBotScript? {
@@ -60,6 +62,10 @@ object MerchantingCoordinator : BotCoordinator {
         val now = System.currentTimeMillis()
         val attributes = bot.attributes()
         if (attributes.has(nextSupplyVisit.attr) && now < attributes[nextSupplyVisit.attr]) return null
+        HerbloreStock.delivery(bot, now)?.let {
+            attributes[nextSupplyVisit.attr] = now + nextVisitDelay(bot)
+            return it
+        }
         val market = BotMarketplace.entries.filter {
             it.contains(bot.position) || it.arrival.computeLongestDistance(bot.position) <= 20
         }.minByOrNull { it.arrival.computeLongestDistance(bot.position) }
@@ -75,7 +81,7 @@ object MerchantingCoordinator : BotCoordinator {
         }
         if (checkedBots >= 3) return null
         checkedBots++
-        attributes[nextSupplyVisit.attr] = now + 15 * 60_000L + Math.floorMod(bot.usernameHash, 6 * 60_000L)
+        attributes[nextSupplyVisit.attr] = now + nextVisitDelay(bot)
         if (!market.hasAvailableTradingSpot(bot)) return null
         if (BotMarketCooldown.ready(bot, BotTradePurpose.BUY, now)) {
             val missing = BotTrainingSupplies.stock(bot, now).entries
@@ -94,6 +100,8 @@ object MerchantingCoordinator : BotCoordinator {
         return TradeBotScript(bot, purpose, market, duration = 4.minutes, suppliesOnly = true)
     }
 
+    private fun nextVisitDelay(bot: Bot): Long = 15 * 60_000L + Math.floorMod(bot.usernameHash, 6 * 60_000L)
+
     /**
      * Creates a selling-only follow-up for a completed activity without changing merchant preferences.
      * Ordinary accounts sell ordinary surplus. Merchants sell their available resale stock while retaining
@@ -102,9 +110,14 @@ object MerchantingCoordinator : BotCoordinator {
     internal fun getSellingScript(bot: Bot): TradeBotScript? {
         if (bot.state != EntityState.ACTIVE || bot.inWilderness() || !ActionSafety.NON_COMBAT.allows(bot)) return null
         val purpose = sellingPurpose(bot) ?: return null
-        val market = BotMarketplace.select(bot)
+        val market = sellingMarket(bot)
         return TradeBotScript(bot, purpose, market)
     }
+
+    /**
+     * Takes herbs and potions to somebody who is asking for them. Anything else sells wherever the bot likes to go.
+     */
+    private fun sellingMarket(bot: Bot): BotMarketplace = HerbloreStock.market(bot) ?: BotMarketplace.select(bot)
 
     /**
      * Resolves a useful selling purpose from actual priced, transferable surplus. Empty and negligible
@@ -151,7 +164,8 @@ object MerchantingCoordinator : BotCoordinator {
                 else -> null
             }
             if (purpose != null) {
-                bot.scriptStack.push(TradeBotScript(bot, purpose, BotMarketplace.select(bot)))
+                val market = if (purpose == selling) sellingMarket(bot) else BotMarketplace.select(bot)
+                bot.scriptStack.push(TradeBotScript(bot, purpose, market))
                 if (!capital.cashRecovery && !capital.stockHeavy)
                     MerchantStoreBargains.poll(bot)?.let { bot.scriptStack.pushTail(BuyStoreBargainBotScript(bot, it)) }
             } else if (capital.cashRecovery) fundMerchant(bot)
@@ -189,7 +203,7 @@ object MerchantingCoordinator : BotCoordinator {
             if (shopSale != null) {
                 bot.scriptStack.push(shopSale)
             } else if (selling != null) {
-                val market = BotMarketplace.select(bot)
+                val market = sellingMarket(bot)
                 bot.scriptStack.push(TradeBotScript(bot, BotTradePurpose.SELL, market))
             }
         } else if (needsItems) {

@@ -5,6 +5,7 @@ import api.bot.action.BotSupplySources
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePurpose
+import api.bot.script.BotHerbalist
 import api.bot.script.BotScript
 import api.bot.script.ProductionRecipe
 import api.bot.script.ProfitGatheringGoal
@@ -16,6 +17,7 @@ import api.predef.SKILL_FIREMAKING
 import api.predef.SKILL_FISHING
 import api.predef.SKILL_HERBLORE
 import api.predef.herblore
+import api.predef.randBoolean
 import api.predef.SKILL_MINING
 import api.predef.SKILL_RUNECRAFTING
 import api.predef.SKILL_SLAYER
@@ -109,8 +111,10 @@ object BotAimJobs {
         val script = when {
             skill == SKILL_FARMING -> FarmingScriptFactory.aimVisit(bot, duration, acquire = false)
             skill == SKILL_RUNECRAFTING -> RunecraftingScriptFactory.getAimScript(bot, duration, AimStock.OWNED)
+            skill == SKILL_HERBLORE && BotHerbalist.brewsPrayer(bot) -> prayerPotions(bot, level, duration)
+                ?: BotProductionPlanner.select(bot, skill, level, true, duration, aimStock = AimStock.OWNED)
             productionAim(skill) -> BotProductionPlanner.select(bot, skill, level, true, duration,
-                aimStock = AimStock.OWNED) ?: if (skill == SKILL_HERBLORE && HerbloreScriptFactory.shouldUseDruidicFallback(bot, level)) DruidicRitualBotScript(bot) else null
+                aimStock = AimStock.OWNED) ?: if (skill == SKILL_HERBLORE && !BotHerbalist.isHerbalist(bot)) ritual(bot, level) else null
             skill == SKILL_SLAYER -> SlayerBotScript(bot, duration).takeIf { ordinaryReadiness(bot, skill) > 0.0 }
             else -> SkillingCoordinator.factories[skill]?.getTrainingScript(bot, level, ArrayList())
         }
@@ -128,6 +132,8 @@ object BotAimJobs {
                 script.preparationSupplies().mapTo(linkedSetOf()) { it.id })
         }
         if (!productionAim(skill)) return null
+        if (skill == SKILL_HERBLORE && BotHerbalist.brewsPrayer(bot) && randBoolean())
+            herbalistTrip(bot, duration)?.let { return it }
 
         val level = minOf(bot.skill(skill).staticLevel, bot.skill(skill).level)
         val purchase = if (skill == SKILL_RUNECRAFTING)
@@ -150,8 +156,30 @@ object BotAimJobs {
                 if (tried.size >= READINESS_QUOTES) return null
             }
         }
-        return null
+        if (skill != SKILL_HERBLORE || !BotHerbalist.isHerbalist(bot)) return null
+        return herbalistTrip(bot, duration) ?: bounded(ritual(bot, level), skill, duration)?.let { Supply(it, emptySet()) }
     }
+
+    /**
+     * The quest that teaches a beginner without ingredients. A herbalist looks for guam first, because the quest is long
+     * and often fails.
+     */
+    private fun ritual(bot: Bot, level: Int): BotScript? =
+        if (HerbloreScriptFactory.shouldUseDruidicFallback(bot, level)) DruidicRitualBotScript(bot) else null
+
+    private fun herbalistTrip(bot: Bot, duration: Duration): Supply? {
+        val trip = BotHerbalist.supply(bot, duration) ?: return null
+        return Supply(bounded(trip.script, SKILL_HERBLORE, duration) ?: return null, trip.items)
+    }
+
+    /**
+     * Brews prayer potions from the bank, or else from ingredients that are for sale right now.
+     */
+    private fun prayerPotions(bot: Bot, level: Int, duration: Duration): BotScript? =
+        listOf(AimStock.OWNED, AimStock.ACQUIRE).firstNotNullOfOrNull { stock ->
+            BotProductionPlanner.select(bot, SKILL_HERBLORE, level, true, duration,
+                keyPrefix = BotHerbalist.PRAYER_RECIPE, aimStock = stock)
+        }
 
     private fun ordinaryReadiness(bot: Bot, skill: Int): Double {
         val level = bot.skill(skill).level
