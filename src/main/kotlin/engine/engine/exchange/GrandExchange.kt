@@ -150,6 +150,23 @@ class GrandExchange(
     }
 
     /**
+     * Why [place] would refuse these values right now, or `null` if it would not. It changes nothing.
+     */
+    fun refusalOf(account: String, itemId: Int, quantity: Int, price: Int, slot: Int? = null): Refusal? {
+        if (quantity < 1) return Refusal.QUANTITY
+        if (price < 1) return Refusal.PRICE
+        if (quantity > Int.MAX_VALUE / price) return Refusal.TOO_EXPENSIVE
+        if (!isListed.test(itemId)) return Refusal.NOT_LISTED
+        if (!gate.isAvailable) return Refusal.UNAVAILABLE
+
+        val used = accounts[account]?.slots
+        if (slot != null) {
+            return if (slot in 0 until slots && used?.containsKey(slot) != true) null else Refusal.SLOT_UNAVAILABLE
+        }
+        return if ((0 until slots).any { used?.containsKey(it) != true }) null else Refusal.NO_FREE_SLOT
+    }
+
+    /**
      * Places an offer and trades as much of it as can trade now. A buy offer holds [quantity] times [price] in coins,
      * and a sell offer holds [quantity] items. Offers whose buy limit is back trade first, so their events come before
      * [ExchangeEvent.Placed].
@@ -160,20 +177,9 @@ class GrandExchange(
      */
     fun place(account: String, type: OfferType, itemId: Int, quantity: Int, price: Int,
               slot: Int? = null): PlaceResult {
-        if (quantity < 1) return PlaceResult.Refused(Refusal.QUANTITY)
-        if (price < 1) return PlaceResult.Refused(Refusal.PRICE)
-        if (quantity > Int.MAX_VALUE / price) return PlaceResult.Refused(Refusal.TOO_EXPENSIVE)
-        if (!isListed.test(itemId)) return PlaceResult.Refused(Refusal.NOT_LISTED)
-        if (!gate.isAvailable) return PlaceResult.Refused(Refusal.UNAVAILABLE)
-
+        refusalOf(account, itemId, quantity, price, slot)?.let { return PlaceResult.Refused(it) }
         val used = accounts[account]?.slots
-        val free = if (slot != null) {
-            slot.takeIf { it in 0 until slots && used?.containsKey(it) != true }
-                ?: return PlaceResult.Refused(Refusal.SLOT_UNAVAILABLE)
-        } else {
-            (0 until slots).firstOrNull { used?.containsKey(it) != true }
-                ?: return PlaceResult.Refused(Refusal.NO_FREE_SLOT)
-        }
+        val free = slot ?: (0 until slots).first { used?.containsKey(it) != true }
 
         val now = clock.asLong
         // Offers that waited for a limit which is back trade before the new one arrives.

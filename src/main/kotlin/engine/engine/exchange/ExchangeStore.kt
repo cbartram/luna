@@ -317,6 +317,17 @@ internal class ExchangeStore(
         return written.future
     }
 
+    /** If an action is being held, inside which no other may start. */
+    internal val isHolding: Boolean
+        get() = holding != null
+
+    /** Writes what waits when there is no writer thread, which only tests do without. */
+    internal fun writeIfUnthreaded() {
+        if (!threaded) {
+            while (writeNext()) continue
+        }
+    }
+
     /**
      * Ends the time in which changes of a journal are taken.
      */
@@ -334,28 +345,30 @@ internal class ExchangeStore(
         check(holding == null) { "The exchange is already holding changes back." }
         val barrier = Barrier(nanos.asLong)
         openHolds.incrementAndGet()
-        enqueue(barrier)
-        val changes = ArrayList<String>()
-        val before = number
-        holding = changes
-        val result = try {
-            action()
+        try {
+            enqueue(barrier)
+            val changes = ArrayList<String>()
+            val before = number
+            holding = changes
+            val result = try {
+                action()
+            } finally {
+                holding = null
+            }
+            if (number == before) {
+                // Nothing to hold, and nothing is left in the queue, however often that happens while the disk fails.
+                lock.withLock { queue.remove(barrier) }
+                release(barrier)
+                return Held(result, changes, CompletableFuture.completedFuture(Unit)) {}
+            }
+            val written = Written(barrier.queuedAt)
+            enqueue(written)
+            return Held(result, changes, written.future) { release(barrier) }
         } catch (e: Throwable) {
-            // What was changed stays changed, so it has to be written.
+            // What was changed stays changed, so it has to be written. Nobody else could release this.
             release(barrier)
             throw e
-        } finally {
-            holding = null
         }
-        if (number == before) {
-            // Nothing to hold, and nothing is left in the queue, however often that happens while the disk fails.
-            lock.withLock { queue.remove(barrier) }
-            release(barrier)
-            return Held(result, changes, CompletableFuture.completedFuture(Unit)) {}
-        }
-        val written = Written(barrier.queuedAt)
-        enqueue(written)
-        return Held(result, changes, written.future) { release(barrier) }
     }
 
     /**

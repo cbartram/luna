@@ -355,6 +355,8 @@ public final class GameService extends AbstractScheduledService {
         try {
             if (world.getExchange() != null) {
                 world.getExchange().close();
+                // Closing wrote the last changes to the exchange's files, so the journal can drop them.
+                world.getPersistenceService().flushJournal();
             }
         } catch (Exception e) {
             logger.fatal("The Grand Exchange could not be closed.", e);

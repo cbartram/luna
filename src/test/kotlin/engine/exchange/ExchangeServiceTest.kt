@@ -202,6 +202,18 @@ internal class ExchangeServiceTest {
     }
 
     @Test
+    fun aChangeOfAJournalIsRefusedOnceTheExchangeHasStarted() {
+        val server = start()
+        val placed = server.service.place("seller", SELL, 0, 5, 10)
+        placed.release()
+        server.write()
+
+        val again = start()
+        assertThrows(IllegalStateException::class.java) { again.service.applyJournaled(placed.changes.single()) }
+        assertEquals(1, again.service.offers().size)
+    }
+
+    @Test
     fun theScriptTellsTheExchangeWhoLogsInAndOut() {
         ScriptFixtures.initialize()
         val script = ButtonScripts.loadScript("engine.exchange.KeepExchange")

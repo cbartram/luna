@@ -3,6 +3,7 @@ package engine.exchange
 import engine.exchange.GrandExchange.PlaceResult
 import io.luna.Luna
 import io.luna.game.model.World
+import io.luna.game.model.mob.Player
 import io.luna.game.persistence.JsonGameSerializer
 import org.apache.logging.log4j.LogManager
 import java.io.IOException
@@ -16,8 +17,9 @@ import java.util.function.LongSupplier
  * passive serializer no player is saved, so the exchange keeps nothing either. While there is nothing on the exchange it
  * makes no files.
  *
- * Placing and collecting move items between a player's save and the exchange, so they hand back a [Held], which keeps
- * the change off the disk until the caller has a journal of it. Every [Held] has to be released.
+ * Players and bots place, abort and collect through an [ExchangeSession] from [open], which moves their items and coins.
+ * Below it, placing and collecting hand back a [Held], which keeps the change off the disk until a journal has it
+ * together with the player's save. Every [Held] has to be released.
  *
  * All of it belongs to the game thread, except [load] and [applyJournaled].
  *
@@ -31,9 +33,31 @@ class ExchangeService internal constructor(
     private val gone: (Set<String>) -> Set<String>
 ) {
 
+    /** If new offers can be placed, which the settings decide. Aborting and collecting always can. */
+    var isEnabled = false
+        internal set
+
     private val savedListeners = ArrayList<ExchangeListener>()
 
     private var started = false
+
+    private var closed = false
+
+    /** The session of each account that has one. */
+    private val sessions = LinkedHashMap<String, ExchangeSession>()
+
+    /** The journal writes that have not happened yet, each with what tries them again. */
+    private val unjournaled = LinkedHashMap<CompletableFuture<*>, () -> Unit>()
+
+    private var ticks = 0
+
+    /** Between [start] and [close]. A change made outside of that would not be kept. */
+    internal val isRunning: Boolean
+        get() = started && !closed
+
+    /** If a place or a collect is being made right now, inside which no other may start. */
+    internal val isBusy: Boolean
+        get() = store.isHolding
 
     /**
      * Makes the exchange ready once the item list and the saved bot names are loaded, and before anybody can log in:
@@ -64,11 +88,14 @@ class ExchangeService internal constructor(
     fun tick() {
         if (!started) return
         try {
+            if (++ticks % RETRY_TICKS == 0 && unjournaled.isNotEmpty()) retryJournal()
+            if (sessions.isNotEmpty()) endLeftSessions()
             if (!store.isAvailable) {
                 store.report()
             } else {
                 store.flushDeferred()
                 if (grandExchange.skippedMatching) grandExchange.matchCrossing()
+                grandExchange.renewBuyLimits()
                 if (store.wantsSnapshot) store.snapshot()
             }
             tellSaved()
@@ -78,23 +105,80 @@ class ExchangeService internal constructor(
     }
 
     /**
-     * Places an offer, see [GrandExchange.place].
+     * Opens what one player or bot is doing on the exchange, which ends what it had open before.
      */
-    fun place(account: String, type: OfferType, itemId: Int, quantity: Int, price: Int,
-              slot: Int? = null): Held<PlaceResult> =
-        store.holding { grandExchange.place(account, type, itemId, quantity, price, slot) }
+    fun open(player: Player): ExchangeSession {
+        end(player.username)
+        val session = ExchangeSession(this, player)
+        sessions[player.username] = session
+        return session
+    }
+
+    /**
+     * Ends the session of an account, if it has one.
+     */
+    fun end(account: String) {
+        sessions.remove(account)?.ended()
+    }
+
+    /** Ends for good the sessions whose owner moved, died or left, so that coming back does not bring one back. */
+    private fun endLeftSessions() {
+        sessions.values.removeIf { session -> !session.isOpen.also { if (!it) session.ended() } }
+    }
+
+    internal fun forget(session: ExchangeSession) {
+        sessions.remove(session.player.username, session)
+    }
+
+    /**
+     * Places an offer, see [GrandExchange.place]. Only [ExchangeTransfers] takes what it holds from its owner. What the
+     * exchange throws is in the result, so that a change that was made before it is still handed back.
+     */
+    internal fun place(account: String, type: OfferType, itemId: Int, quantity: Int, price: Int,
+                       slot: Int? = null): Held<Result<PlaceResult>> =
+        store.holding { runCatching { grandExchange.place(account, type, itemId, quantity, price, slot) } }
 
     /**
      * Takes items and coins out of an offer, see [GrandExchange.collect]. The result is `false` while a change of the
      * offer is not on the disk.
      */
-    fun collect(account: String, offerId: Long, items: Int, coins: Long): Held<Boolean> =
-        store.holding { grandExchange.collect(account, offerId, items, coins) }
+    internal fun collect(account: String, offerId: Long, items: Int, coins: Long): Held<Result<Boolean>> =
+        store.holding { runCatching { grandExchange.collect(account, offerId, items, coins) } }
 
     /**
      * Ends an open offer, see [GrandExchange.abort]. It changes no save, so nothing is held back.
      */
-    fun abort(account: String, offerId: Long): Boolean = grandExchange.abort(account, offerId)
+    internal fun abort(account: String, offerId: Long): Boolean = grandExchange.abort(account, offerId)
+
+    internal fun refusalOf(account: String, itemId: Int, quantity: Int, price: Int,
+                           slot: Int?): GrandExchange.Refusal? =
+        grandExchange.refusalOf(account, itemId, quantity, price, slot)
+
+    /**
+     * Tries [retry] from time to time until [written] completes, so that a failed journal write does not leave the
+     * exchange closed until something else writes the journal.
+     */
+    internal fun awaitJournal(written: CompletableFuture<*>, retry: () -> Unit) {
+        if (!written.isDone) unjournaled[written] = retry
+    }
+
+    private fun retryJournal() {
+        unjournaled.keys.removeIf { it.isDone }
+        unjournaled.values.firstOrNull()?.invoke()
+    }
+
+    /**
+     * Applies the changes of a journal after a crash, in the order of their numbers, see [applyJournaled].
+     *
+     * @return Completes once all of them are on the disk. Only then may the journal forget them.
+     */
+    fun recover(changes: List<String>): CompletableFuture<Void> {
+        val written = changes
+            .sortedBy { (ExchangeCodec.decode(it) as ExchangeCodec.Line.Change).number }
+            .map(::applyJournaled)
+        store.writeIfUnthreaded()
+        return CompletableFuture.allOf(*written.toTypedArray())
+    }
 
     /**
      * Applies a change of a journal after a crash, see [ExchangeStore.applyJournaled]. It works only before [start].
@@ -156,6 +240,9 @@ class ExchangeService internal constructor(
      * Writes everything down when the server stops, and tells the listeners of what was written last.
      */
     fun close() {
+        closed = true
+        sessions.values.toList().forEach { it.ended() }
+        sessions.clear()
         if (started) {
             logOutEverybody()
             if (store.isDirty && store.canSnapshot) store.snapshot()
@@ -185,6 +272,9 @@ class ExchangeService internal constructor(
 
         private const val CLOSE_TIMEOUT_MILLIS = 15_000L
 
+        /** Every this many ticks an unwritten journal is tried again, about every 3 seconds. */
+        private const val RETRY_TICKS = 5
+
         /**
          * Reads the exchange of a server from `data/game/exchange`. This comes before saves are recovered and before
          * anybody can log in.
@@ -201,7 +291,7 @@ class ExchangeService internal constructor(
             val grandExchange = create(Luna.settings().exchange(), disk, clock) ?: return null
             val store = ExchangeStore(grandExchange, disk)
             store.load()
-            return ExchangeService(grandExchange, store, clock) { accounts ->
+            val gone = { accounts: Set<String> ->
                 // Only the JSON saves can be listed cheaply and surely.
                 if (world.serializerManager.isJson) {
                     missingAccounts(accounts, listOf(JsonGameSerializer.PLAYER_DIR, JsonGameSerializer.BOT_DIR),
@@ -210,6 +300,8 @@ class ExchangeService internal constructor(
                     emptySet()
                 }
             }
+            return ExchangeService(grandExchange, store, clock, gone)
+                .also { it.isEnabled = Luna.settings().exchange().enabled() }
         }
 
         /**

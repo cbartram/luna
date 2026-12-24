@@ -62,9 +62,13 @@ internal interface ExchangeDisk {
  * removed, the folder that holds it is forced too. Without that, Linux may forget the name although the data is safe.
  * Windows cannot force a folder. NTFS keeps the changes of names in a journal, in the order in which they were made.
  *
+ * @param force How a file or a folder is forced to the disk, which a test counts.
  * @author cbartram
  */
-internal class FolderDisk(private val folder: Path) : ExchangeDisk {
+internal class FolderDisk(
+    private val folder: Path,
+    private val force: (FileChannel, Boolean) -> Unit = FileChannel::force
+) : ExchangeDisk {
 
     override fun list(): List<String> =
         if (!Files.exists(folder)) emptyList()
@@ -90,11 +94,11 @@ internal class FolderDisk(private val folder: Path) : ExchangeDisk {
             channel.position(channel.size())
             val buffer = ByteBuffer.wrap(bytes)
             while (buffer.hasRemaining()) channel.write(buffer)
-            channel.force(false)
+            force(channel, false)
         }
         if (!existed) {
-            force(folder)
-            folder.toAbsolutePath().parent?.let(::force)
+            forceFolder(folder)
+            folder.toAbsolutePath().parent?.let(::forceFolder)
         }
     }
 
@@ -103,9 +107,9 @@ internal class FolderDisk(private val folder: Path) : ExchangeDisk {
         if (!Files.exists(file)) return
         FileChannel.open(file, WRITE).use { channel ->
             channel.truncate(length)
-            channel.force(true)
+            force(channel, true)
         }
-        force(folder)
+        forceFolder(folder)
     }
 
     override fun replace(name: String, contents: String) {
@@ -114,18 +118,18 @@ internal class FolderDisk(private val folder: Path) : ExchangeDisk {
     }
 
     override fun delete(name: String) {
-        if (Files.deleteIfExists(folder.resolve(name))) force(folder)
+        if (Files.deleteIfExists(folder.resolve(name))) forceFolder(folder)
     }
 
     private fun makeFolder() {
         if (Files.isDirectory(folder)) return
         val missing = generateSequence(folder.toAbsolutePath()) { it.parent }.takeWhile { !Files.exists(it) }.toList()
         Files.createDirectories(folder)
-        missing.forEach { made -> made.parent?.let(::force) }
+        missing.forEach { made -> made.parent?.let(::forceFolder) }
     }
 
-    private fun force(directory: Path) {
+    private fun forceFolder(directory: Path) {
         if (PlatformDependent.isWindows()) return
-        FileChannel.open(directory, READ).use { it.force(true) }
+        FileChannel.open(directory, READ).use { force(it, true) }
     }
 }

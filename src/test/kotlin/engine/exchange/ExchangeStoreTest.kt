@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import io.netty.util.internal.PlatformDependent
 import org.junit.jupiter.api.io.TempDir
 import java.io.IOException
 import java.nio.file.Files
@@ -145,6 +146,20 @@ internal class ExchangeStoreTest {
         assertEquals(listOf("log", "placed", "placed", "limit_started", "traded", "placed"), types)
         assertTrue(held.written.isDone)
         assertTrue(store.canSnapshot)
+    }
+
+    @Test
+    fun anErrorAfterAChangeDoesNotHoldItBackForEver() {
+        val (exchange, store) = open()
+        assertThrows(OutOfMemoryError::class.java) {
+            store.holding {
+                exchange.offer("first", SELL)
+                throw OutOfMemoryError()
+            }
+        }
+        store.writeAll()
+        assertTrue(store.canSnapshot)
+        assertEquals(listOf("first"), open().first.offers().map { it.account })
     }
 
     @Test
@@ -407,4 +422,26 @@ internal class ExchangeStoreTest {
         store.close(10_000)
         assertSame(view(exchange), open().first, "written by the thread")
     }
+
+    @Test
+    fun theFolderForcesWhatItAppendsAndCuts(@TempDir folder: Path) {
+        var forced = 0
+        val disk = FolderDisk(folder) { channel, metaData ->
+            forced++
+            channel.force(metaData)
+        }
+        // Windows cannot force a folder, so there it is only the file.
+        val directory = if (PlatformDependent.isWindows()) 0 else 1
+        fun expect(count: Int, what: String, action: () -> Unit) {
+            forced = 0
+            action()
+            assertEquals(count, forced, what)
+        }
+
+        expect(1 + 2 * directory, "a new file") { disk.append("log", byteArrayOf(1, 2, 3)) }
+        expect(1, "a file that is there") { disk.append("log", byteArrayOf(4)) }
+        expect(1 + directory, "a cut") { disk.truncate("log", 2) }
+        expect(directory, "a removal") { disk.delete("log") }
+    }
+
 }

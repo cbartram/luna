@@ -1,0 +1,180 @@
+package engine.exchange
+
+import io.luna.game.model.EntityState
+import io.luna.game.model.mob.Player
+
+/**
+ * Why something was not done on the exchange. Nothing changed, and [message] is what the player is told.
+ *
+ * @author cbartram
+ */
+enum class ExchangeRefusal(val message: String) {
+    SESSION_ENDED("You are no longer using the Grand Exchange."),
+    CLOSED("The Grand Exchange is not open yet."),
+    UNAVAILABLE("The Grand Exchange is not available right now. Please try again in a moment."),
+    ACCOUNT("You can't use the Grand Exchange."),
+    LOGGING_OUT("You can't use the Grand Exchange while logging out."),
+    DEAD("You can't do that right now."),
+    TRADING("You can't use the Grand Exchange while trading."),
+    DUELING("You can't use the Grand Exchange while dueling."),
+    WILDERNESS("You can't use the Grand Exchange in the Wilderness."),
+    ELSEWHERE("You can't use the Grand Exchange here."),
+    BANK_PIN("You need to enter your Bank PIN first."),
+    INCOMPLETE("Choose an item, a quantity and a price first."),
+    QUANTITY("The quantity has to be at least 1."),
+    PRICE("The price has to be at least 1 coin."),
+    TOO_EXPENSIVE("That is more than 2,147,483,647 coins in total."),
+    COINS("You can't trade coins on the Grand Exchange."),
+    NOT_LISTED("That item can't be traded on the Grand Exchange."),
+    HAS_OWN_DATA("You can't trade that item in its current state."),
+    NOT_ENOUGH_ITEMS("You don't have that many of that item."),
+    NOT_ENOUGH_COINS("You don't have enough coins to make that offer."),
+    NO_FREE_SLOT("You don't have a free offer slot."),
+    SLOT_UNAVAILABLE("That offer slot is not free."),
+    NO_OFFER("There is no offer in that slot."),
+    NOT_OPEN("That offer has already ended."),
+    NOTHING_TO_COLLECT("There is nothing to collect from that offer."),
+    INVENTORY_FULL("You don't have enough space in your inventory."),
+    BANK_FULL("You don't have enough space in your bank."),
+    FAILED("Something went wrong. Please try again.")
+}
+
+/**
+ * What became of something that was asked of an [ExchangeSession].
+ *
+ * @author cbartram
+ */
+sealed interface ExchangeResult {
+
+    /** The offer was placed. [offer] is as it is after the trades that it caused at once. */
+    data class Placed(val offer: ExchangeOffer) : ExchangeResult
+
+    /** The offer was ended. What it still held can be collected. */
+    data class Aborted(val offer: ExchangeOffer) : ExchangeResult
+
+    /** [items] and [coins] were handed over. [left] is the offer, or `null` if its slot is free now. */
+    data class Collected(val items: Int, val coins: Long, val left: ExchangeOffer?) : ExchangeResult
+
+    /** Nothing changed. */
+    data class Refused(val reason: ExchangeRefusal) : ExchangeResult
+}
+
+/**
+ * What one player or bot has open on the Grand Exchange, and the only way for them to place, abort and collect. Screens,
+ * bots and commands go through it, so every check is in one place. All checks happen again with each request, since
+ * items and coins can be gone by then.
+ *
+ * It ends when it is closed, when its owner moves, logs out or dies, and when another one is opened for the same
+ * account. An ended session refuses everything. A refusal is sent to the player as a message.
+ *
+ * Slots are numbered from 0. All of it belongs to the game thread.
+ *
+ * @author cbartram
+ */
+class ExchangeSession internal constructor(private val service: ExchangeService, val player: Player) {
+
+    /** The slot that is being set up or looked at. */
+    var slot: Int? = null
+
+    /** If an offer to buy or to sell is being set up. */
+    var type: OfferType? = null
+
+    /** The item of the offer being set up. A bank note counts as its item. */
+    var itemId: Int? = null
+
+    /** How many to buy or sell. */
+    var quantity = 0
+
+    /** The price for each. */
+    var price = 0
+
+    private val position = player.position
+
+    private var ended = false
+
+    /** If requests can still be made. */
+    val isOpen: Boolean
+        get() = !ended && player.state == EntityState.ACTIVE && player.health > 0 && player.position == position
+
+    /**
+     * Starts setting up an offer, without an item, quantity or price.
+     */
+    fun setUp(type: OfferType, slot: Int? = null) {
+        this.type = type
+        this.slot = slot
+        itemId = null
+        quantity = 0
+        price = 0
+    }
+
+    /**
+     * Ends the session.
+     */
+    fun close() {
+        ended = true
+        service.forget(this)
+    }
+
+    internal fun ended() {
+        ended = true
+    }
+
+    /** The offers of the owner, by slot. */
+    fun offers(): List<ExchangeOffer> = service.offersOf(player.username).sortedBy { it.slot }
+
+    /** The offer in a slot, or `null` if it is empty. */
+    fun offer(slot: Int): ExchangeOffer? = service.offersOf(player.username).find { it.slot == slot }
+
+    /**
+     * Places the offer that was set up. A sell offer takes its items or notes from the inventory. A buy offer takes its
+     * coins from the inventory, and what is missing there from the bank, and needs the Bank PIN of an account that has
+     * one. Afterwards nothing is set up any more, so that
+     * a second confirmation places nothing.
+     */
+    fun confirm(): ExchangeResult {
+        if (!isOpen) return refuse(ExchangeRefusal.SESSION_ENDED)
+        val type = type
+        val item = itemId
+        if (type == null || item == null) return refuse(ExchangeRefusal.INCOMPLETE)
+        val result = ExchangeTransfers.place(service, player, type, item, quantity, price, slot)
+        if (result is ExchangeResult.Placed) {
+            slot = result.offer.slot
+            this.type = null
+            itemId = null
+            quantity = 0
+            price = 0
+        }
+        return told(result)
+    }
+
+    /**
+     * Ends the open offer in a slot. Nothing moves until it is collected.
+     */
+    fun abort(slot: Int): ExchangeResult {
+        if (!isOpen) return refuse(ExchangeRefusal.SESSION_ENDED)
+        return told(ExchangeTransfers.abort(service, player, slot))
+    }
+
+    /**
+     * Hands over what an offer has ready, or as much of it as fits. The rest stays ready. An account with a Bank PIN
+     * has to have entered it.
+     *
+     * @param toBank Into the bank instead of the inventory.
+     * @param asItems Keeps more than one of an item that does not stack as items instead of notes. A bank holds no
+     * notes, so it makes no difference there.
+     * @param items If the ready items are wanted.
+     * @param coins If the ready coins are wanted.
+     */
+    fun collect(slot: Int, toBank: Boolean = false, asItems: Boolean = false, items: Boolean = true,
+                coins: Boolean = true): ExchangeResult {
+        if (!isOpen) return refuse(ExchangeRefusal.SESSION_ENDED)
+        return told(ExchangeTransfers.collect(service, player, slot, toBank, asItems, items, coins))
+    }
+
+    private fun refuse(reason: ExchangeRefusal) = told(ExchangeResult.Refused(reason))
+
+    private fun told(result: ExchangeResult): ExchangeResult {
+        if (result is ExchangeResult.Refused) player.sendMessage(result.reason.message)
+        return result
+    }
+}

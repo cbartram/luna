@@ -320,6 +320,14 @@ public final class Bank extends ItemContainer {
     }
 
     /**
+     * Whether the check of {@link #setOpenCheck(Predicate)} lets this bank be used now, for content that moves banked
+     * items without opening it. Like opening, a refusal may show the player what is needed.
+     */
+    public boolean passesOpenCheck() {
+        return openCheck.test(player);
+    }
+
+    /**
      * The player's inventory.
      */
     private final Inventory inventory;

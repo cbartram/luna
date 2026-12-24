@@ -105,6 +105,8 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
     // Decoding the cache's map data, which some tests do, needs more than the default heap.
     maxHeapSize = "4g"
+    // -Dexchange.longTests=true runs the Grand Exchange's crash and random tests in full.
+    System.getProperty("exchange.longTests")?.let { systemProperty("exchange.longTests", it) }
 }
 
 tasks.register<JavaExec>("migrateIpAddresses") {

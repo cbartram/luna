@@ -24,8 +24,10 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.Lock;
 import java.util.function.Consumer;
@@ -55,6 +57,8 @@ public final class PersistenceService extends AbstractIdleService {
     private static final long CAPTURE_BATCH_BUDGET_NANOS = TimeUnit.MILLISECONDS.toNanos(5);
     private static final int SAVE_BATCH_SIZE = 32;
     private static final long SAVE_BATCH_BUDGET_NANOS = TimeUnit.MILLISECONDS.toNanos(25);
+    private static final long EXCHANGE_RECOVERY_SECONDS = 60;
+    private static final long EXCHANGE_REPORT_NANOS = TimeUnit.SECONDS.toNanos(60);
 
     /**
      * The active game world.
@@ -76,6 +80,12 @@ public final class PersistenceService extends AbstractIdleService {
      */
     private final PlayerSaveJournal journal;
     private final AtomicBoolean recoveryQueued = new AtomicBoolean();
+    private final AtomicBoolean exchangeRetryQueued = new AtomicBoolean();
+
+    /**
+     * When a failed retry for the exchange is logged again. Only the worker uses it.
+     */
+    private long nextExchangeReport = System.nanoTime();
 
     /**
      * Locks that make the age check and the write for one username a single step.
@@ -144,17 +154,112 @@ public final class PersistenceService extends AbstractIdleService {
     }
 
     /**
-     * Replays saved snapshots while the world is offline, before loading account-dependent state.
+     * Replays saved snapshots and Grand Exchange changes while the world is offline, before loading account-dependent
+     * state. The exchange has to be loaded and not yet started.
      */
     public void recoverOnStartup() throws IOException {
         var serializer = world.getSerializerManager().getSerializer();
         journal.load(serializer);
+        recoverExchangeChanges(serializer);
         for (String username : journal.accounts()) {
             try {
                 recoverPendingSave(username, serializer, true);
             } catch (RuntimeException error) {
                 throw new IOException("Could not recover the saved snapshot for " + username + ".", error);
             }
+        }
+    }
+
+    /**
+     * Gives the exchange the changes that its files may lack, and forgets them only once the files have them. A change
+     * that cannot be applied or written stops the server, since the player's save already counts on it.
+     */
+    private void recoverExchangeChanges(GameSerializer serializer) throws IOException {
+        var changes = journal.changes();
+        if (changes.isEmpty()) {
+            return;
+        }
+        var exchange = world.getExchange();
+        if (exchange == null) {
+            throw new IOException("The player save journal has Grand Exchange changes, but there is no exchange.");
+        }
+        try {
+            exchange.recover(changes).get(EXCHANGE_RECOVERY_SECONDS, TimeUnit.SECONDS);
+            journal.discard(changes);
+            journal.flush(serializer);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while recovering the Grand Exchange changes.", error);
+        } catch (ExecutionException | TimeoutException | RuntimeException error) {
+            throw new IOException("Could not recover the Grand Exchange changes of the journal.", error);
+        }
+    }
+
+    /**
+     * Stages a player's snapshot and the Grand Exchange changes that moved items or coins into or out of it, so that one
+     * replacement of the journal has both. Call on the game thread, in the same call that moved them.
+     *
+     * @return Completes once the journal has both. Only then may the changes go to the exchange's files.
+     */
+    public CompletableFuture<Void> journalExchange(PlayerData data, List<String> changes) {
+        if (world.getSerializerManager().isPassive()) {
+            return CompletableFuture.completedFuture(null);
+        }
+        var durable = new CompletableFuture<Void>();
+        journal.stage(durable, changes, data);
+        try {
+            retryJournalAsync();
+        } catch (RuntimeException error) {
+            // The changes are staged, so the next account write takes them.
+            logger.error("Could not queue a write of the player save journal.", error);
+        }
+        return durable;
+    }
+
+    /**
+     * Drops Grand Exchange changes that the exchange's files have. It may be called from any thread.
+     */
+    public void forgetExchangeChanges(List<String> changes) {
+        journal.discard(changes);
+        try {
+            retryJournalAsync();
+        } catch (RuntimeException error) {
+            logger.debug("The journal keeps {} saved exchange change(s) until its next write.", changes.size(), error);
+        }
+    }
+
+    /**
+     * The retry that the Grand Exchange asks for every few seconds while the journal does not have its changes. A journal
+     * that stays unwritable is logged once a minute.
+     */
+    public void retryExchangeJournalAsync() {
+        if (exchangeRetryQueued.compareAndSet(false, true)) {
+            worker.execute(() -> {
+                exchangeRetryQueued.set(false);
+                try {
+                    journal.flush(world.getSerializerManager().getSerializer());
+                } catch (RuntimeException error) {
+                    long now = System.nanoTime();
+                    if (now - nextExchangeReport >= 0) {
+                        nextExchangeReport = now + EXCHANGE_REPORT_NANOS;
+                        logger.error("The player save journal still cannot be written.", error);
+                    }
+                    return;
+                }
+                retrySaveJournal();
+            });
+        }
+    }
+
+    /**
+     * Writes what waits for the journal on the calling thread. For the end of a shutdown, after the exchange has closed
+     * and dropped the changes that its files have, when the worker takes no more work.
+     */
+    public void flushJournal() {
+        try {
+            journal.flush(world.getSerializerManager().getSerializer());
+        } catch (RuntimeException error) {
+            logger.error("Could not write the player save journal.", error);
         }
     }
 
