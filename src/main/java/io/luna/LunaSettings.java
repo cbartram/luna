@@ -1,5 +1,6 @@
 package io.luna;
 
+import engine.exchange.ExchangeSettings;
 import game.content.quests.QuestSettings;
 import game.content.seasonalEvents.SeasonalEventSettings;
 import game.skill.SkillsSettings;
@@ -66,6 +67,11 @@ public final class LunaSettings {
     private final DashboardSettings dashboard;
 
     /**
+     * Grand Exchange settings.
+     */
+    private final ExchangeSettings exchange;
+
+    /**
      * Returns game-server settings.
      */
     public GameSettings game() {
@@ -129,11 +135,18 @@ public final class LunaSettings {
     }
 
     /**
+     * Returns the Grand Exchange settings, which are the closed defaults when the file has no such section.
+     */
+    public ExchangeSettings exchange() {
+        return exchange == null ? new ExchangeSettings() : exchange;
+    }
+
+    /**
      * Private constructor used by Gson. Not invoked directly.
      */
     private LunaSettings(GameSettings game, DatabaseSettings database, LoggingSettings logging, SkillsSettings skills,
                          QuestSettings quests, SeasonalEventSettings events, BotSettings bots,
-                         WorldEconomySettings economy, DashboardSettings dashboard) {
+                         WorldEconomySettings economy, DashboardSettings dashboard, ExchangeSettings exchange) {
         this.game = game;
         this.database = database;
         this.logging = logging;
@@ -143,5 +156,6 @@ public final class LunaSettings {
         this.bots = bots;
         this.economy = economy;
         this.dashboard = dashboard;
+        this.exchange = exchange;
     }
 }

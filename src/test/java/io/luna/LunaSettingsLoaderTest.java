@@ -90,6 +90,23 @@ final class LunaSettingsLoaderTest {
     }
 
     @Test
+    void exchangeShipsClosedAndKeepsItsDefaultsWithoutItsSection() throws IOException {
+        var shipped = LunaSettingsLoader.load(SETTINGS_FILE, Map.of()).settings().exchange();
+        var missing = GsonUtils.GSON.fromJson("{}", LunaSettings.class).exchange();
+        for (var exchange : List.of(shipped, missing)) {
+            assertFalse(exchange.enabled());
+            assertEquals(8, exchange.slots());
+            assertEquals(7, exchange.offlinePauseDays());
+        }
+
+        var set = LunaSettingsLoader.load(SETTINGS_FILE, Map.of(
+                "LUNA_EXCHANGE_ENABLED", "true",
+                "LUNA_EXCHANGE_OFFLINE_PAUSE_DAYS", "3")).settings().exchange();
+        assertTrue(set.enabled());
+        assertEquals(3, set.offlinePauseDays());
+    }
+
+    @Test
     void shippedFileHoldsNoDashboardToken() throws IOException {
         var root = parse(Files.readString(SETTINGS_FILE));
         assertEquals("", root.getAsJsonObject("dashboard").get("token").getAsString());
