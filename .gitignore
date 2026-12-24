@@ -106,6 +106,9 @@ gradle-app.setting
 /src/main/kotlin/engine/sandbox/
 /data/game/bots/logs/
 
+# Compiled Python of the cache tools
+__pycache__/
+
 /data/game/bots/clans.json
 
 /data/net/ip-address-migration.lock

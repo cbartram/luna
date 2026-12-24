@@ -50,9 +50,12 @@ import io.luna.game.model.mob.varp.Varp
 import io.luna.game.model.`object`.ObjectType
 import io.luna.net.msg.out.FullScreenInterfaceMessageWriter
 import io.luna.net.msg.out.SoundMessageWriter
+import io.luna.net.msg.out.WidgetItemsMessageWriter
+import io.luna.net.msg.out.WidgetTextMessageWriter
 import io.luna.util.CacheDumpUtils
 import io.luna.util.NumberUtils
 import io.luna.util.RandomUtils
+import io.luna.util.parser.impl.ImportedWidgets
 import java.lang.Boolean.parseBoolean
 import java.util.*
 import kotlin.time.Duration.Companion.hours
@@ -539,6 +542,30 @@ cmd("mypos", RIGHTS_DEV) {
 cmd("interface", RIGHTS_DEV) {
     val id = asInt(0)
     plr.overlays.open(StandardInterface(id))
+}
+
+/**
+ * A command that opens the packer's test screen, which only a cache packed with --test has. See
+ * data/tools/interfaces/README.md.
+ */
+cmd("getest", RIGHTS_DEV) {
+    if (!ImportedWidgets.isInCache("exchange_test")) {
+        plr.sendMessage("This cache has no test screen. Pack one with data/tools/interfaces/pack.py --test.")
+    } else {
+        plr.overlays.open(StandardInterface(ImportedWidgets.id("exchange_test")))
+        plr.queue(WidgetTextMessageWriter("Sent by the server", ImportedWidgets.id("exchange_test.text")))
+        plr.queue(WidgetItemsMessageWriter(ImportedWidgets.id("exchange_test.item"), listOf(Item(4151))))
+    }
+}
+
+/**
+ * The button of the test screen. The server only hears it while that screen is open.
+ */
+if (ImportedWidgets.isInCache("exchange_test")) {
+    button(ImportedWidgets.id("exchange_test.confirm")) {
+        plr.queue(WidgetTextMessageWriter("The button reached the server", ImportedWidgets.id("exchange_test.text")))
+        plr.sendMessage("The button reached the server.")
+    }
 }
 
 /**

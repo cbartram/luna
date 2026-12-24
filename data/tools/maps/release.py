@@ -27,6 +27,9 @@ CLASSIC = "https://github.com/luna-rs/luna-client/releases/download/v1.0/luna-ca
 CLASSIC_SHA256 = "db6401aeb2dc0d3c3b4340dad70488cdb8cddad5e69685772a7effa3e68fe1e2"
 # The Old School cache that the new areas come from. OpenRS2 keeps every cache under a fixed number.
 NEWER = "https://archive.openrs2.org/caches/runescape/{}/disk.zip"
+# The first version with the screens and sprites of data/tools/interfaces. Older ones are built without them, so that
+# --check still gives the file that was published.
+PACKS_SINCE = "2.1.0"
 
 
 def sha256(path):
@@ -84,11 +87,20 @@ def write_properties(values):
     PROPERTIES.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
-def build(newer, numbers, out):
+def parts(version):
+    return [int(part) for part in version.split(".")]
+
+
+def build(version, newer, numbers, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     importer = Path(__file__).resolve().parent / "import_maps.py"
     subprocess.run([sys.executable, "-I", str(importer), "--classic", str(classic_cache()), "--newer", str(newer),
                     "--numbers", str(numbers), "--out", str(out)], check=True)
+    if parts(version) >= parts(PACKS_SINCE):
+        packer = Path(__file__).resolve().parents[1] / "interfaces" / "pack.py"
+        subprocess.run([sys.executable, "-I", str(packer), "--cache", str(out), "--newer", str(newer),
+                        "--numbers", str(numbers), "--known", str(NUMBERS / "imported_widgets.json"),
+                        "--out", str(out)], check=True)
     return sha256(out)
 
 
@@ -97,7 +109,7 @@ def check(pinned, newer):
     with tempfile.TemporaryDirectory() as folder:
         numbers = Path(folder)
         (numbers / "doors").mkdir()
-        actual = build(newer, numbers, out)
+        actual = build(pinned["version"], newer, numbers, out)
         files = sorted(path.relative_to(numbers) for path in numbers.rglob("*.json"))
         changed = [str(name) for name in files
                    if (numbers / name).read_text("utf-8") != (NUMBERS / name).read_text("utf-8")]
@@ -109,11 +121,11 @@ def check(pinned, newer):
 
 
 def release(pinned, version, newer):
-    if [int(part) for part in version.split(".")] <= [int(part) for part in pinned["version"].split(".")]:
+    if parts(version) <= parts(pinned["version"]):
         raise SystemExit(f"{version} has to be higher than {pinned['version']}, because a published version never changes")
     name = f"luna-cache-{pinned['revision']}-{version}.zip"
     out = ROOT / "build" / name
-    actual = build(newer, NUMBERS, out)
+    actual = build(version, newer, NUMBERS, out)
     write_properties({**pinned, "version": version, "sha256": actual, "url": f"{BUCKET}/{name}"})
     print(f"built {out} and wrote it into {PROPERTIES}")
 
