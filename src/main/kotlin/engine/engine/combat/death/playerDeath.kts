@@ -63,8 +63,15 @@ DeathHookHandler.setDefaultHook(Player::class) {
         if (removedItems.isNotEmpty()) {
             val selection = PlayerDeathItems.select(removedItems, PlayerDeathItems.keepCount(victim))
             BotWildernessLures.onDeath(victim, source, selection.lost.isNotEmpty())
-            victim.inventory.addAll(selection.kept)
+            val unplaced = PlayerDeathItems.returnKept(victim, selection.kept)
             if (victim.isEventBot) return@death
+
+            if (unplaced.isNotEmpty()) {
+                // The player respawns there in a moment, and only they can see the items at first.
+                val respawn = RespawnPoint.position(victim)
+                unplaced.forEach { world.addItem(it, respawn, victim) }
+                victim.sendMessage("Your bank is full too, so pick up your kept items where you respawn.")
+            }
 
             val view =
                 if (source is Player) ChunkUpdatableView.localView(source) else ChunkUpdatableView.localView(victim)

@@ -96,4 +96,20 @@ object PlayerDeathItems {
         }
         return Selection(kept, lost)
     }
+
+    /**
+     * Hands kept items back to [player], first into the inventory and then into the bank, in the order of [kept].
+     * Untradeable items stay in the inventory through a death, so kept items that were worn may find it full.
+     * The bank takes them in the Wilderness as well, so that protected items never end up beside the killer.
+     *
+     * @return The items that fit in neither container. The caller decides where they go.
+     */
+    fun returnKept(player: Player, kept: List<Item>): List<Item> {
+        val overflow = kept.filterNot { player.inventory.hasSpaceFor(it) && player.inventory.add(it) }
+        val (banked, unplaced) = overflow.partition { player.bank.hasSpaceFor(it) && player.bank.add(it) }
+        if (banked.isNotEmpty()) {
+            player.sendMessage("Kept items that did not fit in your inventory are now in your bank.")
+        }
+        return unplaced
+    }
 }
