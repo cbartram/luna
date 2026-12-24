@@ -1,0 +1,326 @@
+/*
+  Items whose flag in items.jsonc differs from Old School, each with the reason. ItemTradeabilityTest fails for any
+  other difference from untradeable.jsonc.
+*/
+[
+  {
+    "id": 4, // Ammo mould
+    "tradeable": true,
+    "reason": "Bots make cannonballs with a mould they buy by trading, as no shop they visit sells one."
+  },
+  {
+    "id": 763, // Broken shield
+    "tradeable": true,
+    "reason": "Shield of Arrav partners may hand each other a shield half by trading."
+  },
+  {
+    "id": 765, // Broken shield
+    "tradeable": true,
+    "reason": "Shield of Arrav partners, bots too, hand each other this shield half by trading."
+  },
+  {
+    "id": 769, // Certificate
+    "tradeable": true,
+    "reason": "Shield of Arrav partners, bots too, hand each other the certificate by trading."
+  },
+  {
+    "id": 1458, // Law talisman
+    "tradeable": true,
+    "reason": "Runecrafting bots get to the law altar with a talisman they buy by trading."
+  },
+  {
+    "id": 1594, // Unholy mould
+    "tradeable": true,
+    "reason": "Crafting bots make unholy symbols with a mould they buy by trading."
+  },
+  {
+    "id": 3170, // Bronze spear(kp)
+    "tradeable": true,
+    "reason": "Karambwan paste makes one from a tradeable spear and a cloth undoes it, so it stays tradeable, or a skulled player keeps the spear on a PvP death without a protected slot."
+  },
+  {
+    "id": 3171, // Iron spear(kp)
+    "tradeable": true,
+    "reason": "Karambwan paste makes one from a tradeable spear and a cloth undoes it, so it stays tradeable, or a skulled player keeps the spear on a PvP death without a protected slot."
+  },
+  {
+    "id": 3172, // Steel spear(kp)
+    "tradeable": true,
+    "reason": "Karambwan paste makes one from a tradeable spear and a cloth undoes it, so it stays tradeable, or a skulled player keeps the spear on a PvP death without a protected slot."
+  },
+  {
+    "id": 3173, // Mithril spear(kp)
+    "tradeable": true,
+    "reason": "Karambwan paste makes one from a tradeable spear and a cloth undoes it, so it stays tradeable, or a skulled player keeps the spear on a PvP death without a protected slot."
+  },
+  {
+    "id": 3174, // Adamant spear(kp)
+    "tradeable": true,
+    "reason": "Karambwan paste makes one from a tradeable spear and a cloth undoes it, so it stays tradeable, or a skulled player keeps the spear on a PvP death without a protected slot."
+  },
+  {
+    "id": 3175, // Rune spear(kp)
+    "tradeable": true,
+    "reason": "Karambwan paste makes one from a tradeable spear and a cloth undoes it, so it stays tradeable, or a skulled player keeps the spear on a PvP death without a protected slot."
+  },
+  {
+    "id": 3176, // Dragon spear(kp)
+    "tradeable": true,
+    "reason": "Karambwan paste makes one from a tradeable spear and a cloth undoes it, so it stays tradeable, or a skulled player keeps the spear on a PvP death without a protected slot."
+  },
+  {
+    "id": 4177, // Luna's toy
+    "tradeable": false,
+    "reason": "Luna's own developer item, which Old School does not have."
+  },
+  {
+    "id": 4315, // Team-1 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4317, // Team-2 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4319, // Team-3 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4321, // Team-4 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4323, // Team-5 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4325, // Team-6 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4327, // Team-7 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4329, // Team-8 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4331, // Team-9 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4333, // Team-10 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4335, // Team-11 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4337, // Team-12 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4339, // Team-13 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4341, // Team-14 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4343, // Team-15 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4345, // Team-16 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4347, // Team-17 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4349, // Team-18 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4351, // Team-19 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4353, // Team-20 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4355, // Team-21 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4357, // Team-22 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4359, // Team-23 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4361, // Team-24 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4363, // Team-25 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4365, // Team-26 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4367, // Team-27 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4369, // Team-28 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4371, // Team-29 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4373, // Team-30 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4375, // Team-31 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4377, // Team-32 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4379, // Team-33 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4381, // Team-34 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4383, // Team-35 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4385, // Team-36 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4387, // Team-37 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4389, // Team-38 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4391, // Team-39 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4393, // Team-40 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4395, // Team-41 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4397, // Team-42 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4399, // Team-43 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4401, // Team-44 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4403, // Team-45 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4405, // Team-46 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4407, // Team-47 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4409, // Team-48 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4411, // Team-49 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  },
+  {
+    "id": 4413, // Team-50 cape
+    "tradeable": false,
+    "reason": "Team capes are clan markers in Luna."
+  }
+]

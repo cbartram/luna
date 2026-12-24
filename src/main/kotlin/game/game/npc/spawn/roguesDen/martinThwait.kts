@@ -26,7 +26,7 @@ ShopHandler.create("Martin Thwait's Lost and Found.") {
         "Lockpick" x 25 every 100
         "Chisel" x 30 every 100
         "Knife" x 20 every 100
-        "Stethoscope" x 25 every 100
+        5560 x 25 every 100 // Stethoscope
         "Bronze knife" x 15 every 100
         "Iron knife" x 10 every 100
         "Steel knife" x 5 every 100

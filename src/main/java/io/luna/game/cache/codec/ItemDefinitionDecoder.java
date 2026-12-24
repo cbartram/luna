@@ -89,10 +89,10 @@ public final class ItemDefinitionDecoder extends CacheDecoder<ItemDefinition> {
          * Attempts to lookup the {@link ItemDefinitionChild} for {@code id}.
          *
          * @param id The item identifier to lookup.
-         * @return The associated {@link ItemDefinitionChild}, {@code null} if one doesn't exist for {@code id}.
+         * @return The associated {@link ItemDefinitionChild}, or a weightless and untradeable one if there is none.
          */
         public ItemDefinitionChild lookup(int id) {
-            return repository.getOrDefault(id, new ItemDefinitionChild(id, 0.0, true));
+            return repository.getOrDefault(id, new ItemDefinitionChild(id, 0.0, false));
         }
     }
 

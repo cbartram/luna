@@ -16,7 +16,7 @@ ShopHandler.create("Bot General Store") {
 
     sell {
         "Anti-dragon shield" x 50
-        "Dusty key" x 50
+        1590 x 50 // Dusty key
         "Brass key" x 50
     }
 }

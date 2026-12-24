@@ -29,11 +29,21 @@ class HerblorePricesTest {
          */
         private const val MARGIN = 1.15
 
+        // The fields below read enums that need item names, so the fixtures come first.
+        init {
+            ScriptFixtures.initialize()
+        }
+
         /**
          * Potions without a price for their ingredients: they start from coconut milk, which bots do not make.
          */
         private val NOT_MADE_BY_BOTS = setOf(FinishedPotion.WEAPON_POISON_EXTRA_STRONG,
             FinishedPotion.WEAPON_POISON_SUPER_STRONG)
+
+        /**
+         * Blamish oil is made for a quest. It and its snail slime are untradeable and have no price.
+         */
+        private val UNTRADEABLE = setOf(FinishedPotion.BLAMISH_OIL)
 
         /**
          * The jungle herbs of a quest, which are in no potion.
@@ -46,7 +56,6 @@ class HerblorePricesTest {
         @JvmStatic
         @BeforeAll
         fun fixtures() {
-            ScriptFixtures.initialize()
             if (ItemEconomyDefinition.ALL.size == 0) ItemEconomyDefinitionFileParser().run()
         }
     }
@@ -56,7 +65,7 @@ class HerblorePricesTest {
 
     @Test
     fun everyPotionIsWorthMoreThanItsIngredients() {
-        val losing = (FinishedPotion.entries - NOT_MADE_BY_BOTS).mapNotNull { potion ->
+        val losing = (FinishedPotion.entries - NOT_MADE_BY_BOTS - UNTRADEABLE).mapNotNull { potion ->
             val base = if (potion == FinishedPotion.SERUM_207_ASHES_FIRST) UnfPotion.ASHES_VIAL.herb
                 else UnfPotion.entries.first { it.id == potion.unf }.herb
             val cost = price(base) + price(UnfPotion.VIAL_OF_WATER) + price(potion.secondary)
@@ -70,7 +79,7 @@ class HerblorePricesTest {
         for (potion in UnfPotion.entries - UnfPotion.ASHES_VIAL) {
             assertTrue(price(potion.id) >= price(potion.herb) + price(UnfPotion.VIAL_OF_WATER), "$potion")
         }
-        for (potion in FinishedPotion.entries - NOT_MADE_BY_BOTS - FinishedPotion.SERUM_207_ASHES_FIRST) {
+        for (potion in FinishedPotion.entries - NOT_MADE_BY_BOTS - UNTRADEABLE - FinishedPotion.SERUM_207_ASHES_FIRST) {
             assertTrue(price(potion.id) >= (price(potion.unf) + price(potion.secondary)) * MARGIN, "$potion")
         }
     }

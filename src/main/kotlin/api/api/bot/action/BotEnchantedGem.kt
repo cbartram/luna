@@ -1,7 +1,6 @@
 package api.bot.action
 
 import api.bot.action.trading.BotCashBudget
-import api.bot.action.trading.BotTradeIntentions
 import api.predef.ext.totalItemAmount
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import game.skill.slayer.EnchantedGem
@@ -53,16 +52,9 @@ object BotEnchantedGem {
     fun nextCheck(now: Long): Long = now + Random.nextLong(CHECK_INTERVAL.first, CHECK_INTERVAL.last + 1)
 
     /**
-     * Records a temporary stock target for a gem when the bot owns none, so a later shopping trip buys one.
-     */
-    fun want(bot: Bot) {
-        if (!owned(bot)) BotTradeIntentions.recordStockTarget(bot, EnchantedGem.ID, 1)
-    }
-
-    /**
      * Buys a gem from [master], a Slayer Master the bot is standing beside, when the bot owns none. The visit never
-     * moves on to another master. Without carried coins, or when the purchase fails, the gem becomes a temporary
-     * stock target so a later shopping trip buys it.
+     * moves on to another master. Without carried coins, or when the purchase fails, the bot stays without one until
+     * its next visit to a master.
      *
      * @return Whether the bot owns a gem afterwards.
      */
@@ -86,7 +78,6 @@ object BotEnchantedGem {
                 if (bot.overlays.getOverlay(ShopInterface::class.java) === visit) bot.overlays.closeWindows()
             }
         }
-        want(bot)
         return owned(bot)
     }
 

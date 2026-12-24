@@ -212,7 +212,8 @@ public final class WorldEconomy extends AbstractScheduledService {
      * Loads saved economy prices before the service starts processing trades.
      * <p>
      * JSON mode loads the full price map from {@link #PRICE_PATH}. SQL mode delegates loading to
-     * {@link LoadEconomySqlTask}. If no saved data exists, prices are created lazily as tradeable items are encountered.
+     * {@link LoadEconomySqlTask}. Saved prices of untradeable items are dropped. If no saved data exists, prices are
+     * created lazily as tradeable items are encountered.
      *
      * @throws Exception If the price directory cannot be created, JSON loading fails, or SQL loading fails.
      */
@@ -232,9 +233,18 @@ public final class WorldEconomy extends AbstractScheduledService {
             var loadEconomyTask = new LoadEconomySqlTask(world);
             loadEconomyTask.run();
         }
+        dropUntradeablePrices();
         lastPricesAmount = prices.size();
         logger.info("A total of {} economy prices have been loaded.", box(lastPricesAmount));
         initializeDefinitions();
+    }
+
+    /**
+     * Drops loaded prices of items that cannot be traded. The next save of the JSON file leaves them out.
+     */
+    void dropUntradeablePrices() {
+        prices.keySet().removeIf(id -> !ItemDefinition.isIdValid(id) ||
+                !ItemDefinition.ALL.get(id).map(ItemDefinition::isTradeable).orElse(false));
     }
 
     /**
@@ -254,7 +264,6 @@ public final class WorldEconomy extends AbstractScheduledService {
         refreshLegacySeed(1046, 25, 175_000_000); // Purple partyhat
         refreshLegacySeed(1048, 25, 400_000_000); // White partyhat
         refreshLegacySeed(1050, 160, 100_000_000); // Santa hat
-        refreshLegacySeed(2422, 25, 500_000_000); // Alternate blue partyhat
         for (int[] former : FormerHerbloreSeeds.PRICES) {
             refreshLegacySeed(former[0], former[1]);
         }

@@ -16,7 +16,7 @@ ShopHandler.create("Tiadeche's Karambwan Stall") {
 
     sell {
         "Raw karambwan" x 1000
-        "Raw karambwanji" x 5000
+        3150 x 5000 // Raw karambwanji
         "Karambwan vessel" x 20
     }
 

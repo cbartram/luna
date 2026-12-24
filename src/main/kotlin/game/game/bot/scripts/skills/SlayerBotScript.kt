@@ -108,8 +108,6 @@ class SlayerBotScript private constructor(
             task = bot.activeSlayerTask ?: return true
             previousTask = null
         }
-        // A bot that kept its task from an earlier session has not been to a master's shop to buy a gem.
-        BotEnchantedGem.want(bot)
         if (noProgress(task)) {
             task.recordFailedAttempt()
             bot.log("Slayer combat made no progress; preserving ${task.task} and its streak.")

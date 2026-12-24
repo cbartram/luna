@@ -334,7 +334,7 @@ public final class ItemDefinition implements Definition {
                 modelScaleZ,
                 teamId,
                 weight,
-                tradeable
+                unnotedDef.tradeable
         );
     }
 

@@ -41,27 +41,12 @@
     "initial_popularity": 20
   },
   {
-    "id": 16, // Magic whistle
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 18, // Magic gold feather
-    "initial_price": 25,
-    "initial_popularity": 100
-  },
-  {
     "id": 30, // Bucket of wax
     "initial_price": 25,
     "initial_popularity": 20
   },
   {
     "id": 36, // Candle
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 38, // Black candle
     "initial_price": 25,
     "initial_popularity": 20
   },
@@ -179,41 +164,6 @@
     "id": 72, // Magic shortbow (u)
     "initial_price": 800,
     "initial_popularity": 40
-  },
-  {
-    "id": 74, // Khazard helmet
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 78, // Ice arrows
-    "initial_price": 5,
-    "initial_popularity": 100
-  },
-  {
-    "id": 86, // Pendant of lucien
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 87, // Armadyl pendant
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 88, // Boots of lightness
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 89, // Boots of lightness
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 90, // Child's blanket
-    "initial_price": 25,
-    "initial_popularity": 5
   },
   {
     "id": 91, // Unfinished potion
@@ -656,73 +606,13 @@
     "initial_popularity": 120
   },
   {
-    "id": 278, // Cattleprod
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 279, // Sheep feed
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 280, // Sheep bones (1)
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 281, // Sheep bones (2)
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 282, // Sheep bones (3)
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 283, // Sheep bones (4)
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 284, // Plague jacket
-    "initial_price": 50,
-    "initial_popularity": 10
-  },
-  {
-    "id": 285, // Plague trousers
-    "initial_price": 50,
-    "initial_popularity": 10
-  },
-  {
-    "id": 286, // Orange goblin mail
-    "initial_price": 40,
-    "initial_popularity": 80
-  },
-  {
-    "id": 287, // Blue goblin mail
-    "initial_price": 40,
-    "initial_popularity": 5
-  },
-  {
     "id": 288, // Goblin mail
     "initial_price": 40,
     "initial_popularity": 5
   },
   {
-    "id": 295, // Glarial's amulet
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 299, // Mithril seeds
     "initial_price": 200,
-    "initial_popularity": 5
-  },
-  {
-    "id": 300, // Rat's tail
-    "initial_price": 25,
     "initial_popularity": 5
   },
   {
@@ -986,11 +876,6 @@
     "initial_popularity": 5
   },
   {
-    "id": 421, // Lathas' amulet
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 426, // Priest gown
     "initial_price": 25,
     "initial_popularity": 5
@@ -1027,11 +912,6 @@
   },
   {
     "id": 444, // Gold ore
-    "initial_price": 150,
-    "initial_popularity": 60
-  },
-  {
-    "id": 446, // 'perfect' gold ore
     "initial_price": 150,
     "initial_popularity": 60
   },
@@ -1199,11 +1079,6 @@
     "id": 520, // Rune axe head
     "initial_price": 12799,
     "initial_popularity": 10
-  },
-  {
-    "id": 525, // Enchanted chicken
-    "initial_price": 25,
-    "initial_popularity": 5
   },
   {
     "id": 526, // Bones
@@ -1386,11 +1261,6 @@
     "initial_popularity": 20
   },
   {
-    "id": 589, // Gnome amulet
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 590, // Tinderbox
     "initial_price": 25,
     "initial_popularity": 10
@@ -1412,26 +1282,6 @@
   },
   {
     "id": 599, // Double helix
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 602, // Lens mould
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 613, // Locating crystal
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 614, // Locating crystal
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 615, // Locating crystal
     "initial_price": 25,
     "initial_popularity": 5
   },
@@ -1536,109 +1386,9 @@
     "initial_popularity": 10
   },
   {
-    "id": 668, // Blurite ore
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 681, // Zaros talisman
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 686, // Rusty sword
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 687, // Broken arrow
-    "initial_price": 25,
-    "initial_popularity": 100
-  },
-  {
-    "id": 690, // Broken glass
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 694, // Ceramic remains
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 697, // Damaged armour
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 704, // Ground charcoal
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 713, // Enjifern
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 721, // Gold bowl
-    "initial_price": 700,
-    "initial_popularity": 20
-  },
-  {
-    "id": 722, // Blessed gold bowl
-    "initial_price": 700,
-    "initial_popularity": 20
-  },
-  {
-    "id": 723, // Golden bowl
-    "initial_price": 700,
-    "initial_popularity": 20
-  },
-  {
-    "id": 724, // Golden bowl
-    "initial_price": 700,
-    "initial_popularity": 20
-  },
-  {
-    "id": 725, // Golden bowl
-    "initial_price": 700,
-    "initial_popularity": 20
-  },
-  {
-    "id": 726, // Golden bowl
-    "initial_price": 700,
-    "initial_popularity": 20
-  },
-  {
-    "id": 727, // Hollow reed
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 731, // Enchanted vial
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 733, // Smashed glass
     "initial_price": 25,
     "initial_popularity": 40
-  },
-  {
-    "id": 740, // Blue hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 746, // Dark dagger
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 747, // Glowing dagger
-    "initial_price": 25,
-    "initial_popularity": 10
   },
   {
     "id": 753, // Cadava berries
@@ -1649,31 +1399,6 @@
     "id": 767, // Phoenix crossbow
     "initial_price": 25,
     "initial_popularity": 10
-  },
-  {
-    "id": 771, // Dramen branch
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 773, // 'perfect' ring
-    "initial_price": 2025,
-    "initial_popularity": 10
-  },
-  {
-    "id": 774, // 'perfect' necklace
-    "initial_price": 2175,
-    "initial_popularity": 10
-  },
-  {
-    "id": 796, // Exploding vial
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 797, // Herb bowl
-    "initial_price": 25,
-    "initial_popularity": 60
   },
   {
     "id": 800, // Bronze thrownaxe
@@ -1763,11 +1488,6 @@
   {
     "id": 817, // Rune dart(p)
     "initial_price": 350,
-    "initial_popularity": 150
-  },
-  {
-    "id": 818, // Poisoned dart(p)
-    "initial_price": 5,
     "initial_popularity": 150
   },
   {
@@ -2086,11 +1806,6 @@
     "initial_popularity": 100
   },
   {
-    "id": 945, // Throwing rope
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
     "id": 946, // Knife
     "initial_price": 25,
     "initial_popularity": 10
@@ -2137,11 +1852,6 @@
   },
   {
     "id": 970, // Papyrus
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 972, // Papyrus
     "initial_price": 25,
     "initial_popularity": 20
   },
@@ -2253,11 +1963,6 @@
   {
     "id": 1035, // Zamorak robe
     "initial_price": 40,
-    "initial_popularity": 10
-  },
-  {
-    "id": 1037, // Bunny ears
-    "initial_price": 25000000,
     "initial_popularity": 10
   },
   {
@@ -3191,11 +2896,6 @@
     "initial_popularity": 100
   },
   {
-    "id": 1419, // Scythe
-    "initial_price": 25000000,
-    "initial_popularity": 10
-  },
-  {
     "id": 1420, // Iron mace
     "initial_price": 63,
     "initial_popularity": 10
@@ -3296,24 +2996,9 @@
     "initial_popularity": 20
   },
   {
-    "id": 1459, // Rotten net
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 1460, // Soul talisman
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
     "id": 1462, // Nature talisman
     "initial_price": 25,
     "initial_popularity": 20
-  },
-  {
-    "id": 1469, // Broken glass
-    "initial_price": 25,
-    "initial_popularity": 40
   },
   {
     "id": 1470, // Red bead
@@ -3339,71 +3024,6 @@
     "id": 1478, // Amulet of accuracy
     "initial_price": 100,
     "initial_popularity": 10
-  },
-  {
-    "id": 1480, // Rock
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1481, // Orb of light
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1482, // Orb of light
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1483, // Orb of light
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1484, // Orb of light
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1486, // Piece of railing
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1487, // Unicorn horn
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1492, // Doll of iban
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1494, // History of iban
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1495, // Klank's gauntlets
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 1496, // Iban's dove
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1502, // Iban's ashes
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 1504, // Hangover cure
-    "initial_price": 25,
-    "initial_popularity": 5
   },
   {
     "id": 1511, // Logs
@@ -3436,36 +3056,6 @@
     "initial_popularity": 100
   },
   {
-    "id": 1525, // Herb
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 1527, // Herb
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 1528, // Ardrigal
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1529, // Herb
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 1531, // Herb
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 1533, // Herb
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
     "id": 1539, // Steel nails
     "initial_price": 7,
     "initial_popularity": 40
@@ -3481,32 +3071,7 @@
     "initial_popularity": 80
   },
   {
-    "id": 1581, // Blamish snail slime
-    "initial_price": 30,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1582, // Blamish oil
-    "initial_price": 180,
-    "initial_popularity": 20
-  },
-  {
-    "id": 1583, // Fire feather
-    "initial_price": 25,
-    "initial_popularity": 100
-  },
-  {
-    "id": 1585, // Oily fishing rod
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 1589, // Pretty girl
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1591, // Jail key
     "initial_price": 25,
     "initial_popularity": 5
   },
@@ -3649,31 +3214,6 @@
     "id": 1645, // Dragonstone ring
     "initial_price": 17625,
     "initial_popularity": 10
-  },
-  {
-    "id": 1649, // Sapphire ring
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1650, // Emerald ring
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1651, // Ruby ring
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1652, // Diamond ring
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 1653, // Dragonstone ring
-    "initial_price": 25,
-    "initial_popularity": 40
   },
   {
     "id": 1654, // Gold necklace
@@ -4081,61 +3621,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 1841, // Barrel
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1842, // Ana in a barrel
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1844, // Slave shirt
-    "initial_price": 40,
-    "initial_popularity": 10
-  },
-  {
-    "id": 1845, // Slave robe
-    "initial_price": 40,
-    "initial_popularity": 10
-  },
-  {
-    "id": 1846, // Slave boots
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 1849, // Prototype dart
-    "initial_price": 5,
-    "initial_popularity": 100
-  },
-  {
-    "id": 1850, // Technical plans
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1851, // Tenti pineapple
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 1853, // Prototype dart tip
-    "initial_price": 5,
-    "initial_popularity": 100
-  },
-  {
-    "id": 1855, // Rock
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 1857, // Totem
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 1859, // Raw ugthanki meat
     "initial_price": 25,
     "initial_popularity": 80
@@ -4346,11 +3831,6 @@
     "initial_popularity": 80
   },
   {
-    "id": 1946, // Flour
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
     "id": 1947, // Grain
     "initial_price": 25,
     "initial_popularity": 5
@@ -4426,11 +3906,6 @@
     "initial_popularity": 150
   },
   {
-    "id": 1977, // Chocolatey milk
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
     "id": 1978, // Cup of tea
     "initial_price": 25,
     "initial_popularity": 5
@@ -4442,11 +3917,6 @@
   },
   {
     "id": 1982, // Tomato
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 1984, // Rotten apple
     "initial_price": 25,
     "initial_popularity": 80
   },
@@ -4466,17 +3936,7 @@
     "initial_popularity": 80
   },
   {
-    "id": 1991, // Jug of bad wine
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
     "id": 1993, // Jug of wine
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 1995, // Unfermented wine
     "initial_price": 25,
     "initial_popularity": 80
   },
@@ -4796,16 +4256,6 @@
     "initial_popularity": 80
   },
   {
-    "id": 2148, // Raw lava eel
-    "initial_price": 150,
-    "initial_popularity": 80
-  },
-  {
-    "id": 2149, // Lava eel
-    "initial_price": 150,
-    "initial_popularity": 5
-  },
-  {
     "id": 2150, // Swamp toad
     "initial_price": 25,
     "initial_popularity": 40
@@ -4864,16 +4314,6 @@
     "id": 2173, // Odd gnomebowl
     "initial_price": 25,
     "initial_popularity": 5
-  },
-  {
-    "id": 2177, // Half baked bowl
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 2178, // Raw gnomebowl
-    "initial_price": 25,
-    "initial_popularity": 80
   },
   {
     "id": 2179, // Unfinished bowl
@@ -4989,11 +4429,6 @@
     "id": 2245, // Odd batta
     "initial_price": 25,
     "initial_popularity": 5
-  },
-  {
-    "id": 2250, // Raw batta
-    "initial_price": 25,
-    "initial_popularity": 80
   },
   {
     "id": 2255, // Toad batta
@@ -5206,11 +4641,6 @@
     "initial_popularity": 120
   },
   {
-    "id": 2365, // 'perfect' gold bar
-    "initial_price": 300,
-    "initial_popularity": 5
-  },
-  {
     "id": 2366, // Shield left half
     "initial_price": 110000,
     "initial_popularity": 5
@@ -5226,59 +4656,14 @@
     "initial_popularity": 5
   },
   {
-    "id": 2379, // Rock cake
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 2384, // Finger nails
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 2388, // Tattered eye patch
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 2389, // Vial
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 2390, // Vial
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 2391, // Ground bat bones
     "initial_price": 25,
     "initial_popularity": 60
   },
   {
-    "id": 2397, // Shaman robe
-    "initial_price": 40,
-    "initial_popularity": 5
-  },
-  {
-    "id": 2405, // Carnillean armour
-    "initial_price": 65,
-    "initial_popularity": 5
-  },
-  {
     "id": 2420, // Brass monkey
     "initial_price": 25,
     "initial_popularity": 5
-  },
-  {
-    "id": 2422, // Blue partyhat
-    "initial_price": 50000000,
-    "initial_popularity": 1
-  },
-  {
-    "id": 2425, // Orbital knife
-    "initial_price": 25,
-    "initial_popularity": 10
   },
   {
     "id": 2428, // Attack potion(4)
@@ -5406,11 +4791,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 2480, // Firestarter
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 2481, // Lantadyme
     "initial_price": 225,
     "initial_popularity": 60
@@ -5491,11 +4871,6 @@
     "initial_popularity": 5
   },
   {
-    "id": 2513, // Waste disposal
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 2514, // Raw shrimps
     "initial_price": 25,
     "initial_popularity": 80
@@ -5509,11 +4884,6 @@
     "id": 2518, // Rotten tomato
     "initial_price": 25,
     "initial_popularity": 80
-  },
-  {
-    "id": 2529, // Orb of light
-    "initial_price": 25,
-    "initial_popularity": 40
   },
   {
     "id": 2530, // Bones
@@ -5629,16 +4999,6 @@
     "id": 2572, // Ring of wealth
     "initial_price": 17625,
     "initial_popularity": 10
-  },
-  {
-    "id": 2574, // Sextant
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 2575, // Watch
-    "initial_price": 100,
-    "initial_popularity": 5
   },
   {
     "id": 2577, // Ranger boots
@@ -5891,21 +5251,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 2715, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 2718, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 2721, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
     "id": 2859, // Wolf bones
     "initial_price": 25,
     "initial_popularity": 60
@@ -5936,11 +5281,6 @@
     "initial_popularity": 100
   },
   {
-    "id": 2875, // Bloated toad
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 2876, // Raw chompy
     "initial_price": 85,
     "initial_popularity": 80
@@ -5948,36 +5288,6 @@
   {
     "id": 2878, // Cooked chompy
     "initial_price": 130,
-    "initial_popularity": 5
-  },
-  {
-    "id": 2882, // Seasoned chompy
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 2883, // Ogre bow
-    "initial_price": 500,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2888, // A stone bowl
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 2889, // A stone bowl
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 2892, // Elemental ore
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 2893, // Elemental metal
-    "initial_price": 25,
     "initial_popularity": 5
   },
   {
@@ -6106,56 +5416,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 2944, // Golden key
-    "initial_price": 300,
-    "initial_popularity": 5
-  },
-  {
-    "id": 2946, // Golden tinderbox
-    "initial_price": 300,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2947, // Golden candle
-    "initial_price": 300,
-    "initial_popularity": 20
-  },
-  {
-    "id": 2948, // Golden pot
-    "initial_price": 300,
-    "initial_popularity": 20
-  },
-  {
-    "id": 2949, // Golden hammer
-    "initial_price": 300,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2950, // Golden feather
-    "initial_price": 300,
-    "initial_popularity": 100
-  },
-  {
-    "id": 2951, // Golden needle
-    "initial_price": 300,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2952, // Wolfbane
-    "initial_price": 300,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2953, // Bucket of water
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 2954, // Bucket of water
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
     "id": 2959, // Rotten food
     "initial_price": 25,
     "initial_popularity": 5
@@ -6172,96 +5432,6 @@
   },
   {
     "id": 2976, // Sickle mould
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2978, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2979, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2980, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2981, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2982, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2983, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2984, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2985, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2986, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2987, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2988, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2989, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2990, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2991, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2992, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2993, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2994, // Chompy bird hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 2995, // Chompy bird hat
     "initial_price": 25,
     "initial_popularity": 10
   },
@@ -6481,46 +5651,6 @@
     "initial_popularity": 60
   },
   {
-    "id": 3127, // Burnt jogre bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3128, // Pasty jogre bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3129, // Pasty jogre bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3130, // Marinated j' bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3131, // Pasty jogre bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3132, // Pasty jogre bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3133, // Marinated j' bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3137, // Cell key 2
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 3138, // Potato cactus
     "initial_price": 90,
     "initial_popularity": 80
@@ -6541,37 +5671,7 @@
     "initial_popularity": 80
   },
   {
-    "id": 3146, // Cooked karambwan
-    "initial_price": 250,
-    "initial_popularity": 80
-  },
-  {
     "id": 3148, // Burnt karambwan
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3150, // Raw karambwanji
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3151, // Karambwanji
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3152, // Karambwan paste
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3153, // Karambwan paste
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3154, // Karambwan paste
     "initial_price": 25,
     "initial_popularity": 80
   },
@@ -6589,11 +5689,6 @@
     "id": 3162, // Sliced banana
     "initial_price": 25,
     "initial_popularity": 80
-  },
-  {
-    "id": 3168, // Seaweed sandwich
-    "initial_price": 25,
-    "initial_popularity": 40
   },
   {
     "id": 3170, // Bronze spear(kp)
@@ -6636,42 +5731,7 @@
     "initial_popularity": 80
   },
   {
-    "id": 3179, // Monkey bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3180, // Monkey bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3181, // Monkey bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3182, // Monkey bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
     "id": 3183, // Monkey bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3185, // Monkey bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3186, // Monkey bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 3187, // Bones
     "initial_price": 25,
     "initial_popularity": 60
   },
@@ -6721,34 +5781,9 @@
     "initial_popularity": 20
   },
   {
-    "id": 3208, // Crystal pendant
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 3211, // Limestone
     "initial_price": 25,
     "initial_popularity": 20
-  },
-  {
-    "id": 3213, // Quicklime
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3214, // Pot of quicklime
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3215, // Ground sulphur
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3220, // Barrel of coal-tar
-    "initial_price": 25,
-    "initial_popularity": 60
   },
   {
     "id": 3224, // Cloth
@@ -6956,26 +5991,6 @@
     "initial_popularity": 80
   },
   {
-    "id": 3416, // Serum 207(p) (4)
-    "initial_price": 28,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3417, // Serum 207(p) (3)
-    "initial_price": 27,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3418, // Serum 207(p) (2)
-    "initial_price": 26,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3419, // Serum 207(p) (1)
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
     "id": 3420, // Limestone brick
     "initial_price": 25,
     "initial_popularity": 20
@@ -7126,113 +6141,8 @@
     "initial_popularity": 20
   },
   {
-    "id": 3511, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3517, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3521, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3523, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3581, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3667, // Lifeboat
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 3678, // Flamtaer hammer
     "initial_price": 10000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3691, // Enchanted lyre(1)
-    "initial_price": 1000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 3694, // Golden wool
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 3696, // Hunters' talisman
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3697, // Hunters' talisman
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3702, // Custom bow string
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 3719, // Blue thread
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 3722, // Full bucket
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3723, // 4/5ths full bucket
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3724, // 3/5ths full bucket
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3725, // 2/5ths full bucket
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3726, // 1/5ths full bucket
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3727, // Empty bucket
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3728, // Frozen bucket
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 3742, // Red herring
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 3748, // Fremennik helm
-    "initial_price": 5000,
     "initial_popularity": 10
   },
   {
@@ -7253,16 +6163,6 @@
   {
     "id": 3755, // Farseer helm
     "initial_price": 60000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3757, // Fremennik blade
-    "initial_price": 5000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3758, // Fremennik shield
-    "initial_price": 5000,
     "initial_popularity": 10
   },
   {
@@ -7446,41 +6346,6 @@
     "initial_popularity": 1
   },
   {
-    "id": 3839, // Damaged book
-    "initial_price": 200,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3840, // Holy book
-    "initial_price": 200,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3841, // Damaged book
-    "initial_price": 200,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3842, // Unholy book
-    "initial_price": 200,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3843, // Damaged book
-    "initial_price": 200,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3844, // Book of balance
-    "initial_price": 200,
-    "initial_popularity": 10
-  },
-  {
-    "id": 3849, // Rusty casket
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 3853, // Games necklace(8)
     "initial_price": 1050,
     "initial_popularity": 10
@@ -7531,34 +6396,9 @@
     "initial_popularity": 5
   },
   {
-    "id": 4007, // Enchanted bar
-    "initial_price": 800,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4008, // Eye of gnome
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 4016, // Banana stew
     "initial_price": 300,
     "initial_popularity": 80
-  },
-  {
-    "id": 4020, // M'amulet mould
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4023, // Monkey talisman
-    "initial_price": 1000,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4035, // 10th squad sigil
-    "initial_price": 25,
-    "initial_popularity": 10
   },
   {
     "id": 4037, // Saradomin banner
@@ -7571,44 +6411,9 @@
     "initial_popularity": 10
   },
   {
-    "id": 4041, // Hooded cloak
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4042, // Hooded cloak
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 4047, // Climbing rope
     "initial_price": 25,
     "initial_popularity": 20
-  },
-  {
-    "id": 4055, // Castlewars manual
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4068, // Decorative sword
-    "initial_price": 500,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4069, // Decorative armour
-    "initial_price": 2000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4071, // Decorative helm
-    "initial_price": 300,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4072, // Decorative shield
-    "initial_price": 850,
-    "initial_popularity": 10
   },
   {
     "id": 4073, // Damp tinderbox
@@ -7619,11 +6424,6 @@
     "id": 4076, // Nezikchened's mum
     "initial_price": 25,
     "initial_popularity": 5
-  },
-  {
-    "id": 4079, // Yo-yo
-    "initial_price": 10000000,
-    "initial_popularity": 1
   },
   {
     "id": 4087, // Dragon platelegs
@@ -7741,16 +6541,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 4145, // Dust devil
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 4150, // Broad arrows
-    "initial_price": 25,
-    "initial_popularity": 100
-  },
-  {
     "id": 4151, // Abyssal whip
     "initial_price": 100001,
     "initial_popularity": 10
@@ -7761,24 +6551,9 @@
     "initial_popularity": 10
   },
   {
-    "id": 4155, // Enchanted gem
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 4156, // Mirror shield
     "initial_price": 5000,
     "initial_popularity": 10
-  },
-  {
-    "id": 4158, // Leaf-bladed spear
-    "initial_price": 31000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4160, // Broad arrows
-    "initial_price": 60,
-    "initial_popularity": 100
   },
   {
     "id": 4162, // Rock hammer
@@ -7806,114 +6581,9 @@
     "initial_popularity": 10
   },
   {
-    "id": 4172, // Broad arrows
-    "initial_price": 5,
-    "initial_popularity": 100
-  },
-  {
-    "id": 4173, // Broad arrows
-    "initial_price": 5,
-    "initial_popularity": 100
-  },
-  {
-    "id": 4174, // Broad arrows
-    "initial_price": 5,
-    "initial_popularity": 100
-  },
-  {
-    "id": 4175, // Broad arrows
-    "initial_price": 5,
-    "initial_popularity": 100
-  },
-  {
-    "id": 4178, // Olive stuffer
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4180, // Coconut bunch
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4200, // Conductor mould
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4201, // Conductor
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4202, // Ring of charos
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4205, // Consecration seed
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 4206, // Consecration seed
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
     "id": 4207, // Crystal seed
     "initial_price": 25,
     "initial_popularity": 30
-  },
-  {
-    "id": 4236, // Oak longbow
-    "initial_price": 160,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4237, // Nettle-water
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4239, // Nettle tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4240, // Nettle tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4241, // Nettles
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4242, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4243, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4245, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4246, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4286, // Bucket of slime
-    "initial_price": 25,
-    "initial_popularity": 20
   },
   {
     "id": 4287, // Raw beef
@@ -7971,21 +6641,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 4415, // Blunt axe
-    "initial_price": 56,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4416, // Herbal tincture
-    "initial_price": 100,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4427, // Iron oxide
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 4436, // Airtight pot
     "initial_price": 25,
     "initial_popularity": 20
@@ -7999,11 +6654,6 @@
     "id": 4440, // Pot lid
     "initial_price": 25,
     "initial_popularity": 20
-  },
-  {
-    "id": 4444, // Sharpened axe
-    "initial_price": 56,
-    "initial_popularity": 10
   },
   {
     "id": 4456, // Bowl of hot water
@@ -8071,64 +6721,9 @@
     "initial_popularity": 60
   },
   {
-    "id": 4486, // White pearl seed
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
     "id": 4498, // Rope
     "initial_price": 25,
     "initial_popularity": 20
-  },
-  {
-    "id": 4502, // Bearhead
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4503, // Decorative sword
-    "initial_price": 1300,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4504, // Decorative armour
-    "initial_price": 5200,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4505, // Decorative armour
-    "initial_price": 2600,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4506, // Decorative helm
-    "initial_price": 780,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4507, // Decorative shield
-    "initial_price": 2210,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4508, // Decorative sword
-    "initial_price": 3200,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4510, // Decorative armour
-    "initial_price": 6400,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4511, // Decorative helm
-    "initial_price": 1920,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4512, // Decorative shield
-    "initial_price": 5440,
-    "initial_popularity": 10
   },
   {
     "id": 4517, // Giant frog legs
@@ -8201,42 +6796,12 @@
     "initial_popularity": 10
   },
   {
-    "id": 4565, // Basket of eggs
-    "initial_price": 10000000,
-    "initial_popularity": 30
-  },
-  {
-    "id": 4566, // Rubber chicken
-    "initial_price": 15000000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4567, // Gold helmet
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4569, // Book page 1
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4579, // Cannon ball
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
     "id": 4580, // Black spear
     "initial_price": 650,
     "initial_popularity": 10
   },
   {
     "id": 4582, // Black spear(p)
-    "initial_price": 750,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4584, // Black spear(kp)
     "initial_price": 750,
     "initial_popularity": 10
   },
@@ -8256,114 +6821,9 @@
     "initial_popularity": 5
   },
   {
-    "id": 4606, // Snake basket
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 4607, // Snake basket full
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
     "id": 4608, // Super kebab
     "initial_price": 25,
     "initial_popularity": 80
-  },
-  {
-    "id": 4620, // Black mushroom
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4621, // Phoenix feather
-    "initial_price": 25,
-    "initial_popularity": 100
-  },
-  {
-    "id": 4622, // Black mushroom ink
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4655, // Translation
-    "initial_price": 250,
-    "initial_popularity": 5
-  },
-  {
-    "id": 4657, // Ring of visibility
-    "initial_price": 350,
-    "initial_popularity": 10
-  },
-  {
-    "id": 4658, // Silver pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4659, // Blessed pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4660, // Silver pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4661, // Blessed pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4662, // Silver pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4663, // Blessed pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4664, // Silver pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4665, // Blessed pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4666, // Silver pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4667, // Blessed pot
-    "initial_price": 250,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4670, // Blood diamond
-    "initial_price": 250,
-    "initial_popularity": 40
-  },
-  {
-    "id": 4671, // Ice diamond
-    "initial_price": 250,
-    "initial_popularity": 40
-  },
-  {
-    "id": 4672, // Smoke diamond
-    "initial_price": 250,
-    "initial_popularity": 40
-  },
-  {
-    "id": 4673, // Shadow diamond
-    "initial_price": 250,
-    "initial_popularity": 40
   },
   {
     "id": 4675, // Ancient staff
@@ -8373,11 +6833,6 @@
   {
     "id": 4687, // Bucket of sap
     "initial_price": 30,
-    "initial_popularity": 20
-  },
-  {
-    "id": 4693, // Full bucket
-    "initial_price": 25,
     "initial_popularity": 20
   },
   {
@@ -8409,21 +6864,6 @@
     "id": 4699, // Lava rune
     "initial_price": 20,
     "initial_popularity": 150
-  },
-  {
-    "id": 4700, // Sapphire lantern
-    "initial_price": 600,
-    "initial_popularity": 40
-  },
-  {
-    "id": 4701, // Sapphire lantern
-    "initial_price": 600,
-    "initial_popularity": 40
-  },
-  {
-    "id": 4704, // Stone bowl
-    "initial_price": 25,
-    "initial_popularity": 20
   },
   {
     "id": 4708, // Ahrims hood
@@ -8591,11 +7031,6 @@
     "initial_popularity": 60
   },
   {
-    "id": 4818, // Ogre artefact
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 4819, // Bronze nails
     "initial_price": 5,
     "initial_popularity": 40
@@ -8644,11 +7079,6 @@
     "id": 4834, // Ourg bones
     "initial_price": 25,
     "initial_popularity": 60
-  },
-  {
-    "id": 4838, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
   },
   {
     "id": 4842, // Relicym's balm(4)
@@ -8806,16 +7236,6 @@
     "initial_popularity": 5
   },
   {
-    "id": 5009, // Goblin symbol book
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5010, // Key
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 5014, // Mining helmet
     "initial_price": 600,
     "initial_popularity": 10
@@ -8846,74 +7266,9 @@
     "initial_popularity": 10
   },
   {
-    "id": 5056, // Dwarven battleaxe
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5057, // Dwarven battleaxe
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5058, // Dwarven battleaxe
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5059, // Dwarven battleaxe
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5064, // Exquisite boots
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5070, // Bird nest
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 5071, // Bird nest
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 5072, // Bird nest
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 5073, // Bird nest
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 5074, // Bird nest
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 5075, // Bird nest
     "initial_price": 180,
     "initial_popularity": 40
-  },
-  {
-    "id": 5076, // Bird's egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5077, // Bird's egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5078, // Bird's egg
-    "initial_price": 25,
-    "initial_popularity": 80
   },
   {
     "id": 5096, // Marigold seed
@@ -9151,11 +7506,6 @@
     "initial_popularity": 60
   },
   {
-    "id": 5317, // Spirit seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
     "id": 5318, // Potato seed
     "initial_price": 5,
     "initial_popularity": 30
@@ -9196,62 +7546,12 @@
     "initial_popularity": 5
   },
   {
-    "id": 5327, // Spade handle
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5328, // Spade head
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 5329, // Secateurs
     "initial_price": 25,
     "initial_popularity": 10
   },
   {
     "id": 5331, // Watering can
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5333, // Watering can(1)
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5334, // Watering can(2)
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5335, // Watering can(3)
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5336, // Watering can(4)
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5337, // Watering can(5)
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5338, // Watering can(6)
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5339, // Watering can(7)
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5340, // Watering can(8)
     "initial_price": 25,
     "initial_popularity": 30
   },
@@ -9267,16 +7567,6 @@
   },
   {
     "id": 5345, // Gardening boots
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5347, // Rake handle
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5348, // Rake head
     "initial_price": 25,
     "initial_popularity": 10
   },
@@ -9322,11 +7612,6 @@
   },
   {
     "id": 5374, // Magic sapling
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 5375, // Spirit sapling
     "initial_price": 25,
     "initial_popularity": 30
   },
@@ -9386,46 +7671,6 @@
     "initial_popularity": 5
   },
   {
-    "id": 5480, // Apple seedling
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5481, // Banana seedling
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5482, // Orange seedling
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5484, // Pineapple seedling
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5488, // Apple seedling
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5489, // Banana seedling
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5490, // Orange seedling
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 5492, // Pineapple seedling
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
     "id": 5496, // Apple sapling
     "initial_price": 25,
     "initial_popularity": 30
@@ -9474,16 +7719,6 @@
     "id": 5516, // Elemental talisman
     "initial_price": 500,
     "initial_popularity": 20
-  },
-  {
-    "id": 5518, // Scrying orb
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 5519, // Scrying orb
-    "initial_price": 25,
-    "initial_popularity": 40
   },
   {
     "id": 5521, // Binding necklace
@@ -9546,27 +7781,12 @@
     "initial_popularity": 10
   },
   {
-    "id": 5545, // Law tiara
-    "initial_price": 100,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5546, // Broken tiara
-    "initial_price": 5,
-    "initial_popularity": 20
-  },
-  {
     "id": 5547, // Death tiara
     "initial_price": 100,
     "initial_popularity": 10
   },
   {
     "id": 5549, // Blood tiara
-    "initial_price": 100,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5551, // Soul tiara
     "initial_price": 100,
     "initial_popularity": 10
   },
@@ -9584,96 +7804,6 @@
     "id": 5576, // Initiate platelegs
     "initial_price": 5000,
     "initial_popularity": 10
-  },
-  {
-    "id": 5582, // Vial of liquid
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 5583, // Tin ore powder
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 5584, // Cupric ore powder
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 5586, // Metal spade
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5587, // Metal spade
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5592, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5593, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5594, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5595, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5596, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5597, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5598, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5599, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5600, // Tin
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 5601, // Chisel
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5603, // Shears
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5605, // Knife
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 5606, // Makeover voucher
-    "initial_price": 25,
-    "initial_popularity": 5
   },
   {
     "id": 5616, // Bronze arrow(+)
@@ -10096,11 +8226,6 @@
     "initial_popularity": 20
   },
   {
-    "id": 5733, // Rotten potato
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
     "id": 5734, // Black spear(+)
     "initial_price": 750,
     "initial_popularity": 10
@@ -10361,11 +8486,6 @@
     "initial_popularity": 40
   },
   {
-    "id": 6040, // Amulet of nature
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 6041, // Emerald amulet
     "initial_price": 25,
     "initial_popularity": 10
@@ -10401,16 +8521,6 @@
     "initial_popularity": 30
   },
   {
-    "id": 6057, // Hay sack
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6058, // Hay sack
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
     "id": 6061, // Bolts(+)
     "initial_price": 5,
     "initial_popularity": 100
@@ -10421,118 +8531,8 @@
     "initial_popularity": 100
   },
   {
-    "id": 6072, // Tegid's soap
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 6079, // The great divide
     "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6082, // Fixed device
-    "initial_price": 150,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6085, // Red dye bellows
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6086, // Blue dye bellows
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6087, // Yellow dye bellows
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6088, // Green dye bellows
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6089, // Blue toad
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6090, // Red toad
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6091, // Yellow toad
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6092, // Green toad
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6093, // Rotten apples
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6094, // Apple barrel
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6095, // Naphtha apple mix
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6096, // Toxic naphtha
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6104, // New key
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6112, // Kelda seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6113, // Kelda hops
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6118, // Kelda stout
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6123, // Beer glass
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6125, // Enchanted lyre(2)
-    "initial_price": 1000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6126, // Enchanted lyre(3)
-    "initial_price": 1000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6127, // Enchanted lyre(4)
-    "initial_price": 1000,
     "initial_popularity": 5
   },
   {
@@ -10659,81 +8659,6 @@
     "id": 6173, // Stretched hide
     "initial_price": 60,
     "initial_popularity": 40
-  },
-  {
-    "id": 6178, // Raw pheasant
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6179, // Raw pheasant
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6180, // Lederhosen top
-    "initial_price": 500000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6181, // Lederhosen shorts
-    "initial_price": 350000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6182, // Lederhosen hat
-    "initial_price": 250000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6199, // Mystery box
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6200, // Raw fishlike thing
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6201, // Fishmonger
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6203, // Sine wave
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6204, // Raw fishlike thing
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6205, // 9mm revolver
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6207, // Mobile phone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6208, // Man speak amulet
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6209, // Small fishing net
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6210, // Sphinx baby
-    "initial_price": 25,
-    "initial_popularity": 5
   },
   {
     "id": 6211, // Teak pyre logs
@@ -11141,11 +9066,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 6381, // Tax relief
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 6382, // Fez
     "initial_price": 25,
     "initial_popularity": 10
@@ -11226,66 +9146,6 @@
     "initial_popularity": 5
   },
   {
-    "id": 6448, // Spadeful of coke
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6453, // White rose seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6454, // Red rose seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6455, // Pink rose seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6456, // Vine seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6457, // Delphinium seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6458, // Orchid seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6459, // Orchid seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6460, // Snowdrop seed
-    "initial_price": 5,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6464, // White tree sapling
-    "initial_price": 25,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6465, // Ring of charos(u)
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6467, // Rune dust
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 6470, // Compost potion(4)
     "initial_price": 120,
     "initial_popularity": 80
@@ -11339,26 +9199,6 @@
     "id": 6528, // Tzhaar-ket-om
     "initial_price": 50000,
     "initial_popularity": 10
-  },
-  {
-    "id": 6541, // Mouse toy
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6547, // Doctors hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6548, // Nurse hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6561, // Ahab's beer
-    "initial_price": 25,
-    "initial_popularity": 80
   },
   {
     "id": 6562, // Mud battlestaff
@@ -11536,74 +9376,9 @@
     "initial_popularity": 10
   },
   {
-    "id": 6654, // Camo top
-    "initial_price": 500000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6655, // Camo bottoms
-    "initial_price": 350000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6656, // Camo helmet
-    "initial_price": 250000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6662, // Broken fishing rod
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6665, // Mudskipper hat
-    "initial_price": 500000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6666, // Flippers
-    "initial_price": 500000,
-    "initial_popularity": 5
-  },
-  {
     "id": 6667, // Fishbowl
     "initial_price": 25,
     "initial_popularity": 5
-  },
-  {
-    "id": 6668, // Fishbowl
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6673, // Fishbowl and net
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6674, // Tiny net
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6677, // Guam in a box
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 6678, // Guam in a box?
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 6679, // Seaweed in a box
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6680, // Seaweed in a box?
-    "initial_price": 25,
-    "initial_popularity": 40
   },
   {
     "id": 6681, // Ground guam
@@ -11666,46 +9441,6 @@
     "initial_popularity": 80
   },
   {
-    "id": 6707, // Camulet
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6710, // Blindweed seed
-    "initial_price": 166,
-    "initial_popularity": 30
-  },
-  {
-    "id": 6712, // Bucket of water
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6716, // Karamthulhu
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6718, // Fever spider body
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6720, // Slayer gloves
-    "initial_price": 200,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6721, // Rusty scimitar
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6722, // Zombie head
-    "initial_price": 5000000,
-    "initial_popularity": 1
-  },
-  {
     "id": 6724, // Seercull
     "initial_price": 8000,
     "initial_popularity": 10
@@ -11751,16 +9486,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 6747, // Demonic sigil mould
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6748, // Demonic sigil
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 6750, // Black desert shirt
     "initial_price": 40,
     "initial_popularity": 10
@@ -11786,31 +9511,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 6768, // Poisoned cheese
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6771, // Pot of weeds
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6772, // Smouldering pot
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6788, // Torn robe
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6789, // Torn robe
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 6797, // Watering can
     "initial_price": 25,
     "initial_popularity": 30
@@ -11831,179 +9531,9 @@
     "initial_popularity": 5
   },
   {
-    "id": 6818, // Bow-sword
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6821, // Orb
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6834, // Diamond bauble
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6835, // Diamond bauble
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6836, // Diamond bauble
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6837, // Diamond bauble
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6838, // Diamond bauble
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6839, // Diamond bauble
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6856, // Bobble hat
-    "initial_price": 3000000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6857, // Bobble scarf
-    "initial_price": 2000000,
-    "initial_popularity": 1
-  },
-  {
-    "id": 6858, // Jester hat
-    "initial_price": 3000000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6859, // Jester scarf
-    "initial_price": 2000000,
-    "initial_popularity": 1
-  },
-  {
-    "id": 6860, // Tri-jester hat
-    "initial_price": 3000000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6861, // Tri-jester scarf
-    "initial_price": 2000000,
-    "initial_popularity": 1
-  },
-  {
-    "id": 6862, // Woolly hat
-    "initial_price": 3000000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6863, // Woolly scarf
-    "initial_price": 2000000,
-    "initial_popularity": 1
-  },
-  {
-    "id": 6865, // Blue marionette
-    "initial_price": 5000000,
-    "initial_popularity": 1
-  },
-  {
-    "id": 6866, // Green marionette
-    "initial_price": 5000000,
-    "initial_popularity": 1
-  },
-  {
-    "id": 6867, // Red marionette
-    "initial_price": 5000000,
-    "initial_popularity": 1
-  },
-  {
-    "id": 6883, // Peach
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6885, // Progress hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6886, // Progress hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6887, // Progress hat
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
     "id": 6889, // Mage's book
     "initial_price": 500,
     "initial_popularity": 10
-  },
-  {
-    "id": 6893, // Leather boots
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6894, // Adamant kiteshield
-    "initial_price": 25,
-    "initial_popularity": 15
-  },
-  {
-    "id": 6895, // Adamant med helm
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6896, // Emerald
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6897, // Rune longsword
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6902, // Orb
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6903, // Dragonstone
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6904, // Animals' bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 6905, // Animals' bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 6906, // Animals' bones
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 6907, // Animals' bones
-    "initial_price": 25,
-    "initial_popularity": 60
   },
   {
     "id": 6908, // Beginner wand
@@ -12051,54 +9581,9 @@
     "initial_popularity": 10
   },
   {
-    "id": 6926, // Bones to peaches
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 6946, // Beer soaked hand
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 6950, // Magical orb
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6951, // Magical orb (a)
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 6955, // Pink dye
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6958, // Sand
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 6959, // Cape
     "initial_price": 25,
     "initial_popularity": 10
-  },
-  {
-    "id": 6963, // Roll
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 6967, // Waste disposal
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 6969, // Waste disposal
-    "initial_price": 25,
-    "initial_popularity": 5
   },
   {
     "id": 6971, // Sandstone (1kg)
@@ -12134,41 +9619,6 @@
     "id": 6983, // Granite (5kg)
     "initial_price": 25,
     "initial_popularity": 20
-  },
-  {
-    "id": 6985, // Sandstone (20kg)
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6986, // Sandstone (32kg)
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6987, // Sandstone body
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 6988, // Sandstone base
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 7001, // Camel mould (p)
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7003, // Camel mask
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7004, // Chisel
-    "initial_price": 25,
-    "initial_popularity": 10
   },
   {
     "id": 7051, // Unlit bug lantern
@@ -12276,16 +9726,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 7119, // Cannon ball
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 7121, // Repair plank
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 7122, // Stripy pirate shirt
     "initial_price": 300,
     "initial_popularity": 10
@@ -12329,56 +9769,6 @@
     "id": 7138, // Pirate leggings
     "initial_price": 350,
     "initial_popularity": 10
-  },
-  {
-    "id": 7140, // Lucky cutlass
-    "initial_price": 2560,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7141, // Harry's cutlass
-    "initial_price": 1040,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7142, // Rapier
-    "initial_price": 25600,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7145, // Cannon barrel
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 7146, // Broken cannon
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 7147, // Cannon balls
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 7148, // Repair plank
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 7155, // Rope
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 7156, // Tinderbox
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7157, // Braindeath 'rum'
-    "initial_price": 30,
-    "initial_popularity": 5
   },
   {
     "id": 7158, // Dragon 2h sword
@@ -12548,26 +9938,6 @@
   {
     "id": 7228, // Cooked chompy
     "initial_price": 85,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7240, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7242, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7244, // Casket
-    "initial_price": 50,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7246, // Casket
-    "initial_price": 50,
     "initial_popularity": 5
   },
   {
@@ -12791,46 +10161,6 @@
     "initial_popularity": 10
   },
   {
-    "id": 7404, // Red logs
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 7405, // Green logs
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 7406, // Blue logs
-    "initial_price": 25,
-    "initial_popularity": 60
-  },
-  {
-    "id": 7409, // Magic secateurs
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7410, // Queen's secateurs
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7413, // Bird nest
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 7421, // Fungicide spray 10
-    "initial_price": 300,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7432, // Fungicide
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 7433, // Wooden spoon
     "initial_price": 35,
     "initial_popularity": 5
@@ -12881,183 +10211,13 @@
     "initial_popularity": 5
   },
   {
-    "id": 7463, // Cornflour
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 7468, // Pot of cornflour
     "initial_price": 25,
     "initial_popularity": 20
   },
   {
-    "id": 7477, // Evil chicken's egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7478, // Dragon token
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7479, // Spicy stew
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7484, // Orange spice (4)
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7485, // Orange spice (3)
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7486, // Orange spice (2)
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7487, // Orange spice (1)
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7508, // Asgarnian ale (g)
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7509, // Dwarven rock cake
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7510, // Dwarven rock cake
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7512, // Soggy bread
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7514, // Dyed orange
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7517, // Ground kelp
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7518, // Crab meat
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7519, // Crab meat
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7520, // Burnt crab meat
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
     "id": 7521, // Cooked crab meat
     "initial_price": 50,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7523, // Cooked crab meat
-    "initial_price": 40,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7524, // Cooked crab meat
-    "initial_price": 30,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7525, // Cooked crab meat
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7526, // Cooked crab meat
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7527, // Ground crab meat
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7528, // Ground cod
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7529, // Raw fishcake
-    "initial_price": 100,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7532, // Mudskipper hide
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 7535, // Diving apparatus
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7537, // Crab claw
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7538, // Fresh crab shell
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7539, // Crab helmet
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7542, // Cake of guidance
-    "initial_price": 50,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7543, // Raw guide cake
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7544, // Enchanted egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7545, // Enchanted milk
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7546, // Enchanted flour
-    "initial_price": 25,
     "initial_popularity": 80
   },
   {
@@ -13076,16 +10236,6 @@
     "initial_popularity": 30
   },
   {
-    "id": 7564, // Balloon toad
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 7565, // Balloon toad
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
     "id": 7566, // Raw jubbly
     "initial_price": 100,
     "initial_popularity": 80
@@ -13094,36 +10244,6 @@
     "id": 7568, // Cooked jubbly
     "initial_price": 150,
     "initial_popularity": 5
-  },
-  {
-    "id": 7572, // Red banana
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7574, // Sliced red banana
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7576, // Snake corpse
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7577, // Raw stuffed snake
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7579, // Stuffed snake
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7620, // Silvthrill rod
-    "initial_price": 25,
-    "initial_popularity": 10
   },
   {
     "id": 7622, // Bucket of rubble
@@ -13139,91 +10259,6 @@
     "id": 7626, // Bucket of rubble
     "initial_price": 25,
     "initial_popularity": 20
-  },
-  {
-    "id": 7628, // Plaster fragment
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7633, // Ancient book
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7635, // Leather book
-    "initial_price": 25,
-    "initial_popularity": 40
-  },
-  {
-    "id": 7636, // Rod dust
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7637, // Silvthrill rod
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7638, // Silvthrill rod
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7639, // Rod of ivandis(10)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7640, // Rod of ivandis(9)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7641, // Rod of ivandis(8)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7642, // Rod of ivandis(7)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7643, // Rod of ivandis(6)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7644, // Rod of ivandis(5)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7645, // Rod of ivandis(4)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7646, // Rod of ivandis(3)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7647, // Rod of ivandis(2)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7648, // Rod of ivandis(1)
-    "initial_price": 1000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7649, // Rod clay mould
-    "initial_price": 100,
-    "initial_popularity": 60
   },
   {
     "id": 7650, // Silver dust
@@ -13254,21 +10289,6 @@
     "id": 7668, // Gadderhammer
     "initial_price": 3000,
     "initial_popularity": 10
-  },
-  {
-    "id": 7675, // Wooden sword
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7676, // Wooden shield.
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7681, // Game book
-    "initial_price": 1000,
-    "initial_popularity": 5
   },
   {
     "id": 7684, // Dart
@@ -13356,36 +10376,6 @@
     "initial_popularity": 5
   },
   {
-    "id": 7730, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7731, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7733, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7734, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7736, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7737, // Cup of tea
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 7740, // Beer
     "initial_price": 25,
     "initial_popularity": 80
@@ -13431,119 +10421,9 @@
     "initial_popularity": 5
   },
   {
-    "id": 7779, // Fishing tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7780, // Fishing tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7781, // Fishing tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7782, // Agility tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7783, // Agility tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7784, // Agility tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7785, // Thieving tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7786, // Thieving tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7787, // Thieving tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7788, // Slayer tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7789, // Slayer tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7790, // Slayer tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7791, // Mining tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7792, // Mining tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7793, // Mining tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7794, // Firemaking tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7795, // Firemaking tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7796, // Firemaking tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7797, // Woodcutting tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7798, // Woodcutting tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7799, // Woodcutting tome
-    "initial_price": 5000,
-    "initial_popularity": 5
-  },
-  {
     "id": 7801, // Snake hide
     "initial_price": 35,
     "initial_popularity": 40
-  },
-  {
-    "id": 7803, // Yin yang amulet
-    "initial_price": 25,
-    "initial_popularity": 10
   },
   {
     "id": 7804, // Zaros mjolnir
@@ -13551,228 +10431,8 @@
     "initial_popularity": 10
   },
   {
-    "id": 7806, // Anger sword
-    "initial_price": 26,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7807, // Anger battleaxe
-    "initial_price": 182,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7808, // Anger mace
-    "initial_price": 25,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7809, // Anger spear
-    "initial_price": 26,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7810, // Jug of vinegar
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7811, // Pot of vinegar
-    "initial_price": 25,
-    "initial_popularity": 20
-  },
-  {
-    "id": 7812, // Goblin skull
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7818, // Ram skull
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7821, // Unicorn bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7824, // Giant rat bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7827, // Giant bat wing
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7830, // Wolf bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7833, // Bat wing
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7836, // Rat bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7839, // Baby dragon bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7842, // Ogre ribs
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7845, // Jogre bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7848, // Zogre bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7851, // Mogre bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7857, // Dagannoth ribs
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7860, // Snake spine
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7863, // Zombie bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7869, // Moss giant bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7872, // Fire giant bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7875, // Ice giant ribs
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7878, // Terrorbird wing
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7881, // Ghoul bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7884, // Troll bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7887, // Seagull wing
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7890, // Undead cow ribs
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7893, // Experiment bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7896, // Rabbit bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7899, // Basilisk bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7902, // Desert lizard bone
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7908, // Big frog leg
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7911, // Vulture wing
-    "initial_price": 25,
-    "initial_popularity": 5
-  },
-  {
     "id": 7919, // Bottle of wine
     "initial_price": 500,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7921, // Empty wine bottle
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7927, // Easter ring
-    "initial_price": 10000000,
-    "initial_popularity": 10
-  },
-  {
-    "id": 7928, // Easter egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7929, // Easter egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7930, // Easter egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7931, // Easter egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7932, // Easter egg
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7933, // Easter egg
-    "initial_price": 25,
     "initial_popularity": 80
   },
   {
@@ -13784,21 +10444,6 @@
     "id": 7939, // Tortoise shell
     "initial_price": 1000,
     "initial_popularity": 5
-  },
-  {
-    "id": 7941, // Iron sheet
-    "initial_price": 30,
-    "initial_popularity": 5
-  },
-  {
-    "id": 7942, // Fresh monkfish
-    "initial_price": 25,
-    "initial_popularity": 80
-  },
-  {
-    "id": 7943, // Fresh monkfish
-    "initial_price": 25,
-    "initial_popularity": 80
   },
   {
     "id": 7944, // Raw monkfish

@@ -19,7 +19,7 @@ ShopHandler.create("Tutab's Magical Market") {
         "Air rune" x 10_000
         "Earth rune" x 10_000
         "Law rune" x 2500
-        "Eye of gnome" x 100
+        4008 x 100 // Eye of gnome
         //"Monkey dentures" x 1000
         //"Monkey talisman" x 500
     }

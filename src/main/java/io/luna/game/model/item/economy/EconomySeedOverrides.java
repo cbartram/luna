@@ -52,8 +52,8 @@ public final class EconomySeedOverrides {
     /**
      * Loads the persisted seed price overrides from the specified file.
      * <p>
-     * If the file does not exist, all currently loaded overrides are cleared. The new immutable snapshot is published
-     * only after every loaded override has been validated.
+     * If the file does not exist, all currently loaded overrides are cleared. Overrides of untradeable items are left
+     * out. The new immutable snapshot is published only after every other override has been validated.
      *
      * @param path The file containing the seed price overrides.
      * @throws IOException If the file cannot be read or contains invalid override data.
@@ -72,6 +72,8 @@ public final class EconomySeedOverrides {
             if (loaded == null) {
                 throw new IOException("Invalid economy seed overrides.");
             }
+
+            loaded.keySet().removeIf(id -> ItemDefinition.ALL.get(id).map(def -> !def.isTradeable()).orElse(false));
 
             for (var entry : loaded.entrySet()) {
                 validate(entry.getKey(), entry.getValue());

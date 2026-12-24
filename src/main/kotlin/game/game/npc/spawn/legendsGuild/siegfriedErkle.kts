@@ -15,7 +15,7 @@ ShopHandler.create("Legends Guild Shop of Useful Items.") {
 
     sell {
         "Mithril seeds" x 60
-        "Dusty key" x 50
+        1590 x 50 // Dusty key
         1542 x 30 // Maze key
         "Shield right half" x 10
         1052 x 30

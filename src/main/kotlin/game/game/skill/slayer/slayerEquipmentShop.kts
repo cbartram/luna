@@ -21,9 +21,9 @@ ShopHandler.create("Slayer Equipment") {
     currency = Currency.COINS
 
     sell {
-        "Enchanted gem" x 50
+        4155 x 50 // Enchanted gem
         "Mirror shield" x 100
-        "Leaf-bladed spear" x 50
+        4158 x 50 // Leaf-bladed spear
         4160 x 50000 // Broad arrows
         "Bag of salt" x 5000
         "Rock hammer" x 50
@@ -33,10 +33,10 @@ ShopHandler.create("Slayer Equipment") {
         "Slayer's staff" x 50
         "Spiny helmet" x 50
         6664 x 5000 // Fishing explosive
-        "Ice cooler" x 5000
+        6696 x 5000 // Ice cooler
         6720 x 50 // Wearable Slayer gloves; the same name also belongs to the skill-guide icon.
         "Unlit bug lantern" x 50
-        "Fungicide spray 10" x 50
-        "Fungicide" x 5000
+        7421 x 50 // Fungicide spray 10
+        7432 x 5000 // Fungicide
     }
 }

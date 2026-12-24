@@ -70,8 +70,8 @@ final class ItemExchangeDefinitionTest {
 
     @Test
     void listedItemThatIsUntradeableIsRefused() {
-        // Team-1 cape, elemental shield and silver sickle.
-        for (int id : new int[] {4315, 2890, 2961}) {
+        // The first, second and last team cape.
+        for (int id : new int[] {4315, 4317, 4413}) {
             assertTrue(ItemExchangeDefinition.ALL.get(id).isPresent(), "not listed: " + id);
             assertFalse(ItemExchangeDefinition.canTrade(id), "can be traded: " + id);
         }

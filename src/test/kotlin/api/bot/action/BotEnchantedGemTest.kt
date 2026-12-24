@@ -21,7 +21,7 @@ import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 
 /**
- * Checks when Slayer bots buy, want and use an enchanted gem, without a running server.
+ * Checks when Slayer bots buy and use an enchanted gem, without a running server.
  *
  * @author cbartram
  */
@@ -30,28 +30,17 @@ class BotEnchantedGemTest {
         @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initialize()
     }
 
-    @Test fun anOwnedGemIsNeitherBoughtNorWanted() = runBlocking<Unit> {
+    @Test fun anOwnedGemIsNotBought() = runBlocking<Unit> {
         val bot = InventoryProductionFixtures.bot()
         InventoryProductionFixtures.bank(bot, Item(EnchantedGem.ID))
         assertTrue(BotEnchantedGem.buy(bot, mock(Npc::class.java)) { true })
-        assertEquals(0, BotTradeIntentions.literalSupplyTarget(bot, EnchantedGem.ID))
     }
 
-    @Test fun aBotWithoutCoinsWantsAGemForLater() = runBlocking<Unit> {
+    /** The gem is untradeable, so only a Slayer Master's shop has it. */
+    @Test fun aBotWithoutCoinsGetsNoGemAndAsksNobodyToSellOne() = runBlocking<Unit> {
         val bot = InventoryProductionFixtures.bot()
         assertFalse(BotEnchantedGem.buy(bot, mock(Npc::class.java)) { true })
-        assertEquals(1, BotTradeIntentions.literalSupplyTarget(bot, EnchantedGem.ID))
-    }
-
-    @Test fun onlyABotWithoutAGemWantsOne() {
-        val owner = InventoryProductionFixtures.bot()
-        InventoryProductionFixtures.inventory(owner, Item(EnchantedGem.ID))
-        BotEnchantedGem.want(owner)
-        assertEquals(0, BotTradeIntentions.literalSupplyTarget(owner, EnchantedGem.ID))
-
-        val other = InventoryProductionFixtures.bot()
-        BotEnchantedGem.want(other)
-        assertEquals(1, BotTradeIntentions.literalSupplyTarget(other, EnchantedGem.ID))
+        assertEquals(0, BotTradeIntentions.literalSupplyTarget(bot, EnchantedGem.ID))
     }
 
     @Test fun aBankedGemIsNotActivated() = runBlocking<Unit> {

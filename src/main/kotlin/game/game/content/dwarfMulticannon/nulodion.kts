@@ -37,7 +37,7 @@ ShopHandler.create(SHOP_NAME) {
         "Cannon stand" x 5
         "Cannon barrels" x 5
         "Cannon furnace" x 5
-        "Instruction manual" x 5
+        5 x 5 // Instruction manual
         "Ammo mould" x 5
     }
 
