@@ -606,6 +606,7 @@ public final class Bot extends Player {
         if (!persistentReflexesRegistered) {
             reflex.add(new PoisonReflexScript(this));
             reflex.add(new RandomEventReflexScript(this));
+            reflex.add(new game.bot.scripts.ExchangeReturnReflexScript(this));
             persistentReflexesRegistered = true;
         }
         reflex.add(new LootItemReflexScript(this));

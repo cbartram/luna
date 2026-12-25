@@ -1,6 +1,21 @@
 package api.bot.action
 
 import api.bot.script.InventoryProductionFixtures
+import api.bot.action.trading.BotExchangeSelling
+import api.bot.action.trading.BotExchangeSelling.Lot
+import engine.exchange.Items.FEATHER
+import engine.exchange.Items.WHIP
+import game.bot.scripts.ExchangeReturnBotScript
+import game.bot.scripts.ExchangeReturnReflexScript
+import game.bot.scripts.ExchangeVisitBotScript
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.mockito.ArgumentMatchers.contains
+import org.mockito.Mockito.atLeastOnce
+import org.mockito.Mockito.times
+import io.luna.LunaContext
+import io.luna.game.model.mob.bot.script.BotScriptStack
+import io.luna.game.model.mob.bot.brain.BotPersonality
+import io.luna.game.model.mob.bot.brain.BotPreference
 import api.bot.zone.SubZone
 import api.predef.world
 import com.google.common.collect.ImmutableList
@@ -92,6 +107,8 @@ internal class BotExchangeClicksTest {
         @JvmStatic
         @BeforeAll
         fun items() {
+            // What a bot keeps for itself includes its equipment.
+            InventoryProductionFixtures.initializeCombat()
             Items.initialize()
             if (VarpDefinition.ALL.get(ExchangeOfferDetail.ITEM_SEARCH_VARP).isEmpty) {
                 VarpDefinition.ALL.storeDefinition(VarpDefinition(ExchangeOfferDetail.ITEM_SEARCH_VARP, 0))
@@ -130,6 +147,12 @@ internal class BotExchangeClicksTest {
     private var interacted = 0
     private var stands = emptyList<Position>()
     private val walks = ArrayList<List<Any?>>()
+
+    /** If a walk and the way to a bank work, and what happens after something was taken out of the bank. */
+    private var walkWorks = false
+    private var bankWorks = true
+    private var afterWithdraw: () -> Unit = {}
+    private lateinit var banking: BotBankingActionHandler
 
     private fun offerId(name: String) = ImportedWidgets.id("exchange_offers.$name").let { id ->
         if (name.endsWith(".1") || name.endsWith(".2")) {
@@ -195,6 +218,7 @@ internal class BotExchangeClicksTest {
             }
             val firstMatcher = scriptMatchers.size
             val firstListener = scriptListeners.size
+            val economy = world.economy
             try {
                 Class.forName("engine.exchange.ExchangeScreens").getConstructor(Array<String>::class.java)
                     .newInstance(emptyArray<String>() as Any)
@@ -209,6 +233,7 @@ internal class BotExchangeClicksTest {
                 scriptListeners.subList(firstListener, scriptListeners.size).clear()
                 doNothing().`when`(world).schedule(any(Task::class.java))
                 removeWindows()
+                `when`(world.economy).thenReturn(economy)
             }
         }
     }
@@ -271,15 +296,16 @@ internal class BotExchangeClicksTest {
                 else -> RETURNS_DEFAULTS.answer(invocation)
             }
         }
-        val banking = mock(BotBankingActionHandler::class.java)
+        banking = mock(BotBankingActionHandler::class.java)
         handler = mock(BotActionHandler::class.java) { invocation ->
             when (invocation.method.name) {
                 "getWidgets" -> widgets
                 "getInteractions" -> interactions
-                "getBanking" -> banking
+                "getBanking" -> this.banking
+                "getExchange" -> exchange
                 "webWalkTo" -> {
                     walks.add(invocation.arguments.take(2))
-                    false
+                    walkWorks
                 }
 
                 else -> RETURNS_DEFAULTS.answer(invocation)
@@ -834,5 +860,322 @@ internal class BotExchangeClicksTest {
 
         assertEquals(failed(BotExchangeFailure.NO_PATH), result)
         assertEquals(listOf(listOf<Any?>(SubZone.GRAND_EXCHANGE, 3)), walks)
+    }
+
+    /** A bank that moves what a visit takes out and puts back. */
+    private fun movingBank(): BotBankingActionHandler {
+        var noted = false
+        return mock(BotBankingActionHandler::class.java) { invocation ->
+            when (invocation.method.name.substringBefore('$')) {
+                "travelToBankOpen" -> bankWorks.also { if (it) alice.bank.open() }
+                "clickBankingMode" -> {
+                    noted = invocation.getArgument(0)
+                    null
+                }
+
+                "withdraw" -> {
+                    val item = invocation.getArgument<Item>(0)
+                    val id = if (noted) ItemDefinition.ALL.retrieve(item.id).notedId.orElse(item.id) else item.id
+                    check(alice.bank.remove(Item(item.id, item.amount)))
+                    check(alice.inventory.add(Item(id, item.amount)))
+                    afterWithdraw()
+                    true
+                }
+
+                "depositAll" -> {
+                    val id = invocation.getArgument<Int>(0)
+                    val amount = alice.inventory.computeAmountForId(id)
+                    check(alice.inventory.remove(Item(id, amount)))
+                    check(alice.bank.add(Item(ItemDefinition.ALL.retrieve(id).unnotedId.orElse(id), amount)))
+                    true
+                }
+
+                else -> RETURNS_DEFAULTS.answer(invocation)
+            }
+        }
+    }
+
+    /** Alice with her goods in the bank, as a visit finds her. */
+    private fun stocked() {
+        alice.inventory.clear()
+        check(alice.bank.add(Item(LOGS, 200)))
+        check(alice.bank.add(Item(FEATHER, 1_000)))
+        `when`(alice.actionHandler).thenReturn(handler)
+        banking = movingBank()
+        val economy = server.world.economy
+        `when`(world.economy).thenReturn(economy)
+        `when`(server.world.economy.getPrice(anyInt())).thenReturn(20L)
+        `when`(server.world.economy.getRealPrice(anyInt())).thenReturn(20.0)
+        `when`(server.world.economy.peekPrice(anyInt())).thenReturn(20L)
+        walkWorks = true
+    }
+
+    private val twoLots = listOf(Lot(LOGS, 100, 20, 20, 200), Lot(FEATHER, 500, 3, 3, 1_000))
+
+    private suspend fun ExchangeVisitBotScript.play(resumed: Boolean = false) {
+        init(resumed)
+        run()
+    }
+
+    /** Runs a visit until [stop] is called, and ends it there as a pause or a stop does. */
+    private suspend fun TestScope.cut(script: ExchangeVisitBotScript, prepare: (stop: () -> Unit) -> Unit) {
+        lateinit var job: Job
+        prepare {
+            frozen = true
+            job.cancel()
+        }
+        job = launch(start = CoroutineStart.LAZY) { script.play() }
+        job.start()
+        job.join()
+        script.finish()
+        frozen = false
+        afterWithdraw = {}
+        onInteract = { ExchangeDesk.open(alice) }
+    }
+
+    private fun inBank(id: Int) = alice.bank.computeAmountForId(id)
+
+    /** What the inventory has of the goods, notes included. */
+    private fun carriedGoods() = listOf(LOGS, LOGS_NOTE, FEATHER).sumOf { alice.inventory.computeAmountForId(it) }
+
+    private fun assertGoods(logs: Int, feathers: Int) {
+        assertEquals(0, carriedGoods(), "carried")
+        assertEquals(logs, inBank(LOGS))
+        assertEquals(feathers, inBank(FEATHER))
+        assertTrue(BotExchangeGoods.ids(alice).isEmpty())
+    }
+
+    private fun logged(part: String) = verify(alice, atLeastOnce()).log(contains(part))
+
+    /** Takes [count] slots with offers that alice places herself. */
+    private fun occupy(count: Int) {
+        if (alice.inventory.computeAmountForId(COINS) == 0) check(alice.inventory.add(Item(COINS, 1_000)))
+        repeat(count) {
+            val session = server.service.open(alice)
+            session.setUp(OfferType.BUY)
+            // Something that no visit sells, as an open purchase of an item holds its sale back.
+            session.itemId = WHIP
+            session.quantity = 1
+            session.price = 1
+            assertTrue(session.confirm() is ExchangeResult.Placed)
+            session.close()
+            server.settle()
+        }
+    }
+
+    private fun sales() = offers().filter { it.type == OfferType.SELL }.associate { it.itemId to it.quantity }
+
+    @Test
+    fun aVisitPlacesAllItsLots() = withDesk {
+        desk()
+        stocked()
+
+        ExchangeVisitBotScript(alice, twoLots).play()
+
+        assertEquals(mapOf(LOGS to 100, FEATHER to 500), sales())
+        assertGoods(logs = 100, feathers = 500)
+        logged("placed 2 of 2 offer(s): all done")
+    }
+
+    @Test
+    fun aRefusedLotGoesBackAndItsReasonIsKept() = withDesk {
+        desk()
+        stocked()
+
+        ExchangeVisitBotScript(alice, listOf(twoLots[0].copy(price = 0), twoLots[1])).play()
+
+        assertEquals(mapOf(FEATHER to 500), sales())
+        assertGoods(logs = 200, feathers = 500)
+        logged("Logs was refused, PRICE")
+    }
+
+    @Test
+    fun aVisitWithoutAFreeSlotPutsItsGoodsBack() = withDesk {
+        stocked()
+        var occupied = false
+        desk {
+            if (!occupied) occupy(8)
+            occupied = true
+        }
+
+        ExchangeVisitBotScript(alice, twoLots).play()
+
+        assertTrue(sales().isEmpty())
+        assertGoods(logs = 200, feathers = 1_000)
+        logged("NO_FREE_SLOT")
+    }
+
+    @Test
+    fun aVisitWithoutAPathTakesNothingOut() = withDesk {
+        desk()
+        stocked()
+        walkWorks = false
+
+        ExchangeVisitBotScript(alice, twoLots).play()
+
+        assertGoods(logs = 200, feathers = 1_000)
+        logged("no path to the desks")
+    }
+
+    @Test
+    fun aVisitThatFindsNoClerkPutsItsGoodsBack() = withDesk {
+        stocked()
+        clerks(present = false)
+
+        ExchangeVisitBotScript(alice, twoLots).play()
+
+        assertTrue(sales().isEmpty())
+        assertGoods(logs = 200, feathers = 1_000)
+        logged("NO_PATH")
+    }
+
+    @Test
+    fun aVisitToAnExchangeThatClosedOnTheWayPutsItsGoodsBack() = withDesk {
+        desk()
+        stocked()
+        afterWithdraw = { server.service.isEnabled = false }
+
+        ExchangeVisitBotScript(alice, twoLots).play()
+
+        assertTrue(sales().isEmpty())
+        assertGoods(logs = 200, feathers = 1_000)
+        logged("CLOSED")
+    }
+
+    @Test
+    fun aStoppedVisitLeavesGoodsThatTheBotBanksBeforeAnythingElse() = withDesk {
+        stocked()
+        val script = ExchangeVisitBotScript(alice, twoLots)
+        conserved { cut(script) { stop -> desk { stop() } } }
+        assertEquals(600, carriedGoods())
+        val reflex = ExchangeReturnReflexScript(alice)
+        assertTrue(reflex.shouldReact())
+
+        conserved { ExchangeReturnBotScript(alice).run() }
+
+        assertGoods(logs = 200, feathers = 1_000)
+        assertFalse(reflex.shouldReact())
+    }
+
+    @Test
+    fun aVisitThatIsPausedGoesOnAndPlacesEachLotOnce() = withDesk {
+        stocked()
+        val script = ExchangeVisitBotScript(alice, twoLots)
+        cut(script) { stop -> desk { stop() } }
+
+        script.play(resumed = true)
+
+        assertEquals(mapOf(LOGS to 100, FEATHER to 500), sales())
+        assertEquals(2, offers().size)
+        assertGoods(logs = 100, feathers = 500)
+    }
+
+    @Test
+    fun aLotThatWasTakenOutIsNotLostWhenASlotGoesDuringAPause() = withDesk {
+        desk()
+        stocked()
+        val script = ExchangeVisitBotScript(alice, twoLots)
+        var withdrawn = 0
+        cut(script) { stop -> afterWithdraw = { if (++withdrawn == 2) stop() } }
+        assertEquals(600, carriedGoods())
+        occupy(7)
+
+        script.play(resumed = true)
+
+        assertEquals(mapOf(LOGS to 100), sales())
+        assertGoods(logs = 100, feathers = 1_000)
+    }
+
+    @Test
+    fun goodsOfAVisitThatARestartEndedGoBackFromTheSave() = withDesk {
+        stocked()
+        cut(ExchangeVisitBotScript(alice, twoLots)) { stop -> desk { stop() } }
+        reload()
+
+        assertTrue(ExchangeReturnReflexScript(alice).shouldReact())
+        conserved { ExchangeReturnBotScript(alice).run() }
+
+        assertGoods(logs = 200, feathers = 1_000)
+    }
+
+    @Test
+    fun goodsThatReachNoBankAreRememberedForLater() = withDesk {
+        stocked()
+        clerks(present = false)
+        afterWithdraw = { bankWorks = false }
+
+        ExchangeVisitBotScript(alice, twoLots).play()
+
+        assertEquals(600, carriedGoods())
+        assertFalse(BotExchangeGoods.ids(alice).isEmpty())
+        logged("still in the inventory")
+    }
+
+    @Test
+    fun theReflexWaitsLongerAfterEachFailureAndThenGivesTheGoodsUp() = withDesk {
+        stocked()
+        cut(ExchangeVisitBotScript(alice, twoLots)) { stop -> desk { stop() } }
+        bankWorks = false
+        val stack = mock(BotScriptStack::class.java)
+        `when`(alice.scriptStack).thenReturn(stack)
+        var now = 0L
+        val reflex = ExchangeReturnReflexScript(alice) { now }
+        fun minutes(count: Int) = count * 60_000L
+
+        // Each try fails. The next one is due after 5 minutes, and then after 15.
+        for ((attempt, wait) in listOf(5, 15).withIndex()) {
+            assertTrue(reflex.shouldReact(), "try $attempt")
+            reflex.run()
+            ExchangeReturnBotScript(alice).run()
+            now += minutes(wait) - 1
+            assertFalse(reflex.shouldReact(), "before $wait minutes")
+            now += 1
+        }
+        assertTrue(reflex.shouldReact())
+        reflex.run()
+        ExchangeReturnBotScript(alice).run()
+
+        verify(stack, times(3)).pushHead(any(ExchangeReturnBotScript::class.java))
+        now += minutes(24 * 60)
+        assertFalse(reflex.shouldReact())
+        assertTrue(BotExchangeGoods.ids(alice).isEmpty())
+        assertEquals(0, BotExchangeGoods.failures(alice))
+        assertEquals(600, carriedGoods())
+    }
+
+    @Test
+    fun aBotGetsTheReflexThatBringsTheGoodsBack() {
+        val context = mock(LunaContext::class.java, RETURNS_DEEP_STUBS)
+        val bot = Bot.Builder(context).setUsername("reflexes")
+            .setPersonality(mock(BotPersonality::class.java)).setPreferences(mock(BotPreference::class.java))
+            .setSpawnPosition(Position(3200, 3200)).build()
+        // A login puts the bot on the map before it becomes active.
+        io.luna.game.model.Entity::class.java.getDeclaredField("position").apply { isAccessible = true }
+            .set(bot, Position(3200, 3200))
+        val onActive = Bot::class.java.getDeclaredMethod("onActive").apply { isAccessible = true }
+
+        onActive.invoke(bot)
+
+        val field = bot.reflex.javaClass.getDeclaredField("reflexes").apply { isAccessible = true }
+        assertEquals(1, (field.get(bot.reflex) as List<*>).count { it is ExchangeReturnReflexScript })
+    }
+
+    @Test
+    fun aSaleThatWasCutOffAndHasFinishedIsNotOfferedAgainInTheNextVisit() = withDesk {
+        desk()
+        stocked()
+        check(alice.inventory.add(Item(LOGS_NOTE, 20)))
+        player("bob", listOf(Item(COINS, 100_000)))
+        cutOff { exchange.sell(LOGS, 20, 20) }
+        trade(OfferType.BUY, 20, 20)
+        val session = server.service.open(alice)
+        session.collectAll(toBank = true)
+        session.close()
+        server.settle()
+        fun planned(now: Long) = BotExchangeSelling.plan(alice, now, { 1.0 }, { 0.0 }).map { it.itemId }
+
+        assertEquals(listOf(FEATHER), planned(1_000L))
+        // It has had its answer, so it says nothing about later lots.
+        assertEquals(setOf(FEATHER, LOGS), planned(2_000L).toSet())
     }
 }

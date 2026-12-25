@@ -1,7 +1,9 @@
 package engine.bot.coordinator
 
+import api.bot.action.BotExchangeStock
 import api.bot.action.stockIdFor
 import api.bot.action.trading.BotTradePurpose
+import api.bot.action.trading.BotExchangeSelling
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
 import api.bot.action.trading.BotTradeIntentions
@@ -13,6 +15,7 @@ import api.bot.action.trading.MerchantStoreBargains
 import api.bot.action.trading.BotMerchantCapital
 import api.attr.Attr
 import io.luna.game.model.mob.bot.brain.BotActivity
+import api.bot.script.BotScript
 import api.bot.script.BotScript.ActionSafety
 import api.predef.*
 import api.bot.action.trading.BotMarketplace
@@ -20,6 +23,7 @@ import api.bot.action.trading.BotStoreSales
 import api.predef.ext.*
 import game.bot.scripts.trading.BuyFromStoreBotScript
 import game.bot.scripts.trading.BuyStoreBargainBotScript
+import game.bot.scripts.ExchangeVisitBotScript
 import game.bot.scripts.trading.SellToStoreBotScript
 import game.bot.scripts.trading.TradeBotScript
 import game.bot.scripts.skills.FirelighterStock
@@ -37,6 +41,9 @@ import kotlin.time.Duration.Companion.minutes
  * Selects economy-related scripts based on the bot's wanted-item stock, merchanting preferences,
  * personality, and finances. Merchants and bots who enjoy merchanting can take funded production,
  * gathering or shop work. Trading also serves personal supplies, upgrades and surplus.
+ *
+ * A part of the selling visits of ordinary bots goes to the Grand Exchange while it is open to them, see
+ * [BotExchangeSelling]. A bot also goes there by itself now and then, see [exchangeErrand].
  *
  * Trading and shop interactions are performed by the scripts pushed onto the bot's script stack.
  * This coordinator only determines which activity the bot should attempt.
@@ -100,6 +107,18 @@ object MerchantingCoordinator : BotCoordinator {
         return TradeBotScript(bot, purpose, market, duration = 4.minutes, suppliesOnly = true)
     }
 
+    /**
+     * A visit to the Grand Exchange that a bot makes by itself between two activities, see [BotExchangeSelling.errand].
+     */
+    @JvmStatic
+    fun exchangeErrand(bot: Bot): ExchangeVisitBotScript? {
+        if (!mayUseExchange(bot) || !ActionSafety.NON_COMBAT.allows(bot)) return null
+        val lots = BotExchangeSelling.errand(bot)
+        if (lots.isEmpty()) return null
+        BotExchangeSelling.claimStart(bot)
+        return ExchangeVisitBotScript(bot, lots)
+    }
+
     private fun nextVisitDelay(bot: Bot): Long = 15 * 60_000L + Math.floorMod(bot.usernameHash, 6 * 60_000L)
 
     /**
@@ -107,12 +126,29 @@ object MerchantingCoordinator : BotCoordinator {
      * Ordinary accounts sell ordinary surplus. Merchants sell their available resale stock while retaining
      * concrete personal supplies and preferred equipment.
      */
-    internal fun getSellingScript(bot: Bot): TradeBotScript? {
+    internal fun getSellingScript(bot: Bot): BotScript? {
         if (bot.state != EntityState.ACTIVE || bot.inWilderness() || !ActionSafety.NON_COMBAT.allows(bot)) return null
+        exchangeVisit(bot)?.let {
+            BotExchangeSelling.claimStart(bot)
+            return it
+        }
         val purpose = sellingPurpose(bot) ?: return null
         val market = sellingMarket(bot)
         return TradeBotScript(bot, purpose, market)
     }
+
+    /**
+     * The visit to the Grand Exchange that this selling visit is, or `null` if it goes to a market or a shop. Whoever
+     * starts it claims its start with [BotExchangeSelling.claimStart].
+     */
+    private fun exchangeVisit(bot: Bot): ExchangeVisitBotScript? {
+        if (!mayUseExchange(bot)) return null
+        return BotExchangeSelling.plan(bot).takeIf { it.isNotEmpty() }?.let { ExchangeVisitBotScript(bot, it) }
+    }
+
+    /** A bot that is short of coins sells for coins that it gets at once, and an offer brings none. */
+    private fun mayUseExchange(bot: Bot): Boolean =
+        BotExchangeStock.usable(bot) && !GoldAcquisitionCoordinator.needsCoins(bot)
 
     /**
      * Takes herbs and potions to somebody who is asking for them. Anything else sells wherever the bot likes to go.
@@ -196,7 +232,14 @@ object MerchantingCoordinator : BotCoordinator {
         val desperate = BotStoreSales.isDesperate(bot)
         val store = if (canMarketSell && (bot.personality.isDumb || desperate)) SellToStoreBotScript(bot) else null
         val storeOnly = store?.takeIf { selling == null && it.saleCandidates().isNotEmpty() }
-        if (chooseSelling(selling != null || storeOnly != null, needsItems)) {
+        // Takes the place of the market or the shop when this is a selling visit.
+        val exchange = exchangeVisit(bot)
+        if (chooseSelling(selling != null || storeOnly != null || exchange != null, needsItems)) {
+            if (exchange != null) {
+                BotExchangeSelling.claimStart(bot)
+                bot.scriptStack.push(exchange)
+                return
+            }
             val shopSale = storeOnly ?: store?.takeIf {
                 bot.personality.isDumb && (desperate || randBoolean()) && it.saleCandidates().isNotEmpty()
             }

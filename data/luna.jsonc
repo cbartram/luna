@@ -194,7 +194,13 @@
     // The tax in percent of the price of each item, rounded down and at most 5,000,000 coins for each item.
     "tax_percent": 2,
     // What the 4 hour buy limit of every item is multiplied by.
-    "buy_limit_multiplier": 1.0
+    "buy_limit_multiplier": 1.0,
+    // From 0 to 1. The part of the selling visits of bots that goes to the exchange instead of a market or a shop. On top
+    // of those, a bot looks between two activities about twice an hour if it has something to bring there, and goes
+    // with this chance. At 0 no bot goes.
+    "bot_share": 0.5,
+    // What a lot has to be worth, at the price that is asked, for a bot to offer it.
+    "bot_min_offer": 100
   },
   // A web page for admins that shows what every bot is doing. See docs/DASHBOARD.md.
   "dashboard": {

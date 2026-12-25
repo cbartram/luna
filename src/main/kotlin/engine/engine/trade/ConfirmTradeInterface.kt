@@ -1,5 +1,6 @@
 package engine.trade
 
+import api.bot.action.trading.BotExchangeKeep
 import api.predef.*
 import api.predef.ext.*
 import engine.bot.dashboard.TradeNews
@@ -157,6 +158,8 @@ class ConfirmTradeInterface(val offer: OfferTradeInterface) : InventoryOverlayIn
             }
 
             TradeNews.traded(plr, other, otherItems, plrItems)
+            BotExchangeKeep.received(plr, otherItems)
+            BotExchangeKeep.received(other, plrItems)
             // The economy service bounds repeated trader-pair observations before moving guide prices.
             if (offer.samplesMarketPrices && confirm.offer.samplesMarketPrices) {
                 world.economy.addTrade(CompletedTradeData(plr.username,

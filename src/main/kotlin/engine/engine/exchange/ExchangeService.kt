@@ -320,6 +320,9 @@ class ExchangeService internal constructor(
          */
         internal fun create(settings: ExchangeSettings, disk: ExchangeDisk, clock: LongSupplier): GrandExchange? =
             try {
+                // GrandExchange does not read these two.
+                require(settings.botShare() in 0.0..1.0) { "exchange.bot_share must be from 0 to 1." }
+                require(settings.botMinOffer() >= 1) { "exchange.bot_min_offer must be at least 1." }
                 GrandExchange(settings, clock)
             } catch (e: IllegalArgumentException) {
                 if (settings.enabled() || disk.size(ExchangeStore.LOG) > 0 || disk.size(ExchangeStore.STATE) > 0) {

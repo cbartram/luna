@@ -204,6 +204,19 @@ class BotExchangeActionHandler(private val bot: Bot, private val handler: BotAct
         return BotExchangeResult.Placed(offer)
     }
 
+    /**
+     * The offer of a sale that was cut off before its answer, if it was placed. The saved order is forgotten either way,
+     * so that it cannot answer a later order with an old offer.
+     */
+    internal fun settleSavedSale(): ExchangeOffer? {
+        val saved = bot.exchangeOrder.split(' ')
+        if (saved.size != 6 || saved[0] != OfferType.SELL.name) return null
+        val (item, quantity, price) = saved.subList(1, 4).map { it.toIntOrNull() ?: return null }
+        val answer = placedBefore(OfferType.SELL, item, quantity, price) as? BotExchangeResult.Placed
+        bot.exchangeOrder = ""
+        return answer?.offer
+    }
+
     /** The offers in the slots of the bot, and the finished ones that the exchange still remembers. */
     private fun everyOffer(): List<ExchangeOffer> =
         offers() + bot.world.exchange?.unsavedHistory(bot.username).orEmpty().map { it.offer }

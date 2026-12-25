@@ -63,6 +63,9 @@ object BotTradeIntentions {
 
     private val plans = Attr.map<Int, SupplyPlan>()
 
+    /** When each want or material of a plan ended, for [lapsedWants]. */
+    private val lapsed = Attr.map<Int, Long>()
+
     private var Bot.productionPlan by Attr.nullableObj(ProductionPlan::class)
     private var Bot.productionOwner by Attr.nullableObj(Any::class)
 
@@ -79,6 +82,7 @@ object BotTradeIntentions {
      * Publishes the selected goal without expanding it into the broad default wanted-item catalogue.
      */
     fun recordProductionPlan(bot: Bot, plan: ProductionPlan, owner: Any = plan) {
+        bot.productionPlan?.takeIf { it !== plan }?.let { lapsePlan(bot, it) }
         bot.productionPlan = plan
         bot.productionOwner = owner
     }
@@ -101,6 +105,7 @@ object BotTradeIntentions {
      */
     fun clearProductionPlan(bot: Bot, plan: ProductionPlan, owner: Any = plan) {
         if (bot.productionPlan === plan && bot.productionOwner === owner) {
+            lapsePlan(bot, plan)
             bot.productionPlan = null
             bot.productionOwner = null
         }
@@ -133,6 +138,7 @@ object BotTradeIntentions {
     private fun activeProductionPlan(bot: Bot, now: Long): ProductionPlan? {
         val plan = bot.productionPlan ?: return null
         if (plan.deadline <= now || plan.remainingOperations < 1 && !plan.hasNextStage()) {
+            lapsePlan(bot, plan)
             bot.productionPlan = null
             bot.productionOwner = null
             return null
@@ -778,8 +784,43 @@ object BotTradeIntentions {
 
     private fun livePlans(bot: Bot, now: Long): HashMap<Int, SupplyPlan> {
         val current = bot.attributes()[plans.attr]
-        current.entries.removeIf { it.value.expires <= now }
+        current.entries.removeIf { (id, plan) ->
+            (plan.expires <= now).also { if (it && remembersLapses(bot)) lapse(bot, listOf(id)) }
+        }
         return current
+    }
+
+    /** Only the Grand Exchange asks what has lapsed, so nothing is worked out or kept while it is closed. */
+    private fun remembersLapses(bot: Bot): Boolean = bot.world?.exchange?.isEnabled == true
+
+    private fun lapsePlan(bot: Bot, plan: ProductionPlan) {
+        if (remembersLapses(bot)) lapse(bot, goodsOf(plan))
+    }
+
+    private fun lapse(bot: Bot, ids: Collection<Int>) {
+        val now = System.currentTimeMillis()
+        for (id in ids) bot.attributes()[lapsed.attr][id] = now
+    }
+
+    /** What a want or a production plan of the bot named and has stopped naming since [since]. */
+    fun lapsedWants(bot: Bot, since: Long): Set<Int> {
+        // Ends those whose time has run out.
+        livePlans(bot, System.currentTimeMillis())
+        activeProductionPlan(bot, System.currentTimeMillis())
+        val ended = bot.attributes()[lapsed.attr]
+        ended.entries.removeIf { it.value < since }
+        return ended.keys.toSet()
+    }
+
+    /** The materials, tools and products in between of the stages that the production plan of the bot still has. */
+    fun productionGoods(bot: Bot): Set<Int> =
+        activeProductionPlan(bot, System.currentTimeMillis())?.let(::goodsOf) ?: emptySet()
+
+    private fun goodsOf(plan: ProductionPlan): Set<Int> {
+        val stages = plan.remainingStages()
+        val used = stages.flatMapTo(HashSet()) { it.recipe.materials.keys + it.recipe.tools }
+        val inBetween = stages.dropLast(1).flatMap { it.recipe.products.keys }
+        return used + inBetween
     }
 
     private fun definition(id: Int, minimum: Int, target: Int,

@@ -456,6 +456,7 @@ public final class Shop {
                 game.bot.scripts.trading.GeneralStoreShoppingScript.queue((Bot) player, this);
             }
             world.getEconomy().addShopPurchase(item, paid);
+            api.bot.action.trading.BotExchangeKeep.bought(player, item.getId(), System.currentTimeMillis());
         }
     }
 

@@ -12,7 +12,9 @@ class ExchangeSettings(
     private val offlinePauseDays: Int = 7,
     private val taxEnabled: Boolean = false,
     private val taxPercent: Int = 2,
-    private val buyLimitMultiplier: Double = 1.0
+    private val buyLimitMultiplier: Double = 1.0,
+    private val botShare: Double = 0.5,
+    private val botMinOffer: Int = 100
 ) {
 
     /**
@@ -45,4 +47,14 @@ class ExchangeSettings(
      * What the buy limit of every item is multiplied by.
      */
     fun buyLimitMultiplier() = buyLimitMultiplier
+
+    /**
+     * The part of the selling visits of bots that goes to the exchange instead of a market or a shop, from 0 to 1.
+     */
+    fun botShare() = botShare
+
+    /**
+     * What a lot has to be worth, at the price that is asked, for a bot to offer it.
+     */
+    fun botMinOffer() = botMinOffer
 }

@@ -424,6 +424,15 @@ public final class BotScheduleService extends AbstractScheduledService {
     }
 
     /**
+     * When an online bot is to log out, or {@code null} if no logout is pending.
+     *
+     * @param usernameHash The base-37 username hash of the bot.
+     */
+    public Instant getLogoutRequest(long usernameHash) {
+        return logoutRequests.get(usernameHash);
+    }
+
+    /**
      * Moves the pending logout of an online bot. Does nothing if the bot has none.
      *
      * @param usernameHash The base-37 username hash of the bot.
