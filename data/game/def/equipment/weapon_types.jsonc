@@ -1647,5 +1647,17 @@
   {
     "id": 7158,
     "type": "TWO_HANDED_SWORD"
+  },
+  {
+    "id": 7956,
+    "type": "MACE"
+  },
+  {
+    "id": 7957,
+    "type": "SHORTBOW"
+  },
+  {
+    "id": 7958,
+    "type": "STAFF"
   }
 ]

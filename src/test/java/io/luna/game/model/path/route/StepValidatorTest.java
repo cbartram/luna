@@ -65,6 +65,17 @@ final class StepValidatorTest {
     }
 
     @Test
+    void testMobsStopEveryoneButThoseWhoPushThrough() {
+        int mobs = BLOCK_NPCS | BLOCK_PLAYERS;
+        map.flag(103, 100, BLOCK_NPCS);
+        map.flag(103, 101, BLOCK_PLAYERS);
+        map.flag(99, 100, LOC);
+        assertFalse(StepValidator.canTravel(map.view(), 0, 100, 100, 1, 0, 3, mobs, RouteStrategy.NORMAL));
+        assertTrue(StepValidator.canTravel(map.view(), 0, 100, 100, 1, 0, 3, mobs, RouteStrategy.THROUGH_MOBS));
+        assertFalse(StepValidator.canTravel(map.view(), 0, 100, 100, -1, 0, 3, mobs, RouteStrategy.THROUGH_MOBS));
+    }
+
+    @Test
     void testLargeMobCannotUseAGapThatIsTooNarrow() {
         // A wall of objects with a one tile gap at y = 101.
         map.flag(105, 100, LOC);

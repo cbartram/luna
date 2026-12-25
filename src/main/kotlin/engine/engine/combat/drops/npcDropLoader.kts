@@ -81,6 +81,9 @@ fun loadTable(table: StaticNpcDropTable, subTables: ListMultimap<Int, StaticNpcD
                     val noted = ArrayList<StaticNpcDrop>()
 
                     for (drop in entry.value) {
+                        if (!drop.isInCache()) {
+                            continue
+                        }
                         if (drop.noted) {
                             noted += drop
                             continue

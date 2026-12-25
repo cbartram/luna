@@ -3,6 +3,7 @@ package io.luna.game.cache.icon;
 import api.bot.webwalk.TestCache;
 import io.luna.game.cache.Cache;
 import io.luna.game.cache.icon.ItemIconRenderer.Stack;
+import io.luna.game.model.def.ItemDefinition;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -106,7 +107,7 @@ final class ItemIconRendererTest {
 
     @Test
     void otherIdsHaveNoIcon() throws IOException {
-        for (int id : new int[]{-1, LAST_ITEM + 1, Integer.MAX_VALUE}) {
+        for (int id : new int[]{-1, ItemDefinition.SIZE, Integer.MAX_VALUE}) {
             assertTrue(icons.draw(id).isEmpty(), "item " + id);
         }
     }

@@ -8,6 +8,7 @@ import com.google.common.collect.ArrayListMultimap
 import com.google.common.collect.HashMultimap
 import engine.bot.gear.BotGearSelector.ALL_GEAR
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
+import game.combat.npcHooks.scurrius.RatBoneWeapons
 import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.WeaponDefinition
@@ -45,10 +46,13 @@ object BotGearSelector {
      * Full set items are included so set pieces can participate in generic purpose-based selection. Slot-specific groups
      * are then added for amulets, boots, capes, gloves, headgear, rings, shields, and weapons. Repeated item IDs retain
      * the union of their purposes and the highest declared priority, including the generic melee and PK fallback.
+     *
+     * The [RatBoneWeapons] are left out. They look like good weapons, but bots can neither buy them nor fight anything but
+     * rats with them, and older versions of the cache do not have them.
      */
     val ALL_GEAR = lazyVal {
         val map = ArrayListMultimap.create<Int, BotGearItem>()
-        EquipmentDefinition.ALL.forEach {
+        EquipmentDefinition.ALL.filter { it.id() !in RatBoneWeapons.WEAPONS }.forEach {
             map.put(it.index, BotGearItem(it.index, it.id(), setOf(BotGearPurpose.MELEE, BotGearPurpose.PKING), 0))
         }
         for (set in BotGearSet.entries) {

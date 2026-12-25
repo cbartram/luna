@@ -47,6 +47,11 @@ object ScurriusLair {
      */
     fun water(): List<Int> = find("Sewage water", 1, "Quick-escape")
 
+    /**
+     * Returns the numbers of the piles of food that he and the players eat from.
+     */
+    fun foodPiles(): List<Int> = find("Food Pile", 0, "Eat")
+
     private fun find(name: String, option: Int, text: String) = GameObjectDefinition.ALL.filterNotNull()
         .filter { it.name == name && it.hasAction(option, text) }.map { it.id() }
 

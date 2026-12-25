@@ -61,6 +61,11 @@ public final class Hit {
     }
 
     /**
+     * The most health that a hit can carry, because the protocol has one byte for it.
+     */
+    private static final int MAX_HEALTH = 255;
+
+    /**
      * The raw damage amount inflicted by this hit.
      * <p>
      * This value is rendered in the hitsplat and is also used to update the mob's health on the server side before
@@ -77,7 +82,8 @@ public final class Hit {
     /**
      * The mob's current health after this hit is applied.
      * <p>
-     * This value is used by the client to update the HP bar corresponding to the hitsplat.
+     * This value is used by the client to update the HP bar corresponding to the hitsplat. It is a share of
+     * {@link #totalHealth}, so it is scaled along with it.
      * </p>
      */
     private final int currentHealth;
@@ -85,13 +91,17 @@ public final class Hit {
     /**
      * The mob's maximum (total) health.
      * <p>
-     * Together with {@link #currentHealth}, this lets the client render the correct proportion of the HP bar.
+     * Together with {@link #currentHealth}, this lets the client render the correct proportion of the HP bar. Mobs with
+     * more than {@link #MAX_HEALTH} are shown as if they had that much.
      * </p>
      */
     private final int totalHealth;
 
     /**
      * Creates a new {@link Hit} with an explicit type.
+     * <p>
+     * Health that does not fit into the protocol is scaled down. It is rounded up, so that the HP bar is only empty once
+     * the mob is dead.
      *
      * @param damage The damage amount.
      * @param type The hitsplat type.
@@ -101,8 +111,13 @@ public final class Hit {
     public Hit(int damage, HitType type, int currentHealth, int totalHealth) {
         this.damage = damage;
         this.type = type;
-        this.currentHealth = currentHealth;
-        this.totalHealth = totalHealth;
+        if (totalHealth > MAX_HEALTH) {
+            this.currentHealth = Math.min(MAX_HEALTH, Math.ceilDiv(currentHealth * MAX_HEALTH, totalHealth));
+            this.totalHealth = MAX_HEALTH;
+        } else {
+            this.currentHealth = currentHealth;
+            this.totalHealth = totalHealth;
+        }
     }
 
     /**
@@ -135,18 +150,18 @@ public final class Hit {
     }
 
     /**
-     * Returns the mob's current health after applying this hit.
+     * Returns the mob's current health after applying this hit, as the client is told.
      *
-     * @return The mob's post-hit health.
+     * @return The mob's post-hit health, scaled if its maximum is.
      */
     public int getCurrentHealth() {
         return currentHealth;
     }
 
     /**
-     * Returns the mob's maximum (total) health.
+     * Returns the mob's maximum (total) health, as the client is told.
      *
-     * @return The mob's maximum health.
+     * @return The mob's maximum health, at most {@link #MAX_HEALTH}.
      */
     public int getTotalHealth() {
         return totalHealth;

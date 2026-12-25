@@ -47305,6 +47305,13 @@
         "noted": false,
         "rarity": 0.04,
         "table": 3
+      },
+      {
+        "id": 7959, // Scurrius' spine
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0303,
+        "table": 4
       }
     ]
   }

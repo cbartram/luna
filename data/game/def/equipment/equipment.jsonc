@@ -36409,5 +36409,86 @@
       0,
       0
     ]
+  },
+  {
+    "id": 7956, // Bone mace
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 50
+      }
+    ],
+    "bonuses": [
+      40,
+      -2,
+      60,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      55,
+      0
+    ]
+  },
+  {
+    "id": 7957, // Bone shortbow
+    "index": 3,
+    "two_handed?": true,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 50
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      69,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7958, // Bone staff
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 50
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      14,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
   }
 ]

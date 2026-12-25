@@ -1,0 +1,11 @@
+# Items of the newer cache to add right behind the 377 ones, in the order of their new numbers. The first is 7956. Only
+# append lines, and never take one out: players own these items, and their saves have the numbers. ItemDefinition.SIZE on
+# the server has to grow along.
+#
+# <newer item>  # name
+
+# Scurrius
+28792  # Bone mace
+28794  # Bone shortbow
+28796  # Bone staff
+28798  # Scurrius' spine

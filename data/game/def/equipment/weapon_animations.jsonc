@@ -438,6 +438,7 @@
       1430, // adamant_mace
       1432, // rune_mace
       1434, // dragon_mace
+      7956, // bone_mace
       6527 // tzhaar_mace
     ],
     "styles": [
@@ -586,7 +587,8 @@
       849, // willow_shortbow
       853, // maple_shortbow
       857, // yew_shortbow
-      861 // magic_shortbow
+      861, // magic_shortbow
+      7957 // bone_shortbow
     ],
     "styles": [
       {

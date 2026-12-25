@@ -1,5 +1,7 @@
 package engine.combat.drops
 
+import io.luna.game.model.def.ItemDefinition
+
 /**
  * Represents a single static NPC drop entry loaded from JSON.
  *
@@ -24,4 +26,11 @@ class StaticNpcDrop(
     val rarity: Double,
     val table: Int,
     val shared: String? = null
-)
+) {
+
+    /**
+     * Whether the item exists. Older versions of the cache lack those that were added to it later. A negative [id] stands
+     * for no drop at all, and is part of its table all the same.
+     */
+    fun isInCache(): Boolean = id < 0 || ItemDefinition.ALL.get(id).isPresent
+}

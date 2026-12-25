@@ -143,7 +143,7 @@ final class IconRoutesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"99999-%s.png", "7956-%s.png", "-1-%s.png", "123456-%s.png", "995.png", "995-%s",
+    @ValueSource(strings = {"99999-%s.png", "7960-%s.png", "-1-%s.png", "123456-%s.png", "995.png", "995-%s",
             "995-%s.gif", "995-00000000.png", "..%%2f995-%s.png", "skills-00000000.png", "skills-%s.png", "skills.png",
             "Skills-%s.png", "1skills-%s.png"})
     void otherNamesAreNotFound(String name) {

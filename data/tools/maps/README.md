@@ -153,6 +153,16 @@ Old School number with `ImportedNpcs.graphic(2640)`.
 
 The client joins a graphic with the character that shows it, and draws at most 8,192 faces as one model.
 
+## Items
+
+`items.txt` lists the newer items to add that players can own, one number each. They get the numbers right behind the last
+377 item, 7956 and on, in the order of the list. Saves of players hold these numbers, so only append lines, and raise
+`ItemDefinition.SIZE` with every line. Cache versions before 2.1.0 do not have them, and the server keeps their drops and
+recipes switched off then.
+
+What an item does is up to the server: `items.jsonc`, the files in `data/game/def/equipment`, and scripts. Its options come
+from the newer cache, without those that no script has (`LEFT_OUT_OPTIONS` in `definitions.py`).
+
 ## Animations of players
 
 `animations.txt` lists the newer animations that players play, such as those of a spell, one number each. Only append

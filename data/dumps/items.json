@@ -277160,5 +277160,141 @@
     "model_scale_z": -1,
     "weight": 0.0,
     "tradeable": true
+  },
+  {
+    "id": 7956,
+    "name": "Bone mace",
+    "description": "A spiky mace hardened with Scurrius' spine.",
+    "model_id": 19060,
+    "model_zoom": 1086,
+    "model_rotation_x": 539,
+    "model_rotation_y": 397,
+    "model_rotation_z": -1,
+    "model_offset_x": 4,
+    "model_offset_y": 0,
+    "stackable": false,
+    "value": -1,
+    "members": true,
+    "inventory_actions": [
+      "null",
+      "Wield",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 1.814,
+    "tradeable": false
+  },
+  {
+    "id": 7957,
+    "name": "Bone shortbow",
+    "description": "A shortbow made out of yew and Scurrius' spine, but still effective.",
+    "model_id": 19063,
+    "model_zoom": 1456,
+    "model_rotation_x": 485,
+    "model_rotation_y": 101,
+    "model_rotation_z": -1,
+    "model_offset_x": 4,
+    "model_offset_y": 1,
+    "stackable": false,
+    "value": -1,
+    "members": true,
+    "inventory_actions": [
+      "null",
+      "Wield",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 1.36,
+    "tradeable": false
+  },
+  {
+    "id": 7958,
+    "name": "Bone staff",
+    "description": "It's a slightly magical stick intertwined with Scurrius' spine.",
+    "model_id": 19066,
+    "model_zoom": 1414,
+    "model_rotation_x": 148,
+    "model_rotation_y": 1400,
+    "model_rotation_z": -1,
+    "model_offset_x": 1,
+    "model_offset_y": 65527,
+    "stackable": false,
+    "value": -1,
+    "members": true,
+    "inventory_actions": [
+      "null",
+      "Wield",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 2.267,
+    "tradeable": false
+  },
+  {
+    "id": 7959,
+    "name": "Scurrius' spine",
+    "description": "This can be attached to a Battlestaff, Rune Mace or Yew Shortbow.",
+    "model_id": 19069,
+    "model_zoom": 1579,
+    "model_rotation_x": 239,
+    "model_rotation_y": 233,
+    "model_rotation_z": -1,
+    "model_offset_x": 0,
+    "model_offset_y": 65470,
+    "stackable": false,
+    "value": 1000,
+    "members": true,
+    "inventory_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 0.3,
+    "tradeable": false
   }
 ]

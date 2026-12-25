@@ -1,5 +1,6 @@
 package engine.combat.drops
 
+import api.bot.script.InventoryProductionFixtures
 import io.luna.util.GsonUtils
 import io.luna.util.parser.impl.ImportedNpcs
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,6 +25,19 @@ class NpcDropDataTest {
 
         /** The items an NPC drops per kill on average, without the shared gem and rare tables. */
         private fun StaticNpcDropTable.perKill(item: Int): Double = drops.filter { it.id == item }.sumOf { it.rarity }
+    }
+
+    /**
+     * Some tables name -1 for the chance that nothing drops, which has to stay in them.
+     */
+    @Test
+    fun everyDropIsKept() {
+        InventoryProductionFixtures.initialize()
+        val drops = all.flatMap { it.drops }
+        assertTrue(drops.any { it.id == -1 })
+        // The definitions of tests come without notes.
+        val notes = setOf(360, 454)
+        assertEquals(notes, drops.filterNot { it.isInCache() }.map { it.id }.toSet())
     }
 
     @Test

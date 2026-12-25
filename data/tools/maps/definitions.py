@@ -1090,12 +1090,15 @@ class Graphics:
 
 class Items:
     """
-    Adds newer items behind the 377 ones, only for animations that put them into a hand. The server gives them to nobody.
+    Adds newer items behind the 377 ones: first those that players can own, and then those that animations put into a hand,
+    which the server gives to nobody.
     """
 
-    # The attributes that nothing needs which is only shown in a hand, with their sizes. Options end with a zero.
-    LEFT_OUT = {13: 1, 15: 0, 75: 2, 94: 2, 95: 2, 148: 2}
+    # The attributes that nothing needs, with their sizes: where an item is worn, trade, weight, category and placeholder.
+    LEFT_OUT = {13: 1, 14: 1, 15: 0, 75: 2, 94: 2, 95: 2, 148: 2, 160: 0}
     OPTIONS = range(30, 40)
+    # Options of items that players own which their scripts do not have.
+    LEFT_OUT_OPTIONS = (b"Check", b"Uncharge")
 
     def __init__(self, archive, newer, model):
         self.data, self.index = bytearray(archive[name_hash("obj.dat")]), bytearray(archive[name_hash("obj.idx")])
@@ -1103,13 +1106,20 @@ class Items:
         self.model = model
         self.numbers = {}
 
+    def own(self, listed):
+        """Adds the items that players can own. They come first, so that their numbers never change."""
+        if self.numbers:
+            raise SystemExit("items that players own have to be added before those of animations")
+        for newer in listed:
+            self.numbers[newer] = self._add(newer, True)
+
     def number(self, newer):
         """The 377 number of a newer item."""
         if newer not in self.numbers:
             self.numbers[newer] = self._add(newer)
         return self.numbers[newer]
 
-    def _add(self, newer):
+    def _add(self, newer, owned=False):
         reader, out = Reader(self.newer[newer]), bytearray()
         while attribute := reader.take(1):
             if attribute == 44:
@@ -1122,7 +1132,21 @@ class Items:
             elif attribute in (2, 3):
                 out += bytes([attribute]) + reader.text(0) + b"\n"
             elif attribute in self.OPTIONS:
-                reader.text(0)
+                option = reader.text(0)
+                if owned and option not in self.LEFT_OUT_OPTIONS:
+                    out += bytes([attribute]) + option + b"\n"
+            elif attribute == 12:
+                value = reader.take(4)
+                if owned:
+                    out += b"\x0c" + value.to_bytes(4, "big")
+            elif attribute == 16:
+                # Only for members, which has no value of its own.
+                out += b"\x10" if owned else b""
+            elif attribute == 40:
+                pairs = reader.take(1)
+                out += bytes([40, pairs]) + b"".join(reader.take(2).to_bytes(2, "big") for _ in range(2 * pairs))
+            elif attribute == 249:
+                self._skip_parameters(reader)
             elif attribute in self.LEFT_OUT:
                 reader.take(self.LEFT_OUT[attribute])
             else:
@@ -1134,6 +1158,17 @@ class Items:
         self.index[:2] = (added + 1).to_bytes(2, "big")
         self.data[:2] = self.index[:2]
         return added
+
+    @staticmethod
+    def _skip_parameters(reader):
+        """What the scripts of the newer game know about an item, such as its bonuses."""
+        for _ in range(reader.take(1)):
+            is_text = reader.take(1)
+            reader.take(3)
+            if is_text:
+                reader.text(0)
+            else:
+                reader.take(4)
 
     def _shape(self, newer, reader):
         number = self.model(reader.take(4))

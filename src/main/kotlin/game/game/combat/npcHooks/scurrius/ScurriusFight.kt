@@ -12,6 +12,7 @@ import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.block.Animation.AnimationPriority
+import io.luna.game.model.path.route.RouteStrategy
 import io.luna.util.parser.impl.ImportedNpcs
 
 /**
@@ -42,7 +43,7 @@ class ScurriusFight(val boss: Npc) {
         const val RAGE_CALL_AGAIN = 15
 
         /**
-         * Ticks he tries to get to a place, and without a step before he gives up. Rats can block his way.
+         * Ticks he tries to get to a place, and without a step before he gives up.
          */
         const val WALK_TICKS = 25
         const val BLOCKED_TICKS = 4
@@ -162,12 +163,17 @@ class ScurriusFight(val boss: Npc) {
      * Shows how he comes back, during which he does not attack.
      */
     fun rise() {
+        boss.setRouteStrategy(RouteStrategy.NORMAL)
         boss.animation(RISE)
         boss.combat.attackDelay = RISE_TICKS
     }
 
+    /**
+     * Starts [following]. Neither his rats nor the players around him hold him up on his way to a place.
+     */
     private fun start(following: Phase) {
         phase = following
+        boss.setRouteStrategy(if (phase.isWalking) RouteStrategy.THROUGH_MOBS else RouteStrategy.NORMAL)
         walked = 0
         blocked = 0
         choose()
@@ -314,6 +320,7 @@ class ScurriusFight(val boss: Npc) {
         boss.combat.damageStack.clear()
         boss.status.remove(StatusEffectType.POISONED)
         boss.health = boss.totalHealth
+        boss.setRouteStrategy(RouteStrategy.NORMAL)
         boss.navigator.navigate(boss.basePosition, false)
     }
 }

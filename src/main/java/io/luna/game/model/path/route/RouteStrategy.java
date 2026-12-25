@@ -52,6 +52,17 @@ public enum RouteStrategy {
         public boolean canMove(int tileFlags, int blockFlags) {
             return (tileFlags & (blockFlags | CollisionFlag.ROOF)) == 0;
         }
+    },
+
+    /**
+     * Ordinary walking that players and NPCs do not stop, for a mob that pushes its way through a crowd.
+     */
+    THROUGH_MOBS {
+        @Override
+        public boolean canMove(int tileFlags, int blockFlags) {
+            int flags = blockFlags & ~(CollisionFlag.BLOCK_NPCS | CollisionFlag.BLOCK_PLAYERS);
+            return (tileFlags & flags) == 0;
+        }
     };
 
     /**

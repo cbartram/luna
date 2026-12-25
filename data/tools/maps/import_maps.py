@@ -138,9 +138,12 @@ def main():
                         help="the list of graphics to add, graphics.txt in this folder by default")
     parser.add_argument("--animations", default=Path(__file__).resolve().parent / "animations.txt", type=Path,
                         help="the list of player animations to add, animations.txt in this folder by default")
+    parser.add_argument("--items", default=Path(__file__).resolve().parent / "items.txt", type=Path,
+                        help="the list of items that players can own, items.txt in this folder by default")
     parser.add_argument("--only", nargs="*", choices=AREAS, help="areas to add, all of them by default")
     parser.add_argument("--without-exchange", action="store_true",
-                        help="leave out the options of the Grand Exchange, as the 2.0 versions of the cache do")
+                        help="leave out the options of the Grand Exchange and the items of items.txt, as the 2.0 versions of "
+                             "the cache do")
     arguments = parser.parse_args()
     if arguments.only and arguments.numbers == parser.get_default("numbers"):
         parser.error("--only needs --numbers, because the server does not start with the numbers of only some areas")
@@ -260,6 +263,8 @@ def main():
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
     graphics.add(read_list(arguments.graphics))
     items = Items(config, newer, objects.model)
+    if not arguments.without_exchange:
+        items.own(read_list(arguments.items))
     for animation in read_list(arguments.animations):
         animations.player(animation, items.number)
     write_json(arguments.numbers / "imported_graphics.json", graphics.numbers)
@@ -295,7 +300,7 @@ def main():
           + ", ".join(f"{sprite} x{count}" for sprite, count in sorted(icons.items(), key=str)))
     print(f"{len(doors)} kinds of new doors and {len(scripted)} objects with scripts, numbers in {arguments.numbers}")
     print(f"{len(npcs.numbers)} NPCs added, from number {npcs.classic_count} on, {len(graphics.numbers)} graphics, and "
-          f"{len(items.numbers)} item(s) for the hands of players")
+          f"{len(items.numbers)} item(s) for players and their hands")
     for models, skin in animations.skins.values():
         print(f"models {models} moved by bones: {skin.total / max(1, skin.measured):.1f} units from their place on "
               f"average and {skin.furthest:.0f} at most")

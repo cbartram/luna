@@ -23,6 +23,7 @@ import io.luna.LunaContext;
 import io.luna.game.model.EntityState;
 import io.luna.game.model.Position;
 import io.luna.game.model.def.EquipmentDefinition;
+import io.luna.game.model.def.ItemDefinition;
 import io.luna.game.model.item.GroundItem;
 import io.luna.game.model.item.Item;
 import io.luna.game.model.mob.Player;
@@ -910,7 +911,8 @@ public final class Bot extends Player {
         for (int index = 0; index < getEquipment().capacity(); index++) {
             List<EquipmentDefinition> defList = EquipmentDefinition.INDEXES.get(index);
             for (EquipmentDefinition def : defList) {
-                if (def.meetsAllRequirements(this) && filter.test(def)) {
+                // Older versions of the cache lack the items that were added to it later.
+                if (ItemDefinition.ALL.get(def.id()).isPresent() && def.meetsAllRequirements(this) && filter.test(def)) {
                     eligible.add(def);
                 }
             }

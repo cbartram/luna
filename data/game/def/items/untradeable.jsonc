@@ -2601,5 +2601,9 @@
   7942, // Fresh monkfish
   7943, // Fresh monkfish
   7950, // Bone seeds
-  7951 // Herman's book
+  7951, // Herman's book
+  7956, // Bone mace
+  7957, // Bone shortbow
+  7958, // Bone staff
+  7959 // Scurrius' spine
 ]

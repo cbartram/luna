@@ -50,6 +50,7 @@
       857, // Yew shortbow
       855, // Yew longbow
       861, // Magic shortbow
+      7957, // Bone shortbow
       859, // Magic longbow
       4236, // Oak longbow
       6724 // Seercull
@@ -91,6 +92,7 @@
       857, // Yew shortbow
       855, // Yew longbow
       861, // Magic shortbow
+      7957, // Bone shortbow
       859, // Magic longbow
       4236, // Oak longbow
       6724 // Seercull
@@ -120,7 +122,7 @@
       "end_height": 36,
       "curve": 15
     },
-    "weapons": [857, 855, 861, 859],
+    "weapons": [857, 855, 861, 7957, 859],
     "ammo": [78]
   },
   {
@@ -151,6 +153,7 @@
       857, // Yew shortbow
       855, // Yew longbow
       861, // Magic shortbow
+      7957, // Bone shortbow
       859, // Magic longbow
       4236, // Oak longbow
       6724 // Seercull
@@ -188,6 +191,7 @@
       857, // Yew shortbow
       855, // Yew longbow
       861, // Magic shortbow
+      7957, // Bone shortbow
       859, // Magic longbow
       6724 // Seercull
     ],
@@ -222,6 +226,7 @@
       857, // Yew shortbow
       855, // Yew longbow
       861, // Magic shortbow
+      7957, // Bone shortbow
       859, // Magic longbow
       6724 // Seercull
     ],
@@ -254,6 +259,7 @@
       857, // Yew shortbow
       855, // Yew longbow
       861, // Magic shortbow
+      7957, // Bone shortbow
       859, // Magic longbow
       6724 // Seercull
     ],
@@ -284,6 +290,7 @@
     },
     "weapons": [
       861, // Magic shortbow
+      7957, // Bone shortbow
       859 // Magic longbow
     ],
     "ammo": [

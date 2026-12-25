@@ -23045,5 +23045,25 @@
   {
     "id": 7954, // Burnt shrimp
     "tradeable": true
+  },
+  {
+    "id": 7956, // Bone mace
+    "weight": 1.814,
+    "tradeable": false
+  },
+  {
+    "id": 7957, // Bone shortbow
+    "weight": 1.36,
+    "tradeable": false
+  },
+  {
+    "id": 7958, // Bone staff
+    "weight": 2.267,
+    "tradeable": false
+  },
+  {
+    "id": 7959, // Scurrius' spine
+    "weight": 0.3,
+    "tradeable": false
   }
 ]
