@@ -1,5 +1,8 @@
 package api.bot.action
 
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.coroutineContext
+import engine.bot.coordinator.MerchantingCoordinator
 import api.bot.Suspendable.naturalDelay
 import api.bot.Suspendable.waitFor
 import api.bot.SuspendableCondition
@@ -509,6 +512,12 @@ class BotBankingActionHandler(private val bot: Bot, private val handler: BotActi
         }
         bot.naturalDelay()
         if (!ActionSafety.NON_COMBAT.await(bot) || !allowed()) return false
+        // Before anything goes into or out of the bank, the bot may have something to do on the Grand Exchange.
+        MerchantingCoordinator.bankStop(bot, bank)?.let { visit ->
+            bot.scriptStack.pushHead(visit)
+            // The script that wanted the bank is paused by now, and starts again from the top after the visit.
+            coroutineContext.ensureActive()
+        }
         // What waits on the Grand Exchange is put in the bank first, so the caller finds it there.
         handler.exchange.collectAtBank(bank, allowed, local)
         if (!ActionSafety.NON_COMBAT.await(bot) || !allowed()) return false

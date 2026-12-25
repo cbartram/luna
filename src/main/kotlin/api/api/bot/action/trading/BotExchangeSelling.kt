@@ -14,11 +14,12 @@ import io.luna.game.model.EntityState
 import io.luna.game.model.World
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.ItemExchangeDefinition
+import io.luna.game.model.def.WantedItemDefinition
 import io.luna.game.model.item.Item
 import api.predef.*
+import api.predef.ext.totalItemAmount
 import io.luna.game.model.mob.bot.Bot
 import java.lang.ref.WeakReference
-import kotlin.math.roundToLong
 
 /**
  * Decides when a bot visits the Grand Exchange, what it offers to sell there and for how much. What it offers to buy and
@@ -26,10 +27,12 @@ import kotlin.math.roundToLong
  *
  * A bot goes when one of its selling visits falls to the exchange, see [plan]. Selling visits are rare for many bots, so
  * between two activities a bot also looks now and then if it has something to do there, see [errand]. One visit does all
- * of it: it sells first and keeps at least [BOTH_SLOTS] of its slots for each side that it has something for.
+ * of it: it ends and changes offers, sells, and keeps at least [BOTH_SLOTS] of its slots for each side that it has
+ * something for. An open offer that is due for another price is a reason to go, like one that is over.
  *
  * What a bot can spare is what [BotTradeManager.computeOfferItems] says, less what [BotExchangeKeep] holds back.
- * Merchants keep their stock for their own trading. There is at most one open sale of an item, so what a bot gathers while one is open waits for its end.
+ * Merchants keep their stock for their own trading. There is at most one open sale of an item, so what a bot gathers
+ * while one is open waits for its end.
  *
  * Nothing here draws a random number or looks at what a bot owns while the exchange is closed to it.
  *
@@ -65,9 +68,6 @@ object BotExchangeSelling {
     /** How long before its logout a bot begins no errand. */
     private const val LOGOUT_MARGIN_MILLIS = 10 * 60_000L
 
-    /** How far the price of a bot can be from the guide price, in percent. */
-    internal const val PRICE_SPREAD = 5
-
     /** Over how long the first errands of bots are spread, counted from when each bot is first free for one. */
     private const val ERRAND_SPREAD_MILLIS = 5 * 60_000L
 
@@ -78,9 +78,16 @@ object BotExchangeSelling {
     private var startWorld = WeakReference<World>(null)
     private var nextStart = 0L
 
+    /** How many visits of one world are worked out in one tick at most, since each takes a while. */
+    private const val CHOICES = 3
+
+    private var choiceWorld = WeakReference<World>(null)
+    private var choiceTick = 0L
+    private var choices = 0
+
     /**
-     * A selling visit to the exchange that starts now, or an empty one if this selling visit goes to a market or a shop,
-     * which it also does when it has nothing to sell there.
+     * A visit to the exchange that takes the place of a trip to a market and starts now, or an empty one if the trip is
+     * made. A selling visit is also empty when the bot has nothing to sell there.
      *
      * @param share The part of the selling visits that goes to the exchange.
      * @param roll A number from 0 up to 1 that decides about this visit.
@@ -89,31 +96,34 @@ object BotExchangeSelling {
     fun plan(bot: Bot, now: Long = System.currentTimeMillis(),
              share: () -> Double = { Luna.settings().exchange().botShare() },
              roll: () -> Double = Math::random,
-             buyShare: () -> Double = { Luna.settings().exchange().botBuyShare() }): Visit {
+             buyShare: () -> Double = { Luna.settings().exchange().botBuyShare() },
+             selling: Boolean = true): Visit {
         val part = partFor(bot, share)
         // Also no visit for a share that is no number.
         if (!(part > 0.0)) return Visit()
         if (now < bot.nextExchangeVisit) {
-            bot.log("Grand Exchange: selling by hand, the next visit is not due for " +
+            bot.log("Grand Exchange: going by hand, the next visit is not due for " +
                 "${(bot.nextExchangeVisit - now) / 1_000}s.")
             return Visit()
         }
+        if (!mayChoose(bot)) return Visit()
         if (roll() >= part) {
-            bot.log("Grand Exchange: selling by hand this time.")
+            bot.log("Grand Exchange: going by hand this time.")
             return Visit()
         }
         if (now < startAfter(bot)) {
-            bot.log("Grand Exchange: selling by hand, another bot has just set off for the desks.")
+            bot.log("Grand Exchange: going by hand, another bot has just set off for the desks.")
             return Visit()
         }
-        return choose(bot, now, buyShare, selling = true)
+        return choose(bot, now, buyShare, selling)
     }
 
     /**
-     * The visit that a bot makes by itself before it picks its next activity, or an empty one. It looks about twice an
-     * hour, and goes with the chance of [share].
+     * The visit that a bot makes by itself, between two activities or from a bank, or an empty one. It looks about twice
+     * an hour, and goes with the chance of [share].
      *
-     * @param short If the bot is short of coins. Then it only goes to end offers that hold some.
+     * @param short If the bot is short of coins. Then it only goes for the offers that it has: to end those to buy that
+     * hold coins, and to change or end those to sell.
      */
     fun errand(bot: Bot, now: Long = System.currentTimeMillis(),
                share: () -> Double = { Luna.settings().exchange().botShare() },
@@ -126,21 +136,33 @@ object BotExchangeSelling {
             bot.nextExchangeErrand = now + Math.floorMod(bot.usernameHash, ERRAND_SPREAD_MILLIS)
         }
         if (now < bot.nextExchangeErrand || now < bot.nextExchangeVisit || leavingSoon(bot, now)) return Visit()
-        // Nothing is decided while another bot has just set off: it asks again before its next activity.
-        if (now < startAfter(bot)) return Visit()
-        if (short) {
-            val visit = Visit(endings = BotExchangeBuying.endings(bot, true, now))
-            bot.nextExchangeErrand = now + if (visit.isEmpty()) EMPTY_MILLIS else VISIT_MILLIS
-            return visit
+        // A bot that is short of coins has nothing to do there without offers.
+        if (short && BotExchangeStock.offers(bot).isEmpty()) {
+            bot.nextExchangeErrand = now + EMPTY_MILLIS
+            return Visit()
         }
-        if (roll() >= part) {
+        // Nothing is decided while another bot has just set off, or while enough others are being looked at: it asks
+        // again the next time.
+        if (now < startAfter(bot) || !mayChoose(bot)) return Visit()
+        if (!short && roll() >= part) {
             bot.log("Grand Exchange: no errand to the desks this time.")
             bot.nextExchangeErrand = now + VISIT_MILLIS
             return Visit()
         }
-        val visit = choose(bot, now, buyShare)
+        val visit = choose(bot, now, buyShare, short = short)
         bot.nextExchangeErrand = now + if (visit.isEmpty()) EMPTY_MILLIS else VISIT_MILLIS
         return visit
+    }
+
+    /** If another visit of the world of this bot can be worked out in this tick. */
+    private fun mayChoose(bot: Bot): Boolean {
+        val tick = bot.world.currentTick
+        if (choiceWorld.get() !== bot.world || choiceTick != tick) {
+            choiceWorld = WeakReference(bot.world)
+            choiceTick = tick
+            choices = 0
+        }
+        return choices < CHOICES
     }
 
     /** A visit of this bot sets off now, so the next one of this world waits a moment. */
@@ -173,41 +195,92 @@ object BotExchangeSelling {
     /**
      * The visit of a bot that wants to go now.
      *
-     * @param selling If this is a selling visit. It is then empty unless it sells something, and it takes at least one
-     * free slot for that.
+     * @param selling If this is a selling visit. It is then empty unless it has something to sell or an offer to sell to
+     * change, and it takes at least one free slot for what is new.
+     * @param short If the bot is short of coins. It then places nothing new.
      */
-    private fun choose(bot: Bot, now: Long, buyShare: () -> Double, selling: Boolean = false): Visit {
+    private fun choose(bot: Bot, now: Long, buyShare: () -> Double, selling: Boolean = false,
+                       short: Boolean = false): Visit {
+        choices++
         // An order that was cut off is settled first. Its item is left out, also if its offer has finished since.
         val answered = BotExchangeActionHandler(bot, bot.actionHandler).settleSavedOrder()
         val except = setOfNotNull(answered?.itemId)
+        // Its offer is there, so the price that a step led to has served.
+        answered?.let { BotExchangePricing.forget(bot, it.type, it.itemId) }
         BotExchangeBuying.prune(bot)
-        val spare by lazy { lots(bot, most = Int.MAX_VALUE, except = except) }
-        // Nothing else is worked out, and no wait is set for the errands, when a selling visit has nothing to sell.
-        if (selling && spare.isEmpty()) {
+        // What the bot shops for takes a while to work out, so it is done once for all that asks.
+        val purchases by lazy { BotTradeIntentions.purchases(bot, now) }
+        val sold = endings(bot, now) { purchases }
+        val spare by lazy { if (short) emptyList() else lots(bot, most = Int.MAX_VALUE, except = except) }
+        // Nothing else is worked out, and no wait is set for the errands, when a selling visit has nothing to do.
+        if (selling && sold.isEmpty() && spare.isEmpty()) {
             bot.log("Grand Exchange: selling by hand, nothing to spare that it takes.")
             return Visit()
         }
-        val endings = BotExchangeBuying.endings(bot, false, now)
+        val endings = BotExchangeBuying.endings(bot, short, now) + sold
         val ended = endings.mapTo(HashSet()) { it.offerId }
+        // What takes the place of an ended offer goes first, since its slot and goods are its own.
+        val moved = endings.mapNotNull { it.sale }
+        val raised = endings.mapNotNull { it.bid }
         // The visit collects what has ended, so only the offers that stay take up slots.
         val staying = BotExchangeStock.offers(bot).filter { it.state == OfferState.OPEN && it.id !in ended }
-        val free = (minOf(SLOTS, Luna.settings().exchange().slots()) - staying.size).coerceAtLeast(0)
+        val free = (minOf(SLOTS, Luna.settings().exchange().slots()) - staying.size - moved.size - raised.size)
+            .coerceAtLeast(0)
         val lots = if (free < 1) emptyList() else spare
-        val bids = BotExchangeBuying.bids(bot, free, except + lots.map { it.itemId }, now, buyShare())
+        val bids = if (short) emptyList() else BotExchangeBuying.bids(bot, free, except + lots.map { it.itemId }, now,
+            buyShare(), purchases = { purchases })
         val buying = staying.count { it.type == OfferType.BUY }
-        val onSale = staying.size - buying
-        var forBuys = (minOf(BOTH_SLOTS, buying + bids.size) - buying).coerceAtLeast(0)
-        if (selling) forBuys = forBuys.coerceAtMost((free - 1).coerceAtLeast(0))
+        val onSale = staying.size - buying + moved.size
+        var forBuys = (minOf(BOTH_SLOTS, buying + raised.size + bids.size) - buying - raised.size).coerceAtLeast(0)
+        if (selling && moved.isEmpty()) forBuys = forBuys.coerceAtMost((free - 1).coerceAtLeast(0))
         val forSales = (minOf(BOTH_SLOTS, onSale + lots.size) - onSale).coerceAtLeast(0)
         val sales = lots.take(minOf(free, maxOf(free - forBuys, forSales)))
-        val visit = Visit(sales, bids.take(free - sales.size), endings)
+        val visit = Visit(moved + sales, raised + bids.take(free - sales.size), endings)
         if (visit.isEmpty()) {
             bot.log("Grand Exchange: not going, " + if (free < 1) "all offer slots are in use." else
                 "nothing to spare that it takes and that is worth ${Luna.settings().exchange().botMinOffer()} " +
-                    "coins, and nothing to offer for.")
+                    "coins, nothing to offer for and no offer to change.")
             wait(bot, now, EMPTY_MILLIS)
         }
         return visit
+    }
+
+    /**
+     * The open sales of the bot that it ends at its next visit: those that are due for a lower price, which it places
+     * again, those that are at their lowest, and those of goods that it has none of and wants by now.
+     */
+    fun endings(bot: Bot, now: Long = System.currentTimeMillis(),
+                purchases: () -> List<WantedItemDefinition> = { BotTradeIntentions.purchases(bot, now) }
+    ): List<BotExchangeBuying.Ending> {
+        val sales = BotExchangeStock.offers(bot).filter { it.type == OfferType.SELL && it.state == OfferState.OPEN }
+        if (sales.isEmpty()) return emptyList()
+        val time = bot.world.exchange?.now() ?: return emptyList()
+        val wanted by lazy { purchases().mapTo(HashSet()) { it.id } }
+        return sales.sortedBy { it.id }.mapNotNull { offer ->
+            val id = offer.itemId
+            fun ending(why: String, givesUp: Boolean, sale: Lot? = null) =
+                BotExchangeBuying.Ending(offer.id, id, why, givesUp, OfferType.SELL, sale)
+            // Only a bot with none left: one that kept some of the item still has what it wants to have at hand.
+            if (bot.totalItemAmount(id) == 0 && id in wanted) {
+                return@mapNotNull ending("it has none left and wants some", false)
+            }
+            if (!BotExchangePricing.due(bot, offer, time)) return@mapNotNull null
+            val guide = bot.world.economy.peekPrice(id)
+            if (guide < 1) return@mapNotNull null
+            val minutes = (time - BotExchangePricing.movedAt(bot, offer, time)) / 60_000
+            val floor = BotExchangePricing.saleFloor(bot, id)
+            val shop = BotExchangePricing.shopAsks(bot, id)?.let(BotExchangePricing::below) ?: Long.MAX_VALUE
+            val lowest = maxOf(floor, minOf(BotExchangePricing.lowest(guide), shop))
+            if (offer.price <= lowest) {
+                return@mapNotNull ending("nobody has bought any for $minutes minutes, and $lowest coins is the " +
+                    "least it takes (guide $guide, a shop or alchemy brings $floor)", true)
+            }
+            val price = maxOf(lowest, offer.price - BotExchangePricing.step(bot, id, guide))
+                .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            // All that it can spare by then goes into the new offer.
+            val lot = Lot(id, Int.MAX_VALUE / price, price, guide, offer.remaining)
+            ending("nobody has bought any for $minutes minutes (guide $guide)", false, lot)
+        }
     }
 
     /** The lots that the bot can offer now, the most valuable first, at most [most] and none of the items [except]. */
@@ -218,6 +291,7 @@ object BotExchangeSelling {
         // An open offer of either kind leaves its item out: the bot does not sell what it offers to buy.
         val listed = offers.filter { it.state == OfferState.OPEN }.mapTo(HashSet()) { it.itemId }
         listed += except
+        listed += BotExchangeBuying.unsold(bot)
         val reserve = BotExchangeKeep.reserve(bot)
         return BotTradeManager.computeOfferItems(bot, BotTradePrice.EXACT, BotTradePurpose.SELL).mapNotNull { quote ->
             val id = quote.item.id
@@ -226,7 +300,7 @@ object BotExchangeSelling {
                 return@mapNotNull null
             }
             val guide = bot.world.economy.peekPrice(id)
-            val price = askingPrice(bot, id, guide)
+            val price = askingPrice(bot, item, guide)
             if (price < 1) return@mapNotNull null
             val spare = spare(bot, quote.item, reserve[id] ?: 0)
             val quantity = minOf(spare, Int.MAX_VALUE / price)
@@ -246,20 +320,23 @@ object BotExchangeSelling {
     }
 
     /**
-     * What a bot asks for one of an item: the guide price, up to [PRICE_SPREAD] percent off, which is always the same for
-     * one bot and item. Nothing of the order book is read.
+     * What a bot asks for one of an item: a little off the guide price, see [BotExchangePricing.firstSalePercent], or
+     * where the last step of its offer led to, less than a shop asks that sells it, and never less than a shop or high
+     * alchemy brings. 0 if that is more
+     * than any step leads to, so the bot keeps the item off the exchange. Nothing of the order book is read.
      */
     fun askingPrice(bot: Bot, itemId: Int, guide: Long = bot.world.economy.peekPrice(itemId)): Int {
         if (guide < 1) return 0
-        val percent = priceOffset(bot, itemId)
-        return (guide * (100 + percent) / 100.0).roundToLong().coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
-    }
-
-    /** How many percent the price of this bot for an item is off the guide price. */
-    fun priceOffset(bot: Bot, itemId: Int): Int {
-        // Names are spread over all the offsets, also for items with numbers next to each other.
-        val mixed = (bot.usernameHash.hashCode() * 31 + itemId) * -0x61c88647
-        return Math.floorMod(mixed ushr 16, 2 * PRICE_SPREAD + 1) - PRICE_SPREAD
+        val floor = BotExchangePricing.saleFloor(bot, itemId)
+        if (floor > BotExchangePricing.highest(guide)) return 0
+        val percent = BotExchangePricing.rememberedPercent(bot, OfferType.SELL, itemId)
+            ?: BotExchangePricing.firstSalePercent(bot, itemId,
+                bot.inventory.computeNonDynamicAmountForId(995).toLong() +
+                    bot.bank.computeNonDynamicAmountForId(995) < BotExchangeBuying.KEPT_COINS)
+        // Nobody pays more than a shop asks, so what one sells is asked for a little less.
+        val shop = BotExchangePricing.shopAsks(bot, itemId)?.let(BotExchangePricing::below) ?: Long.MAX_VALUE
+        return maxOf(minOf(BotExchangePricing.at(guide, percent), shop), floor)
+            .coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
     }
 
     /** How many offers the bot can still place. */

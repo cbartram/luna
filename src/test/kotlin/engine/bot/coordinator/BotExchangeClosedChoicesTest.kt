@@ -79,7 +79,31 @@ internal class BotExchangeClosedChoicesTest {
             "wanting 9   0 0 [453x5,314x500 500]",
             "wanting 10   0 0 [453x5,314x500,319x28 500]",
             "wanting 11   0 0 [453x5,314x500 500]",
-            "wanting 12   0 0 [453x5,314x500,315x14 500]"
+            "wanting 12   0 0 [453x5,314x500,315x14 500]",
+            "selling 1 TradeBotScript/SELL  8 433267999",
+            "selling 2 TradeBotScript/SELL  8 433267999",
+            "selling 3 TradeBotScript/SELL  8 433267999",
+            "selling 4 TradeBotScript/SELL  8 433267999",
+            "selling 5 TradeBotScript/SELL  8 433267999",
+            "selling 6 TradeBotScript/SELL  8 433267999",
+            "selling 7 TradeBotScript/SELL  8 433267999",
+            "selling 8 TradeBotScript/SELL  8 433267999",
+            "selling 9 TradeBotScript/SELL  8 433267999",
+            "selling 10 TradeBotScript/SELL  8 433267999",
+            "selling 11 TradeBotScript/SELL  8 433267999",
+            "selling 12 TradeBotScript/SELL  8 433267999",
+            "buying 1 TradeBotScript/SELL  11 66941479",
+            "buying 2 TradeBotScript/SELL  11 66941479",
+            "buying 3 TradeBotScript/BUY  12 -1458409666",
+            "buying 4 TradeBotScript/SELL  12 -1458409666",
+            "buying 5 TradeBotScript/SELL  11 66941479",
+            "buying 6 TradeBotScript/SELL  14 619096318",
+            "buying 7 TradeBotScript/SELL  12 -1458409666",
+            "buying 8 TradeBotScript/SELL  11 66941479",
+            "buying 9 TradeBotScript/SELL  13 -1746360537",
+            "buying 10 TradeBotScript/SELL  12 -1458409666",
+            "buying 11 TradeBotScript/SELL  11 66941479",
+            "buying 12 TradeBotScript/SELL  12 -1458409666"
         )
 
         @JvmStatic
@@ -209,6 +233,16 @@ internal class BotExchangeClosedChoicesTest {
         return "$line [$shopping]"
     }
 
+    /** A bot that wants coal, with its choice of a market trip. */
+    private fun buying(seed: Int): String = choice(seed) { bot ->
+        `when`(bot.preferences.isSkiller).thenReturn(true)
+        `when`(bot.preferences.explicitWantedItemTargets).thenReturn(mapOf(COAL to 500))
+        val coal = WantedItemDefinition(COAL, -1, 500, -1, -1, WantedItemPriority.HIGH,
+            WantedItemDefinition.DEFAULT_TAGS)
+        `when`(bot.preferences.getExplicitWantedItem(COAL)).thenReturn(coal)
+        MerchantingCoordinator.accept(bot)
+    }
+
     @Test
     fun aClosedExchangeChangesNoChoiceOfTheCoordinatorOrTheBrain() {
         val choices = (1..SEEDS).map { seed -> "coordinator " + choice(seed) { MerchantingCoordinator.accept(it) } } +
@@ -217,7 +251,13 @@ internal class BotExchangeClosedChoicesTest {
                     BotBrain().process(it)?.accept(it)
                 }
             } +
-            (1..SEEDS).map { seed -> "wanting " + wanting(seed) }
+            (1..SEEDS).map { seed -> "wanting " + wanting(seed) } +
+            (1..SEEDS).map { seed ->
+                "selling " + choice(seed) { bot ->
+                    MerchantingCoordinator.getSellingScript(bot)?.let { bot.scriptStack.push(it) }
+                }
+            } +
+            (1..SEEDS).map { seed -> "buying " + buying(seed) }
 
         assertEquals(EXPECTED, choices)
     }

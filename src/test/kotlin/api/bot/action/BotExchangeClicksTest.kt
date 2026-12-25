@@ -66,6 +66,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Assertions.assertNull
+import api.bot.action.trading.BotExchangePricing
 import org.junit.jupiter.api.io.TempDir
 import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyInt
@@ -1103,6 +1105,139 @@ internal class BotExchangeClicksTest {
 
         assertEquals(1, buys().size)
         assertEquals(9_000, coins())
+    }
+
+    /** A sale of logs that a visit placed, and the step that is due for it an hour or so later. */
+    private suspend fun dueSale(): BotExchangeBuying.Ending {
+        desk()
+        stocked()
+        ExchangeVisitBotScript(alice, listOf(Lot(LOGS, 100, 22, 20, 200))).play()
+        server.now += 76 * 60_000L
+        return BotExchangeSelling.endings(alice).single()
+    }
+
+    private fun mover(ending: BotExchangeBuying.Ending) =
+        ExchangeVisitBotScript(alice, listOf(checkNotNull(ending.sale)), endings = listOf(ending))
+
+    @Test
+    fun aVisitEndsASaleAndOffersAllOfItAgainAtTheNextPrice() = withDesk {
+        val ending = dueSale()
+        assertEquals(21, ending.sale?.price)
+
+        conserved { mover(ending).play() }
+
+        val offer = offers().single()
+        assertEquals(listOf(LOGS, 200, 21), listOf(offer.itemId, offer.quantity, offer.price))
+        assertEquals(0, inBank(LOGS))
+        logged("moves its offer to sell Logs from 22 to 21 coins, since nobody has bought any for")
+        logged("placed 1 of 1 offer(s): all done")
+    }
+
+    @Test
+    fun afterAMoveThatWasPlacedTheNextOfferBeginsAtAFirstPriceAgain() = withDesk {
+        val ending = dueSale()
+        // A bot with coins is in no hurry, so its first price is the same before and after.
+        check(alice.bank.add(Item(COINS, 10_000)))
+        val first = BotExchangeSelling.askingPrice(alice, LOGS)
+
+        mover(ending).play()
+
+        assertNull(BotExchangePricing.rememberedPercent(alice, OfferType.SELL, LOGS))
+        assertEquals(first, BotExchangeSelling.askingPrice(alice, LOGS))
+    }
+
+    @Test
+    fun aSaleThatSoldOutBeforeItsStepLeavesNoPriceToRemember() = withDesk {
+        val ending = dueSale()
+        // A bot with coins is in no hurry, so its first price is the same before and after.
+        check(alice.bank.add(Item(COINS, 10_000)))
+        val first = BotExchangeSelling.askingPrice(alice, LOGS)
+        val buyer = server.create("zed", listOf(Item(COINS, 10_000)))
+        val session = server.service.open(buyer)
+        session.setUp(OfferType.BUY)
+        session.itemId = LOGS
+        session.quantity = 100
+        session.price = 30
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+
+        conserved { mover(ending).play() }
+
+        assertNull(BotExchangePricing.rememberedPercent(alice, OfferType.SELL, LOGS))
+        assertEquals(first, BotExchangeSelling.askingPrice(alice, LOGS))
+    }
+
+    @Test
+    fun aVisitThatGivesUpASaleLeavesTheItemAloneAndForgetsItsPrice() = withDesk {
+        val ending = dueSale()
+        BotExchangePricing.remember(alice, OfferType.SELL, LOGS, 17, 20)
+
+        conserved {
+            ExchangeVisitBotScript(alice, emptyList(), endings = listOf(ending.copy(givesUp = true, sale = null)))
+                .play()
+        }
+
+        assertTrue(offers().isEmpty())
+        assertTrue(LOGS in BotExchangeBuying.unsold(alice))
+        assertNull(BotExchangePricing.rememberedPercent(alice, OfferType.SELL, LOGS))
+    }
+
+    @Test
+    fun aVisitThatGivesUpABuyOfferLeavesTheItemAloneAndForgetsItsPrice() = withDesk {
+        desk()
+        funded()
+        buyer(wantsLogs()).play()
+        BotExchangePricing.remember(alice, OfferType.BUY, LOGS, 23, 20)
+        val ending = BotExchangeBuying.Ending(buys().single().id, LOGS, "nobody has sold it any", true)
+
+        conserved { buyer(endings = listOf(ending)).play() }
+
+        assertTrue(offers().isEmpty())
+        assertTrue(BotExchangeBuying.gaveUp(alice, LOGS))
+        assertNull(BotExchangePricing.rememberedPercent(alice, OfferType.BUY, LOGS))
+    }
+
+    @Test
+    fun aMoveThatIsCutOffBetweenTheEndAndTheNewOfferLosesNothing() = withDesk {
+        val ending = dueSale()
+        val script = mover(ending)
+
+        conserved {
+            cut(script) { stop -> afterWithdraw = stop }
+            assertTrue(sales().isEmpty(), "ended, and not offered again yet")
+            script.play(resumed = true)
+        }
+
+        assertEquals(mapOf(LOGS to 200), sales())
+        assertEquals(21, offers().single().price)
+    }
+
+    @Test
+    fun aMoveThatIsGivenUpHalfWayKeepsItsPriceForTheNextVisit() = withDesk {
+        val ending = dueSale()
+
+        conserved { cut(mover(ending)) { stop -> afterWithdraw = stop } }
+
+        assertTrue(sales().isEmpty())
+        assertEquals(21, BotExchangeSelling.askingPrice(alice, LOGS))
+    }
+
+    @Test
+    fun aBuyOfferIsEndedAndPlacedAgainAtItsNextPrice() = withDesk {
+        desk()
+        funded()
+        val bid = wantsLogs()
+        buyer(bid).play()
+        val ending = BotExchangeBuying.Ending(buys().single().id, LOGS, "nobody has sold it any", false,
+            bid = bid.copy(price = 21))
+
+        conserved { ExchangeVisitBotScript(alice, emptyList(), buys = listOf(ending.bid!!),
+            endings = listOf(ending)).play() }
+
+        assertEquals(listOf(50, 21), buys().single().let { listOf(it.quantity, it.price) })
+        assertEquals(10_000 - 1_050, coins())
+        logged("moves its offer to buy Logs from 20 to 21 coins")
     }
 
     @Test

@@ -15,12 +15,14 @@ import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.ItemExchangeDefinition
 import io.luna.game.model.def.WantedItemDefinition
 import io.luna.game.model.def.WantedItemDefinition.WantedItemPriority
+import io.luna.game.model.mob.attr.Attribute
 import io.luna.game.model.mob.bot.Bot
 import kotlin.math.floor
 import kotlin.math.roundToLong
 
 /**
- * Decides what a bot offers to buy on the Grand Exchange, for how much, and which of its buy offers it ends.
+ * Decides what a bot offers to buy on the Grand Exchange, for how much, and which of its buy offers it ends or moves to
+ * another price.
  *
  * An open offer is only a hope. The want stays on the shopping list while the offer is open, so the bot can still get the
  * goods from a shop or another bot, see [BotExchangeStock]. It ends the offer at its next visit when the want is gone.
@@ -33,16 +35,19 @@ import kotlin.math.roundToLong
  *   collections.
  * * Food, potions and the needs of one activity end after a while. They go there only while the bot has the least it
  *   needs, so that it goes on with something else while it waits. What it needs right now it buys as before.
- * * A shop that the bot can reach and that sells all of it for no more than the bot would offer wins. So does a shop,
- *   or making it, when that costs less than any bot asks for it.
- * * A bot can not see what others offer. It learns that nobody sells an item when its own offer got nothing within
- *   [UNFILLED_MILLIS]. It then ends the offer and leaves the item alone for [GIVEN_UP_MILLIS]. An offer for a saved
- *   target stays as a sign of demand if nobody has traded the item lately either, in at most [QUIET_SLOTS] slots.
+ * * A bot never bids more than a shop that it can reach asks, or than making it costs. For a lasting want it bids a
+ *   little less than the shop, since its offer does not stop it from buying there. For a short lived one a shop wins that
+ *   sells all of it for no more than the bot would offer.
+ * * A bot does not offer less than the lowest price that the steps of a seller lead to, which is under what a shop asks
+ *   where that is little, see [BotExchangePricing].
+ * * A bot can not see what others offer. An offer that nothing was sold to for a while moves up a step at its next visit,
+ *   up to the shop, making it or [BotExchangePricing.LIMIT] percent above the guide price. Nobody sells the item when it
+ *   got nothing there either. The bot then ends the offer and leaves the item alone for [GIVEN_UP_MILLIS].
  * * A bot wants many pieces of equipment that nobody sells. Those that nobody has traded lately take at most
  *   [QUIET_SLOTS] slots, so that the other slots and coins are left for supplies.
  * * At most the part `exchange.bot_buy_share` of the coins of a bot are in its buy offers. The reserve of
- *   [BotCashBudget] and [KEPT_COINS] coins never go into one. Nothing goes into offers if the bot would then lack
- *   coins for its weapon or its Ranged kit, see [budget].
+ *   [BotCashBudget] and [KEPT_COINS] coins never go into one, and neither does what it needs for its weapon or its
+ *   Ranged kit, see [budget].
  *
  * The wants of the offers are saved with the bot, so that it ends only offers that it placed for them.
  *
@@ -78,8 +83,19 @@ object BotExchangeBuying {
         val worth: Long get() = quantity.toLong() * price
     }
 
-    /** A buy offer that a bot means to end, and whether it leaves the item alone for a while after that. */
-    data class Ending(val offerId: Long, val itemId: Int, val why: String, val givesUp: Boolean)
+    /**
+     * An offer that a bot means to end.
+     *
+     * @property givesUp If it leaves the item alone for a while after that.
+     * @property sale The offer that takes the place of an ended sale, at another price.
+     * @property bid The offer that takes the place of an ended buy offer, at another price.
+     */
+    data class Ending(val offerId: Long, val itemId: Int, val why: String, val givesUp: Boolean,
+                      val type: OfferType = OfferType.BUY, val sale: BotExchangeSelling.Lot? = null,
+                      val bid: Bid? = null) {
+        /** The price of the offer that takes its place, or `null`. */
+        val next: Int? get() = sale?.price ?: bid?.price
+    }
 
     /** The want of one buy offer, as it is saved. */
     private data class Record(val itemId: Int, val quantity: Int, val price: Int, val want: Want, val target: Int,
@@ -91,13 +107,10 @@ object BotExchangeBuying {
     /** The coins of a bot that never go into offers, which pay its food, tolls and boats. */
     const val KEPT_COINS = 1_000L
 
-    /** How many offers of a bot can stay although nobody sells their items, as a sign of demand. */
+    /** How many slots equipment takes at most that nobody has traded lately. */
     const val QUIET_SLOTS = 2
 
-    /** After how long an offer that nothing was sold to is ended. */
-    const val UNFILLED_MILLIS = 60 * 60_000L
-
-    /** How long a bot does not offer for an item that it gave up on. */
+    /** How long a bot does not offer for an item, or does not offer it, after it gave up on it. */
     const val GIVEN_UP_MILLIS = 2 * 60 * 60_000L
 
     /** How long a trade of an item counts as lately. */
@@ -108,6 +121,7 @@ object BotExchangeBuying {
 
     private val records = Attr.string().persist("bot_exchange_wants")
     private val givenUp = Attr.string().persist("bot_exchange_gave_up")
+    private val unsold = Attr.string().persist("bot_exchange_unsold")
 
     /**
      * The offers that the bot can place now, the most urgent want first, at most [most] and none of the items [except].
@@ -115,7 +129,8 @@ object BotExchangeBuying {
      */
     fun bids(bot: Bot, most: Int, except: Set<Int> = emptySet(), now: Long = System.currentTimeMillis(),
              share: Double = Luna.settings().exchange().botBuyShare(),
-             minimum: Int = Luna.settings().exchange().botMinOffer()): List<Bid> {
+             minimum: Int = Luna.settings().exchange().botMinBid(),
+             purchases: () -> List<WantedItemDefinition> = { BotTradeIntentions.purchases(bot, now) }): List<Bid> {
         if (most < 1) return emptyList()
         var coins = budget(bot, share)
         // The wants are not worked out for a bot that could not pay for an offer.
@@ -131,7 +146,7 @@ object BotExchangeBuying {
                 !traded(bot, offer.itemId, now)
         }
         val bids = ArrayList<Bid>()
-        for (wanted in wants(bot, now)) {
+        for (wanted in wants(bot, purchases())) {
             if (bids.size >= most || coins < minimum) break
             val id = ItemDefinition.ALL.get(wanted.id).map { it.unnotedId.orElse(wanted.id) }.orElse(wanted.id)
             if (id == COINS || id in except || !ItemExchangeDefinition.canTrade(id) ||
@@ -157,13 +172,16 @@ object BotExchangeBuying {
             if (quietGear && untraded >= QUIET_SLOTS) continue
             val guide = bot.world.economy.peekPrice(id)
             val making = makingCost(bot, id)
-            val bid = biddingPrice(bot, id, guide, making = making)
+            val urgent = wanted.priority == WantedItemPriority.URGENT
+            val lasting = !want.shortLived
+            val bid = biddingPrice(bot, id, guide, making = making, urgent = urgent, lasting = lasting)
             if (bid < 1) continue
             val limit = bot.world.exchange?.leftToBuy(bot.username, id) ?: Int.MAX_VALUE
             val wantedNow = minOf(missing, limit)
             if (wantedNow < 1) continue
-            val shop = BotSupplySources.reachableQuote(bot, id, 1)?.maximumUnitPrice
-            if (shop != null && shop <= bid) {
+            val shop = shopPrice(bot, id)
+            // A shop gives a short lived need what it asks for at once, so an offer is no use for it.
+            if (!lasting && shop != null && shop <= bid) {
                 val all = BotSupplySources.reachableQuote(bot, id, wantedNow)
                 if (all != null && all.quantity >= wantedNow && all.maximumUnitPrice <= bid) {
                     bot.log("Grand Exchange: not offering for ${name(id)}, a shop sells all $wantedNow for " +
@@ -171,12 +189,11 @@ object BotExchangeBuying {
                     continue
                 }
             }
-            val price = biddingPrice(bot, id, guide, shop, making)
-            // What bots ask is at least this, so a lower offer would find no seller.
-            val leastAsked = (guide * (100 - BotExchangeSelling.PRICE_SPREAD) / 100.0).roundToLong()
-            if (price < leastAsked) {
-                bot.log("Grand Exchange: not offering for ${name(id)}, a shop or making it costs $price, and no bot " +
-                    "asks so little.")
+            val price = biddingPrice(bot, id, guide, shop, making, urgent, lasting)
+            // No seller asks less than the steps of a sale lead to.
+            if (price < minOf(BotExchangePricing.lowest(guide), shop?.let(BotExchangePricing::below) ?: Long.MAX_VALUE)) {
+                bot.log("Grand Exchange: not offering for ${name(id)}, a shop or making it costs too little for an " +
+                    "offer of $price, and sellers do not go so low.")
                 continue
             }
             val quantity = minOf(wantedNow.toLong(), coins / price).toInt()
@@ -190,17 +207,31 @@ object BotExchangeBuying {
     }
 
     /**
-     * What a bot offers for one of an item: the guide price, a little different from bot to bot, and never more than a
-     * shop that it can reach asks or than it costs the bot to make. Nothing of the order book is read.
+     * What a bot offers for one of an item: a little off the guide price, see [BotExchangePricing.firstBidPercent], or
+     * where the last step of its offer led to, and never more than [ceiling]. Nothing of the order book is read.
      */
     fun biddingPrice(bot: Bot, itemId: Int, guide: Long = bot.world.economy.peekPrice(itemId), shop: Long? = null,
-                     making: Long? = null): Int {
+                     making: Long? = null, urgent: Boolean = false, lasting: Boolean = true): Int {
         if (guide < 1) return 0
-        val percent = BotExchangeSelling.priceOffset(bot, itemId)
-        val near = (guide * (100 + percent) / 100.0).roundToLong()
-        return minOf(near, shop ?: Long.MAX_VALUE, making ?: Long.MAX_VALUE).coerceIn(1L, Int.MAX_VALUE.toLong())
-            .toInt()
+        val percent = BotExchangePricing.rememberedPercent(bot, OfferType.BUY, itemId)
+            ?: BotExchangePricing.firstBidPercent(bot, itemId, urgent)
+        return minOf(BotExchangePricing.at(guide, percent), ceiling(guide, shop, making, lasting))
+            .coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
     }
+
+    /**
+     * The most that a bot bids for one of an item: [BotExchangePricing.LIMIT] percent above the guide price, what
+     * making it costs, or what a shop asks, for a lasting want a little less than that.
+     */
+    fun ceiling(guide: Long, shop: Long?, making: Long?, lasting: Boolean): Long {
+        val shopMost = shop?.let { if (lasting) BotExchangePricing.below(it) else it }
+        return minOf(BotExchangePricing.highest(guide), making ?: Long.MAX_VALUE, shopMost ?: Long.MAX_VALUE)
+            .coerceAtLeast(1L)
+    }
+
+    /** What the cheapest shop that the bot can reach asks for one of an item, or `null`. */
+    private fun shopPrice(bot: Bot, itemId: Int): Long? =
+        BotSupplySources.reachableQuote(bot, itemId, 1)?.maximumUnitPrice?.toLong()
 
     /**
      * What one of an item costs to make for this bot at guide prices, by the cheapest recipe that its level allows, or
@@ -229,8 +260,19 @@ object BotExchangeBuying {
         val part = floor((coins + held) * share).toLong() - held
         val free = minOf(part, BotCashBudget.optionalCoins(bot), coins - KEPT_COINS).coerceAtLeast(0L)
         // Offers must not leave the bot short for its weapon or Ranged kit, or it would end them to get the coins back.
-        val short = free > 0 && (BotGearDemand.needsFunding(bot, free) || RangedTrainingPlan.needsFunding(bot, free))
-        return if (short) 0L else free
+        fun short(spent: Long) =
+            BotGearDemand.needsFunding(bot, spent) || RangedTrainingPlan.needsFunding(bot, spent)
+        if (free == 0L || !short(free)) return free
+        if (short(0L)) return 0L
+        // About the most that can be spent without being short, to a part in 32: more spent never makes a bot less
+        // short, and each look takes a while.
+        var fits = 0L
+        var over = free
+        while (over - fits > maxOf(1L, free / 32)) {
+            val middle = fits + (over - fits) / 2
+            if (short(middle)) over = middle else fits = middle
+        }
+        return fits
     }
 
     /**
@@ -238,7 +280,7 @@ object BotExchangeBuying {
      * if its want is gone, has an offer by now or is too small to offer for.
      */
     fun stillWanted(bot: Bot, bid: Bid, now: Long = System.currentTimeMillis(),
-                    minimum: Int = Luna.settings().exchange().botMinOffer()): Bid? {
+                    minimum: Int = Luna.settings().exchange().botMinBid()): Bid? {
         val saved = records(bot)
         val offered = BotExchangeStock.offers(bot).any { offer ->
             (offer.state == OfferState.OPEN || offer.readyItems > 0) && (offer.itemId == bid.itemId ||
@@ -258,16 +300,14 @@ object BotExchangeBuying {
     }
 
     /**
-     * The open buy offers of the bot that it ends at its next visit. A bot that is [short] of coins ends all that hold
-     * some. Only offers that were placed for a want are looked at.
+     * The open buy offers of the bot that it ends at its next visit, also those that it places again at a higher price.
+     * A bot that is [short] of coins ends all that hold some. Only offers that were placed for a want are looked at.
      */
     fun endings(bot: Bot, short: Boolean, now: Long = System.currentTimeMillis()): List<Ending> {
         val saved = records(bot)
         if (saved.isEmpty()) return emptyList()
         val time = bot.world.exchange?.now() ?: return emptyList()
         val poor = short || coins(bot) < KEPT_COINS
-        // The offers that stay as a sign of demand so far, the oldest first.
-        var staying = 0
         return BotExchangeStock.offers(bot).filter { it.type == OfferType.BUY && it.state == OfferState.OPEN }
             .sortedBy { it.id }.mapNotNull { offer ->
                 val record = saved.firstOrNull { it.isFor(offer) } ?: return@mapNotNull null
@@ -279,14 +319,27 @@ object BotExchangeBuying {
                 if (gone != null) {
                     return@mapNotNull Ending(offer.id, offer.itemId, gone, record.want == Want.GEAR)
                 }
-                if (offer.filled > 0 || time - offer.placedAt < UNFILLED_MILLIS) return@mapNotNull null
-                when {
-                    record.want != Want.SAVED -> Ending(offer.id, offer.itemId, "nobody has sold it any", true)
-                    traded(bot, offer.itemId, now) || ++staying <= QUIET_SLOTS -> null
-                    else -> Ending(offer.id, offer.itemId, "nobody sells it, and $QUIET_SLOTS such offers are enough",
-                        true)
-                }
+                if (!BotExchangePricing.due(bot, offer, time)) return@mapNotNull null
+                raised(bot, offer, record, time)
             }
+    }
+
+    /** The next step of a buy offer that is due for one: a higher price, or its end when it pays the most already. */
+    private fun raised(bot: Bot, offer: ExchangeOffer, record: Record, time: Long): Ending? {
+        val id = offer.itemId
+        val guide = bot.world.economy.peekPrice(id)
+        if (guide < 1) return null
+        val minutes = (time - BotExchangePricing.movedAt(bot, offer, time)) / 60_000
+        val most = ceiling(guide, shopPrice(bot, id), makingCost(bot, id), !record.want.shortLived)
+        if (offer.price >= most) {
+            return Ending(offer.id, id, "nobody has sold it any for $minutes minutes, and $most coins is the most " +
+                "it pays (guide $guide)", true)
+        }
+        val price = minOf(most, offer.price + BotExchangePricing.step(bot, id, guide))
+            .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val owned = bot.totalItemAmount(id)
+        val bid = Bid(id, offer.remaining, price, record.want, record.key, record.target, owned, guide, null, null)
+        return Ending(offer.id, id, "nobody has sold it any for $minutes minutes (guide $guide)", false, bid = bid)
     }
 
     /** Remembers the want of an offer, before it is asked for. */
@@ -310,16 +363,24 @@ object BotExchangeBuying {
     }
 
     /** Leaves an item alone for a while, after nobody sold it or the bot needed the coins. */
-    fun giveUp(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()) {
-        val entries = givenUpItems(bot, now).toMutableMap()
-        entries[itemId] = now
-        bot.attributes()[givenUp] = entries.entries.sortedByDescending { it.value }.take(MOST_REMEMBERED)
-            .joinToString(",") { "${it.key}:${it.value}" }
-    }
+    fun giveUp(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()) = note(bot, givenUp, itemId, now)
 
     /** If the bot gave up on an item a while ago. */
     fun gaveUp(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()): Boolean =
-        itemId in givenUpItems(bot, now)
+        itemId in noted(bot, givenUp, now)
+
+    /** Keeps an item off the exchange for a while, after nobody bought it. */
+    fun keepOff(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()) = note(bot, unsold, itemId, now)
+
+    /** The items that nobody bought from the bot a while ago. */
+    fun unsold(bot: Bot, now: Long = System.currentTimeMillis()): Set<Int> = noted(bot, unsold, now).keys
+
+    private fun note(bot: Bot, attr: Attribute<String>, itemId: Int, now: Long) {
+        val entries = noted(bot, attr, now).toMutableMap()
+        entries[itemId] = now
+        bot.attributes()[attr] = entries.entries.sortedByDescending { it.value }.take(MOST_REMEMBERED)
+            .joinToString(",") { "${it.key}:${it.value}" }
+    }
 
     /** If anybody has bought or sold an item lately, as the guide price tells. */
     fun traded(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()): Boolean {
@@ -328,9 +389,9 @@ object BotExchangeBuying {
     }
 
     /** What the bot goes shopping for, the most urgent first. */
-    private fun wants(bot: Bot, now: Long): List<WantedItemDefinition> {
+    private fun wants(bot: Bot, purchases: List<WantedItemDefinition>): List<WantedItemDefinition> {
         val result = LinkedHashMap<Int, WantedItemDefinition>()
-        for (wanted in BotTradeIntentions.purchases(bot, now)) result[wanted.id] = wanted
+        for (wanted in purchases) result[wanted.id] = wanted
         for (temporary in bot.preferences.temporaryWantedItems.asSequence().toList()) {
             if (temporary.id in result) continue
             BotTradeBuyingPolicy.demand(bot, temporary.id)?.let { result[it.id] = it }
@@ -406,10 +467,10 @@ object BotExchangeBuying {
         }
     }
 
-    private fun givenUpItems(bot: Bot, now: Long): Map<Int, Long> {
+    private fun noted(bot: Bot, attr: Attribute<String>, now: Long): Map<Int, Long> {
         val attributes = bot.attributes()
-        if (!attributes.has(givenUp)) return emptyMap()
-        return attributes[givenUp].split(',').mapNotNull { entry ->
+        if (!attributes.has(attr)) return emptyMap()
+        return attributes[attr].split(',').mapNotNull { entry ->
             val id = entry.substringBefore(':').toIntOrNull()
             val time = entry.substringAfter(':').toLongOrNull()
             if (id == null || time == null || now - time >= GIVEN_UP_MILLIS) null else id to time

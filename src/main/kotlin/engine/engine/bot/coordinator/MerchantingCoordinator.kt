@@ -30,6 +30,22 @@ import game.bot.scripts.skills.FirelighterStock
 import engine.controllers.Controllers.inWilderness
 import io.luna.game.model.EntityState
 import io.luna.game.model.World
+import api.bot.script.BotAim
+import api.bot.script.ZonedBotScript
+import api.bot.zone.SubZone
+import game.bot.scripts.NpcCombatScript
+import game.bot.scripts.combat.RockCrabBotScript
+import game.bot.scripts.skills.BuryBoneBotScript
+import game.bot.scripts.skills.CookFoodBotScript
+import game.bot.scripts.skills.FarmingBotScript
+import game.bot.scripts.skills.FiremakingBotScript
+import game.bot.scripts.skills.FishBotScript
+import game.bot.scripts.skills.HerbGatheringScript
+import game.bot.scripts.skills.MakePotionBotScript
+import game.bot.scripts.skills.MakeUnfPotionBotScript
+import game.bot.scripts.skills.MineBotScript
+import game.bot.scripts.skills.PickpocketBotScript
+import io.luna.game.model.Entity
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotBrain.BotCoordinator
 import io.luna.game.model.item.shop.Currency
@@ -42,8 +58,10 @@ import kotlin.time.Duration.Companion.minutes
  * personality, and finances. Merchants and bots who enjoy merchanting can take funded production,
  * gathering or shop work. Trading also serves personal supplies, upgrades and surplus.
  *
- * A part of the selling visits of ordinary bots goes to the Grand Exchange while it is open to them, see
- * [BotExchangeSelling]. A bot also goes there by itself now and then, see [exchangeErrand].
+ * A part of the trips of ordinary bots to a market, to sell or to buy, goes to the Grand Exchange while it is open to
+ * them, see [BotExchangeSelling]. A bot also goes there by itself now and then, between two activities
+ * ([exchangeErrand]) or from a bank in the middle of one ([bankStop]). The short visits
+ * of [nearbySupplies] stay by hand, since their bot stands at its market already.
  *
  * Trading and shop interactions are performed by the scripts pushed onto the bot's script stack.
  * This coordinator only determines which activity the bot should attempt.
@@ -54,6 +72,7 @@ object MerchantingCoordinator : BotCoordinator {
 
     private val nextFundingCheck = Attr.long()
     private val nextSupplyVisit = Attr.long()
+    private val nextBankStop = Attr.long()
     private var checkedWorld: World? = null
     private var checkedTick = Long.MIN_VALUE
     private var checkedBots = 0
@@ -119,6 +138,53 @@ object MerchantingCoordinator : BotCoordinator {
         return script(bot, visit)
     }
 
+    /**
+     * What a bot may leave at a bank for a visit to the Grand Exchange, and come back to: work that it does by itself in
+     * one place, which takes up where it was after a pause. Work with a deadline of its own is left out, and so are
+     * fights with a boss.
+     */
+    private val LEAVABLE: Set<Class<out ZonedBotScript>> = setOf(PickpocketBotScript::class.java,
+        MineBotScript::class.java, FishBotScript::class.java, CookFoodBotScript::class.java,
+        FiremakingBotScript::class.java, FarmingBotScript::class.java, MakeUnfPotionBotScript::class.java,
+        MakePotionBotScript::class.java, BuryBoneBotScript::class.java, NpcCombatScript::class.java,
+        RockCrabBotScript::class.java, HerbGatheringScript::class.java)
+
+    /** How far a bank can be from the Grand Exchange, in tiles, for a bot to go there from it and come back. */
+    private const val BANK_RANGE = 600
+
+    /** The least time between two visits that a bot makes from a bank. */
+    private const val BANK_STOP_MILLIS = 60 * 60_000L
+
+    /**
+     * The visit to the Grand Exchange that a bot makes from [bank] in the middle of an activity, or `null`. It is asked
+     * each time a bot is about to open a bank, and the activity goes on after the visit.
+     *
+     * The rules are those of [exchangeErrand]. On top of them the activity has to be one of [LEAVABLE], doing bank work
+     * that it starts over after a pause, with nothing else of the bot waiting for it to end, at a bank within
+     * [BANK_RANGE] of the desks, and at most once in [BANK_STOP_MILLIS].
+     */
+    @JvmStatic
+    fun bankStop(bot: Bot, bank: Entity, now: Long = System.currentTimeMillis(),
+                 errand: (Bot) -> ExchangeVisitBotScript? = ::exchangeErrand): ExchangeVisitBotScript? {
+        // Nothing else is looked at while the exchange is closed.
+        if (!BotExchangeStock.usable(bot)) return null
+        val attributes = bot.attributes()
+        if (attributes.has(nextBankStop.attr) && now < attributes[nextBankStop.attr]) return null
+        val stack = bot.scriptStack
+        val script = stack.current() as? ZonedBotScript ?: return null
+        if (script.javaClass !in LEAVABLE || !script.isRunning() || !script.redoesBankWorkWhenResumed) return null
+        if (script is NpcCombatScript && (script.bossTarget != null || script.groupBoss)) return null
+        // A plan for production ends at a time of day, whatever the script does until then.
+        if (script.savedSupplyPlan() != null) return null
+        // A script below this one that has started waits for this one to end.
+        if (stack.scripts.any { it !== script && !it.isIdle() }) return null
+        if (bank.position.computeLongestDistance(SubZone.GRAND_EXCHANGE.inside) > BANK_RANGE ||
+            BotAim.inStint(bot)) return null
+        val visit = errand(bot) ?: return null
+        attributes[nextBankStop.attr] = now + BANK_STOP_MILLIS
+        return visit
+    }
+
     private fun script(bot: Bot, visit: BotExchangeSelling.Visit) =
         ExchangeVisitBotScript(bot, visit.sales, buys = visit.buys, endings = visit.endings)
 
@@ -141,12 +207,15 @@ object MerchantingCoordinator : BotCoordinator {
     }
 
     /**
-     * The visit to the Grand Exchange that this selling visit is, or `null` if it goes to a market or a shop. Whoever
+     * The visit to the Grand Exchange that this trip to a market is, or `null` if it goes to a market or a shop. Whoever
      * starts it claims its start with [BotExchangeSelling.claimStart].
+     *
+     * @param buying If this is a trip to buy. It is then `null` unless the visit offers to buy something.
      */
-    private fun exchangeVisit(bot: Bot): ExchangeVisitBotScript? {
+    private fun exchangeVisit(bot: Bot, buying: Boolean = false): ExchangeVisitBotScript? {
         if (!mayUseExchange(bot)) return null
-        return BotExchangeSelling.plan(bot).takeIf { it.isNotEmpty() }?.let { script(bot, it) }
+        val visit = BotExchangeSelling.plan(bot, selling = !buying)
+        return visit.takeIf { if (buying) it.buys.isNotEmpty() else it.isNotEmpty() }?.let { script(bot, it) }
     }
 
     /** A bot that is short of coins sells for coins that it gets at once, and an offer brings none. */
@@ -256,6 +325,12 @@ object MerchantingCoordinator : BotCoordinator {
             // Visit the market before using a shop for wanted items.
             val purpose = BotTradePurpose.BUY
             if (canMarketBuy) {
+                // Takes the place of the market when this trip goes to the desks and offers to buy something.
+                exchangeVisit(bot, buying = true)?.let {
+                    BotExchangeSelling.claimStart(bot)
+                    bot.scriptStack.push(it)
+                    return
+                }
                 val market = BotMarketplace.select(bot)
                 bot.scriptStack.push(TradeBotScript(bot, purpose, market))
             } else if (canShopBuy) {

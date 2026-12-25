@@ -203,12 +203,18 @@
     "tax_percent": 2,
     // What the 4 hour buy limit of every item is multiplied by.
     "buy_limit_multiplier": 1.0,
-    // From 0 to 1. The part of the selling visits of bots that goes to the exchange instead of a market or a shop. On top
-    // of those, a bot looks between two activities about twice an hour if it has something to bring there, and goes
-    // with this chance. At 0 no bot goes.
+    // From 0 to 1. The part of the trips of bots to a market, to sell or to buy, that goes to the exchange instead. On
+    // top of those, a bot looks now and then if it has something to do there, between two activities or at a bank in the
+    // middle of one, and goes with this chance. At 0 no bot goes.
     "bot_share": 0.5,
     // What a lot has to be worth, at the price that is asked, for a bot to offer it.
     "bot_min_offer": 100,
+    // What a buy offer of a bot has to be worth.
+    "bot_min_bid": 25,
+    // From 1 to 20. By about how many percent of the guide price a bot changes the price of an offer that does not trade.
+    "bot_price_step": 5,
+    // After about how many minutes without a trade a bot changes the price of an offer, at its next visit.
+    "bot_price_wait_minutes": 60,
     // From 0 to 1. The part of its coins that a bot can have in its buy offers. A tenth of its coins and at least 1,000
     // never go into one. At 0 no bot offers to buy.
     "bot_buy_share": 0.5

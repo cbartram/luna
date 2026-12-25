@@ -195,6 +195,12 @@ abstract class ZonedBotScript(bot: Bot, var duration: Duration, val zones: Mutab
     protected val forceBanking: Boolean get() = trip.active
 
     /**
+     * If a pause now would have this script do its bank work again from the start: it is getting ready, or a bank trip
+     * is under way. What the bot carries to or from the bank then does not matter.
+     */
+    val redoesBankWorkWhenResumed: Boolean get() = trip.active || !initialPreparationComplete
+
+    /**
      * Asks for a bank trip because the bot ran out of [supplies], or with none given, of what its [tripKit] says is short.
      * The trip is only made if the bank holds enough of one of them for a use or the bot carries something to put away.
      * Otherwise the supply's [Supply.whenNone] runs instead ([onBankCantHelp]), and the bot never walks to the bank to

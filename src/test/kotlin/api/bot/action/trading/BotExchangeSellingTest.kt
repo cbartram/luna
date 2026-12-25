@@ -42,6 +42,8 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import io.luna.game.model.def.ItemDefinition
+import io.luna.game.model.def.WantedItemDefinition.WantedItemPriority
 import org.junit.jupiter.api.io.TempDir
 import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.ArgumentMatchers.anyLong
@@ -84,6 +86,8 @@ internal class BotExchangeSellingTest {
         private const val WATER_VIAL = 227
         private const val UNFINISHED = 99
         private const val POTION = 139
+        private const val RUNE_AXE = 1359
+        private const val NATURE_RUNE = 561
         private val herbalist = (0..1_000).map { "herbalist$it" }.first(BotHerbalist::chosen)
 
         @JvmStatic
@@ -118,6 +122,7 @@ internal class BotExchangeSellingTest {
 
     @AfterEach
     fun restoreEconomy() {
+        values.forEach { (id, value) -> worth(id, value) }
         `when`(world.economy).thenReturn(originalEconomy)
     }
 
@@ -178,17 +183,195 @@ internal class BotExchangeSellingTest {
         assertEquals(LOGS, lot.itemId)
         assertEquals(500, lot.quantity)
         assertEquals(500, lot.spare)
-        assertTrue(lot.price in 38..42, "price ${lot.price}")
+        assertTrue(lot.price in 36..44, "price ${lot.price}")
         assertEquals(lot, lots(bot).single(), "the price of a bot stays the same")
         assertEquals(listOf(LOGS), plan(bot).map { it.itemId })
     }
 
     @Test
-    fun notAllBotsAskTheSamePrice() = withScreens {
-        val prices = (1..40).map { BotExchangeSelling.askingPrice(bot(name = "seller$it", guide = 1_000L), LOGS) }
+    fun notAllBotsAskTheSamePriceAndOneThatNeedsCoinsAsksLess() = withScreens {
+        val funded = (1..40).map {
+            val bot = bot(Item(COINS, 50_000), name = "seller$it", guide = 1_000L)
+            BotExchangeSelling.askingPrice(bot, LOGS)
+        }
+        val hurried = (1..40).map { BotExchangeSelling.askingPrice(bot(name = "poor$it", guide = 1_000L), LOGS) }
 
-        assertTrue(prices.all { it in 950..1_050 }, "$prices")
-        assertTrue(prices.toSet().size > 5, "$prices")
+        assertTrue(funded.all { it in 900..1_100 }, "$funded")
+        assertTrue(funded.toSet().size > 5, "$funded")
+        assertTrue(hurried.all { it in 900..950 }, "$hurried")
+    }
+
+    @Test
+    fun patientBotsFirstAskMoreThanTheGuidePrice() = withScreens {
+        val asked = (1..40).map {
+            val bot = bot(Item(COINS, 50_000), name = "patient$it", guide = 1_000L)
+            `when`(bot.personality.confidence).thenReturn(1.0)
+            `when`(bot.personality.intelligence).thenReturn(1.0)
+            BotExchangeSelling.askingPrice(bot, LOGS)
+        }
+
+        assertTrue(asked.average() > 1_010, "$asked")
+        assertTrue(asked.all { it in 960..1_100 }, "$asked")
+    }
+
+    private val values = HashMap<Int, Int>()
+
+    /** The definitions of the fixtures have no values, which shops and alchemy go by. */
+    private fun worth(id: Int, value: Int) {
+        val field = ItemDefinition::class.java.getDeclaredField("value").apply { isAccessible = true }
+        values.putIfAbsent(id, field.getInt(ItemDefinition.ALL.retrieve(id)))
+        field.setInt(ItemDefinition.ALL.retrieve(id), value)
+    }
+
+    /** Longer than any bot waits for a step. */
+    private val turn = 76 * 60_000L
+
+    private fun offerToSell(bot: Bot, id: Int, price: Int, quantity: Int = 10) {
+        InventoryProductionFixtures.inventory(bot, Item(ItemDefinition.ALL.retrieve(id).notedId.orElse(id), quantity))
+        val session = server.service.open(bot)
+        session.setUp(OfferType.SELL)
+        session.itemId = id
+        session.quantity = quantity
+        session.price = price
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+    }
+
+    @Test
+    fun aSaleThatNobodyTakesMovesDownAStepAtItsTurn() = withScreens {
+        val bot = bot(guide = 1_000L)
+        offerToSell(bot, LOGS, 1_100)
+        assertTrue(BotExchangeSelling.endings(bot).isEmpty())
+        server.now += turn
+
+        val ending = BotExchangeSelling.endings(bot).single()
+        val next = checkNotNull(ending.sale) { ending.why }
+
+        assertEquals(OfferType.SELL, ending.type)
+        assertFalse(ending.givesUp)
+        assertTrue(1_100 - next.price in 30..70, "${next.price}")
+    }
+
+    @Test
+    fun aSaleGoesNoLowerThanItsFloorAndIsThenKeptOffForAWhile() = withScreens {
+        worth(RUNE_AXE, 12_800)
+        val bot = bot(Item(COINS, 50_000), guide = 9_000L)
+        // What is left of high alchemy after a cheap rune is more than the lowest step.
+        `when`(economy.peekPrice(NATURE_RUNE)).thenReturn(100L)
+        val floor = ItemDefinition.ALL.retrieve(RUNE_AXE).value * 6L / 10 - 100
+        assertTrue(floor > BotExchangePricing.lowest(9_000L), "$floor")
+        assertEquals(floor, BotExchangePricing.saleFloor(bot, RUNE_AXE))
+
+        offerToSell(bot, RUNE_AXE, floor.toInt() + 1, 1)
+        server.now += turn
+        assertEquals(floor.toInt(), BotExchangeSelling.endings(bot).single().sale?.price)
+
+        val other = bot(name = "bob", guide = 9_000L)
+        `when`(economy.peekPrice(NATURE_RUNE)).thenReturn(100L)
+        offerToSell(other, RUNE_AXE, floor.toInt(), 1)
+        server.now += turn
+        val ending = BotExchangeSelling.endings(other).single()
+        assertTrue(ending.givesUp, ending.why)
+        assertNull(ending.sale)
+
+        BotExchangeBuying.keepOff(other, LOGS)
+        InventoryProductionFixtures.bank(other, Item(LOGS, 500))
+        assertTrue(lots(other, minimum = 1).none { it.itemId == LOGS })
+    }
+
+    @Test
+    fun whatIsLeftAfterTheSalesTaxStaysAboveTheFloor() = withScreens {
+        worth(RUNE_AXE, 12_800)
+        val bot = bot(guide = 9_000L)
+        `when`(economy.peekPrice(NATURE_RUNE)).thenReturn(100L)
+        val worth = BotExchangePricing.saleFloor(bot, RUNE_AXE)
+        server.exchange.taxPercent = 2
+
+        val floor = BotExchangePricing.saleFloor(bot, RUNE_AXE)
+
+        assertTrue(floor > worth)
+        assertTrue(floor - floor * 2 / 100 >= worth, "$floor")
+        assertTrue(floor - 1 - (floor - 1) * 2 / 100 < worth, "$floor")
+    }
+
+    @Test
+    fun anItemThatBringsMoreElsewhereThanAnyStepLeadsToIsNotOffered() = withScreens {
+        worth(RUNE_AXE, 12_800)
+        val bot = bot(Item(RUNE_AXE, 1), guide = 1_000L)
+        `when`(economy.peekPrice(NATURE_RUNE)).thenReturn(100L)
+
+        assertEquals(0, BotExchangeSelling.askingPrice(bot, RUNE_AXE))
+        assertTrue(lots(bot, minimum = 1).none { it.itemId == RUNE_AXE })
+    }
+
+    @Test
+    fun aRememberedPriceIsGoneAfterSixHours() = withScreens {
+        val bot = bot()
+        BotExchangePricing.remember(bot, OfferType.SELL, LOGS, 90, 100, 1_000L)
+
+        val last = 1_000L + BotExchangePricing.MEMORY_MILLIS - 1
+        assertEquals(-10.0, BotExchangePricing.rememberedPercent(bot, OfferType.SELL, LOGS, last))
+        assertNull(BotExchangePricing.rememberedPercent(bot, OfferType.SELL, LOGS, last + 1))
+    }
+
+    @Test
+    fun aBotThatIsShortOfCoinsStillStepsAndEndsItsOldSales() = withScreens {
+        val bot = bot(guide = 1_000L)
+        `when`(bot.usernameHash).thenReturn(0L)
+        offerToSell(bot, LOGS, 1_100)
+        InventoryProductionFixtures.bank(bot, Item(FEATHER, 1_000))
+        fun errand(now: Long) = BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.99 }, { 0.5 }, short = true)
+        server.now += turn
+
+        val visit = errand(100 * 60 * 60_000L)
+
+        assertEquals(visit.endings.single().sale, visit.sales.single(), "nothing new is offered")
+        assertTrue(visit.buys.isEmpty())
+
+        offerToSell(bot, FEATHER, BotExchangePricing.lowest(1_000L).toInt())
+        server.now += turn
+        val later = errand(200 * 60 * 60_000L)
+        assertEquals(2, later.endings.size, "$later")
+        assertTrue(later.endings.any { it.givesUp })
+    }
+
+    @Test
+    fun aSellingTripWithNothingToSpareStillChangesAnOldSale() = withScreens {
+        val bot = bot(guide = 1_000L)
+        offerToSell(bot, LOGS, 1_100)
+        server.now += turn
+        clock += 60_000L
+
+        val visit = BotExchangeSelling.plan(bot, clock, { 1.0 }, { 0.0 }, { 0.0 })
+
+        assertEquals(1, visit.endings.size, "$visit")
+    }
+
+    @Test
+    fun atMostThreeVisitsOfAWorldAreWorkedOutInATick() = withScreens {
+        val bots = (1..4).map { bot(Item(LOGS, 500), name = "many$it") }
+        bots.forEach { `when`(it.usernameHash).thenReturn(0L) }
+        `when`(server.world.currentTick).thenReturn(7L)
+        fun goes(bot: Bot) = !BotExchangeSelling.errand(bot, clock, { 1.0 }, { 0.0 }, { 0.0 }).isEmpty()
+
+        assertEquals(listOf(true, true, true, false), bots.map(::goes))
+        `when`(server.world.currentTick).thenReturn(8L)
+        assertTrue(goes(bots.last()), "it was not made to wait")
+    }
+
+    @Test
+    fun aSaleOfWhatTheBotWantsItselfByNowEnds() = withScreens {
+        val bot = bot(guide = 1_000L)
+        offerToSell(bot, LOGS, 1_100)
+        `when`(bot.preferences.explicitWantedItemTargets).thenReturn(mapOf(LOGS to 50))
+        `when`(bot.preferences.getExplicitWantedItem(LOGS)).thenReturn(WantedItemDefinition(LOGS, -1, 50, -1, -1,
+            WantedItemPriority.HIGH, WantedItemDefinition.DEFAULT_TAGS))
+
+        val ending = BotExchangeSelling.endings(bot).single()
+
+        assertNull(ending.sale)
+        assertFalse(ending.givesUp)
     }
 
     @Test

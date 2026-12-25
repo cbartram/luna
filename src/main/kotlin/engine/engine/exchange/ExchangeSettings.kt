@@ -15,7 +15,10 @@ class ExchangeSettings(
     private val buyLimitMultiplier: Double = 1.0,
     private val botShare: Double = 0.5,
     private val botMinOffer: Int = 100,
-    private val botBuyShare: Double = 0.5
+    private val botBuyShare: Double = 0.5,
+    private val botMinBid: Int = 25,
+    private val botPriceStep: Int = 5,
+    private val botPriceWaitMinutes: Int = 60
 ) {
 
     /**
@@ -63,4 +66,19 @@ class ExchangeSettings(
      * The part of the coins of a bot that can be in its buy offers, from 0 to 1.
      */
     fun botBuyShare() = botBuyShare
+
+    /**
+     * What a buy offer of a bot has to be worth.
+     */
+    fun botMinBid() = botMinBid
+
+    /**
+     * By about how many percent of the guide price a bot changes the price of an offer that does not trade.
+     */
+    fun botPriceStep() = botPriceStep
+
+    /**
+     * After about how many minutes without a trade a bot changes the price of an offer.
+     */
+    fun botPriceWaitMinutes() = botPriceWaitMinutes
 }
