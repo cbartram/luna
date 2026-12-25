@@ -2,6 +2,7 @@ package api.bot.action.trading
 
 import api.bot.action.BotCombatActionHandler
 
+import api.bot.script.BotHerbFarmer
 import game.bot.scripts.CannonBotSupport
 import game.content.dwarfMulticannon.DwarfMulticannon.CANNONBALL
 
@@ -410,6 +411,7 @@ object BotTradeIntentions {
      */
     fun purchases(bot: Bot, now: Long = System.currentTimeMillis()): List<WantedItemDefinition> {
         BotHerbalist.remember(bot)
+        BotHerbFarmer.remember(bot)
         val result = LinkedHashMap<Int, WantedItemDefinition>()
         for ((id, plan) in supplyPlans(bot, now)) {
             val owned = bot.totalItemAmount(id)
@@ -565,6 +567,7 @@ object BotTradeIntentions {
         retained.merge(CANNONBALL, CannonBotSupport.retainedAmmo(bot), ::maxOf)
         for ((id, amount) in PrayerBoneStock.reserves(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotHerbalist.reserves(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
+        for ((id, amount) in BotHerbFarmer.reserves(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotGearDemand.retained(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotPotionDemand.retainedStock(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotFoodDemand.retainedStock(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
@@ -632,7 +635,7 @@ object BotTradeIntentions {
      */
     fun supplyTarget(bot: Bot, id: Int): Int = maxOf(supplyPlans(bot, System.currentTimeMillis())[id]?.target ?: 0,
         BotPotionDemand.retainedStock(bot)[id] ?: 0, BotFoodDemand.retained(bot, id), PrayerBoneStock.reserve(bot, id),
-        BotHerbalist.reserves(bot)[id] ?: 0)
+        BotHerbalist.reserves(bot)[id] ?: 0, BotHerbFarmer.reserves(bot)[id] ?: 0)
 
     /**
      * Reads one live sale reserve without copying or pruning the entire activity-supply map.
@@ -649,7 +652,7 @@ object BotTradeIntentions {
             BotPotionDemand.retainedStock(bot)[id] ?: 0, BotFoodDemand.retained(bot, id),
             activeProductionPlan(bot, now)?.let { productionTarget(it, id) } ?: 0,
             explicitSupplyPlan(bot, id)?.target ?: 0, PrayerBoneStock.reserve(bot, id),
-            BotHerbalist.reserves(bot)[id] ?: 0)
+            BotHerbalist.reserves(bot)[id] ?: 0, BotHerbFarmer.reserves(bot)[id] ?: 0)
         if (id == DRAGON_SQUARE_SHIELD) target = maxOf(target, dragonShieldReserve(bot))
         if (id == CANNONBALL) target = maxOf(target, CannonBotSupport.retainedAmmo(bot))
         val allocated = bot.scriptStack.findActive(AlchemyBotScript::class.java)

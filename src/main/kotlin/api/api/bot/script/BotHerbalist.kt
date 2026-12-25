@@ -13,10 +13,11 @@ import api.bot.isRealBot
 import api.predef.ext.canUseWantedItem
 import api.predef.ext.totalItemAmount
 import api.predef.herblore
-import api.predef.randBoolean
+import engine.bot.coordinator.HerbloreSecondaryActivities
 import engine.bot.coordinator.skill.BotAimJobs
 import game.bot.scripts.skills.HerbGatheringScript
 import game.bot.scripts.trading.TradeBotScript
+import game.skill.farming.herb.HerbSeed
 import game.skill.herblore.grindIngredient.Ingredient
 import game.skill.herblore.identifyHerb.Herb
 import game.skill.herblore.makePotion.FinishedPotion
@@ -253,17 +254,19 @@ object BotHerbalist {
     }
 
     /**
-     * The most a herbalist pays for an ingredient of its basket, so that it can afford what herb merchants ask on top of
-     * the guide price. The seller's price counts in the end, this is only the limit.
+     * The most a herbalist pays for an ingredient of its basket, and a herb farmer for a seed, so that it can afford what
+     * herb merchants ask on top of the guide price. The seller's price counts in the end, this is only the limit.
      *
      * @param ordinary What the bot would pay for anything else.
      */
     fun highestBid(bot: Bot, id: Int, guide: Long, ordinary: Long): Long =
-        if (guide > 0L && id in HerbloreStock && isHerbalist(bot)) maxOf(ordinary, guide + guide / 2) else ordinary
+        if (guide > 0L && id in HerbloreStock &&
+            (isHerbalist(bot) || HerbSeed.lookup(id) != null && BotHerbFarmer.isHerbFarmer(bot)))
+            maxOf(ordinary, guide + guide / 2) else ordinary
 
     /**
-     * Goes for one missing ingredient of the basket: to somebody who is selling it, or else to monsters that drop herbs or
-     * to a market to ask for what no shop has.
+     * Goes for one missing ingredient of the basket: to somebody who is selling it, or else to monsters that drop herbs, to
+     * a place where the ingredient grows, or to a market to ask for what no shop has.
      *
      * @return The trip and the items that make it worthwhile, or `null` when nothing is missing or the bot can do neither.
      */
@@ -277,16 +280,17 @@ object BotHerbalist {
         for ((id, target) in missing)
             TradeBotScript.buySpecific(bot, id, target, deadline)?.let { return BotAimJobs.Supply(it, setOf(id)) }
         val gathering = if (missing.any { isHerb(it.key) }) HerbGatheringScript.profitCandidate(bot, duration) else null
+        val collecting = HerbloreSecondaryActivities.forBrewer(bot, missing.mapTo(HashSet()) { it.key }, duration)
         val asking = askFor(bot, missing.map { it.key to it.value }, deadline)
-        return if (gathering != null && (asking == null || randBoolean()))
-            BotAimJobs.Supply(gathering, Herb.entries.mapTo(HashSet()) { it.id }) else asking
+        return listOfNotNull(gathering?.let { BotAimJobs.Supply(it, Herb.entries.mapTo(HashSet()) { herb -> herb.id }) },
+            collecting?.let { BotAimJobs.Supply(it, it.stockTargets.keys) }, asking).randomOrNull()
     }
 
     /**
      * Asks in a market for an ingredient that no shop has, herbs first. The bot has to be able to pay for a lot of it, and
      * must not have been shopping there in the last few minutes.
      */
-    private fun askFor(bot: Bot, missing: List<Pair<Int, Int>>, deadline: Long): BotAimJobs.Supply? {
+    internal fun askFor(bot: Bot, missing: List<Pair<Int, Int>>, deadline: Long): BotAimJobs.Supply? {
         if (!BotMarketCooldown.ready(bot, BotTradePurpose.BUY)) return null
         val scarce = missing.filter { (id, _) -> BotSupplySources.quote(bot, id, 1) == null }
         val (id, target) = scarce.firstOrNull { (id, _) -> isHerb(id) } ?: scarce.firstOrNull() ?: return null

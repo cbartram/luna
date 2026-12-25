@@ -1,5 +1,6 @@
 package engine.bot.coordinator.skill
 
+import api.bot.script.BotHerbFarmer
 import api.bot.script.BotScript
 import api.bot.script.ProductionMode
 import api.bot.script.ProductionRecipe
@@ -55,6 +56,17 @@ import kotlin.time.Duration.Companion.minutes
  * @author lare96
  */
 object FarmingScriptFactory : SkillingScriptFactory(SKILL_FARMING) {
+    /**
+     * The most coins an ordinary bot spends on the tools and compost of one trip around the herb patches.
+     */
+    private const val SMALL_CHANGE = 1_000L
+
+    /**
+     * What a trip around the herb patches may turn out to need, whatever the patches looked like when it was planned.
+     */
+    private val HERB_TOOLS = listOf(Farming.SPADE, Farming.RAKE, Farming.SEED_DIBBER, Farming.PLANT_CURE,
+        CompostType.COMPOST.itemId)
+
     override fun getTrainingScript(bot: Bot, level: Int, zones: MutableList<SubZone>): BotScript =
         if (BotCombatActionHandler.wantsToTrain(bot, SKILL_FARMING)) select(bot, level, false) ?: empty(bot)
         else empty(bot)
@@ -65,9 +77,11 @@ object FarmingScriptFactory : SkillingScriptFactory(SKILL_FARMING) {
         select(bot, bot.farming.staticLevel, profit = true, returning = true, harvestOnly = true) ?: VoidBotScript(bot)
 
     /**
-     * Weighs a ready plot visit without running the growth engine or buying its basket.
+     * Weighs a ready plot visit without buying its basket.
      */
     internal fun aimReadiness(bot: Bot, mayRestock: Boolean): Double {
+        val herbs = HerbRuns.plan(bot)
+        if (herbs != null && aimMissing(bot, herbs).isEmpty()) return 1.0
         val visits = aimVisits(bot, 10.minutes)
         if (visits.any { aimMissing(bot, it).isEmpty() }) return 1.0
         if (!mayRestock) return 0.0
@@ -95,6 +109,9 @@ object FarmingScriptFactory : SkillingScriptFactory(SKILL_FARMING) {
      */
     internal fun aimVisit(bot: Bot, duration: Duration, acquire: Boolean): FarmingBotScript? {
         Farming.update(bot)
+        if (acquire) herbRun(bot, duration)?.let { return it }
+        else HerbRuns.plan(bot, duration)?.takeIf { aimMissing(bot, it).isEmpty() }
+            ?.let { return it.limitPurchases(0L, emptyMap()) }
         val visits = aimVisits(bot, duration).sortedWith(compareByDescending<FarmingBotScript> {
             it.patch.harvestReady() || it.patch.diseased || it.patch.dead
         }.thenBy { FarmingBotScript.SITES.getValue(it.location).inside.computeLongestDistance(bot.position) })
@@ -235,11 +252,29 @@ object FarmingScriptFactory : SkillingScriptFactory(SKILL_FARMING) {
     }
 
     /**
-     * Selects existing crop/bin work or owned sapling intermediates without starting another ordinary seed plot.
+     * Selects a trip around the herb patches once the herbs are ripe, or existing crop/bin work or owned sapling
+     * intermediates without starting another ordinary seed plot. Herb farmers also start with empty patches, buy seeds for
+     * them first when somebody has some, and prepare the next trip while nothing is due.
      * Eligibility remains in the native visit scripts, including flower protection and stored-tool requirements.
      */
-    internal fun getReturnScript(bot: Bot, profit: Boolean): BotScript? =
-        select(bot, bot.farming.staticLevel, profit, returning = true)
+    internal fun getReturnScript(bot: Bot, profit: Boolean): BotScript? {
+        val due = HerbRuns.due(bot).values
+        if (due.none { it.harvestReady() || it.diseased }) BotHerbFarmer.buySeeds(bot, due.size)?.let { return it }
+        val herbs = if (BotHerbFarmer.tendsPatches(bot) || due.any { it.isOccupied() }) herbRun(bot) else null
+        return herbs ?: select(bot, bot.farming.staticLevel, profit, returning = true) ?: BotHerbFarmer.restock(bot)
+    }
+
+    /**
+     * The next trip around the herb patches, with the money for tools and compost from the shops. Herb farmers spend up to
+     * their ordinary budget, everybody else [SMALL_CHANGE].
+     */
+    private fun herbRun(bot: Bot, duration: Duration = HerbRuns.LONGEST): FarmingBotScript? {
+        val run = HerbRuns.plan(bot, duration) ?: return null
+        val budget = BotAimJobs.purchaseBudget(bot)
+        return run.limitPurchases(if (BotHerbFarmer.isHerbFarmer(bot)) budget else minOf(SMALL_CHANGE, budget),
+            (run.preparationSupplies().map { it.id } + HERB_TOOLS).distinct()
+                .associateWith { BotMerchantValuation.peekGuide(it).coerceAtLeast(1L) * 2 })
+    }
 
     private fun empty(bot: Bot): BotScript = object : DynamicBotScript(bot) {
         override suspend fun run() = true
@@ -251,6 +286,7 @@ object FarmingScriptFactory : SkillingScriptFactory(SKILL_FARMING) {
     private fun select(bot: Bot, level: Int, profit: Boolean, returning: Boolean = false,
                        harvestOnly: Boolean = false): BotScript? {
         Farming.update(bot)
+        if (!returning) herbRun(bot)?.let { return it }
         val duration = getDuration(bot, skillId)
         val training = if (!profit && !returning) TrainingBudget(bot) else null
         val saplings = TreeSeedling.entries.mapTo(HashSet()) { it.sapling }
@@ -300,7 +336,8 @@ object FarmingScriptFactory : SkillingScriptFactory(SKILL_FARMING) {
 
     /**
      * Shares one bank and tool lifecycle across the selected area's useful plots. Other areas wait for another
-     * activity boundary, so a return never expands into an unbounded cross-world tour.
+     * activity boundary, so a return never expands into an unbounded cross-world tour. Only herb patches are joined
+     * across farms, see [HerbRuns].
      */
     private fun grouped(bot: Bot, selected: FarmingBotScript, candidates: List<FarmingBotScript>,
                         duration: Duration, profit: Boolean, training: TrainingBudget? = null): FarmingBotScript {

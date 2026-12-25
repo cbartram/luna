@@ -1,6 +1,7 @@
 package api.bot.action.trading
 
 import api.bot.script.InventoryProductionFixtures
+import api.predef.farming
 import api.predef.world
 import engine.bot.coordinator.MerchantingCoordinator
 import io.luna.game.model.def.NotedItem
@@ -24,6 +25,7 @@ class BotSmallLotSaleTest {
     companion object {
         private const val GRIMY_RANARR = 207
         private const val SNAPE_GRASS = 231
+        private const val RANARR_SEED = 5295
         private const val LOGS = 1511
         private val notes = ArrayList<NotedItem>()
 
@@ -87,6 +89,14 @@ class BotSmallLotSaleTest {
     }
 
     @Test
+    fun aBotTooLowForAHerbSeedOffersItsOnlyOne() {
+        `when`(bot.farming.staticLevel).thenReturn(1)
+        `when`(bot.farming.level).thenReturn(1)
+        InventoryProductionFixtures.bank(bot, Item(RANARR_SEED, 1))
+        assertEquals(mapOf(RANARR_SEED to 1), listed())
+    }
+
+    @Test
     fun logsKeepTheirOrdinaryLot() {
         // Too cheap to qualify by value, so that only the size of the lot counts.
         `when`(fixtureWorld.economy.getPrice(LOGS)).thenReturn(5L)
@@ -117,9 +127,10 @@ class BotSmallLotSaleTest {
 
     @Test
     fun theSmallLotCoversEveryFormAndLeavesVialsAndAshesOut() {
-        for (id in listOf(199, 249, 91, 99, 221, 231, 237, 235, 1973, 1975, 5291, 5295, GRIMY_RANARR + 1)) {
+        for (id in listOf(199, 249, 91, 99, 221, 231, 237, 235, 1973, 1975, GRIMY_RANARR + 1)) {
             assertEquals(5, BotSupplyLots.minimumLot(id), "item=$id")
         }
+        for (id in listOf(5291, RANARR_SEED)) assertEquals(1, BotSupplyLots.minimumLot(id), "One seed fills a patch.")
         for (id in listOf(227, 229, 592, LOGS, 556, 139)) {
             assertEquals(50, BotSupplyLots.minimumLot(id), "item=$id")
         }

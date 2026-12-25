@@ -38,6 +38,8 @@ object FarmingSupplyPreparation {
     /**
      * Secures portable minimum quantities for one run. Callers add quantities consumed by separate plots before
      * invoking this method; repeated entries here describe the same reusable requirement and use their maximum.
+     *
+     * @param limit The longest the errand takes, whatever [budget] is left. Supplies from several shops need more.
      */
     suspend fun prepare(
         bot: Bot,
@@ -46,6 +48,7 @@ object FarmingSupplyPreparation {
         preferred: SubZone?,
         allowed: () -> Boolean,
         budget: Duration = 120.seconds,
+        limit: Duration = 120.seconds,
         maximumPurchaseCoins: Long = Long.MAX_VALUE,
         maximumUnitPrices: Map<Int, Long>? = null,
         recordSpending: (Int) -> Unit = {}
@@ -60,7 +63,7 @@ object FarmingSupplyPreparation {
         if (!bot.profitMode) BotTrainingSupplies.remember(bot, SKILL_FARMING, requirements, tools)
         BotTradeIntentions.recordSupplies(bot, requirements, tools.intersect(requirements.map { it.id }.toSet()),
             stockTarget = requirements.maxOfOrNull { it.amount } ?: 1)
-        return withTimeoutOrNull(minOf(120.seconds, budget)) {
+        return withTimeoutOrNull(minOf(limit, budget)) {
             val stored = requirements.mapNotNull { item ->
                 val portable = BotFarmingActionHandler.portableStock(bot, item.id)
                 val available = minOf((item.amount - portable).coerceAtLeast(0),

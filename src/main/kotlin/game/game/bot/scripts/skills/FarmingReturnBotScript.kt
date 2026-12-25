@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.bot.action.BotCombatActionHandler
 import api.bot.isRealBot
+import api.bot.script.BotHerbFarmer
 import api.bot.script.BotScript
 import api.bot.script.BotScriptData
 import api.predef.SKILL_FARMING
@@ -111,7 +112,7 @@ class FarmingReturnBotScript(bot: Bot, private var profit: Boolean = false) : Bo
                 bot.nextReturnCheck = now + CHECK_INTERVAL_MILLIS
                 return null
             }
-            if (!bot.returnEnabled && !pendingHint(bot)) return null
+            if (!bot.returnEnabled && !pendingHint(bot) && !BotHerbFarmer.tendsPatches(bot)) return null
             bot.returnEnabled = true
             bot.returnProfit = profit
             return FarmingReturnBotScript(bot, profit)

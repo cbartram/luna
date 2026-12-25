@@ -7,6 +7,7 @@ import game.skill.herblore.grindIngredient.Ingredient
 import game.skill.herblore.identifyHerb.Herb
 import game.skill.herblore.makePotion.FinishedPotion
 import game.skill.herblore.makeUnfPotion.UnfPotion
+import io.luna.game.model.World
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.mob.bot.Bot
 import kotlin.time.Duration.Companion.minutes
@@ -28,6 +29,11 @@ internal object HerbloreStock {
      * How long a buyer waits for the next seller to set out, in milliseconds. The first one may not get there.
      */
     private const val DELIVERY_INTERVAL = 3 * 60_000L
+
+    /**
+     * The herb seeds on offer that count as plenty.
+     */
+    private const val ENOUGH_SEEDS = 40
 
     /**
      * How long a seller stays with a buyer's market, including the way there.
@@ -101,6 +107,13 @@ internal object HerbloreStock {
     private fun nearest(bot: Bot, buyers: List<TradeBotScript>): TradeBotScript? =
         buyers.sortedBy { it.profitMarketplace().arrival.computeLongestDistance(bot.position) }
             .firstOrNull { it.profitMarketplace().hasAvailableTradingSpot(bot) }
+
+    /**
+     * Whether the markets offer fewer herb seeds than a few farmers need for one round of their patches.
+     */
+    fun seedsShort(world: World): Boolean = NativeOutputDemand.traders(world).sumOf { trader ->
+        HerbSeed.entries.sumOf { trader.profitGatheringSupply(it.seedId)?.item?.amount ?: 0 }
+    } < ENOUGH_SEEDS
 
     /**
      * Whether the item is Herblore stock or a potion that brewers make.

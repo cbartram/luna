@@ -1,5 +1,8 @@
 package engine.bot.coordinator.skill
 
+import api.bot.action.trading.HerbloreStock
+import api.predef.ext.totalItemAmount
+import game.skill.farming.herb.HerbSeed
 import io.luna.game.model.mob.bot.memory.BotPlacesMemory.Resource
 import api.bot.action.PkRiskBudget
 import api.bot.script.BotScript
@@ -23,6 +26,7 @@ import kotlin.time.Duration.Companion.minutes
  * profit outings pickpocket or steal gems and offer saleable loot at the market on completion.
  * Confident bots with a PK profile can pickpocket the two outdoor Wilderness rogues, subject to their normal death-loss
  * budget. Others have no such budget and would be turned away.
+ * A share of all trips from level 38 goes to the Master Farmers of Draynor Village, except those of bots that need coins.
  * Native crafting, magic and scimitar stalls join the same level/personality selection as other stalls.
  * The stalls of Prifddinas are left out, because three guards walk between them and catch nearly every thief.
  * Eligible training bots also attempt Rogues' Den with its independent Agility and Thieving point budgets.
@@ -30,10 +34,16 @@ import kotlin.time.Duration.Companion.minutes
  * @author lare96
  */
 object ThievingScriptFactory : SkillingScriptFactory(SKILL_THIEVING) {
+    /**
+     * The herb seeds in a bank from which a thief no longer steals more.
+     */
+    private const val MOST_HERB_SEEDS = 60
+
     override fun getTrainingScript(bot: Bot, level: Int, zones: MutableList<SubZone>): BotScript =
         createTrainingScript(bot, level, zones)
 
     override fun getProfitScript(bot: Bot, level: Int, zones: MutableList<SubZone>): BotScript {
+        seedTrip(bot, level, zones, training = false)?.let { return it }
         val needsCoins = BotActivityWeights.needsStarterCoins(bot)
         if (needsCoins || level < ThievingStallType.GEM.level || rand(bot.personality.intelligence)) {
             return createPickpocketScript(bot, level, zones, training = false, coinsOnly = needsCoins)
@@ -48,6 +58,7 @@ object ThievingScriptFactory : SkillingScriptFactory(SKILL_THIEVING) {
      * Retains the existing training rolls between pickpocketing, stalls, and Rogues' Den.
      */
     private fun createTrainingScript(bot: Bot, level: Int, zones: MutableList<SubZone>): BotScript {
+        seedTrip(bot, level, zones, training = true)?.let { return it }
         if (RoguesDenBotScript.eligible(bot) && rand(0.15)) {
             zones.clear()
             zones += SubZone.ROGUES_DEN_MAZE
@@ -123,6 +134,28 @@ object ThievingScriptFactory : SkillingScriptFactory(SKILL_THIEVING) {
         zones.addAll(expanded)
         return PickpocketBotScript(bot, activity.tokens, duration, zones,
             sellOnCompletion = !training)
+    }
+
+    /**
+     * How often a thief goes for the seeds of Master Farmers, whatever pays or trains better. Farmers have no other
+     * source of herb seeds, so it is more often while the markets run short, and never with a bank full of them.
+     */
+    internal fun masterFarmerShare(level: Int, ownedSeeds: Int, seedsShort: Boolean): Double = when {
+        level < MASTER_FARMER.level || ownedSeeds >= MOST_HERB_SEEDS -> 0.0
+        seedsShort -> 0.25
+        else -> 0.1
+    }
+
+    /**
+     * A trip to the Master Farmers of Draynor Village, or `null` if this one goes elsewhere.
+     */
+    private fun seedTrip(bot: Bot, level: Int, zones: MutableList<SubZone>, training: Boolean): PickpocketBotScript? {
+        if (level < MASTER_FARMER.level || BotActivityWeights.needsStarterCoins(bot)) return null
+        val owned = HerbSeed.entries.sumOf { bot.totalItemAmount(it.seedId) }
+        if (!rand(masterFarmerShare(level, owned, HerbloreStock.seedsShort(bot.world)))) return null
+        zones.clear()
+        zones += SubZone.DRAYNOR_MAIN
+        return PickpocketBotScript(bot, setOf(MASTER_FARMER), getDuration(bot, skillId), zones, sellOnCompletion = !training)
     }
 
     /**

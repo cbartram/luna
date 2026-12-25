@@ -5,6 +5,7 @@ import api.bot.action.BotSupplySources
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePurpose
+import api.bot.script.BotHerbFarmer
 import api.bot.script.BotHerbalist
 import api.bot.script.BotScript
 import api.bot.script.ProductionRecipe
@@ -130,6 +131,8 @@ object BotAimJobs {
     fun supply(bot: Bot, skill: Int, duration: Duration, essenceBudget: Duration): Supply? {
         if (duration <= Duration.ZERO || !BotCombatActionHandler.wantsToTrain(bot, skill)) return null
         if (skill == SKILL_FARMING) {
+            val seeds = if (randBoolean()) BotHerbFarmer.supply(bot, duration) else null
+            if (seeds != null) return Supply(bounded(seeds.script, skill, duration) ?: return null, seeds.items)
             val script = FarmingScriptFactory.aimVisit(bot, duration, acquire = true) ?: return null
             return Supply(bounded(script, skill, duration) ?: return null,
                 script.preparationSupplies().mapTo(linkedSetOf()) { it.id })

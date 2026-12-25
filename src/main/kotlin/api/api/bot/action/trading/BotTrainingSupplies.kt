@@ -3,6 +3,7 @@ package api.bot.action.trading
 import api.bot.action.BotCombatActionHandler
 import api.bot.isRealBot
 import api.bot.script.BotAim
+import api.bot.script.BotHerbFarmer
 import api.bot.script.BotHerbalist
 import api.predef.ext.canUseWantedItem
 import io.luna.game.model.item.Item
@@ -65,6 +66,8 @@ object BotTrainingSupplies {
         val memory = bot.memory ?: return
         // A herbalist collects for its whole step. The batch at hand must not replace that basket.
         if (skill == Skill.HERBLORE && BotHerbalist.remember(bot)) return
+        // A herb farmer collects seeds for the trips to come, whatever the visit at hand plants.
+        if (skill == Skill.FARMING && BotHerbFarmer.remember(bot)) return
         val supplies = items.filter { it.amount > 0 && it.id !in tools && it.itemDef.isTradeable }
             .groupBy { it.itemDef.unnotedId.orElse(it.id) }
             .filterKeys { it != 995 && !BotReusableItems.isReusable(it) && bot.canUseWantedItem(it) }

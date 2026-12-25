@@ -1,5 +1,6 @@
 package game.bot.scripts.skills
 
+import api.bot.action.BotSupplySources
 import api.bot.script.InventoryBotScript
 import api.bot.action.BotFarmingActionHandler
 import api.bot.script.InventoryBotScript.Companion.InventoryScriptData
@@ -12,12 +13,14 @@ import game.skill.farming.Farming
 import game.skill.farming.compostBin.CompostBin
 import game.skill.farming.compostBin.CompostBinLocation
 import game.skill.farming.compostBin.CompostBinType
+import game.skill.farming.fruitTree.FruitTreeSapling
 import game.skill.farming.herb.HerbSeed
 import game.skill.farming.tree.TreeSapling
 import io.luna.game.model.EntityState
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Visits a native compost bin to fill, close, open or empty it through ordinary player interactions.
@@ -38,6 +41,7 @@ import kotlin.time.Duration
  * @param duration Maximum visit duration, including banking and travel.
  * @property target Desired reserve of this fertilizer across carried/banked stock and pending native bins.
  * @property returnProfit Training/profit policy retained by later farming-return checks.
+ * @property buysPineapples Whether a new batch of supercompost may start with bought pineapples.
  * @author lare96
  */
 class MakeCompostBotScript(
@@ -46,7 +50,8 @@ class MakeCompostBotScript(
     val type: CompostBinType,
     duration: Duration,
     val target: Int = CompostBin.MAX_ITEMS * 2,
-    val returnProfit: Boolean = false
+    val returnProfit: Boolean = false,
+    val buysPineapples: Boolean = false
 ) : InventoryBotScript(bot, duration, mutableListOf(SITES.getValue(location))) {
     override val trainingSkill = SKILL_FARMING
     override val verifiedProductionWithdrawals = true
@@ -71,6 +76,11 @@ class MakeCompostBotScript(
             .distinct().filter { CompostBinType.lookup(it) != null }
 
         /**
+         * The only supercompostable produce that shops sell.
+         */
+        private val PINEAPPLE = FruitTreeSapling.PINEAPPLE.produce.id
+
+        /**
          * Saves only visit policy and shared session/retry state. Native bin contents and rot timers remain in Farming.
          *
          * @author lare96
@@ -89,12 +99,14 @@ class MakeCompostBotScript(
              */
             var target = CompostBin.MAX_ITEMS * 2
             var returnProfit = false
+            var buysPineapples = false
             override fun load(data: JsonObject) {
                 super.load(data)
                 location = CompostBinLocation.valueOf(data.get("location").asString)
                 type = CompostBinType.valueOf(data.get("type").asString)
                 target = data.get("target").asInt
                 returnProfit = data.get("returnProfit")?.asBoolean ?: false
+                buysPineapples = data.get("buysPineapples")?.asBoolean ?: false
             }
             override fun save(data: JsonObject) {
                 super.save(data)
@@ -102,6 +114,7 @@ class MakeCompostBotScript(
                 data.addProperty("type", type.name)
                 data.addProperty("target", target)
                 data.addProperty("returnProfit", returnProfit)
+                if (buysPineapples) data.addProperty("buysPineapples", true)
             }
         }
     }
@@ -118,7 +131,8 @@ class MakeCompostBotScript(
     /**
      * Restores visit policy without copying bin state or replenishing retry counters.
      */
-    constructor(bot: Bot, data: CompostData) : this(bot, data.location, data.type, data.duration, data.target, data.returnProfit) {
+    constructor(bot: Bot, data: CompostData) : this(bot, data.location, data.type, data.duration, data.target, data.returnProfit,
+        data.buysPineapples) {
         restoreInventoryState(data)
     }
 
@@ -181,7 +195,18 @@ class MakeCompostBotScript(
             val buckets = minOf(bin.amount, bot.inventory.capacity())
             return if (buckets > 0) listOf(Item(Farming.BUCKET, buckets)) else null
         }
-        return supplies(::owned)
+        return supplies(::owned) ?: pineapples()
+    }
+
+    /**
+     * What is missing for a whole bin of supercompost, from traders or the grocers of the Gnome Stronghold.
+     */
+    private fun pineapples(): List<Item>? {
+        if (!buysPineapples || type != CompostBinType.SUPERCOMPOST || bin.amount > 0 || reserved() >= target) return null
+        val missing = (CompostBin.MAX_ITEMS - owned(PINEAPPLE)).toInt()
+        return listOf(Item(PINEAPPLE, CompostBin.MAX_ITEMS)).takeIf {
+            missing > 0 && BotSupplySources.quote(bot, PINEAPPLE, 1) != null
+        }
     }
 
     override suspend fun equipment(): BotGearLocator? = null
@@ -190,7 +215,7 @@ class MakeCompostBotScript(
         Farming.update(bot)
         val preparation = preparationSupplies() ?: return false
         FarmingSupplyPreparation.prepare(bot, handler, preparation, SITES.getValue(location),
-            { isActionSafe() }, remainingDuration())
+            { isActionSafe() }, remainingDuration(), limit = if (buysPineapples) 5.minutes else 2.minutes)
         if (isPaused()) return false
         return supplies { BotFarmingActionHandler.portableStock(bot, it) } != null
     }
@@ -237,5 +262,6 @@ class MakeCompostBotScript(
         it.type = type
         it.target = target
         it.returnProfit = returnProfit
+        it.buysPineapples = buysPineapples
     }
 }

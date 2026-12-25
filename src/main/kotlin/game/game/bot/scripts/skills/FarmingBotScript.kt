@@ -1,5 +1,7 @@
 package game.bot.scripts.skills
 
+import api.bot.Suspendable.naturalDecisionDelay
+import api.bot.script.BotHerbFarmer
 import api.bot.script.InventoryBotScript
 import api.bot.action.BotFarmingActionHandler
 import api.bot.script.InventoryBotScript.Companion.InventoryScriptData
@@ -9,6 +11,7 @@ import api.predef.*
 import api.predef.ext.*
 import com.google.gson.JsonObject
 import com.google.gson.JsonArray
+import engine.bot.coordinator.skill.HerbRuns
 import engine.bot.gear.BotGearLocator
 import game.content.sailing.Entrana
 import game.skill.farming.Farming
@@ -21,6 +24,7 @@ import game.skill.farming.flower.FlowerPatchLocation
 import game.skill.farming.flower.FlowerSeed
 import game.skill.farming.flower.FlowerProtection
 import game.skill.farming.herb.HerbPatchLocation
+import game.skill.farming.herb.HerbSeed
 import game.skill.farming.hops.HopsPatchLocation
 import game.skill.farming.patch.CompostType
 import game.skill.farming.patch.Crop
@@ -41,6 +45,7 @@ import io.luna.game.model.EntityState
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 
@@ -70,7 +75,10 @@ import kotlin.time.Duration
  * @param seedId Optional seed selected for replanting; zero means tend or harvest only.
  * @param duration Maximum visit duration, including travel and banking.
  * @property replantTrees Whether to rotate mature trees when another owned sapling can be planted.
- * @param nearbyVisits Additional plots at the same mapped farm, sharing preparation, banking and retry budgets.
+ * @param nearbyVisits Additional plots, sharing preparation, banking and retry budgets. They lie at the same mapped farm,
+ *   unless this is a [herbRun].
+ * @property herbRun Whether the additional plots are herb patches of any farm, visited in one trip from the nearest on.
+ *   Every patch that is sown gets compost, which is bought when the bot has none.
  * @author lare96
  */
 class FarmingBotScript(
@@ -79,8 +87,9 @@ class FarmingBotScript(
     seedId: Int,
     duration: Duration,
     val replantTrees: Boolean = false,
-    nearbyVisits: List<Visit> = emptyList()
-) : InventoryBotScript(bot, duration, mutableListOf(SITES.getValue(location))) {
+    nearbyVisits: List<Visit> = emptyList(),
+    val herbRun: Boolean = false
+) : InventoryBotScript(bot, duration, farms(location, nearbyVisits, herbRun)) {
     override val trainingSkill = SKILL_FARMING
     override val verifiedProductionWithdrawals = true
 
@@ -91,11 +100,12 @@ class FarmingBotScript(
      */
     data class Visit(val location: PatchLocation, val seedId: Int)
 
-    private val visits = (listOf(Visit(location, seedId)) + nearbyVisits.filter {
-        SITES[it.location] == SITES.getValue(location)
+    private var visits = (listOf(Visit(location, seedId)) + nearbyVisits.filter {
+        herbRun || SITES[it.location] == SITES.getValue(location)
     }).distinctBy { it.location }
     private var visitIndex = 0
     private var portableSuppliesOnly = false
+    private var harvested = false
     private var purchaseMaximumCoins: Long? = null
     private var purchaseSpentCoins = 0L
     private var purchaseUnitPrices = emptyMap<Int, Long>()
@@ -166,6 +176,15 @@ class FarmingBotScript(
         )
 
         /**
+         * How long a herb run may shop for tools and compost before it sets out.
+         */
+        private val RUN_SHOPPING = 8.minutes
+
+        private fun farms(location: PatchLocation, others: List<Visit>, herbRun: Boolean): MutableList<SubZone> =
+            if (!herbRun) mutableListOf(SITES.getValue(location))
+            else (listOf(location) + others.map { it.location }).map(SITES::getValue).distinct().toMutableList()
+
+        /**
          * Saves the native patch key, optional seed and inherited duration and retry counters.
          * Crop state and growth timestamps remain in the player's existing Farming attributes.
          *
@@ -185,6 +204,8 @@ class FarmingBotScript(
              */
             var replantTrees = false
             var visits: List<Visit> = emptyList()
+            var herbRun = false
+            var harvested = false
             var visitIndex = 0
             var purchaseMaximumCoins: Long? = null
             var purchaseSpentCoins = 0L
@@ -199,6 +220,8 @@ class FarmingBotScript(
                     Visit(SITES.keys.first { it.key == visit.get("patchKey").asString }, visit.get("seedId").asInt)
                 } ?: emptyList()
                 visitIndex = data.get("visitIndex")?.asInt ?: 0
+                herbRun = data.get("herbRun")?.asBoolean ?: false
+                harvested = data.get("harvested")?.asBoolean ?: false
                 purchaseMaximumCoins = data.get("purchaseMaximumCoins")?.asLong
                 purchaseSpentCoins = data.get("purchaseSpentCoins")?.asLong ?: 0L
                 val unitPrices = data.getAsJsonObject("purchaseUnitPrices")
@@ -221,6 +244,8 @@ class FarmingBotScript(
                     })
                 } })
                 data.addProperty("visitIndex", visitIndex)
+                if (herbRun) data.addProperty("herbRun", true)
+                if (harvested) data.addProperty("harvested", true)
                 purchaseMaximumCoins?.let { data.addProperty("purchaseMaximumCoins", it) }
                 data.addProperty("purchaseSpentCoins", purchaseSpentCoins)
                 data.add("purchaseUnitPrices", JsonObject().also { prices ->
@@ -254,7 +279,9 @@ class FarmingBotScript(
      */
     constructor(bot: Bot, data: FarmingData) : this(bot,
         data.visits.firstOrNull()?.location ?: SITES.keys.first { it.key == data.patchKey },
-        data.visits.firstOrNull()?.seedId ?: data.seedId, data.duration, data.replantTrees, data.visits.drop(1)) {
+        data.visits.firstOrNull()?.seedId ?: data.seedId, data.duration, data.replantTrees, data.visits.drop(1),
+        data.herbRun) {
+        harvested = data.harvested
         visitIndex = data.visitIndex.coerceIn(0, visits.lastIndex)
         data.purchaseMaximumCoins?.let { limitPurchases(it, data.purchaseUnitPrices) }
         purchaseSpentCoins = data.purchaseSpentCoins
@@ -373,8 +400,9 @@ class FarmingBotScript(
             Item(id, if (!preparing && id in consumed) minOf(amount,
                 BotFarmingActionHandler.portableStock(bot, id).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) else amount)
         }.sortedBy { if (it.id in consumed) 1 else 0 }.toMutableList()
+        if (herbRun) required.addAll(runCompost(preparing))
         val optional = (visitIndex..visits.lastIndex).flatMap { index -> atVisit(index) {
-            if ((if (preparing) preparationForCurrent() == null else !isPortablyEligible()) || protectsAllotment()) emptyList() else buildList {
+            if (herbRun || (if (preparing) preparationForCurrent() == null else !isPortablyEligible()) || protectsAllotment()) emptyList() else buildList {
                 if (patch.canApplyCompost() || replantAfterWork(selectedCrop()))
                     listOf(CompostType.SUPERCOMPOST.itemId, CompostType.COMPOST.itemId)
                     .firstOrNull { if (preparing) owns(Item(it)) else BotFarmingActionHandler.portableStock(bot, it) > 0 }
@@ -402,6 +430,39 @@ class FarmingBotScript(
         }
         return required
     }
+
+    /**
+     * The fertilizer for every patch of a herb run that will be sown: owned supercompost first, then compost, which is
+     * bought where it is missing.
+     */
+    private fun runCompost(preparing: Boolean): List<Item> {
+        val sown = (visitIndex..visits.lastIndex).count { index -> atVisit(index) {
+            replantAfterWork(selectedCrop()) && (patch.isOccupied() || patch.compost == CompostType.NONE) &&
+                (preparing || withPortableSupplies { isEligible() && plantingCrop() != null })
+        } }.toLong()
+        fun stock(id: Int) = if (preparing) BotFarmingActionHandler.stock(bot, id) else BotFarmingActionHandler.portableStock(bot, id)
+        val best = minOf(sown, stock(CompostType.SUPERCOMPOST.itemId))
+        val plain = if (preparing) sown - best else minOf(sown - best, stock(CompostType.COMPOST.itemId))
+        return listOf(Item(CompostType.SUPERCOMPOST.itemId, best.toInt()), Item(CompostType.COMPOST.itemId, plain.toInt()))
+            .filter { it.amount > 0 }
+    }
+
+    /**
+     * Goes on to the farm of the next visit, leaving out farms that could not be reached or worked at.
+     */
+    override fun selectWorkZone(): SubZone? {
+        val ordinary = super.selectWorkZone()
+        if (!herbRun) return ordinary
+        while (selectSuppliedVisit()) {
+            val farm = SITES.getValue(location)
+            if (farm in zones) return farm
+            if (visitIndex == visits.lastIndex) return null
+            visitIndex++
+        }
+        return null
+    }
+
+    override fun retryCandidates(): List<SubZone> = if (herbRun) emptyList() else super.retryCandidates()
 
     /**
      * Moves to another plot only after current carried stock offers no usable action. No banking or storage occurs.
@@ -575,8 +636,47 @@ class FarmingBotScript(
         FarmingReturnBotScript.arm(bot, profit = !replantTrees)
         Farming.update(bot)
         if (!canPrepare()) return false
+        // Shops are chosen by the coins at hand, so what is left of the last trip goes to the bank before the shopping.
+        if (herbRun && bot.inventory.size() > 0 && missingSupplies() > 0 && !handler.banking.travelToBankDepositAll()) {
+            if (!isPaused()) BotHerbFarmer.tripFailed(bot)
+            return false
+        }
+        prepareSupplies()
+        if (herbRun) finishShopping()
+        if (isPaused()) return false
+        Farming.update(bot)
+        if (herbRun && visitIndex == 0) startNearby()
+        val supplied = selectSuppliedVisit()
+        if (!supplied && herbRun) BotHerbFarmer.tripFailed(bot)
+        return supplied
+    }
+
+    /**
+     * Goes on shopping for a herb run. One errand ends after two minutes, and not every shop sells spades and compost.
+     * Two errands in a row without a purchase mean that the rest cannot be had.
+     */
+    private suspend fun finishShopping() {
+        val end = System.currentTimeMillis() + RUN_SHOPPING.inWholeMilliseconds
+        var inVain = 0
+        while (inVain < 2 && System.currentTimeMillis() < end && isActionSafe() && !isPaused() && !isTerminated()) {
+            val before = missingSupplies()
+            if (before == 0L) return
+            bot.naturalDecisionDelay()
+            prepareSupplies()
+            inVain = if (missingSupplies() < before) 0 else inVain + 1
+        }
+    }
+
+    /**
+     * How many of the supplies for all visits the bot still has to get.
+     */
+    private fun missingSupplies(): Long = preparationSupplies().sumOf {
+        (it.amount - BotFarmingActionHandler.portableStock(bot, it.id)).coerceAtLeast(0L)
+    }
+
+    private suspend fun prepareSupplies(): Boolean =
         FarmingSupplyPreparation.prepare(bot, handler, preparationSupplies(), SITES.getValue(location),
-            { isActionSafe() }, remainingDuration(),
+            { isActionSafe() }, remainingDuration(), limit = if (herbRun) RUN_SHOPPING else 2.minutes,
             maximumPurchaseCoins = purchaseMaximumCoins?.let { (it - purchaseSpentCoins).coerceAtLeast(0L) }
                 ?: Long.MAX_VALUE,
             maximumUnitPrices = purchaseUnitPrices.takeIf { purchaseMaximumCoins != null },
@@ -584,10 +684,15 @@ class FarmingBotScript(
                 purchaseSpentCoins = if (coins.toLong() > Long.MAX_VALUE - purchaseSpentCoins) Long.MAX_VALUE
                     else purchaseSpentCoins + coins
             })
-        if (isPaused()) return false
-        Farming.update(bot)
-        return selectSuppliedVisit()
+
+    /**
+     * Lays the way of a herb run from where the shopping ended.
+     */
+    internal fun startNearby() {
+        val route = HerbRuns.route(bot.position, visits.map { it.location as HerbPatchLocation })
+        visits = visits.sortedBy { route.indexOf(it.location) }
     }
+
     override suspend fun travelToWorkZone(zone: SubZone, bank: BankAccess): Boolean =
         (location != HopsPatchLocation.ENTRANA || !Entrana.isCarryingForbidden(bot)) && super.travelToWorkZone(zone, bank)
 
@@ -629,11 +734,15 @@ class FarmingBotScript(
     override suspend fun onExecuteInZone(): Boolean {
         Farming.update(bot)
         if (!selectSuppliedVisit()) {
-            handler.farming.store(SITES.getValue(location)) { isActionSafe() }
+            // The tools of a herb run stay in the bank, where the next one starts.
+            if (herbRun) zones.retainAll { it == activeZone }
+            else handler.farming.store(SITES.getValue(location)) { isActionSafe() }
             return false
         }
+        if (herbRun && SITES.getValue(location) != activeZone) return false
         val work = withPortableSupplies { nextWork() } ?: return true
         if (!productionReady(canWork(work))) return true
+        if (work.output?.id == (patch.crop as? HerbSeed)?.produce?.id && work.output != null) harvested = true
         val zone = SITES.getValue(location)
         val target = world.locator.findObjects(zone.area.centerPosition, zone.area.tileRadius) {
             it.id == location.objectId && it.state == EntityState.ACTIVE && it.position.z == 0 && it in zone.area
@@ -646,12 +755,22 @@ class FarmingBotScript(
         return true
     }
 
+    /**
+     * Herbs do not wait in the bank: the bot brews with them or takes them to a market right after the trip.
+     */
+    override suspend fun completed() {
+        super.completed()
+        if (herbRun && harvested) BotHerbFarmer.useHarvest(bot)
+    }
+
     override fun snapshot() = FarmingData().also {
         saveInventoryState(it)
         it.patchKey = location.key
         it.seedId = seedId
         it.replantTrees = replantTrees
         it.visits = visits
+        it.herbRun = herbRun
+        it.harvested = harvested
         it.visitIndex = visitIndex
         it.purchaseMaximumCoins = purchaseMaximumCoins
         it.purchaseSpentCoins = purchaseSpentCoins

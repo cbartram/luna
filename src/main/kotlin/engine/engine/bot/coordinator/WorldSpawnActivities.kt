@@ -41,7 +41,6 @@ internal object WorldSpawnActivities {
             BotGearSet.MONK_ROBES),
         Camp(SubZone.LUMBRIDGE_CHICKEN_COOP, mapOf(1944 to 12)), // Egg
         Camp(SubZone.VARROCK_SEWERS_RUNES, mapOf(558 to 8, 559 to 8)), // Mind and body runes
-        Camp(SubZone.WATERBIRTH_SNAPE_GRASS, mapOf(231 to 14)), // Snape grass
         Camp(SubZone.LAVA_MAZE_STEEL_PLATEBODY, mapOf(STEEL_PLATEBODY to 1))
     )
 

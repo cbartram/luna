@@ -55,6 +55,25 @@ class CollectGroundItemBotScript(
         sellOnCompletion: Boolean = false, persistentOnly: Boolean = false
     ) : this(bot, mapOf(itemId to stockTarget), duration, zones, sellOnCompletion, persistentOnly)
 
+    companion object {
+        /**
+         * Places the bot walks to or gives up on, because a recovery teleport could leave it where no way leads out.
+         */
+        private val REMOTE = setOf(SubZone.WATERBIRTH_SNAPE_GRASS, SubZone.WATERBIRTH_SNAPE_GRASS_NORTH_WEST,
+            SubZone.WATERBIRTH_SNAPE_GRASS_SOUTH_WEST, SubZone.WATERBIRTH_SNAPE_GRASS_MIDDLE,
+            SubZone.ISAFDAR_SPIDER_NEST, SubZone.ISAFDAR_WHITE_BERRIES)
+
+        /**
+         * The free slots a bot wants before it sets out for a [REMOTE] place.
+         */
+        private const val ROOM_FOR_TRIP = 24
+
+        /**
+         * How close to a spawn the bot walks to look at it.
+         */
+        private const val SIGHT = 6
+    }
+
     /**
      * Serializable resource goal and inherited zone/session data; live ground references are never saved.
      *
@@ -104,6 +123,7 @@ class CollectGroundItemBotScript(
         data.zones, data.sellOnCompletion, data.persistentOnly)
 
     private val lavaMazeTrip = SubZone.LAVA_MAZE_STEEL_PLATEBODY in zones
+    private val remote = zones.any { it in REMOTE }
     override val targetSearchTimeout = if (lavaMazeTrip) 20.seconds else 2.minutes
     override val resource = BotPlacesMemory.Resource.GROUND_ITEMS
 
@@ -133,7 +153,7 @@ class CollectGroundItemBotScript(
 
     override suspend fun travelToWorkZone(zone: SubZone, bank: BankAccess): Boolean = when (zone) {
         SubZone.LAVA_MAZE_STEEL_PLATEBODY -> handler.webWalkTo(zone, bank = BankAccess.NONE, fallback = false)
-        SubZone.WATERBIRTH_SNAPE_GRASS -> handler.webWalkTo(zone, bank = bank, fallback = false)
+        in REMOTE -> handler.webWalkTo(zone, bank = bank, fallback = false)
         else -> super.travelToWorkZone(zone, bank)
     }
 
@@ -141,7 +161,15 @@ class CollectGroundItemBotScript(
         !lavaMazeTrip || !bot.inWilderness() || handler.combat.fleeWilderness()
 
     override suspend fun onBankRequestedTargeting(initial: Boolean): Boolean =
-        !initial || !persistentOnly || bot.inventory.isFull || goalReached()
+        !initial || !persistentOnly || bot.inventory.isFull || goalReached() || lacksRoom()
+
+    /**
+     * Whether a long trip would end after a few items because of what the bot carries already.
+     */
+    private fun lacksRoom(): Boolean = remote && bot.inventory.computeRemainingSize() < minOf(ROOM_FOR_TRIP, missing())
+
+    private fun missing(): Int =
+        stockTargets.entries.sumOf { (id, target) -> (target - bot.totalItemAmount(id)).coerceAtLeast(0) }
 
     override fun allowsLoot(item: GroundItem): Boolean =
         needs(item.id) && (!persistentOnly ||
@@ -159,7 +187,8 @@ class CollectGroundItemBotScript(
     }
 
     override suspend fun onBankOpen(initial: Boolean) {
-        if (goalReached()) {
+        // Nobody walks that far again for the few pieces that did not fit.
+        if (goalReached() || !initial && remote && missing() < ROOM_FOR_TRIP / 2) {
             queueSale()
             stop()
         }
@@ -167,9 +196,23 @@ class CollectGroundItemBotScript(
 
     override suspend fun find(searchBase: Position, searchRadius: Int): MutableCollection<GroundItem> {
         val zone = activeZone ?: return mutableListOf()
-        return world.locator.findItems(searchBase, searchRadius) {
+        fun search() = world.locator.findItems(searchBase, searchRadius) {
             it.state == EntityState.ACTIVE && it.position in zone.area && it.isVisibleTo(bot) && allowsLoot(it)
         }
+        val visible = search()
+        if (visible.isNotEmpty() || !persistentOnly || !walkToHiddenSpawn(zone)) return visible
+        return search()
+    }
+
+    /**
+     * Goes on to the nearest spawn of the place that lies out of sight. World spawns always return to the same tile, so
+     * the bot knows where to look.
+     */
+    private suspend fun walkToHiddenSpawn(zone: SubZone): Boolean {
+        val next = world.locator.findItems(zone.area.centerPosition, zone.area.tileRadius) {
+            it.state == EntityState.ACTIVE && it.position in zone.area && !bot.position.isViewable(it.position) && allowsLoot(it)
+        }.minByOrNull { bot.position.computeLongestDistance(it.position) } ?: return false
+        return handler.webWalkTo(next.position, SIGHT, bank = BankAccess.NONE, fallback = false)
     }
 
     override suspend fun onAssignFocus(newFocus: GroundItem): Boolean {

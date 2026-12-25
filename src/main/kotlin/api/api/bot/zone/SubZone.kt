@@ -504,6 +504,15 @@ enum class SubZone(
         parent = { VARROCK }),
 
     /**
+     * The two spawns of red spiders' eggs in the west of the Varrock Sewers, among nine deadly red spiders.
+     */
+    VARROCK_SEWERS_SPIDER_EGGS(
+        inside = Position(3178, 9881),
+        entrance = VARROCK_SEWERS.entrance,
+        area = SimpleBoxArea.of(3172, 9876, 3184, 9886, 0),
+        parent = { VARROCK }),
+
+    /**
      * Slayer rooms with walkable arrivals and separately verified spawn groups.
      */
     EVIL_CHICKEN_ADULT_DRAGONS(
@@ -1888,11 +1897,11 @@ enum class SubZone(
         parent = { FALADOR }),
 
     /**
-     * Two mainland snape grass spawns west of the Crafting Guild cow field.
+     * The three mainland snape grass spawns: two west of the Crafting Guild cow field, and one in its south.
      */
     CRAFTING_GUILD_SNAPE_GRASS(
         inside = Position(2906, 3296),
-        area = SimpleBoxArea.of(2903, 3292, 2910, 3300),
+        area = SimpleBoxArea.of(2903, 3272, 2919, 3300),
         parent = { FALADOR }),
 
     /**
@@ -3335,12 +3344,54 @@ enum class SubZone(
         parent = { RELLEKKA }),
 
     /**
-     * Six walkable snape grass spawns near Jarvald's landing on Waterbirth Island.
+     * Seven walkable snape grass spawns near Jarvald's landing on Waterbirth Island.
      */
     WATERBIRTH_SNAPE_GRASS(
         inside = Position(2546, 3763),
-        area = SimpleBoxArea.of(2539, 3750, 2554, 3766, 0),
+        area = SimpleBoxArea.of(2531, 3750, 2554, 3766, 0),
         parent = { RELLEKKA }),
+
+    /**
+     * Six snape grass spawns in the north west of Waterbirth Island, between two sleeping rock crabs.
+     */
+    WATERBIRTH_SNAPE_GRASS_NORTH_WEST(
+        inside = Position(2504, 3756),
+        area = SimpleBoxArea.of(2499, 3750, 2507, 3761, 0),
+        parent = { RELLEKKA }),
+
+    /**
+     * Three snape grass spawns in the south west of Waterbirth Island. A hobgoblin of level 28 hunts there. The five
+     * spawns around it lie beyond the edge of the cliff, where nobody can walk.
+     */
+    WATERBIRTH_SNAPE_GRASS_SOUTH_WEST(
+        inside = Position(2502, 3728),
+        area = SimpleBoxArea.of(2501, 3724, 2504, 3731, 0),
+        parent = { RELLEKKA }),
+
+    /**
+     * Four snape grass spawns in the middle of Waterbirth Island. A hobgoblin of level 28 hunts there.
+     */
+    WATERBIRTH_SNAPE_GRASS_MIDDLE(
+        inside = Position(2528, 3743),
+        area = SimpleBoxArea.of(2523, 3733, 2533, 3753, 0),
+        parent = { RELLEKKA }),
+
+    /**
+     * The six spawns of red spiders' eggs in the nest north of Isafdar, among ten deadly red spiders. Bots come through
+     * the gate of Arandar and bank in Ardougne, because no way leads to the bank of Lletya.
+     */
+    ISAFDAR_SPIDER_NEST(
+        inside = Position(2341, 3312),
+        area = SimpleBoxArea.of(2335, 3308, 2347, 3317, 0),
+        parent = { ARDOUGNE }),
+
+    /**
+     * The white berries in the woods of Isafdar, which grow back within six seconds. Only rabbits and birds live there.
+     */
+    ISAFDAR_WHITE_BERRIES(
+        inside = Position(2262, 3167),
+        area = SimpleBoxArea.of(2259, 3165, 2265, 3171, 0),
+        parent = { ARDOUGNE }),
 
     /**
      * The western Waterfall Dungeon chamber, containing three fire giants. Its arrival remains in this room.

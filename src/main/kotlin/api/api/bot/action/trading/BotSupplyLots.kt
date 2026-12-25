@@ -1,6 +1,7 @@
 package api.bot.action.trading
 
 import engine.bot.coordinator.skill.ProductionCatalogue
+import game.skill.farming.herb.HerbSeed
 
 /**
  * Sizes ordinary market lots for repeatable skilling materials from expected turnover and actual demand.
@@ -19,6 +20,11 @@ internal object BotSupplyLots {
      */
     private const val HERBLORE_LOT = 5
 
+    /**
+     * The smallest lot of herb seeds. One seed fills a patch, and most owners have no more than that.
+     */
+    private const val HERB_SEED_LOT = 1
+
     private val inputs by lazy { ProductionCatalogue.entries.flatMap { it.inputs }.toSet() }
 
     fun isSupply(id: Int): Boolean = BotTradeSelection.supplyPriority(id) == 2 || id in inputs
@@ -26,7 +32,11 @@ internal object BotSupplyLots {
     /**
      * The fewest of an item that are worth listing. Notes count as the item they stand for.
      */
-    fun minimumLot(id: Int): Int = if (id in HerbloreStock) HERBLORE_LOT else ORDINARY_LOT
+    fun minimumLot(id: Int): Int = when {
+        HerbSeed.lookup(id) != null -> HERB_SEED_LOT
+        id in HerbloreStock -> HERBLORE_LOT
+        else -> ORDINARY_LOT
+    }
 
     /**
      * Maximum representable coin payment; actual lot sizes depend on demand, funds and stock.

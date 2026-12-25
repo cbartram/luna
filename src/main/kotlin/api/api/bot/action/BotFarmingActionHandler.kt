@@ -33,7 +33,8 @@ import kotlin.time.Duration.Companion.seconds
 class BotFarmingActionHandler(private val bot: Bot, private val handler: BotActionHandler) {
     companion object {
         /**
-         * Existing farm travel zones with live native leprechaun spawns; no separate route or NPC is created.
+         * Existing farm travel zones with live native leprechaun spawns; no separate route or NPC is created. The one of
+         * Port Phasmatys is left out, because bots find no way to him.
          */
         private val SERVICES = listOf(SubZone.FALADOR_FARM, SubZone.CATHERBY_FARM, SubZone.ARDOUGNE_FARM)
 
@@ -140,7 +141,7 @@ class BotFarmingActionHandler(private val bot: Bot, private val handler: BotActi
                 missing.sumOf { it.amount.toLong() } > bot.inventory.capacity()) return@withTimeoutOrNull false
             if (bot.inventory.computeRemainingSize() < missing.sumOf { it.amount } &&
                 (!handler.banking.travelToBankDepositAll() || !allowed())) return@withTimeoutOrNull false
-            val zone = preferred?.takeIf { leprechaun(it) != null } ?: SERVICES.filter { leprechaun(it) != null }
+            val zone = preferred?.takeIf { it in SERVICES && leprechaun(it) != null } ?: SERVICES.filter { leprechaun(it) != null }
                 .minByOrNull { bot.position.computeLongestDistance(it.inside) } ?: return@withTimeoutOrNull false
             if (!open(zone, true, allowed)) return@withTimeoutOrNull false
             try {
