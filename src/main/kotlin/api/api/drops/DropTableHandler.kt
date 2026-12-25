@@ -49,6 +49,13 @@ object DropTableHandler {
     fun getDropTable(npc: Int): MergedDropTable? = npcIdMap[npc]
 
     /**
+     * Copies which NPC has which drop table, without the tables that belong to a class of NPCs. Game thread only.
+     *
+     * @return The tables by the ids of their NPCs.
+     */
+    fun getNpcDropTables(): Map<Int, MergedDropTable> = HashMap(npcIdMap)
+
+    /**
      * Constructs a generic drop table using a DSL-style builder.
      *
      * @param action The block defining the drop table items.

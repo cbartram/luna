@@ -1,5 +1,6 @@
 import {readAddress} from './address.js';
 import {BotPage} from './bot.js';
+import {DropsPage} from './drops.js';
 import {EconomyPage} from './economy.js';
 import {FleetPage} from './fleet.js';
 import {HealthPage} from './health.js';
@@ -33,6 +34,7 @@ const insightPages = {
   social: new SocialPage(endSession),
   history: new HistoryPage(endSession),
   health: new HealthPage(endSession),
+  drops: new DropsPage(endSession),
   economy: new EconomyPage(endSession),
   item: new ItemPage(endSession),
 };

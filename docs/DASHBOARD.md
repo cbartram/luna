@@ -163,6 +163,28 @@ at a level to see how many bots lack nothing but that one. The closest bots are 
 all. Only levels count here. A bot also needs gear, food and other supplies before it goes. The numbers are the rules of
 `BossReadiness`, and are asked for when the page is opened.
 
+## The drops
+
+`#/drops` shows what every monster drops and how often. The list finds monsters by their name or by what they drop:
+`dragon axe` lists everything that can drop one, with the odds of each. The strongest bosses are at the top. Monsters of
+one name with different drops, such as goblins, are one entry with a button for each kind.
+
+The drops of a monster are icons grouped by rarity, or a table that can be sorted. Always is every kill, Common goes to
+1/25, Uncommon to 1/100, Rare to 1/1,000, and all below is Very rare. What is in a table with a rate of 0 is Turned off.
+Point at an icon for its exact chance and for the kills it takes until half of all players have it. A click on it lists
+every monster that drops the item.
+
+The odds are those of one kill, by a player without a Ring of Wealth. They come from the tables that the server rolls on
+and not from `drops.jsonc`, so they hold what is only decided there: bank notes, chances that add up to more than 1, the
+gem and rare drop tables, and the scrolls of Treasure Trails, which only drop for a player without one. A monster is on the
+page as soon as `DropTableHandler` has a table for it, and nothing else has to be done for new ones. Loot that is not
+in the table of an NPC is not there, such as that of the Barrows chest and the keys for some clues.
+
+**Unique drops** are the items that no other monster has in a table of its own. Bank notes, scrolls and what is on a shared
+table do not count. For some monsters that finds the wrong things, such as the supplies of the Kalphite Queen, so
+`data/game/def/npcs/uniques.jsonc` names theirs instead. Add a monster there only when its unique drops look wrong. The
+server reads the file when it first describes the tables, so a change needs a restart.
+
 ## The pages about the whole world
 
 These pages also know the bots that are offline. Their saves are read once after a start, and a bot is updated when it logs
@@ -407,6 +429,7 @@ Answers are JSON with camelCase names. An error is `{"error": "<what went wrong>
 | `GET /api/population` | Yes | Every bot with its levels, wealth and personality, offline ones included |
 | `GET /api/social` | Yes | The `people` that bots feel something about, and the `ties` between them by their places in that list |
 | `GET /api/boss-readiness` | Yes | How many bots have the levels for each boss |
+| `GET /api/drops` | Yes | What every monster drops and how often, about 600 KB. It only changes when the server starts |
 | `GET /api/history` | Yes | The last 24 hours in steps of 5 minutes, or with `?hours=168` the last 7 days in steps of 30 |
 | `GET /api/bot-health` | Yes | What goes wrong with the bots. `/api/health` only says that the listener runs |
 | `GET /api/economy` | Yes | Prices, trades and wealth of the last 24 hours, or of 7 days with `?hours=168` |
@@ -425,8 +448,8 @@ Answers are JSON with camelCase names. An error is `{"error": "<what went wrong>
 | `GET /api/map/{file}` | Yes | One of those images, a PNG. Its name changes with its content, so browsers keep it for good |
 
 Every other path is a page from `src/main/resources/dashboard`. The KDoc of `PopulationSnapshot`, `SocialSnapshot`,
-`BossReadinessSnapshot`, `HistorySnapshot`, `HealthSnapshot`, `EconomySnapshot` and `MarketItemSnapshot` shows the JSON of those routes.
-The routes of the exchange are described here.
+`BossReadinessSnapshot`, `DropsSnapshot`, `HistorySnapshot`, `HealthSnapshot`, `EconomySnapshot` and
+`MarketItemSnapshot` shows the JSON of those routes. The routes of the exchange are described here.
 
 ### The fleet
 

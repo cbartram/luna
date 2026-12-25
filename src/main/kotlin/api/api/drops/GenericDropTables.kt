@@ -91,7 +91,7 @@ object GenericDropTables {
      * @param chance Chance to roll on this table.
      * @param rowBonus Enables RoW effects programmatically.
      */
-    fun gemDropTable(chance: Double = ALWAYS, rowBonus: Boolean = false): DropTable {
+    fun gemDropTable(chance: Double = ALWAYS, rowBonus: Boolean = false): SharedDropTable {
         return DropTableHandler.create {
             nothing(63 of 128)
             "Uncut sapphire" x 1 chance (32 of 128)
@@ -104,7 +104,7 @@ object GenericDropTables {
             985 x 1 chance (1 of 128) // Crystal key half.
             987 x 1 chance (1 of 128) // Crystal key half.
         }.table {
-            object : DropTable(chance) {
+            object : SharedDropTable("Gem drop table", chance) {
                 override fun computeTable(mob: Mob?, source: Entity?): DropTableItemList {
                     var table: DropTableItemList = table
                     var wearingRow = false
@@ -124,6 +124,9 @@ object GenericDropTables {
 
                 override fun computePossibleItems(): DropTableItemList = table +
                         megaRareDropTable().computePossibleItems()
+
+                override fun computeLists() = listOf((127 of 128) to table,
+                                                     (1 of 128) to megaRareDropTable().computePossibleItems())
             }
         }
     }
@@ -134,7 +137,7 @@ object GenericDropTables {
      * @param chance Chance to roll on this table.
      * @param rowBonus Enables RoW effects programmatically.
      */
-    fun rareDropTable(chance: Double = ALWAYS, rowBonus: Boolean = false): DropTable {
+    fun rareDropTable(chance: Double = ALWAYS, rowBonus: Boolean = false): SharedDropTable {
         return DropTableHandler.create {
             // Out of the 93 rolls of 128 that select neither the gem nor the mega rare drop table.
             "Nature rune" x 67 chance (3 of 93)
@@ -158,7 +161,7 @@ object GenericDropTables {
                 "Silver ore" x 100 chance (2 of 93)
             }
         }.table {
-            object : DropTable(chance) {
+            object : SharedDropTable("Rare drop table", chance) {
                 override fun computeTable(mob: Mob?, source: Entity?): DropTableItemList {
                     val roll = rand().nextInt(128)
                     return when {
@@ -170,6 +173,10 @@ object GenericDropTables {
 
                 override fun computePossibleItems(): DropTableItemList = table +
                         gemDropTable().computePossibleItems() + megaRareDropTable().computePossibleItems()
+
+                override fun computeLists() = listOf((93 of 128) to table,
+                                                     (15 of 128) to megaRareDropTable().computePossibleItems()) +
+                        gemDropTable().computeLists().map { (picked, items) -> picked * (20 of 128) to items }
             }
         }
     }
@@ -180,14 +187,14 @@ object GenericDropTables {
      * @param chance Chance to roll on this table.
      * @param rowBonus Enables RoW effects programmatically.
      */
-    fun megaRareDropTable(chance: Double = ALWAYS, rowBonus: Boolean = false): DropTable {
+    fun megaRareDropTable(chance: Double = ALWAYS, rowBonus: Boolean = false): SharedDropTable {
         return DropTableHandler.create {
             nothing(113 of 128)
             "Rune spear" x 1 chance (8 of 128)
             "Shield left half" x 1 chance (4 of 128)
             "Dragon spear" x 1 chance (3 of 128)
         }.table {
-            object : DropTable(chance) {
+            object : SharedDropTable("Mega rare drop table", chance) {
                 override fun computeTable(mob: Mob?, source: Entity?): DropTableItemList {
                     // Filter empty slots if needed and build the table.
                     if ((mob is Player && mob.equipment.contains(2572)) || rowBonus) {
@@ -197,6 +204,8 @@ object GenericDropTables {
                 }
 
                 override fun computePossibleItems(): DropTableItemList = table
+
+                override fun computeLists() = listOf(ALWAYS to table)
             }
         }
     }

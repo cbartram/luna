@@ -5,6 +5,7 @@ const PATHS = {
   home: '/',
   map: '/map',
   bosses: '/bosses',
+  drops: '/drops',
   population: '/population',
   social: '/social',
   history: '/history',

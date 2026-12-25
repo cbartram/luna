@@ -17,6 +17,11 @@
   --hand: #f2a600;
   --buy: #2fc4c4;
   --sell: #c456a8;
+  --always: #8b94a6;
+  --common: #2fa86c;
+  --uncommon: #3a8de0;
+  --rare: #c98500;
+  --very-rare: #d0459a;
   --track: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --lit: color-mix(in srgb, var(--warning) 40%, var(--surface));
   --side: 1.25rem;
@@ -1511,13 +1516,13 @@ progress::-moz-progress-bar {
 }
 
 .icon.missing,
-.slots .name {
+:is(.slots, .drop-tiles) .name {
   display: none;
 }
 
 /* The name stands in for an icon that is not there, and in an empty slot it says what goes there. */
 .slots .empty .name,
-.slots .icon.missing + .name {
+:is(.slots, .drop-tiles) .icon.missing + .name {
   display: -webkit-box;
   overflow: hidden;
   padding: 0 0.15rem;
@@ -3867,5 +3872,413 @@ button.step:focus-visible {
 
   :is(#bot-results, #bot-finished) .grid-frame {
     padding-right: 0.75rem;
+  }
+}
+
+/* What monsters drop. The colors of the rarities are far enough apart for people who see no red or green, and the odds
+   stand beside every one of them. */
+[data-band='always'] {
+  --band: var(--always);
+}
+
+[data-band='common'] {
+  --band: var(--common);
+}
+
+[data-band='uncommon'] {
+  --band: var(--uncommon);
+}
+
+[data-band='rare'] {
+  --band: var(--rare);
+}
+
+[data-band='very-rare'] {
+  --band: var(--very-rare);
+}
+
+[data-band='off'] {
+  --band: var(--line);
+}
+
+.choices [data-band]::before,
+.drop-lanes h4::before,
+#drops-monsters .odds::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--band);
+}
+
+#drops-parts {
+  display: grid;
+  grid-template-columns: 21rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+#drops-monster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+#drops-monster > .panel {
+  scroll-margin-top: 5rem;
+}
+
+/* The list stays beside the monster while that is scrolled. */
+#drops-list {
+  display: flex;
+  position: sticky;
+  top: 4.75rem;
+  flex-direction: column;
+  max-height: calc(100dvh - 9.5rem);
+}
+
+#drops-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--chosen);
+  font-weight: 600;
+}
+
+#drops-item button {
+  flex: none;
+}
+
+#drops-found {
+  margin-bottom: 0.5rem;
+}
+
+#drops-monsters {
+  overflow-y: auto;
+  min-height: 0;
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+#drops-monsters a {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+#drops-monsters a:hover {
+  background: var(--raised);
+}
+
+#drops-monsters [aria-current] {
+  background: var(--chosen);
+}
+
+#drops-monsters .portrait {
+  grid-row: 1 / 3;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+#drops-monsters .name {
+  align-self: end;
+  font-weight: 600;
+}
+
+#drops-monsters .badge {
+  align-self: end;
+}
+
+#drops-monsters .facts {
+  grid-row: 2;
+  grid-column: 2 / 4;
+  align-self: start;
+}
+
+#drops-monsters .found {
+  display: flex;
+  grid-row: 1 / 3;
+  grid-column: 4;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#drops-monsters .found .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+#drops-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+#drops-head .portrait {
+  width: 8rem;
+  height: 8rem;
+}
+
+#drops-head h3 {
+  align-items: center;
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+}
+
+#drops-forms {
+  width: fit-content;
+  margin-top: 0.6rem;
+  list-style: none;
+}
+
+#drops-forms a {
+  display: block;
+  padding: 0.28rem 0.7rem;
+  border-radius: 0.45rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+#drops-forms a:hover {
+  background: var(--raised);
+}
+
+#drops-forms [aria-current] {
+  background: var(--chosen);
+  font-weight: 600;
+}
+
+#drops-uniques {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+#drops-uniques button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.15rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.9rem 0.6rem 0.75rem;
+  border-top: 3px solid var(--band);
+  background: radial-gradient(circle at 50% 2.75rem, color-mix(in srgb, var(--band) 22%, var(--well)), var(--well) 5rem);
+}
+
+#drops-uniques .icon {
+  width: 64px;
+  height: 64px;
+}
+
+#drops-uniques .name {
+  font-weight: 650;
+}
+
+#drops-uniques .odds {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.drops-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.drop-lanes h4 {
+  align-items: center;
+  margin: 1rem 0 0.4rem;
+}
+
+.drop-lanes section:first-child h4 {
+  margin-top: 0;
+}
+
+.drop-lanes h4 .name {
+  margin-right: 0.6rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.drop-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.drop-tiles button {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  align-content: end;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: 4.6rem;
+  padding: 1rem 0.2rem 0.25rem;
+  border-color: transparent;
+  border-bottom: 3px solid var(--band);
+  background: var(--slot);
+}
+
+:is(#drops-uniques, .drop-tiles) button:hover {
+  border-color: #5b6681;
+  border-bottom-color: var(--band);
+}
+
+#drops-uniques button:hover {
+  border-top-color: var(--band);
+  border-bottom-color: #5b6681;
+}
+
+:is(#drops-uniques, .drop-tiles) button[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+
+/* The amount has the color that the game gives to it on a stack. */
+.drop-tiles .amount {
+  position: absolute;
+  top: 1px;
+  left: 5px;
+  color: #ffff00;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-shadow: 1px 1px 0 #000000, 0 0 2px #000000;
+  white-space: nowrap;
+}
+
+.drop-tiles .odds {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rarity {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.rarity .track {
+  overflow: hidden;
+  width: 6rem;
+  height: 0.4rem;
+  border-radius: 0.2rem;
+  background: var(--slot);
+}
+
+.rarity .fill {
+  display: block;
+  height: 100%;
+  border-radius: 0.2rem;
+  background: var(--band);
+}
+
+.rarity .odds {
+  min-width: 4rem;
+}
+
+.shared-drops {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+.shared-drops summary {
+  cursor: pointer;
+}
+
+.shared-drops summary .name {
+  margin-right: 0.6rem;
+  font-weight: 600;
+}
+
+.shared-drops[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+#drops-monster .grid-frame {
+  max-height: none;
+}
+
+#drops-monster .grid .named {
+  min-width: 13rem;
+}
+
+#drops-monster .item-name :is(.soft, .badge) {
+  flex: none;
+}
+
+@media (max-width: 60rem) {
+  #drops-parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #drops-list {
+    position: static;
+    max-height: 24rem;
+  }
+
+  #drops-monster > .panel {
+    scroll-margin-top: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  #drops-head .portrait {
+    align-self: start;
+    width: 5rem;
+    height: 5rem;
+  }
+
+  #drops-uniques {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The odds need the room, so the bar is a dot with the color. */
+  .rarity .track {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+  }
+
+  .rarity .fill {
+    width: 100% !important;
+  }
+
+  .rarity .odds {
+    min-width: 3rem;
+  }
+
+  #drops-monster .grid .named {
+    min-width: 11.5rem;
+  }
+
+  #drops-monster .grid :is(th, td) {
+    padding-inline: 0.35rem;
   }
 }

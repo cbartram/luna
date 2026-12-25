@@ -35,6 +35,7 @@
         <a href="#/" id="to-fleet">Home</a>
         <a href="#/map" id="to-map">Map</a>
         <a href="#/bosses" id="to-bosses">Bosses</a>
+        <a href="#/drops">Drops</a>
         <a href="#/population">Population</a>
         <a href="#/social">Social</a>
         <a href="#/history">History</a>
@@ -117,6 +118,55 @@
         <ul id="boss-readiness" aria-labelledby="readiness-title"></ul>
         <p id="no-readiness" hidden>Bots have no fixed levels for this boss.</p>
       </section>
+    </main>
+
+    <main id="drops" class="insight" hidden>
+      <div class="toolbar">
+        <h2 id="drops-summary">Drops</h2>
+        <div class="filters" role="search">
+          <input id="drops-search" type="search" aria-label="Search" placeholder="Monster or item" autocomplete="off"
+                 spellcheck="false">
+          <div id="drops-kinds" class="choices" role="group" aria-label="Which monsters"></div>
+        </div>
+      </div>
+      <div id="drops-parts">
+        <section id="drops-list" class="panel" aria-labelledby="drops-list-title">
+          <h3 id="drops-list-title">Monsters</h3>
+          <div id="drops-item" hidden>
+            <p id="drops-item-name"></p>
+            <button id="drops-any-item" type="button">Show all</button>
+          </div>
+          <p id="drops-found" class="soft" role="status"></p>
+          <ul id="drops-monsters"></ul>
+        </section>
+        <div id="drops-monster">
+          <section id="drops-head" class="panel" aria-labelledby="drops-name">
+            <span class="portrait"></span>
+            <div>
+              <h3><span id="drops-name"></span><span id="drops-boss" class="badge">Boss</span></h3>
+              <p id="drops-facts" class="soft"></p>
+              <p id="drops-ids" class="soft"></p>
+              <ul id="drops-forms" class="choices" aria-label="Levels"></ul>
+            </div>
+          </section>
+          <section class="panel" aria-labelledby="drops-uniques-title">
+            <h3 id="drops-uniques-title">Unique drops<span id="drops-uniques-count" class="figure"></span></h3>
+            <p id="drops-uniques-note" class="soft"></p>
+            <ul id="drops-uniques"></ul>
+          </section>
+          <section class="panel" aria-labelledby="drops-table-title">
+            <h3 id="drops-table-title">Drop table</h3>
+            <p class="soft">Click an item to see every monster that drops it.</p>
+            <div class="drops-choices">
+              <div id="drops-bands" class="choices" role="group" aria-label="Rarity"></div>
+              <div id="drops-views" class="choices" role="group" aria-label="Show as"></div>
+            </div>
+            <div id="drops-own"></div>
+            <p id="drops-none" class="soft" hidden></p>
+            <div id="drops-shared"></div>
+          </section>
+        </div>
+      </div>
     </main>
 
     <main id="population" class="insight" hidden>

@@ -28,6 +28,12 @@ import kotlin.random.Random
  * @author lare96
  */
 object TreasureTrails {
+
+    /**
+     * An NPC of [TrailClues.tierForNpc] drops a scroll once in this many kills, to a player without a trail.
+     */
+    const val SCROLL_ODDS = 128
+
     var Player.trailItem by Attr.int().persist("treasure_trail_item")
     var Player.trailSteps by Attr.int().persist("treasure_trail_steps")
     var Player.trailRevision by Attr.int()
@@ -111,7 +117,7 @@ object TreasureTrails {
             }
         }
         val tier = TrailClues.tierForNpc(npc.id) ?: return dropped
-        if (hasTrail(player) || random(128) != 0) return dropped
+        if (hasTrail(player) || random(SCROLL_ODDS) != 0) return dropped
         newScroll(player, tier, random)?.let {
             world.addItem(it.id, position = npc.position, plr = player)
             dropped += it

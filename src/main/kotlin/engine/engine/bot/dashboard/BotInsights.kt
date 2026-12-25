@@ -1,6 +1,7 @@
 package engine.bot.dashboard
 
 import api.bot.isRealBot
+import api.drops.DropTableHandler
 import engine.exchange.OfferType
 import engine.bot.gear.BotItemTracker.Companion.itemOwnershipRevision
 import engine.exchange.ExchangeOffer
@@ -26,7 +27,7 @@ import java.util.function.Supplier
 
 /**
  * What the bot dashboard tells about the world beyond the bots that are online now: every bot with its levels, who knows
- * whom, how the last days went, what goes wrong, and the economy.
+ * whom, how the last days went, what goes wrong, the economy, and what monsters drop.
  *
  * It follows the world from [start] to [close], also while nobody looks. The game thread only copies what is needed. The
  * rest happens on a thread of its own, which is also the one that writes the history. Every other method is safe to
@@ -79,7 +80,7 @@ class BotInsights @JvmOverloads constructor(private val world: World,
         private const val CLOSE_TIMEOUT_SECONDS = 5L
 
         /**
-         * How many requests about the economy and the exchange may be waiting at once. More are turned away.
+         * How many requests about the economy, the exchange and the drops may be waiting at once. More are turned away.
          */
         const val MOST_WAITING = 32
 
@@ -100,6 +101,11 @@ class BotInsights @JvmOverloads constructor(private val world: World,
     private val health = BotHealth(clock.instant())
 
     private val market = ExchangeSnapshots(economy, ExchangeSnapshots.Companion::itemName)
+
+    /**
+     * Only the [worker] uses it.
+     */
+    private val monsterDrops = MonsterDrops()
 
     /**
      * The experience of each bot at the last sample. Game thread only.
@@ -208,6 +214,14 @@ class BotInsights @JvmOverloads constructor(private val world: World,
      */
     fun health(): CompletableFuture<HealthSnapshot> =
         CompletableFuture.supplyAsync({ health.snapshot(clock.instant()) }, worker)
+
+    /**
+     * What every monster drops and how often.
+     */
+    fun drops(): CompletableFuture<DropsSnapshot> = limited {
+        game.sync(Supplier { DropTableHandler.getNpcDropTables() })
+            .thenApplyAsync({ monsterDrops.snapshot(it, clock.instant()) }, worker)
+    }
 
     /**
      * Prices, trades and wealth.

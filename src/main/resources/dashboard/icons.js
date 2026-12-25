@@ -119,16 +119,17 @@ function addressOfItem({id, amount}) {
 }
 
 /**
- * The picture of a boss, drawn by the server from the game cache.
+ * The picture of an NPC, drawn by the server from the game cache.
  */
-export class BossIcon {
+export class NpcIcon {
 
   /**
    * Whether the picture that was asked for last is not there.
    */
   #failed = false;
 
-  element = create('img', {className: 'boss-icon', width: 128, height: 128, alt: '', hidden: true});
+  // It is only asked for once it is about to be seen, because a list can have hundreds.
+  element = create('img', {className: 'boss-icon', loading: 'lazy', width: 128, height: 128, alt: '', hidden: true});
 
   constructor() {
     this.element.addEventListener('error', () => {
@@ -138,15 +139,13 @@ export class BossIcon {
   }
 
   /**
-   * Shows a boss. Without a picture of it there is nothing, so something else should name it.
+   * Shows an NPC. Without a picture of it there is nothing, so something else should name it.
    *
-   * @param name The name of the boss in the game.
+   * @param id The id of the NPC, or undefined for nothing.
    */
-  show(name) {
+  show(id) {
     const npcs = listing?.npcs;
-    // The game is not consistent about capital letters.
-    const id = Object.entries(npcs?.bosses ?? {}).find(([boss]) => boss.toLowerCase() === name.toLowerCase())?.[1];
-    if (id === undefined) {
+    if (id === undefined || !npcs) {
       this.element.hidden = true;
       return;
     }
@@ -156,6 +155,21 @@ export class BossIcon {
       this.element.src = address;
     }
     this.element.hidden = this.#failed;
+  }
+}
+
+/**
+ * The picture of a boss.
+ */
+export class BossIcon extends NpcIcon {
+
+  /**
+   * @param name The name of the boss in the game.
+   */
+  show(name) {
+    // The game is not consistent about capital letters.
+    super.show(Object.entries(listing?.npcs?.bosses ?? {})
+        .find(([boss]) => boss.toLowerCase() === name.toLowerCase())?.[1]);
   }
 }
 

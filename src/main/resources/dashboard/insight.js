@@ -33,6 +33,11 @@ export async function ask(address) {
 }
 
 /**
+ * How long a page waits at most before it asks again after something went wrong.
+ */
+const RETRY_SECONDS = 60;
+
+/**
  * A page that asks a route when it is opened, and again and again while it is shown. The address holds what somebody
  * chose on it.
  */
@@ -185,6 +190,7 @@ export class InsightPage {
       setText(this.#updated, `Last update ${clock(answer.time)}`);
       this.refresh();
     }
-    this.#timer = setTimeout(() => this.load(), this.#seconds * 1000);
+    const seconds = problem === undefined ? this.#seconds : Math.min(this.#seconds, RETRY_SECONDS);
+    this.#timer = setTimeout(() => this.load(), seconds * 1000);
   }
 }

@@ -15,6 +15,7 @@ import java.util.function.Function;
  *   <li>{@code GET /api/boss-readiness}: how many bots have the levels for each boss.</li>
  *   <li>{@code GET /api/history}: how the last day went, or the last week with {@code ?hours=168}.</li>
  *   <li>{@code GET /api/bot-health}: what goes wrong with the bots.</li>
+ *   <li>{@code GET /api/drops}: what every monster drops and how often.</li>
  *   <li>{@code GET /api/economy}: prices, trades and wealth, for the same times as the history.</li>
  *   <li>{@code GET /api/economy/items}: every item with its price, for the same times.</li>
  *   <li>{@code GET /api/economy/items/<id>}: the prices and trades of one item, for the same times.</li>
@@ -46,6 +47,7 @@ final class InsightRoutes {
         add(router, "/api/boss-readiness", exchange -> insights.bossReadiness());
         add(router, "/api/history", exchange -> insights.history(exchange.queryParameter("hours")));
         add(router, "/api/bot-health", exchange -> insights.health());
+        add(router, "/api/drops", exchange -> insights.drops());
         add(router, "/api/economy", exchange -> insights.economy(exchange.queryParameter("hours")));
         add(router, "/api/economy/items", exchange -> insights.items(exchange.queryParameter("hours")));
         router.signedIn(HttpMethod.GET, "/api/economy/items/{id}", this::item);

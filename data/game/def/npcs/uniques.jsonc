@@ -1,0 +1,76 @@
+[
+  // The drops that a monster is known for, which the Drops page of the bot dashboard shows apart from the others. Only
+  // monsters that need a list of their own are here. For any other the page finds the items that no other monster
+  // drops. "ids" are numbers of the 377 cache and "old_school_ids" those of imported NPCs, as in drops.jsonc. An empty
+  // list means that a monster has no unique drops.
+  {
+    "ids": [50], // King black dragon
+    "items": [
+      1149 // Dragon med helm
+    ]
+  },
+  {
+    "ids": [221], // Black Knight Titan
+    "items": []
+  },
+  {
+    "ids": [1160], // Kalphite Queen
+    "items": [
+      3140, // Dragon chainbody
+      7158 // Dragon 2h sword
+    ]
+  },
+  {
+    "ids": [1624], // Dust devil
+    "items": [
+      3140 // Dragon chainbody
+    ]
+  },
+  {
+    "ids": [2881], // Dagannoth Supreme
+    "items": [
+      6733, // Archers ring
+      6724, // Seercull
+      6739, // Dragon axe
+      6133, // Spined body
+      6135 // Spined chaps
+    ]
+  },
+  {
+    "ids": [2882], // Dagannoth Prime
+    "items": [
+      6731, // Seers ring
+      6562, // Mud battlestaff
+      6739, // Dragon axe
+      6139, // Skeletal top
+      6141 // Skeletal bottoms
+    ]
+  },
+  {
+    "ids": [2883], // Dagannoth Rex
+    "items": [
+      6737, // Berserker ring
+      6735, // Warrior ring
+      6739, // Dragon axe
+      6129, // Rock-shell plate
+      6130 // Rock-shell legs
+    ]
+  },
+  {
+    "ids": [3200], // Chaos Elemental
+    "items": [
+      7158 // Dragon 2h sword
+    ]
+  },
+  {
+    "ids": [3340], // Giant Mole
+    "items": [
+      7416, // Mole claw
+      7418 // Mole skin
+    ]
+  },
+  {
+    "old_school_ids": [7221], // Scurrius
+    "items": []
+  }
+]
