@@ -1,5 +1,6 @@
 package api.bot.action.trading
 
+import api.bot.action.BotExchangeStock
 import game.content.dwarfMulticannon.DwarfMulticannon.CANNONBALL
 
 import api.bot.action.BotPotionTrip
@@ -70,7 +71,9 @@ object BotTradeBuyingPolicy {
      * Resolves a currently eligible offered commodity and its total buying ceiling, not an additional quantity.
      * The trade owner separately caps the deficit by its actual carried cash and receiving capacity.
      */
-    fun demand(bot: Bot, id: Int): WantedItemDefinition? {
+    fun demand(bot: Bot, id: Int): WantedItemDefinition? = wanted(bot, id)?.let { BotExchangeStock.lower(bot, it) }
+
+    private fun wanted(bot: Bot, id: Int): WantedItemDefinition? {
         val definition = ItemDefinition.ALL.get(id).orElse(null) ?: return null
         val base = definition.unnotedId.orElse(id)
         if (base == 995 || !definition.isTradeable || satisfiedEquipment(bot, base)) return null

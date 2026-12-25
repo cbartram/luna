@@ -49,6 +49,11 @@ class BotActionHandler(val bot: Bot) {
     val shop = BotShopActionHandler(bot, this)
 
     /**
+     * Handles the desks of the Grand Exchange and the collection box at banks.
+     */
+    val exchange = BotExchangeActionHandler(bot, this)
+
+    /**
      * Handles equipment actions such as equipping and unequipping items.
      */
     val equipment = BotEquipmentActionHandler(bot, this)

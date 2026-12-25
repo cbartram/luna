@@ -125,6 +125,9 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
     /** The price for each. */
     var price = 0
 
+    /** Why the last request that was refused was refused. Bots read it, as they cannot read the chat. */
+    internal var lastRefusal: ExchangeRefusal? = null
+
     private val position = player.position
 
     private var ended = false
@@ -249,6 +252,7 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
 
                 else -> null
             }
+            if (reason != null) lastRefusal = reason
             if (reason != null && told.add(reason)) player.sendMessage(reason.message)
             if (result is ExchangeResult.Refused && result.reason !in OF_ONE_OFFER) break
         }
@@ -258,7 +262,10 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
     private fun refuse(reason: ExchangeRefusal) = told(ExchangeResult.Refused(reason))
 
     private fun told(result: ExchangeResult): ExchangeResult {
-        if (result is ExchangeResult.Refused) player.sendMessage(result.reason.message)
+        if (result is ExchangeResult.Refused) {
+            lastRefusal = result.reason
+            player.sendMessage(result.reason.message)
+        }
         return result
     }
 

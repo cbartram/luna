@@ -1,5 +1,6 @@
 package game.bot.scripts.trading
 
+import api.bot.action.BotExchangeStock
 import api.bot.isRealBot
 import engine.controllers.Controllers.inWilderness
 
@@ -2745,8 +2746,10 @@ class TradeBotScript(bot: Bot,
      */
     private fun merchantPersonalDemand(id: Int): Int {
         if (BotReusableItems.isReusable(id)) return if (bot.canUseWantedItem(id))
-            BotUtilityPurchases.deficit(bot, id) else 0
-        val wanted = BotTradeIntentions.supplyDemand(bot, id) ?: actionableWants[id] ?: return 0
+            BotExchangeStock.lower(bot, id, BotUtilityPurchases.deficit(bot, id)) else 0
+        // The wants are lowered by what is on its way already, the supply demand is not.
+        val supply = BotTradeIntentions.supplyDemand(bot, id)
+        val wanted = (if (supply != null) BotExchangeStock.lower(bot, supply) else actionableWants[id]) ?: return 0
         if (!bot.canUseWantedItem(id)) return 0
         return (wanted.target.toLong() - bot.totalItemAmount(id)).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
     }

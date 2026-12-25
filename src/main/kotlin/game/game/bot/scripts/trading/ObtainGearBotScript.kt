@@ -1,5 +1,6 @@
 package game.bot.scripts.trading
 
+import api.bot.action.BotExchangeStock
 import api.bot.script.DynamicBotScript
 import api.bot.action.BotSupplySources
 import api.predef.ext.totalItemAmount
@@ -35,7 +36,9 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
         val attempt = wanted.toSet()
         if (stockTarget != null) {
             val id = attempt.singleOrNull() ?: return true
-            val missing = stockTarget - bot.totalItemAmount(id)
+            // What is on its way from the Grand Exchange is not bought at a shop as well.
+            val target = BotExchangeStock.lower(bot, id, stockTarget)
+            val missing = target - bot.totalItemAmount(id)
             val budget = BotGearDemand.equipmentAllowance(bot)
             val ceiling = minOf(budget.toLong(), BotGearDemand.priceCeiling(bot, id))
             if (missing > 0 && ceiling > 0 && BotGearDemand.usableNow(bot, id) &&
@@ -43,7 +46,7 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
                     BotTradeIntentions.hasLiteralSupplyDemand(bot, id))) {
                 val quote = BotSupplySources.reachableQuote(bot, id, missing)
                 if (quote != null && quote.quantity >= missing && quote.maximumUnitPrice <= ceiling &&
-                    quote.totalCoins <= budget) handler.shop.obtainWantedItems(mapOf(id to stockTarget), budget,
+                    quote.totalCoins <= budget) handler.shop.obtainWantedItems(mapOf(id to target), budget,
                     mapOf(id to quote.maximumUnitPrice))
             }
             return true
@@ -51,7 +54,8 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
         val missing = BotGearProgression.refreshUpgrades(bot, attempt)
         if (missing.isNotEmpty()) {
             val targets = BotTradeIntentions.generatedEquipmentTargets(bot)
-            val selected = (targets + missing.filter { BotTradeIntentions.hasLiteralSupplyDemand(bot, it) }).toSet()
+            val selected = (targets + missing.filter { BotTradeIntentions.hasLiteralSupplyDemand(bot, it) })
+                .filter { BotExchangeStock.lower(bot, it, 1) > 0 }.toSet()
             val coins = BotGearDemand.equipmentAllowance(bot)
             val ceilings = selected.mapNotNull { id ->
                 val ceiling = minOf(coins.toLong(), BotGearDemand.priceCeiling(bot, id)).toInt()

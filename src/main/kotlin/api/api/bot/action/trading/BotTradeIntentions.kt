@@ -1,5 +1,6 @@
 package api.bot.action.trading
 
+import api.bot.action.BotExchangeStock
 import api.bot.action.BotCombatActionHandler
 
 import api.bot.script.BotHerbFarmer
@@ -465,7 +466,7 @@ object BotTradeIntentions {
             need != null && !hasLiteralSupplyDemand(bot, id, now) &&
                 (need.selected != id || BotGearDemand.deficit(bot, id) < 1)
         }
-        return result.values.sortedByDescending { it.priority().level }
+        return result.values.mapNotNull { BotExchangeStock.lower(bot, it) }.sortedByDescending { it.priority().level }
     }
 
     /**

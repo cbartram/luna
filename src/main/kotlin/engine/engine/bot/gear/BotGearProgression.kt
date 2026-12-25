@@ -1,5 +1,6 @@
 package engine.bot.gear
 
+import api.bot.action.BotExchangeStock
 import api.attr.Attr
 import api.bot.action.BotSupplySources
 import api.bot.action.trading.BotGearDemand
@@ -66,14 +67,16 @@ object BotGearProgression {
         for ((id, target) in targets.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> {
             BotGearSelector.ALL_GEAR_IDS.value[it.key]?.index == Equipment.WEAPON
         }.thenBy { it.key })) {
-            if (bot.totalItemAmount(id) >= target || !BotGearDemand.usableNow(bot, id)) continue
-            val missing = target - bot.totalItemAmount(id)
+            // What the errand would buy is lowered by what is on its way from the Grand Exchange.
+            val needed = BotExchangeStock.lower(bot, id, target)
+            if (bot.totalItemAmount(id) >= needed || !BotGearDemand.usableNow(bot, id)) continue
+            val missing = needed - bot.totalItemAmount(id)
             val ceiling = minOf(budget.toLong(), BotGearDemand.priceCeiling(bot, id))
             if (ceiling <= 0) continue
             val shop = BotSupplySources.reachableQuote(bot, id, missing)
             if (shop != null && shop.quantity >= missing && shop.maximumUnitPrice <= ceiling &&
                 shop.totalCoins <= budget) return ObtainGearBotScript(bot, listOf(id), target)
-            TradeBotScript.buySpecific(bot, id, target, now + 120_000L,
+            TradeBotScript.buySpecific(bot, id, needed, now + 120_000L,
                 maximumCoins = budget)?.let { return it }
         }
         return fundingErrand()

@@ -48,6 +48,10 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
     /** If the player is being asked whether to sell far below the guide price. */
     private var warned = false
 
+    /** If the question about a low price is on the screen. */
+    internal val isAsking: Boolean
+        get() = warned
+
     /** Changes whenever an earlier number prompt is no longer to be answered. */
     private var generation = 0
 

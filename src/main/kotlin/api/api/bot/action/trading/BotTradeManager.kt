@@ -1,5 +1,6 @@
 package api.bot.action.trading
 
+import api.bot.action.BotExchangeStock
 import api.attr.Attr
 import api.bot.action.trading.BotTradeSpeechPool.BotTradeSpeech
 import api.bot.script.BotHerbalist
@@ -490,8 +491,17 @@ object BotTradeManager {
      */
     private fun computeBuyItems(bot: Bot, priceStrategy: BotTradePrice, purpose: BotTradePurpose,
                                 coins: Long): List<BotTradeItem> {
-        val potionPurchases = BotPotionDemand.purchases(bot, priceStrategy, purpose, coins)
-        val foodPurchases = BotFoodDemand.purchases(bot, priceStrategy, purpose, coins)
+        // What BotTradeIntentions asks for is lowered by what is on its way. These two are not.
+        fun lowered(quotes: List<BotTradeItem>) = quotes.mapNotNull { quote ->
+            val amount = BotExchangeStock.lower(bot, quote.item.id, quote.item.amount)
+            when (amount) {
+                quote.item.amount -> quote
+                0 -> null
+                else -> BotTradeItem(quote.item.withAmount(amount), quote.price, quote.purpose, bot)
+            }
+        }
+        val potionPurchases = lowered(BotPotionDemand.purchases(bot, priceStrategy, purpose, coins))
+        val foodPurchases = lowered(BotFoodDemand.purchases(bot, priceStrategy, purpose, coins))
         if (purpose == BotTradePurpose.SELL || purpose == BotTradePurpose.MERCHANT_SELL) {
             throw IllegalStateException("Must be a valid BUY based purpose.")
         } else if (purpose == BotTradePurpose.MERCHANT_BUY) {

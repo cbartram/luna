@@ -179,6 +179,12 @@ class BotInteractionActionHandler(private val bot: Bot, private val handler: Bot
                                          allowed: () -> Boolean = { true }): Boolean =
         withTimeoutOrNull(timeout) { interact(option, target, local = true, allowed = allowed) } == true
 
+    /** [interactLocally] for a click with a reach of its own, as "Collect" over a bank counter. */
+    internal suspend fun interactLocallyWithin(option: Int, target: Entity, policy: InteractionPolicy?,
+                                               allowed: () -> Boolean): Boolean = withTimeoutOrNull(20.seconds) {
+        interact(option, target, local = true, allowed = allowed, reachPolicy = policy)
+    } == true
+
     /**
      * Reaches a nearby target without opening a web route or assuming it stays in reach after a click.
      *

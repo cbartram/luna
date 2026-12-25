@@ -231,6 +231,12 @@ class ExchangeService internal constructor(
     fun history(account: String): List<FinishedOffer> =
         grandExchange.historyOf(account).filter { store.isSaved(it.offer.id) }
 
+    /** [history] with what is not on the disk yet, for a bot that looks for an offer of its own. */
+    internal fun unsavedHistory(account: String): List<FinishedOffer> = grandExchange.historyOf(account)
+
+    /** The time that offers are dated with, in milliseconds. */
+    internal fun now(): Long = clock.asLong
+
     fun loggedIn(account: String) = grandExchange.loggedIn(account)
 
     /**

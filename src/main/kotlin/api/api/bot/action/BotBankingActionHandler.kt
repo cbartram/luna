@@ -509,6 +509,9 @@ class BotBankingActionHandler(private val bot: Bot, private val handler: BotActi
         }
         bot.naturalDelay()
         if (!ActionSafety.NON_COMBAT.await(bot) || !allowed()) return false
+        // What waits on the Grand Exchange is put in the bank first, so the caller finds it there.
+        handler.exchange.collectAtBank(bank, allowed, local)
+        if (!ActionSafety.NON_COMBAT.await(bot) || !allowed()) return false
         bot.log("Opening bank.")
         val chest = (bank as? GameObject)?.def()?.takeIf(Banking::isBankChest)
         val option = when (bank) {

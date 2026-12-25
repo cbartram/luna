@@ -1,6 +1,10 @@
 package engine.exchange
 
 import api.predef.*
+import game.bot.scripts.ExchangeOrderBotScript
+import game.bot.scripts.ExchangeOrderBotScript.Order
+import io.luna.game.model.Position
+import io.luna.game.model.mob.bot.Bot
 import io.luna.game.event.impl.CommandEvent
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.mob.Player
@@ -83,5 +87,44 @@ cmd("geoffers", RIGHTS_DEV) {
         if (offers.isEmpty()) plr.sendMessage("You have no Grand Exchange offers.")
         offers.forEach { plr.sendMessage(describe(it)) }
         session.close()
+    }
+}
+
+/**
+ * ::gebot <bot_name> <buy|sell> <item id> <quantity> <price>, or abort <slot>, collect, or bank [x y]. Makes one bot
+ * do it on the Grand Exchange now. Underscores stand for the spaces of a name.
+ */
+cmd("gebot", RIGHTS_DEV) {
+    val name = args.getOrNull(0)?.replace('_', ' ')
+    val bot = name?.let { world.players.firstOrNull { it.username.equals(name, ignoreCase = true) } } as? Bot
+    val order = when (args.getOrNull(1)) {
+        "buy", "sell" -> {
+            val item = number(2)
+            val quantity = number(3)
+            val price = number(4)
+            if (item == null || quantity == null || price == null) null
+            else if (args[1] == "buy") Order.Buy(item, quantity, price)
+            else Order.Sell(item, quantity, price)
+        }
+
+        "abort" -> number(2)?.let { Order.Abort(it - 1) }
+        "collect" -> Order.Collect
+        "bank" -> {
+            val x = number(2)
+            val y = number(3)
+            Order.Bank(if (x != null && y != null) Position(x, y) else null)
+        }
+
+        else -> null
+    }
+    when {
+        order == null -> plr.sendMessage(
+            "Use ::gebot <bot_name> <buy|sell> <item id> <quantity> <price>, abort <slot>, collect or bank [x y].")
+
+        bot == null -> plr.sendMessage("There is no bot with that name online.")
+        else -> {
+            bot.scriptStack.pushHead(ExchangeOrderBotScript(bot, order) { plr.sendMessage("${bot.username}: $it") })
+            plr.sendMessage("${bot.username} is on it.")
+        }
     }
 }
