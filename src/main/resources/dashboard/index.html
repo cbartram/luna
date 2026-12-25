@@ -303,27 +303,77 @@
         <h2 id="health-summary">Health</h2>
         <p id="health-since" class="soft"></p>
       </div>
-      <div class="insight-columns">
-        <section class="panel">
-          <h3>Standing still</h3>
-          <p class="soft">For 5 minutes or longer without a step, experience, or an item gained or lost.</p>
-          <div id="standing-kinds" class="choices" role="group" aria-label="Which bots"></div>
-          <div id="standing"></div>
+      <div class="insight-columns lead-left">
+        <section class="panel" id="crowd">
+          <h3>Every bot online</h3>
+          <p id="crowd-share"></p>
+          <ul id="crowd-states"></ul>
+          <div id="crowd-dots" aria-hidden="true"></div>
+          <p id="crowd-none" class="soft" hidden>No bot is online.</p>
         </section>
         <section class="panel">
           <h3>Scripts in a loop</h3>
-          <p class="soft">Started 10 times or more by one bot in 10 minutes. Carrying on after a break does not count.</p>
-          <div id="loops"></div>
+          <p class="soft">One bot started them 10 times or more in 10 minutes. The dial turns once for each start.</p>
+          <ul id="loops"></ul>
+          <p id="loops-none" class="soft" hidden>No script starts over and over.</p>
         </section>
         <section class="panel whole">
-          <h3>Failed trips by destination</h3>
-          <p class="soft">Trips that a bot gave up after every attempt, by region.</p>
-          <div id="failed-trips"></div>
+          <h3>Where it goes wrong <span id="hotspots-figure" class="figure"></span></h3>
+          <div class="hotspot-tools">
+            <div id="hotspot-kinds" class="choices" role="group" aria-label="What went wrong"></div>
+            <div id="hotspot-bands" class="choices" role="group" aria-label="Part of the world"></div>
+          </div>
+          <div class="hotspot-parts">
+            <div class="map-frame">
+              <canvas id="hotspot-map" class="map-canvas" tabindex="0" role="img"
+                      aria-label="Map of where bots stand still and trips fail. The list beside it says the same. The arrow keys move it, plus and minus zoom, and 0 shows everything."></canvas>
+              <div class="zoom" role="group" aria-label="Zoom">
+                <button id="hotspot-zoom-in" type="button" aria-label="Zoom in">+</button>
+                <button id="hotspot-zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+                <button id="hotspot-fit" type="button">All</button>
+              </div>
+              <p id="hotspot-note" class="map-note" hidden>The server has no map images, see docs/DASHBOARD.md.</p>
+              <p id="hotspot-tip" class="map-tip" hidden></p>
+            </div>
+            <div class="hotspot-side">
+              <p id="hotspots-about" class="soft"></p>
+              <ol id="hotspot-list"></ol>
+              <p id="hotspots-none" class="soft" hidden></p>
+            </div>
+          </div>
         </section>
         <section class="panel whole">
           <h3>Trouble by script</h3>
-          <p class="soft">Lines of the decision logs that tell about trouble, by the script that ran.</p>
-          <div id="script-trouble"></div>
+          <p class="soft">The larger a tile, the more lines of the decision logs tell about trouble while the script ran. The
+            brighter, the more of them for each hour that bots ran it.</p>
+          <div id="script-sizes" class="choices" role="group" aria-label="What the size stands for"></div>
+          <div id="script-parts">
+            <div>
+              <div id="script-tiles"><p id="script-calm" class="soft" hidden>No trouble in the last hour.</p></div>
+              <p class="script-key">Lines for each hour it ran</p>
+              <ul id="script-rates" class="script-key"></ul>
+            </div>
+            <div id="script-detail">
+              <h4 id="script-name"></h4>
+              <p id="script-class" class="soft"></p>
+              <dl>
+                <div><dt>Lines</dt><dd id="script-day"></dd></div>
+                <div><dt>In the last hour</dt><dd id="script-hour"></dd></div>
+                <div><dt>For each hour it ran</dt><dd id="script-rate"></dd></div>
+                <div><dt>Starts</dt><dd id="script-starts"></dd></div>
+              </dl>
+              <p id="script-ran" class="soft"></p>
+              <h5>Last line, by <a id="script-bot"></a></h5>
+              <p id="script-line"></p>
+              <h5>Standing still in it now</h5>
+              <ul id="script-standing" class="rows"></ul>
+            </div>
+          </div>
+          <p id="script-none" class="soft" hidden>No bot reported trouble.</p>
+          <details id="script-table" class="chart-table">
+            <summary>Show as table</summary>
+            <div id="script-trouble"></div>
+          </details>
         </section>
       </div>
     </main>

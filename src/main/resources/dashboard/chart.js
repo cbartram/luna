@@ -399,7 +399,10 @@ export class Spark {
   }
 }
 
-function svg(tag, attributes) {
+/**
+ * Creates an element of a drawing with its attributes.
+ */
+export function svg(tag, attributes) {
   const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
   Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
   return element;

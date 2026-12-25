@@ -156,7 +156,8 @@ export class MapView {
    *
    * @param scene What to show. Its `bounds` are the tiles from `minX, minY` to `maxX, maxY` that the map stays on. Its
    *     `images` are drawn over each other, and each has an `image` that has loaded, its `bounds` and its `opacity`. Its
-   *     `markers` each have the `x` and `y` of their tile and a function `draw(context, x, y, radius)`. A function
+   *     `markers` each have the `x` and `y` of their tile and a function `draw(context, x, y, radius)`. One that is
+   *     larger than the others has its own size as `reach`, in pixels from its middle. A function
    *     `under(context, pointOf)`, if there is one, draws below the markers, and `pointOf(x, y)` tells it where the
    *     middle of a tile is on the canvas. With `plain` there is no grid.
    * @param place Where to go, as {@link place} gave it, or undefined to see everything.
@@ -300,7 +301,8 @@ export class MapView {
     const radius = this.#radius;
     for (const marker of markers) {
       const {x, y} = this.#pointOf(marker.x + 0.5, marker.y + 0.5);
-      if (x > -radius && y > -radius && x < this.#width + radius && y < this.#height + radius) {
+      const size = Math.max(radius, marker.reach ?? 0);
+      if (x > -size && y > -size && x < this.#width + size && y < this.#height + size) {
         marker.draw(context, x, y, radius);
       }
     }
@@ -597,15 +599,15 @@ export class MapView {
    * Finds the marker nearest to a point, and every other one on the same tile. A marker may be between two tiles.
    *
    * @param point The point.
-   * @param reach How far away the marker may be, in pixels.
+   * @param reach How far away the marker may be, in pixels, unless it is larger.
    */
   #markersAt(point, reach = REACH) {
     let nearest;
-    let least = reach;
+    let least = Infinity;
     for (const marker of this.#scene.markers) {
       const {x, y} = this.#pointOf(marker.x + 0.5, marker.y + 0.5);
       const distance = Math.hypot(x - point.x, y - point.y);
-      if (distance <= least) {
+      if (distance <= least && distance <= Math.max(reach, marker.reach ?? 0)) {
         nearest = marker;
         least = distance;
       }

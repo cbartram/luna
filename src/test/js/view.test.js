@@ -270,3 +270,14 @@ test('a second finger does not disturb a marker that is dragged', () => {
   assert.deepEqual(held, [[2510, 3500], [2520, 3500], 'dropped']);
   assert.deepEqual(view.place, place);
 });
+
+test('a large marker is hit at its edge, and a small one on it first', () => {
+  const large = {x: 2500, y: 3500, reach: 40, draw: () => {}};
+  const small = {x: 2505, y: 3500, draw: () => {}};
+  open({markers: [large, small]});
+  for (const x of [165, 223, 245]) {
+    canvas.send('pointerdown', 1, x, 148, 'mouse');
+    canvas.send('pointerup', 1, x, 148, 'mouse');
+  }
+  assert.deepEqual(clicks.map(({markers}) => markers), [[large], [small], []]);
+});

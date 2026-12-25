@@ -243,14 +243,24 @@ and its logout is not counted.
 
 `#/health` shows what goes wrong:
 
-* **Standing still** are bots that have not moved, gained experience, or gained or lost an item for 5 minutes. Those that
-  trade or socialize wait for others and have a list of their own.
+* **Every bot online** is one dot for each bot. Lit are those that stand still, those that start a script over and over, and
+  those that wait for others. A bot counts once, by the first of these. A click on the dot of a bot that stands still shows
+  it on the map below. Point at one of the counts to see only its dots.
 * **Scripts in a loop** were started 10 times or more by one bot within 10 minutes. A script that carries on after an
-  interruption was not started again.
-* **Failed trips** are those that a bot gave up after its last attempt, by region of the destination. The link leads to the
-  map.
+  interruption was not started again. The dial of a bot turns as often as its script starts.
+* **Where it goes wrong** is a map with a list beside it. Whatever is chosen in one is marked in the other.
+  * **Standing still** are bots that have not moved, gained experience, or gained or lost an item for 5 minutes. Those that
+    trade or socialize **wait for others** and have a list of their own.
+  * **Failed trips** are those that a bot gave up after its last attempt, by region of the destination. The area of a bubble
+    stands for how many failed. The dashed line of the chosen one begins where the last bot got stuck, if the reason says so.
 * **Trouble by script** counts the lines of the decision logs that the [bot page](#the-decision-log) marks as trouble, by
-  the script that ran, also for each hour that bots ran it.
+  the script that ran. The size of a tile is the number of lines, in the last 24 hours or the last hour, and its color how
+  many there are for each hour that bots ran the script. A click on a tile tells more about it, with the bots that stand
+  still in that script. The table below the tiles has the same numbers.
+
+The last hour is compared with the average of the hours before it once the server has counted for 3 hours. An arrow on a tile
+says that there is at least half as much again, or a third less. The address holds what is chosen, so a link leads to the same
+bot, region or script.
 
 The counts are for the last 24 hours and begin again with a restart. The server reads the logs every 6 seconds. A bot that
 writes more than 100 lines in that time loses some, and the page says how many.

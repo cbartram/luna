@@ -65,7 +65,7 @@ export class BotTip {
     this.#element.classList.remove('pinned');
   }
 
-  #show(bots, {x, y}) {
+  #show(bots, point) {
     const shown = JSON.stringify(bots.map(bot => [bot.username, bot.activity]));
     if (shown !== this.#shown) {
       this.#shown = shown;
@@ -74,13 +74,22 @@ export class BotTip {
           create('a', {href: addressOf(bot.username)}, bot.username),
           create('span', {className: 'soft'}, bot.activity ? label(bot.activity) : 'No activity'))));
     }
-    // It goes to the other side of the pointer where it would leave the map.
-    const {offsetWidth: width, offsetHeight: height, offsetParent: frame} = this.#element;
-    const left = x + 14 + width > frame.clientWidth ? x - 14 - width : x + 14;
-    const top = y + 14 + height > frame.clientHeight ? y - 14 - height : y + 14;
-    this.#element.style.left = `${Math.max(0, left)}px`;
-    this.#element.style.top = `${Math.max(0, top)}px`;
+    putBeside(this.#element, point);
   }
+}
+
+/**
+ * Puts a tip beside the pointer on a map. It goes to the other side where it would leave the map.
+ *
+ * @param element The tip, which stands in the same frame as the map and is not hidden.
+ * @param point Where the pointer is on the map.
+ */
+export function putBeside(element, {x, y}) {
+  const {offsetWidth: width, offsetHeight: height, offsetParent: frame} = element;
+  const left = x + 14 + width > frame.clientWidth ? x - 14 - width : x + 14;
+  const top = y + 14 + height > frame.clientHeight ? y - 14 - height : y + 14;
+  element.style.left = `${Math.max(0, left)}px`;
+  element.style.top = `${Math.max(0, top)}px`;
 }
 
 /**

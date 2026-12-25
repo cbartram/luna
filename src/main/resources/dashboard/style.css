@@ -22,6 +22,10 @@
   --uncommon: #3a8de0;
   --rare: #c98500;
   --very-rare: #d0459a;
+  --stuck: #e2574c;
+  --looping: #12a594;
+  --waiting: #338ced;
+  --trips: #f2a600;
   --track: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --lit: color-mix(in srgb, var(--warning) 40%, var(--surface));
   --side: 1.25rem;
@@ -951,8 +955,8 @@ td .swatch,
   -webkit-tap-highlight-color: transparent;
 }
 
-/* One finger that moves up or down scrolls the page of a bot, like the mouse wheel. Two zoom the map. */
-#bot .map-canvas {
+/* One finger that moves up or down scrolls a page with a map on it, like the mouse wheel. Two zoom the map. */
+:is(#bot, #health) .map-canvas {
   touch-action: pan-y;
 }
 
@@ -3901,6 +3905,18 @@ button.step:focus-visible {
   --band: var(--line);
 }
 
+[data-band='stuck'] {
+  --band: var(--stuck);
+}
+
+[data-band='trips'] {
+  --band: var(--trips);
+}
+
+[data-band='waiting'] {
+  --band: var(--waiting);
+}
+
 .choices [data-band]::before,
 .drop-lanes h4::before,
 #drops-monsters .odds::before {
@@ -4280,5 +4296,517 @@ button.step:focus-visible {
 
   #drops-monster .grid :is(th, td) {
     padding-inline: 0.35rem;
+  }
+}
+
+#crowd,
+#crowd + .panel {
+  align-self: stretch;
+}
+
+#crowd-share {
+  font-size: 2.75rem;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+#crowd-share:not(:empty)::after {
+  margin-left: 0.6rem;
+  color: var(--soft-ink);
+  content: 'are busy';
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+#crowd-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.25rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  color: var(--soft-ink);
+  list-style: none;
+}
+
+#crowd-states li {
+  cursor: default;
+}
+
+#crowd-states strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+#crowd-states .dot {
+  margin-right: 0.45rem;
+  vertical-align: -0.05rem;
+}
+
+[data-state='stuck'] {
+  --state: var(--stuck);
+}
+
+[data-state='looping'] {
+  --state: var(--looping);
+}
+
+[data-state='waiting'] {
+  --state: var(--waiting);
+}
+
+#crowd-dots {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+#crowd .dot {
+  display: inline-block;
+  flex: none;
+  position: relative;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--state, #3a4152);
+}
+
+/* The space between the dots belongs to them, so that the mouse never falls through. */
+#crowd-dots .dot {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 0.15rem solid transparent;
+  background-clip: padding-box;
+  transition: opacity 0.15s, scale 0.15s;
+}
+
+#crowd-dots a.dot {
+  animation: light-up 0.5s ease-out;
+}
+
+#crowd-dots [data-state='stuck']::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--state);
+  content: '';
+  animation: breathe 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+#crowd-dots a.dot:hover {
+  z-index: 1;
+  scale: 1.5;
+}
+
+#crowd:has([data-state='stuck']:is(:hover, :focus-visible)) #crowd-dots .dot:not([data-state='stuck']),
+#crowd:has([data-state='looping']:is(:hover, :focus-visible)) #crowd-dots .dot:not([data-state='looping']),
+#crowd:has([data-state='waiting']:is(:hover, :focus-visible)) #crowd-dots .dot:not([data-state='waiting']),
+#crowd:has(li[data-state='busy']:is(:hover, :focus-visible)) #crowd-dots .dot:not([data-state='busy']) {
+  opacity: 0.3;
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0;
+    scale: 2.5;
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.6;
+  }
+
+  70%,
+  to {
+    opacity: 0;
+    scale: 2.1;
+  }
+}
+
+#loops {
+  display: grid;
+  gap: 0.9rem;
+  overflow-y: auto;
+  max-height: 15rem;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+#loops > li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+#loops ul {
+  padding: 0;
+  color: var(--soft-ink);
+  list-style: none;
+}
+
+.dial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: clip;
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.dial > * {
+  grid-area: 1 / 1;
+}
+
+.dial svg {
+  width: 100%;
+  height: 100%;
+  animation: turn var(--turn) linear infinite;
+}
+
+.dial circle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--looping) 25%, var(--surface));
+  stroke-width: 5;
+}
+
+.dial .hand {
+  stroke: var(--looping);
+  stroke-dasharray: 28 72;
+  stroke-linecap: round;
+}
+
+.dial .count {
+  font-size: 1.125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.hotspot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.hotspot-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  gap: 1rem;
+}
+
+.hotspot-parts .map-frame {
+  height: 36rem;
+}
+
+#hotspot-tip {
+  white-space: pre-line;
+}
+
+.hotspot-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  height: 36rem;
+}
+
+#hotspot-list {
+  overflow-y: auto;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+#hotspot-list li {
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+}
+
+#hotspot-list :is(.pointed, li:hover) {
+  background: var(--raised);
+}
+
+#hotspot-list .chosen {
+  border-color: var(--band);
+  background: color-mix(in srgb, var(--band) 10%, var(--surface));
+}
+
+#hotspot-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+#hotspot-list .name {
+  font-weight: 600;
+}
+
+#hotspot-list .value {
+  font-variant-numeric: tabular-nums;
+}
+
+#hotspot-list .note {
+  grid-column: 1 / -1;
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+}
+
+#hotspot-list .bar {
+  grid-column: 1 / -1;
+  min-width: 3px;
+  height: 3px;
+  margin-top: 0.3rem;
+  border-radius: 2px;
+  background: var(--band);
+  transition: width 0.4s;
+}
+
+#hotspot-list .more {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.1rem 0.6rem 0.6rem;
+}
+
+#hotspot-list .reason,
+#script-line {
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--well);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+}
+
+#hotspot-list .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
+
+#script-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  gap: 1rem;
+}
+
+#script-tiles {
+  position: relative;
+  height: 26rem;
+}
+
+#script-tiles .tile {
+  --tile: var(--slot);
+  position: absolute;
+  min-height: 0;
+  padding: 1px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #ffffff;
+  text-align: left;
+  transition: left 0.5s, top 0.5s, width 0.5s, height 0.5s;
+}
+
+/* The space between the tiles is a part of them, so that the mouse never falls through. */
+.tile .inside {
+  display: block;
+  container-type: size;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tile);
+}
+
+.tile:hover .inside {
+  filter: brightness(1.15);
+}
+
+.tile[aria-pressed='true'] .inside {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+[data-step='0'] {
+  --tile: #70402f !important;
+}
+
+[data-step='1'] {
+  --tile: #944f34 !important;
+}
+
+[data-step='2'] {
+  --tile: #b25b36 !important;
+}
+
+[data-step='3'] {
+  --tile: #df7540 !important;
+}
+
+[data-step='4'] {
+  --tile: #ffa066 !important;
+}
+
+#script-tiles :is([data-step='3'], [data-step='4']) {
+  color: #14171e;
+}
+
+.tile .inside > span {
+  display: none;
+  overflow: hidden;
+  padding: 0 0.45rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (min-width: 3.6rem) and (min-height: 1.5rem) {
+  .tile .inside > .name {
+    display: block;
+    padding-top: 0.25rem;
+    font-weight: 600;
+  }
+}
+
+@container (min-width: 3.6rem) and (min-height: 2.8rem) {
+  .tile .inside > .count {
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@container (min-width: 3.6rem) and (min-height: 4.2rem) {
+  .tile .inside > .trend {
+    display: block;
+    font-size: 0.75rem;
+  }
+}
+
+@container (min-width: 11rem) and (min-height: 7rem) {
+  .tile .inside > .name {
+    padding-top: 0.45rem;
+    font-size: 1.0625rem;
+  }
+
+  .tile .inside > .count {
+    font-size: 1.5rem;
+    font-weight: 650;
+  }
+}
+
+.script-key {
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+}
+
+p.script-key {
+  margin-top: 0.6rem;
+}
+
+ul.script-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch-step {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.4rem;
+  border-radius: 2px;
+  background: var(--tile);
+  vertical-align: -0.1rem;
+}
+
+#script-detail h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+#script-detail h5 {
+  margin: 0.9rem 0 0.3rem;
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+#script-detail dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.9rem 0;
+}
+
+#script-detail dt {
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+}
+
+#script-detail dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+#script-standing .time {
+  margin-left: auto;
+  color: var(--soft-ink);
+}
+
+@media (max-width: 78rem) {
+  .hotspot-parts,
+  #script-parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hotspot-side {
+    height: auto;
+    max-height: 28rem;
+  }
+}
+
+@media (max-width: 60rem) {
+  .hotspot-parts .map-frame {
+    height: 60svh;
+  }
+}
+
+@media (max-width: 40rem) {
+  #crowd-dots .dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-width: 0.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial svg,
+  #crowd-dots .dot,
+  #crowd-dots .dot::after {
+    animation: none !important;
+  }
+
+  #crowd-dots .dot::after {
+    display: none;
+  }
+
+  #script-tiles .tile,
+  #hotspot-list .bar {
+    transition: none;
   }
 }
