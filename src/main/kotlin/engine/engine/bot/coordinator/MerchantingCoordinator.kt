@@ -112,12 +112,15 @@ object MerchantingCoordinator : BotCoordinator {
      */
     @JvmStatic
     fun exchangeErrand(bot: Bot): ExchangeVisitBotScript? {
-        if (!mayUseExchange(bot) || !ActionSafety.NON_COMBAT.allows(bot)) return null
-        val lots = BotExchangeSelling.errand(bot)
-        if (lots.isEmpty()) return null
+        if (!BotExchangeStock.usable(bot) || !ActionSafety.NON_COMBAT.allows(bot)) return null
+        val visit = BotExchangeSelling.errand(bot, short = GoldAcquisitionCoordinator.needsCoins(bot))
+        if (visit.isEmpty()) return null
         BotExchangeSelling.claimStart(bot)
-        return ExchangeVisitBotScript(bot, lots)
+        return script(bot, visit)
     }
+
+    private fun script(bot: Bot, visit: BotExchangeSelling.Visit) =
+        ExchangeVisitBotScript(bot, visit.sales, buys = visit.buys, endings = visit.endings)
 
     private fun nextVisitDelay(bot: Bot): Long = 15 * 60_000L + Math.floorMod(bot.usernameHash, 6 * 60_000L)
 
@@ -143,7 +146,7 @@ object MerchantingCoordinator : BotCoordinator {
      */
     private fun exchangeVisit(bot: Bot): ExchangeVisitBotScript? {
         if (!mayUseExchange(bot)) return null
-        return BotExchangeSelling.plan(bot).takeIf { it.isNotEmpty() }?.let { ExchangeVisitBotScript(bot, it) }
+        return BotExchangeSelling.plan(bot).takeIf { it.isNotEmpty() }?.let { script(bot, it) }
     }
 
     /** A bot that is short of coins sells for coins that it gets at once, and an offer brings none. */

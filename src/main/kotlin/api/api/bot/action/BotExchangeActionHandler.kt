@@ -6,6 +6,7 @@ import api.attr.setValue
 import api.bot.Suspendable.naturalDelay
 import api.bot.Suspendable.naturalMicroDelay
 import api.bot.Suspendable.waitFor
+import api.bot.action.trading.BotExchangeKeep
 import api.bot.script.BotScript.ActionSafety
 import engine.controllers.Controllers.inWilderness
 import api.bot.webwalk.plan.BankAccess
@@ -205,14 +206,15 @@ class BotExchangeActionHandler(private val bot: Bot, private val handler: BotAct
     }
 
     /**
-     * The offer of a sale that was cut off before its answer, if it was placed. The saved order is forgotten either way,
-     * so that it cannot answer a later order with an old offer.
+     * The offer of an order that was cut off before its answer, if it was placed. The saved order is forgotten either
+     * way, so that it cannot answer a later order with an old offer.
      */
-    internal fun settleSavedSale(): ExchangeOffer? {
+    internal fun settleSavedOrder(): ExchangeOffer? {
         val saved = bot.exchangeOrder.split(' ')
-        if (saved.size != 6 || saved[0] != OfferType.SELL.name) return null
+        if (saved.size != 6) return null
+        val type = OfferType.entries.find { it.name == saved[0] } ?: return null
         val (item, quantity, price) = saved.subList(1, 4).map { it.toIntOrNull() ?: return null }
-        val answer = placedBefore(OfferType.SELL, item, quantity, price) as? BotExchangeResult.Placed
+        val answer = placedBefore(type, item, quantity, price) as? BotExchangeResult.Placed
         bot.exchangeOrder = ""
         return answer?.offer
     }
@@ -340,6 +342,11 @@ class BotExchangeActionHandler(private val bot: Bot, private val handler: BotAct
         val before = owned()
         val result = ask(session, click) { owned() != before }
         val gained = owned().mapValues { (id, amount) -> amount - before.getValue(id) }.filterValues { it > 0 }
+        // What was bought stays off the exchange for a while. What an ended sale gives back was not bought.
+        for (offer in waiting) {
+            if (offer.type == OfferType.BUY && offer.readyItems > 0 &&
+                (offer.itemId in gained || noted(offer.itemId) in gained)) BotExchangeKeep.bought(bot, offer.itemId)
+        }
         return if (gained.isEmpty()) result else BotExchangeResult.Collected(gained)
     }
 

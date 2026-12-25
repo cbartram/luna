@@ -200,7 +200,10 @@
     // with this chance. At 0 no bot goes.
     "bot_share": 0.5,
     // What a lot has to be worth, at the price that is asked, for a bot to offer it.
-    "bot_min_offer": 100
+    "bot_min_offer": 100,
+    // From 0 to 1. The part of its coins that a bot can have in its buy offers. A tenth of its coins and at least 1,000
+    // never go into one. At 0 no bot offers to buy.
+    "bot_buy_share": 0.5
   },
   // A web page for admins that shows what every bot is doing. See docs/DASHBOARD.md.
   "dashboard": {

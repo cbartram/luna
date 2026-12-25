@@ -72,6 +72,7 @@ internal class BotExchangeTest {
     lateinit var folder: Path
 
     private lateinit var server: ExchangeWorld
+    private var sellers = 0
 
     /** Runs [check] as with a cache that has the screens, which the published one does not. */
     private fun withScreens(check: () -> Unit) {
@@ -102,15 +103,27 @@ internal class BotExchangeTest {
         server.settle()
     }
 
+    /** Another account sells [quantity] logs, which fills the buy offers for them. */
+    private fun fill(quantity: Int) {
+        val seller = server.create("seller${++sellers}", listOf(Item(LOGS_NOTE, quantity)))
+        place(seller, OfferType.SELL, quantity, 1)
+        server.settle()
+    }
+
     @Test
-    fun aBuyOfferIsOnItsWayAndNotOwned() = withScreens {
+    fun whatAnOpenBuyOfferBoughtIsOnItsWayAndTheRestIsNot() = withScreens {
         val bot = bot()
         val owned = bot.totalItemAmount(LOGS)
         place(bot, OfferType.BUY, 100, 10)
+        server.settle()
+        assertEquals(0, bot.incomingAmount(LOGS))
 
-        assertEquals(100, bot.incomingAmount(LOGS))
-        assertEquals(100, bot.incomingAmount(LOGS_NOTE))
-        assertEquals(0, bot.heldAmount(LOGS))
+        fill(40)
+
+        assertEquals(40, bot.incomingAmount(LOGS))
+        assertEquals(40, bot.incomingAmount(LOGS_NOTE))
+        // What waits to be collected counts in what the offers hold.
+        assertEquals(40, bot.heldAmount(LOGS))
         assertEquals(owned, bot.totalItemAmount(LOGS))
     }
 
@@ -148,7 +161,9 @@ internal class BotExchangeTest {
     @Test
     fun lowerLeavesWhatIsNotOnItsWay() = withScreens {
         val bot = bot()
-        place(bot, OfferType.BUY, 30, 10)
+        place(bot, OfferType.BUY, 100, 10)
+        assertEquals(100, BotExchangeStock.lower(bot, LOGS, 100))
+        fill(30)
 
         assertEquals(70, BotExchangeStock.lower(bot, LOGS, 100))
         assertEquals(70, BotExchangeStock.lower(bot, LOGS_NOTE, 100))
@@ -167,6 +182,17 @@ internal class BotExchangeTest {
         session.price = 5
         assertTrue(session.confirm() is ExchangeResult.Placed)
         session.close()
+        server.settle()
+        val seller = server.create("cook", List(10) { Item(food) })
+        val sale = server.service.open(seller)
+        sale.setUp(OfferType.SELL)
+        sale.itemId = food
+        sale.quantity = 10
+        sale.price = 1
+        assertTrue(sale.confirm() is ExchangeResult.Placed)
+        sale.close()
+        server.settle()
+        assertEquals(10, bot.incomingAmount(food))
 
         assertEquals(20, BotExchangeStock.lower(bot, food, 20))
         check(bot.bank.add(Item(food)))
@@ -183,14 +209,20 @@ internal class BotExchangeTest {
         assertEquals(200, bought())
         assertEquals(200, asked())
 
-        // A part of it: the rest is bought, and lowered once, not twice.
-        place(bot, OfferType.BUY, 30, 10)
+        // An open offer lowers nothing.
+        place(bot, OfferType.BUY, 150, 10)
+        server.settle()
+        assertEquals(200, bought())
+        assertEquals(200, asked())
+
+        // What it bought of it: the rest is bought, and lowered once, not twice.
+        fill(30)
         assertEquals(170, bought())
         assertEquals(170, asked())
         assertEquals(200, wanted())
 
         // All of it, with the 50 logs that the bot has.
-        place(bot, OfferType.BUY, 120, 10)
+        fill(120)
         assertNull(bought())
         assertNull(asked())
         assertEquals(200, wanted())
@@ -201,6 +233,7 @@ internal class BotExchangeTest {
         val bot = bot()
         stockLogs()
         place(bot, OfferType.BUY, 500, 10)
+        fill(500)
 
         assertEquals(100, BotSupplySources.quote(bot, LOGS, 100)!!.quantity)
         assertEquals(100, BotSupplyPurchase(bot, bot.actionHandler).shopQuote(LOGS, 100)!!.item.amount)
@@ -211,10 +244,14 @@ internal class BotExchangeTest {
         val bot = bot()
         place(bot, OfferType.BUY, 100, 10)
         server.service.isEnabled = false
-
         assertFalse(BotExchangeStock.usable(bot))
-        assertEquals(100, bot.incomingAmount(LOGS))
         refusesToStart(bot)
+
+        server.service.isEnabled = true
+        fill(100)
+        server.service.isEnabled = false
+
+        assertEquals(100, bot.incomingAmount(LOGS))
     }
 
     @Test

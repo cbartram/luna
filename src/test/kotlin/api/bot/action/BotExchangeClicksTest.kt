@@ -1,6 +1,8 @@
 package api.bot.action
 
 import api.bot.script.InventoryProductionFixtures
+import api.bot.action.trading.BotExchangeBuying
+import api.bot.action.trading.BotExchangeKeep
 import api.bot.action.trading.BotExchangeSelling
 import api.bot.action.trading.BotExchangeSelling.Lot
 import engine.exchange.Items.FEATHER
@@ -94,6 +96,9 @@ import api.event.Matcher
 internal class BotExchangeClicksTest {
 
     companion object {
+
+        /** An item that the exchange does not list, a member's card of a quest. */
+        private const val UNLISTED = 1
 
         /** Something that does not stack, to take up slots. */
         private const val FILLER = 1205
@@ -968,6 +973,177 @@ internal class BotExchangeClicksTest {
 
     private fun sales() = offers().filter { it.type == OfferType.SELL }.associate { it.itemId to it.quantity }
 
+    /** An offer for logs as a visit plans it, for a saved target of 1,000. */
+    private fun wantsLogs(quantity: Int = 50, price: Int = 20): BotExchangeBuying.Bid {
+        `when`(alice.preferences.explicitWantedItemTargets).thenReturn(mapOf(LOGS to 1_000))
+        return BotExchangeBuying.Bid(LOGS, quantity, price, BotExchangeBuying.Want.SAVED, "item$LOGS", 1_000, 200, 20,
+            null, null)
+    }
+
+    /** Alice with goods and 10,000 coins in the bank. */
+    private fun funded() {
+        stocked()
+        check(alice.bank.add(Item(COINS, 10_000)))
+    }
+
+    private fun buyer(vararg bids: BotExchangeBuying.Bid, endings: List<BotExchangeBuying.Ending> = emptyList()) =
+        ExchangeVisitBotScript(alice, emptyList(), buys = bids.toList(), endings = endings)
+
+    private fun buys() = offers().filter { it.type == OfferType.BUY && it.itemId == LOGS }
+
+    private fun coins() = alice.inventory.computeAmountForId(COINS) + alice.bank.computeAmountForId(COINS)
+
+    @Test
+    fun aVisitOffersToBuyAndSaysWhatForAndWhy() = withDesk {
+        desk()
+        funded()
+        val bid = wantsLogs()
+
+        conserved { buyer(bid).play() }
+
+        assertEquals(50, buys().single().quantity)
+        assertEquals(9_000, coins())
+        logged("for a saved target (has 200, wants 1000). On the exchange, since no shop it can reach sells it.")
+        logged("placed 1 of 1 offer(s): all done")
+    }
+
+    @Test
+    fun aVisitOffersOnlyWhatTheBotCanStillPayAndNothingForAWantThatIsMet() = withDesk {
+        desk()
+        funded()
+        val bid = wantsLogs(quantity = 100, price = 100)
+
+        conserved { buyer(bid).play() }
+        assertEquals(50, buys().single().quantity, "half of 10,000 coins")
+
+        check(alice.bank.add(Item(FEATHER, 1)))
+        conserved { buyer(wantsLogs()).play() }
+        assertEquals(1, buys().size, "it has an offer for this want")
+    }
+
+    @Test
+    fun aRefusedBuyLeavesTheCoins() = withDesk {
+        desk()
+        funded()
+        val bid = wantsLogs().copy(itemId = UNLISTED, key = "item$UNLISTED")
+        `when`(alice.preferences.explicitWantedItemTargets).thenReturn(mapOf(UNLISTED to 100))
+
+        conserved { buyer(bid).play() }
+
+        assertTrue(offers().isEmpty())
+        assertEquals(10_000, coins())
+        logged("NOT_LISTED")
+    }
+
+    @Test
+    fun aBuyWithoutAFreeSlotLeavesTheCoins() = withDesk {
+        funded()
+        var occupied = false
+        desk {
+            if (!occupied) occupy(8)
+            occupied = true
+        }
+        val bid = wantsLogs()
+        // What the eight offers on the way take.
+        check(alice.inventory.add(Item(COINS, 8)))
+
+        conserved { buyer(bid).play() }
+
+        assertTrue(buys().isEmpty())
+        assertEquals(10_000, coins())
+        logged("NO_FREE_SLOT")
+    }
+
+    @Test
+    fun aBuyThatIsStoppedBeforeConfirmIsPlacedOnceWhenTheVisitGoesOn() = withDesk {
+        desk()
+        funded()
+        val script = buyer(wantsLogs())
+        lateinit var job: Job
+        afterClick = {
+            if (it == "detail.setup.quantity_type") {
+                afterClick = {}
+                frozen = true
+                job.cancel()
+            }
+        }
+        job = launch(start = CoroutineStart.LAZY) { script.play() }
+        job.start()
+        job.join()
+        frozen = false
+        assertTrue(buys().isEmpty())
+        assertEquals(10_000, coins())
+
+        conserved { script.play(resumed = true) }
+
+        assertEquals(1, buys().size)
+        assertEquals(9_000, coins())
+    }
+
+    @Test
+    fun aBuyThatIsStoppedAfterConfirmIsNotPlacedTwice() = withDesk {
+        desk()
+        funded()
+        val script = buyer(wantsLogs())
+        lateinit var job: Job
+        afterClick = {
+            if (it == "detail.confirm.confirm") {
+                afterClick = {}
+                frozen = true
+                job.cancel()
+            }
+        }
+        job = launch(start = CoroutineStart.LAZY) { script.play() }
+        job.start()
+        job.join()
+        frozen = false
+        assertEquals(1, buys().size)
+
+        conserved { script.play(resumed = true) }
+
+        assertEquals(1, buys().size)
+        assertEquals(9_000, coins())
+    }
+
+    @Test
+    fun aBuyThatARestartCutOffIsSettledBeforeAnythingNewAndEndedWhenItsWantIsGone() = withDesk {
+        desk()
+        funded()
+        val bid = wantsLogs()
+        BotExchangeBuying.remember(alice, bid)
+        cutOff { exchange.buy(LOGS, bid.quantity, bid.price) }
+        reload()
+
+        assertEquals(offers().single(), exchange.settleSavedOrder())
+        assertEquals(null, exchange.settleSavedOrder())
+        check(alice.bank.add(Item(LOGS, 1_000)))
+        val ending = BotExchangeBuying.endings(alice, false).single()
+
+        conserved { buyer(endings = listOf(ending)).play() }
+
+        assertTrue(offers().isEmpty(), "ended, and its coins collected")
+        assertEquals(10_000, coins())
+        logged("ended its offer to buy Logs, since it has 1200 of the 1000 it wanted")
+        logged("all done")
+    }
+
+    @Test
+    fun whatWasBoughtIsCollectedKeptOffSaleAndNotOfferedForAgain() = withDesk {
+        desk()
+        stocked()
+        alice.bank.clear()
+        check(alice.bank.add(Item(COINS, 3_000)))
+        conserved { buyer(wantsLogs()).play() }
+        trade(OfferType.SELL, 50, 20)
+        assertEquals(50, buys().single().readyItems)
+
+        conserved { buyer().play() }
+
+        assertEquals(50, inBank(LOGS))
+        assertTrue(offers().isEmpty())
+        assertTrue(LOGS in BotExchangeKeep.recentlyBought(alice))
+    }
+
     @Test
     fun aVisitPlacesAllItsLots() = withDesk {
         desk()
@@ -1175,7 +1351,7 @@ internal class BotExchangeClicksTest {
         session.collectAll(toBank = true)
         session.close()
         server.settle()
-        fun planned(now: Long) = BotExchangeSelling.plan(alice, now, { 1.0 }, { 0.0 }).map { it.itemId }
+        fun planned(now: Long) = BotExchangeSelling.plan(alice, now, { 1.0 }, { 0.0 }).sales.map { it.itemId }
 
         assertEquals(listOf(FEATHER), planned(1_000L))
         // It has had its answer, so it says nothing about later lots.

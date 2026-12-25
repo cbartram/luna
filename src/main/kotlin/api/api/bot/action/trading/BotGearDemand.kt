@@ -135,8 +135,8 @@ object BotGearDemand {
      * Shares the ordinary buying allowance across equipment slots after working supply reserves.
      * A direct trade may already have moved part of the wallet onto the offer screen.
      */
-    fun equipmentAllowance(bot: Bot): Int {
-        val cash = equipmentCash(bot)
+    fun equipmentAllowance(bot: Bot, spent: Long = 0L): Int {
+        val cash = (equipmentCash(bot) - spent).coerceAtLeast(0L)
         val fraction = BotTradeIntentions.budgetFraction(bot, BotTradePurpose.BUY)
         val maximum = (cash * fraction).toLong()
         val now = System.currentTimeMillis()
@@ -211,9 +211,12 @@ object BotGearDemand {
     /**
      * Gives earning activities a reason to fund an obtainable improvement beyond the starter cash threshold.
      * Only active core combat needs count; a settled or already funded upgrade does not prolong the earning goal.
+     *
+     * @param spent Coins that count as gone, to ask if the bot would need funding without them.
      */
     @JvmStatic
-    fun needsFunding(bot: Bot): Boolean {
+    @JvmOverloads
+    fun needsFunding(bot: Bot, spent: Long = 0L): Boolean {
         if (bot.preferences.isSkiller) return false
         val role = "gear:${BotEquipmentPreferences.planningPurpose(bot).name}:"
         val unfunded = current(bot).filter { need ->
@@ -222,7 +225,7 @@ object BotGearDemand {
                 need.selected < 0 && need.alternatives.none { bot.totalItemAmount(it) > 0 }
         }
         if (unfunded.isEmpty()) return false
-        val budget = equipmentAllowance(bot)
+        val budget = equipmentAllowance(bot, spent)
         return unfunded.any { need ->
             need.alternatives.asSequence().filter { usableNow(bot, it) }.map {
                     bot.world.economy.getPrice(it)

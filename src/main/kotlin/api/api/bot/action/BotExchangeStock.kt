@@ -5,8 +5,6 @@ import api.predef.*
 import api.predef.ext.*
 import engine.exchange.ExchangeDesk
 import engine.exchange.ExchangeOffer
-import engine.exchange.OfferState
-import engine.exchange.OfferType
 import game.player.item.consume.food.Food
 import io.luna.game.model.World
 import io.luna.game.model.def.WantedItemDefinition
@@ -18,11 +16,15 @@ import java.lang.ref.WeakReference
  * What a bot has on the Grand Exchange. There are three amounts of an item, and each has its own name:
  *
  * * What the bot **has**, in its inventory, bank and equipment: `totalItemAmount`.
- * * What is **on its way** to it, [incomingAmount]: what its open buy offers still ask for, and what waits to be
- *   collected. It only lowers what the bot still goes to buy for a lasting want, see [lower].
+ * * What is **on its way** to it, [incomingAmount]: what has been bought or given back and waits to be collected. It
+ *   only lowers what the bot still goes to buy for a lasting want, see [lower].
  * * What its offers **hold** or have waiting, [heldAmount]. It counts in the wealth of the bot, beside its coins.
  *
  * The last two are never part of the first, so a want stays until the items have arrived.
+ *
+ * What an open buy offer still asks for is none of these. It is only a hope that somebody sells, so the bot goes on to
+ * buy it where it can. If it gets it elsewhere, the want is gone and [api.bot.action.trading.BotExchangeBuying] ends
+ * the offer.
  *
  * Only real bots with a save trade on the exchange. The amounts count for as long as there are offers, also while the
  * exchange takes no new ones. A bot without offers is not changed by any of this.
@@ -63,11 +65,7 @@ object BotExchangeStock {
         val offers = offers(bot)
         if (offers.isEmpty()) return 0
         val item = unnoted(id)
-        return offers.sumOf {
-            if (it.itemId != item) 0L
-            else it.readyItems.toLong() +
-                if (it.type == OfferType.BUY && it.state == OfferState.OPEN) it.remaining.toLong() else 0L
-        }
+        return offers.sumOf { if (it.itemId == item) it.readyItems.toLong() else 0L }
     }
 
     /** How many of an item are in the offers of the bot or wait there to be collected. */

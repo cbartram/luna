@@ -4,6 +4,9 @@ import api.bot.action.BotExchangeFailure
 import api.bot.action.BotExchangeGoods
 import api.bot.Suspendable.naturalDelay
 import api.bot.action.BotExchangeResult
+import api.bot.action.trading.BotExchangeBuying
+import api.bot.action.trading.BotExchangeBuying.Bid
+import api.bot.action.trading.BotExchangeBuying.Ending
 import api.bot.action.trading.BotExchangeSelling
 import api.bot.action.trading.BotExchangeSelling.Lot
 import api.bot.script.DynamicBotScript
@@ -17,11 +20,15 @@ import io.luna.game.model.mob.varp.PersistentVarp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * A short visit to the Grand Exchange: walk there, take the goods out of the bank as notes, place the offers and leave.
+ * A short visit to the Grand Exchange: walk there, end the buy offers that are over, collect what is ready, take the
+ * goods out of the bank as notes, place the offers to sell and then those to buy, and leave.
+ *
+ * What it buys is checked again at the desks: a want can be met, or the coins spent, on the way there.
  *
  * The lots are chosen before the bot sets off, and are cut to what it can still spare when it arrives. A script that is
  * paused runs again from its start, so the lots that are left stay here, and the order that was asked last is asked
@@ -33,10 +40,17 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @author cbartram
  */
-class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.minutes) : DynamicBotScript(bot) {
+class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.minutes,
+                             buys: List<Bid> = emptyList(), endings: List<Ending> = emptyList()) :
+    DynamicBotScript(bot) {
 
     private val pending = ArrayList(lots)
-    private val planned = lots.size
+    private val bids = ArrayList(buys)
+    private val ending = ArrayList(endings)
+    private val planned = lots.size + buys.size
+    /** If the first bid has been asked for. It is then asked again with the same values. */
+    private var asked = false
+    private var ended = 0
     private val deadline = System.currentTimeMillis() + duration.inWholeMilliseconds
     private var started = 0L
     private var fetched = false
@@ -55,7 +69,8 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
         if (started == 0L) {
             started = System.currentTimeMillis()
             BotExchangeSelling.visiting(bot, started)
-            bot.log("Grand Exchange: going to sell $planned lot(s).")
+            bot.log("Grand Exchange: going to sell ${pending.size} lot(s), offer to buy ${bids.size} and end " +
+                "${ending.size} offer(s).")
         }
         return false
     }
@@ -72,7 +87,7 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
             bot.log("Grand Exchange: the goods that were not offered are still in the inventory.")
         }
         refused?.let { outcome = it }
-        if (outcome == DONE && placed > 0) BotExchangeSelling.visited(bot)
+        if (outcome == DONE && (placed > 0 || ended > 0)) BotExchangeSelling.visited(bot)
         val took = (System.currentTimeMillis() - started) / 1_000
         bot.log("Grand Exchange: visit over after ${took}s, placed $placed of $planned offer(s): $outcome.")
         return true
@@ -84,12 +99,13 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 outcome = "no path to the desks"
                 return
             }
-            cutToSpare()
-            if (pending.isEmpty()) {
-                outcome = "nothing is left to spare"
+            if (!endAndCollect()) return
+            if (pending.isNotEmpty()) cutToSpare()
+            if (pending.isEmpty() && bids.isEmpty()) {
+                outcome = if (ended > 0) DONE else "nothing is left to spare"
                 return
             }
-            if (!fetch()) {
+            if (pending.isNotEmpty() && !fetch()) {
                 outcome = "the goods did not come out of the bank"
                 return
             }
@@ -130,7 +146,120 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 }
             }
         }
-        outcome = DONE
+        if (buy()) outcome = DONE
+    }
+
+    /**
+     * Ends the offers that are over, and collects what any offer has ready, which frees its slot.
+     *
+     * @return If the visit goes on.
+     */
+    private suspend fun endAndCollect(): Boolean {
+        while (ending.isNotEmpty()) {
+            val next = ending.first()
+            val offer = handler.exchange.offers().find { it.id == next.offerId }
+            if (offer == null) {
+                ending.removeAt(0)
+                continue
+            }
+            when (val result = handler.exchange.abort(offer.slot)) {
+                is BotExchangeResult.Finished -> ending.removeAt(0)
+                is BotExchangeResult.Aborted -> {
+                    ending.removeAt(0)
+                    ended++
+                    if (next.givesUp) BotExchangeBuying.giveUp(bot, next.itemId)
+                    bot.log("Grand Exchange: ended its offer to buy ${name(next.itemId)}, since ${next.why}.")
+                }
+                is BotExchangeResult.Failed -> {
+                    // The offer of this slot is another one by now, or gone.
+                    if (result.reason == BotExchangeFailure.NOTHING_TO_DO) {
+                        ending.removeAt(0)
+                        continue
+                    }
+                    if (result.reason != BotExchangeFailure.INTERRUPTED || ++cutOff > 2) {
+                        outcome = result.reason.name
+                        return false
+                    }
+                    delay(3.seconds)
+                }
+                else -> ending.removeAt(0)
+            }
+        }
+        // What was just ended is ready once it is on the disk.
+        repeat(COLLECT_TRIES) {
+            val waiting = handler.exchange.offers().any { it.readyItems > 0 || it.readyCoins > 0 }
+            if (!waiting) return true
+            if (handler.exchange.hasReady()) {
+                handler.exchange.collect()
+                return true
+            }
+            delay(TICK)
+        }
+        return true
+    }
+
+    /**
+     * Places the offers to buy, one after the other.
+     *
+     * @return If it got to the end of them. Otherwise [outcome] says why not.
+     */
+    private suspend fun buy(): Boolean {
+        while (bids.isNotEmpty()) {
+            if (!asked) {
+                val still = BotExchangeBuying.stillWanted(bot, bids.first())
+                if (still == null) {
+                    bot.log("Grand Exchange: does not offer for ${name(bids.first().itemId)} any more.")
+                    bids.removeAt(0)
+                    continue
+                }
+                bids[0] = still
+                BotExchangeBuying.remember(bot, still)
+                asked = true
+            }
+            val bid = bids.first()
+            when (val result = handler.exchange.buy(bid.itemId, bid.quantity, bid.price)) {
+                is BotExchangeResult.Placed -> {
+                    bids.removeAt(0)
+                    asked = false
+                    placed++
+                    log(bid)
+                }
+                is BotExchangeResult.Failed -> when (result.reason) {
+                    BotExchangeFailure.INTERRUPTED -> {
+                        if (++cutOff > 2) {
+                            outcome = "it was cut off"
+                            return false
+                        }
+                        delay(3.seconds)
+                    }
+                    BotExchangeFailure.REFUSED -> {
+                        BotExchangeBuying.forget(bot, bid)
+                        bids.removeAt(0)
+                        asked = false
+                        refused = "${name(bid.itemId)} was refused, ${result.refusal}"
+                        bot.log("Grand Exchange: did not offer for ${name(bid.itemId)}: ${result.refusal}.")
+                    }
+                    else -> {
+                        outcome = result.reason.name
+                        return false
+                    }
+                }
+                else -> {
+                    outcome = "no offer came of it"
+                    return false
+                }
+            }
+        }
+        return true
+    }
+
+    private fun log(bid: Bid) {
+        val shop = bid.shop?.let { "the cheapest shop it can reach asks $it" } ?: "no shop it can reach sells it"
+        val making = bid.making?.let { ", and making one costs it $it" } ?: ""
+        val percent = BotExchangeSelling.priceOffset(bot, bid.itemId).let { if (it > 0) "+$it" else "$it" }
+        bot.log("Grand Exchange: offering to buy ${bid.quantity} x ${name(bid.itemId)} at ${bid.price} coins for " +
+            "${bid.want.label} (has ${bid.owned}, wants ${bid.target}). On the exchange, since $shop$making. " +
+            "Price: guide ${bid.guide}, $percent% for this bot, and no more than the shop or making it.")
     }
 
     /** Takes what changed on the way off the lots: less to spare, a full slot or an offer of the same item. */
@@ -206,5 +335,9 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
 
     private companion object {
         const val DONE = "all done"
+
+        /** How many ticks the visit waits for an ended offer to be ready. */
+        const val COLLECT_TRIES = 10
+        val TICK = 600.milliseconds
     }
 }

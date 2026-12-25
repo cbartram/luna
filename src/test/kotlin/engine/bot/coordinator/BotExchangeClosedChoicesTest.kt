@@ -1,10 +1,15 @@
 package engine.bot.coordinator
 
+import api.bot.action.trading.BotTradeBuyingPolicy
+import api.bot.action.trading.BotTradeIntentions
 import api.bot.script.InventoryProductionFixtures
 import api.predef.world
 import engine.exchange.ExchangeService
+import io.luna.game.model.def.WantedItemDefinition
+import io.luna.game.model.def.WantedItemDefinition.WantedItemPriority
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.economy.WorldEconomy
+import io.luna.game.model.item.shop.ShopManager
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotBrain
 import io.luna.game.model.mob.bot.script.BotScriptStack
@@ -24,7 +29,8 @@ import java.util.concurrent.ThreadLocalRandom
 /**
  * With a closed Grand Exchange, the coordinator and the brain of a bot choose as they did before bots sold there, and
  * draw the same random numbers in the same order. [EXPECTED] was written by this test on the sources without the
- * selling of bots: for each seed what went on the stack, how many numbers were drawn and a hash of their kinds.
+ * selling and buying of bots: for each seed what went on the stack, how many numbers were drawn and a hash of their
+ * kinds, and for a bot with wants also what it shops for.
  *
  * @author cbartram
  */
@@ -34,6 +40,8 @@ internal class BotExchangeClosedChoicesTest {
         private const val SEEDS = 12
         private const val LOGS = 1511
         private const val COINS = 995
+        private const val FEATHERS = 314
+        private const val COAL = 453
 
         private val EXPECTED = listOf(
             "coordinator 1 TradeBotScript/SELL  11 66941479",
@@ -59,7 +67,19 @@ internal class BotExchangeClosedChoicesTest {
             "brain 9 ProgressiveScript  1 -1697992540",
             "brain 10 ProgressiveScript  0 0",
             "brain 11 ProgressiveScript  0 0",
-            "brain 12 ProgressiveScript  1 -1697992540"
+            "brain 12 ProgressiveScript  1 -1697992540",
+            "wanting 1   0 0 [453x5,314x500 500]",
+            "wanting 2   0 0 [453x5,314x500,315x28 500]",
+            "wanting 3   0 0 [453x5,314x500 500]",
+            "wanting 4   0 0 [453x5,314x500,347x28 500]",
+            "wanting 5   0 0 [453x5,314x500 500]",
+            "wanting 6   0 0 [453x5,314x500,315x14 500]",
+            "wanting 7   0 0 [453x5,314x500 500]",
+            "wanting 8   0 0 [453x5,314x500,315x28 500]",
+            "wanting 9   0 0 [453x5,314x500 500]",
+            "wanting 10   0 0 [453x5,314x500,319x28 500]",
+            "wanting 11   0 0 [453x5,314x500 500]",
+            "wanting 12   0 0 [453x5,314x500,315x14 500]"
         )
 
         @JvmStatic
@@ -68,6 +88,7 @@ internal class BotExchangeClosedChoicesTest {
     }
 
     private val originalEconomy = world.economy
+    private val originalShops = world.shops
 
     @BeforeEach
     fun closedExchange() {
@@ -78,12 +99,15 @@ internal class BotExchangeClosedChoicesTest {
         `when`(world.economy).thenReturn(economy)
         val exchange = mock(ExchangeService::class.java)
         `when`(world.exchange).thenReturn(exchange)
+        // Other test classes leave shops behind, which would change what a bot can go shopping for.
+        `when`(world.shops).thenReturn(ShopManager())
     }
 
     @AfterEach
     fun restore() {
         `when`(world.economy).thenReturn(originalEconomy)
         `when`(world.exchange).thenReturn(null)
+        `when`(world.shops).thenReturn(originalShops)
     }
 
     /** Every number that the code under test draws comes from [seed], and is noted in [draws]. */
@@ -163,6 +187,28 @@ internal class BotExchangeClosedChoicesTest {
         return "$seed ${pushed(bot)} $failure ${draws.size} ${draws.joinToString(",").hashCode()}"
     }
 
+    /**
+     * A bot with wants of several kinds: what it goes shopping for, and that it makes no errand. What the coordinator
+     * chooses with wants depends on the classes that ran before, so only the bots without any ask it.
+     */
+    private fun wanting(seed: Int): String {
+        var shopping = ""
+        val line = choice(seed) { bot ->
+            // Which equipment a bot would shop for depends on what other test classes have loaded, so it wants none.
+            `when`(bot.preferences.isSkiller).thenReturn(true)
+            `when`(bot.preferences.explicitWantedItemTargets).thenReturn(mapOf(COAL to 5))
+            val coal = WantedItemDefinition(COAL, -1, 5, -1, -1, WantedItemPriority.HIGH,
+                WantedItemDefinition.DEFAULT_TAGS)
+            `when`(bot.preferences.getExplicitWantedItem(COAL)).thenReturn(coal)
+            BotTradeIntentions.recordStockTarget(bot, FEATHERS, 500)
+            BotTradeIntentions.requestFood(bot)
+            shopping = BotTradeIntentions.purchases(bot).joinToString(",") { "${it.id}x${it.target}" } + " " +
+                BotTradeBuyingPolicy.demand(bot, FEATHERS)?.target
+            MerchantingCoordinator.exchangeErrand(bot)?.let { bot.scriptStack.push(it) }
+        }
+        return "$line [$shopping]"
+    }
+
     @Test
     fun aClosedExchangeChangesNoChoiceOfTheCoordinatorOrTheBrain() {
         val choices = (1..SEEDS).map { seed -> "coordinator " + choice(seed) { MerchantingCoordinator.accept(it) } } +
@@ -170,7 +216,8 @@ internal class BotExchangeClosedChoicesTest {
                 "brain " + choice(seed) {
                     BotBrain().process(it)?.accept(it)
                 }
-            }
+            } +
+            (1..SEEDS).map { seed -> "wanting " + wanting(seed) }
 
         assertEquals(EXPECTED, choices)
     }

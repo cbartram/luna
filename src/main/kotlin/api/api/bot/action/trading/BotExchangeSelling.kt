@@ -12,6 +12,7 @@ import game.content.bankPin.bankPin
 import io.luna.Luna
 import io.luna.game.model.EntityState
 import io.luna.game.model.World
+import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.ItemExchangeDefinition
 import io.luna.game.model.item.Item
 import api.predef.*
@@ -20,10 +21,12 @@ import java.lang.ref.WeakReference
 import kotlin.math.roundToLong
 
 /**
- * Decides when a bot sells on the Grand Exchange, what it offers there and for how much.
+ * Decides when a bot visits the Grand Exchange, what it offers to sell there and for how much. What it offers to buy and
+ * which buy offers it ends is up to [BotExchangeBuying].
  *
  * A bot goes when one of its selling visits falls to the exchange, see [plan]. Selling visits are rare for many bots, so
- * between two activities a bot also looks now and then if it has something to bring there, see [errand].
+ * between two activities a bot also looks now and then if it has something to do there, see [errand]. One visit does all
+ * of it: it sells first and keeps at least [BOTH_SLOTS] of its slots for each side that it has something for.
  *
  * What a bot can spare is what [BotTradeManager.computeOfferItems] says, less what [BotExchangeKeep] holds back.
  * Merchants keep their stock for their own trading. There is at most one open sale of an item, so what a bot gathers while one is open waits for its end.
@@ -39,6 +42,16 @@ object BotExchangeSelling {
         val worth: Long get() = quantity.toLong() * price
     }
 
+    /** What one visit does: the lots it sells, the offers to buy that it places and the ones it ends. */
+    data class Visit(val sales: List<Lot> = emptyList(), val buys: List<BotExchangeBuying.Bid> = emptyList(),
+                     val endings: List<BotExchangeBuying.Ending> = emptyList()) {
+        fun isEmpty(): Boolean = sales.isEmpty() && buys.isEmpty() && endings.isEmpty()
+        fun isNotEmpty(): Boolean = !isEmpty()
+    }
+
+    /** How many slots each side gets at least, when the bot has something for it. */
+    private const val BOTH_SLOTS = 2
+
     /** The least time between the starts of two visits of one world, so that bots do not all set off together. */
     private const val START_GAP_MILLIS = 1_000L
 
@@ -53,7 +66,7 @@ object BotExchangeSelling {
     private const val LOGOUT_MARGIN_MILLIS = 10 * 60_000L
 
     /** How far the price of a bot can be from the guide price, in percent. */
-    private const val PRICE_SPREAD = 5
+    internal const val PRICE_SPREAD = 5
 
     /** Over how long the first errands of bots are spread, counted from when each bot is first free for one. */
     private const val ERRAND_SPREAD_MILLIS = 5 * 60_000L
@@ -66,57 +79,68 @@ object BotExchangeSelling {
     private var nextStart = 0L
 
     /**
-     * The lots of a selling visit to the exchange that starts now, or an empty list if this selling visit goes to a
-     * market or a shop.
+     * A selling visit to the exchange that starts now, or an empty one if this selling visit goes to a market or a shop,
+     * which it also does when it has nothing to sell there.
      *
      * @param share The part of the selling visits that goes to the exchange.
      * @param roll A number from 0 up to 1 that decides about this visit.
+     * @param buyShare The part of its coins that a bot can have in buy offers.
      */
     fun plan(bot: Bot, now: Long = System.currentTimeMillis(),
              share: () -> Double = { Luna.settings().exchange().botShare() },
-             roll: () -> Double = Math::random): List<Lot> {
+             roll: () -> Double = Math::random,
+             buyShare: () -> Double = { Luna.settings().exchange().botBuyShare() }): Visit {
         val part = partFor(bot, share)
         // Also no visit for a share that is no number.
-        if (!(part > 0.0)) return emptyList()
+        if (!(part > 0.0)) return Visit()
         if (now < bot.nextExchangeVisit) {
             bot.log("Grand Exchange: selling by hand, the next visit is not due for " +
                 "${(bot.nextExchangeVisit - now) / 1_000}s.")
-            return emptyList()
+            return Visit()
         }
         if (roll() >= part) {
             bot.log("Grand Exchange: selling by hand this time.")
-            return emptyList()
+            return Visit()
         }
         if (now < startAfter(bot)) {
             bot.log("Grand Exchange: selling by hand, another bot has just set off for the desks.")
-            return emptyList()
+            return Visit()
         }
-        return choose(bot, now)
+        return choose(bot, now, buyShare, selling = true)
     }
 
     /**
-     * The lots of a visit that a bot makes by itself before it picks its next activity, or an empty list. It looks about
-     * twice an hour, and goes with the chance of [share].
+     * The visit that a bot makes by itself before it picks its next activity, or an empty one. It looks about twice an
+     * hour, and goes with the chance of [share].
+     *
+     * @param short If the bot is short of coins. Then it only goes to end offers that hold some.
      */
     fun errand(bot: Bot, now: Long = System.currentTimeMillis(),
                share: () -> Double = { Luna.settings().exchange().botShare() },
-               roll: () -> Double = Math::random): List<Lot> {
+               roll: () -> Double = Math::random,
+               buyShare: () -> Double = { Luna.settings().exchange().botBuyShare() },
+               short: Boolean = false): Visit {
         val part = partFor(bot, share)
-        if (!(part > 0.0)) return emptyList()
+        if (!(part > 0.0)) return Visit()
         if (bot.nextExchangeErrand == 0L) {
             bot.nextExchangeErrand = now + Math.floorMod(bot.usernameHash, ERRAND_SPREAD_MILLIS)
         }
-        if (now < bot.nextExchangeErrand || now < bot.nextExchangeVisit || leavingSoon(bot, now)) return emptyList()
+        if (now < bot.nextExchangeErrand || now < bot.nextExchangeVisit || leavingSoon(bot, now)) return Visit()
         // Nothing is decided while another bot has just set off: it asks again before its next activity.
-        if (now < startAfter(bot)) return emptyList()
+        if (now < startAfter(bot)) return Visit()
+        if (short) {
+            val visit = Visit(endings = BotExchangeBuying.endings(bot, true, now))
+            bot.nextExchangeErrand = now + if (visit.isEmpty()) EMPTY_MILLIS else VISIT_MILLIS
+            return visit
+        }
         if (roll() >= part) {
             bot.log("Grand Exchange: no errand to the desks this time.")
             bot.nextExchangeErrand = now + VISIT_MILLIS
-            return emptyList()
+            return Visit()
         }
-        val lots = choose(bot, now)
-        bot.nextExchangeErrand = now + if (lots.isEmpty()) EMPTY_MILLIS else VISIT_MILLIS
-        return lots
+        val visit = choose(bot, now, buyShare)
+        bot.nextExchangeErrand = now + if (visit.isEmpty()) EMPTY_MILLIS else VISIT_MILLIS
+        return visit
     }
 
     /** A visit of this bot sets off now, so the next one of this world waits a moment. */
@@ -146,17 +170,44 @@ object BotExchangeSelling {
         return share()
     }
 
-    /** The lots for a bot that wants to go now. */
-    private fun choose(bot: Bot, now: Long): List<Lot> {
-        // A sale that was cut off is settled first. Its item is left out, also if its offer has finished since.
-        val answered = BotExchangeActionHandler(bot, bot.actionHandler).settleSavedSale()
-        val lots = lots(bot, except = setOfNotNull(answered?.itemId))
-        if (lots.isEmpty()) {
-            bot.log("Grand Exchange: not going, " + if (freeSlots(bot) < 1) "all offer slots are in use." else
-                "nothing to spare that it takes and that is worth ${Luna.settings().exchange().botMinOffer()} coins.")
+    /**
+     * The visit of a bot that wants to go now.
+     *
+     * @param selling If this is a selling visit. It is then empty unless it sells something, and it takes at least one
+     * free slot for that.
+     */
+    private fun choose(bot: Bot, now: Long, buyShare: () -> Double, selling: Boolean = false): Visit {
+        // An order that was cut off is settled first. Its item is left out, also if its offer has finished since.
+        val answered = BotExchangeActionHandler(bot, bot.actionHandler).settleSavedOrder()
+        val except = setOfNotNull(answered?.itemId)
+        BotExchangeBuying.prune(bot)
+        val spare by lazy { lots(bot, most = Int.MAX_VALUE, except = except) }
+        // Nothing else is worked out, and no wait is set for the errands, when a selling visit has nothing to sell.
+        if (selling && spare.isEmpty()) {
+            bot.log("Grand Exchange: selling by hand, nothing to spare that it takes.")
+            return Visit()
+        }
+        val endings = BotExchangeBuying.endings(bot, false, now)
+        val ended = endings.mapTo(HashSet()) { it.offerId }
+        // The visit collects what has ended, so only the offers that stay take up slots.
+        val staying = BotExchangeStock.offers(bot).filter { it.state == OfferState.OPEN && it.id !in ended }
+        val free = (minOf(SLOTS, Luna.settings().exchange().slots()) - staying.size).coerceAtLeast(0)
+        val lots = if (free < 1) emptyList() else spare
+        val bids = BotExchangeBuying.bids(bot, free, except + lots.map { it.itemId }, now, buyShare())
+        val buying = staying.count { it.type == OfferType.BUY }
+        val onSale = staying.size - buying
+        var forBuys = (minOf(BOTH_SLOTS, buying + bids.size) - buying).coerceAtLeast(0)
+        if (selling) forBuys = forBuys.coerceAtMost((free - 1).coerceAtLeast(0))
+        val forSales = (minOf(BOTH_SLOTS, onSale + lots.size) - onSale).coerceAtLeast(0)
+        val sales = lots.take(minOf(free, maxOf(free - forBuys, forSales)))
+        val visit = Visit(sales, bids.take(free - sales.size), endings)
+        if (visit.isEmpty()) {
+            bot.log("Grand Exchange: not going, " + if (free < 1) "all offer slots are in use." else
+                "nothing to spare that it takes and that is worth ${Luna.settings().exchange().botMinOffer()} " +
+                    "coins, and nothing to offer for.")
             wait(bot, now, EMPTY_MILLIS)
         }
-        return lots
+        return visit
     }
 
     /** The lots that the bot can offer now, the most valuable first, at most [most] and none of the items [except]. */
@@ -164,13 +215,14 @@ object BotExchangeSelling {
              except: Set<Int> = emptySet()): List<Lot> {
         val offers = BotExchangeStock.offers(bot)
         if (most < 1) return emptyList()
-        val listed = offers.filter { it.type == OfferType.SELL && it.state == OfferState.OPEN }
-            .mapTo(HashSet()) { it.itemId }
+        // An open offer of either kind leaves its item out: the bot does not sell what it offers to buy.
+        val listed = offers.filter { it.state == OfferState.OPEN }.mapTo(HashSet()) { it.itemId }
         listed += except
         val reserve = BotExchangeKeep.reserve(bot)
         return BotTradeManager.computeOfferItems(bot, BotTradePrice.EXACT, BotTradePurpose.SELL).mapNotNull { quote ->
             val id = quote.item.id
-            if (id in listed || !ItemExchangeDefinition.canTrade(id) || bot.incomingAmount(id) > 0) {
+            val item = ItemDefinition.ALL.get(id).map { it.unnotedId.orElse(id) }.orElse(id)
+            if (item in listed || !ItemExchangeDefinition.canTrade(id) || bot.incomingAmount(id) > 0) {
                 return@mapNotNull null
             }
             val guide = bot.world.economy.peekPrice(id)

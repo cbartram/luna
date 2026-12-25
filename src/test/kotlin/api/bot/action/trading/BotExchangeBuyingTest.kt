@@ -1,0 +1,713 @@
+package api.bot.action.trading
+
+import api.bot.action.incomingAmount
+import api.bot.action.trading.BotExchangeBuying.Want
+import api.bot.script.InventoryProductionFixtures
+import api.predef.world
+import com.google.common.collect.Iterators
+import engine.bot.coordinator.GoldAcquisitionCoordinator
+import engine.bot.coordinator.RangedTrainingPlan
+import engine.bot.gear.BotEquipmentPreferences
+import engine.exchange.ExchangeOffersInterface
+import engine.exchange.ExchangeResult
+import engine.exchange.ExchangeWorld
+import engine.exchange.Items
+import engine.exchange.Items.COINS
+import engine.exchange.Items.FEATHER
+import engine.exchange.Items.LOGS
+import engine.exchange.Items.LOGS_NOTE
+import engine.exchange.OfferType
+import game.player.item.consume.food.Food
+import game.player.item.consume.potion.Potion
+import io.luna.game.model.item.Equipment
+import io.luna.game.model.mob.Skill
+import io.luna.game.model.mob.bot.memory.BotMemory
+import io.luna.game.model.mob.bot.memory.BotSupplyMemory.Stock
+import io.luna.game.model.def.ItemDefinition
+import io.luna.game.model.def.WantedItemDefinition
+import io.luna.game.model.def.WantedItemDefinition.WantedItemPriority
+import io.luna.game.model.item.Item
+import io.luna.game.model.mob.attr.AttributeMap
+import io.luna.game.model.item.economy.ItemPriceData
+import io.luna.game.model.item.economy.WorldEconomy
+import io.luna.game.model.item.shop.BuyPolicy
+import io.luna.game.model.item.shop.Currency
+import io.luna.game.model.item.shop.RestockPolicy
+import io.luna.game.model.item.shop.Shop
+import io.luna.game.model.mob.Npc
+import io.luna.game.model.mob.bot.Bot
+import io.luna.util.parser.impl.ImportedWidgets
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.mockito.ArgumentMatchers.anyInt
+import org.mockito.ArgumentMatchers.anyLong
+import org.mockito.Mockito.CALLS_REAL_METHODS
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.mockStatic
+import org.mockito.Mockito.`when`
+import java.nio.file.Path
+import kotlin.time.Duration.Companion.minutes
+
+/**
+ * What a bot offers to buy on the Grand Exchange, for how much, and which of its buy offers it ends.
+ *
+ * @author cbartram
+ */
+internal class BotExchangeBuyingTest {
+
+    companion object {
+        private const val TINDERBOX = 590
+        private const val CHISEL = 1755
+        private const val COAL = 453
+        private const val SUPER_STRENGTH_4 = 2440
+        private const val BRONZE_AXE = 1351
+        private const val RUNE_AXE = 1359
+        private const val IRON_SCIMITAR = 1323
+
+        @JvmStatic
+        @BeforeAll
+        fun items() {
+            InventoryProductionFixtures.initializeCombat()
+            Items.initialize()
+        }
+
+        @JvmStatic
+        @AfterAll
+        fun removeItems() = Items.close()
+    }
+
+    @TempDir
+    lateinit var folder: Path
+
+    private lateinit var server: ExchangeWorld
+    private val economy = mock(WorldEconomy::class.java)
+    private val originalEconomy = world.economy
+    private val prices = HashMap<Int, ItemPriceData>()
+    private val shops = ArrayList<Shop>()
+    private var sellers = 0
+
+    @AfterEach
+    fun restoreEconomy() {
+        `when`(world.economy).thenReturn(originalEconomy)
+    }
+
+    private fun withScreens(check: () -> Unit) {
+        server = ExchangeWorld(folder)
+        mockStatic(ImportedWidgets::class.java, CALLS_REAL_METHODS).use { widgets ->
+            widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) }.thenReturn(true)
+            widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS) }.thenReturn(true)
+            check()
+        }
+    }
+
+    private fun bot(coins: Int = 100_000, name: String = "alice", guide: Long = 40L): Bot {
+        val bot = server.create(name, emptyList())
+        `when`(bot.isBot).thenReturn(true)
+        `when`(bot.usernameHash).thenReturn(name.hashCode().toLong())
+        `when`(economy.getPrice(anyInt())).thenReturn(guide)
+        `when`(economy.getRealPrice(anyInt())).thenReturn(guide.toDouble())
+        `when`(economy.peekPrice(anyInt())).thenReturn(guide)
+        `when`(economy.prices).thenReturn(prices)
+        `when`(world.economy).thenReturn(economy)
+        `when`(server.world.economy).thenReturn(economy)
+        `when`(server.world.shops.values()).thenReturn(shops)
+        `when`(bot.world.botManager.scheduleService.getLogoutRequest(anyLong())).thenReturn(null)
+        if (coins > 0) InventoryProductionFixtures.bank(bot, Item(COINS, coins))
+        return bot
+    }
+
+    /** Somebody has traded the item a moment ago. */
+    private fun traded(id: Int) {
+        val data = mock(ItemPriceData::class.java)
+        listOf("samples" to 5L, "lastUpdated" to System.currentTimeMillis()).forEach { (name, value) ->
+            ItemPriceData::class.java.getField(name).apply { isAccessible = true }.set(data, value)
+        }
+        prices[id] = data
+    }
+
+    private fun saved(bot: Bot, vararg wants: Pair<Int, Int>) {
+        `when`(bot.preferences.explicitWantedItemTargets).thenReturn(wants.toMap())
+        for ((id, target) in wants) {
+            val wanted = WantedItemDefinition(id, -1, target, -1, -1, WantedItemPriority.HIGH,
+                WantedItemDefinition.DEFAULT_TAGS)
+            `when`(bot.preferences.getExplicitWantedItem(id)).thenReturn(wanted)
+        }
+    }
+
+    private fun bids(bot: Bot, most: Int = 20, share: Double = 0.5) =
+        BotExchangeBuying.bids(bot, most, share = share, minimum = 1)
+
+    private fun offer(bot: Bot, bid: BotExchangeBuying.Bid) {
+        BotExchangeBuying.remember(bot, bid)
+        place(bot, OfferType.BUY, bid.itemId, bid.quantity, bid.price)
+    }
+
+    private fun place(bot: Bot, type: OfferType, id: Int, quantity: Int, price: Int) {
+        val session = server.service.open(bot)
+        session.setUp(type)
+        session.itemId = id
+        session.quantity = quantity
+        session.price = price
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+    }
+
+    private fun stock(id: Int, amount: Int) {
+        val shop = Shop(server.world, "Shop", RestockPolicy.DEFAULT, BuyPolicy.ALL, Currency.COINS)
+        check(shop.items.add(Item(id, amount)))
+        val seller = mock(Npc::class.java)
+        `when`(seller.id).thenReturn(522)
+        shop.registerNpcSeller(Shop.NpcSeller(seller.id, 2, null, null))
+        shops += shop
+    }
+
+    /** Another account sells [quantity] of an item, which fills the buy offers for it. */
+    private fun fill(id: Int, quantity: Int) {
+        // Notes, so that any amount fits into the inventory of the seller.
+        val noted = ItemDefinition.ALL.retrieve(id).notedId.orElse(id)
+        val seller = server.create("seller${++sellers}", listOf(Item(noted, quantity)))
+        place(seller, OfferType.SELL, id, quantity, 1)
+    }
+
+    private fun temporary(bot: Bot, id: Int, target: Int) {
+        val wanted = WantedItemDefinition(id, -1, target, -1, -1, WantedItemPriority.HIGH,
+            WantedItemDefinition.DEFAULT_TAGS)
+        `when`(bot.preferences.temporaryWantedItems).thenAnswer {
+            Iterators.unmodifiableIterator(listOf(wanted).iterator())
+        }
+        `when`(bot.preferences.getWantedItem(id)).thenReturn(wanted)
+    }
+
+    private fun training(bot: Bot, id: Int, target: Int) {
+        val supplies = BotMemory(bot).supplies
+        `when`(bot.memory.supplies).thenReturn(supplies)
+        supplies.remember(Skill.FLETCHING, 99, 0, mapOf(id to Stock(1, target)), 60 * 60_000L)
+    }
+
+    /** A bot with a potion need that is not urgent: it has the least that it needs, and less than it wants. */
+    private fun potions(bot: Bot) {
+        BotPotionDemand.request(bot, Potion.SUPER_STRENGTH)
+        InventoryProductionFixtures.bank(bot, Item(SUPER_STRENGTH_4, 2))
+    }
+
+    /** What the bot goes shopping for of an item, or `null` if it does not. */
+    private fun shopping(bot: Bot, id: Int): Int? = (BotTradeIntentions.purchases(bot).find { it.id == id }
+        ?: BotTradeBuyingPolicy.demand(bot, id))?.target
+
+    /**
+     * The open offer leaves the shopping list as it is, what it bought lowers it, and once the bot has the goods from
+     * elsewhere the offer is ended.
+     */
+    private fun followsAWant(bot: Bot, want: Want, item: Int? = null, part: Int = 0) {
+        val bid = bids(bot).first { it.want == want && (item == null || it.itemId == item) }
+        val before = checkNotNull(shopping(bot, bid.itemId)) { "$want is not on the shopping list" }
+
+        offer(bot, bid)
+
+        assertEquals(before, shopping(bot, bid.itemId), "$want: an open offer is only a hope")
+        assertTrue(bids(bot).none { it.itemId == bid.itemId }, "$want: not offered for twice")
+        assertTrue(BotExchangeBuying.endings(bot, false).none { it.itemId == bid.itemId })
+        if (part > 0) {
+            fill(bid.itemId, part)
+            assertEquals(part.toLong(), bot.incomingAmount(bid.itemId))
+            assertEquals(before - part, shopping(bot, bid.itemId), "$want: lowered by what was bought")
+        }
+        InventoryProductionFixtures.bank(bot, Item(bid.itemId, bid.target))
+        assertTrue(BotExchangeBuying.endings(bot, false).any { it.itemId == bid.itemId }, "$want: it has the goods")
+    }
+
+    @Test
+    fun aSavedTargetStaysOnTheShoppingListUntilTheGoodsAreThere() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        followsAWant(bot, Want.SAVED, LOGS, part = 30)
+    }
+
+    @Test
+    fun aTrainingSupplyStaysOnTheShoppingList() = withScreens {
+        val bot = bot()
+        traded(LOGS)
+        training(bot, LOGS, 100)
+        followsAWant(bot, Want.TRAINING, LOGS, part = 30)
+    }
+
+    @Test
+    fun aTemporaryWantStaysOnTheShoppingList() = withScreens {
+        val bot = bot()
+        temporary(bot, LOGS, 100)
+        followsAWant(bot, Want.TEMPORARY, LOGS, part = 30)
+    }
+
+    @Test
+    fun equipmentStaysOnTheShoppingList() = withScreens {
+        followsAWant(bot(), Want.GEAR)
+    }
+
+    @Test
+    fun potionsStayOnTheShoppingList() = withScreens {
+        val bot = bot()
+        potions(bot)
+        followsAWant(bot, Want.POTION)
+    }
+
+    @Test
+    fun whatAnActivityNeedsStaysOnTheShoppingList() = withScreens {
+        val bot = bot()
+        traded(LOGS)
+        BotTradeIntentions.recordStockTarget(bot, LOGS, 100)
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 10))
+        followsAWant(bot, Want.ACTIVITY, LOGS, part = 30)
+    }
+
+    @Test
+    fun anOfferForFoodIsEndedOnceTheBotHasEnoughOfAnotherKind() = withScreens {
+        val bot = bot()
+        BotTradeIntentions.requestFood(bot)
+        InventoryProductionFixtures.bank(bot, Item(Food.SHRIMP.id, 20))
+        val bid = bids(bot, share = 1.0).single { it.want == Want.FOOD }
+        offer(bot, bid)
+        assertTrue(BotExchangeBuying.endings(bot, false).none { it.itemId == bid.itemId })
+
+        InventoryProductionFixtures.bank(bot, Item(BotFoodDemand.alternatives(bot).first { it != bid.itemId }, 100))
+
+        assertTrue(BotExchangeBuying.endings(bot, false).any { it.itemId == bid.itemId })
+    }
+
+    @Test
+    fun aSavedTargetThatIsReachedIsNotWhatAnotherNeedAsksFor() = withScreens {
+        val bot = bot()
+        traded(LOGS)
+        saved(bot, LOGS to 10)
+        training(bot, LOGS, 100)
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 20))
+
+        val bid = bids(bot).single { it.itemId == LOGS }
+
+        assertEquals(Want.TRAINING, bid.want)
+        assertNotNull(BotExchangeBuying.stillWanted(bot, bid, minimum = 1))
+    }
+
+    @Test
+    fun everyBidIsStillWantedRightAfter() = withScreens {
+        val bot = bot()
+        traded(LOGS)
+        saved(bot, FEATHER to 100)
+        training(bot, LOGS, 100)
+        temporary(bot, COAL, 20)
+        potions(bot)
+        BotTradeIntentions.recordStockTarget(bot, TINDERBOX, 20)
+        InventoryProductionFixtures.bank(bot, Item(TINDERBOX, 15))
+        BotTradeIntentions.requestFood(bot)
+        InventoryProductionFixtures.bank(bot, Item(Food.SHRIMP.id, 20))
+        BotTradeIntentions.recordToolUpgrade(bot, setOf(BRONZE_AXE, RUNE_AXE), RUNE_AXE)
+
+        val bids = bids(bot, share = 1.0)
+
+        for (bid in bids) assertNotNull(BotExchangeBuying.stillWanted(bot, bid, minimum = 1), "$bid")
+        assertTrue(bids.map { it.want }.containsAll(listOf(Want.SAVED, Want.TRAINING, Want.TEMPORARY, Want.POTION,
+            Want.GEAR, Want.ACTIVITY)), "${bids.map { it.want to it.itemId }}")
+    }
+
+    @Test
+    fun whatABotOffersToBuyItDoesNotSell() = withScreens {
+        val bot = bot()
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 500))
+        assertTrue(BotExchangeSelling.lots(bot, minimum = 1, most = 8).any { it.itemId == LOGS })
+
+        place(bot, OfferType.BUY, LOGS, 10, 3)
+
+        assertTrue(BotExchangeSelling.lots(bot, minimum = 1, most = 8).none { it.itemId == LOGS })
+    }
+
+    @Test
+    fun aSellingVisitTakesTheLastSlotForASale() = withScreens {
+        val bot = bot()
+        saved(bot, CHISEL to 10)
+        InventoryProductionFixtures.inventory(bot, Item(LOGS_NOTE, 70))
+        repeat(7) { place(bot, OfferType.SELL, LOGS, 10, 1_000) }
+        InventoryProductionFixtures.bank(bot, Item(FEATHER, 1_000))
+        var now = 100 * 60 * 60_000L
+        BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.99 }, { 0.5 })
+        now += 60 * 60_000L
+
+        val visit = BotExchangeSelling.plan(bot, now, { 1.0 }, { 0.0 }, { 0.5 })
+
+        assertEquals(listOf(FEATHER), visit.sales.map { it.itemId }, "$visit")
+        assertTrue(visit.buys.isEmpty(), "$visit")
+    }
+
+    private fun weapon(bot: Bot, price: Long) {
+        val slot = "gear:${BotEquipmentPreferences.planningPurpose(bot).name}:${Equipment.WEAPON}"
+        `when`(economy.getPrice(IRON_SCIMITAR)).thenReturn(price)
+        BotGearDemand.record(bot, slot, IRON_SCIMITAR, listOf(IRON_SCIMITAR), spendingLimit = 0)
+    }
+
+    private var rangedWeapon = 0
+    private var weapons = 1
+
+    /** A bot with a planned Ranged visit, for which it lacks the weapon. */
+    private fun rangedBot(coins: Int): Bot {
+        val bot = bot(coins = coins)
+        `when`(bot.skill(Skill.RANGED).staticLevel).thenReturn(1)
+        val kit = checkNotNull(RangedTrainingPlan.plan(bot, 5.minutes)) { "no kit to plan" }
+        rangedWeapon = kit.weapon
+        weapons = checkNotNull(kit.targets[kit.weapon])
+        return bot
+    }
+
+    /** Every item costs a coin, except the weapons of the kit, which cost [total] together. */
+    private fun weaponCosts(total: Long) {
+        `when`(economy.getPrice(anyInt())).thenAnswer {
+            if (it.getArgument<Int>(0) == rangedWeapon) total / weapons else 1L
+        }
+    }
+
+    /** Ends what the errand of a bot that is short of coins ends, as its visit does, and collects. */
+    private fun endShortOfCoins(bot: Bot): List<BotExchangeBuying.Ending> {
+        assertTrue(GoldAcquisitionCoordinator.needsCoins(bot))
+        BotExchangeSelling.errand(bot, 100 * 60 * 60_000L, { 1.0 }, { 0.0 }, { 0.5 }, short = true)
+        val endings = BotExchangeSelling.errand(bot, 101 * 60 * 60_000L, { 1.0 }, { 0.0 }, { 0.5 },
+            short = GoldAcquisitionCoordinator.needsCoins(bot)).endings
+        val session = server.service.open(bot)
+        for (ending in endings) {
+            session.abort(server.service.offersOf("alice").single { it.id == ending.offerId }.slot)
+            server.settle()
+            BotExchangeBuying.giveUp(bot, ending.itemId)
+        }
+        session.collectAll(toBank = true)
+        session.close()
+        server.settle()
+        return endings
+    }
+
+    @Test
+    fun aBotWhoseWeaponWouldBecomeTooExpensivePlacesNoOffer() = withScreens {
+        val bot = bot(coins = 20_000)
+        saved(bot, LOGS to 1_000)
+        val all = BotGearDemand.equipmentAllowance(bot).toLong()
+
+        weapon(bot, all)
+
+        assertFalse(BotGearDemand.needsFunding(bot), "it has the coins for it")
+        assertEquals(0L, BotExchangeBuying.budget(bot, 0.5))
+        assertTrue(bids(bot).isEmpty())
+        weapon(bot, all / 4)
+        assertTrue(BotExchangeBuying.budget(bot, 0.5) > 0, "a cheap one leaves room for offers")
+    }
+
+    @Test
+    fun aWeaponNeedEndsOffersThatHoldItsCoinsAndTheyAreNotPlacedAgain() = withScreens {
+        val bot = bot(coins = 20_000)
+        saved(bot, LOGS to 100, FEATHER to 100)
+        val price = BotGearDemand.equipmentAllowance(bot).toLong() * 9 / 10
+        for (bid in bids(bot).filter { it.want == Want.SAVED }) offer(bot, bid)
+        fill(LOGS, 30)
+
+        weapon(bot, price)
+
+        assertEquals(setOf(LOGS, FEATHER), endShortOfCoins(bot).map { it.itemId }.toSet())
+        assertFalse(BotGearDemand.needsFunding(bot), "the coins are back")
+        saved(bot, LOGS to 100, FEATHER to 100, CHISEL to 10)
+        assertEquals(0L, BotExchangeBuying.budget(bot, 0.5))
+        assertTrue(bids(bot).isEmpty())
+    }
+
+    @Test
+    fun aRangedKitThatWouldBecomeTooExpensiveLeavesNothingForOffers() = withScreens {
+        val bot = rangedBot(20_000)
+        saved(bot, LOGS to 1_000)
+
+        weaponCosts(15_000L)
+
+        assertFalse(RangedTrainingPlan.needsFunding(bot))
+        assertEquals(0L, BotExchangeBuying.budget(bot, 0.5))
+        assertTrue(bids(bot).isEmpty())
+    }
+
+    @Test
+    fun aRangedKitEndsOffersThatHoldItsCoinsAndTheyAreNotPlacedAgain() = withScreens {
+        val bot = rangedBot(20_000)
+        weaponCosts(250L)
+        saved(bot, LOGS to 100, FEATHER to 100)
+        for (bid in bids(bot).filter { it.want == Want.SAVED }) offer(bot, bid)
+        fill(LOGS, 30)
+
+        weaponCosts(15_000L)
+
+        assertEquals(setOf(LOGS, FEATHER), endShortOfCoins(bot).map { it.itemId }.toSet())
+        assertFalse(RangedTrainingPlan.needsFunding(bot))
+        saved(bot, LOGS to 100, FEATHER to 100, CHISEL to 10)
+        assertTrue(bids(bot).isEmpty())
+    }
+
+    @Test
+    fun whatTheBotGotOnTheWayIsNotOfferedFor() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        val bid = bids(bot).single { it.itemId == LOGS }
+        assertEquals(100, bid.quantity)
+
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 60))
+
+        val still = checkNotNull(BotExchangeBuying.stillWanted(bot, bid, minimum = 1))
+        assertEquals(40, still.quantity)
+        assertEquals(60, still.owned)
+    }
+
+    @Test
+    fun foodThatTheBotGotOnTheWayIsNotOfferedFor() = withScreens {
+        val bot = bot()
+        BotTradeIntentions.requestFood(bot)
+        InventoryProductionFixtures.bank(bot, Item(Food.SHRIMP.id, 14))
+        val bid = bids(bot, share = 1.0).single { it.want == Want.FOOD }
+        val other = BotFoodDemand.alternatives(bot).first { it != bid.itemId }
+
+        InventoryProductionFixtures.bank(bot, Item(other, bid.quantity - 2))
+
+        assertEquals(2, checkNotNull(BotExchangeBuying.stillWanted(bot, bid, minimum = 1)).quantity)
+    }
+
+    @Test
+    fun potionsThatTheBotGotOnTheWayAreNotOfferedFor() = withScreens {
+        val bot = bot()
+        potions(bot)
+        val bid = bids(bot, share = 1.0).single { it.want == Want.POTION }
+        val missing = bid.target - bid.owned
+        check(missing > 1) { "$bid" }
+
+        InventoryProductionFixtures.bank(bot, Item(bid.itemId, missing - 1))
+
+        assertEquals(1, checkNotNull(BotExchangeBuying.stillWanted(bot, bid, minimum = 1)).quantity)
+    }
+
+    @Test
+    fun aWantBecomesOneOfferAndNotASecondOneAtTheNextVisit() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        val bid = bids(bot).single { it.itemId == LOGS }
+        assertEquals(100, bid.quantity)
+        assertEquals(Want.SAVED, bid.want)
+
+        offer(bot, bid)
+
+        assertTrue(bids(bot).none { it.itemId == LOGS })
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty(), "the want is still there")
+    }
+
+    @Test
+    fun aShopThatSellsItForNoMoreWins() = withScreens {
+        val bot = bot(guide = 40L)
+        saved(bot, FEATHER to 50)
+        assertNotNull(bids(bot).find { it.itemId == FEATHER })
+
+        stock(FEATHER, 1_000)
+        assertNull(bids(bot).find { it.itemId == FEATHER }, "feathers cost a few coins in a shop")
+    }
+
+    @Test
+    fun theBidStaysNearTheGuidePriceAndIsNeverAboveAShopOrTheCostOfMaking() = withScreens {
+        val prices = (1..40).map { BotExchangeBuying.biddingPrice(bot(name = "buyer$it", guide = 1_000L), LOGS) }
+        assertTrue(prices.all { it in 950..1_050 }, "$prices")
+        assertTrue(prices.toSet().size > 5, "$prices")
+
+        val bot = bot(guide = 1_000L)
+        assertEquals(700, BotExchangeBuying.biddingPrice(bot, LOGS, shop = 700L))
+        assertEquals(600, BotExchangeBuying.biddingPrice(bot, LOGS, shop = 700L, making = 600L))
+        assertEquals(0, BotExchangeBuying.biddingPrice(bot, LOGS, guide = 0L))
+    }
+
+    @Test
+    fun aPoorBotKeepsItsCoins() = withScreens {
+        val poor = bot(coins = 900, name = "poor")
+        saved(poor, LOGS to 1_000)
+        assertEquals(0L, BotExchangeBuying.budget(poor, 0.5))
+        assertTrue(bids(poor).isEmpty())
+
+        val little = bot(coins = 1_100, name = "little")
+        assertEquals(100L, BotExchangeBuying.budget(little, 0.5))
+    }
+
+    @Test
+    fun atMostItsShareOfTheCoinsIsInOffersOverAllVisits() = withScreens {
+        val bot = bot(coins = 100_000)
+        saved(bot, LOGS to 100_000)
+        val bid = bids(bot).single { it.itemId == LOGS }
+        assertTrue(bid.worth in 49_900L..50_000L, "${bid.worth}")
+
+        offer(bot, bid)
+
+        assertTrue(BotExchangeBuying.budget(bot, 0.5) < 100)
+        assertEquals(0L, BotExchangeBuying.budget(bot, 0.0))
+    }
+
+    @Test
+    fun whatAnActivityNeedsAtOnceIsNotOfferedFor() = withScreens {
+        val bot = bot()
+        BotTradeIntentions.recordStockTarget(bot, TINDERBOX, 1)
+        assertTrue(bids(bot).none { it.itemId == TINDERBOX })
+
+        traded(LOGS)
+        BotTradeIntentions.recordStockTarget(bot, LOGS, 500)
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 50))
+
+        assertEquals(Want.ACTIVITY, bids(bot).single { it.itemId == LOGS }.want)
+    }
+
+    @Test
+    fun onlyTwoOffersStayForItemsThatNobodySells() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100, FEATHER to 100, CHISEL to 10)
+        for (bid in bids(bot).filter { it.want == Want.SAVED }) offer(bot, bid)
+        assertEquals(3, server.service.offersOf("alice").size)
+
+        server.now += BotExchangeBuying.UNFILLED_MILLIS + 60_000L
+        val ending = BotExchangeBuying.endings(bot, false).single()
+        assertTrue("2 such offers are enough" in ending.why, ending.why)
+
+        traded(LOGS)
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty(), "somebody trades logs, so that one does not count")
+    }
+
+    @Test
+    fun equipmentThatNobodyTradedLatelyTakesAtMostTwoSlots() = withScreens {
+        val bot = bot()
+        val gear = bids(bot).filter { it.want == Want.GEAR }
+        assertEquals(2, gear.size, "$gear")
+
+        for (bid in gear) offer(bot, bid)
+        assertTrue(bids(bot).none { it.want == Want.GEAR })
+
+        traded(gear.first().itemId)
+        assertEquals(1, bids(bot).count { it.want == Want.GEAR })
+    }
+
+    @Test
+    fun aPriceThatNoBotAsksSoLittleForIsNotOffered() = withScreens {
+        val bot = bot(guide = 40L)
+        saved(bot, FEATHER to 50)
+        // One feather in the shop is not the fifty that it wants, and costs far less than any bot asks.
+        stock(FEATHER, 1)
+
+        assertNull(bids(bot).find { it.itemId == FEATHER })
+    }
+
+    @Test
+    fun anOfferThatNothingWasSoldToIsEndedAfterAnHourAndTheItemLeftAlone() = withScreens {
+        val bot = bot()
+        traded(LOGS)
+        BotTradeIntentions.recordStockTarget(bot, LOGS, 500)
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 50))
+        offer(bot, bids(bot).single { it.itemId == LOGS })
+        val later = System.currentTimeMillis() + BotExchangeBuying.UNFILLED_MILLIS + 60_000L
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+
+        server.now += BotExchangeBuying.UNFILLED_MILLIS + 60_000L
+        val ending = BotExchangeBuying.endings(bot, false, System.currentTimeMillis()).single()
+
+        assertTrue(ending.givesUp)
+        BotExchangeBuying.giveUp(bot, LOGS, later)
+        assertTrue(BotExchangeBuying.gaveUp(bot, LOGS, later))
+        assertFalse(BotExchangeBuying.gaveUp(bot, LOGS, later + BotExchangeBuying.GIVEN_UP_MILLIS))
+    }
+
+    @Test
+    fun aSavedTargetStaysOnTheBook() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        offer(bot, bids(bot).single { it.itemId == LOGS })
+
+        server.now += BotExchangeBuying.UNFILLED_MILLIS + 60_000L
+
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+        BotExchangeBuying.giveUp(bot, LOGS)
+        assertTrue(bids(bot).none { it.itemId == LOGS }, "it has an offer already")
+    }
+
+    @Test
+    fun anOfferWhoseWantIsMetInAnotherWayIsEndedAndOnlyOneThatWasPlacedForAWant() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        offer(bot, bids(bot).single { it.itemId == LOGS })
+        place(bot, OfferType.BUY, FEATHER, 10, 3)
+
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 100), Item(FEATHER, 1_000))
+
+        val ending = BotExchangeBuying.endings(bot, false).single()
+        assertEquals(LOGS, ending.itemId)
+        assertTrue("it has 100" in ending.why, ending.why)
+        assertFalse(ending.givesUp)
+    }
+
+    @Test
+    fun aBotThatIsShortOfCoinsEndsItsOffers() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        offer(bot, bids(bot).single { it.itemId == LOGS })
+
+        assertEquals(LOGS, BotExchangeBuying.endings(bot, true).single().itemId)
+        val visit = BotExchangeSelling.errand(bot, 100 * 60 * 60_000L, { 1.0 }, { 0.0 }, { 0.5 }, short = true)
+        assertTrue(visit.isEmpty(), "its first errand is not due yet")
+        val next = BotExchangeSelling.errand(bot, 101 * 60 * 60_000L, { 1.0 }, { 0.99 }, { 0.5 }, short = true)
+        assertEquals(1, next.endings.size)
+        assertTrue(next.sales.isEmpty() && next.buys.isEmpty())
+    }
+
+    @Test
+    fun aBotWithSomethingToBuyAndNothingToSellGoes() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        var now = 100 * 60 * 60_000L
+        BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.0 }, { 0.5 })
+        now += 60 * 60_000L
+
+        assertTrue(BotExchangeSelling.plan(bot, now, { 1.0 }, { 0.0 }, { 0.5 }).isEmpty(), "not a selling visit")
+        val visit = BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.0 }, { 0.5 })
+
+        assertEquals(listOf(LOGS), visit.buys.map { it.itemId })
+        assertTrue(visit.sales.isEmpty())
+    }
+
+    @Test
+    fun aVisitSellsFirstAndKeepsTwoSlotsForBuying() = withScreens {
+        val bot = bot()
+        saved(bot, FEATHER to 100, CHISEL to 10)
+        traded(FEATHER)
+        traded(CHISEL)
+        // Six slots are taken by sales that nothing bought.
+        InventoryProductionFixtures.inventory(bot, Item(LOGS_NOTE, 60))
+        repeat(6) { place(bot, OfferType.SELL, LOGS, 10, 1_000) }
+        InventoryProductionFixtures.bank(bot, Item(TINDERBOX, 50))
+        var now = 100 * 60 * 60_000L
+        BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.0 }, { 0.5 })
+        now += 60 * 60_000L
+
+        val visit = BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.0 }, { 0.5 })
+
+        assertEquals(2, visit.buys.size, "$visit")
+        assertTrue(visit.sales.isEmpty(), "$visit")
+    }
+
+    @Test
+    fun aBuyOrderThatWasNotAnsweredKeepsItsWantAfterTheBotIsLoadedAgain() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        offer(bot, bids(bot).single { it.itemId == LOGS })
+        BotExchangeBuying.prune(bot)
+
+        val saved = bot.attributes().save()
+        val loaded = AttributeMap().apply { load(saved) }
+        `when`(bot.attributes()).thenReturn(loaded)
+
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 100))
+        assertEquals(1, BotExchangeBuying.endings(bot, false).size)
+    }
+}

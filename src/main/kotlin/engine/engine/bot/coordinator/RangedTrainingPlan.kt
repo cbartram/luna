@@ -245,12 +245,13 @@ internal object RangedTrainingPlan {
         bot.plannedRangedVisit = ""
     }
 
-    fun needsFunding(bot: Bot): Boolean {
+    /** If the bot lacks coins for its planned kit, without the coins [spent] if any count as gone. */
+    fun needsFunding(bot: Bot, spent: Long = 0L): Boolean {
         if (!BotCombatActionHandler.wantsToTrain(bot, SKILL_RANGED)) return false
         val kit = saved(bot) ?: return false
         val deficit = missing(bot, kit, emptyMap<Int, Long>())
         val quote = prices(bot, deficit) ?: return false
-        return cost(quote) > BotCashBudget.optionalCoins(bot)
+        return cost(quote) > BotCashBudget.optionalCoins(bot, -spent)
     }
 
     /**

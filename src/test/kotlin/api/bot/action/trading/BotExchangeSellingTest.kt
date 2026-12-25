@@ -166,7 +166,7 @@ internal class BotExchangeSellingTest {
     /** Asks for a visit, a minute after the last time that this test asked. */
     private fun plan(bot: Bot, share: Double = 1.0, roll: Double = 0.0): List<BotExchangeSelling.Lot> {
         clock += 60_000L
-        return BotExchangeSelling.plan(bot, clock, { share }, { roll })
+        return BotExchangeSelling.plan(bot, clock, { share }, { roll }, { 0.0 }).sales
     }
 
     @Test
@@ -308,6 +308,14 @@ internal class BotExchangeSellingTest {
         assertThrows(IllegalArgumentException::class.java) { create(0.5, 0) }
         assertNotNull(create(0.0, 1))
         assertNotNull(create(1.0, 100))
+
+        fun buying(share: Double) = ExchangeService.create(ExchangeSettings(enabled = true, botBuyShare = share),
+            ExchangeDisk.Nowhere) { 0L }
+        for (share in listOf(-0.1, 1.1, Double.NaN)) {
+            assertThrows(IllegalArgumentException::class.java) { buying(share) }
+        }
+        assertNotNull(buying(0.0))
+        assertNotNull(buying(1.0))
     }
 
     @Test

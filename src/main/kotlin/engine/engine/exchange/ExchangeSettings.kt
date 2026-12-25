@@ -14,7 +14,8 @@ class ExchangeSettings(
     private val taxPercent: Int = 2,
     private val buyLimitMultiplier: Double = 1.0,
     private val botShare: Double = 0.5,
-    private val botMinOffer: Int = 100
+    private val botMinOffer: Int = 100,
+    private val botBuyShare: Double = 0.5
 ) {
 
     /**
@@ -57,4 +58,9 @@ class ExchangeSettings(
      * What a lot has to be worth, at the price that is asked, for a bot to offer it.
      */
     fun botMinOffer() = botMinOffer
+
+    /**
+     * The part of the coins of a bot that can be in its buy offers, from 0 to 1.
+     */
+    fun botBuyShare() = botBuyShare
 }
