@@ -6,8 +6,11 @@ import com.google.gson.JsonObject
 import engine.bot.dashboard.BotIndex
 import engine.bot.dashboard.BotInsights
 import engine.bot.dashboard.ExchangeRecorder
+import engine.bot.dashboard.OfferRecord
 import engine.exchange.ExchangeResult
+import engine.exchange.ExchangeService
 import engine.exchange.ExchangeWorld
+import engine.exchange.GrandExchange
 import engine.exchange.Items
 import engine.exchange.Items.COINS
 import engine.exchange.Items.FEATHER
@@ -356,6 +359,31 @@ class ExchangeRoutesTest {
     }
 
     @Test
+    fun aBotHearsThatTheTaxIsOn() {
+        exchange()
+        val field = ExchangeService::class.java.getDeclaredField("grandExchange").apply { isAccessible = true }
+        (field.get(server.service) as GrandExchange).taxPercent = 2
+        assertTrue(get("/api/exchange/bots/seller_bot").get("taxOn").asBoolean)
+    }
+
+    @Test
+    fun aBotHearsOfMoreFinishedOffersThanAreListed() {
+        exchange()
+        fun end(offer: Long) {
+            val time = dashboard.now.toEpochMilli()
+            dashboard.insights.exchangeHistory.add(
+                OfferRecord(time, offer, "seller_bot", false, LOGS, 1, 1, 100, 100, 0, time, OfferRecord.FILLED))
+        }
+        fun listed() = get("/api/exchange/bots/seller_bot").let {
+            it.list("finished").size() to it.get("moreFinished").asBoolean
+        }
+        for (offer in 1L..100) end(offer)
+        assertEquals(100 to false, listed())
+        end(101)
+        assertEquals(100 to true, listed())
+    }
+
+    @Test
     fun aBotHasItsProfitAndSlots() {
         exchange()
         // Bought for 50 and 60, sold 15 for 80: the oldest first, so 10 x 30 + 5 x 20.
@@ -368,6 +396,9 @@ class ExchangeRoutesTest {
         place("buyer_bot", SELL, FEATHER, 6, 40)
 
         val bot = get("/api/exchange/bots/buyer_bot")
+        assertFalse(bot.get("taxOn").asBoolean)
+        assertFalse(bot.get("moreFinished").asBoolean)
+        assertEquals(15, bot.list("items").objects().single().number("resold"))
         assertEquals(400, bot.number("profit"))
         assertEquals(1_100, bot.number("spent"))
         assertEquals(1_200, bot.number("earned"))

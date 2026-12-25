@@ -1125,7 +1125,8 @@ td .swatch,
   padding-bottom: 1.25rem;
 }
 
-#bot-panels.stale {
+/* The offers on the exchange are not from the bot's last moment online, so they stay as bright as they are. */
+#bot-panels.stale > :not(#bot-exchange) {
   opacity: 0.65;
 }
 
@@ -3290,14 +3291,14 @@ button.step:focus-visible {
     min-width: 0;
   }
 
-  #item-offers .grid,
-  #item-offers .grid tbody {
+  :is(#item-offers, #bot-results, #bot-finished) .grid,
+  :is(#item-offers, #bot-results, #bot-finished) .grid tbody {
     display: block;
     position: relative;
   }
 
   /* The titles are still read out with their cells. */
-  #item-offers .grid thead {
+  :is(#item-offers, #bot-results, #bot-finished) .grid thead {
     display: block;
     position: absolute;
     width: 1px;
@@ -3306,11 +3307,11 @@ button.step:focus-visible {
     clip-path: inset(50%);
   }
 
-  #item-offers .grid th button {
+  :is(#item-offers, #bot-results, #bot-finished) .grid th button {
     display: none;
   }
 
-  #item-offers .grid th::after {
+  :is(#item-offers, #bot-results, #bot-finished) .grid th::after {
     content: attr(data-title);
   }
 
@@ -3325,7 +3326,7 @@ button.step:focus-visible {
     border-bottom: 1px solid var(--line);
   }
 
-  #item-offers .grid :is(th, td) {
+  :is(#item-offers, #bot-results, #bot-finished) .grid :is(th, td) {
     position: static;
     min-width: 0;
     padding: 0 0.6rem 0 0;
@@ -3374,10 +3375,6 @@ button.step:focus-visible {
 
   #item-offers .filled span::after {
     content: ' filled';
-  }
-
-  #item-offers td:nth-child(6)::before {
-    content: 'Guide ';
   }
 
   #item-offers td:nth-child(7):not(:empty)::after {
@@ -3582,5 +3579,293 @@ button.step:focus-visible {
 
   .map-tip.pinned a {
     padding: 0.6rem 0;
+  }
+}
+
+/* What a bot does on the Grand Exchange: the slots as boxes like those of the game, then its trading. */
+#bot-exchange {
+  grid-column: 1 / -1;
+}
+
+#bot-exchange-lines:not(:empty) {
+  margin-bottom: 0.6rem;
+}
+
+#bot-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+#bot-slots > li {
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--well);
+}
+
+#bot-slots > li.free {
+  border-style: dashed;
+}
+
+.slot-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  margin-bottom: 0.35rem;
+}
+
+.slot-number {
+  color: var(--soft-ink);
+}
+
+.slot-state {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.slot-offer {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.slot-offer .item-name a {
+  overflow-wrap: anywhere;
+}
+
+/* The bar has the whole box, and its color says how the offer stands, as in the game. */
+.slot-offer .filled progress {
+  flex: 1;
+  min-width: 0;
+}
+
+#bot-slots {
+  --fill: var(--warning);
+}
+
+#bot-slots progress::-webkit-progress-value {
+  background: var(--fill);
+}
+
+#bot-slots progress::-moz-progress-bar {
+  background: var(--fill);
+}
+
+#bot-slots .finished {
+  --fill: var(--good);
+}
+
+#bot-slots .aborted {
+  --fill: #ef8d85;
+}
+
+#bot-slots .paused {
+  --fill: var(--soft-ink);
+}
+
+.slot-offer .ready {
+  color: var(--good);
+}
+
+#bot-collect,
+#bot-limits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+#bot-collect li,
+#bot-limits li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+#bot-exchange h4 {
+  margin: 1rem 0 0.5rem;
+}
+
+#bot-trading {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(42rem, 100%), 1fr));
+  gap: 0 1.5rem;
+}
+
+#bot-trading > section {
+  min-width: 0;
+}
+
+#bot-money {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+#bot-money li {
+  flex: 1 1 8rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  background: var(--well);
+}
+
+#bot-money h5 {
+  margin: 0;
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+#bot-money .value {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+#bot-money .gain {
+  color: var(--good);
+}
+
+#bot-money .loss {
+  color: #ef8d85;
+}
+
+#bot-since {
+  margin-top: 1rem;
+}
+
+#bot-profit-note,
+#bot-finished-note {
+  margin-bottom: 0.6rem;
+}
+
+/* How many of the sold ones the profit is about, where that is not all of them. */
+.profit-counted {
+  display: block;
+  color: var(--soft-ink);
+  font-size: 0.75rem;
+}
+
+#bot-finished .side-cell .side {
+  white-space: nowrap;
+}
+
+.untaxed #bot-finished .tax {
+  display: none;
+}
+
+@media (max-width: 70rem) {
+  #bot-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Each offer and each item takes two lines, so that nothing has to be scrolled sideways. */
+@media (max-width: 40rem) {
+  #bot-slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Empty slots are one line each, so that they do not push the rest far down. */
+  #bot-slots > li.free {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 0.35rem;
+  }
+
+  #bot-slots > li.free p {
+    margin: 0;
+  }
+
+  :is(#bot-results, #bot-finished) .grid tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.6rem;
+  }
+
+  :is(#bot-results, #bot-finished) .grid tbody tr {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Ends the first line. */
+  :is(#bot-results, #bot-finished) .grid tbody tr::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  :is(#bot-results, #bot-finished) .grid td {
+    order: 2;
+    padding: 0;
+    color: var(--soft-ink);
+    font-size: 0.8125rem;
+  }
+
+  :is(#bot-results, #bot-finished) .grid td.named {
+    order: 0;
+    flex: 1;
+    color: var(--ink);
+    font-size: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #bot-results .grid td.profit,
+  #bot-finished .grid td.side-cell,
+  #bot-finished .grid td.coins {
+    order: 0;
+    color: var(--ink);
+  }
+
+  #bot-results .bought::before {
+    content: 'Bought ';
+  }
+
+  #bot-results .spent::before {
+    content: 'for ';
+  }
+
+  #bot-results .sold::before {
+    content: 'Sold ';
+  }
+
+  #bot-results .earned::before {
+    content: 'for ';
+  }
+
+  #bot-results .profit-value:not(:empty)::before {
+    content: 'Profit ';
+  }
+
+  #bot-finished .coins::after {
+    content: ' gp';
+  }
+
+  #bot-finished .price::before {
+    content: 'offered at ';
+  }
+
+  #bot-finished .price::after {
+    content: ' each';
+  }
+
+  #bot-finished .tax::after {
+    content: ' tax';
+  }
+
+  #bot-finished .took::before {
+    content: 'took ';
+  }
+
+  :is(#bot-results, #bot-finished) .grid-frame {
+    padding-right: 0.75rem;
   }
 }

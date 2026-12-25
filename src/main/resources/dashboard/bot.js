@@ -12,6 +12,7 @@ import {StatsPanel} from './stats.js';
 import {UpdateStatus} from './status.js';
 import {LiveStream} from './stream.js';
 import {HintTip} from './tip.js';
+import {TraderPanel} from './trader.js';
 
 const page = document.getElementById('bot');
 const template = document.getElementById('bot-view');
@@ -74,7 +75,8 @@ class BotView {
   #facts;
 
   /**
-   * The parts of the page. Each has a method `show(detail)`, and these if it needs them: `showFleet(fleet)` for the
+   * The parts of the page. Each has a method `show(detail)`, and these if it needs them: `open()` when the page is
+   * shown, `showFleet(fleet)` for the
    * bots around, which comes after `show` for the same tick but may come first when the page opens, `loggedOut()` and
    * `reconnected()` when what comes next does not follow on from what was shown, and `close()` when somebody leaves the
    * page.
@@ -123,6 +125,7 @@ class BotView {
     this.#panels = [DoingPanel, GoalsPanel, WantsPanel, ItemsPanel, PlacePanel, StatsPanel,
       LogPanel, ChatPanel, JournalPanel]
         .map(Panel => new Panel(elements));
+    this.#panels.push(new TraderPanel(elements, username, signedOut));
     this.#content = elements.getElementById('bot-panels');
     this.#tip = new HintTip(this.#content, elements.getElementById('slot-tip'));
     this.#offline = elements.getElementById('bot-offline');
@@ -145,6 +148,7 @@ class BotView {
     this.#status.start();
     this.#stream.open();
     this.#showIcons(true);
+    this.#tell('open');
   }
 
   close() {

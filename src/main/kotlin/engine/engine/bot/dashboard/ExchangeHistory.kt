@@ -55,6 +55,9 @@ internal class ExchangeHistory(folder: Path,
 
     private val offersByBot = HashMap<String, ArrayDeque<OfferRecord>>()
 
+    /** When the newest of the ended offers that are no longer held in full ended, by bot. */
+    private val droppedOffers = HashMap<String, Long>()
+
     private val market = ArrayDeque<MarketSample>()
 
     /** When the two offers of each pair that can fill again filled last. */
@@ -125,7 +128,7 @@ internal class ExchangeHistory(folder: Path,
         offer.account = names.getOrPut(offer.account) { offer.account }
         val own = offersByBot.getOrPut(offer.account) { ArrayDeque() }
         own += offer
-        if (own.size > ENDED_OF_A_BOT) own.removeFirst()
+        if (own.size > ENDED_OF_A_BOT) droppedOffers[offer.account] = own.removeFirst().time
         ended += EndedRecord(offer.time, offer.age, offer.reason == OfferRecord.FILLED)
         begun = minOf(begun, offer.time)
         while (ended.size > mostEnded) cut = maxOf(cut, ended.removeFirst().time)
@@ -169,6 +172,7 @@ internal class ExchangeHistory(folder: Path,
             own.isEmpty()
         }
         while (market.size > 1 && market[1].time <= oldest) market.removeFirst()
+        droppedOffers.values.removeIf { it < oldest }
         openPairs.values.removeIf { it < oldest }
     }
 
@@ -218,6 +222,12 @@ internal class ExchangeHistory(folder: Path,
     @Synchronized
     fun offersOfBot(bot: String, since: Long): List<OfferRecord> =
         offersByBot[bot]?.filter { it.time >= since }.orEmpty()
+
+    /**
+     * If offers of one bot that ended since a time are missing from [offersOfBot], because only so many are held.
+     */
+    @Synchronized
+    fun hasMoreOffersOfBot(bot: String, since: Long): Boolean = droppedOffers[bot]?.let { it >= since } == true
 
     /**
      * How much was on offer at a time, or `null` if nobody looked within [slack] before it.

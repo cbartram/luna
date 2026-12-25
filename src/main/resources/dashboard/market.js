@@ -3,7 +3,7 @@ import {create, setText} from './dom.js';
 import {ago, compact, duration, number} from './format.js';
 import {OrderBook, beyond} from './book.js';
 import {Grid, botColumn} from './grid.js';
-import {Change} from './trade.js';
+import {GuideChange} from './trade.js';
 
 const FOUR_HOURS = 'in 4 hours';
 
@@ -125,7 +125,7 @@ class Tile {
 /**
  * The side of an offer in words, with its color.
  */
-class Side {
+export class Side {
 
   element = create('span', {className: 'side'});
 
@@ -138,7 +138,7 @@ class Side {
 /**
  * How much of an offer has traded. A real player's offer does not say, so it stays empty.
  */
-class Progress {
+export class Progress {
 
   #bar = create('progress', {max: 1});
 
@@ -167,11 +167,8 @@ const offerColumns = [
     text: ({quantity}) => compact(quantity), hint: ({quantity}) => number(quantity)},
   {sort: 'progress', title: 'Filled', value: ({filled, quantity}) => filled === undefined ? undefined : filled / quantity,
     make: () => new Progress()},
-  {sort: 'guide', title: 'From guide', number: true, value: ({price, guide}) => guide > 0 ? price / guide : undefined,
-    make: () => {
-      const change = new Change();
-      return {element: change.element, update: ({price, guide}) => change.update({price, before: guide > 0 ? guide : undefined})};
-    }},
+  {sort: 'guide', title: 'Against guide', number: true, value: ({price, guide}) => guide > 0 ? price / guide : undefined,
+    make: () => new GuideChange()},
   {sort: 'age', title: 'Age', number: true, value: ({age}) => age,
     text: ({age}) => age === undefined ? '' : duration(age),
     hint: ({placedAt}) => placedAt === undefined ? undefined : `Placed ${momentOf(placedAt)}`},
@@ -183,8 +180,8 @@ const offerColumns = [
 const ORDERS = [
   ['', 'Best of both sides'], ['-side', 'Furthest from the best'], ['-price', 'Price, highest first'],
   ['price', 'Price, lowest first'], ['-quantity', 'Quantity, most first'], ['quantity', 'Quantity, least first'],
-  ['-progress', 'Filled, most first'], ['progress', 'Filled, least first'], ['-guide', 'From guide, highest first'],
-  ['guide', 'From guide, lowest first'], ['-age', 'Age, oldest first'], ['age', 'Age, newest first'],
+  ['-progress', 'Filled, most first'], ['progress', 'Filled, least first'], ['-guide', 'Against guide, highest first'],
+  ['guide', 'Against guide, lowest first'], ['-age', 'Age, oldest first'], ['age', 'Age, newest first'],
   ['trader', 'Trader, A to Z'], ['-trader', 'Trader, Z to A'],
 ];
 

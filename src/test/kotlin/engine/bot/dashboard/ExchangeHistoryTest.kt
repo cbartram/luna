@@ -4,7 +4,9 @@ import engine.exchange.ExchangeOffer
 import engine.exchange.OfferType
 import io.luna.game.model.World
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -125,6 +127,8 @@ class ExchangeHistoryTest {
 
         val bot = botAnswer(records, now)
         assertEquals(4 * 30L to 800L, bot.profit to bot.earned)
+        // Only what has a known purchase was bought and sold again.
+        assertEquals(4L, bot.items.single().resold)
     }
 
     @Test
@@ -169,6 +173,10 @@ class ExchangeHistoryTest {
         assertEquals((100L until 200).toList(), records.offersOfBot("b", 0).map { it.offer })
         assertEquals(150, records.ended(0).size)
         assertEquals(now + 50, records.since())
+        // The newest one that is missing ended at now + 99.
+        assertTrue(records.hasMoreOffersOfBot("b", now + 99))
+        assertFalse(records.hasMoreOffersOfBot("b", now + 100))
+        assertFalse(records.hasMoreOffersOfBot("s", 0))
     }
 
     @Test

@@ -56,6 +56,29 @@ export class Change {
 }
 
 /**
+ * By how much a price is above or below the guide price: +12% from guide, or ×3.4 the guide price once it is more
+ * than twice as high.
+ */
+export class GuideChange {
+
+  #change = new Change();
+
+  #words = create('span', {className: 'soft'});
+
+  element = create('span', {className: 'against-guide'}, this.#change.element, ' ', this.#words);
+
+  /**
+   * @param entry Its `price` and its `guide` price. Without a guide price there is nothing to show.
+   */
+  update({price, guide}) {
+    this.element.hidden = !(guide > 0);
+    this.#change.update({price, before: guide > 0 ? guide : undefined});
+    setText(this.#words, price > 2 * guide ? 'the guide price' : 'from guide');
+    this.element.dataset.hint = guide > 0 ? `The guide price is ${number(guide)} gp` : '';
+  }
+}
+
+/**
  * Marks something as traded on the Grand Exchange or by hand, in the color that each has all over the page.
  *
  * @param exchange Whether it is the exchange.

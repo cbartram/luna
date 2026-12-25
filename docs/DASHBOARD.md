@@ -308,6 +308,18 @@ is doing, why and where comes before what it owns and wants.
 * The page of a bot that is offline shows what its save says: its items, skills, goals and memory. What it wants, how it
   feels, its decisions and its messages are not in there.
 
+The part about the [Grand Exchange](#the-grand-exchange) asks its own route every minute, so the live stream stays
+small. The page shows the slots from 1, as the game and the commands do.
+
+* **Slots:** the eight of the game, each with its side, item, progress, price, how far that is from the guide price, how
+  long ago it was placed and what waits to be collected. A list below adds up what waits in all of them.
+* **Result:** coins earned and spent for the last 7 days, the tax while it is on or when some was paid, and the profit on
+  what it bought and sold again. A profit shows only where something was.
+* **Finished offers** of the last 7 days, to sort by any column, and the **buy limits** that are used up.
+
+A bot without an offer or a trade there in the last 7 days gets one line, also while the exchange is off. The page of an
+offline bot shows its offers as well.
+
 The name in the address has to be exact, as the home page links it.
 
 ### The decision log
@@ -649,10 +661,12 @@ Real players get the same 404 as names that nobody has.
 | Property | What it holds |
 | --- | --- |
 | `used` | If the bot has an offer, or had one that ended or traded in the last 7 days |
+| `taxOn` | If the sales tax is on |
 | `offers` | Its slots, from 0: `slot`, `type`, `id`, `name`, `quantity`, `filled`, `price`, `guide`, `placedAt`, `state` (`OPEN`, `FINISHED` or `ABORTED`), `paused`, and `readyItems` and `readyCoins` to collect, and the `tax` |
 | `finished` | Up to 100 offers that ended in the time, the newest first: `type`, `id`, `name`, `quantity`, `filled`, `price`, `coins`, `tax`, `placedAt`, `endedAt`, `reason` (`filled` or `aborted`) |
+| `moreFinished` | If more offers ended in the time than `finished` lists |
 | `earned`, `spent`, `tax`, `profit` | In the time. `earned` is after tax |
-| `items` | For each item traded in the time: `id`, `name`, `bought`, `spent`, `sold`, `earned`, `profit` |
+| `items` | For each item traded in the time: `id`, `name`, `bought`, `spent`, `sold`, `earned`, `resold` (how many of the sold ones have a recorded purchase), `profit` |
 | `limits` | The buy limits that are used up: `id`, `name`, `limit`, `bought`, `resetsAt` |
 
 `profit` adds up, over the sales in the time, the price after tax less the price paid for the same number of items. Each

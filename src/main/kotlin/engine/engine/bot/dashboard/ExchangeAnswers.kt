@@ -152,8 +152,10 @@ data class ExchangeBotSnapshot(val time: Instant,
                                val enabled: Boolean,
                                val username: String,
                                val used: Boolean,
+                               val taxOn: Boolean,
                                val offers: List<BotOffer>,
                                val finished: List<EndedOffer>,
+                               val moreFinished: Boolean,
                                val earned: Long,
                                val spent: Long,
                                val tax: Long,
@@ -196,6 +198,7 @@ data class ItemResult(val id: Int,
                       val spent: Long,
                       val sold: Long,
                       val earned: Long,
+                      val resold: Long,
                       val profit: Long)
 
 data class LimitSnapshot(val id: Int, val name: String, val limit: Int, val bought: Long, val resetsAt: Instant)

@@ -252,6 +252,7 @@ internal class ExchangeSnapshots(private val history: EconomyHistory, private va
         var sold = 0L
         var earned = 0L
         var tax = 0L
+        var resold = 0L
         var profit = 0L
         val lots = ArrayDeque<Lot>()
     }
@@ -280,7 +281,10 @@ internal class ExchangeSnapshots(private val history: EconomyHistory, private va
                 while (left > 0 && result.lots.isNotEmpty()) {
                     val lot = result.lots.first()
                     val matched = minOf(left, lot.quantity)
-                    if (now) result.profit += matched * (net - lot.price)
+                    if (now) {
+                        result.resold += matched
+                        result.profit += matched * (net - lot.price)
+                    }
                     lot.quantity -= matched
                     left -= matched
                     if (lot.quantity == 0L) result.lots.removeFirst()
@@ -399,7 +403,7 @@ internal class ExchangeSnapshots(private val history: EconomyHistory, private va
         val ended = records.offersOfBot(bot, oldest)
         val offers = copy.offers.sortedBy { it.slot }
         return ExchangeBotSnapshot(copy.time, span.hours, copy.enabled, bot,
-            offers.isNotEmpty() || kept.isNotEmpty() || ended.isNotEmpty(),
+            offers.isNotEmpty() || kept.isNotEmpty() || ended.isNotEmpty(), copy.taxOn,
             offers = ImmutableList.copyOf(offers.map {
                 BotOffer(it.slot, it.type, it.itemId, nameOf(it.itemId), it.quantity, it.filled, it.price,
                     copy.guide[it.itemId] ?: 0, Instant.ofEpochMilli(it.placedAt), it.state,
@@ -410,10 +414,12 @@ internal class ExchangeSnapshots(private val history: EconomyHistory, private va
                     it.quantity, it.filled, it.price, it.coins, it.tax, Instant.ofEpochMilli(it.placedAt),
                     Instant.ofEpochMilli(it.time), it.reason)
             }),
+            moreFinished = records.hasMoreOffersOfBot(bot, start),
             earned = results.values.sumOf { it.earned }, spent = results.values.sumOf { it.spent },
             tax = results.values.sumOf { it.tax }, profit = results.values.sumOf { it.profit },
             items = ImmutableList.copyOf(results.map { (item, result) ->
-                ItemResult(item, nameOf(item), result.bought, result.spent, result.sold, result.earned, result.profit)
+                ItemResult(item, nameOf(item), result.bought, result.spent, result.sold, result.earned, result.resold,
+                    result.profit)
             }.sortedWith(compareByDescending<ItemResult> { it.profit }.thenBy { it.name })),
             limits = ImmutableList.copyOf(limits.map {
                 LimitSnapshot(it.itemId, nameOf(it.itemId), it.limit, it.bought, Instant.ofEpochMilli(it.resetsAt))

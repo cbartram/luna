@@ -517,6 +517,44 @@
           <ul id="chat" class="rows"></ul>
         </section>
       </div>
+      <section id="bot-exchange" class="panel" hidden>
+        <h3>Grand Exchange</h3>
+        <div id="bot-exchange-lines"></div>
+        <div id="bot-exchange-body" hidden>
+          <ol id="bot-slots" aria-label="Offers by slot"></ol>
+          <div id="bot-collect-part">
+            <h4>Waiting to be collected</h4>
+            <ul id="bot-collect"></ul>
+          </div>
+          <p id="bot-since" class="soft" hidden></p>
+          <div id="bot-trading">
+            <section>
+              <h4>Result of the last 7 days</h4>
+              <ul id="bot-money">
+                <li><h5>Earned</h5><p id="bot-earned" class="value"></p></li>
+                <li><h5>Spent</h5><p id="bot-spent" class="value"></p></li>
+                <li id="bot-tax"><h5>Tax paid</h5><p id="bot-tax-value" class="value"></p></li>
+                <li id="bot-profit"><h5>Profit</h5><p id="bot-profit-value" class="value"></p></li>
+              </ul>
+              <p id="bot-profit-note" class="soft"></p>
+              <div id="bot-results-part">
+                <label class="sort">Sort by <select id="bot-results-sort"></select></label>
+                <div id="bot-results"></div>
+              </div>
+            </section>
+            <section>
+              <h4>Finished offers of the last 7 days</h4>
+              <p id="bot-finished-note" class="soft"></p>
+              <label class="sort">Sort by <select id="bot-finished-sort"></select></label>
+              <div id="bot-finished"></div>
+            </section>
+          </div>
+          <div id="bot-limits-part">
+            <h4>Buy limits used up</h4>
+            <ul id="bot-limits"></ul>
+          </div>
+        </div>
+      </section>
       <section id="journal" class="panel">
         <h3>Journal <span id="journal-hours" class="soft"></span></h3>
         <p id="journal-nothing" class="soft" hidden>This bot does not remember anything yet.</p>
