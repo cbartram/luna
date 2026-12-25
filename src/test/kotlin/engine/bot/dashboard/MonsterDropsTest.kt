@@ -1,13 +1,16 @@
 package engine.bot.dashboard
 
+import api.drops.DropMultipliers
 import api.drops.DropTable
 import api.drops.DropTableItem
 import api.drops.GenericDropTables
 import api.drops.MergedDropTable
+import api.drops.NpcDropTables
 import api.drops.SimpleDropTable
 import engine.combat.drops.StaticNpcDrop
 import engine.combat.drops.StaticNpcDropRoll
 import engine.combat.drops.StaticNpcDropTable
+import engine.combat.drops.StaticUniqueDrops
 import engine.exchange.Items
 import engine.exchange.Items.COINS
 import engine.exchange.Items.FEATHER
@@ -84,13 +87,17 @@ class MonsterDropsTest {
 
     private fun merged(vararg tables: DropTable) = MergedDropTable(tables.toList())
 
-    private fun drops(uniques: String = "[]"): MonsterDrops {
+    private fun drops() = MonsterDrops(npcs::get) { it == DEMON }
+
+    private fun tables(vararg tables: Pair<Int, MergedDropTable>, uniques: String = "[]",
+                       multipliers: DropMultipliers = DropMultipliers()): NpcDropTables {
         val file = Files.writeString(folder.resolve("uniques.jsonc"), uniques)
-        return MonsterDrops(file, npcs::get) { it == DEMON }
+        return NpcDropTables(mapOf(*tables), multipliers, StaticUniqueDrops.read(file)) { npcs[it]?.name }
     }
 
-    private fun snapshot(vararg tables: Pair<Int, MergedDropTable>, uniques: String = "[]") =
-        drops(uniques).snapshot(mapOf(*tables), NOW)
+    private fun snapshot(vararg tables: Pair<Int, MergedDropTable>, uniques: String = "[]",
+                         multipliers: DropMultipliers = DropMultipliers()) =
+        drops().snapshot(tables(*tables, uniques = uniques, multipliers = multipliers), NOW)
 
     private fun DropsSnapshot.monster(name: String) = monsters.single { it.name == name }
 
@@ -195,25 +202,64 @@ class MonsterDropsTest {
     }
 
     @Test
-    fun tablesAreOnlyDescribedAgainOnceOneWasReplaced() {
+    fun tablesAreOnlyDescribedAgainAfterAChange() {
         val drops = drops()
-        val tables = mapOf(DEMON to merged(table(item(BONES, 1.0))))
+        val tables = tables(DEMON to merged(table(item(BONES, 1.0))))
         val first = drops.snapshot(tables, NOW)
-        val second = drops.snapshot(HashMap(tables), NOW.plusSeconds(1))
+        val second = drops.snapshot(tables, NOW.plusSeconds(1))
         assertSame(first.monsters, second.monsters)
         assertEquals(NOW.plusSeconds(1), second.time)
-        val third = drops.snapshot(mapOf(DEMON to merged(table(item(COINS, 1.0)))), NOW)
+        val third = drops.snapshot(tables(DEMON to merged(table(item(COINS, 1.0)))), NOW)
         assertEquals(COINS, third.monster("Abyssal demon").forms.single().drops.single().item)
+    }
+
+    @Test
+    fun aMultipliedDropHasItsNormalChanceBesideTheOneOfNow() {
+        val snapshot = snapshot(DEMON to merged(table(item(BONES, 1.0)), table(item(WHIP, 0.1), item(COINS, 0.6), item(-1, 0.3))),
+            GOBLIN to merged(table(item(BONES, 1.0), item(FEATHER, 0.01), item(COINS, 0.1))),
+            multipliers = DropMultipliers(2.0, mapOf("abyssal demon" to 5.0)))
+        assertEquals(2.0, snapshot.multiplier)
+        val demon = snapshot.monster("Abyssal demon").forms.single()
+        assertEquals(5.0, demon.multiplier)
+        assertEquals(listOf(WHIP), demon.uniques)
+        assertEquals(DropSnapshot(BONES, 1, 1, 1.0, 0), demon.drops.single { it.item == BONES })
+        // The coins make room for the whip.
+        for ((item, chance, normal) in listOf(Triple(WHIP, 0.5, 0.1), Triple(COINS, 0.5, 0.6))) {
+            val drop = demon.drops.single { it.item == item }
+            assertEquals(chance, drop.chance, DELTA)
+            assertEquals(normal, drop.normal!!, DELTA)
+        }
+        val goblin = snapshot.monster("Goblin").forms.single()
+        assertEquals(2.0, goblin.multiplier)
+        assertEquals(0.02, goblin.drops.single { it.item == FEATHER }.chance, DELTA)
+        assertEquals(null, goblin.drops.single { it.item == BONES }.normal)
+    }
+
+    @Test
+    fun uniqueDropsThatAreTurnedOffAreStillNamed() {
+        val demon = snapshot(DEMON to merged(table(item(WHIP, 0.1), item(COINS, 0.6))), GOBLIN to merged(table(item(COINS, 0.1))),
+            multipliers = DropMultipliers(0.0)).monster("Abyssal demon").forms.single()
+        assertEquals(listOf(WHIP), demon.uniques)
+        assertEquals(DropSnapshot(WHIP, 1, 1, 0.0, 0, 0.1), demon.drops.single { it.item == WHIP })
+    }
+
+    @Test
+    fun withoutAReadableFileNothingIsChosen() {
+        assertEquals(emptyMap<Int, Set<Int>>(), StaticUniqueDrops.read(folder.resolve("missing.jsonc")))
+        for (text in listOf("", "[{", "{}", """[{"ids": [50]}]""", """[{"old_school_ids": [-5], "items": [$WHIP]}]""")) {
+            val broken = Files.writeString(folder.resolve("broken.jsonc"), text)
+            assertEquals(emptyMap<Int, Set<Int>>(), StaticUniqueDrops.read(broken), text)
+        }
     }
 
     @Test
     fun everyChosenItemIsInTheTableOfItsMonster() {
         val tables = GsonUtils.readAsType(Path.of("data/game/def/npcs/drops.jsonc"), Array<StaticNpcDropTable>::class.java)
             .flatMap { table -> table.ids.map { it to table.drops } }.toMap()
-        val chosen = GsonUtils.readAsType(MonsterDrops.UNIQUES, Array<UniqueDrops>::class.java)
-        assertEquals(chosen.flatMap { it.npcs }.size, chosen.flatMap { it.npcs }.toSet().size)
+        val chosen = GsonUtils.readAsType(StaticUniqueDrops.PATH, Array<StaticUniqueDrops>::class.java)
+        assertEquals(chosen.flatMap { it.ids }.size, chosen.flatMap { it.ids }.toSet().size)
         for (entry in chosen) {
-            for (npc in entry.npcs) {
+            for (npc in entry.ids) {
                 val dropped = tables.getValue(npc).filter { it.rarity > 0 }.map { it.id }
                 assertEquals(emptyList<Int>(), entry.items - dropped.toSet(), "NPC $npc")
             }

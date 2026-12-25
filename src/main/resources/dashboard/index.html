@@ -122,7 +122,7 @@
 
     <main id="drops" class="insight" hidden>
       <div class="toolbar">
-        <h2 id="drops-summary">Drops</h2>
+        <h2><span id="drops-summary">Drops</span><span id="drops-everywhere" class="badge"></span></h2>
         <div class="filters" role="search">
           <input id="drops-search" type="search" aria-label="Search" placeholder="Monster or item" autocomplete="off"
                  spellcheck="false">
@@ -150,7 +150,8 @@
             </div>
           </section>
           <section class="panel" aria-labelledby="drops-uniques-title">
-            <h3 id="drops-uniques-title">Unique drops<span id="drops-uniques-count" class="figure"></span></h3>
+            <h3 id="drops-uniques-title">Unique drops<span id="drops-uniques-count" class="figure"></span><span
+                id="drops-multiplier" class="badge"></span></h3>
             <p id="drops-uniques-note" class="soft"></p>
             <ul id="drops-uniques"></ul>
           </section>

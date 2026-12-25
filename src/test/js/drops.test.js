@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {LootIndex, byBand, levelText} from '../../main/resources/dashboard/loot.js';
-import {bandOf, chanceOf, fillOf, killsFor, oddsOf, percentOf, quantityOf} from '../../main/resources/dashboard/rarity.js';
+import {bandOf, chanceOf, fillOf, killsFor, oddsOf, percentOf, quantityOf, timesOf} from '../../main/resources/dashboard/rarity.js';
 
 const drop = (item, chance, roll = 0, min = 1, max = min) => ({item, min, max, chance, roll});
 
@@ -29,6 +29,10 @@ test('odds have a tenth where it says something', () => {
   assert.deepEqual([1, 0.0390625, 0.5, 1 / 128, 1 / 2986.7, 0].map(oddsOf),
       ['Always', '1/25.6', '1/2', '1/128', '1/2,987', 'Never']);
   assert.equal(percentOf(1 / 128), '0.781%');
+});
+
+test('a multiplier has at most three digits', () => {
+  assert.deepEqual([1, 5, 10, 2.5, 0.96774, 0, 1000].map(timesOf), ['1×', '5×', '10×', '2.5×', '0.968×', '0×', '1,000×']);
 });
 
 test('half of all players have a drop of 1/128 after 89 kills', () => {

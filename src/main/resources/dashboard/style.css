@@ -4113,6 +4113,17 @@ button.step:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+#drops-uniques .normal {
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#drops-everywhere, #drops-multiplier) {
+  margin-left: 0.6rem;
+  vertical-align: middle;
+}
+
 .drops-choices {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,6 @@
 package engine.combat.drops
 
+import api.drops.DropMultipliers
 import api.drops.DropTableHandler
 import api.drops.GenericDropTables
 import api.predef.*
@@ -31,6 +32,23 @@ fun load(loadedDrops: Array<StaticNpcDropTable>) {
     }
     logger.debug("Loaded {} NPC drop tables!", loadedDrops.size)
     engine.bot.coordinator.EquipmentDropSources.installTables(loadedDrops)
+}
+
+/**
+ * Sets how often monsters give their unique drops, to what `game.unique_drops` in `luna.jsonc` says.
+ *
+ * @param chosen The unique drops that somebody chose, by the ids of their NPCs.
+ */
+fun loadUniques(chosen: Map<Int, Set<Int>>) {
+    val multipliers = DropMultipliers.configured()
+    DropTableHandler.chosenUniques = chosen
+    DropTableHandler.multipliers = multipliers
+    val tables = DropTableHandler.getNpcDropTables()
+    for (name in multipliers.monsters.keys) {
+        if (tables.uniquesOf(name).isEmpty()) {
+            logger.warn("game.unique_drops.monsters names '{}', but no monster of that name has unique drops.", name)
+        }
+    }
 }
 
 /**
@@ -122,7 +140,11 @@ fun getAmountRange(amount: String): IntRange {
 on(ServerLaunchEvent::class) {
     val dropsPath = Paths.get("data", "game", "def", "npcs", "drops.jsonc")
     CompletableFuture
-        .supplyAsync({ GsonUtils.readAsType(dropsPath, Array<StaticNpcDropTable>::class.java) }, taskPool)
-        .thenAcceptAsync({ load(it) }, gameService.gameExecutor)
+        .supplyAsync({ GsonUtils.readAsType(dropsPath, Array<StaticNpcDropTable>::class.java) to StaticUniqueDrops.read() },
+                     taskPool)
+        .thenAcceptAsync({ (drops, uniques) ->
+                             load(drops)
+                             loadUniques(uniques)
+                         }, gameService.gameExecutor)
         .exceptionally { logger.error("Error while parsing NPC drops.", it); null }
 }

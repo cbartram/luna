@@ -174,7 +174,7 @@ The drops of a monster are icons grouped by rarity, or a table that can be sorte
 Point at an icon for its exact chance and for the kills it takes until half of all players have it. A click on it lists
 every monster that drops the item.
 
-The odds are those of one kill, by a player without a Ring of Wealth. They come from the tables that the server rolls on
+The odds are those of one kill now, by a player without a Ring of Wealth. They come from the tables that the server rolls on
 and not from `drops.jsonc`, so they hold what is only decided there: bank notes, chances that add up to more than 1, the
 gem and rare drop tables, and the scrolls of Treasure Trails, which only drop for a player without one. A monster is on the
 page as soon as `DropTableHandler` has a table for it, and nothing else has to be done for new ones. Loot that is not
@@ -183,7 +183,42 @@ in the table of an NPC is not there, such as that of the Barrows chest and the k
 **Unique drops** are the items that no other monster has in a table of its own. Bank notes, scrolls and what is on a shared
 table do not count. For some monsters that finds the wrong things, such as the supplies of the Kalphite Queen, so
 `data/game/def/npcs/uniques.jsonc` names theirs instead. Add a monster there only when its unique drops look wrong. The
-server reads the file when it first describes the tables, so a change needs a restart.
+server reads the file when it starts, so a change needs a restart.
+
+### More unique drops
+
+Unique drops can come more often, for every monster or for single ones. `game.unique_drops` in `data/luna.jsonc` holds
+what the server starts with:
+
+```jsonc
+"unique_drops": {
+  // 1.0 is the normal rate, 5.0 is five times as often, and 0.0 turns them off.
+  "multiplier": 5.0,
+  // Monsters that have their own multiplier instead, by name.
+  "monsters": {"King black dragon": 10.0}
+}
+```
+
+The variables are `LUNA_GAME_UNIQUE_DROPS_MULTIPLIER=5` and
+`LUNA_GAME_UNIQUE_DROPS_MONSTERS={"King black dragon": 10}`. An administrator can also change it in the game, from the next
+kill on and until the server stops:
+
+| Command | What it does |
+| --- | --- |
+| `::droprate` | Shows the multipliers |
+| `::droprate 5` | 5 times as often for every monster without a multiplier of its own |
+| `::droprate 10 king black dragon` | 10 times as often for one monster |
+| `::droprate reset`, `::droprate reset king black dragon` | Goes back to `data/luna.jsonc` |
+
+What counts as unique is what this page lists under **Unique drops**. To multiply something else, give the monster an entry in
+`uniques.jsonc` with all of its unique drops, because an entry takes the place of the ones that were found.
+What always drops, the gem and rare drop tables and the scrolls of Treasure Trails stay as they are. The page has the multiplier
+for all monsters at the top and the one of a monster beside its unique drops. The odds everywhere are the ones that the
+server rolls with now, and what differs from its normal rate has that as well. An open page follows a change within a minute.
+
+A roll still gives one item at most. More unique drops first replace the kills that gave nothing from that roll. After that
+the other items of the roll become a little rarer, which the page shows too. Where the unique drops would fill more than
+the whole roll, they come less often than the multiplier says.
 
 ## The pages about the whole world
 
@@ -439,7 +474,7 @@ Answers are JSON with camelCase names. An error is `{"error": "<what went wrong>
 | `GET /api/population` | Yes | Every bot with its levels, wealth and personality, offline ones included |
 | `GET /api/social` | Yes | The `people` that bots feel something about, and the `ties` between them by their places in that list |
 | `GET /api/boss-readiness` | Yes | How many bots have the levels for each boss |
-| `GET /api/drops` | Yes | What every monster drops and how often, about 600 KB. It only changes when the server starts |
+| `GET /api/drops` | Yes | What every monster drops and how often, now and normally, about 600 KB |
 | `GET /api/history` | Yes | The last 24 hours in steps of 5 minutes, or with `?hours=168` the last 7 days in steps of 30 |
 | `GET /api/bot-health` | Yes | What goes wrong with the bots. `/api/health` only says that the listener runs |
 | `GET /api/economy` | Yes | Prices, trades and wealth of the last 24 hours, or of 7 days with `?hours=168` |

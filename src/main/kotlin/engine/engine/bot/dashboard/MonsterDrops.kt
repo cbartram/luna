@@ -1,12 +1,11 @@
 package engine.bot.dashboard
 
 import api.drops.DropTable
-import api.drops.MergedDropTable
+import api.drops.NpcDropTables
 import api.drops.SharedDropTable
 import api.drops.SimpleDropTable
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableMap
-import com.google.gson.annotations.SerializedName
 import engine.combat.drops.StaticNpcDropRoll
 import game.content.treasureTrails.EasyClues
 import game.content.treasureTrails.TrailClues
@@ -16,103 +15,89 @@ import game.player.command.DropRates
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.NpcDefinition
 import io.luna.game.model.mob.combat.state.NpcCombatContext
-import io.luna.util.GsonUtils
-import io.luna.util.parser.impl.ImportedNpcs
-import org.apache.logging.log4j.LogManager
-import java.io.IOException
-import java.nio.file.Path
 import java.time.Instant
+import kotlin.math.abs
 
 /**
  * Turns the drop tables that the server rolls on into what the dashboard shows. It takes them from the server and not
  * from their files, so a monster is there as soon as it has a drop table, wherever that was made. Not safe for use by
  * several threads.
  *
- * @param uniques The file with the unique drops that somebody chose.
  * @param definitionOf Finds the definition of an NPC by its id, or nothing if there is none.
  * @param isBoss Tells by its id whether an NPC is a boss.
  * @author cbartram
  */
-internal class MonsterDrops(private val uniques: Path = UNIQUES,
-                            private val definitionOf: (Int) -> NpcDefinition? = { NpcDefinition.ALL.get(it).orElse(null) },
+internal class MonsterDrops(private val definitionOf: (Int) -> NpcDefinition? = { NpcDefinition.ALL.get(it).orElse(null) },
                             private val isBoss: (Int) -> Boolean = NpcCombatContext::isBoss) {
 
     companion object {
-        private val logger = LogManager.getLogger(MonsterDrops::class.java)
 
-        val UNIQUES: Path = Path.of("data", "game", "def", "npcs", "uniques.jsonc")
+        /**
+         * Chances that are closer than this only differ by how they were worked out.
+         */
+        private const val SAME = 1e-12
     }
 
     /**
      * What one kind of NPC drops.
+     *
+     * @property uniques The ids of its unique drops.
+     * @property chosen Whether somebody chose those.
+     * @property multiplier How many times as often it is set to give them.
      */
-    private data class Loot(val drops: List<DropSnapshot>, val shared: List<SharedRollSnapshot>)
+    private data class Loot(val drops: List<DropSnapshot>, val shared: List<SharedRollSnapshot>, val uniques: Set<Int>,
+                            val chosen: Boolean, val multiplier: Double)
 
     /**
      * The tables that [latest] was made from.
      */
-    private var tables: Map<Int, MergedDropTable> = emptyMap()
+    private var tables: NpcDropTables? = null
 
-    private var latest = DropsSnapshot(Instant.EPOCH, emptyMap(), emptyList(), emptyList())
+    private var latest = DropsSnapshot(Instant.EPOCH, 1.0, emptyMap(), emptyList(), emptyList())
 
     /**
-     * Describes drop tables. The work is only done again after one of them was replaced.
-     *
-     * @param tables The drop tables by the ids of their NPCs.
+     * Describes drop tables. The work is only done again for other [tables], which the server makes after any change.
      */
-    fun snapshot(tables: Map<Int, MergedDropTable>, time: Instant): DropsSnapshot {
-        if (tables != this.tables) {
+    fun snapshot(tables: NpcDropTables, time: Instant): DropsSnapshot {
+        if (tables !== this.tables) {
             latest = describe(tables, time)
             this.tables = tables
         }
         return latest.copy(time = time)
     }
 
-    private fun describe(tables: Map<Int, MergedDropTable>, time: Instant): DropsSnapshot {
+    private fun describe(tables: NpcDropTables, time: Instant): DropsSnapshot {
         val shared = LinkedHashMap<String, SharedDropsSnapshot>()
-        val loot = tables.toSortedMap().mapValues { (npc, table) -> lootOf(npc, table, shared) }
-        val groups = loot.keys.groupBy { nameOf(it).lowercase() }.toSortedMap()
-
-        val droppedBy = HashMap<Int, MutableSet<String>>()
-        for ((name, npcs) in groups) {
-            npcs.flatMap { loot.getValue(it).drops }.filter { it.chance > 0 }
-                .forEach { droppedBy.getOrPut(unnoted(it.item)) { HashSet() } += name }
-        }
-        val common = shared.values.flatMap { table -> table.drops.map { unnoted(it.item) } }.toSet()
-        val chosen = readUniques()
-
+        val loot = tables.normal.keys.toSortedSet().associateWith { lootOf(it, tables, shared) }
+        val groups = loot.keys.groupBy { tables.nameOf(it).lowercase() }.toSortedMap()
         val monsters = groups.values.map { npcs ->
-            val forms = npcs.groupBy { loot.getValue(it) to chosen[it] }.map { (key, same) ->
-                val (found, listed) = key
-                val unique = found.drops.filter { it.chance > 0 }.map { it.item }.distinct().filter {
-                    if (listed != null) unnoted(it) in listed
-                    // What comes as bank notes is a supply that players get elsewhere as well.
-                    else droppedBy[it]?.size == 1 && it !in common && it !in EasyClues.trailItems
-                }
+            val forms = npcs.groupBy(loot::getValue).map { (found, same) ->
                 MonsterFormSnapshot(ImmutableList.copyOf(same),
                     ImmutableList.copyOf(same.map(::levelOf).filter { it > 0 }.distinct().sorted()),
-                    ImmutableList.copyOf(unique), listed != null, found.drops, found.shared)
+                    ImmutableList.copyOf(found.drops.map { it.item }.distinct().filter { it in found.uniques }),
+                    found.chosen, found.multiplier, found.drops, found.shared)
             }
-            MonsterDropsSnapshot(nameOf(npcs.first()), npcs.any(isBoss),
+            MonsterDropsSnapshot(tables.nameOf(npcs.first()), npcs.any(isBoss),
                 ImmutableList.copyOf(forms.sortedBy { it.levels.firstOrNull() ?: 0 }))
         }
         val items = (loot.values.flatMap { it.drops } + shared.values.flatMap { it.drops }).map { it.item }.toSortedSet()
-        return DropsSnapshot(time, ImmutableMap.copyOf(items.associateWith(::describeItem)),
+        return DropsSnapshot(time, tables.multipliers.everywhere, ImmutableMap.copyOf(items.associateWith(::describeItem)),
             ImmutableList.copyOf(shared.values), ImmutableList.copyOf(monsters))
     }
 
     /**
      * @param shared The tables that many monsters have in common, by name. New ones are added.
      */
-    private fun lootOf(npc: Int, table: MergedDropTable, shared: MutableMap<String, SharedDropsSnapshot>): Loot {
+    private fun lootOf(npc: Int, tables: NpcDropTables, shared: MutableMap<String, SharedDropsSnapshot>): Loot {
+        val normal = tables.normal.getValue(npc).tableList
         val drops = ArrayList<DropSnapshot>()
         val rolls = ArrayList<SharedRollSnapshot>()
-        table.tableList.forEachIndexed { roll, part ->
+        tables.current.getValue(npc).tableList.forEachIndexed { roll, part ->
             if (part is SharedDropTable) {
                 shared.getOrPut(part.name) { SharedDropsSnapshot(part.name, dropsOf(part)) }
                 rolls += SharedRollSnapshot(shared.keys.indexOf(part.name), part.chance)
             } else {
-                drops += dropsOf(part, roll)
+                drops += dropsOf(part, normal[roll], roll)
             }
         }
         val tier = TrailClues.tierForNpc(npc)
@@ -126,9 +111,24 @@ internal class MonsterDrops(private val uniques: Path = UNIQUES,
             }
         }
         val scroll = tier?.let {
-            DropSnapshot(scrollOf(it), 1, 1, 1.0 / TreasureTrails.SCROLL_ODDS, table.tableList.size)
+            DropSnapshot(scrollOf(it), 1, 1, 1.0 / TreasureTrails.SCROLL_ODDS, normal.size)
         }
-        return Loot(ImmutableList.copyOf(given + listOfNotNull(scroll)), ImmutableList.copyOf(rolls))
+        return Loot(ImmutableList.copyOf(given + listOfNotNull(scroll)), ImmutableList.copyOf(rolls),
+            tables.uniques.getValue(npc), tables.isChosen(npc), tables.multiplierOf(npc))
+    }
+
+    /**
+     * What a table gives now that only belongs to some monsters, with the [normal] chances where those are others.
+     */
+    private fun dropsOf(table: DropTable, normal: DropTable, roll: Int): List<DropSnapshot> {
+        val drops = dropsOf(table, roll)
+        if (table === normal) {
+            return drops
+        }
+        // Tables with other chances keep their items in the same order.
+        return drops.zip(dropsOf(normal, roll)) { now, before ->
+            if (abs(now.chance - before.chance) < SAME) now else now.copy(normal = before.chance)
+        }
     }
 
     /**
@@ -166,35 +166,5 @@ internal class MonsterDrops(private val uniques: Path = UNIQUES,
 
     private fun unnoted(item: Int): Int = ItemDefinition.ALL.get(item).map { it.unnotedId.orElse(item) }.orElse(item)
 
-    private fun nameOf(npc: Int): String = definitionOf(npc)?.name ?: "NPC $npc"
-
     private fun levelOf(npc: Int): Int = definitionOf(npc)?.combatLevel ?: 0
-
-    /**
-     * Reads the unique drops that somebody chose, by the ids of their NPCs.
-     */
-    private fun readUniques(): Map<Int, Set<Int>> = try {
-        GsonUtils.readAsType(uniques, Array<UniqueDrops>::class.java)
-            .flatMap { entry -> entry.npcs.map { it to entry.items.toSet() } }.toMap()
-    } catch (e: IOException) {
-        logger.error("The unique drops of the dashboard could not be read.", e)
-        emptyMap()
-    }
-}
-
-/**
- * The unique drops that somebody chose for some NPCs.
- *
- * @property items The ids of the items, not those of their bank notes.
- * @author cbartram
- */
-internal class UniqueDrops(private val ids: List<Int>?,
-                           @SerializedName("old_school_ids") private val oldSchoolIds: List<Int>?,
-                           val items: List<Int>) {
-
-    /**
-     * The numbers in the cache of these NPCs.
-     */
-    val npcs: List<Int>
-        get() = ids.orEmpty() + oldSchoolIds.orEmpty().map { ImportedNpcs.npc(it) }
 }

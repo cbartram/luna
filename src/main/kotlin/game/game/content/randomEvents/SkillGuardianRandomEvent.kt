@@ -6,6 +6,7 @@ package game.content.randomEvents
 
 import api.predef.world
 import api.predef.ctx
+import api.drops.DropBoost
 import api.drops.DropTable
 import api.drops.DropTableItem
 import api.drops.DropTableItemList
@@ -314,6 +315,11 @@ internal object ZombieDropTable : DropTable() {
 
     override fun computePossibleItems(): DropTableItemList = computeTable(null, null).filterNot { it.isNothing() } +
         DropTableItem(1452, 1, 1.0 / 256 * 4 / 128)
+
+    /**
+     * Stays as it is, because its bundles have no single items to boost.
+     */
+    override fun boosted(boost: DropBoost): DropTable = this
 }
 
 /**

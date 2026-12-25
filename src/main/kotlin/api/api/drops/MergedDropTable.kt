@@ -49,6 +49,14 @@ class MergedDropTable(val tableList: List<DropTable>) : DropTable() {
     }
 
     /**
+     * An aggregation of [boosted] for all inner tables, which stay in their order.
+     */
+    override fun boosted(boost: DropBoost): MergedDropTable {
+        val tables = tableList.map { it.boosted(boost) }
+        return if (tables == tableList) this else MergedDropTable(tables)
+    }
+
+    /**
      * An aggregation of [computePossibleItems] for all inner tables.
      */
     override fun computePossibleItems(): DropTableItemList {

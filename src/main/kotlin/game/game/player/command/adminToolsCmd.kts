@@ -180,3 +180,15 @@ cmd("botcount", RIGHTS_ADMIN) {
         }
     }
 }
+
+/**
+ * Shows or changes how often monsters drop what sets them apart, until the server stops:
+ *
+ * - `::droprate` shows the multipliers.
+ * - `::droprate 5` makes those drops 5 times as common for every monster without a multiplier of its own.
+ * - `::droprate 10 king black dragon` makes them 10 times as common for one monster.
+ * - `::droprate reset`, also with a monster, goes back to `game.unique_drops` in `luna.jsonc`.
+ */
+cmd("droprate", RIGHTS_ADMIN) {
+    DropRateCommand.run(args.filter { it.isNotBlank() }).forEach { plr.sendMessage(it) }
+}

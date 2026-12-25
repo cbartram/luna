@@ -1,5 +1,6 @@
 package engine.combat.drops
 
+import api.drops.DropBoost
 import api.drops.DropTable
 import api.drops.DropTableItem
 import api.drops.DropTableItemList
@@ -14,9 +15,10 @@ import io.luna.game.model.mob.Mob
  * Numeric item IDs retain their configured note identity.
  *
  * @param drops The direct and shared outcomes belonging to one logical sub-table.
+ * @param boost What makes some of the outcomes come more or less often, or `null` for the chances of [drops].
  * @author lare96
  */
-class StaticNpcDropRoll(drops: List<StaticNpcDrop>) : DropTable() {
+class StaticNpcDropRoll(private val drops: List<StaticNpcDrop>, private val boost: DropBoost? = null) : DropTable() {
 
     /**
      * Direct outcomes, including guaranteed items and explicit empty outcomes.
@@ -40,13 +42,19 @@ class StaticNpcDropRoll(drops: List<StaticNpcDrop>) : DropTable() {
         jewelChance = drops.filter { it.shared == "JEWEL" }.sumOf { it.rarity }
     }
 
-    override fun computeTable(mob: Mob?, source: Entity?): DropTableItemList = direct +
-        GuardianJewelDropTable.computeTable(mob, source).map {
-            DropTableItem(it.id, it.amount, it.chance * jewelChance)
-        }
+    override fun computeTable(mob: Mob?, source: Entity?): DropTableItemList =
+        withJewels(GuardianJewelDropTable.computeTable(mob, source))
 
-    override fun computePossibleItems(): DropTableItemList = direct +
-        GuardianJewelDropTable.computePossibleItems().map {
-            DropTableItem(it.id, it.amount, it.chance * jewelChance)
-        }
+    override fun computePossibleItems(): DropTableItemList = withJewels(GuardianJewelDropTable.computePossibleItems())
+
+    override fun boosted(boost: DropBoost): DropTable =
+        if (boost.changes(computePossibleItems())) StaticNpcDropRoll(drops, boost) else this
+
+    /**
+     * Adds the [jewels] to the direct outcomes at the chance of this roll to select them.
+     */
+    private fun withJewels(jewels: DropTableItemList): DropTableItemList {
+        val outcomes = direct + jewels.map { DropTableItem(it.id, it.amount, it.chance * jewelChance) }
+        return boost?.apply(outcomes) ?: outcomes
+    }
 }

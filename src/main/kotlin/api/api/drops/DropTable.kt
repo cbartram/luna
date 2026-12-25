@@ -82,5 +82,13 @@ abstract class DropTable(internal val chance: Double = ALWAYS) : Iterable<DropTa
      */
     abstract fun computePossibleItems(): DropTableItemList
 
+    /**
+     * Makes some items of this table come more or less often. A table that overrides [roll] has to override this as well.
+     *
+     * @return A new table, or this one if nothing changes.
+     */
+    open fun boosted(boost: DropBoost): DropTable =
+        if (boost.changes(computePossibleItems())) BoostedDropTable(this, boost) else this
+
     override fun iterator(): Iterator<DropTableItem> = computePossibleItems().iterator()
 }

@@ -17,4 +17,9 @@ abstract class SharedDropTable(val name: String, chance: Double = ALWAYS) : Drop
      * picked. The chances add up to 1.
      */
     abstract fun computeLists(): List<Pair<Double, DropTableItemList>>
+
+    /**
+     * Stays as it is, because it belongs to no monster in particular.
+     */
+    override fun boosted(boost: DropBoost): DropTable = this
 }

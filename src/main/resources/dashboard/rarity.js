@@ -22,6 +22,8 @@ const whole = new Intl.NumberFormat('en', {maximumFractionDigits: 0});
 
 const tenths = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
 
+const factors = new Intl.NumberFormat('en', {maximumSignificantDigits: 3});
+
 const percents = new Intl.NumberFormat('en', {style: 'percent', maximumSignificantDigits: 3});
 
 /**
@@ -47,6 +49,13 @@ export function oddsOf(chance) {
  */
 export function percentOf(chance) {
   return percents.format(chance);
+}
+
+/**
+ * Writes how many times as often something comes: 5x, or 0.97x, with a real multiplication sign.
+ */
+export function timesOf(factor) {
+  return `${factors.format(factor)}\u00d7`;
 }
 
 /**

@@ -16,6 +16,14 @@
     },
     // Global multiplier applied to experience gained from skills and other XP sources.
     "experience_multiplier": 5.0,
+    // How often monsters drop what sets them apart, such as the whip of the abyssal demon. The Drops page of the bot
+    // dashboard shows which drops those are and how often they come now. "::droprate" changes this while the server runs.
+    "unique_drops": {
+      // 1.0 is the normal rate, 5.0 is five times as often, and 0.0 turns them off.
+      "multiplier": 1.0,
+      // Monsters that have their own multiplier instead, by name: {"King black dragon": 10.0, "Abyssal demon": 2.5}
+      "monsters": {}
+    },
     // The serializer implementation used for loading and saving game data.
     "serializer": "JsonGameSerializer",
     // The local interface used by the desktop game listener. Use 0.0.0.0 for a public server.

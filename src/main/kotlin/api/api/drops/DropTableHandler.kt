@@ -39,21 +39,45 @@ object DropTableHandler {
     private val npcTypeMap = hashMapOf<Class<out Npc>, MergedDropTable>()
 
     /**
-     * @return The drop table for [npc].
+     * What [getNpcDropTables] returns, or `null` after something in it changed.
      */
-    fun getDropTable(npc: Npc): MergedDropTable? = npcTypeMap.getOrDefault(npc.javaClass, npcIdMap[npc.id])
+    private var npcTables: NpcDropTables? = null
 
     /**
-     * @return The drop table for [npc].
+     * How many times as often NPCs give their unique drops. A change counts from the next kill on. It does not reach the
+     * tables that belong to a class of NPCs. Game thread only.
      */
-    fun getDropTable(npc: Int): MergedDropTable? = npcIdMap[npc]
+    var multipliers = DropMultipliers()
+        set(value) {
+            field = value
+            npcTables = null
+        }
 
     /**
-     * Copies which NPC has which drop table, without the tables that belong to a class of NPCs. Game thread only.
-     *
-     * @return The tables by the ids of their NPCs.
+     * The unique drops that somebody chose for some NPCs, by the ids of those NPCs. Game thread only.
      */
-    fun getNpcDropTables(): Map<Int, MergedDropTable> = HashMap(npcIdMap)
+    var chosenUniques: Map<Int, Set<Int>> = emptyMap()
+        set(value) {
+            field = value
+            npcTables = null
+        }
+
+    /**
+     * @return The drop table that a kill of [npc] rolls on.
+     */
+    fun getDropTable(npc: Npc): MergedDropTable? = npcTypeMap[npc.javaClass] ?: getDropTable(npc.id)
+
+    /**
+     * @return The drop table that a kill of [npc] rolls on.
+     */
+    fun getDropTable(npc: Int): MergedDropTable? = getNpcDropTables().current[npc]
+
+    /**
+     * Tells which NPC has which drop table, without the tables that belong to a class of NPCs. The same object is returned
+     * until something in it changes. Game thread only.
+     */
+    fun getNpcDropTables(): NpcDropTables =
+        npcTables ?: NpcDropTables(HashMap(npcIdMap), multipliers, chosenUniques).also { npcTables = it }
 
     /**
      * Constructs a generic drop table using a DSL-style builder.
@@ -128,6 +152,7 @@ object DropTableHandler {
         val table = createMerged(action)
         checkState(npcIdMap.putIfAbsent(npcId, table) == null,
                    "NPC ID $npcId already registered to a table.")
+        npcTables = null
         return table
     }
 

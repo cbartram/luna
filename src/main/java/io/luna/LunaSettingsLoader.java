@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
  * {@code LUNA_GAME_PORT} sets {@code game.port} and {@code LUNA_BOTS_BASE_ONLINE_COUNT} sets
  * {@code bots.base_online_count}. The names come from the settings classes, so a setting the file leaves out can be
  * set this way too. Booleans take {@code true} or {@code false}, enums take a constant name in any case, and lists take
- * a comma separated value or a JSON array. A variable that is empty or blank is ignored, so a list is emptied with
+ * a comma separated value or a JSON array, and maps take a JSON object. A variable that is empty or blank is ignored, so a list is emptied with
  * {@code []}.
  *
  * @author cbartram
@@ -58,7 +58,7 @@ final class LunaSettingsLoader {
      * How a variable's text is turned into JSON.
      */
     enum Kind {
-        BOOLEAN, NUMBER, ENUM, LIST, TEXT
+        BOOLEAN, NUMBER, ENUM, LIST, MAP, TEXT
     }
 
     /**
@@ -246,6 +246,9 @@ final class LunaSettingsLoader {
         if (type.isArray() || Collection.class.isAssignableFrom(type)) {
             return Kind.LIST;
         }
+        if (Map.class.isAssignableFrom(type)) {
+            return Kind.MAP;
+        }
         return Kind.TEXT;
     }
 
@@ -293,6 +296,18 @@ final class LunaSettingsLoader {
                     items = constants;
                 }
                 yield items;
+            }
+            case MAP -> {
+                JsonElement parsed;
+                try {
+                    parsed = JsonParser.parseString(trimmed);
+                } catch (RuntimeException e) {
+                    throw invalid(name, value, "a JSON object");
+                }
+                if (!parsed.isJsonObject()) {
+                    throw invalid(name, value, "a JSON object");
+                }
+                yield parsed;
             }
             // Not trimmed, because surrounding spaces may belong to the value, as in a password.
             case TEXT -> new JsonPrimitive(value);

@@ -193,6 +193,23 @@ final class LunaSettingsLoaderTest {
     }
 
     @Test
+    void uniqueDropsComeAtTheNormalRateUnlessTheyAreMultiplied() throws IOException {
+        var set = LunaSettingsLoader.load(SETTINGS_FILE, Map.of(
+                "LUNA_GAME_UNIQUE_DROPS_MULTIPLIER", "5",
+                "LUNA_GAME_UNIQUE_DROPS_MONSTERS", "{\"King black dragon\": 10, \"Goblin\": -1}")).settings().game();
+        assertEquals(5.0, set.uniqueDrops().multiplier());
+        assertEquals(Map.of("King black dragon", 10.0, "Goblin", 0.0), set.uniqueDrops().monsters());
+
+        var missing = GsonUtils.GSON.fromJson("{\"game\": {}}", LunaSettings.class).game().uniqueDrops();
+        assertEquals(1.0, missing.multiplier());
+        assertEquals(Map.of(), missing.monsters());
+        assertThrows(IllegalArgumentException.class,
+                () -> apply(new JsonObject(), Map.of("LUNA_GAME_UNIQUE_DROPS_MONSTERS", "Goblin")));
+        assertThrows(IllegalArgumentException.class,
+                () -> apply(new JsonObject(), Map.of("LUNA_GAME_UNIQUE_DROPS_MONSTERS", "[1]")));
+    }
+
+    @Test
     void onlyVariablesUnderASettingsSectionAreReportedAsUnmatched() {
         var unmatched = new ArrayList<String>();
         var applied = LunaSettingsLoader.apply(new JsonObject(), Map.of(
@@ -223,9 +240,13 @@ final class LunaSettingsLoaderTest {
         for (var entry : object.entrySet()) {
             var childPath = new ArrayList<>(path);
             childPath.add(entry.getKey());
+            if (names.contains(LunaSettingsLoader.variableName(childPath))) {
+                // A map is one setting, whatever its keys are.
+                continue;
+            }
             if (entry.getValue().isJsonObject()) {
                 collectLeaves(entry.getValue().getAsJsonObject(), childPath, names, missing);
-            } else if (!names.contains(LunaSettingsLoader.variableName(childPath))) {
+            } else {
                 missing.add(String.join(".", childPath));
             }
         }

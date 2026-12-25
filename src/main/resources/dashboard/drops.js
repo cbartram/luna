@@ -6,12 +6,12 @@ import {Grid} from './grid.js';
 import {ItemIcon, NpcIcon} from './icons.js';
 import {InsightPage} from './insight.js';
 import {LootIndex, byBand, levelText} from './loot.js';
-import {BANDS, Rarity, bandOf, colorBy, killsFor, oddsOf, percentOf, quantityOf} from './rarity.js';
+import {BANDS, Rarity, bandOf, colorBy, killsFor, oddsOf, percentOf, quantityOf, timesOf} from './rarity.js';
 
 /**
- * The tables only change with the server's files, and the answer is large.
+ * The rates change when somebody multiplies them in the game.
  */
-const REFRESH_SECONDS = 600;
+const REFRESH_SECONDS = 60;
 
 /**
  * How many other monsters are named that drop the same unique item.
@@ -169,6 +169,7 @@ export class DropsPage extends InsightPage {
    */
   #showList(index) {
     setText(this.find('#drops-summary'), `Drops of ${plural(index.monsters.length, 'monster')}`);
+    setText(this.find('#drops-everywhere'), `Unique drops at ${timesOf(this.answer.multiplier)}`);
     this.#kinds.show(this.#kind, new Map(KINDS.map(({name, accepts}) => [name, index.monsters.filter(accepts).length])));
     const {accepts} = KINDS.find(({name}) => name === this.#kind);
     const entries = index.search(this.#search.value, this.#item, accepts);
@@ -187,7 +188,7 @@ export class DropsPage extends InsightPage {
 
   #showMonster(index, {monster, form}) {
     const {name, boss, forms} = monster;
-    const {npcs, levels, uniques, listed, drops, shared} = form;
+    const {npcs, levels, uniques, listed, multiplier, drops, shared} = form;
     [this.#shown] = npcs;
     this.#portrait.show(npcs[0]);
     setText(this.find('#drops-name'), name);
@@ -204,10 +205,14 @@ export class DropsPage extends InsightPage {
       plain: index.plain(drop.item), chosen: this.#item !== undefined && index.plain(drop.item) === index.plain(this.#item),
       unique: uniques.includes(drop.item), others: index.othersWith(drop.item, monster), ...index.countSources(drop.item, monster)});
     const own = keyed(drops.map(describe));
-    const unique = own.filter(drop => drop.unique && drop.chance > 0).sort((a, b) => a.chance - b.chance);
+    const unique = own.filter(drop => drop.unique && (drop.normal ?? drop.chance) > 0).sort((a, b) => a.chance - b.chance);
     setText(this.find('#drops-uniques-count'), unique.length === 0 ? '' : number(unique.length));
     setText(this.find('#drops-uniques-note'), unique.length === 0 ? 'It has no unique drops.'
-        : listed ? 'What it is known for, the rarest first.' : 'No other monster drops these. The rarest come first.');
+        : `${listed ? 'What it is known for, the rarest first.' : 'No other monster drops these. The rarest come first.'}${
+            multiplier === 1 ? '' : ` They are set to come ${timesOf(multiplier)} as often as normal.`}`);
+    const rate = this.find('#drops-multiplier');
+    rate.hidden = unique.length === 0;
+    setText(rate, `Rate ${timesOf(multiplier)}`);
     this.#uniques.show(unique);
     this.#showTables(own, tables.map(table => ({...table, drops: keyed(table.drops.map(describe))})));
   }
@@ -272,13 +277,16 @@ function titleOf(form, forms) {
 /**
  * Says everything about a drop for the pointer.
  */
-function hintOf({name, note, min, max, chance, onTable, elsewhere}) {
+function hintOf({name, note, min, max, chance, normal, onTable, elsewhere}) {
   const lines = [`${name}${note ? ' (noted)' : ''}${max > 1 ? ` \u00d7 ${quantityOf({min, max}, number)}` : ''}`];
   if (chance > 0 && chance < 1) {
     lines.push(`${oddsOf(chance)} a kill, which is ${percentOf(chance)}`);
     lines.push(`Half of all players have it after ${plural(killsFor(chance), 'kill')}`);
   } else {
     lines.push(chance > 0 ? 'Every kill' : 'Turned off, its rate is 0');
+  }
+  if (normal !== undefined) {
+    lines.push(`Normally ${oddsOf(normal)}, now ${timesOf(chance / normal)} as often`);
   }
   if (onTable !== undefined) {
     lines.push(`${oddsOf(onTable)} once the shared table is rolled`);
@@ -383,6 +391,8 @@ class UniqueDrop {
 
   #odds = create('span', {className: 'odds'});
 
+  #normal = create('span', {className: 'normal'});
+
   #others = create('span', {className: 'soft'});
 
   #button;
@@ -390,15 +400,17 @@ class UniqueDrop {
   element;
 
   constructor(pick) {
-    this.#button = new DropButton(pick, this.#name, this.#odds, this.#others);
+    this.#button = new DropButton(pick, this.#name, this.#odds, this.#normal, this.#others);
     this.element = create('li', {}, this.#button.element);
   }
 
   update(drop) {
     this.#button.update(drop);
-    const {name, min, max, chance, others, elsewhere} = drop;
+    const {name, min, max, chance, normal, others, elsewhere} = drop;
     setText(this.#name, `${name}${max > 1 ? ` \u00d7 ${quantityOf({min, max}, compact)}` : ''}`);
     setText(this.#odds, oddsOf(chance));
+    this.#normal.hidden = normal === undefined;
+    setText(this.#normal, normal === undefined ? '' : `${timesOf(chance / normal)}, normally ${oddsOf(normal)}`);
     setText(this.#others, others.length === 0 ? elsewhere > 0 ? 'Also on a shared table' : 'Only here' : others.length > MOST_NAMED
         ? `Also from ${others.length} others` : `Also from ${others.join(', ')}`);
   }
@@ -533,7 +545,8 @@ class DropTable {
       {title: 'Amount', number: true, sort: 'amount', value: ({max}) => max, text: drop => quantityOf(drop, number)},
       {title: 'Rarity', number: true, sort: 'rarity', value: ({chance}) => chance, make: () => new Rarity(),
         hint: hintOf},
-      {title: 'Chance', number: true, text: ({chance}) => percentOf(chance)},
+      {title: 'Chance', number: true, text: ({chance, normal}) => `${percentOf(chance)}${
+          normal === undefined ? '' : `, normally ${percentOf(normal)}`}`},
       {title: 'Dropped by', sort: 'monsters', number: true, value: ({sources}) => sources, make: () => new Sources(pick)},
     ], '', {column: 'rarity', descending: true, sorted: sorted ?? (() => {})});
   }

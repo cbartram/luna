@@ -123,6 +123,11 @@ public final class GameSettings {
     private final double experienceMultiplier;
 
     /**
+     * How often monsters drop what sets them apart, or {@code null} for the normal rate.
+     */
+    private final UniqueDropSettings uniqueDrops;
+
+    /**
      * Fully-qualified or simple serializer identifier from {@code io.luna.game.model.mob.persistence}.
      */
     private final String serializer;
@@ -188,6 +193,13 @@ public final class GameSettings {
      */
     public double experienceMultiplier() {
         return experienceMultiplier;
+    }
+
+    /**
+     * Returns how often monsters drop what sets them apart, such as the abyssal whip.
+     */
+    public UniqueDropSettings uniqueDrops() {
+        return uniqueDrops == null ? new UniqueDropSettings() : uniqueDrops;
     }
 
     /**
@@ -278,6 +290,7 @@ public final class GameSettings {
         this.connectionLimit = connectionLimit;
         this.startingPosition = startingPosition;
         this.experienceMultiplier = experienceMultiplier;
+        this.uniqueDrops = null;
         this.serializer = serializer;
         this.passwordStrength = passwordStrength;
         this.autosaveMinutes = autosaveMinutes;

@@ -18,4 +18,7 @@ import io.luna.game.model.mob.Mob
 class SimpleDropTable(private val items: DropTableItemList, chance: Double = ALWAYS) : DropTable(chance) {
     override fun computeTable(mob: Mob?, source: Entity?): DropTableItemList = items
     override fun computePossibleItems(): DropTableItemList = items
+
+    override fun boosted(boost: DropBoost): DropTable =
+        if (boost.changes(items)) SimpleDropTable(boost.apply(items), chance) else this
 }

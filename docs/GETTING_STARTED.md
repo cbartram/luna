@@ -124,6 +124,7 @@ joined by underscores.
 | `bots.base_online_count` | `LUNA_BOTS_BASE_ONLINE_COUNT` | `500` | How many bots the world aims to keep online. Use `0` for none |
 | `bots.experience_multiplier` | `LUNA_BOTS_EXPERIENCE_MULTIPLIER` | `13.0` | Experience rate for bots. `1.0` is the normal rate |
 | `game.experience_multiplier` | `LUNA_GAME_EXPERIENCE_MULTIPLIER` | `5.0` | Experience rate for players |
+| `game.unique_drops.multiplier` | `LUNA_GAME_UNIQUE_DROPS_MULTIPLIER` | `1.0` | How many times as often monsters drop what only they drop. See [More unique drops](DASHBOARD.md#more-unique-drops) |
 | `game.port` | `LUNA_GAME_PORT` | `43594` | The port the client connects to |
 | `game.bind_address` | `LUNA_GAME_BIND_ADDRESS` | `127.0.0.1` | Who can reach the server. `0.0.0.0` accepts other machines |
 | `game.runtime_mode` | `LUNA_GAME_RUNTIME_MODE` | `DEVELOPMENT` | `DEVELOPMENT` gives every new account developer rights. `PRODUCTION` does not |
