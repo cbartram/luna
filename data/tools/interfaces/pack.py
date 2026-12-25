@@ -1,5 +1,6 @@
 """
-Adds the screens and sprite sheets of `screens.py` to a revision 377 cache, and writes the numbers of the widgets.
+Adds the screens and sprite sheets of `screens.py` to a revision 377 cache, and writes the numbers of the widgets. It
+also adds the list of the items of the Grand Exchange, which the client searches.
 
     python -I data/tools/interfaces/pack.py --cache luna-cache.zip --newer cache/ --numbers data/game/world --out out.zip
 
@@ -10,6 +11,7 @@ input is changed, unless --out names one. See README.md in this folder.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,9 +38,43 @@ LAST_ID = 19_999
 FIXED_FROM = 19_900
 # The largest file that the client reads from its cache, `FileStore` in its client.java.
 MOST_BYTES = 600_000
-INTERFACES, MEDIA = 3, 4
+CONFIG, INTERFACES, MEDIA = 2, 3, 4
 # The colour that partly see-through pixels are blended onto: the middle tone of the window background.
 BACKGROUND = 0x494034
+# The list of the exchange for the item search of the client, a file of the interface archive: the number of the widget
+# that says to type an item's id, the number of items and their ids, all in two bytes.
+LIST_FILE = "exchange_items.dat"
+HINT = "exchange_offers.detail.hint"
+DEFINITIONS = HERE.parents[1] / "game" / "def"
+
+
+def read_jsonc(path):
+    """A JSON file of the server with comments."""
+    text = path.read_text("utf-8")
+    # Texts are matched too, so that what looks like a comment inside one stays.
+    return json.loads(re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', lambda found: found[1] or "", text, flags=re.S))
+
+
+def exchange_items(definitions=DEFINITIONS):
+    """The ids of the items that the exchange takes: those of its list that are tradeable, as the server has it."""
+    tradeable = {item["id"] for item in read_jsonc(definitions / "items.jsonc") if item.get("tradeable")}
+    return sorted(item["id"] for item in read_jsonc(definitions / "items" / "exchange.jsonc") if item["id"] in tradeable)
+
+
+def check_items(cache, items):
+    """Stops at an id that the item index of the cache does not have."""
+    count = int.from_bytes(read_archive(cache.read(0, CONFIG))[name_hash("obj.idx")][:2], "big")
+    unknown = [item for item in items if not 0 <= item < count]
+    if unknown:
+        raise SystemExit(f"the cache has {count} items and none of the listed ids {unknown[:10]}")
+
+
+def item_list(items, interfaces):
+    """The content of the list file, for the ids and the interfaces as `number_screens` returns them."""
+    hints = [widget_id for numbered in interfaces for name, widget_id, _ in numbered if name == HINT]
+    if not hints:
+        raise SystemExit(f"no screen has {HINT}, which the item list names")
+    return b"".join(number.to_bytes(2, "big") for number in [hints[0], len(items), *items])
 
 
 def widgets_of(interface):
@@ -216,10 +252,11 @@ def drawn_sheets(interfaces):
     return sorted({name for name in names if name.startswith(starts)})
 
 
-def pack(cache, newer, sheets, interfaces):
+def pack(cache, newer, sheets, interfaces, items=None):
     """
     Changes the cache in memory, with the interfaces as `number_screens` returns them. Adds the sheets, and one for each
-    drawn sheet that an interface shows. Returns the sizes of the archives that it wrote, by their number.
+    drawn sheet that an interface shows. `items` are the ids of the exchange, which go into the interface archive.
+    Returns the sizes of the archives that it wrote, by their number.
     """
     media = read_archive(cache.read(0, MEDIA))
     for name, numbers in sheets.items():
@@ -240,6 +277,9 @@ def pack(cache, newer, sheets, interfaces):
         archive = read_archive(cache.read(0, INTERFACES))
         data = name_hash("data")
         archive[data] = add_widgets(archive[data], interfaces)
+        if items is not None:
+            check_items(cache, items)
+            archive[name_hash(LIST_FILE)] = item_list(items, interfaces)
         sizes[INTERFACES] = write_archive_checked(cache, INTERFACES, archive)
     return sizes
 
@@ -270,10 +310,12 @@ def main():
     # All screens are numbered, so that the file is the same with and without --test. This also checks that they fit.
     interfaces = number_screens(screens.SCREENS + screens.TEST_SCREENS, known)
     packed = interfaces if arguments.test else interfaces[:len(screens.SCREENS)]
-    sizes = pack(cache, NewerCache(arguments.newer), screens.SHEETS, packed)
+    items = exchange_items()
+    sizes = pack(cache, NewerCache(arguments.newer), screens.SHEETS, packed, items)
     cache.write_zip(arguments.out)
     write_numbers(arguments.numbers, interfaces, known)
-    print(f"added {len(screens.SHEETS) + len(drawn_sheets(packed))} sprite sheets and {len(packed)} interfaces, "
+    print(f"added {len(screens.SHEETS) + len(drawn_sheets(packed))} sprite sheets, {len(packed)} interfaces and a list "
+          f"of {len(items)} exchange items in {LIST_FILE}, "
           + ", ".join(f"archive {file} has {size} of {MOST_BYTES} bytes" for file, size in sorted(sizes.items())))
 
 

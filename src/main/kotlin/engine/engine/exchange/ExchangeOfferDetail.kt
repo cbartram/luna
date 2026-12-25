@@ -11,6 +11,8 @@ import io.luna.game.model.def.ItemExchangeDefinition
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.overlay.NumberInput
+import io.luna.game.model.mob.varp.Varp
+import io.luna.net.msg.out.VarpMessageWriter
 import io.luna.net.msg.out.WidgetItemsMessageWriter
 import io.luna.net.msg.out.WidgetPositionMessageWriter
 import io.luna.net.msg.out.WidgetVisibilityMessageWriter
@@ -339,10 +341,11 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
     }
 
     /**
-     * Asks which item to buy, which is answered with its id. The item search of the client belongs here.
+     * Asks which item to buy, which is answered with its id. The client searches the items by name in place of the
+     * number prompt. A client or cache without that search shows the prompt, and [ASK_ITEM] on the screen.
      */
     private fun askItem() {
-        ask(ASK_ITEM) { value ->
+        ask(ASK_ITEM, itemSearch = true) { value ->
             val refusal = refusalOf(unnoted(value))
             if (refusal != null) tell(refusal) else choose(unnoted(value))
         }
@@ -359,16 +362,26 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
         }
     }
 
-    /** Opens a number prompt, with [hint] on the screen to say what is to be typed. */
-    private fun ask(hint: String, answer: (Int) -> Unit) {
+    /**
+     * Opens a number prompt, with [hint] on the screen to say what is to be typed. [itemSearch] marks the prompt as
+     * one for an item, with a varp that the client reads and clears when the prompt arrives.
+     */
+    private fun ask(hint: String, itemSearch: Boolean = false, answer: (Int) -> Unit) {
         val asked = generation
+        // Sent before the prompt, so that a client which shows the search can blank it.
+        text("detail.hint", hint)
         player.overlays.open(object : NumberInput() {
+            override fun onOpen(player: Player) {
+                // Not Player.sendVarp: it keeps the value and sends it again when the player is set up anew. The client
+                // clears the varp at the next prompt, so a repeated 1 would turn a later number prompt into the search.
+                if (itemSearch) player.queue(VarpMessageWriter(Varp(ITEM_SEARCH_VARP, 1)))
+            }
+
             override fun input(player: Player, value: Int) {
                 if (screen.isOpen) clearHint()
                 if (asked == generation && mode == Mode.SETUP && screen.isOpen && session.isOpen) answer(value)
             }
         })
-        text("detail.hint", hint)
     }
 
     private fun place() {
@@ -590,6 +603,9 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
         const val CHOOSE = "Choose an item..."
         const val WAITING = "Please wait..."
         const val ASK_ITEM = "Type the id of the item that you want to buy."
+
+        /** The varp that the client reads as: the next number prompt asks for an item. `ExchangeSearch` there. */
+        const val ITEM_SEARCH_VARP = 715
         const val ASK_PERCENT = "Type your own percentage, from 1 to 100."
         const val ASK_QUANTITY = "Type the quantity."
         const val ASK_PRICE = "Type the price of each item."

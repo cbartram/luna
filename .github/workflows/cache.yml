@@ -12,6 +12,9 @@ on:
       - "cache.properties"
       - "data/tools/maps/**"
       - "data/tools/interfaces/**"
+      # The packer writes the list of the exchange items into the cache.
+      - "data/game/def/items.jsonc"
+      - "data/game/def/items/exchange.jsonc"
       - "data/game/world/**/imported_*.json"
       - ".github/workflows/cache.yml"
   workflow_dispatch:

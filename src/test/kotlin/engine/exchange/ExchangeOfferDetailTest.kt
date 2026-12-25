@@ -39,6 +39,10 @@ import io.luna.game.model.item.economy.WorldEconomy
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.overlay.AbstractOverlaySet
 import io.luna.game.model.mob.overlay.NumberInput
+import io.luna.game.model.mob.varp.Varp
+import io.luna.game.model.def.VarpDefinition
+import io.luna.net.msg.out.NumberInputMessageWriter
+import io.luna.net.msg.out.VarpMessageWriter
 import io.luna.game.persistence.BankPinCredential
 import io.luna.game.task.Task
 import io.luna.net.client.ClientInterfaceState
@@ -97,6 +101,9 @@ internal class ExchangeOfferDetailTest {
         @BeforeAll
         fun items() {
             Items.initialize()
+            if (VarpDefinition.ALL.get(ExchangeOfferDetail.ITEM_SEARCH_VARP).isEmpty) {
+                VarpDefinition.ALL.storeDefinition(VarpDefinition(ExchangeOfferDetail.ITEM_SEARCH_VARP, 0))
+            }
             if (WidgetDefinition.ALL.get(PinEntryInterface.ID).isEmpty) {
                 val keypad = mock(WidgetDefinition::class.java)
                 `when`(keypad.id()).thenReturn(PinEntryInterface.ID)
@@ -933,6 +940,36 @@ internal class ExchangeOfferDetailTest {
         assertFalse(alice.hidden("slots"))
         assertTrue(alice.hidden("detail"))
         assertNull(alice.session().type)
+    }
+
+    @Test
+    fun onlyThePromptForAnItemIsMarkedForTheSearchOfTheClient() = withScreens {
+        val alice = player()
+        alice.open()
+        val messages = sent.getValue(alice.username)
+
+        // Each question for an item is marked, also one that follows another without an answer.
+        repeat(2) { attempt ->
+            messages.clear()
+            if (attempt == 0) alice.click("slot1.buy") else alice.detail("choose.choose")
+            val prompt = messages.indexOfFirst { it is NumberInputMessageWriter }
+            assertEquals(listOf(ExchangeOfferDetail.ITEM_SEARCH_VARP, 1), varpOf(messages[prompt - 1]))
+            assertTrue(messages.take(prompt).any { it is WidgetTextMessageWriter }, "the hint comes first")
+            assertFalse(messages.drop(prompt).any { it is WidgetTextMessageWriter })
+        }
+
+        alice.answer(LOGS)
+        for (button in listOf("quantity_type", "price_type", "price_own_down_options.1")) {
+            messages.clear()
+            alice.setup(button)
+            assertEquals(1, messages.count { it is NumberInputMessageWriter }, button)
+            assertFalse(messages.any { it is VarpMessageWriter }, button)
+        }
+    }
+
+    private fun varpOf(message: GameMessageWriter): List<Int> {
+        val varp = fields(message).filterIsInstance<Varp>().single()
+        return listOf(varp.id, varp.value)
     }
 
     @Test

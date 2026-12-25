@@ -19,6 +19,13 @@ repository.
 `release.py` runs the packer after the map importer, from version 2.1.0 on. Older versions are built without it, so that
 `release.py --check` still gives the published file.
 
+## The item list
+
+The packer adds `exchange_items.dat` to the interface archive (archive 3 of index 0), for the item search of the client.
+It holds the number of the widget `exchange_offers.detail.hint`, the number of items and their ids, each in two bytes:
+every item of `data/game/def/items/exchange.jsonc` that `items.jsonc` has as tradeable. A change of either file needs a
+new cache version, or players keep searching the old list. The server still checks every id.
+
 ## Add an interface
 
 1. Describe it in `screens.py` and append it to `SCREENS`:

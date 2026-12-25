@@ -4,6 +4,7 @@ Tests of the packer that need no cache: python -I data/tools/interfaces/test_pac
 @author cbartram
 """
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -30,7 +31,9 @@ OLD_WIDGETS = (18_786).to_bytes(2, "big") + b"\xff\xff\x00\x05" + b"".join(
 class FakeCache:
     def __init__(self):
         index = name_hash("index.dat")
-        self.files = {3: write_archive({name_hash("data"): OLD_WIDGETS}),
+        # An item index of 2,000 items.
+        self.files = {2: write_archive({name_hash("obj.idx"): (2_000).to_bytes(2, "big")}),
+                      3: write_archive({name_hash("data"): OLD_WIDGETS}),
                       4: write_archive({index: b"old headers", name_hash("old.dat"): b"old pixels"})}
 
     def read(self, store, file):
@@ -329,6 +332,50 @@ class PackTest(unittest.TestCase):
         self.assertEqual(0x800000, sprites.blend(0xff0000, 128, 0x000000))
         self.assertEqual(0x0000ff, sprites.blend(0x0000ff, 255, 0xffffff))
         self.assertEqual(1, sprites.blend(0x000000, 255, 0xffffff))
+
+
+class ItemListTest(unittest.TestCase):
+    def test_the_list_is_what_the_exchange_lists_and_is_tradeable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            definitions = Path(folder)
+            (definitions / "items").mkdir()
+            (definitions / "items.jsonc").write_text(
+                '/* "a" */\n[{"id": 7, "tradeable": true}, // Fire // cape\n {"id": 9, "tradeable": false},'
+                ' {"id": 3, "tradeable": true}, {"id": 4, "tradeable": true}]', encoding="utf-8")
+            (definitions / "items" / "exchange.jsonc").write_text(
+                '[{"id": 9, "limit": 1}, {"id": 7, "limit": 1}, {"id": 8, "limit": 1}, {"id": 3, "limit": 1}]',
+                encoding="utf-8")
+            self.assertEqual([3, 7], pack.exchange_items(definitions))
+
+    def test_the_shipped_list_is_the_exchange_list_without_what_cannot_be_traded(self):
+        listed = (pack.DEFINITIONS / "items" / "exchange.jsonc").read_text("utf-8")
+        entries = re.findall(r"\{[^{}]*\}", (pack.DEFINITIONS / "items.jsonc").read_text("utf-8"))
+        tradeable = {int(re.search(r'"id": (\d+)', entry)[1]) for entry in entries if '"tradeable": true' in entry}
+        # The server takes no team cape, whatever its flag says.
+        tradeable -= set(range(4315, 4414, 2))
+        expected = sorted({int(number) for number in re.findall(r'\{"id": (\d+)', listed)} & tradeable)
+        self.assertEqual(expected, pack.exchange_items())
+        self.assertNotIn(6570, expected)
+
+    def test_an_id_that_the_cache_does_not_have_stops(self):
+        interfaces = pack.number_screens([Interface("exchange_offers", parts=[Text("detail.hint", 0, 0, 9, 9)])])
+        with self.assertRaisesRegex(SystemExit, "2000"):
+            pack.pack(FakeCache(), FakeNewer(), {}, interfaces, [5, 2_000])
+
+    def test_it_is_a_file_of_the_interface_archive_and_names_the_hint(self):
+        cache = FakeCache()
+        interfaces = pack.number_screens([Interface("exchange_offers", parts=[
+            Text("detail.hint", 0, 0, 9, 9)])])
+        pack.pack(cache, FakeNewer(), {}, interfaces, [2, 1_000])
+        archive = read_archive(cache.read(0, 3))
+        self.assertEqual([name_hash("data"), name_hash("exchange_items.dat")], list(archive))
+        hint = numbers_of(interfaces)["exchange_offers.detail.hint"]
+        self.assertEqual(b"".join(number.to_bytes(2, "big") for number in (hint, 2, 2, 1_000)),
+                         archive[name_hash("exchange_items.dat")])
+
+    def test_screens_without_the_hint_stop(self):
+        with self.assertRaisesRegex(SystemExit, "exchange_offers.detail.hint"):
+            pack.pack(FakeCache(), FakeNewer(), {}, pack.number_screens([screen()]), [2])
 
 
 class ExchangeScreensTest(unittest.TestCase):
