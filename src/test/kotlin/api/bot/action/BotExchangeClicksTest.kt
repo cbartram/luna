@@ -232,6 +232,9 @@ internal class BotExchangeClicksTest {
                 scriptMatchers.subList(firstMatcher, scriptMatchers.size).clear()
                 scriptListeners.subList(firstListener, scriptListeners.size).clear()
                 doNothing().`when`(world).schedule(any(Task::class.java))
+                // The world is shared with other test classes, in which this clerk would be a threat to a bot.
+                val locator = world.locator
+                doReturn(emptySet<Npc>()).`when`(locator).findViewableNpcs(any(), any<Predicate<Npc>>())
                 removeWindows()
                 `when`(world.economy).thenReturn(economy)
             }
