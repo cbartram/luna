@@ -172,8 +172,9 @@ internal class BotExchangeBuyingTest {
 
     private val values = HashMap<Int, Int>()
 
-    private fun stock(id: Int, amount: Int) {
+    private fun stock(id: Int, amount: Int, general: Boolean = false) {
         val shop = Shop(server.world, "Shop", RestockPolicy.DEFAULT, BuyPolicy.ALL, Currency.COINS)
+        shop.isGeneralStore = general
         check(shop.items.add(Item(id, amount)))
         val seller = mock(Npc::class.java)
         `when`(seller.id).thenReturn(522)
@@ -566,6 +567,21 @@ internal class BotExchangeBuyingTest {
         assertTrue(BotExchangeSelling.askingPrice(bot, IRON_SCIMITAR, asks) < asks, "a seller has to be under it too")
         `when`(economy.peekPrice(anyInt())).thenReturn(asks * 3)
         assertTrue(bids(bot).single { it.itemId == IRON_SCIMITAR }.price < asks, "also far under the guide price")
+    }
+
+    @Test
+    fun aGeneralStoreOnlyKeepsABidLowWhenItSellsAllThatIsWanted() = withScreens {
+        val bot = bot()
+        worth(IRON_SCIMITAR, 112)
+        stock(IRON_SCIMITAR, 1, general = true)
+        val asks = BotSupplySources.reachableQuote(bot, IRON_SCIMITAR, 1)!!.maximumUnitPrice.toLong()
+        `when`(economy.peekPrice(anyInt())).thenReturn(asks * 3)
+
+        saved(bot, IRON_SCIMITAR to 2)
+        assertTrue(bids(bot).single { it.itemId == IRON_SCIMITAR }.price > asks, "one piece is not all of it")
+
+        saved(bot, IRON_SCIMITAR to 1)
+        assertTrue(bids(bot).single { it.itemId == IRON_SCIMITAR }.price < asks, "the store has all of it")
     }
 
     @Test

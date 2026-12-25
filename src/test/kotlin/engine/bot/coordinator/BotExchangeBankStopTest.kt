@@ -1,6 +1,8 @@
 package engine.bot.coordinator
 
 import api.bot.script.AbstractBotScript
+import api.bot.script.BotAim
+import api.bot.script.ProfitGatheringGoal
 import api.bot.script.InventoryProductionFixtures
 import api.bot.script.InventoryBotScript
 import api.bot.script.ProductionPlan
@@ -157,6 +159,39 @@ internal class BotExchangeBankStopTest {
 
         InventoryBotScript::class.java.getDeclaredField("productionPlan").apply { isAccessible = true }
             .set(cooking, null)
+        assertSame(visit, stop(bot))
+    }
+
+    @Test
+    fun aBankStopLeavesNoGatheringWithAGoal() = open {
+        val bot = bot()
+        val script = mining(bot)
+        runs(bot, script)
+        script.profitGathering = mock(ProfitGatheringGoal::class.java)
+
+        assertNull(stop(bot))
+
+        script.profitGathering = null
+        assertSame(visit, stop(bot))
+    }
+
+    @Test
+    fun aBankStopLeavesNoFightWithABossAsItsTarget() = open {
+        val bot = bot()
+        runs(bot, NpcCombatScript(bot, 10.minutes, mutableListOf(SubZone.GIANT_MOLE_LAIR)))
+
+        assertNull(stop(bot))
+    }
+
+    @Test
+    fun aBankStopLeavesNoScriptDuringAStint() = open {
+        val bot = bot()
+        runs(bot, mining(bot))
+        mockStatic(BotAim::class.java).use {
+            it.`when`<Boolean> { BotAim.inStint(bot) }.thenReturn(true)
+
+            assertNull(stop(bot))
+        }
         assertSame(visit, stop(bot))
     }
 

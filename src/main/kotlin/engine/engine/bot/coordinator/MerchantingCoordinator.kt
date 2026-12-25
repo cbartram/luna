@@ -174,8 +174,8 @@ object MerchantingCoordinator : BotCoordinator {
         val script = stack.current() as? ZonedBotScript ?: return null
         if (script.javaClass !in LEAVABLE || !script.isRunning() || !script.redoesBankWorkWhenResumed) return null
         if (script is NpcCombatScript && (script.bossTarget != null || script.groupBoss)) return null
-        // A plan for production ends at a time of day, whatever the script does until then.
-        if (script.savedSupplyPlan() != null) return null
+        // A plan for production and a gathering goal end at a time of day, whatever the script does until then.
+        if (script.savedSupplyPlan() != null || script.profitGathering != null) return null
         // A script below this one that has started waits for this one to end.
         if (stack.scripts.any { it !== script && !it.isIdle() }) return null
         if (bank.position.computeLongestDistance(SubZone.GRAND_EXCHANGE.inside) > BANK_RANGE ||

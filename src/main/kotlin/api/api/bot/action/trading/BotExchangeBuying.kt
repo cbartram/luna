@@ -35,9 +35,10 @@ import kotlin.math.roundToLong
  *   collections.
  * * Food, potions and the needs of one activity end after a while. They go there only while the bot has the least it
  *   needs, so that it goes on with something else while it waits. What it needs right now it buys as before.
- * * A bot never bids more than a shop that it can reach asks, or than making it costs. For a lasting want it bids a
- *   little less than the shop, since its offer does not stop it from buying there. For a short lived one a shop wins that
- *   sells all of it for no more than the bot would offer.
+ * * A bot never bids more than a shop that it can reach asks, or than making it costs. A general store only counts when
+ *   it sells all that the bot is after. For a lasting want it bids a little less than the shop, since its offer does not
+ *   stop it from buying there. For a short lived one a shop wins that sells all of it for no more than the bot would
+ *   offer.
  * * A bot does not offer less than the lowest price that the steps of a seller lead to, which is under what a shop asks
  *   where that is little, see [BotExchangePricing].
  * * A bot can not see what others offer. An offer that nothing was sold to for a while moves up a step at its next visit,
@@ -179,9 +180,9 @@ object BotExchangeBuying {
             val limit = bot.world.exchange?.leftToBuy(bot.username, id) ?: Int.MAX_VALUE
             val wantedNow = minOf(missing, limit)
             if (wantedNow < 1) continue
-            val shop = shopPrice(bot, id)
+            val shop = shopPrice(bot, id, wantedNow)
             // A shop gives a short lived need what it asks for at once, so an offer is no use for it.
-            if (!lasting && shop != null && shop <= bid) {
+            if (!lasting) {
                 val all = BotSupplySources.reachableQuote(bot, id, wantedNow)
                 if (all != null && all.quantity >= wantedNow && all.maximumUnitPrice <= bid) {
                     bot.log("Grand Exchange: not offering for ${name(id)}, a shop sells all $wantedNow for " +
@@ -229,9 +230,15 @@ object BotExchangeBuying {
             .coerceAtLeast(1L)
     }
 
-    /** What the cheapest shop that the bot can reach asks for one of an item, or `null`. */
-    private fun shopPrice(bot: Bot, itemId: Int): Long? =
-        BotSupplySources.reachableQuote(bot, itemId, 1)?.maximumUnitPrice?.toLong()
+    /**
+     * What the cheapest shop that the bot can reach asks for one of an item, or `null`. A general store only counts
+     * when it sells all [quantity] that the bot is after.
+     */
+    private fun shopPrice(bot: Bot, itemId: Int, quantity: Int): Long? = listOfNotNull(
+        BotSupplySources.reachableQuote(bot, itemId, 1, generalStores = false)?.maximumUnitPrice,
+        BotSupplySources.generalStores(bot, itemId, quantity).filter { it.second.quantity >= quantity }
+            .minOfOrNull { it.second.maximumUnitPrice }
+    ).minOrNull()
 
     /**
      * What one of an item costs to make for this bot at guide prices, by the cheapest recipe that its level allows, or
@@ -330,7 +337,7 @@ object BotExchangeBuying {
         val guide = bot.world.economy.peekPrice(id)
         if (guide < 1) return null
         val minutes = (time - BotExchangePricing.movedAt(bot, offer, time)) / 60_000
-        val most = ceiling(guide, shopPrice(bot, id), makingCost(bot, id), !record.want.shortLived)
+        val most = ceiling(guide, shopPrice(bot, id, offer.remaining), makingCost(bot, id), !record.want.shortLived)
         if (offer.price >= most) {
             return Ending(offer.id, id, "nobody has sold it any for $minutes minutes, and $most coins is the most " +
                 "it pays (guide $guide)", true)

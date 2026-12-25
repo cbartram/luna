@@ -97,8 +97,10 @@ object BotSupplySources {
             }.sortedBy { it.third }.map { (shop, quote) -> shop to quote }.toList()
     }
 
-    internal fun reachableQuote(bot: Bot, id: Int, maxQuantity: Int): Quote? =
-        quoteStock(bot.world, id, maxQuantity) { bot.actionHandler.shop.shopDistance(it) != null }
+    internal fun reachableQuote(bot: Bot, id: Int, maxQuantity: Int, generalStores: Boolean = true): Quote? =
+        quoteStock(bot.world, id, maxQuantity) {
+            (generalStores || !it.isGeneralStore) && bot.actionHandler.shop.shopDistance(it) != null
+        }
 
     private fun quoteStock(world: World, id: Int, maxQuantity: Int, available: (Shop) -> Boolean = { true }): Quote? {
         if (id < 0 || maxQuantity < 1) return null
