@@ -15,6 +15,10 @@ SLOT_SHEET = "ge_slot_"
 CUT_SHEET = "ge_cut_"
 STONE_SHEET = "ge_stone_"
 PANEL_SHEET = "ge_panel_"
+# A sheet with this name is the background of the rows of a list: `ge_rows_46_448x1840` for rows of 46 pixels.
+ROWS_SHEET = "ge_rows_"
+# How solid the background of every other row is, and the colour of the line between two rows.
+ROW_FADE, ROW_LINE = 130, 0x5a5245
 # The count of a palette is one byte and includes the see-through entry.
 MOST_COLOURS = 254
 
@@ -165,10 +169,28 @@ def stone_button(newer, fill, width, height):
     return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
 
 
+def list_rows(newer, row_height, width, height):
+    """
+    The background of the rows of a list as one frame: the darker background behind every other row, more than half
+    see-through behind the rows between them, and a dividing line under each row, as client script 1645 of the newer
+    cache puts a trade history together.
+    """
+    if row_height < 2 or height % row_height:
+        raise SystemExit(f"a height of {height} does not hold whole rows of {row_height}")
+    pixels, tile = canvas(newer, width, height)
+    tile(1040, 0, 0, width, height)
+    for row in range(height // row_height):
+        start, line = row * row_height * width, ((row + 1) * row_height - 1) * width
+        if row % 2:
+            pixels[start:line] = [pixel and (pixel[0], ROW_FADE) for pixel in pixels[start:line]]
+        pixels[line:line + width] = [(ROW_LINE, 255)] * width
+    return {"x": 0, "y": 0, "width": width, "height": height, "pixels": pixels}
+
+
 def generated(newer, name):
     """The size and the frame of a sheet that the packer draws itself, or `None` for any other name."""
     for start, draw in ((FRAME_SHEET, window_frame), (SLOT_SHEET, slot_frame), (CUT_SHEET, cut_button),
-                        (STONE_SHEET, stone_button), (PANEL_SHEET, panel_frame)):
+                        (STONE_SHEET, stone_button), (PANEL_SHEET, panel_frame), (ROWS_SHEET, list_rows)):
         if name.startswith(start):
             *numbers, size = name[len(start):].split("_")
             width, height = (int(number) for number in size.split("x"))

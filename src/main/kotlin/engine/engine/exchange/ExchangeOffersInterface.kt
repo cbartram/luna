@@ -104,6 +104,11 @@ class ExchangeOffersInterface(val session: ExchangeSession) :
      * "History", which is there beside the slots and beside one offer.
      */
     fun history() {
+        // The history counts its reach from where its owner stands, so a session that a move has ended leads nowhere.
+        if (!session.isOpen) {
+            player.overlays.closeWindows(false)
+            return
+        }
         detail.dropQuestion()
         ExchangeDesk.history(player)
     }
@@ -203,10 +208,7 @@ class ExchangeOffersInterface(val session: ExchangeSession) :
     }
 
     /** The first slot without an offer, or `null`. */
-    internal fun freeSlot(): Int? {
-        val used = session.offers().mapTo(HashSet()) { it.slot }
-        return (0 until minOf(SLOTS, Luna.settings().exchange().slots())).firstOrNull { it !in used }
-    }
+    internal fun freeSlot(): Int? = freeSlot(session.offers())
 
     /** If a button of the slots can be clicked: they are what the window shows, and its session is open. */
     private fun atSlots(): Boolean = session.isOpen && !detail.isShown
@@ -277,5 +279,11 @@ class ExchangeOffersInterface(val session: ExchangeSession) :
             "Please be aware that your offer may have already been completed.")
 
         const val NO_LAST_OFFER = "You have no offer to repeat."
+
+        /** The first slot that none of these offers of one account is in, or `null`. */
+        internal fun freeSlot(offers: List<ExchangeOffer>): Int? {
+            val used = offers.mapTo(HashSet()) { it.slot }
+            return (0 until minOf(SLOTS, Luna.settings().exchange().slots())).firstOrNull { it !in used }
+        }
     }
 }

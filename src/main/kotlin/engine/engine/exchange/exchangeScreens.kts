@@ -7,8 +7,8 @@ import io.luna.game.model.mob.Player
 import io.luna.util.parser.impl.ImportedWidgets
 
 /*
- * The buttons of the Grand Exchange screens and of the collection box. A click that arrives while its screen is not open
- * does nothing.
+ * The buttons of the Grand Exchange screens, of the trade history and of the collection box. A click that arrives while
+ * its screen is not open does nothing.
  *
  * @author cbartram
  */
@@ -56,6 +56,17 @@ if (ImportedWidgets.isInCache(CollectionBoxInterface.SCREEN)) {
         boxButton(coins.id(CollectionBoxInterface.COINS_COLLECT)) { collect(slot, items = false, toBank = false) }
         boxButton(coins.id(CollectionBoxInterface.COINS_BANK)) { collect(slot, items = false, toBank = true) }
     }
+}
+
+if (ImportedWidgets.isInCache(ExchangeHistoryInterface.SCREEN)) {
+    button(ImportedWidgets.id("${ExchangeHistoryInterface.SCREEN}.exchange")) {
+        plr.overlays.getOverlay(ExchangeHistoryInterface::class.java)?.exchange()
+    }
+
+    val rows = ImportedWidgets.id("${ExchangeHistoryInterface.SCREEN}.items")
+    on(WidgetItemFirstClickEvent::class)
+        .filter { widgetId == rows }
+        .then { plr.overlays.getOverlay(ExchangeHistoryInterface::class.java)?.buy(index, itemId) }
 }
 
 if (ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) &&

@@ -35,6 +35,10 @@ VALUE = ITEM_NAME = 0xffb83f
 STATUS_BAR = 290
 # The width of the inside of the progress bar of a box of the collection box. `CollectionBoxInterface` has it too.
 BOX_BAR = 38
+# The rows of the trade history and their height, and the colour of what a taxed sale says about its price and tax.
+# `ExchangeHistoryInterface` in luna has the first two.
+HISTORY_ROWS, HISTORY_ROW = 40, 46
+TAXED = 0x9f9f9f
 
 
 
@@ -263,6 +267,44 @@ def collection_box():
     return Interface("collection_box", parts=[window(460, 247, "Collection Box", parts=[*boxes, *buttons])])
 
 
+def history_row(number):
+    """
+    One row of the trade history, 46 pixels high: the bag to buy and the one to sell, of which the server moves one out
+    of sight, "Bought:" or "Sold:", the name of the item with the quantity, and the coins. The server moves the last two
+    down by what they have fewer lines than fit, and gives the coins of a taxed sale their lines in grey.
+    """
+    name, top = f"row{number}", (number - 1) * HISTORY_ROW
+    return [
+        Sprite(f"{name}.buy_bag", 4, top + 5, 35, 35, sprite="ge_buy_bag,0"),
+        Sprite(f"{name}.sell_bag", 4, top + 5, 35, 35, sprite="ge_sell_bag,0"),
+        Text(f"{name}.type", 42, top + 17, 45, 12, font=SMALL, centred=True),
+        Text(f"{name}.name", 128, top + 11, 120, 24, font=SMALL, centred=True),
+        Text(f"{name}.coins", 258, top + 5, 188, 36, font=SMALL, colour=TAXED, centred=True),
+    ]
+
+
+def trade_history():
+    """
+    The last offers that finished, which the server opens. Positions are those of interface 383 and client script 1645.
+    The list scrolls through all its rows at once, so one sprite holds their backgrounds and one grid their pictures, and
+    the server moves the sprite up by the rows that have no trade.
+    """
+    height = HISTORY_ROWS * HISTORY_ROW
+    return Interface("exchange_history", parts=[
+        window(484, 304, "Grand Exchange Trade History", parts=[
+            Sprite("exchange", 7, 7, 80, 20, sprite="ge_cut_812_80x20,0", over="ge_cut_813_80x20,0",
+                   option="Exchange"),
+            Text("exchange_text", 7, 11, 80, 12, text="Exchange", font=SMALL, centred=True),
+            Layer("list", 10, 40, 448, 250, scroll=height, parts=[
+                Sprite("rows", 0, 0, 448, height, sprite=f"ge_rows_{HISTORY_ROW}_448x{height},0"),
+                *[part for number in range(1, HISTORY_ROWS + 1) for part in history_row(number)],
+                Items("items", 90, 7, 1, HISTORY_ROWS, options=("Buy-offer",), pad_y=HISTORY_ROW - 32),
+            ]),
+            Text("empty", 10, 150, 448, 12, font=SMALL, centred=True),
+        ]),
+    ])
+
+
 def offer_items():
     """The player's items beside the window, in the place of the tabs, 4 wide and 7 high."""
     return Interface("exchange_items", width=190, height=261, parts=[
@@ -270,7 +312,7 @@ def offer_items():
     ])
 
 # The screens that players get.
-SCREENS = [offer_slots(), offer_items(), collection_box()]
+SCREENS = [offer_slots(), offer_items(), collection_box(), trade_history()]
 
 # Only packed with --test. They have fixed places at the end of the free numbers, so they never move those of a screen.
 TEST_SCREENS = [

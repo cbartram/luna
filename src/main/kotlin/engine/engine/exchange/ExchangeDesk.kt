@@ -10,7 +10,8 @@ import io.luna.util.parser.impl.ImportedWidgets
  * front of one, and "Collect" on a banker, bank booth or bank chest. The screens open from here.
  *
  * The exchange is open while `exchange.enabled` is on and the cache has its screens. Otherwise every click says that it is
- * not. The collection box needs only its own screen. The history has no screen yet and says so.
+ * not. The collection box needs only its own screen. The history needs its screen as well as those of the offers, and
+ * with a cache that lacks it says that it is not open.
  *
  * A clerk says it in a dialogue. A booth has nobody to say it, so it goes to the chatbox.
  *
@@ -53,9 +54,17 @@ object ExchangeDesk {
     }
 
     /**
-     * Opens the trade history, asked from the [clerk] with this NPC number.
+     * Opens the trade history, asked from the [clerk] with this NPC number, or from the button of the offer slots.
      */
-    fun history(plr: Player, clerk: Int? = null) = answer(plr, clerk, noScreenYet(plr))
+    fun history(plr: Player, clerk: Int? = null) {
+        when {
+            !isAvailable(plr) -> answer(plr, clerk, NOT_OPEN)
+            !ImportedWidgets.isInCache(ExchangeHistoryInterface.SCREEN) ->
+                answer(plr, clerk, ExchangeOfferScreen.NOT_READY)
+
+            else -> plr.overlays.open(ExchangeHistoryInterface(plr))
+        }
+    }
 
     /**
      * If the collection box can be opened for this player.
@@ -98,9 +107,6 @@ object ExchangeDesk {
     fun afterPin(plr: Player, then: (Player) -> Unit) {
         plr.overlays.getOverlay(PinEntryInterface::class.java)?.then = then
     }
-
-    /** What a click answers that has no screen. */
-    private fun noScreenYet(plr: Player) = if (isAvailable(plr)) ExchangeOfferScreen.NOT_READY else NOT_OPEN
 
     private fun answer(plr: Player, clerk: Int?, text: String) {
         if (clerk == null) {

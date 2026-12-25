@@ -248,6 +248,17 @@ class SharedPartsTest(unittest.TestCase):
         self.assertEqual([(0xff0000, 255)], sprites.read_sheet(media, "ge_cut_812_1x1", 0, name_hash)[2]["pixels"])
         self.assertEqual((20, 20), sprites.read_sheet(media, "ge_stone_1040_20x20", 0, name_hash)[:2])
 
+    def test_the_rows_of_a_list_are_a_sheet_with_every_other_one_faded(self):
+        width, height, frame = sprites.generated(FakeNewer(), "ge_rows_4_2x12")
+        self.assertEqual((2, 12), (width, height))
+        solid, faded, line = (0xff0000, 255), (0xff0000, sprites.ROW_FADE), (sprites.ROW_LINE, 255)
+        rows = [frame["pixels"][y * 2] for y in range(12)]
+        self.assertEqual([solid] * 3 + [line] + [faded] * 3 + [line] + [solid] * 3 + [line], rows)
+
+    def test_rows_that_do_not_fill_their_sheet_stop(self):
+        with self.assertRaisesRegex(SystemExit, "whole rows"):
+            sprites.list_rows(FakeNewer(), 46, 448, 100)
+
     def test_a_button_that_is_cut_larger_than_it_is_stops(self):
         with self.assertRaisesRegex(SystemExit, "cannot be cut"):
             sprites.cut_button(FakeNewer(), 812, 2, 1)
@@ -403,13 +414,14 @@ class ExchangeScreensTest(unittest.TestCase):
                        *(f"box{box}.coins_options.{number}" for box in range(1, 9) for number in range(1, 3))]
         expected.update({f"collection_box.{name}": widgets.BUTTON for name in box_buttons})
         expected["collection_box.close"] = widgets.CLOSE
+        expected.update({"exchange_history.exchange": widgets.BUTTON, "exchange_history.close": widgets.CLOSE})
         self.assertEqual(expected, {name: widget["action"] for name, widget in packed.items() if widget.get("action")})
         for name in buttons:
             self.assertTrue(packed[f"exchange_offers.{name}"]["option"], name)
         for name in box_buttons:
             self.assertTrue(packed[f"collection_box.{name}"]["option"], name)
-        # Of all the grids only the player's own items have an option.
-        self.assertEqual({"exchange_items.items": ("Offer",)},
+        # Of all the grids only the player's own items and the pictures of the history have an option.
+        self.assertEqual({"exchange_items.items": ("Offer",), "exchange_history.items": ("Buy-offer",)},
                          {name: tuple(widget["options"]) for name, widget in packed.items()
                           if widget["type"] == widgets.INVENTORY and any(widget.get("options") or ())})
 
@@ -474,6 +486,38 @@ class CollectionBoxTest(unittest.TestCase):
             label = self.parts[f"{name}_text"]
             self.assertEqual((x, text), (label.x, label.text))
 
+
+class TradeHistoryTest(unittest.TestCase):
+    """Where the rows of the trade history are, and that each part of a row stays in it."""
+
+    def setUp(self):
+        history = next(screen for screen in screens.SCREENS if screen.name == "exchange_history")
+        window = history.parts[0]
+        self.window = {part.name: part for part in window.parts}
+        self.rows = {part.name: part for part in self.window["list"].parts}
+
+    def test_the_window_and_the_list_are_those_of_interface_383(self):
+        listed = self.window["list"]
+        self.assertEqual((10, 40, 448, 250, 40 * 46), (listed.x, listed.y, listed.width, listed.height, listed.scroll))
+        self.assertEqual("Grand Exchange Trade History", self.window["title"].text)
+        self.assertEqual("Exchange", self.window["exchange"].option)
+
+    def test_one_sprite_and_one_grid_cover_every_row(self):
+        background, items = self.rows["rows"], self.rows["items"]
+        self.assertEqual((0, 0, 448, 1840, "ge_rows_46_448x1840,0"),
+                         (background.x, background.y, background.width, background.height, background.sprite))
+        self.assertEqual((1, 40, ("Buy-offer",)), (items.width, items.height, items.options))
+        self.assertEqual(46, 32 + items.pad_y)
+        self.assertEqual("items", self.window["list"].parts[-1].name)
+
+    def test_five_widgets_of_each_row_stay_in_it(self):
+        kinds = ("buy_bag", "sell_bag", "type", "name", "coins")
+        self.assertEqual(2 + 40 * len(kinds), len(self.rows))
+        for row in range(40):
+            for kind in kinds:
+                part = self.rows[f"row{row + 1}.{kind}"]
+                self.assertTrue(46 * row <= part.y and part.y + part.height <= 46 * (row + 1), part.name)
+                self.assertTrue(part.x + part.width <= 448, part.name)
 
 if __name__ == "__main__":
     unittest.main()
