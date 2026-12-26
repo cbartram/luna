@@ -52,6 +52,8 @@ import kotlin.math.roundToLong
  *
  * The wants of the offers are saved with the bot, so that it ends only offers that it placed for them.
  *
+ * Merchants offer for none of their wants, only for stock, see [BotExchangeMerchant].
+ *
  * Nothing here draws a random number, and nothing here is asked while the exchange is closed to the bot.
  *
  * @author cbartram
@@ -69,7 +71,8 @@ object BotExchangeBuying {
         ACTIVITY("what an activity needs", true),
         TEMPORARY("a temporary want"),
         GEAR("its equipment"),
-        SUPPLY("its combat or collection supplies")
+        SUPPLY("its combat or collection supplies"),
+        STOCK("its stock")
     }
 
     /**
@@ -132,6 +135,10 @@ object BotExchangeBuying {
              share: Double = Luna.settings().exchange().botBuyShare(),
              minimum: Int = Luna.settings().exchange().botMinBid(),
              purchases: () -> List<WantedItemDefinition> = { BotTradeIntentions.purchases(bot, now) }): List<Bid> {
+        // Merchants offer for stock that they sell again, and for nothing else.
+        if (BotExchangeMerchant.trades(bot)) {
+            return BotExchangeMerchant.bids(bot, most, except, now, share, minimum, purchases)
+        }
         if (most < 1) return emptyList()
         var coins = budget(bot, share)
         // The wants are not worked out for a bot that could not pay for an offer.
@@ -234,7 +241,7 @@ object BotExchangeBuying {
      * What the cheapest shop that the bot can reach asks for one of an item, or `null`. A general store only counts
      * when it sells all [quantity] that the bot is after.
      */
-    private fun shopPrice(bot: Bot, itemId: Int, quantity: Int): Long? = listOfNotNull(
+    internal fun shopPrice(bot: Bot, itemId: Int, quantity: Int): Long? = listOfNotNull(
         BotSupplySources.reachableQuote(bot, itemId, 1, generalStores = false)?.maximumUnitPrice,
         BotSupplySources.generalStores(bot, itemId, quantity).filter { it.second.quantity >= quantity }
             .minOfOrNull { it.second.maximumUnitPrice }
@@ -301,7 +308,8 @@ object BotExchangeBuying {
             else -> null
         } ?: bid.target
         val owned = bot.totalItemAmount(bid.itemId)
-        val quantity = minOf(bid.quantity.toLong(), (target - owned).toLong(), budget(bot) / bid.price).toInt()
+        val room = if (bid.want == Want.STOCK) BotExchangeMerchant.room(bot, bid.itemId, bid.price) else Long.MAX_VALUE
+        val quantity = minOf(bid.quantity.toLong(), (target - owned).toLong(), budget(bot) / bid.price, room).toInt()
         val fitting = bid.copy(quantity = quantity, target = target, owned = owned)
         return fitting.takeIf { quantity > 0 && it.worth >= minimum }
     }
@@ -337,15 +345,23 @@ object BotExchangeBuying {
         val guide = bot.world.economy.peekPrice(id)
         if (guide < 1) return null
         val minutes = (time - BotExchangePricing.movedAt(bot, offer, time)) / 60_000
-        val most = ceiling(guide, shopPrice(bot, id, offer.remaining), makingCost(bot, id), !record.want.shortLived)
+        val shop = shopPrice(bot, id, offer.remaining)
+        val most = if (record.want == Want.STOCK) BotExchangeMerchant.ceiling(bot, id, guide, shop)
+            else ceiling(guide, shop, makingCost(bot, id), !record.want.shortLived)
         if (offer.price >= most) {
             return Ending(offer.id, id, "nobody has sold it any for $minutes minutes, and $most coins is the most " +
                 "it pays (guide $guide)", true)
         }
         val price = minOf(most, offer.price + BotExchangePricing.step(bot, id, guide))
             .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        // At a higher price a merchant may only afford to have fewer of them.
+        val quantity = if (record.want != Want.STOCK) offer.remaining else
+            minOf(offer.remaining.toLong(), BotExchangeMerchant.room(bot, id, price)).toInt()
+        if (quantity < 1) {
+            return Ending(offer.id, id, "at $price coins it would have too much of its capital in it", true)
+        }
         val owned = bot.totalItemAmount(id)
-        val bid = Bid(id, offer.remaining, price, record.want, record.key, record.target, owned, guide, null, null)
+        val bid = Bid(id, quantity, price, record.want, record.key, record.target, owned, guide, null, null)
         return Ending(offer.id, id, "nobody has sold it any for $minutes minutes (guide $guide)", false, bid = bid)
     }
 
@@ -442,6 +458,7 @@ object BotExchangeBuying {
                 BotGearDemand.forItem(bot, id)?.let { it.selected >= 0 && it.selected != id } != true
 
             Want.SUPPLY -> BotTradeIntentions.purchases(bot, now).any { it.id == id }
+            Want.STOCK -> return BotExchangeMerchant.gone(bot, id, record.price, record.quantity, now)
         }
         return if (wanted) null else "${record.want.label} no longer asks for it"
     }

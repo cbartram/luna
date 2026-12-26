@@ -31,8 +31,8 @@ import java.lang.ref.WeakReference
  * something for. An open offer that is due for another price is a reason to go, like one that is over.
  *
  * What a bot can spare is what [BotTradeManager.computeOfferItems] says, less what [BotExchangeKeep] holds back.
- * Merchants keep their stock for their own trading. There is at most one open sale of an item, so what a bot gathers
- * while one is open waits for its end.
+ * Merchants only offer spare stock of their specialty, see [BotExchangeMerchant]. There is at most one open sale of an
+ * item, so what a bot gathers while one is open waits for its end.
  *
  * Nothing here draws a random number or looks at what a bot owns while the exchange is closed to it.
  *
@@ -115,7 +115,7 @@ object BotExchangeSelling {
             bot.log("Grand Exchange: going by hand, another bot has just set off for the desks.")
             return Visit()
         }
-        return choose(bot, now, buyShare, selling)
+        return choose(bot, now, buyShare, selling, buying = !selling)
     }
 
     /**
@@ -187,7 +187,7 @@ object BotExchangeSelling {
 
     /** The share that counts for this bot, which is 0 if it does not sell on the exchange now. */
     private fun partFor(bot: Bot, share: () -> Double): Double {
-        if (!BotExchangeStock.usable(bot) || bot.preferences.isMerchant || bot.bankPin.isNotEmpty() ||
+        if (!BotExchangeStock.usable(bot) || bot.bankPin.isNotEmpty() ||
             bot.state != EntityState.ACTIVE || bot.inWilderness()) return 0.0
         return share()
     }
@@ -197,10 +197,11 @@ object BotExchangeSelling {
      *
      * @param selling If this is a selling visit. It is then empty unless it has something to sell or an offer to sell to
      * change, and it takes at least one free slot for what is new.
+     * @param buying If this is a trip to buy. It is then empty unless it has something to offer for.
      * @param short If the bot is short of coins. It then places nothing new.
      */
     private fun choose(bot: Bot, now: Long, buyShare: () -> Double, selling: Boolean = false,
-                       short: Boolean = false): Visit {
+                       short: Boolean = false, buying: Boolean = false): Visit {
         choices++
         // An order that was cut off is settled first. Its item is left out, also if its offer has finished since.
         val answered = BotExchangeActionHandler(bot, bot.actionHandler).settleSavedOrder()
@@ -208,6 +209,7 @@ object BotExchangeSelling {
         // Its offer is there, so the price that a step led to has served.
         answered?.let { BotExchangePricing.forget(bot, it.type, it.itemId) }
         BotExchangeBuying.prune(bot)
+        if (BotExchangeMerchant.trades(bot)) BotExchangeMerchant.settle(bot)
         // What the bot shops for takes a while to work out, so it is done once for all that asks.
         val purchases by lazy { BotTradeIntentions.purchases(bot, now) }
         val sold = endings(bot, now) { purchases }
@@ -217,7 +219,13 @@ object BotExchangeSelling {
             bot.log("Grand Exchange: selling by hand, nothing to spare that it takes.")
             return Visit()
         }
-        val endings = BotExchangeBuying.endings(bot, short, now) + sold
+        val bought = BotExchangeBuying.endings(bot, short, now)
+        // A buying trip is only made for an offer to buy, so nothing else is worked out without one.
+        if (buying && bought.none { it.bid != null } &&
+            BotExchangeBuying.bids(bot, 1, except, now, buyShare(), purchases = { purchases }).isEmpty()) {
+            return Visit()
+        }
+        val endings = bought + sold
         val ended = endings.mapTo(HashSet()) { it.offerId }
         // What takes the place of an ended offer goes first, since its slot and goods are its own.
         val moved = endings.mapNotNull { it.sale }
@@ -229,9 +237,9 @@ object BotExchangeSelling {
         val lots = if (free < 1) emptyList() else spare
         val bids = if (short) emptyList() else BotExchangeBuying.bids(bot, free, except + lots.map { it.itemId }, now,
             buyShare(), purchases = { purchases })
-        val buying = staying.count { it.type == OfferType.BUY }
-        val onSale = staying.size - buying + moved.size
-        var forBuys = (minOf(BOTH_SLOTS, buying + raised.size + bids.size) - buying - raised.size).coerceAtLeast(0)
+        val buys = staying.count { it.type == OfferType.BUY }
+        val onSale = staying.size - buys + moved.size
+        var forBuys = (minOf(BOTH_SLOTS, buys + raised.size + bids.size) - buys - raised.size).coerceAtLeast(0)
         if (selling && moved.isEmpty()) forBuys = forBuys.coerceAtMost((free - 1).coerceAtLeast(0))
         val forSales = (minOf(BOTH_SLOTS, onSale + lots.size) - onSale).coerceAtLeast(0)
         val sales = lots.take(minOf(free, maxOf(free - forBuys, forSales)))
@@ -293,7 +301,9 @@ object BotExchangeSelling {
         listed += except
         listed += BotExchangeBuying.unsold(bot)
         val reserve = BotExchangeKeep.reserve(bot)
-        return BotTradeManager.computeOfferItems(bot, BotTradePrice.EXACT, BotTradePurpose.SELL).mapNotNull { quote ->
+        val offerable = if (BotExchangeMerchant.trades(bot)) BotExchangeMerchant.offerable(bot) else
+            BotTradeManager.computeOfferItems(bot, BotTradePrice.EXACT, BotTradePurpose.SELL)
+        return offerable.mapNotNull { quote ->
             val id = quote.item.id
             val item = ItemDefinition.ALL.get(id).map { it.unnotedId.orElse(id) }.orElse(id)
             if (item in listed || !ItemExchangeDefinition.canTrade(id) || bot.incomingAmount(id) > 0) {

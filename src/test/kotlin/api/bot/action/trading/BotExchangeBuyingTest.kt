@@ -8,6 +8,7 @@ import com.google.common.collect.Iterators
 import engine.bot.coordinator.GoldAcquisitionCoordinator
 import engine.bot.coordinator.RangedTrainingPlan
 import engine.bot.gear.BotEquipmentPreferences
+import engine.exchange.ExchangeOffer
 import engine.exchange.ExchangeOffersInterface
 import engine.exchange.ExchangeResult
 import engine.exchange.ExchangeWorld
@@ -16,6 +17,7 @@ import engine.exchange.Items.COINS
 import engine.exchange.Items.FEATHER
 import engine.exchange.Items.LOGS
 import engine.exchange.Items.LOGS_NOTE
+import engine.exchange.OfferState
 import engine.exchange.OfferType
 import game.player.item.consume.food.Food
 import game.player.item.consume.potion.Potion
@@ -54,6 +56,13 @@ import org.mockito.Mockito.CALLS_REAL_METHODS
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.`when`
+import engine.bot.coordinator.MerchantingCoordinator
+import game.bot.scripts.ExchangeVisitBotScript
+import io.luna.game.model.mob.bot.script.BotScriptStack
+import org.mockito.Mockito.mockingDetails
+import io.luna.game.model.mob.overlay.AbstractOverlaySet
+import io.luna.game.model.EntityState
+import io.luna.game.model.mob.attr.Attribute
 import java.nio.file.Path
 import kotlin.time.Duration.Companion.minutes
 
@@ -582,6 +591,236 @@ internal class BotExchangeBuyingTest {
 
         saved(bot, IRON_SCIMITAR to 1)
         assertTrue(bids(bot).single { it.itemId == IRON_SCIMITAR }.price < asks, "the store has all of it")
+    }
+
+    /** A general merchant that has sold [quantity] logs by hand for [coins], if it has sold any. */
+    private fun merchant(coins: Int = 100_000, sold: Long? = 1_000L, quantity: Int = 10): Bot {
+        val bot = bot(coins, name = "carol", guide = 100L)
+        `when`(bot.preferences.isMerchant).thenReturn(true)
+        `when`(bot.state).thenReturn(EntityState.ACTIVE)
+        if (sold != null) bot.memory.market.traded(LOGS, false, quantity, sold, System.currentTimeMillis())
+        return bot
+    }
+
+    private fun bought(id: Long, quantity: Int, coins: Long) = ExchangeOffer(id, "carol", OfferType.BUY, LOGS,
+        quantity, (coins / quantity).toInt(), 0, 0L, quantity, coins, state = OfferState.FINISHED)
+
+    private fun holding(bot: Bot) = BotExchangeMerchant.holding(bot, LOGS)
+
+    /** Tells merchants of what they collect, as the server does. */
+    private fun listen() = server.service.addSavedListener { BotExchangeMerchant.heard(server.world, it) }
+
+    private fun collect(bot: Bot) {
+        val slot = server.service.offersOf(bot.username).single().slot
+        val session = server.service.open(bot)
+        session.collect(slot, toBank = true)
+        session.close()
+        server.settle()
+    }
+
+    @Test
+    fun aMerchantOffersOnlyForWhatItHasSoldByHandAndPaysLess() = withScreens {
+        assertTrue(bids(merchant(sold = null)).isEmpty(), "it has sold nothing")
+        val bot = merchant()
+        saved(bot, IRON_SCIMITAR to 1)
+
+        val bid = bids(bot).single()
+
+        assertEquals(LOGS, bid.itemId, "its own wants are not offered for")
+        assertEquals(10, bid.quantity, "what it usually sells by hand")
+        // 100 coins by hand less its margin of 5 percent, which is also 95 percent of the guide price.
+        assertTrue(bid.price in 80..95, "$bid")
+        server.exchange.taxPercent = 2
+        // 98 coins are left of 100 after the tax, and 93 after the margin.
+        assertTrue(bids(bot).single().price <= 93)
+        server.exchange.taxPercent = null
+        assertTrue(bids(merchant(sold = 800L)).isEmpty(), "no seller takes as little as it can pay")
+    }
+
+    @Test
+    fun aMerchantHasATenthOfItsCapitalInAnItemAtMost() = withScreens {
+        assertEquals(2, bids(merchant(coins = 2_500)).single().quantity)
+        val stocked = merchant()
+        InventoryProductionFixtures.bank(stocked, Item(LOGS, 11))
+        assertTrue(bids(stocked).isEmpty(), "it has more than a lot of them already")
+    }
+
+    @Test
+    fun aMerchantKeepsWhatItSellsByHandOffTheExchange() = withScreens {
+        val bot = merchant()
+        val now = System.currentTimeMillis()
+        val later = now + 8 * 60 * 60_000L
+        fun listed(time: Long = now) =
+            BotExchangeMerchant.offerable(bot, time).filter { it.item.id == LOGS }.sumOf { it.item.amount }
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 10))
+        assertEquals(0, listed(), "no more than it usually sells at once")
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 1))
+        assertEquals(1, listed())
+        BotExchangeMerchant.collected(bot, bought(1L, 10, 900L))
+        assertEquals(0, listed(), "what it bought is young, and it keeps what it usually sells on top of it")
+        assertEquals(11, listed(later))
+        // 10 of its own and the 10 that it bought, and then some more.
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 9))
+        assertEquals(0, listed(), "a sale would count for what it bought")
+        InventoryProductionFixtures.bank(bot, Item(LOGS, 5))
+        assertEquals(5, listed())
+    }
+
+    @Test
+    fun damagedEntriesOfAMerchantAreLeftOut() = withScreens {
+        val bot = merchant()
+        @Suppress("UNCHECKED_CAST")
+        fun write(field: String, text: String) {
+            val attribute = BotExchangeMerchant::class.java.getDeclaredField(field).apply { isAccessible = true }
+            bot.attributes()[attribute.get(BotExchangeMerchant) as Attribute<String>] = text
+        }
+        write("holdings", "x,1,2,3,4,5,6,7;$LOGS,0,900,0,0,0,0,0;$LOGS,5;$COAL,2,100,0,0,0,0,0")
+        write("stops", "$LOGS;$LOGS,soon")
+
+        assertEquals(listOf(COAL), BotExchangeMerchant.holdings(bot).map { it.itemId })
+        assertEquals(0L, BotExchangeMerchant.unitCost(bot, LOGS))
+        assertFalse(BotExchangeMerchant.stopped(bot, LOGS))
+    }
+
+    @Test
+    fun aMerchantCountsWhatItCollectsAndWhatItSellsByHand() = withScreens {
+        listen()
+        val bot = merchant()
+        val bid = bids(bot).single()
+        offer(bot, bid)
+        fill(LOGS, bid.quantity)
+        assertEquals(bid.quantity.toLong(), BotMerchantMarket.positions(bot).single().stock)
+        assertNull(holding(bot), "not before it is collected")
+
+        collect(bot)
+
+        val cost = bid.quantity * bid.price.toLong()
+        assertEquals(bid.quantity to cost, holding(bot)!!.let { it.pieces to it.cost })
+        assertEquals(bid.price.toLong(), BotExchangeMerchant.unitCost(bot, LOGS))
+        assertTrue(BotExchangeSelling.askingPrice(bot, LOGS, 100L) >= bid.price, "not below what it cost")
+        InventoryProductionFixtures.bank(bot, Item(LOGS, bid.quantity))
+        assertTrue(bids(bot).isEmpty(), "none while some are not sold")
+
+        BotOwnPrices.remember(bot, mapOf(LOGS to 4), mapOf(COINS to 440))
+        holding(bot)!!.let {
+            assertEquals(listOf(6L, 6L * bid.price, 4L, 4L * bid.price, 440L),
+                listOf(it.pieces.toLong(), it.cost, it.sold.toLong(), it.spent, it.brought))
+        }
+        BotOwnPrices.remember(bot, mapOf(LOGS to 6), mapOf(COINS to 660))
+        assertNull(holding(bot))
+    }
+
+    @Test
+    fun aLotThatSoldOutOnTheExchangeIsNotWrittenOffBeforeItIsCollected() = withScreens {
+        listen()
+        val bot = merchant()
+        val noted = ItemDefinition.ALL.retrieve(LOGS).notedId.orElse(LOGS)
+        // Twice at a loss, which only counts if the pieces were sold and not written off as gone.
+        repeat(2) { round ->
+            BotExchangeMerchant.collected(bot, bought(100L + round, 10, 900L))
+            check(bot.inventory.add(Item(noted, 10)))
+            place(bot, OfferType.SELL, LOGS, 10, 50)
+            val buyer = server.create("buyer$round", listOf(Item(COINS, 1_000)))
+            place(buyer, OfferType.BUY, LOGS, 10, 50)
+
+            BotExchangeSelling.plan(bot, share = { 1.0 }, roll = { 0.0 })
+
+            assertEquals(10, holding(bot)?.pieces, "its offer is still in a slot")
+            collect(bot)
+            assertNull(holding(bot))
+        }
+        assertTrue(BotExchangeMerchant.stopped(bot, LOGS))
+    }
+
+    @Test
+    fun aSellOfferThatIsCollectedInTwoPartsCountsOnce() = withScreens {
+        val bot = merchant()
+        BotExchangeMerchant.collected(bot, bought(1L, 10, 900L))
+        val part = ExchangeOffer(2L, "carol", OfferType.SELL, LOGS, 10, 100, 0, 0L, 4, 400L, tax = 8)
+        BotExchangeMerchant.collected(bot, part)
+        val ended = part.copy(filled = 6, coins = 600L, tax = 12, readyCoins = 100L, state = OfferState.ABORTED)
+        BotExchangeMerchant.collected(bot, ended)
+        BotExchangeMerchant.collected(bot, ended.copy(readyCoins = 0L))
+
+        assertEquals(listOf(4L, 6L, 588L), holding(bot)!!.let { listOf(it.pieces.toLong(), it.sold.toLong(), it.brought) })
+    }
+
+    @Test
+    fun aSecondPurchaseJoinsTheFirstAtTheAverageCost() = withScreens {
+        val bot = merchant()
+        BotExchangeMerchant.collected(bot, bought(1L, 10, 900L))
+        BotExchangeMerchant.collected(bot, bought(2L, 5, 500L))
+        assertEquals(15 to 1_400L, holding(bot)!!.let { it.pieces to it.cost })
+        assertEquals(94L, BotExchangeMerchant.unitCost(bot, LOGS))
+
+        BotExchangeMerchant.sold(bot, LOGS, 12, 1_200L, "by hand")
+
+        assertEquals(3 to 280L, holding(bot)!!.let { it.pieces to it.cost })
+    }
+
+    @Test
+    fun piecesThatTheMerchantNoLongerHasAreNeitherAProfitNorALoss() = withScreens {
+        val bot = merchant()
+        repeat(2) {
+            BotExchangeMerchant.collected(bot, bought(1L + it, 10, 900L))
+            InventoryProductionFixtures.bank(bot, Item(LOGS, 3))
+            BotExchangeMerchant.settle(bot)
+            assertEquals(3 to 270L, holding(bot)!!.let { held -> held.pieces to held.cost })
+            check(bot.bank.removeExactly(Item(LOGS, 3)))
+            BotExchangeMerchant.settle(bot)
+            assertNull(holding(bot))
+        }
+        assertFalse(BotExchangeMerchant.stopped(bot, LOGS))
+    }
+
+    @Test
+    fun aMerchantThatLosesOnAnItemTwiceLeavesItAlone() = withScreens {
+        val bot = merchant()
+        for (id in 1L..2L) {
+            BotExchangeMerchant.collected(bot, bought(id, 10, 900L))
+            assertFalse(BotExchangeMerchant.stopped(bot, LOGS))
+            BotExchangeMerchant.sold(bot, LOGS, 10, 500L, "by hand")
+        }
+
+        assertTrue(BotExchangeMerchant.stopped(bot, LOGS))
+        assertTrue(bids(bot).isEmpty())
+    }
+
+    @Test
+    fun aStepUpKeepsAMerchantWithinATenthOfItsCapital() = withScreens {
+        val bot = merchant(coins = 2_550)
+        offer(bot, bids(bot).single().copy(price = 85, quantity = 3, target = 3))
+        server.now += turn
+
+        val next = checkNotNull(BotExchangeBuying.endings(bot, false).single().bid)
+
+        assertTrue(next.price > 85, "$next")
+        assertEquals(2, next.quantity)
+    }
+
+    @Test
+    fun aMerchantThatShopsForItselfGoesToTheMarket() = withScreens {
+        var tick = 0L
+        fun visits(needs: Boolean): Boolean = (1..40).any {
+            // Only a few visits are worked out in one tick.
+            `when`(server.world.currentTick).thenReturn(++tick)
+            val bot = merchant()
+            val stack = mock(BotScriptStack::class.java)
+            val overlays = AbstractOverlaySet(bot)
+            `when`(bot.overlays).thenReturn(overlays)
+            `when`(bot.scriptStack).thenReturn(stack)
+            // A skiller shops for no equipment of its own, so it has no need unless it is given one.
+            `when`(bot.preferences.isSkiller).thenReturn(true)
+            // It owns what it would otherwise shop for, such as what a holiday brings, so it only needs what is saved.
+            for (wanted in BotTradeIntentions.purchases(bot)) {
+                InventoryProductionFixtures.bank(bot, Item(wanted.id, wanted.target))
+            }
+            if (needs) saved(bot, IRON_SCIMITAR to 1)
+            MerchantingCoordinator.accept(bot)
+            mockingDetails(stack).invocations.any { it.arguments.firstOrNull() is ExchangeVisitBotScript }
+        }
+        assertFalse(visits(needs = true))
+        assertTrue(visits(needs = false))
     }
 
     @Test

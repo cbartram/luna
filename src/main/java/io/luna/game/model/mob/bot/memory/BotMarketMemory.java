@@ -6,8 +6,10 @@ import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Personal, fading evidence about prices, successful exchanges and unsuccessful market exposure.
@@ -114,6 +116,29 @@ public final class BotMarketMemory implements BotMemoryPart {
         var value = entries.get(key(id, false));
         if (value == null || decay(value.trades, value.tradeAt, memory.realTime(), 7 * DAY, TRADE_LIFETIME) < 0.25 || value.units <= 0) return 0L;
         return Math.max(1L, (long) (value.coins / value.units));
+    }
+
+    /**
+     * The items with a recent sale of this account's own, see {@link #salePrice}.
+     */
+    public Set<Integer> soldItems() {
+        var ids = new LinkedHashSet<Integer>();
+        for (var key : List.copyOf(entries.keySet())) {
+            if (key.endsWith(":s")) {
+                int id = Integer.parseInt(key.substring(0, key.length() - 2));
+                if (salePrice(id) > 0) ids.add(id);
+            }
+        }
+        return ids;
+    }
+
+    /**
+     * How many of an item one recent sale of this account was, on average, or zero if none remains.
+     */
+    public int usualSaleQuantity(int id) {
+        var value = entries.get(key(id, false));
+        if (value == null || salePrice(id) == 0 || value.trades <= 0) return 0;
+        return (int) Math.clamp(Math.round(value.units / value.trades), 1L, (long) Integer.MAX_VALUE);
     }
 
     public int learnedSaleQuantity(int id) {

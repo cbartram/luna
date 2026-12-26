@@ -60,7 +60,9 @@ object BotExchangeKeep {
     @JvmStatic
     fun bought(player: Player, id: Int, now: Long = System.currentTimeMillis()) {
         val bot = player as? Bot ?: return
-        if (!bot.isRealBot() || bot.world?.exchange?.isEnabled != true || id == 995) return
+        // What a merchant buys is its stock, which it sells on.
+        if (!bot.isRealBot() || bot.world?.exchange?.isEnabled != true || id == 995 ||
+            bot.preferences.isMerchant) return
         val base = itemDef(id).unnotedId.orElse(id)
         val entries = entries(bot).filterValues { now - it < BOUGHT_MILLIS }.toMutableMap()
         entries[base] = now

@@ -1,5 +1,7 @@
 package engine.bot.coordinator
 
+import api.bot.action.trading.BotMerchantCapital
+import api.bot.action.trading.BotOwnPrices
 import api.bot.action.trading.BotTradeBuyingPolicy
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.script.InventoryProductionFixtures
@@ -8,11 +10,13 @@ import engine.exchange.ExchangeService
 import io.luna.game.model.def.WantedItemDefinition
 import io.luna.game.model.def.WantedItemDefinition.WantedItemPriority
 import io.luna.game.model.item.Item
+import io.luna.game.model.item.economy.ItemPriceData
 import io.luna.game.model.item.economy.WorldEconomy
 import io.luna.game.model.item.shop.ShopManager
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotBrain
 import io.luna.game.model.mob.bot.script.BotScriptStack
+import io.luna.game.model.mob.overlay.AbstractOverlaySet
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
@@ -30,7 +34,8 @@ import java.util.concurrent.ThreadLocalRandom
  * With a closed Grand Exchange, the coordinator and the brain of a bot choose as they did before bots sold there, and
  * draw the same random numbers in the same order. [EXPECTED] was written by this test on the sources without the
  * selling and buying of bots: for each seed what went on the stack, how many numbers were drawn and a hash of their
- * kinds, and for a bot with wants also what it shops for.
+ * kinds, and for a bot with wants also what it shops for. The lines of merchants, with what they count as their capital,
+ * were written by it on the sources without the trading of merchants on the exchange.
  *
  * @author cbartram
  */
@@ -103,7 +108,31 @@ internal class BotExchangeClosedChoicesTest {
             "buying 9 TradeBotScript/SELL  13 -1746360537",
             "buying 10 TradeBotScript/SELL  12 -1458409666",
             "buying 11 TradeBotScript/SELL  11 66941479",
-            "buying 12 TradeBotScript/SELL  12 -1458409666"
+            "buying 12 TradeBotScript/SELL  12 -1458409666",
+            "merchant 1   17 431163556 [0 500 0 false]",
+            "merchant 2 TradeBotScript/MERCHANT_BUY  21 -1760972697 [50000 500 12125 false]",
+            "merchant 3   17 431163556 [0 500 0 false]",
+            "merchant 4 TradeBotScript/MERCHANT_BUY  21 -1760972697 [50000 500 12125 false]",
+            "merchant 5   17 431163556 [0 500 0 false]",
+            "merchant 6 TradeBotScript/MERCHANT_BUY  21 -1760972697 [50000 500 12125 false]",
+            "merchant 7   17 431163556 [0 500 0 false]",
+            "merchant 8 TradeBotScript/MERCHANT_BUY  21 -1760972697 [50000 500 12125 false]",
+            "merchant 9   17 431163556 [0 500 0 false]",
+            "merchant 10 TradeBotScript/MERCHANT_BUY  21 -1760972697 [50000 500 12125 false]",
+            "merchant 11   17 431163556 [0 500 0 false]",
+            "merchant 12 TradeBotScript/MERCHANT_BUY  21 -1760972697 [50000 500 12125 false]",
+            "merchantSelling 1 TradeBotScript/MERCHANT_SELL  16 -1247017377 [0 100500 0 false]",
+            "merchantSelling 2 TradeBotScript/MERCHANT_SELL  16 -1247017377 [50000 100500 0 false]",
+            "merchantSelling 3 TradeBotScript/MERCHANT_SELL  16 -1247017377 [0 100500 0 false]",
+            "merchantSelling 4 TradeBotScript/MERCHANT_SELL  16 -1247017377 [50000 100500 0 false]",
+            "merchantSelling 5 TradeBotScript/MERCHANT_SELL  16 -1247017377 [0 100500 0 false]",
+            "merchantSelling 6 TradeBotScript/MERCHANT_SELL  16 -1247017377 [50000 100500 0 false]",
+            "merchantSelling 7 TradeBotScript/MERCHANT_SELL  16 -1247017377 [0 100500 0 false]",
+            "merchantSelling 8 TradeBotScript/MERCHANT_SELL  16 -1247017377 [50000 100500 0 false]",
+            "merchantSelling 9 TradeBotScript/MERCHANT_SELL  16 -1247017377 [0 100500 0 false]",
+            "merchantSelling 10 TradeBotScript/MERCHANT_SELL  16 -1247017377 [50000 100500 0 false]",
+            "merchantSelling 11 TradeBotScript/MERCHANT_SELL  16 -1247017377 [0 100500 0 false]",
+            "merchantSelling 12 TradeBotScript/MERCHANT_SELL  16 -1247017377 [50000 100500 0 false]"
         )
 
         @JvmStatic
@@ -243,6 +272,28 @@ internal class BotExchangeClosedChoicesTest {
         MerchantingCoordinator.accept(bot)
     }
 
+    /**
+     * A merchant with stock, and with coins for every other seed, with its choice and what it counts as its capital
+     * afterwards. It has sold logs by hand, which a merchant of an open exchange remembers a price from.
+     */
+    private fun merchant(seed: Int, decide: (Bot) -> Unit): String {
+        var capital = ""
+        val line = choice(seed) { bot ->
+            `when`(bot.preferences.isMerchant).thenReturn(true)
+            val overlays = AbstractOverlaySet(bot)
+            `when`(bot.overlays).thenReturn(overlays)
+            // What other test classes load would otherwise set the guide price that the capital is counted at.
+            val logs = mock(ItemPriceData::class.java)
+            ItemPriceData::class.java.getField("price").apply { isAccessible = true }.set(logs, 1.0)
+            `when`(world.economy.prices).thenReturn(mapOf(LOGS to logs, FEATHERS to logs))
+            BotOwnPrices.remember(bot, mapOf(LOGS to 10), mapOf(COINS to 1_200))
+            decide(bot)
+            val balance = BotMerchantCapital.snapshot(bot)
+            capital = "${balance.coins} ${balance.exposure} ${balance.electiveCoins} ${balance.busy}"
+        }
+        return "$line [$capital]"
+    }
+
     @Test
     fun aClosedExchangeChangesNoChoiceOfTheCoordinatorOrTheBrain() {
         val choices = (1..SEEDS).map { seed -> "coordinator " + choice(seed) { MerchantingCoordinator.accept(it) } } +
@@ -257,7 +308,16 @@ internal class BotExchangeClosedChoicesTest {
                     MerchantingCoordinator.getSellingScript(bot)?.let { bot.scriptStack.push(it) }
                 }
             } +
-            (1..SEEDS).map { seed -> "buying " + buying(seed) }
+            (1..SEEDS).map { seed -> "buying " + buying(seed) } +
+            (1..SEEDS).map { seed -> "merchant " + merchant(seed) { MerchantingCoordinator.accept(it) } } +
+            (1..SEEDS).map { seed ->
+                "merchantSelling " + merchant(seed) { bot ->
+                    // Enough of them that it is worth a trip.
+                    InventoryProductionFixtures.bank(bot, Item(FEATHERS, 100_000))
+                    MerchantingCoordinator.getSellingScript(bot)?.let { bot.scriptStack.push(it) }
+                    MerchantingCoordinator.exchangeErrand(bot)?.let { bot.scriptStack.push(it) }
+                }
+            }
 
         assertEquals(EXPECTED, choices)
     }

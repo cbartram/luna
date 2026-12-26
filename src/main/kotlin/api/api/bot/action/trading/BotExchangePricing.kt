@@ -182,10 +182,12 @@ object BotExchangePricing {
 
     /**
      * The least that a bot asks for one of an item whatever its offer has done: enough to get at least what a shop pays
-     * or high alchemy brings, also after the sales tax. 0 if neither brings anything.
+     * or high alchemy brings, also after the sales tax. A merchant also gets what a lot that it has not sold cost, see
+     * [BotExchangeMerchant.unitCost]. 0 if none of these brings anything.
      */
     fun saleFloor(bot: Bot, itemId: Int): Long {
-        val worth = maxOf(shopPayout(bot, itemId), alchemyValue(bot, itemId))
+        val worth = maxOf(shopPayout(bot, itemId), alchemyValue(bot, itemId),
+            BotExchangeMerchant.unitCost(bot, itemId))
         if (worth <= 0) return 0L
         var price = worth.coerceAtMost(Int.MAX_VALUE.toLong())
         // The tax grows with the price, so the price is raised until what is left of it is enough.

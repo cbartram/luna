@@ -272,6 +272,16 @@ object MerchantingCoordinator : BotCoordinator {
                 else -> null
             }
             if (purpose != null) {
+                // Takes the place of the market when the merchant has something to do at the desks.
+                // One that shops for itself goes by hand, since an offer for stock would not get it what it needs.
+                if (!capital.cashRecovery &&
+                    !(purpose == BotTradePurpose.MERCHANT_BUY && capital.hasPersonalDemand())) {
+                    exchangeVisit(bot, buying = purpose == BotTradePurpose.MERCHANT_BUY)?.let {
+                        BotExchangeSelling.claimStart(bot)
+                        bot.scriptStack.push(it)
+                        return
+                    }
+                }
                 val market = if (purpose == selling) sellingMarket(bot) else BotMarketplace.select(bot)
                 bot.scriptStack.push(TradeBotScript(bot, purpose, market))
                 if (!capital.cashRecovery && !capital.stockHeavy)

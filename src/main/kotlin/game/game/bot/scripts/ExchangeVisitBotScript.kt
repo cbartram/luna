@@ -298,6 +298,12 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
     }
 
     private fun log(bid: Bid) {
+        if (bid.want == BotExchangeBuying.Want.STOCK) {
+            bot.log("Grand Exchange: offering to buy ${bid.quantity} x ${name(bid.itemId)} at ${bid.price} coins " +
+                "for ${bid.want.label}. It has got ${bot.memory?.market?.salePrice(bid.itemId)} coins each for it " +
+                "by hand and has ${bid.owned}. Price: guide ${bid.guide}, ${percent(bid.price, bid.guide)}% off it.")
+            return
+        }
         val shop = bid.shop?.let { "the cheapest shop it can reach asks $it" } ?: "no shop it can reach sells it"
         val making = bid.making?.let { ", and making one costs it $it" } ?: ""
 

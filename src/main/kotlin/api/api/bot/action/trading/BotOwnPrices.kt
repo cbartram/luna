@@ -63,5 +63,6 @@ object BotOwnPrices {
         val quantity = (if (deal.bought) received else given)[deal.item] ?: return
         val coins = (if (deal.bought) given else received)[COINS]?.toLong() ?: return
         bot.memory.market.traded(deal.item, deal.bought, quantity, coins, System.currentTimeMillis())
+        if (!deal.bought) BotExchangeMerchant.sold(bot, deal.item, quantity, coins, "by hand")
     }
 }

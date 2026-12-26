@@ -427,7 +427,7 @@ object BotTradeManager {
      * @return All eligible sale stock, before the merchant batch is selected by [computeOfferItems].
      * @throws IllegalStateException If a buying purpose is supplied.
      */
-    private fun computeSellItems(bot: Bot, priceStrategy: BotTradePrice, purpose: BotTradePurpose): List<BotTradeItem> {
+    internal fun computeSellItems(bot: Bot, priceStrategy: BotTradePrice, purpose: BotTradePurpose): List<BotTradeItem> {
         if (purpose == BotTradePurpose.BUY || purpose == BotTradePurpose.MERCHANT_BUY) {
             throw IllegalStateException("Must be a valid SELL based purpose.")
         }
