@@ -18,12 +18,14 @@ This guide is for people who want to change the server. To just run a world, see
 ```bash
 git clone https://github.com/cbartram/luna.git
 cd luna
+./gradlew rsakeygen -PrsaOutputDir=data/net/rsa
 ./gradlew run
 ```
 
 There is nothing to install besides Git and some version of Java. The build pins JDK 21 in
 `gradle/gradle-daemon-jvm.properties`, so Gradle uses a JDK 21 from your machine or downloads one, whatever
-`JAVA_HOME` points at. The `run` and `test` tasks install the revision 377 game cache into `data/game/cache` when it
+`JAVA_HOME` points at. `rsakeygen` makes the [login key](../data/net/rsa/README.md) that the server needs to start and
+whose public half goes into the client. You only need it once per checkout. The `run` and `test` tasks install the revision 377 game cache into `data/game/cache` when it
 is missing.
 
 ### IntelliJ IDEA
@@ -47,7 +49,7 @@ server finds `data/`. Run `./gradlew installCache` once first, because a direct 
 | `./gradlew test --tests "*PlayerTradeCashAndBuyingTest"` | Runs one test class |
 | `./gradlew classes` | Checks that Java and Kotlin compile, without starting anything |
 | `./gradlew installCache` | Installs the [game cache](CACHE.md). `run` and `test` do this for you, so their first run needs a network connection or `-PcacheZip=path/to/cache.zip` |
-| `./gradlew rsakeygen` | Writes a new RSA key pair to `build/rsakeygen` |
+| `./gradlew rsakeygen -PrsaOutputDir=data/net/rsa` | Makes the [login key](../data/net/rsa/README.md) of this checkout. Without the option it writes to `build/rsakeygen` |
 | `./gradlew renderWebWalkMap -Pplane=0 -Pscale=3` | Draws the bots' walking graph over the world map as a PNG |
 | `./gradlew renderDashboardMap` | Draws the world map of the [bot dashboard](DASHBOARD.md) into `data/dashboard/map` |
 | `./gradlew installDist` | Builds a runnable distribution in `build/install/luna` |
@@ -73,7 +75,7 @@ A small bot count makes the server start faster and keeps the log readable while
 | `src/test/` | JUnit tests, in Java and Kotlin |
 | `data/luna.jsonc` | Every server setting, with comments |
 | `data/game/` | Definitions, spawns, bot data, and the saves your world writes |
-| `data/net/` | RSA keys, packet sizes, and the IP ban list |
+| `data/net/` | Your login key (not in Git), packet sizes, and the IP ban list |
 | `docker/`, `Dockerfile`, `compose.yaml` | The Docker image |
 | `cache.properties` | The version and download of the [game cache](CACHE.md) |
 | `gradle/cache.gradle.kts` | The task that installs the game cache |

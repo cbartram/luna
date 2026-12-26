@@ -27,6 +27,7 @@ import io.luna.net.dashboard.AdminAccounts;
 import io.luna.net.dashboard.DashboardServer;
 import io.luna.net.dashboard.DashboardSettings;
 import io.luna.net.msg.GameMessageRepository;
+import io.luna.net.msg.login.LoginKey;
 import io.luna.net.websocket.WebSocketChannelInitializer;
 import io.luna.net.websocket.WebSocketSettings;
 import io.luna.util.ExecutorUtils;
@@ -115,6 +116,11 @@ public final class LunaServer {
     private final GameMessageRepository messageRepository = new GameMessageRepository();
 
     /**
+     * The key that decrypts logins. Non-null once {@link #init()} has checked it.
+     */
+    private LoginKey loginKey;
+
+    /**
      * Classpath scan result. Non-null only during {@link #init()}.
      */
     private volatile ScanResult classpath;
@@ -140,6 +146,7 @@ public final class LunaServer {
         // Checked before anything starts, since loading the world takes a while.
         Luna.settings().dashboard().validate(Luna.settings().game().port(), Luna.settings().game().webSocket(),
                 Luna.settings().game().passwordStrength());
+        loginKey = LoginKey.load(LoginKey.PATH);
         FileChannel migrationLock = IpAddressMigration.lockWorld();
         try {
             startWorld(migrationLock);
@@ -231,12 +238,14 @@ public final class LunaServer {
         try {
             bootstrap.group(loopGroup);
             bootstrap.channel(NioServerSocketChannel.class);
-            bootstrap.childHandler(new LunaChannelInitializer(context, channelFilter, messageRepository));
+            bootstrap.childHandler(new LunaChannelInitializer(context, channelFilter, messageRepository,
+                    loginKey));
             listeners.add(bootstrap.bind(Luna.settings().game().bindAddress(),
                     Luna.settings().game().port()).syncUninterruptibly().channel());
             if (webSocket.enabled()) {
                 ServerBootstrap browser = bootstrap.clone().childHandler(
-                        new WebSocketChannelInitializer(context, channelFilter, messageRepository, webSocket));
+                        new WebSocketChannelInitializer(context, channelFilter, messageRepository, webSocket,
+                                loginKey));
                 listeners.add(browser.bind(webSocket.bindAddress(), webSocket.port()).syncUninterruptibly().channel());
                 logger.info("Browser WebSocket listener ready at {}:{}{} (TLS may terminate at a trusted proxy).",
                         webSocket.bindAddress(), webSocket.port(), webSocket.path());

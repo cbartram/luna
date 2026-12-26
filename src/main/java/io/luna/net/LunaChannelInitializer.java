@@ -5,6 +5,7 @@ import io.luna.net.client.Client;
 import io.luna.net.client.IdleClient;
 import io.luna.net.msg.login.LoginDecoder;
 import io.luna.net.msg.login.LoginEncoder;
+import io.luna.net.msg.login.LoginKey;
 import io.luna.net.msg.GameMessageRepository;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.Channel;
@@ -53,17 +54,24 @@ public final class LunaChannelInitializer extends ChannelInitializer<SocketChann
     private final GameMessageRepository msgRepository;
 
     /**
+     * The key that decrypts logins.
+     */
+    private final LoginKey loginKey;
+
+    /**
      * Creates a new {@link LunaChannelInitializer}.
      *
      * @param context The context instance.
      * @param channelFilter A channel handler that will filter channels.
      * @param msgRepository The message repository.
+     * @param loginKey The key that decrypts logins.
      */
     public LunaChannelInitializer(LunaContext context, LunaChannelFilter channelFilter,
-                                  GameMessageRepository msgRepository) {
+                                  GameMessageRepository msgRepository, LoginKey loginKey) {
         this.context = context;
         this.channelFilter = channelFilter;
         this.msgRepository = msgRepository;
+        this.loginKey = loginKey;
     }
 
     @Override
@@ -86,7 +94,7 @@ public final class LunaChannelInitializer extends ChannelInitializer<SocketChann
         ch.attr(LunaChannelFilter.KEY).setIfAbsent(channelFilter);
 
         ch.pipeline().addLast(READ_TIMEOUT_HANDLER, new ReadTimeoutHandler(LOGIN_READ_TIMEOUT_SECONDS));
-        ch.pipeline().addLast("login-decoder", new LoginDecoder(context, msgRepository));
+        ch.pipeline().addLast("login-decoder", new LoginDecoder(context, msgRepository, loginKey));
         ch.pipeline().addLast("login-encoder", loginEncoder);
         ch.pipeline().addLast("upstream-handler", upstreamHandler);
     }

@@ -33,17 +33,17 @@ Luna is a high performance RuneScape server for the #377 protocol. It combines c
 with **autonomous player bots** that train, trade, fight, and progress alongside you.
 
 This repository is a fork of [luna-rs/luna](https://github.com/luna-rs/luna) by lare96. It adds a published Docker
-image, settings through environment variables, and a setup that takes one command.
+image, settings through environment variables, and a setup that takes a few commands.
 
 # Quick start
 
-You need a server and a client. Each one starts with a single command, and neither needs any files downloaded by
-hand or any settings changed.
+You need a server and a client. Neither needs any files downloaded by hand, and the only thing to set up is the login
+key: every server makes its own, and the client gets the public half of it.
 
 | I want to | Start here | I need |
 | --- | --- | --- |
 | Just play | [Play Luna 2006](#play-luna-2006), the world hosted by the upstream project | Nothing |
-| Host my own world | [Start a server with Docker](#option-a-docker) | Docker |
+| Host my own world | [Start a server with Docker](#option-a-docker) | Docker, Git and Java |
 | Change the game | [Start a server from source](#option-b-from-source) | Git and Java |
 
 ## 1. Start a server
@@ -51,12 +51,15 @@ hand or any settings changed.
 ### Option A: Docker
 
 ```bash
-docker run -d --name luna -p 127.0.0.1:43594:43594 -v luna-data:/var/lib/luna --stop-timeout 90 ghcr.io/cbartram/luna:latest
-docker logs -f luna
+git clone https://github.com/cbartram/luna.git
+cd luna
+./gradlew rsakeygen -PrsaOutputDir=data/net/rsa
+docker compose up -d
+docker compose logs -f luna
 ```
 
-This pulls the image built from `master` and keeps saves on the `luna-data` volume. If you have cloned the
-repository, `docker compose up -d` does the same. The port is published on your own machine only, because a new
+`rsakeygen` makes your login key and needs any Java 11 or newer. Compose then pulls the image built from `master`,
+mounts the key, and keeps saves on the `luna-data` volume. The port is published on your own machine only, because a new
 world gives every account developer rights. See [docker/README.md](docker/README.md) for settings and upgrades.
 
 ### Option B: From source
@@ -64,12 +67,13 @@ world gives every account developer rights. See [docker/README.md](docker/README
 ```bash
 git clone https://github.com/cbartram/luna.git
 cd luna
+./gradlew rsakeygen -PrsaOutputDir=data/net/rsa
 ./gradlew run
 ```
 
-That is the whole setup. The first run downloads JDK 21 if you do not have it, downloads the game cache into
-`data/game/cache`, compiles the server (about five minutes the first time), and starts your world. You only need Git
-and any Java 11 or newer to launch Gradle.
+The third line makes your login key. The first run downloads JDK 21 if you do not have it, downloads the game cache
+into `data/game/cache`, compiles the server (about five minutes the first time), and starts your world. You only need
+Git and any Java 11 or newer to launch Gradle.
 
 Either way, the server is ready when it logs `Luna is now online on port 43594`.
 
@@ -78,6 +82,12 @@ Either way, the server is ready when it logs `Luna is now online on port 43594`.
 ```bash
 git clone https://github.com/cbartram/luna-client.git
 cd luna-client
+```
+
+Open `client.properties` and set `rsaModulus` and `rsaExponent` to the two values in the server's
+`data/net/rsa/rsapub.json`. Then start the client:
+
+```bash
 ./gradlew run
 ```
 
@@ -91,6 +101,7 @@ create an account. A new world runs in development mode, where every new account
 | --- | --- |
 | Change the bot population | Set `bots.base_online_count` in `data/luna.jsonc`, or the environment variable `LUNA_BOTS_BASE_ONLINE_COUNT` |
 | Change any other setting | Edit `data/luna.jsonc`. Every setting is described there and has a `LUNA_` environment variable |
+| Replace the login key | Follow [Login keys](data/net/rsa/README.md#replacing-a-key) |
 | Let friends connect | Follow [Play with friends](docs/GETTING_STARTED.md#play-with-friends) |
 | Write your first plugin | Follow [Your first change](docs/DEVELOPMENT.md#your-first-change) |
 

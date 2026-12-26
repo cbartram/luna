@@ -1,13 +1,14 @@
 # Getting started with Luna
 
 This guide takes you from nothing to walking around your own world. You need two things: a **server** (this
-repository) and a **client** ([luna-client](https://github.com/cbartram/luna-client)). Each one starts with a single
-command.
+repository) and a **client** ([luna-client](https://github.com/cbartram/luna-client)). They share a login key that you
+make yourself.
 
 If you only want to play, skip all of this and visit [Luna 2006](https://luna2006.rs/), the world hosted by the
 upstream project.
 
 - [What you need](#what-you-need)
+- [Make a login key](#make-a-login-key)
 - [Start the server](#start-the-server)
 - [Start the client](#start-the-client)
 - [Your first login](#your-first-login)
@@ -20,7 +21,7 @@ upstream project.
 
 | To run | You need |
 | --- | --- |
-| The server in Docker | [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine |
+| The server in Docker | [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine, Git, and any Java 11 or newer to make the login key |
 | The server from source | Git, and any Java 11 or newer |
 | The client | Git, and any Java 11 or newer |
 
@@ -36,31 +37,46 @@ to launch, then it finds JDK 21 on your machine or downloads it. If you have no 
 Any other JDK from [Adoptium](https://adoptium.net/) works as well. Compiling the server takes a few gigabytes of
 memory, so a machine with 8 GB or more is recommended for running from source.
 
-## Start the server
+## Make a login key
 
-### With Docker
-
-```bash
-docker run -d --name luna -p 127.0.0.1:43594:43594 -v luna-data:/var/lib/luna --stop-timeout 90 ghcr.io/cbartram/luna:latest
-docker logs -f luna
-```
-
-The image holds the compiled server and the game cache, so there is nothing to build. Saves, logs, and keys live on
-the `luna-data` volume and survive upgrades. Stop the server with `docker stop luna`, which saves every player and
-bot first, and start it again with `docker start luna`.
-
-The `127.0.0.1` in the command publishes the port on your own machine only. Keep it that way until you have read
-[Play with friends](#play-with-friends), because a new world gives every account developer rights.
-
-From a clone of this repository, `docker compose up -d` does the same thing, and `docker compose up -d --build`
-builds the image from your checkout instead of pulling it. Everything else about the image is in
-[docker/README.md](../docker/README.md).
-
-### From source
+The client encrypts usernames and passwords with a key that only your server can read. No key comes with Luna, and the
+server does not start without one. Make it once:
 
 ```bash
 git clone https://github.com/cbartram/luna.git
 cd luna
+./gradlew rsakeygen -PrsaOutputDir=data/net/rsa
+```
+
+This writes two files into `data/net/rsa/`, which Git ignores. `rsapriv.json` is the secret half, and both the source
+server and Docker Compose read it from there. `rsapub.json` is the public half, which the
+[client](#start-the-client) needs. [Login keys](../data/net/rsa/README.md) explains how to replace a key and how to use
+one with plain Docker or Kubernetes.
+
+## Start the server
+
+Run these commands in the `luna` folder, after you have [made a login key](#make-a-login-key).
+
+### With Docker
+
+```bash
+docker compose up -d
+docker compose logs -f luna
+```
+
+The image holds the compiled server and the game cache, so there is nothing to build. Saves, logs, and keys live on
+the `luna-data` volume and survive upgrades. Stop the server with `docker compose stop`, which saves every player and
+bot first, and start it again with `docker compose start`.
+
+The `127.0.0.1` in `compose.yaml` publishes the port on your own machine only. Keep it that way until you have read
+[Play with friends](#play-with-friends), because a new world gives every account developer rights.
+
+`docker compose up -d --build` builds the image from your checkout instead of pulling it. Everything else about the
+image, including how to run it without Compose, is in [docker/README.md](../docker/README.md).
+
+### From source
+
+```bash
 ./gradlew run
 ```
 
@@ -84,11 +100,18 @@ On Windows, `./gradlew` works in PowerShell and Git Bash. In the classic Command
 ```bash
 git clone https://github.com/cbartram/luna-client.git
 cd luna-client
-./gradlew run
 ```
 
-The first run downloads the same game cache, builds the client, and opens it. It connects to `127.0.0.1:43594`, which
-is where both the Docker and the source server listen, so there is nothing to configure.
+Open `client.properties` and fill in the public half of the login key, which is in the server's
+`data/net/rsa/rsapub.json`:
+
+```properties
+rsaModulus=<modulus from rsapub.json>
+rsaExponent=<exponent from rsapub.json>
+```
+
+Then start it with `./gradlew run`. The first run downloads the same game cache, builds the client, and opens it. It
+connects to `127.0.0.1:43594`, which is where both the Docker and the source server listen.
 
 The client repository also builds a browser version. See the
 [client README](https://github.com/cbartram/luna-client#browser-client).
@@ -143,34 +166,26 @@ LUNA_BOTS_BASE_ONLINE_COUNT=50 ./gradlew run
 $env:LUNA_BOTS_BASE_ONLINE_COUNT = "50"; ./gradlew run
 ```
 
-For Docker, pass variables with `-e`, or list them under `environment` in `compose.yaml`:
-
-```bash
-docker run -d --name luna -p 127.0.0.1:43594:43594 -v luna-data:/var/lib/luna --stop-timeout 90 \
-  -e LUNA_BOTS_BASE_ONLINE_COUNT=50 ghcr.io/cbartram/luna:latest
-```
+For Docker, list variables under `environment` in `compose.yaml` and run `docker compose up -d` again.
 
 Bots are the main cost of a world. If your machine struggles, lower the bot count first.
 
 ## Play with friends
 
-A new world is set up for one person on one machine. Before you invite anyone, change four things, in this order.
+A new world is set up for one person on one machine. Before you invite anyone, change three things, in this order.
 
 1. **Lock down accounts.** Set `game.runtime_mode` to `PRODUCTION`, so new accounts are ordinary players, and replace
-   `game.developer_usernames` with your own account names. Developers can spawn items and shut the server down, so
-   do this before the server is reachable. With Docker, pass `-e LUNA_GAME_RUNTIME_MODE=PRODUCTION` and
-   `-e LUNA_GAME_DEVELOPER_USERNAMES=yourname`. Choose the mode before anyone sets a bank PIN, because the PIN key
-   file is tied to the mode and Luna will not start if it changes afterwards.
-2. **Make the server reachable.** From source, set `game.bind_address` to `0.0.0.0`. With Docker, publish the port
-   on every interface by writing `-p 43594:43594` in place of `-p 127.0.0.1:43594:43594`. Then open TCP port 43594
-   on your firewall or router.
-3. **Generate your own login keys.** The keys in this repository are public, so anyone can read them. Run
-   `./gradlew rsakeygen`, copy `build/rsakeygen/rsapriv.json` into the server's `data/net/rsa/` folder, and put the
-   `modulus` and `exponent` from `rsapub.json` into the client's `client.properties` as `rsaModulus` and
-   `rsaExponent`.
-4. **Give your friends a client.** In `luna-client`, set `connectHost` in `client.properties` to your address, then
-   run `./gradlew jar`. Send them `build/libs/luna-dev.jar`. It holds the settings and the game cache, and starts
-   with `java -jar luna-dev.jar` on any machine with Java 21.
+   `game.developer_usernames` with your own account names. Developers can spawn items and shut the server down, so do
+   this before the server is reachable. With Docker, set `LUNA_GAME_RUNTIME_MODE: PRODUCTION` and
+   `LUNA_GAME_DEVELOPER_USERNAMES: yourname` in `compose.yaml`. Choose the mode before anyone sets a bank PIN, because
+   the PIN key file is tied to the mode and Luna will not start if it changes afterwards.
+2. **Make the server reachable.** From source, set `game.bind_address` to `0.0.0.0`. With Docker, publish the port on
+   every interface by writing `"43594:43594"` in place of `"127.0.0.1:43594:43594"` in `compose.yaml`. Then open TCP
+   port 43594 on your firewall or router.
+3. **Give your friends a client.** In `luna-client`, set `connectHost` in `client.properties` to your address, then
+   run `./gradlew jar`. Send them `build/libs/luna-dev.jar`. It holds the settings, with the public half of your login
+   key, and the game cache. It starts with `java -jar luna-dev.jar` on any machine with Java 21. Never send anyone
+   `rsapriv.json`.
 
 The upstream wiki covers each of these in depth: [Security](https://github.com/luna-rs/luna/wiki/Security) and
 [Server settings](https://github.com/luna-rs/luna/wiki/Server-Configuration).
@@ -199,6 +214,10 @@ Back up the saves together with the security keys. Bank PINs and IP bans cannot 
 | `Another Luna server or IP migration is using this world directory` | A server is already running from this folder. Stop it first, or use that one |
 | The server stops at startup because the port is taken | Another program uses 43594. Set `game.port` to a free port and set `connectPort` in the client's `client.properties` to match |
 | The client cannot connect | Check that the server logged `Luna is now online`, and that `connectHost` and `connectPort` in `client.properties` point at it. With Docker, check that the container publishes the port: `docker ps` |
+| The server stops at startup with `There is no login key` | [Make a login key](#make-a-login-key). With Docker, check that the file is mounted at `/etc/luna/net/rsa/rsapriv.json` |
+| Docker Compose says `bind source path does not exist` | [Make a login key](#make-a-login-key) in the folder of `compose.yaml` first |
+| The container stops with `cannot write` for `rsapriv.json` on Linux | It may not read the key. See [Login keys](../docker/README.md#login-keys) in the Docker guide |
+| The client stops with `Invalid client setting 'rsaModulus'` | Fill in the public half of the server's key, see [Start the client](#start-the-client) |
 | Login fails right after you changed keys | The client's `rsaModulus` and `rsaExponent` must come from the same pair as the server's `rsapriv.json` |
 | The server is slow or runs out of memory | Lower `bots.base_online_count`. Upstream's benchmarks ran 1,500 bots in a 6 GB heap |
 | Areas such as Prifddinas are empty or black in the client, or walls stand where the server lets you walk | The server and the client have different [caches](CACHE.md). Update both repositories and start both again. If that does not help, delete `data/game/cache` in `luna` first |

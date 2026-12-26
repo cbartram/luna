@@ -24,6 +24,9 @@ data/tools/
 data/game/cache/
 data/dashboard/
 
+# A login key made in this checkout. An image can be published, so a key is only ever mounted into a container.
+data/net/rsa/*.json
+
 # Written while the server runs.
 data/archives/
 data/logs/

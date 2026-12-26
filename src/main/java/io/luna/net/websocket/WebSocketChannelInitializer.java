@@ -4,6 +4,7 @@ import io.luna.LunaContext;
 import io.luna.net.LunaChannelFilter;
 import io.luna.net.LunaChannelInitializer;
 import io.luna.net.msg.GameMessageRepository;
+import io.luna.net.msg.login.LoginKey;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.http.HttpObjectAggregator;
@@ -45,10 +46,12 @@ public final class WebSocketChannelInitializer extends ChannelInitializer<Socket
      * @param channelFilter The admission policy shared with desktop connections.
      * @param repository The existing game packet repository.
      * @param settings The validated browser listener settings.
+     * @param loginKey The key that decrypts logins, shared with desktop connections.
      */
     public WebSocketChannelInitializer(LunaContext context, LunaChannelFilter channelFilter,
-                                       GameMessageRepository repository, WebSocketSettings settings) {
-        this.gameInitializer = new LunaChannelInitializer(context, channelFilter, repository);
+                                       GameMessageRepository repository, WebSocketSettings settings,
+                                       LoginKey loginKey) {
+        this.gameInitializer = new LunaChannelInitializer(context, channelFilter, repository, loginKey);
         this.channelFilter = channelFilter;
         this.settings = settings;
     }

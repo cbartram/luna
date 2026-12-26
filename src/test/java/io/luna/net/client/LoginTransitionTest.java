@@ -1,6 +1,5 @@
 package io.luna.net.client;
 
-import com.google.gson.JsonParser;
 import io.luna.LunaContext;
 import io.luna.game.LogoutService;
 import io.luna.game.model.World;
@@ -18,6 +17,7 @@ import io.luna.net.msg.GameMessageRepository;
 import io.luna.net.msg.GameMessageWriter;
 import io.luna.net.msg.login.LoginDecoder;
 import io.luna.net.msg.login.LoginEncoder;
+import io.luna.net.msg.login.LoginKey;
 import io.luna.net.msg.login.LoginRequestMessage;
 import io.luna.net.msg.login.LoginResponse;
 import io.netty.bootstrap.ServerBootstrap;
@@ -44,8 +44,10 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketAddress;
 import java.nio.ByteBuffer;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.security.GeneralSecurityException;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPrivateCrtKey;
+import java.security.spec.RSAKeyGenParameterSpec;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -64,6 +66,8 @@ import static org.mockito.Mockito.*;
 final class LoginTransitionTest {
 
     private static final long CLIENT_HALF = 0x1020304050607080L;
+    private static final RSAPrivateCrtKey KEY = generateKey();
+    private static final LoginKey LOGIN_KEY = new LoginKey(KEY.getModulus(), KEY.getPrivateExponent());
 
     @Test
     @Timeout(15)
@@ -82,7 +86,7 @@ final class LoginTransitionTest {
                             protected void initChannel(SocketChannel channel) {
                                 accepted.set(channel);
                                 channel.pipeline().addLast("login-decoder", new LoginDecoder(fixture.context,
-                                        fixture.repository));
+                                        fixture.repository, LOGIN_KEY));
                                 channel.pipeline().addLast("login-encoder", new LoginEncoder());
                                 channel.pipeline().addLast(new ChannelInboundHandlerAdapter() {
                                     @Override
@@ -369,16 +373,22 @@ final class LoginTransitionTest {
         }
     }
 
+    private static RSAPrivateCrtKey generateKey() {
+        try {
+            var generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(new RSAKeyGenParameterSpec(1024, RSAKeyGenParameterSpec.F4));
+            return (RSAPrivateCrtKey) generator.generateKeyPair().getPrivate();
+        } catch (GeneralSecurityException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     private static int[] seed(long serverHalf) {
         return new int[]{(int) (CLIENT_HALF >> 32), (int) CLIENT_HALF,
                 (int) (serverHalf >> 32), (int) serverHalf};
     }
 
-    private static ByteBuf loginPacket(long serverHalf, String username, String password) throws IOException {
-        var publicKey = JsonParser.parseString(Files.readString(Path.of("data/net/rsa/rsapub.json")))
-                .getAsJsonObject();
-        BigInteger modulus = new BigInteger(publicKey.get("modulus").getAsString());
-        BigInteger exponent = new BigInteger(publicKey.get("exponent").getAsString());
+    private static ByteBuf loginPacket(long serverHalf, String username, String password) {
         ByteBuf clear = Unpooled.buffer();
         byte[] encrypted;
         try {
@@ -387,7 +397,7 @@ final class LoginTransitionTest {
                     .getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
             byte[] clearBytes = new byte[clear.readableBytes()];
             clear.readBytes(clearBytes);
-            encrypted = new BigInteger(1, clearBytes).modPow(exponent, modulus).toByteArray();
+            encrypted = new BigInteger(1, clearBytes).modPow(KEY.getPublicExponent(), KEY.getModulus()).toByteArray();
         } finally {
             clear.release();
         }
@@ -459,7 +469,7 @@ final class LoginTransitionTest {
                 when(reader.getSize()).thenReturn(1);
                 repository.put(reader);
             }
-            channel.pipeline().addLast("login-decoder", new LoginDecoder(context, repository));
+            channel.pipeline().addLast("login-decoder", new LoginDecoder(context, repository, LOGIN_KEY));
             channel.pipeline().addLast("login-encoder", new LoginEncoder());
         }
 

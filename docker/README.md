@@ -7,20 +7,17 @@ mounted at `/var/lib/luna`.
 ## Quick start
 
 ```bash
-docker run -d --name luna -p 127.0.0.1:43594:43594 -v luna-data:/var/lib/luna --stop-timeout 90 ghcr.io/cbartram/luna:latest
-docker logs -f luna
-```
-
-This pulls the image that CI publishes from `master`, so there is nothing to clone or build. The server is ready when
-it logs `Luna is now online on port 43594`. The first start takes a minute or two, because the server loads the cache
-and every plugin, then generates the bots' web walking graph.
-
-From a clone of the repository, Compose runs the same image with the settings in `compose.yaml`:
-
-```bash
+git clone https://github.com/cbartram/luna.git
+cd luna
+./gradlew rsakeygen -PrsaOutputDir=data/net/rsa
 docker compose up -d
 docker compose logs -f luna
 ```
+
+`rsakeygen` makes the [login key](#login-keys) that `compose.yaml` mounts, and needs any Java 11 or newer. Compose
+pulls the image that CI publishes from `master`, so there is nothing to build. The server is ready when it logs `Luna
+is now online on port 43594`. The first start takes a minute or two, because the server loads the cache and every
+plugin, then generates the bots' web walking graph.
 
 ## Building the image yourself
 
@@ -34,8 +31,11 @@ Without Compose:
 
 ```bash
 docker build -t luna .
-docker run -d --name luna -p 127.0.0.1:43594:43594 -v luna-data:/var/lib/luna --stop-timeout 90 luna
+docker run -d --name luna -p 127.0.0.1:43594:43594 -v luna-data:/var/lib/luna \
+  -v ./data/net/rsa/rsapriv.json:/etc/luna/net/rsa/rsapriv.json:ro --stop-timeout 90 luna
 ```
+
+In Git Bash on Windows, put `MSYS_NO_PATHCONV=1` in front of `docker run`, or it rewrites the paths of the mounts.
 
 The build needs no JDK on the host. The examples below use the name `luna` for the image. With the published image,
 write `ghcr.io/cbartram/luna:latest` in its place.
@@ -46,7 +46,8 @@ A Compose build is named `ghcr.io/cbartram/luna:latest` on your machine, and Com
 ## Connecting and stopping
 
 Connect with the [Luna client](https://github.com/cbartram/luna-client). Its default `connectHost` of `127.0.0.1`
-works for a container on the same machine, so `./gradlew run` in the client is all it takes.
+works for a container on the same machine. Put the public half of your [login key](#login-keys) into its
+`client.properties`, then start it with `./gradlew run`.
 
 The examples and `compose.yaml` publish the game port on `127.0.0.1`, so only your own machine can connect. A new
 world runs in development mode, where every new account has developer rights, including the right to shut the server
@@ -132,17 +133,22 @@ Mount files under `/etc/luna` rather than inside `/var/lib/luna/data`. A mount i
 runtime create its folders as root, which the server cannot write to, so the container would stop at its first start.
 The entrypoint never writes or deletes a file that is mounted inside `data/` anyway.
 
-## RSA keys
+## Login keys
 
-The image ships the repository's development key pair, which matches the default client. Anyone can read that private
-key, so a public server needs its own pair. Generate one with `./gradlew rsakeygen`, mount the private key, and build
-your client with the public key:
+The image holds no login key, and the server stops at startup without one. Make a pair in your checkout, as
+[Login keys](../data/net/rsa/README.md) describes:
 
-```yaml
-volumes:
-  - luna-data:/var/lib/luna
-  - ./rsapriv.json:/etc/luna/net/rsa/rsapriv.json:ro
+```bash
+./gradlew rsakeygen -PrsaOutputDir=data/net/rsa
 ```
+
+`compose.yaml` mounts the private half at `/etc/luna/net/rsa/rsapriv.json`, and the entrypoint copies it to
+`data/net/rsa/rsapriv.json` on the volume at every start. The server in the container runs as uid 1000. On Linux
+`rsakeygen` makes the file readable for you alone, so if your own uid (`id -u`) is not 1000, the container stops with
+`cannot write` and `Permission denied`. Let its user read the file with
+`setfacl -m u:1000:r data/net/rsa/rsapriv.json`.
+
+The build leaves out every key in `data/net/rsa/`, so an image you publish never holds yours.
 
 ## Players behind a proxy
 
