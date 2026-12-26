@@ -29,7 +29,9 @@ CLASSIC_SHA256 = "db6401aeb2dc0d3c3b4340dad70488cdb8cddad5e69685772a7effa3e68fe1
 NEWER = "https://archive.openrs2.org/caches/runescape/{}/disk.zip"
 # The first version with the screens and sprites of data/tools/interfaces and the options of the Grand Exchange. Older
 # ones are built without them, so that --check still gives the file that was published.
-PACKS_SINCE = "2.1.0"
+PACKS_SINCE = "2.2.0"
+# The first version with the items of items.txt.
+ITEMS_SINCE = "2.1.0"
 
 
 def sha256(path):
@@ -95,8 +97,10 @@ def build(version, newer, numbers, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     importer = Path(__file__).resolve().parent / "import_maps.py"
     older = parts(version) < parts(PACKS_SINCE)
+    itemless = parts(version) < parts(ITEMS_SINCE)
     subprocess.run([sys.executable, "-I", str(importer), "--classic", str(classic_cache()), "--newer", str(newer),
-                    "--numbers", str(numbers), "--out", str(out)] + ["--without-exchange"] * older, check=True)
+                    "--numbers", str(numbers), "--out", str(out)] + ["--without-exchange"] * older + ["--without-items"] * itemless,
+                   check=True)
     if not older:
         packer = Path(__file__).resolve().parents[1] / "interfaces" / "pack.py"
         subprocess.run([sys.executable, "-I", str(packer), "--cache", str(out), "--newer", str(newer),

@@ -142,8 +142,9 @@ def main():
                         help="the list of items that players can own, items.txt in this folder by default")
     parser.add_argument("--only", nargs="*", choices=AREAS, help="areas to add, all of them by default")
     parser.add_argument("--without-exchange", action="store_true",
-                        help="leave out the options of the Grand Exchange and the items of items.txt, as the 2.0 versions of "
-                             "the cache do")
+                        help="leave out the options of the Grand Exchange, as the versions of the cache before 2.2 do")
+    parser.add_argument("--without-items", action="store_true",
+                        help="leave out the items of items.txt, as the 2.0 versions of the cache do")
     arguments = parser.parse_args()
     if arguments.only and arguments.numbers == parser.get_default("numbers"):
         parser.error("--only needs --numbers, because the server does not start with the numbers of only some areas")
@@ -263,7 +264,7 @@ def main():
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
     graphics.add(read_list(arguments.graphics))
     items = Items(config, newer, objects.model)
-    if not arguments.without_exchange:
+    if not arguments.without_items:
         items.own(read_list(arguments.items))
     for animation in read_list(arguments.animations):
         animations.player(animation, items.number)

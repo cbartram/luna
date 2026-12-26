@@ -56,7 +56,7 @@ but nobody can trade with it yet.
 The clerks get "Exchange" and "History", and the booths in front of them "Exchange" and "Collect" (`KEPT_NPC_OPTIONS` and
 `KEPT_OBJECT_OPTIONS`). Every banker, bank booth and bank chest of both maps gets "Collect" as its third option, where
 that place is free (`add_collect` in `definitions.py`, which follows `Banking` of the server). No number changes by this.
-`--without-exchange` leaves all of it out. `release.py` passes it for versions before 2.1.0.
+`--without-exchange` leaves all of it out. `release.py` passes it for versions before 2.2.0.
 
 ## What changes on the way
 
