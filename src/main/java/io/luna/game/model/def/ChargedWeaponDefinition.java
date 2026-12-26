@@ -1,0 +1,81 @@
+package io.luna.game.model.def;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+/**
+ * Defines a weapon that holds items, such as runes or darts, and uses them up as it attacks.
+ * <p>
+ * The weapon has an id for when it is empty and one for when it is charged, which may be the same.
+ *
+ * @param emptyId The id of the empty weapon.
+ * @param chargedId The id of the charged weapon.
+ * @param checkOption The item menu slot (1 to 5) of "Check", if the weapon has one.
+ * @param unchargeOption The item menu slot (1 to 5) of "Uncharge", if the weapon has one.
+ * @param holds What the weapon can hold.
+ * @author cbartram
+ */
+public record ChargedWeaponDefinition(int emptyId, int chargedId, OptionalInt checkOption,
+                                      OptionalInt unchargeOption, ImmutableList<Hold> holds) {
+
+    /**
+     * One compartment of a weapon. It takes one kind of item at a time.
+     *
+     * @param name The name of the hold, such as "darts".
+     * @param items The ids of the items that it accepts.
+     * @param capacity The most items that it holds.
+     * @param perUse The items that one attack takes.
+     * @param useChance The chance, above 0 and at most 1, that an attack uses its items up.
+     * @author cbartram
+     */
+    public record Hold(String name, ImmutableSet<Integer> items, int capacity, int perUse, double useChance) {
+    }
+
+    /**
+     * All definitions, keyed by both the empty and the charged id.
+     */
+    private static volatile ImmutableMap<Integer, ChargedWeaponDefinition> all = ImmutableMap.of();
+
+    /**
+     * Replaces the loaded definitions.
+     *
+     * @param definitions The definitions. No id may belong to two of them.
+     */
+    public static void loadAll(Iterable<ChargedWeaponDefinition> definitions) {
+        Map<Integer, ChargedWeaponDefinition> byId = new LinkedHashMap<>();
+        for (ChargedWeaponDefinition def : definitions) {
+            byId.put(def.emptyId, def);
+            byId.put(def.chargedId, def);
+        }
+        all = ImmutableMap.copyOf(byId);
+    }
+
+    /**
+     * @param id The empty or the charged id of a weapon.
+     * @return The definition of that weapon.
+     */
+    public static Optional<ChargedWeaponDefinition> get(int id) {
+        return Optional.ofNullable(all.get(id));
+    }
+
+    /**
+     * @return Every loaded definition, once each.
+     */
+    public static ImmutableSet<ChargedWeaponDefinition> all() {
+        return ImmutableSet.copyOf(all.values());
+    }
+
+    /**
+     * @param itemId The id of an item.
+     * @return The hold that accepts the item.
+     */
+    public Optional<Hold> holdFor(int itemId) {
+        return holds.stream().filter(hold -> hold.items.contains(itemId)).findFirst();
+    }
+}

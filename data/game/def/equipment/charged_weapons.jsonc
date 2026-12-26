@@ -1,0 +1,25 @@
+/*
+  Weapons that hold items, such as runes or darts, and use them up as they attack.
+
+  An entry has "empty_id" and "charged_id" (they may be the same), "check_option" and "uncharge_option" (the slot in
+  the item menu, 1 to 5, both optional) and "holds". A hold has "name", "items", "capacity", "per_use" (1 when it is
+  missing) and "use_chance" (1.0 when it is missing, for weapons that sometimes save an item). A hold takes one kind of
+  item at a time, and an item belongs to only one hold of a weapon.
+
+  {
+    "empty_id": 0,
+    "charged_id": 0,
+    "check_option": 3,
+    "uncharge_option": 4,
+    "holds": [
+      { "name": "chaos runes", "items": [562], "capacity": 20000, "per_use": 1 }
+    ]
+  }
+
+  Before you add a weapon, search the recipes and other scripts for both of its ids. Anything that takes one of them
+  out of the inventory with remove(Item(id)) would destroy a charged weapon together with its contents. Such code has
+  to use removeExactly or removeFromIndex, and leave charged weapons alone. An id can not be in degradable.jsonc too.
+
+  The attack of the weapon is code, and it takes its charges with api.item.charge.ChargedWeapons.use.
+*/
+[]

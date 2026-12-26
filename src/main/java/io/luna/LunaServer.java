@@ -33,6 +33,7 @@ import io.luna.net.websocket.WebSocketSettings;
 import io.luna.util.ExecutorUtils;
 import io.luna.util.parser.impl.AmmoDefinitionFileParser;
 import io.luna.util.parser.impl.BossFileParser;
+import io.luna.util.parser.impl.ChargedWeaponDefinitionFileParser;
 import io.luna.util.parser.impl.CombatSpellDefinitionFileParser;
 import io.luna.util.parser.impl.EquipmentDefinitionFileParser;
 import io.luna.util.parser.impl.EquipmentPoisonDefinitionFileParser;
@@ -375,6 +376,7 @@ public final class LunaServer {
         new MusicDefinitionFileParser().run();
         new ItemEconomyDefinitionFileParser().run();
         new ItemExchangeDefinitionFileParser().run();
+        new ChargedWeaponDefinitionFileParser().run();
     }
 
     /**
