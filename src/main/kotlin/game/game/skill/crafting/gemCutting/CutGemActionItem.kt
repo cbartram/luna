@@ -18,7 +18,7 @@ import kotlin.math.floor
  *
  * @author lare96
  */
-class CutGemActionItem(val plr: Player, val gem: Gem, amount: Int) : InventoryAction(plr, true, 3, amount) {
+class CutGemActionItem(val plr: Player, val gem: Gem, amount: Int) : InventoryAction(plr, true, 2, amount) {
 
     override fun remove() = listOf(gem.uncutItem)
     override fun add() = listOf(getCutGem())

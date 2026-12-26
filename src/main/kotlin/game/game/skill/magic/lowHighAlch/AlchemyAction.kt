@@ -27,7 +27,7 @@ import io.luna.game.model.mob.overlay.GameTabSet.TabIndex
  */
 class AlchemyAction(plr: Player, private val type: AlchemyType, private val inventoryIndex: Int,
                     private val item: Item) :
-    QueuedAction<Player>(plr, plr.castDelay, 5) {
+    QueuedAction<Player>(plr, plr.castDelay, type.castTicks) {
 
     override fun execute() {
         if (mob.inventory[inventoryIndex] !== item) return

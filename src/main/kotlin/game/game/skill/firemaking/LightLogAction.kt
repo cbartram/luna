@@ -13,14 +13,15 @@ import io.luna.game.model.`object`.ObjectType
 
 /**
  * A [LightAction] implementation that enables lighting logs to create fires. Coloured logs pass their own item,
- * experience and fire object, and light like [Log.NORMAL] otherwise.
+ * experience and fire object, and always light on the first tick.
  *
  * @author lare96
  */
 class LightLogAction(plr: Player, val log: Log, val removeLog: Boolean, val logId: Int = log.id,
                      val exp: Double = log.exp, val fireId: Int = Firemaking.FIRE_OBJECT,
-                     private val groundLog: GroundItem? = null) :
-    LightAction(plr, Firemaking.computeLightDelay(plr, log)) {
+                     private val groundLog: GroundItem? = null,
+                     alwaysLights: Boolean = false) :
+    LightAction(plr, if (alwaysLights) 1 else Firemaking.computeLightDelay(plr)) {
 
     /**
      * The position that the log will be placed on.

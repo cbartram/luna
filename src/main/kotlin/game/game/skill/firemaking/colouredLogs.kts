@@ -6,7 +6,8 @@ import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.interact.InteractionPolicy
 
 fun light(plr: Player, log: ColouredLog, groundLog: GroundItem? = null) {
-    plr.submitAction(LightLogAction(plr, Log.NORMAL, groundLog == null, log.id, ColouredLog.EXP, log.fireId, groundLog))
+    plr.submitAction(LightLogAction(plr, Log.NORMAL, groundLog == null, log.id, ColouredLog.EXP, log.fireId, groundLog,
+        alwaysLights = true))
 }
 
 for (log in ColouredLog.entries) {

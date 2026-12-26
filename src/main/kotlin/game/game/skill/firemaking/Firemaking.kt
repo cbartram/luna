@@ -34,13 +34,18 @@ object Firemaking {
     val BURN_TIME = 75..200
 
     /**
-     * Computes the amount of ticks required to light [log].
+     * The chance to light a log on each tick. It is the same for every kind of log and is certain from level 43.
      */
-    fun computeLightDelay(plr: Player, log: Log): Int {
+    val LIGHT_CHANCE = 65 to 513
+
+    /**
+     * Computes the amount of ticks required to light a log.
+     */
+    fun computeLightDelay(plr: Player): Int {
         val max = Luna.settings().skills().maxFiremakingLightTicks()
         var ticks = 1
         repeat(max) { // Loop until successful. User-defined maximum light duration.
-            if (Skills.success(log.chance, plr.firemaking.level)) {
+            if (Skills.success(LIGHT_CHANCE, plr.firemaking.level)) {
                 return ticks
             }
             ticks++

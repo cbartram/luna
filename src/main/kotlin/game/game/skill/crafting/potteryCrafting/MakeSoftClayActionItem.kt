@@ -10,7 +10,7 @@ import io.luna.game.model.mob.Player
  *
  * @author lare96
  */
-class MakeSoftClayActionItem(val plr: Player) : InventoryAction(plr, true, 1, 28) {
+class MakeSoftClayActionItem(val plr: Player) : InventoryAction(plr, true, 2, 28) {
 
     /**
      * The unfilled identifier.

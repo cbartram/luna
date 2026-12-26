@@ -158,6 +158,12 @@ enum class HideArmor(val id: Int, val level: Int, val exp: Double, val hides: Pa
         }
 
     /**
+     * The ticks between two of this armor being made.
+     */
+    val craftTicks
+        get() = if (name == "HARD_LEATHER_BODY") 2 else 3
+
+    /**
      * The formatted name.
      */
     val formattedName = itemName(id).lowercase()

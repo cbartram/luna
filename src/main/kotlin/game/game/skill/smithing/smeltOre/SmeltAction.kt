@@ -12,6 +12,7 @@ import game.skill.smithing.BarType
 import io.luna.game.action.impl.ItemContainerAction.InventoryAction
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
+import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.Player
 import io.luna.game.model.`object`.GameObject
 import io.luna.game.model.mob.interact.InteractionPolicy
@@ -25,7 +26,13 @@ import io.luna.net.client.ClientPacketValidator
  */
 class SmeltAction @JvmOverloads constructor(plr: Player, val barType: BarType, times: Int,
                                            private val furnace: GameObject,
-                                           private val perfectGold: Boolean = false) : InventoryAction(plr, true, 3, times) {
+                                           private val perfectGold: Boolean = false) : InventoryAction(plr, true, barType.smeltTicks, times) {
+
+    /**
+     * Ticks since the last smelting attempt.
+     */
+    private var ticksSinceAttempt = 0
+
 
     override fun executeIf(start: Boolean): Boolean =
         when {
@@ -44,7 +51,18 @@ class SmeltAction @JvmOverloads constructor(plr: Player, val barType: BarType, t
             else -> true
         }
 
+    /**
+     * The smelting animation outlasts a four tick attempt, and the client ignores a request for an animation it is
+     * still playing. Stopping it one tick early lets every attempt show it.
+     */
+    override fun onProcess() {
+        if (++ticksSinceAttempt == 3 && barType.smeltTicks == 4) {
+            mob.animation(Animation.CANCEL)
+        }
+    }
+
     override fun execute() {
+        ticksSinceAttempt = 0
         val wearingGoldsmithGauntlet = mob.equipment.computeIdForIndex(Equipment.HANDS) == 776
         val xp = if (wearingGoldsmithGauntlet && barType == BarType.GOLD) barType.smeltXp * 2.5 else barType.smeltXp
 

@@ -38,13 +38,18 @@ import io.luna.game.model.mob.overlay.GameTabSet.TabIndex
  * @author lare96
  */
 class SuperheatItemAction(plr: Player, private val index: Int, private val target: Item) :
-    QueuedAction<Player>(plr, plr.castDelay, 5) {
+    QueuedAction<Player>(plr, plr.castDelay, CAST_TICKS) {
     companion object {
 
         /**
          * Existing spellbook identifier shared by the player handler and bot interaction.
          */
         const val SPELL_ID = 1173
+
+        /**
+         * Ticks between two casts.
+         */
+        const val CAST_TICKS = 3
 
         /**
          * The amount of magic XP to give.

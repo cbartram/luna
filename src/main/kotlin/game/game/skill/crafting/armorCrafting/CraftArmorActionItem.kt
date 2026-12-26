@@ -14,7 +14,7 @@ import io.luna.game.model.mob.block.Animation
  */
 class CraftArmorActionItem(private val plr: Player,
                            private val armor: HideArmor,
-                           amount: Int) : InventoryAction(plr, true, 4, amount) {
+                           amount: Int) : InventoryAction(plr, true, armor.craftTicks, amount) {
 
     companion object {
 

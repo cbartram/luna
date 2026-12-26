@@ -15,7 +15,7 @@ import io.luna.game.model.mob.block.Animation
  *
  * @author lare96
  */
-class GlassBlowingActionItem(plr: Player, private val material: GlassMaterial, amount: Int) : InventoryAction(plr, true, 2, amount) {
+class GlassBlowingActionItem(plr: Player, private val material: GlassMaterial, amount: Int) : InventoryAction(plr, true, 3, amount) {
 
     override fun executeIf(start: Boolean): Boolean =
         if (mob.crafting.level < material.level) {

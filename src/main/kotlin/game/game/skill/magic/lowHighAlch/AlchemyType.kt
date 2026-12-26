@@ -15,6 +15,7 @@ enum class AlchemyType(
     val level: Int,
     val xp: Double,
     val valueMultiplier: Double,
+    val castTicks: Int,
     val requirements: List<SpellRequirement>
 ) {
     LOW(
@@ -22,6 +23,7 @@ enum class AlchemyType(
         level = 21,
         xp = 31.0,
         valueMultiplier = 0.4,
+        castTicks = 3,
         requirements = listOf(
             RuneRequirement(Rune.NATURE, 1),
             RuneRequirement(Rune.FIRE, 3)
@@ -33,6 +35,7 @@ enum class AlchemyType(
         level = 55,
         xp = 65.0,
         valueMultiplier = 0.6,
+        castTicks = 5,
         requirements = listOf(
             RuneRequirement(Rune.NATURE, 1),
             RuneRequirement(Rune.FIRE, 5)

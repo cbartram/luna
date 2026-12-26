@@ -11,7 +11,7 @@ import io.luna.game.model.mob.Player
  * @author lare96
  */
 class CraftStuddedActionItem(val plr: Player, val armor: HideArmor, val removeId: Int) :
-        InventoryAction(plr, true, 2, Int.MAX_VALUE) {
+        InventoryAction(plr, true, armor.craftTicks, Int.MAX_VALUE) {
 
     companion object {
 

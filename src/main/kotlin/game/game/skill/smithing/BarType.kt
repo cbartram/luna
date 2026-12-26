@@ -11,9 +11,11 @@ import io.luna.game.model.item.Item
  *
  * @property xp The Smithing experience for each bar used at an anvil.
  * @property smeltXp The Smithing experience for smelting one bar.
+ * @property smeltTicks The ticks between two bars at a furnace.
  * @author lare96
  */
-enum class BarType(val id: Int, val level: Int, val xp: Double, val smeltXp: Double, val widget: Int, val oreRequired: Pair<Item, Item?>) {
+enum class BarType(val id: Int, val level: Int, val xp: Double, val smeltXp: Double, val widget: Int, val oreRequired: Pair<Item, Item?>,
+                   val smeltTicks: Int = 4) {
     BRONZE(id = 2349,
            level = 1,
            xp = 12.5,
@@ -22,7 +24,8 @@ enum class BarType(val id: Int, val level: Int, val xp: Double, val smeltXp: Dou
            oreRequired = Pair(
                item("Copper ore"),
                item("Tin ore"),
-           )),
+           ),
+           smeltTicks = 5),
     IRON(id = 2351,
          level = 15,
          xp = 25.0,
@@ -58,7 +61,8 @@ enum class BarType(val id: Int, val level: Int, val xp: Double, val smeltXp: Dou
          oreRequired = Pair(
              item("Gold ore"),
              null
-         )),
+         ),
+         smeltTicks = 5),
     MITHRIL(id = 2359,
             level = 50,
             xp = 50.0,

@@ -16,7 +16,7 @@ import io.luna.game.model.mob.block.Animation
  *
  * @author lare96
  */
-class MakeMoltenGlassActionItem(plr: Player, amount: Int) : InventoryAction(plr, true, 3, amount) {
+class MakeMoltenGlassActionItem(plr: Player, amount: Int) : InventoryAction(plr, true, 2, amount) {
 
     override fun executeIf(start: Boolean): Boolean = true
     override fun execute() {

@@ -34,6 +34,8 @@ import game.skill.woodcutting.cutTree.Tree
 import io.luna.Luna
 import game.skill.herblore.makeUnfPotion.UnfPotion
 import game.skill.smithing.BarType
+import game.skill.crafting.armorCrafting.HideArmor
+import game.skill.magic.superheatItem.SuperheatItemAction
 import game.item.degradable.jewellery.RingOfForging.ringOfForgingCharges
 import engine.bot.economy.BotProductionUses
 import engine.bot.economy.BotProductionMetrics
@@ -1249,17 +1251,22 @@ object BotProductionPlanner {
      * They omit travel and human-like interaction delays; unknown methods receive no speed advantage.
      */
     internal fun processingTicks(recipe: ProductionRecipe): Double = when (recipe.key.substringBefore(':')) {
-        "gem", "jewellery", "molten-glass", "smelt" -> 3.0
-        "hide", "cook" -> 4.0
+        "jewellery" -> 3.0
+        "gem", "molten-glass", "soft-clay" -> 2.0
+        "smelt" -> (BarType.entries.firstOrNull { it.name == recipe.key.substringAfter(':').removeSuffix("_FORGING") }
+            ?.smeltTicks ?: 4).toDouble()
+        "hide" -> (HideArmor.entries.firstOrNull { it.name == recipe.key.substringAfter(':') }?.craftTicks ?: 3).toDouble()
+        "cook" -> 4.0
         "smith" -> 5.0
-        "staff", "string-jewellery", "glass", "textile", "string-bow", "unfinished", "potion", "grind" -> 2.0
+        "staff", "string-jewellery", "textile", "string-bow", "unfinished", "potion", "grind" -> 2.0
         "pottery" -> if (recipe.key.endsWith(":FIRE")) 3.0 else 2.0
-        "cut-log" -> 3.0
+        "cut-log", "glass" -> 3.0
         "arrow" -> 3.0 / game.skill.fletching.attachArrow.Arrow.SET_AMOUNT
-        "soft-clay", "assemble", "dough", "cut-food", "identify", "runecraft", "bind-tiara" -> 1.0
+        "assemble", "dough", "cut-food", "identify", "runecraft", "bind-tiara" -> 1.0
         "tan" -> 1.0 / 27
         "enchant" -> 3.0
-        "charge-orb", "superheat" -> 5.0
+        "superheat" -> SuperheatItemAction.CAST_TICKS.toDouble()
+        "charge-orb" -> 5.0
         "cannonballs" -> 9.0
         "burn", "bury", "ammunition", "ogre" -> 3.0
         else -> 5.0

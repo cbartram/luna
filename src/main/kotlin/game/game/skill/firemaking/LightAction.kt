@@ -30,7 +30,10 @@ abstract class LightAction(plr: Player, val originalDelayTicks: Int) : Action<Pl
         if (!mob.inventory.contains(Firemaking.TINDERBOX)) {
             mob.sendMessage("You need a tinderbox to light this.")
             complete()
-        } else if (!canLight()) {
+        } else if (canLight()) {
+            // A light that succeeds on its first tick still shows the strike.
+            handleLightAnimation()
+        } else {
             complete()
         }
     }
