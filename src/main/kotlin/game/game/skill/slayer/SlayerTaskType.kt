@@ -166,7 +166,7 @@ enum class SlayerTaskType(val level: Int = 1,
                        tip = "Otherworldly Beings are ethereal beings making\n" +
                              "them weak to magical attack."),
     MOSS_GIANT(plural = "moss giants",
-               npcs = setOf(112, 1587, 1588, 1681),
+               npcs = setOf(112, 1587, 1588, 1681, ImportedNpcs.npc(8736)), // Level 84 moss giant
                difficulty = { combatLevel >= 40 },
                tip = "Like other giants, Moss Giants often wield large\n" +
                      "weapons, learn to recognise what kind of weapon it\n" +
@@ -237,7 +237,8 @@ enum class SlayerTaskType(val level: Int = 1,
                tip = "Red Dragons are very powerful, stronger than\n" +
                      "most dragons, watch out for their fiery breath."),
     ELF(plural = "elves",
-        npcs = setOf(1183, 1184, 2359, 2360, 2361, 2362) + (9182..9189).map { ImportedNpcs.npc(it) }, // Prifddinas guards
+        npcs = setOf(1183, 1184, 2359, 2360, 2361, 2362) +
+            ((9182..9189) + listOf(9502, 9503)).map { ImportedNpcs.npc(it) }, // Prifddinas guards and Iorwerth warriors
         difficulty = { combatLevel >= 70 }),
     GREATER_DEMON(plural = "greater demons",
                   npcs = setOf(83),
@@ -330,7 +331,7 @@ enum class SlayerTaskType(val level: Int = 1,
                      "Shield to protect you."),
     PYREFIEND(level = 30,
               plural = "pyrefiends",
-              npcs = setOf(1633, 1634, 1635, 1636),
+              npcs = setOf(1633, 1634, 1635, 1636, ImportedNpcs.npc(6762), ImportedNpcs.npc(6795)), // Pyrelords
               tip = "Pyrefiends are beings of fire and molten rock,\n" +
                     "they're quick and agile so you'll want to be careful\n" +
                     "when getting close to them."),
@@ -379,7 +380,7 @@ enum class SlayerTaskType(val level: Int = 1,
                         "of their magic spells and go properly prepared."),
     BLOODVELD(level = 50,
               plural = "bloodveld",
-              npcs = setOf(1618, 1619),
+              npcs = setOf(1618, 1619, ImportedNpcs.npc(7276)), // Mutated bloodveld
               difficulty = { combatLevel >= 50 },
               tip = "Bloodveld are strange demonic creatures, they use\n" +
                     "their long rasping tongue to feed on just about\n" +
@@ -441,7 +442,7 @@ enum class SlayerTaskType(val level: Int = 1,
                    "them apart with a Rock Hammer."),
     NECHRYAEL(level = 80,
               plural = "nechryael",
-              npcs = setOf(1613),
+              npcs = setOf(1613, ImportedNpcs.npc(7278)), // Greater nechryael
               tip = "Nechryael are demons of decay which summon\n" +
                     "small winged beings to help them fight their victims."),
     ABYSSAL_DEMON(level = 85,

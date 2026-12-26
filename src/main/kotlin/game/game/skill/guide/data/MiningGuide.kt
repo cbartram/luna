@@ -23,6 +23,7 @@ val miningGuide = skillGuide("Mining") {
         row(45, 6979, "Granite")
         row(55, 447, "Mithril ore")
         row(70, 449, "Adamantite ore")
+        row(70, 1761, "Soft clay")
         row(85, 451, "Runite ore")
     }
     category("Pickaxes") {

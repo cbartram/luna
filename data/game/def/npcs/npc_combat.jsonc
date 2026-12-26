@@ -34237,9 +34237,9 @@
     "hitpoints": 220,
     "maximum_hit": 16,
     "attack_speed": 4,
-    "attack_animation": 2731,
-    "defence_animation": 2732,
-    "death_animation": 2733,
+    "attack_animation": 2733,
+    "defence_animation": 2730,
+    "death_animation": 2732,
     "attack_sound": 1730,
     "death_sound": 1728,
     "attack_bonus": 0,
@@ -47525,6 +47525,284 @@
       0,
       0,
       5
+    ]
+  },
+  // The dungeons below Prifddinas and Slepe. Levels, bonuses, hits and speeds are those of weirdgloop/osrs-dps-calc, and
+  // respawn times and aggression those of the Old School RuneScape wiki (both 2026-12-26). It has no respawn time for the
+  // waterfiend, which gets the usual 50. Animations go by the names of RuneLite's AnimationID, and sounds are those of the
+  // 377 monsters of the same kind.
+  {
+    "old_school_id": 2916, // Waterfiend
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": true,
+    "hitpoints": 128,
+    "maximum_hit": 11,
+    "attack_speed": 4,
+    "attack_animation": 7820,
+    "defence_animation": 1581,
+    "death_animation": 1580,
+    "defend_sound": 834,
+    "death_sound": 833,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      1,
+      1,
+      128,
+      105,
+      105
+    ],
+    "bonuses": [
+      100,
+      100,
+      10,
+      100,
+      100,
+      0
+    ]
+  },
+  {
+    "old_school_id": 7278, // Greater Nechryael
+    "respawn_ticks": 15,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 205,
+    "maximum_hit": 21,
+    "attack_speed": 4,
+    "attack_animation": 1528,
+    "defence_animation": 1531,
+    "death_animation": 1530,
+    "defend_sound": 830,
+    "attack_sound": 831,
+    "death_sound": 829,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      197,
+      197,
+      85,
+      1,
+      1
+    ],
+    "bonuses": [
+      50,
+      50,
+      50,
+      0,
+      50,
+      0
+    ]
+  },
+  {
+    "old_school_id": 7276, // Mutated Bloodveld
+    "respawn_ticks": 15,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 170,
+    "maximum_hit": 12,
+    "attack_speed": 4,
+    "attack_animation": 1552,
+    "defence_animation": 1550,
+    "death_animation": 1553,
+    "defend_sound": 855,
+    "attack_sound": 853,
+    "death_sound": 854,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      110,
+      115,
+      30,
+      1,
+      1
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "old_school_id": 8736, // Moss Giant
+    "respawn_ticks": 10,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 120,
+    "maximum_hit": 14,
+    "attack_speed": 6,
+    "attack_animation": 4658,
+    "defence_animation": 4657,
+    "death_animation": 4659,
+    "attack_sound": 56,
+    "death_sound": 55,
+    "attack_bonus": 66,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      60,
+      60,
+      60,
+      1,
+      1
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      62
+    ]
+  },
+  {
+    "old_school_id": 9502, // Iorwerth Warrior
+    "respawn_ticks": 30,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 105,
+    "maximum_hit": 10,
+    "attack_speed": 4,
+    "attack_animation": 428,
+    "defence_animation": 430,
+    "death_animation": 2304,
+    "attack_sound": 6,
+    "death_sound": 7,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      95,
+      95,
+      80,
+      1,
+      1
+    ],
+    "bonuses": [
+      50,
+      70,
+      70,
+      60,
+      50,
+      0
+    ]
+  },
+  {
+    "old_school_id": 9503, // Iorwerth Warrior
+    "respawn_ticks": 30,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 105,
+    "maximum_hit": 10,
+    "attack_speed": 4,
+    "attack_animation": 428,
+    "defence_animation": 430,
+    "death_animation": 2304,
+    "attack_sound": 6,
+    "death_sound": 7,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      95,
+      95,
+      80,
+      1,
+      1
+    ],
+    "bonuses": [
+      50,
+      70,
+      70,
+      60,
+      50,
+      0
+    ]
+  },
+  {
+    "old_school_id": 6762, // Pyrelord
+    "respawn_ticks": 15,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 80,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 1582,
+    "defence_animation": 1581,
+    "death_animation": 1580,
+    "defend_sound": 834,
+    "attack_sound": 832,
+    "death_sound": 833,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      60,
+      40,
+      30,
+      1,
+      1
+    ],
+    "bonuses": [
+      10,
+      10,
+      10,
+      0,
+      10,
+      0
+    ]
+  },
+  {
+    "old_school_id": 6795, // Pyrelord
+    "respawn_ticks": 15,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 80,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 1582,
+    "defence_animation": 1581,
+    "death_animation": 1580,
+    "defend_sound": 834,
+    "attack_sound": 832,
+    "death_sound": 833,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      60,
+      40,
+      30,
+      1,
+      1
+    ],
+    "bonuses": [
+      10,
+      10,
+      10,
+      0,
+      10,
+      0
     ]
   }
 ]

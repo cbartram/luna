@@ -424,3 +424,41 @@
 2149  # Grand Exchange Clerk
 2150  # Grand Exchange Clerk
 2151  # Grand Exchange Clerk
+
+# The dungeons below Prifddinas (#88)
+2916 7820 1581 1580  # Waterfiend
+7278 1528 1531 1530  # Greater Nechryael
+7276 1552 1550 1553  # Mutated Bloodveld
+8736 4658 4657 4659  # Moss Giant
+9502 428 430 2304  # Iorwerth Warrior
+9503 428 430 2304  # Iorwerth Warrior
+9149  # Morvran
+9052  # Rhiannon
+9049 without=1  # Zalcano
+9020  # Bryn
+
+# The sanctuary below Slepe (#88)
+6762 1582 1581 1580  # Pyrelord
+6795 1582 1581 1580  # Pyrelord
+9459  # Shura
+9473  # Sister Senga
+9400  # Oath Lord D'rows
+9401  # Oathbreaker M'als
+9402  # Oathbreaker E'piws
+9403  # Oathbreaker B'ats
+9404  # Lithil
+9405  # Sister Aseret
+9406  # Sister Naoj
+9407  # Sister Salohcin
+9408  # Lumiere
+9409  # Daer Krand
+9410  # Strong Ronny
+9509  # Hameln the Jester
+9510  # Hanchen the Hound
+9824  # Kroy
+9460  # The Nightmare
+9432  # The Nightmare
+9434  # Totem
+9437  # Totem
+9440  # Totem
+9443  # Totem

@@ -16,7 +16,7 @@ repository.
 | `widgets.py`, `sprites.py` | The formats of the 377 widgets and sprite sheets |
 | `test_pack.py` | Tests that need no cache: `python -I data/tools/interfaces/test_pack.py` |
 
-`release.py` runs the packer after the map importer, from version 3.1.0 on. Older versions are built without it, so that
+`release.py` runs the packer after the map importer, from version 4.1.0 on. Older versions are built without it, so that
 `release.py --check` still gives the published file.
 
 ## The item list
@@ -113,7 +113,7 @@ none of theirs. The client's own drawn buttons begin at 20001.
 
 The packer stops when a name or a number is used twice, when a range is full, when the file does not fit the screens, and
 when the interface or the sprite archive grows past the 600,000 bytes that the client reads. While no released client has
-the screens, which is until 243-3.1.0 is published, `--renumber` numbers everything anew. `--known` reads another file.
+the screens, which is until 243-4.1.0 is published, `--renumber` numbers everything anew. `--known` reads another file.
 
 `imported_widgets.json` belongs to the screens: commit it with them. `test_pack.py` fails while it is behind them.
 

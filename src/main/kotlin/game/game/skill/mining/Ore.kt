@@ -20,6 +20,7 @@ import io.luna.game.model.`object`.GameObject
  * @param sizes The sizes the rock gives, rolled from the first to the last until one succeeds, in place of [item],
  * [exp] and [chance].
  * @param importedRocks The name of the rocks with this ore in the imported areas.
+ * @param importedEmpty The empty rock that those leave, which is the one of the first 377 rock if there is any.
  * @author lare96
  */
 enum class Ore(rocks: List<Pair<Int, Int>>,
@@ -31,7 +32,8 @@ enum class Ore(rocks: List<Pair<Int, Int>>,
                name: String? = null,
                val rollsGems: Boolean = true,
                val sizes: List<OreSize> = emptyList(),
-               importedRocks: String? = null) {
+               importedRocks: String? = null,
+               importedEmpty: Int? = rocks.firstOrNull()?.second) {
     RUNE_ESSENCE(rocks = listOf(2491 to -1),
                  level = 1,
                  item = 1436,
@@ -65,6 +67,14 @@ enum class Ore(rocks: List<Pair<Int, Int>>,
          respawnTicks = 2,
          exp = 5.0,
          chance = 128 to 400),
+    SOFT_CLAY(rocks = emptyList(),
+              importedRocks = "Soft clay rocks",
+              importedEmpty = 450,
+              level = 70,
+              item = 1761,
+              respawnTicks = 2,
+              exp = 5.0,
+              chance = 128 to 400),
     // TODO The Tourist Trap: a player caught by the guards has to mine 15 of these rocks before they're let out.
     PUNISHMENT_ROCK(rocks = listOf(2704 to -1),
                     level = 1,
@@ -324,11 +334,11 @@ enum class Ore(rocks: List<Pair<Int, Int>>,
          chance = 10 to 18);
 
     /**
-     * The rocks with this ore and the empty rock that each leaves. Imported rocks leave the same one as the first 377
-     * rock, because the imported areas have no empty rocks.
+     * The rocks with this ore and the empty rock that each leaves. Imported rocks leave an empty rock of the 377 cache,
+     * because the imported areas have none.
      */
     val rocks: List<Pair<Int, Int>> = rocks + ImportedObjects.named(setOfNotNull(importedRocks), "Mine")
-        .map { it.id() to rocks.first().second }
+        .map { it.id() to (importedEmpty ?: -1) }
 
     /**
      * The name of the type of ore.

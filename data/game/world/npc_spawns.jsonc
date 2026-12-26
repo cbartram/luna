@@ -160014,5 +160014,2141 @@
       "z": 0
     },
     "default_direction": "NORTH"
+  },
+  // The dungeons below Prifddinas and Slepe. Tiles are the public Old School positions of 2025-11-07 (mejrs/data_osrs).
+  // Kurask (id 1608) x14
+  {
+    "id": 1608,
+    "position": {
+      "x": 2184,
+      "y": 9613,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2184,
+      "y": 9619,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2190,
+      "y": 9618,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2193,
+      "y": 9609,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2195,
+      "y": 9616,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2196,
+      "y": 9605,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2201,
+      "y": 9615,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2204,
+      "y": 9609,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2225,
+      "y": 9625,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2225,
+      "y": 9634,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2230,
+      "y": 9630,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2231,
+      "y": 9620,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2231,
+      "y": 9637,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1608,
+    "position": {
+      "x": 2234,
+      "y": 9628,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Waterfiend (Old School id 2916) x20
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2137,
+      "y": 9705,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2139,
+      "y": 9696,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2139,
+      "y": 9702,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2144,
+      "y": 9695,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2144,
+      "y": 9702,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2146,
+      "y": 9699,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2148,
+      "y": 9722,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2150,
+      "y": 9723,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2151,
+      "y": 9719,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2154,
+      "y": 9717,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2155,
+      "y": 9723,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2158,
+      "y": 9724,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2160,
+      "y": 9717,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2160,
+      "y": 9720,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2161,
+      "y": 9693,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2161,
+      "y": 9696,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2163,
+      "y": 9699,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2166,
+      "y": 9695,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2168,
+      "y": 9698,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 2916,
+    "position": {
+      "x": 2168,
+      "y": 9702,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Dark beast (id 2783) x10
+  {
+    "id": 2783,
+    "position": {
+      "x": 2134,
+      "y": 9675,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2137,
+      "y": 9670,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2141,
+      "y": 9679,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2145,
+      "y": 9673,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2195,
+      "y": 9639,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2200,
+      "y": 9633,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2202,
+      "y": 9641,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2204,
+      "y": 9647,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2208,
+      "y": 9636,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 2783,
+    "position": {
+      "x": 2210,
+      "y": 9642,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Mutated Bloodveld (Old School id 7276) x12
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2206,
+      "y": 9682,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2210,
+      "y": 9683,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2213,
+      "y": 9691,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2215,
+      "y": 9681,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2215,
+      "y": 9686,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2218,
+      "y": 9689,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2220,
+      "y": 9666,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2225,
+      "y": 9662,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2225,
+      "y": 9669,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2227,
+      "y": 9666,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2231,
+      "y": 9670,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7276,
+    "position": {
+      "x": 2232,
+      "y": 9664,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Greater Nechryael (Old School id 7278) x16
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2194,
+      "y": 9669,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2196,
+      "y": 9665,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2196,
+      "y": 9673,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2197,
+      "y": 9702,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2197,
+      "y": 9708,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2199,
+      "y": 9669,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2199,
+      "y": 9675,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2200,
+      "y": 9706,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2201,
+      "y": 9665,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2201,
+      "y": 9703,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2202,
+      "y": 9672,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2204,
+      "y": 9669,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2204,
+      "y": 9709,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2207,
+      "y": 9706,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2210,
+      "y": 9701,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 7278,
+    "position": {
+      "x": 2210,
+      "y": 9707,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Moss Giant (Old School id 8736) x6
+  {
+    "old_school_id": 8736,
+    "position": {
+      "x": 2223,
+      "y": 9712,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 8736,
+    "position": {
+      "x": 2224,
+      "y": 9717,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 8736,
+    "position": {
+      "x": 2226,
+      "y": 9707,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 8736,
+    "position": {
+      "x": 2231,
+      "y": 9706,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 8736,
+    "position": {
+      "x": 2231,
+      "y": 9717,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 8736,
+    "position": {
+      "x": 2233,
+      "y": 9712,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Morvran (Old School id 9149)
+  {
+    "old_school_id": 9149,
+    "position": {
+      "x": 2199,
+      "y": 9692,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Iorwerth Warrior (Old School id 9502) x7
+  {
+    "old_school_id": 9502,
+    "position": {
+      "x": 2153,
+      "y": 9649,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9502,
+    "position": {
+      "x": 2155,
+      "y": 9658,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9502,
+    "position": {
+      "x": 2156,
+      "y": 9651,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9502,
+    "position": {
+      "x": 2159,
+      "y": 9647,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9502,
+    "position": {
+      "x": 2164,
+      "y": 9659,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9502,
+    "position": {
+      "x": 2166,
+      "y": 9654,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9502,
+    "position": {
+      "x": 2170,
+      "y": 9658,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Iorwerth Warrior (Old School id 9503) x6
+  {
+    "old_school_id": 9503,
+    "position": {
+      "x": 2153,
+      "y": 9653,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9503,
+    "position": {
+      "x": 2156,
+      "y": 9647,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9503,
+    "position": {
+      "x": 2159,
+      "y": 9659,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9503,
+    "position": {
+      "x": 2163,
+      "y": 9655,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9503,
+    "position": {
+      "x": 2167,
+      "y": 9650,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 9503,
+    "position": {
+      "x": 2168,
+      "y": 9659,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Pyrefiend (id 1633) x13
+  {
+    "id": 1633,
+    "position": {
+      "x": 3863,
+      "y": 9777,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3866,
+      "y": 9765,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3870,
+      "y": 9764,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3871,
+      "y": 9778,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3873,
+      "y": 9760,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3875,
+      "y": 9762,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3876,
+      "y": 9768,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3878,
+      "y": 9757,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3878,
+      "y": 9766,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3880,
+      "y": 9755,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3882,
+      "y": 9763,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3884,
+      "y": 9760,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1633,
+    "position": {
+      "x": 3886,
+      "y": 9754,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Pyrefiend (id 1635) x8
+  {
+    "id": 1635,
+    "position": {
+      "x": 3865,
+      "y": 9778,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1635,
+    "position": {
+      "x": 3868,
+      "y": 9767,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1635,
+    "position": {
+      "x": 3868,
+      "y": 9775,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1635,
+    "position": {
+      "x": 3868,
+      "y": 9786,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1635,
+    "position": {
+      "x": 3873,
+      "y": 9782,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1635,
+    "position": {
+      "x": 3874,
+      "y": 9766,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1635,
+    "position": {
+      "x": 3876,
+      "y": 9759,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 1635,
+    "position": {
+      "x": 3881,
+      "y": 9769,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Lesser demon (id 82) x2
+  {
+    "id": 82,
+    "position": {
+      "x": 3845,
+      "y": 9771,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 82,
+    "position": {
+      "x": 3846,
+      "y": 9747,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Lesser demon (id 82)
+  {
+    "id": 82,
+    "position": {
+      "x": 3849,
+      "y": 9749,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Lesser demon (id 82) x2
+  {
+    "id": 82,
+    "position": {
+      "x": 3845,
+      "y": 9777,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 82,
+    "position": {
+      "x": 3849,
+      "y": 9738,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Lesser demon (id 82) x2
+  {
+    "id": 82,
+    "position": {
+      "x": 3846,
+      "y": 9741,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 82,
+    "position": {
+      "x": 3847,
+      "y": 9774,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Lesser demon (id 82) x2
+  {
+    "id": 82,
+    "position": {
+      "x": 3846,
+      "y": 9735,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 82,
+    "position": {
+      "x": 3847,
+      "y": 9780,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Greater demon (id 83)
+  {
+    "id": 83,
+    "position": {
+      "x": 3804,
+      "y": 9829,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Greater demon (id 83)
+  {
+    "id": 83,
+    "position": {
+      "x": 3810,
+      "y": 9825,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Greater demon (id 83)
+  {
+    "id": 83,
+    "position": {
+      "x": 3811,
+      "y": 9830,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Greater demon (id 83)
+  {
+    "id": 83,
+    "position": {
+      "x": 3805,
+      "y": 9825,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bat (id 412) x2
+  {
+    "id": 412,
+    "position": {
+      "x": 3727,
+      "y": 9755,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 412,
+    "position": {
+      "x": 3729,
+      "y": 9763,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Rat (id 47) x6
+  {
+    "id": 47,
+    "position": {
+      "x": 3733,
+      "y": 9710,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 47,
+    "position": {
+      "x": 3738,
+      "y": 9709,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 47,
+    "position": {
+      "x": 3744,
+      "y": 9711,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 47,
+    "position": {
+      "x": 3750,
+      "y": 9710,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 47,
+    "position": {
+      "x": 3757,
+      "y": 9711,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 47,
+    "position": {
+      "x": 3760,
+      "y": 9709,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Spider (id 61) x11
+  {
+    "id": 61,
+    "position": {
+      "x": 3727,
+      "y": 9779,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3730,
+      "y": 9781,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3733,
+      "y": 9780,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3735,
+      "y": 9781,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3784,
+      "y": 9747,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3786,
+      "y": 9777,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3798,
+      "y": 9732,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3816,
+      "y": 9732,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3826,
+      "y": 9790,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3831,
+      "y": 9747,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 61,
+    "position": {
+      "x": 3832,
+      "y": 9759,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Pyrelord (Old School id 6762) x3
+  {
+    "old_school_id": 6762,
+    "position": {
+      "x": 3867,
+      "y": 9777,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 6762,
+    "position": {
+      "x": 3871,
+      "y": 9762,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 6762,
+    "position": {
+      "x": 3882,
+      "y": 9756,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Pyrelord (Old School id 6795) x3
+  {
+    "old_school_id": 6795,
+    "position": {
+      "x": 3866,
+      "y": 9770,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 6795,
+    "position": {
+      "x": 3870,
+      "y": 9784,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 6795,
+    "position": {
+      "x": 3885,
+      "y": 9764,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Oath Lord D'rows (Old School id 9400)
+  {
+    "old_school_id": 9400,
+    "position": {
+      "x": 3809,
+      "y": 9735,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Oathbreaker M'als (Old School id 9401)
+  {
+    "old_school_id": 9401,
+    "position": {
+      "x": 3810,
+      "y": 9733,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Oathbreaker E'piws (Old School id 9402)
+  {
+    "old_school_id": 9402,
+    "position": {
+      "x": 3806,
+      "y": 9734,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Oathbreaker B'ats (Old School id 9403)
+  {
+    "old_school_id": 9403,
+    "position": {
+      "x": 3807,
+      "y": 9732,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Lithil (Old School id 9404)
+  {
+    "old_school_id": 9404,
+    "position": {
+      "x": 3790,
+      "y": 9760,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Sister Aseret (Old School id 9405)
+  {
+    "old_school_id": 9405,
+    "position": {
+      "x": 3808,
+      "y": 9728,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Sister Naoj (Old School id 9406)
+  {
+    "old_school_id": 9406,
+    "position": {
+      "x": 3798,
+      "y": 9817,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Sister Salohcin (Old School id 9407)
+  {
+    "old_school_id": 9407,
+    "position": {
+      "x": 3742,
+      "y": 9768,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Lumiere (Old School id 9408)
+  {
+    "old_school_id": 9408,
+    "position": {
+      "x": 3826,
+      "y": 9760,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Daer Krand (Old School id 9409)
+  {
+    "old_school_id": 9409,
+    "position": {
+      "x": 3821,
+      "y": 9778,
+      "z": 2
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Strong Ronny (Old School id 9410)
+  {
+    "old_school_id": 9410,
+    "position": {
+      "x": 3784,
+      "y": 9793,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // The Nightmare (Old School id 9432)
+  {
+    "old_school_id": 9432,
+    "position": {
+      "x": 3870,
+      "y": 9949,
+      "z": 3
+    },
+    "default_direction": "SOUTH"
+  },
+  // Totem (Old School id 9434)
+  {
+    "old_school_id": 9434,
+    "position": {
+      "x": 3863,
+      "y": 9942,
+      "z": 3
+    },
+    "default_direction": "SOUTH"
+  },
+  // Totem (Old School id 9437)
+  {
+    "old_school_id": 9437,
+    "position": {
+      "x": 3879,
+      "y": 9942,
+      "z": 3
+    },
+    "default_direction": "SOUTH"
+  },
+  // Totem (Old School id 9440)
+  {
+    "old_school_id": 9440,
+    "position": {
+      "x": 3863,
+      "y": 9958,
+      "z": 3
+    },
+    "default_direction": "SOUTH"
+  },
+  // Totem (Old School id 9443)
+  {
+    "old_school_id": 9443,
+    "position": {
+      "x": 3879,
+      "y": 9958,
+      "z": 3
+    },
+    "default_direction": "SOUTH"
+  },
+  // Shura (Old School id 9459)
+  {
+    "old_school_id": 9459,
+    "position": {
+      "x": 3806,
+      "y": 9746,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // The Nightmare (Old School id 9460)
+  {
+    "old_school_id": 9460,
+    "position": {
+      "x": 3806,
+      "y": 9757,
+      "z": 1
+    },
+    "default_direction": "SOUTH"
+  },
+  // Sister Senga (Old School id 9473)
+  {
+    "old_school_id": 9473,
+    "position": {
+      "x": 3811,
+      "y": 9777,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hameln the Jester (Old School id 9509)
+  {
+    "old_school_id": 9509,
+    "position": {
+      "x": 3754,
+      "y": 9711,
+      "z": 1
+    },
+    "default_direction": "EAST"
+  },
+  // Hanchen the Hound (Old School id 9510)
+  {
+    "old_school_id": 9510,
+    "position": {
+      "x": 3759,
+      "y": 9708,
+      "z": 1
+    },
+    "default_direction": "WEST"
+  },
+  // Kroy (Old School id 9824)
+  {
+    "old_school_id": 9824,
+    "position": {
+      "x": 3727,
+      "y": 9759,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bryn (Old School id 9020)
+  {
+    "old_school_id": 9020,
+    "position": {
+      "x": 3030,
+      "y": 6128,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Zalcano (Old School id 9049)
+  {
+    "old_school_id": 9049,
+    "position": {
+      "x": 3031,
+      "y": 6048,
+      "z": 0
+    },
+    "default_direction": "NORTH"
+  },
+  // Rhiannon (Old School id 9052)
+  {
+    "old_school_id": 9052,
+    "position": {
+      "x": 3033,
+      "y": 6067,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
   }
 ]

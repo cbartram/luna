@@ -52,3 +52,9 @@ for ((npc, line) in mapOf(
     9197 to "Slippers taps a foot and does not miss a note.")) {
     npc1(ImportedNpcs.npc(npc)) { plr.sendMessage(line) }
 }
+
+// Those below the city, in the Iorwerth Dungeon, before Zalcano's prison and in the lobby of the Gauntlet.
+Townsfolk.talk(mapOf(
+    9149 to "My clan trains down here. Not everybody you meet came to train, though, and not all of them remember whose side they are on.",
+    9052 to "She was a queen of the deep once, or so they say. Now she is chained in there, and she has not stopped being angry about it.",
+    9020 to "The Gauntlet opens for nobody today. Even crystal needs its rest. Look around, but please don't lean on anything."))

@@ -217,7 +217,7 @@ object DarkBeasts {
         override fun getNpcAttackSound(): Int = if (magic) -1 else attacker.combatDef().attackSound
 
         override fun attack() {
-            attacker.animation(Animation(2731, Animation.AnimationPriority.HIGH))
+            attacker.animation(Animation(attacker.combatDef().attackAnimation, Animation.AnimationPriority.HIGH))
             if (magic) {
                 attacker.graphic(Graphic(155, 100))
                 val projectile = LocalProjectile.followEntity(attacker.context)

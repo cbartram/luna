@@ -2,6 +2,7 @@ package engine.controllers
 
 import api.predef.*
 import com.google.common.collect.ImmutableSet
+import game.obj.entrances.ZalcanoPrison
 import io.luna.game.model.Locatable
 import io.luna.game.model.Position
 import io.luna.game.model.area.Area
@@ -283,6 +284,12 @@ object MultiCombatAreaListener : PlayerAreaListener() {
 
         // Temple Trekking's event rooms
         Area.of(1984, 4992, 2431, 5055, 0),
+
+        // Zalcano's prison
+        ZalcanoPrison.AREA,
+
+        // Arena of the Nightmare
+        Area.of(3840, 9920, 3903, 9983, 3),
 
         // Instances of the areas above
         InstanceArea

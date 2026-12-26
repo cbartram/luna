@@ -31,7 +31,7 @@ internal object ProductionGathering {
     private const val INPUTS_PER_DECISION = 8
     private val gatherers by lazy {
         buildMap {
-            Ore.entries.filter { it.item > 0 && it != Ore.GEM_ROCK && it.sizes.isEmpty() }
+            Ore.entries.filter { it.item > 0 && it != Ore.GEM_ROCK && it != Ore.SOFT_CLAY && it.sizes.isEmpty() }
                 .forEach { put(it.item, MiningScriptFactory) }
             WoodcuttingScriptFactory.routes.keys.forEach { put(it.logId, WoodcuttingScriptFactory) }
             Fish.entries.forEach { put(it.id, FishingScriptFactory) }

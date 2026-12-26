@@ -61,7 +61,7 @@ but nobody can trade with it yet.
 The clerks get "Exchange" and "History", and the booths in front of them "Exchange" and "Collect" (`KEPT_NPC_OPTIONS` and
 `KEPT_OBJECT_OPTIONS`). Every banker, bank booth and bank chest of both maps gets "Collect" as its third option, where
 that place is free (`add_collect` in `definitions.py`, which follows `Banking` of the server). No number changes by this.
-`--without-exchange` leaves all of it out. `release.py` passes it for versions before 3.1.0.
+`--without-exchange` leaves all of it out. `release.py` passes it for versions before 4.1.0.
 
 ## What changes on the way
 
@@ -99,7 +99,8 @@ that place is free (`add_collect` in `definitions.py`, which follows `Banking` o
 * **Animations** that move bones instead of vertex labels are left out, except those of NPCs and graphics, see below.
 * **Models** with more than 4,096 faces are left out.
 * **Definitions** have to fit into the 600,000 bytes that the client reads. The last line of the report but one says how
-  many are used: 590,000 with the dungeons of Prifddinas and Slepe, and about 400 more with the Grand Exchange.
+  many are used: 591,900 with the dungeons of Prifddinas and Slepe and their NPCs, and about 400 more with the Grand
+  Exchange.
 
 The way in and out of the lair of Scurrius has a script of its own, in
 `src/main/kotlin/game/game/obj/entrances/ScurriusLair.kt`.
@@ -140,6 +141,9 @@ NPC.
 * Use the 377 NPC where the same one exists. Those are in `npc_spawns.jsonc` with a plain `id`.
 * `ImportedNpcsTest` compares the list with the cache, and checks that nobody stands in a wall, on water or in somebody
   else.
+
+An NPC whose fight does not exist yet loses its option "Attack" with `without=`, as Zalcano does. Without that option
+nobody can hurt it, not even with a spell. It gets no entry in `npc_combat.jsonc` either.
 
 The shops, talk lines and ferries of these NPCs are in `src/main/kotlin/game/game/npc/spawn`, in a folder for each area.
 
