@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import io.luna.game.model.def.AmmoDefinition;
 import io.luna.game.model.def.ChargedWeaponDefinition;
 import io.luna.game.model.def.ChargedWeaponDefinition.Hold;
 import io.luna.game.model.def.ItemDefinition;
@@ -31,7 +32,8 @@ import static org.apache.logging.log4j.util.Unbox.box;
 
 /**
  * Parses the weapons that hold charges. Bad data throws from {@link #onCompleted(ImmutableList)}, so this parser has to
- * run on the startup thread for a mistake to stop the server, and after the cache decoders because it looks up items.
+ * run on the startup thread for a mistake to stop the server, after the cache decoders because it looks up items, and
+ * after the ammunition definitions, which the items of an ammunition hold are checked against.
  *
  * @author cbartram
  */
@@ -101,6 +103,7 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
                 check(!degradable.contains(id), entry, "id " + id + " is also in degradable.jsonc");
             }
             if (isInCache(def, entry)) {
+                checkAmmunition(def, entry);
                 definitions.add(def);
             }
         }
@@ -124,6 +127,7 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
 
         Set<Integer> accepted = new HashSet<>();
         ImmutableList.Builder<Hold> holds = ImmutableList.builder();
+        boolean hasAmmoHold = false;
         for (JsonElement element : holdArray) {
             check(element.isJsonObject(), entry, "a hold is not an object");
             JsonObject hold = element.getAsJsonObject();
@@ -148,7 +152,19 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
             check(capacity >= 1, entry, holdName + " has a capacity below 1");
             check(perUse >= 1, entry, holdName + " has a per_use below 1");
             check(useChance > 0 && useChance <= 1, entry, holdName + " needs a use_chance above 0 and at most 1");
-            holds.add(new Hold(name, ImmutableSet.copyOf(items), capacity, perUse, useChance));
+            boolean ammo = false;
+            if (hold.has("ammo")) {
+                JsonElement flag = hold.get("ammo");
+                check(flag.isJsonPrimitive() && flag.getAsJsonPrimitive().isBoolean(), entry,
+                        "\"ammo\" is not true or false");
+                ammo = flag.getAsBoolean();
+            }
+            if (ammo) {
+                check(!hasAmmoHold, entry, "two holds are marked as \"ammo\"");
+                check(perUse == 1, entry, holdName + " is \"ammo\" and needs a per_use of 1, as one shot fires one item");
+                hasAmmoHold = true;
+            }
+            holds.add(new Hold(name, ImmutableSet.copyOf(items), capacity, perUse, useChance, ammo));
         }
         return new ChargedWeaponDefinition(emptyId, chargedId, checkOption, unchargeOption, holds.build());
     }
@@ -177,6 +193,19 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
             }
         }
         return true;
+    }
+
+    /**
+     * Refuses an ammunition hold with an item that can not be fired, going by the loaded ammunition definitions.
+     */
+    private void checkAmmunition(ChargedWeaponDefinition def, String entry) {
+        def.ammoHold().ifPresent(hold -> {
+            for (int id : hold.items()) {
+                check(AmmoDefinition.NO_AMMO_WEAPONS.containsKey(id) ||
+                                AmmoDefinition.AMMO_REQUIRING_WEAPONS.containsKey(id), entry,
+                        "item " + id + " in hold \"" + hold.name() + "\" is \"ammo\" but is not ammunition in ammo.jsonc");
+            }
+        });
     }
 
     private Set<Integer> readDegradableIds() {

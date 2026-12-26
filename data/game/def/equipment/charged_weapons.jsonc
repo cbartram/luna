@@ -7,6 +7,11 @@
   "capacity", "per_use" (1 when it is missing) and "use_chance" (1.0 when it is missing, for weapons that sometimes save an item). A hold takes one kind of
   item at a time, and an item belongs to only one hold of a weapon.
 
+  A ranged weapon that fires what is inside it, such as a blowpipe, marks that hold with "ammo": true. At most one hold
+  of a weapon can have it, and its "per_use" is 1. Each item in it has to be ammunition of ammo.jsonc. The shot then
+  takes its strength, projectile, graphics and poison from the item inside, and the quiver is ignored. A weapon that
+  takes arrows from the quiver and only its charges from inside does not mark a hold.
+
   {
     "empty_id": 0,
     "charged_id": 0,

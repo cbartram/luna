@@ -103,8 +103,8 @@ private fun estimatePlayer(player: Player, defender: Mob, capability: Boolean,
     val ammo = player.combat.ranged.ammo
     val weaponId = player.equipment.computeIdForIndex(Equipment.WEAPON)
     val usableAmmo = ammo != null && ammo != AmmoDefinition.UNEQUIPPED &&
-        weaponId in ammo.weapons && (ammo.isAmmoless ||
-        player.equipment.computeIdForIndex(Equipment.AMMUNITION) in ammo.ammo)
+        (player.combat.ranged.firesLoadedAmmo() || weaponId in ammo.weapons && (ammo.isAmmoless ||
+            player.equipment.computeIdForIndex(Equipment.AMMUNITION) in ammo.ammo))
     if (!capability && ranged && !usableAmmo) return CombatThreatEstimate(0.0, 0)
     val strengthBonus = if (!ranged) player.equipment.getBonus(EquipmentBonus.STRENGTH)
         else if (usableAmmo) ammo.strength else level(player, Skill.RANGED, true).coerceAtMost(100)

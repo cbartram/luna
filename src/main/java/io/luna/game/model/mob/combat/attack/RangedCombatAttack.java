@@ -42,17 +42,17 @@ public class RangedCombatAttack<T extends Mob> extends CombatAttack<T> {
     /**
      * The graphic displayed on the attacker when the attack begins, if any.
      */
-    private final Graphic start;
+    private Graphic start;
 
     /**
      * Creates the projectile to display from attacker to victim, if any.
      */
-    private final BiFunction<Mob, Mob, LocalProjectile> projectileFunction;
+    private BiFunction<Mob, Mob, LocalProjectile> projectileFunction;
 
     /**
      * The graphic displayed on the victim when the projectile reaches them, if any.
      */
-    private final Graphic end;
+    private Graphic end;
 
     /**
      * The arrival delay captured from the projectile sent during this attack.
@@ -94,6 +94,20 @@ public class RangedCombatAttack<T extends Mob> extends CombatAttack<T> {
                 ammoType.getDef().getStartGraphic(), ammoType.getDef().getProjectile(),
                 ammoType.getDef().getEndGraphic(), styleType.getDef().getSpeed(),
                 styleType.getDef().getRange());
+    }
+
+    /**
+     * Replaces the graphics and projectile of this attack. This has no effect once the attack has been sent.
+     *
+     * @param start The graphic displayed on the attacker when the attack begins, or {@code null} if none.
+     * @param projectileFunction Creates the projectile to display from attacker to victim, or {@code null} if none.
+     * @param end The graphic displayed on the victim when the hit lands, or {@code null} if none.
+     */
+    protected final void setEffects(Graphic start, BiFunction<Mob, Mob, LocalProjectile> projectileFunction,
+                                    Graphic end) {
+        this.start = start;
+        this.projectileFunction = projectileFunction;
+        this.end = end;
     }
 
     @Override

@@ -1,11 +1,17 @@
 package io.luna.game.model.mob.combat.state;
 
+import api.item.charge.ChargedWeapons;
 import game.content.duelArena.DuelController;
 
 import io.luna.game.model.def.AmmoDefinition;
+import io.luna.game.model.def.ChargedWeaponDefinition;
+import io.luna.game.model.def.ChargedWeaponDefinition.Hold;
 import io.luna.game.model.item.Equipment;
 import io.luna.game.model.item.Item;
 import io.luna.game.model.mob.Player;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 import static io.luna.game.model.def.AmmoDefinition.UNEQUIPPED;
 import static java.util.Objects.requireNonNullElse;
@@ -18,6 +24,9 @@ import static java.util.Objects.requireNonNullElse;
  * which equipped item should be consumed after each attack.
  * <p>
  * The cached ammo state should be refreshed whenever the player's weapon or ammunition slot changes.
+ * <p>
+ * A charged weapon with an ammunition hold fires what is inside it. Its ammo is read from the worn weapon each time, as
+ * the contents change without an equipment change.
  *
  * @author lare96
  */
@@ -61,6 +70,7 @@ public class PlayerRangedCombat {
      * This method validates the currently equipped weapon against the cached ammo state and then applies the
      * appropriate consumption behavior:
      * <ul>
+     *     <li>If the weapon fires what is inside it, {@link #useLoadedAmmo()} takes one use from it.</li>
      *     <li>If no valid ammo is cached, the attack cannot proceed.</li>
      *     <li>If explicit ammunition is required, one item is removed from the ammunition slot.</li>
      *     <li>If the weapon is ammoless and stackable, one weapon item is removed from the weapon slot.</li>
@@ -82,7 +92,9 @@ public class PlayerRangedCombat {
         }
 
         int weaponId = rangedWeapon.getId();
-        if (ammo == UNEQUIPPED) {
+        if (firesLoadedAmmo()) {
+            return useLoadedAmmo() != null;
+        } else if (ammo == UNEQUIPPED) {
             // We have a ranged weapon equipped but no ammo.
             player.sendMessage(NO_AMMO_MESSAGE);
             return false;
@@ -110,6 +122,71 @@ public class PlayerRangedCombat {
             return true;
         }
         throw new IllegalStateException("No valid ranged ammo/weapon is equipped while in ranging combat state.");
+    }
+
+    /**
+     * Takes one use from a weapon that fires what is inside it, from all of its holds. The player is told what is
+     * missing if the shot can't happen, and nothing is used then.
+     *
+     * @return The items that were used up, without those that a use chance saved, or {@code null} if nothing can be
+     * fired.
+     * @throws IllegalStateException If the worn weapon doesn't fire what is inside it.
+     */
+    public List<Item> useLoadedAmmo() {
+        Item weapon = player.getEquipment().get(Equipment.WEAPON);
+        if (!firesLoadedAmmo()) {
+            throw new IllegalStateException("The worn weapon doesn't fire what is inside it.");
+        }
+        List<Item> contents = ChargedWeapons.contents(weapon);
+        String missing = ChargedWeaponDefinition.get(weapon.getId()).orElseThrow().holds().stream()
+                .filter(hold -> contents.stream()
+                        .noneMatch(item -> hold.items().contains(item.getId()) && item.getAmount() >= hold.perUse()))
+                .map(Hold::name)
+                .collect(Collectors.joining(" and "));
+        if (!missing.isEmpty()) {
+            player.sendMessage("Your " + weapon.getItemDef().getName() + " does not have enough " +
+                    missing.toLowerCase() + ".");
+            return null;
+        }
+        if (getAmmo() == UNEQUIPPED) {
+            player.sendMessage(WRONG_AMMO_MESSAGE);
+            return null;
+        }
+        return ChargedWeapons.use(player);
+    }
+
+    /**
+     * @return Whether the worn weapon fires what is inside it, so that the quiver is ignored.
+     */
+    public boolean firesLoadedAmmo() {
+        return ammoHold() != null;
+    }
+
+    /**
+     * @return The stack of darts or arrows inside the worn weapon, or {@code null} if it has none or doesn't fire what
+     * is inside it.
+     */
+    public Item getLoadedAmmo() {
+        Hold hold = ammoHold();
+        if (hold == null) {
+            return null;
+        }
+        return ChargedWeapons.contents(player.getEquipment().get(Equipment.WEAPON)).stream()
+                .filter(item -> hold.items().contains(item.getId()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * @return The ammunition hold of the worn weapon, or {@code null} if it has none.
+     */
+    private Hold ammoHold() {
+        Equipment equipment = player.getEquipment();
+        Item weapon = equipment == null ? null : equipment.get(Equipment.WEAPON);
+        if (weapon == null) {
+            return null;
+        }
+        return ChargedWeaponDefinition.get(weapon.getId()).flatMap(ChargedWeaponDefinition::ammoHold).orElse(null);
     }
 
     /**
@@ -166,9 +243,19 @@ public class PlayerRangedCombat {
     }
 
     /**
-     * @return The cached ammo definition.
+     * @return The definition of what the next shot fires. This is the cached definition, unless the worn weapon fires
+     * what is inside it. Then it is that of the dart or arrow inside, or {@link AmmoDefinition#UNEQUIPPED}.
      */
     public AmmoDefinition getAmmo() {
-        return ammo;
+        if (!firesLoadedAmmo()) {
+            return ammo;
+        }
+        Item loaded = getLoadedAmmo();
+        if (loaded == null) {
+            return UNEQUIPPED;
+        }
+        AmmoDefinition thrown = AmmoDefinition.NO_AMMO_WEAPONS.get(loaded.getId());
+        return thrown != null ? thrown :
+                AmmoDefinition.AMMO_REQUIRING_WEAPONS.getOrDefault(loaded.getId(), UNEQUIPPED);
     }
 }

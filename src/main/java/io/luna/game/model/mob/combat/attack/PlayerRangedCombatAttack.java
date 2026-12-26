@@ -26,9 +26,11 @@ import io.luna.game.model.mob.combat.damage.CombatDamage;
 import io.luna.game.model.mob.combat.damage.CombatDamageRequest;
 import io.luna.game.model.mob.combat.damage.CombatDamageType;
 import io.luna.game.model.mob.combat.state.PlayerCombatContext;
+import io.luna.game.model.mob.combat.state.PlayerRangedCombat;
 import io.luna.util.RandomUtils;
 import io.luna.util.Rational;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.BiFunction;
 
@@ -41,6 +43,9 @@ import java.util.function.BiFunction;
  * {@link CombatAttack#awardLaunchExperience(CombatDamage)}). Poison is applied when damage is delivered, using the
  * damage capped to the victim's remaining health. Equipment changes during projectile flight therefore do not
  * change the captured poison source.
+ * <p>
+ * A weapon that fires what is inside it is read at launch: the graphics, projectile, poison and recovered item are those
+ * of the dart or arrow that was in it, even if this attack was built for another one.
  *
  * @author lare96
  */
@@ -202,12 +207,33 @@ public class PlayerRangedCombatAttack extends RangedCombatAttack<Player> {
         launchedRangedLevel = attacker.skill(Skill.RANGED).getLevel();
         launchedAttackRoll = CombatFormula.calculateRangedAttackRoll(attacker);
         launchedTargetPosition = victim.getPosition();
-        int poisonSlot = loadedAmmo.isAmmoless() ? Equipment.WEAPON : Equipment.AMMUNITION;
-        int poisonId = attacker.getEquipment().computeIdForIndex(poisonSlot);
+        PlayerRangedCombat ranged = combat.getRanged();
+        boolean fromWeapon = ranged.firesLoadedAmmo();
+        Item loadedItem;
+        int poisonId;
+        if (fromWeapon) {
+            loadedItem = ranged.getLoadedAmmo();
+            poisonId = loadedItem == null ? -1 : loadedItem.getId();
+        } else {
+            int poisonSlot = loadedAmmo.isAmmoless() ? Equipment.WEAPON : Equipment.AMMUNITION;
+            loadedItem = attacker.getEquipment().get(poisonSlot);
+            poisonId = attacker.getEquipment().computeIdForIndex(poisonSlot);
+        }
         poison = EquipmentPoisonDefinition.ALL.get(poisonId).orElse(null);
-        Item loadedItem = attacker.getEquipment().get(poisonSlot);
         firedAmmunition = null;
-        if (!combat.getRanged().removeAmmo()) {
+        if (fromWeapon) {
+            List<Item> used = ranged.useLoadedAmmo();
+            if (used == null) {
+                return null;
+            }
+            if (used.stream().noneMatch(item -> item.getId() == poisonId)) {
+                // It was saved and is still inside the weapon.
+                loadedItem = null;
+            }
+            if (ammo != null) {
+                setEffects(loadedAmmo.getStartGraphic(), loadedAmmo.getProjectile(), loadedAmmo.getEndGraphic());
+            }
+        } else if (!ranged.removeAmmo()) {
             // Prevent the attack from continuing if we're lacking arrows or have an incompatible weapon.
             return null;
         }

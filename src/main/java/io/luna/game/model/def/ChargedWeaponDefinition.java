@@ -12,7 +12,8 @@ import java.util.OptionalInt;
 /**
  * Defines a weapon that holds items, such as runes or darts, and uses them up as it attacks.
  * <p>
- * The weapon has an id for when it is empty and one for when it is charged, which may be the same.
+ * The weapon has an id for when it is empty and one for when it is charged, which may be the same. A ranged weapon
+ * marks one hold as its ammunition, and then fires what is in that hold instead of what is in the quiver.
  *
  * @param emptyId The id of the empty weapon.
  * @param chargedId The id of the charged weapon.
@@ -32,9 +33,18 @@ public record ChargedWeaponDefinition(int emptyId, int chargedId, OptionalInt ch
      * @param capacity The most items that it holds.
      * @param perUse The items that one attack takes.
      * @param useChance The chance, above 0 and at most 1, that an attack uses its items up.
+     * @param ammo Whether the weapon fires what is in this hold.
      * @author cbartram
      */
-    public record Hold(String name, ImmutableSet<Integer> items, int capacity, int perUse, double useChance) {
+    public record Hold(String name, ImmutableSet<Integer> items, int capacity, int perUse, double useChance,
+                       boolean ammo) {
+
+        /**
+         * A hold whose items are not fired.
+         */
+        public Hold(String name, ImmutableSet<Integer> items, int capacity, int perUse, double useChance) {
+            this(name, items, capacity, perUse, useChance, false);
+        }
     }
 
     /**
@@ -69,6 +79,13 @@ public record ChargedWeaponDefinition(int emptyId, int chargedId, OptionalInt ch
      */
     public static ImmutableSet<ChargedWeaponDefinition> all() {
         return ImmutableSet.copyOf(all.values());
+    }
+
+    /**
+     * @return The hold that the weapon fires, if it has one.
+     */
+    public Optional<Hold> ammoHold() {
+        return holds.stream().filter(Hold::ammo).findFirst();
     }
 
     /**

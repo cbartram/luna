@@ -1,7 +1,9 @@
 package api.item.charge
 
 import api.bot.script.InventoryProductionFixtures
+import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.ChargedWeaponDefinition
+import io.luna.util.parser.impl.AmmoDefinitionFileParser
 import io.luna.util.parser.impl.ChargedWeaponDefinitionFileParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,7 +26,10 @@ class ChargedWeaponDefinitionFileParserTest {
     private companion object {
         @BeforeAll
         @JvmStatic
-        fun initialize() = InventoryProductionFixtures.initialize()
+        fun initialize() {
+            InventoryProductionFixtures.initialize()
+            if (AmmoDefinition.ALL.isEmpty()) AmmoDefinitionFileParser().run()
+        }
 
         const val HOLD = """{ "name": "chaos runes", "items": [562], "capacity": 100 }"""
     }
@@ -163,6 +168,24 @@ class ChargedWeaponDefinitionFileParserTest {
         assertRefused(hold(""""capacity": 1, "use_chance": 1.5"""), "entry 1", "use_chance")
         assertRefused(entry(extra = """"check_option": 0,"""), "entry 1", "check_option is 0")
         assertRefused(entry(extra = """"uncharge_option": 6,"""), "entry 1", "uncharge_option is 6")
+    }
+
+    @Test
+    fun `reads the ammunition hold and allows one for each weapon`() {
+        fun hold(id: Int, extra: String = "") = """{ "name": "x$id", "items": [$id], "capacity": 1 $extra }"""
+        parse("[${entry(holds = "${hold(562)}, ${hold(811, ", \"ammo\": true")}")}]")
+        assertEquals(811, ChargedWeaponDefinition.get(7958).get().ammoHold().get().items().single())
+
+        val ammo = """, "ammo": true"""
+        assertRefused(entry(holds = "${hold(807, ammo)}, ${hold(811, ammo)}"), "entry 1", "two holds", "ammo")
+        assertRefused(entry(holds = hold(811, """, "ammo": 1""")), "entry 1", "true or false")
+        assertRefused(entry(holds = hold(811, """, "ammo": true, "per_use": 2""")), "entry 1", "per_use of 1")
+    }
+
+    @Test
+    fun `refuses an ammunition hold with an item that is not ammunition`() {
+        val hold = """{ "name": "darts", "items": [811, 562], "capacity": 1, "ammo": true }"""
+        assertRefused(entry(holds = hold), "entry 1", "item 562", "darts", "ammo.jsonc")
     }
 
     @Test
