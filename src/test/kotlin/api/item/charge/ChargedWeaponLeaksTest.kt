@@ -3,6 +3,7 @@ package api.item.charge
 import api.bot.script.InventoryProductionFixtures
 import api.combat.death.DeathHookHandler
 import api.combat.death.PlayerDeathItems
+import api.combat.death.PlayerGraves
 import api.combat.death.dsl.DeathHookReceiver
 import api.predef.*
 import com.google.common.collect.ImmutableList
@@ -175,8 +176,24 @@ class ChargedWeaponLeaksTest {
 
     private fun wear(vararg ids: Int) = ids.forEach { Item(it).let { item -> equipment.set(item.equipDef.index, item) } }
 
-    private fun die(killer: Player? = null) =
+    private fun die(killer: Player? = null) {
+        // These tests are about deaths that drop to the floor, as those of bots do.
+        `when`(bot.isBot).thenReturn(true)
         DeathHookHandler.defaultPlayerHook!!.invoke(DeathHookReceiver(bot, killer, DeathStage.DEATH))
+    }
+
+    @Test
+    fun aGraveHoldsALostChargedWeaponInPieces() {
+        `when`(bot.asPlr()).thenReturn(bot)
+        `when`(bot.dynamicMap).thenReturn(null)
+        `when`(bot.skullIcon).thenReturn(SkullIcon.WHITE)
+        carry(charged(scimitar))
+        DeathHookHandler.defaultPlayerHook!!.invoke(DeathHookReceiver(bot, null, DeathStage.DEATH))
+        val grave = PlayerGraves.read(bot)!!.items
+        assertTrue(grave.none { ChargedWeapons.isCharged(it) })
+        assertEquals(mapOf(SCIMITAR to 1, CHAOS to 100, FIRE to 100), grave.associate { it.id to it.amount })
+        assertTrue(dropped().isEmpty())
+    }
 
     private fun dropped() = dropped.filter { it.id != BONES }.map { it.id to it.amount }
 

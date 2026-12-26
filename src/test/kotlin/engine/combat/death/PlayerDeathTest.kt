@@ -2,6 +2,7 @@ package engine.combat.death
 
 import api.bot.script.InventoryProductionFixtures
 import api.combat.death.DeathHookHandler
+import api.combat.death.PlayerGraves
 import api.combat.death.dsl.DeathHookReceiver
 import api.predef.*
 import engine.ButtonScripts
@@ -68,6 +69,8 @@ class PlayerDeathTest {
         `when`(groundItems.register(any())).thenAnswer { dropped.add(it.getArgument(0)) }
         bot = InventoryProductionFixtures.bot()
         `when`(bot.rights).thenReturn(PlayerRights.PLAYER)
+        // These tests are about deaths that drop to the floor, as those of bots do.
+        `when`(bot.isBot).thenReturn(true)
         `when`(bot.position).thenReturn(WILDERNESS)
         equipment = Equipment(bot)
         `when`(bot.equipment).thenReturn(equipment)
@@ -182,6 +185,21 @@ class PlayerDeathTest {
             assertEquals(1, bot.bank.computeAmountForId(id), "item $id")
         }
         assertTrue(droppedIds().isEmpty())
+    }
+
+    @Test fun aGraveTakesNotesAndStacksButNoUntradeables() {
+        `when`(bot.isBot).thenReturn(false)
+        `when`(bot.asPlr()).thenReturn(bot)
+        `when`(bot.dynamicMap).thenReturn(null)
+        NotedItem(RUNE_PLATEBODY).use {
+            carry(Item(GHOSTSPEAK_AMULET), Item(RUNE_PLATEBODY_NOTE, 5), Item(COINS, 10_000))
+            wear(RUNE_PLATEBODY, RUNE_FULL_HELM, DRAGON_DAGGER)
+            die()
+            val grave = PlayerGraves.read(bot)!!.items.associate { it.id to it.amount }
+            assertEquals(mapOf(RUNE_PLATEBODY_NOTE to 5, COINS to 10_000), grave)
+            assertEquals(1, bot.inventory.computeAmountForId(GHOSTSPEAK_AMULET))
+            assertTrue(droppedIds().isEmpty())
+        }
     }
 
     @Test fun lostItemsStillDropWhereThePlayerDied() {

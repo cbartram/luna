@@ -9,6 +9,7 @@ import io.luna.game.action.impl.LockedAction
 import io.luna.game.model.Direction
 import io.luna.game.model.item.GroundItem
 import io.luna.game.model.mob.Player
+import io.luna.game.model.`object`.GraveObject
 import io.luna.game.model.`object`.ObjectType
 
 /**
@@ -111,6 +112,8 @@ class LightLogAction(plr: Player, val log: Log, val removeLog: Boolean, val logI
     private fun blocked(): Boolean {
         return world.objects.findAll(mob.position)
             .filter {
+                // Nobody but its owner sees a grave, so it is in nobody else's way.
+                if (it is GraveObject) return@filter it.owner === mob
                 it.objectType == ObjectType.DEFAULT ||
                         it.objectType == ObjectType.STRAIGHT_WALL || it.objectType == ObjectType.DIAGONAL_WALL ||
                         it.objectType == ObjectType.WALL_CORNER || it.objectType == ObjectType.DIAGONAL_CORNER_WALL

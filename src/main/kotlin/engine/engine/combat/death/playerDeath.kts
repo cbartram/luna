@@ -6,6 +6,7 @@ import api.bot.script.BotAim
 import api.combat.death.DeathHookHandler
 import api.combat.death.DeathHookHandler.deathItems
 import api.combat.death.PlayerDeathItems
+import api.combat.death.PlayerGraves
 import api.bot.social.BotWildernessLures
 import api.predef.*
 import api.predef.ext.*
@@ -28,7 +29,8 @@ import io.luna.game.model.mob.block.Animation.AnimationPriority
 import io.luna.game.model.mob.bot.Bot
 
 /**
- * Builds and registers the default death hook for all players.
+ * Builds and registers the default death hook for all players. A death that [PlayerGraves.appliesTo] puts the lost
+ * items into a grave, and every other death drops them.
  */
 DeathHookHandler.setDefaultHook(Player::class) {
     preDeath {
@@ -76,16 +78,19 @@ DeathHookHandler.setDefaultHook(Player::class) {
             val view =
                 if (source is Player) ChunkUpdatableView.localView(source) else ChunkUpdatableView.localView(victim)
             world.addItem(DeathGroundItem(ctx, 526, 1, victim.position, view, victim))
-            selection.lost.flatMap { PlayerDeathItems.fallApart(it) }.forEach {
-                if(it.amount > 0) {
-                    // Only a stackable item lies on the ground as one pile.
-                    val piles = if (it.itemDef.isStackable) listOf(it.amount) else List(it.amount) { 1 }
-                    for (amount in piles) {
-                        val groundItem = DeathGroundItem(ctx, it.id, amount, victim.position, view, victim)
-                        world.addItem(groundItem)
-                        // Retain every generated drop in the recovery collection, including earlier unrecovered drops.
-                        victim.deathItems += groundItem
-                    }
+            val lost = selection.lost.flatMap { PlayerDeathItems.fallApart(it) }.filter { it.amount > 0 }
+            if (PlayerGraves.appliesTo(victim, source)) {
+                PlayerGraves.bury(victim, lost)
+                return@death
+            }
+            lost.forEach {
+                // Only a stackable item lies on the ground as one pile.
+                val piles = if (it.itemDef.isStackable) listOf(it.amount) else List(it.amount) { 1 }
+                for (amount in piles) {
+                    val groundItem = DeathGroundItem(ctx, it.id, amount, victim.position, view, victim)
+                    world.addItem(groundItem)
+                    // Retain every generated drop in the recovery collection, including earlier unrecovered drops.
+                    victim.deathItems += groundItem
                 }
             }
         } else BotWildernessLures.onDeath(victim, source, false)
@@ -95,5 +100,6 @@ DeathHookHandler.setDefaultHook(Player::class) {
         if (source.isRealBot() && victim.inWilderness()) BotPkingSpeechPool.knockout(source, victim)
         BotPkDeathMessages.live.onDeath(victim, source)
         victim.move(RespawnPoint.position(victim))
+        PlayerGraves.respawned(victim)
     }
 }

@@ -24,6 +24,7 @@ import io.luna.game.model.mob.Player;
 import io.luna.game.model.mob.interact.InteractionPolicy;
 import io.luna.game.model.mob.interact.InteractionType;
 import io.luna.game.model.object.GameObject;
+import io.luna.game.model.object.GraveObject;
 import io.luna.game.model.object.ObjectType;
 import io.luna.game.model.path.route.LineOfSight;
 import io.luna.game.model.path.route.RouteStrategy;
@@ -188,7 +189,7 @@ public final class CollisionManager {
      * Applies or removes collision for a runtime entity.
      * <p>
      * This is used for dynamic world changes such as spawned or removed objects, NPCs and players. Objects add their
-     * walls and solid tiles. NPCs add {@link CollisionFlag#BLOCK_NPCS} to every tile they cover and players add
+     * walls and solid tiles, except a {@link GraveObject}, which adds nothing. NPCs add {@link CollisionFlag#BLOCK_NPCS} to every tile they cover and players add
      * {@link CollisionFlag#BLOCK_PLAYERS} to the tile they stand on. Use {@link #moveEntity(Entity, Position)} to keep
      * NPCs and players up to date as they move.
      *
@@ -197,6 +198,9 @@ public final class CollisionManager {
      */
     public void updateEntity(Entity entity, boolean removal) {
         if (entity instanceof Player player && player.getControllers().getPrimary().isSpectator()) {
+            return;
+        }
+        if (entity instanceof GraveObject) {
             return;
         }
         EntityType type = entity.getType();
