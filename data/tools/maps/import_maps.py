@@ -142,7 +142,7 @@ def main():
                         help="the list of items that players can own, items.txt in this folder by default")
     parser.add_argument("--only", nargs="*", choices=AREAS, help="areas to add, all of them by default")
     parser.add_argument("--without-exchange", action="store_true",
-                        help="leave out the options of the Grand Exchange, as the versions of the cache before 2.2 do")
+                        help="leave out the options of the Grand Exchange, as the versions of the cache before 3.1 do")
     parser.add_argument("--without-items", action="store_true",
                         help="leave out the items of items.txt, as the 2.0 versions of the cache do")
     arguments = parser.parse_args()

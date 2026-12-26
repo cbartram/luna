@@ -47,6 +47,11 @@ internal enum class CrossingMove(val start: (Player, Position, Position) -> Agil
     CRAWL({ plr, from, to -> ShortcutMoves.underWall(plr, from, to) }),
 
     /**
+     * Squeezes sideways through a gap in the rock.
+     */
+    SQUEEZE({ plr, from, to -> ShortcutMoves.squeezeThroughCrevice(plr, from, to, from.computeLongestDistance(to)) }),
+
+    /**
      * Climbs to another floor.
      */
     CLIMB({ plr, from, to ->

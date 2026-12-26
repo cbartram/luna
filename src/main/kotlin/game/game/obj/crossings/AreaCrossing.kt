@@ -43,6 +43,13 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                          (3326..3329).map { Lane(Position(2181, it), Position(2184, it)) } +
                          (3326..3329).map { Lane(Position(2298, it), Position(2295, it)) }),
 
+    // The two shortcuts of the Iorwerth Dungeon.
+    IORWERTH_WEST_GAP(setOf(36692, 36693), listOf(Lane(Position(2198, 9689), Position(2192, 9689))),
+                      CrossingRule.agility(78), CrossingMove.SQUEEZE),
+    IORWERTH_SOUTH_GAP(setOf(36694, 36695), listOf(Lane(Position(2218, 9668), Position(2208, 9668))),
+                       CrossingRule.agility(84), CrossingMove.SQUEEZE),
+    ZALCANO_BARRIER(setOf(36201), (3033..3034).map { Lane(Position(it, 6063), Position(it, 6061)) }),
+
     // TODO Once Sins of the Father is added, these need the quest, and the castle gates the one after it.
     CASTLE_DRAKAN_GATES(setOf(29613, 39313), (3357..3359).map { Lane(Position(3591, it), Position(3588, it)) }),
     DARKMEYER_CRACKED_WALL(setOf(39170), listOf(Lane(Position(3627, 3328), Position(3627, 3332))),

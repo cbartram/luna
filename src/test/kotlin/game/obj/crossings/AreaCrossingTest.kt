@@ -90,6 +90,18 @@ class AreaCrossingTest {
     }
 
     @Test
+    fun shortcutsAskForTheirLevelBothWays() {
+        val player = InventoryProductionFixtures.bot()
+        `when`(player.agility.level).thenReturn(77)
+        val rule = AreaCrossing.IORWERTH_WEST_GAP.rule
+        assertFalse(rule.allows(player, true))
+        assertFalse(rule.allows(player, false))
+        `when`(player.agility.level).thenReturn(78)
+        assertTrue(rule.allows(player, true))
+        assertTrue(rule.allows(player, false))
+    }
+
+    @Test
     fun everyRuleOfACrossingIsAFlagThatBotsKnow() {
         for (passage in AreaPassageSpec.ALL) {
             assertTrue(BotConditions.flags.containsAll(passage.requirements.flags), "${passage.requirements.flags}")

@@ -118,6 +118,16 @@ object KnownStairs {
         up(3725, 3353, 1, tile(3725, 3356, 1)),
         down(3725, 3354, 2, tile(3725, 3352, 0)),
 
+        // The church of Slepe, down to the Sisterhood Sanctuary, and the walkway around the sanctuary's pool.
+        down(3727, 3300, 0, tile(3738, 9703, 1)),
+        up(3738, 9700, 1, tile(3728, 3302, 0)),
+        up(3789, 9777, 1, tile(3792, 9777, 2)),
+        down(3789, 9777, 2, tile(3788, 9777, 1)),
+        up(3825, 9777, 1, tile(3824, 9777, 2)),
+        down(3825, 9777, 2, tile(3828, 9777, 1)),
+        up(3807, 9798, 1, tile(3808, 9797, 2)),
+        down(3807, 9798, 2, tile(3808, 9801, 1)),
+
         // Ape Atoll.
         up(2795, 2794, 0, offset(0, 4, 1), "You climb up the stairs."),
         up(2799, 2794, 0, offset(0, 4, 1), "You climb up the stairs."),

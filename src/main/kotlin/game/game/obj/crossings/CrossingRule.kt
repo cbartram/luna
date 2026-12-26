@@ -87,6 +87,14 @@ internal abstract class CrossingRule {
         }
 
         /**
+         * Both ways take [level] Agility, for shortcuts that nobody needs to get out.
+         */
+        fun agility(level: Int): CrossingRule = object : CrossingRule() {
+            override fun allows(plr: Player, entering: Boolean) = plr.agility.level >= level
+            override fun admit(plr: Player, entering: Boolean) = Agility.checkLevel(plr, level)
+        }
+
+        /**
          * Going in takes [level] Agility. Coming out takes none, so that nobody is shut in once a boost runs out.
          */
         fun agilityToEnter(level: Int): CrossingRule = object : CrossingRule() {

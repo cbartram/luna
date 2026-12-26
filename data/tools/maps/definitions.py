@@ -9,6 +9,7 @@ from skeletal import Motion, Rig, Skin
 
 NONE = 0xffff
 WALLS = {0, 1, 2, 3, 9}
+SHADED_WITH_NEIGHBOURS = 22
 TAGS = re.compile(rb"<[^>]*>")
 
 
@@ -790,6 +791,10 @@ class Objects:
         if not models or None in models:
             return None
         animation = None if shape.animation is None else self.animations.number(shape.animation)
+        if animation is not None:
+            # The client shades objects with this mark together with their neighbours, once for the whole scene. It never
+            # does so for those that move, which would stay black.
+            marks.discard(SHADED_WITH_NEIGHBOURS)
         content = write_object(shape, models, animation, shape.colours, marks, values)
         if newer in self.stand_ins:
             classic = self.stand_ins[newer]

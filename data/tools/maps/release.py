@@ -29,7 +29,7 @@ CLASSIC_SHA256 = "db6401aeb2dc0d3c3b4340dad70488cdb8cddad5e69685772a7effa3e68fe1
 NEWER = "https://archive.openrs2.org/caches/runescape/{}/disk.zip"
 # The first version with the screens and sprites of data/tools/interfaces and the options of the Grand Exchange. Older
 # ones are built without them, so that --check still gives the file that was published.
-PACKS_SINCE = "2.2.0"
+PACKS_SINCE = "3.1.0"
 # The first version with the items of items.txt.
 ITEMS_SINCE = "2.1.0"
 

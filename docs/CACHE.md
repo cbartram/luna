@@ -54,7 +54,7 @@ counts as your own too, so delete that folder once. Give the client the same fil
 ## Publishing a new version
 
 You need Python 3.8 to 3.13. Change what the importer adds first, see [its README](../data/tools/maps/README.md).
-From version 2.2.0 on, the build also packs the new screens and sprites, see
+From version 3.1.0 on, the build also packs the new screens and sprites, see
 [the interface packer](../data/tools/interfaces/README.md), and adds the options of the Grand Exchange.
 
 1. Build it: `python -I data/tools/maps/release.py 1.1.0`. This downloads the two source caches once, runs the importer,

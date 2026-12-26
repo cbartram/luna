@@ -47,6 +47,11 @@ east of Morytania, the south and east of the desert, the peninsula south of the 
 of Scurrius in the Varrock Sewers. Prifddinas is stored away from the surface on the newer map. It
 is put on the surface, where that map has an empty lawn, so players walk in through its gates.
 
+Below the city are the Iorwerth Dungeon and the Trahaearn mine, 6,400 tiles north of it like other dungeons. On the newer
+map they lie where Luna has the dungeons of the Wilderness. To get from an Old School tile of the city or of these two to
+the one in Luna, take 1,024 off its x and 2,752 off its y. Zalcano's prison, the lobby of the Gauntlet, the Sisterhood
+Sanctuary below Slepe and the arena of the Nightmare keep their Old School tiles.
+
 It also replaces Varrock and its surroundings with the newer city: the Grand Exchange, the rebuilt palace and museum with
 its basement, and the corner east of Edgeville that Lucien's house moved to. Desks and clerks of the exchange stand there,
 but nobody can trade with it yet.
@@ -56,7 +61,7 @@ but nobody can trade with it yet.
 The clerks get "Exchange" and "History", and the booths in front of them "Exchange" and "Collect" (`KEPT_NPC_OPTIONS` and
 `KEPT_OBJECT_OPTIONS`). Every banker, bank booth and bank chest of both maps gets "Collect" as its third option, where
 that place is free (`add_collect` in `definitions.py`, which follows `Banking` of the server). No number changes by this.
-`--without-exchange` leaves all of it out. `release.py` passes it for versions before 2.2.0.
+`--without-exchange` leaves all of it out. `release.py` passes it for versions before 3.1.0.
 
 ## What changes on the way
 
@@ -89,8 +94,12 @@ that place is free (`add_collect` in `definitions.py`, which follows `Banking` o
   such as poll booths and the starts of newer quests. Replaced squares keep the quest icons of the 377 map (`KEPT_ICONS`).
 * **Coasts** in `COASTS` only keep that part of their square, and the rest of it is open water.
 * **Replaced squares** keep the rectangles in `KEPT` as they are in the 377 cache.
+* **Objects that move** lose the mark for shading them together with their neighbours. The client only does that for those
+  that stand still, and the others would be black.
 * **Animations** that move bones instead of vertex labels are left out, except those of NPCs and graphics, see below.
 * **Models** with more than 4,096 faces are left out.
+* **Definitions** have to fit into the 600,000 bytes that the client reads. The last line of the report but one says how
+  many are used: 590,000 with the dungeons of Prifddinas and Slepe, and about 400 more with the Grand Exchange.
 
 The way in and out of the lair of Scurrius has a script of its own, in
 `src/main/kotlin/game/game/obj/entrances/ScurriusLair.kt`.

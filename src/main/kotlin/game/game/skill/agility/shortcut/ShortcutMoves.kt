@@ -260,12 +260,12 @@ internal object ShortcutMoves {
                       valid = { active(plr) })
 
     /**
-     * Squeezes into a crevice, through the rock to [to] and out. The side-step stance is set while the player
+     * Squeezes into a crevice, through the rock to [to] in [ticks] and out. The side-step stance is set while the player
      * squeezes in, because the client keeps the stance a player has when a forced move starts.
      */
-    fun squeezeThroughCrevice(plr: Player, from: Position, to: Position) = AgilityAction(plr, listOf(
+    fun squeezeThroughCrevice(plr: Player, from: Position, to: Position, ticks: Int = 4) = AgilityAction(plr, listOf(
         AgilityStep(from, 2, walkingAnimation = AgilityWalk.SIDESTEP.walk, animation = CRACK_ENTER, jump = true),
-        AgilityStep(to, 4),
+        AgilityStep(to, ticks),
         AgilityStep(to, 2, animation = CRACK_LEAVE, jump = true)), null, valid = { active(plr) })
 
     /**

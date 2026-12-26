@@ -1,15 +1,15 @@
 [
-  {"closed": 18837, "open": 19044, "side": "LEFT"},
-  {"closed": 18838, "open": 19045, "side": "RIGHT"},
-  {"closed": 18881, "open": 19060, "side": "LEFT"},
-  {"closed": 18882, "open": 19061, "side": "RIGHT"},
-  {"closed": 18883, "open": 19062, "side": "RIGHT"},
-  {"closed": 18884, "open": 19063, "side": "LEFT"},
-  {"closed": 18848, "open": 19065, "side": "LEFT"},
-  {"closed": 18849, "open": 19066, "side": "RIGHT"},
-  {"closed": 16981, "open": 19068, "side": "RIGHT"},
-  {"closed": 16982, "open": 19069, "side": "LEFT"},
-  {"closed": 16492, "open": 19072, "side": "LEFT"},
-  {"closed": 16493, "open": 19073, "side": "RIGHT"},
-  {"closed": 16929, "open": 19076, "side": "LEFT"}
+  {"closed": 18837, "open": 19452, "side": "LEFT"},
+  {"closed": 18838, "open": 19453, "side": "RIGHT"},
+  {"closed": 18881, "open": 19468, "side": "LEFT"},
+  {"closed": 18882, "open": 19469, "side": "RIGHT"},
+  {"closed": 18883, "open": 19470, "side": "RIGHT"},
+  {"closed": 18884, "open": 19471, "side": "LEFT"},
+  {"closed": 18848, "open": 19473, "side": "LEFT"},
+  {"closed": 18849, "open": 19474, "side": "RIGHT"},
+  {"closed": 16981, "open": 19476, "side": "RIGHT"},
+  {"closed": 16982, "open": 19477, "side": "LEFT"},
+  {"closed": 16492, "open": 19480, "side": "LEFT"},
+  {"closed": 16493, "open": 19481, "side": "RIGHT"},
+  {"closed": 16929, "open": 19484, "side": "LEFT"}
 ]

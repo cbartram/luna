@@ -3,6 +3,8 @@ package game.obj.crossings
 import api.bot.webwalk.TestCache
 import com.google.common.collect.ImmutableList
 import com.google.gson.JsonParser
+import engine.obj.Trapdoor
+import game.obj.entrances.Entrance
 import io.luna.game.cache.Cache
 import io.luna.game.cache.codec.MapDecoder
 import io.luna.game.cache.codec.ObjectDefinitionDecoder
@@ -57,6 +59,15 @@ class ImportedObjectsTest {
                 assertTrue(crossing == AreaCrossing.CASTLE_DRAKAN_GATES || definition.actions[crossing.option - 1] != "null",
                            "$id of $crossing cannot be clicked")
             }
+        }
+        val firstImported = ImportedObjects.all.values.min()
+        for (entrance in Entrance.values().filter { it.id >= firstImported }) {
+            assertTrue(entrance.id in placed, "$entrance is not on the map")
+            assertTrue(definitions[entrance.id].actions[0] != "null", "$entrance cannot be clicked")
+        }
+        for (trapdoor in Trapdoor.values().filter { it.open >= firstImported }) {
+            assertTrue(trapdoor.open in placed, "$trapdoor is not on the map")
+            assertEquals("Climb-down", definitions[trapdoor.open].actions[0], "$trapdoor")
         }
         assertEquals(listOf("Pass"), definitions[ImportedObjects.number(57723)].actions.filter { it != "null" })
         assertEquals("City Gate", definitions[ImportedObjects.number(36522)].name)

@@ -4,6 +4,7 @@ import engine.obj.TrapdoorLanding.Companion.BELOW
 import engine.obj.TrapdoorLanding.Companion.byTrapdoor
 import engine.obj.TrapdoorLanding.Companion.floorsDown
 import engine.obj.TrapdoorLanding.Companion.tile
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 
 /**
@@ -72,5 +73,9 @@ enum class Trapdoor(override val closed: Int?, override val open: Int, override 
     JUNGLE_DEMON_LAIR_NW(closed = 5799, open = 5803, landing = tile(2696, 9210)),
     JUNGLE_DEMON_LAIR_NE(closed = 5800, open = 5804, landing = tile(2739, 9205)),
     JUNGLE_DEMON_LAIR_SW(closed = 5801, open = 5805, landing = tile(2692, 9163)),
-    JUNGLE_DEMON_LAIR_SE(closed = 5802, open = 5806, landing = tile(2736, 9161));
+    JUNGLE_DEMON_LAIR_SE(closed = 5802, open = 5806, landing = tile(2736, 9161)),
+
+    // Slepe, into the cellar west of the church and from Crombwick Manor into the laboratory of the sanctuary.
+    SLEPE_CELLAR(closed = null, open = ImportedObjects.number(32643), landing = tile(3732, 9683)),
+    CROMBWICK_MANOR(closed = null, open = ImportedObjects.number(32641), landing = tile(3727, 9756, 1));
 }

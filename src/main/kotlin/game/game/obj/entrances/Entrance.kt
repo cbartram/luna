@@ -1,5 +1,6 @@
 package game.obj.entrances
 
+import game.obj.crossings.ImportedObjects
 import game.obj.entrances.EntranceLanding.Companion.across
 import game.obj.entrances.EntranceLanding.Companion.acrossNorth
 import game.obj.entrances.EntranceLanding.Companion.near
@@ -412,7 +413,27 @@ enum class Entrance(val id: Int,
     SKAVID_CAVE_6_OUT(id = 2822, landing = tile(2529, 3013)),
     SKAVID_TUNNEL_TO_YANILLE(id = 2823, landing = tile(2585, 3108), message = "You enter the tunnel.",
                              arrival = "So that's how the skavids are getting into Yanille!"),
-    OGRE_ENCLAVE_OUT(id = 2813, landing = tile(2540, 3054));
+    OGRE_ENCLAVE_OUT(id = 2813, landing = tile(2540, 3054)),
+
+    // Below Prifddinas: the Iorwerth Dungeon and the Trahaearn mine.
+    IORWERTH_DUNGEON_IN(id = ImportedObjects.number(36690), landing = tile(2201, 9693)),
+    IORWERTH_DUNGEON_OUT(id = ImportedObjects.number(36691), landing = tile(2201, 3294)),
+    TRAHAEARN_MINE_IN(id = ImportedObjects.number(36556), landing = tile(2278, 9702)),
+    TRAHAEARN_MINE_OUT(id = ImportedObjects.number(36215), landing = tile(2247, 3299)),
+
+    // The platforms between Prifddinas and Zalcano's prison, and those of the lobby of the Gauntlet.
+    // TODO Once Song of the Elves is added, only players who have finished it may use them.
+    ZALCANO_PRISON_IN(id = ImportedObjects.number(36198), landing = tile(3033, 6068), delay = 1),
+    ZALCANO_PRISON_OUT(id = ImportedObjects.number(36197), landing = tile(2259, 3306), delay = 1),
+    GAUNTLET_LOBBY_IN(id = ImportedObjects.number(36081), landing = tile(3032, 6125, 1), delay = 1),
+    GAUNTLET_LOBBY_OUT(id = ImportedObjects.number(36082), landing = tile(2204, 3364), delay = 1),
+
+    // The arena of the Nightmare, from the pool in the Sisterhood Sanctuary below Slepe.
+    NIGHTMARE_ARENA_IN(id = ImportedObjects.number(29706), landing = tile(3872, 9942, 3),
+                       message = "You drink from the pool...", delay = 2, arrival = "...and fall into a nightmare.",
+                       animation = 829),
+    NIGHTMARE_ARENA_OUT(id = ImportedObjects.number(37730), landing = tile(3808, 9778, 1), delay = 1,
+                        arrival = "You wake up beside the pool.");
 
     companion object {
 

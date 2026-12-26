@@ -34,6 +34,14 @@ AREAS = {
     # Varrock with the Grand Exchange, the house west of it that Lucien moved to, and the basement of the museum. The
     # cache has to be from before an event, because Varrock is covered with snow in December.
     "varrock": {**block((49, 51), (52, 54)), (48, 54): (48, 54), (27, 77): (27, 77)},
+    # The Iorwerth Dungeon and the Trahaearn mine, as far below the city as other dungeons are below the surface. Where the
+    # newer map has them, Luna has the dungeons of the Wilderness.
+    "prifddinas_dungeons": {(33, 150): (49, 193), (34, 150): (50, 193), (33, 151): (49, 194), (34, 151): (50, 194),
+                            (35, 151): (51, 194)},
+    # Zalcano's prison and the lobby of the Gauntlet, which stand on their own.
+    "prifddinas_portals": block((47, 47), (94, 95)),
+    # The Sisterhood Sanctuary below Slepe, and the arena of the Nightmare with the scenery around it.
+    "slepe_sanctuary": {**block((58, 60), (151, 153)), **block((59, 61), (155, 155)), (60, 154): (60, 154)},
 }
 
 # Squares of which only the coast is wanted: rectangles that stay, by their corner tiles from 0 to 63, as west, south,
@@ -82,6 +90,8 @@ CHOSEN_SHAPES = {
     39312: 12,  # Castle Gates of Darkmeyer with an option to enter
     57722: 8,  # Energy Barrier south of Port Phasmatys without a toll
     44595: 11,  # Rubble before the Necropolis with an option to climb over
+    29710: 1,  # Pool of Nightmares while the Nightmare can be reached
+    37340: 1,  # Way into the Gauntlet with the corrupted one as well
 }
 
 # Objects that are larger than the shape they take, by the number of the shape, with their width and length.
@@ -112,6 +122,7 @@ OPTIONS = {
     26262: {30: b"Talk-to", 31: None},  # Spirit tree, whose first option belongs to a quest
     2402: {30: None, 31: b"Search"},  # Bookcase of the Shield of Arrav, whose script answers the second option
     44049: {30: b"Open"},  # Gates of Menaphos
+    29706: {31: None},  # Pool of Nightmares, whose second option watches a fight
 }
 
 # Areas whose city walls get the floor of their walkway on the ground as well. The newer map has none there, which the
@@ -157,6 +168,9 @@ SCENERY = {
     23625, 23628,  # Bushes whose berries lie on the ground beside them
     5094, 23055, 23636, 50116, 26462,  # Combat scroll, broken cart, plaque, census and barrel of staves
     2149, 7142, 16168, 23057, 40308, 62412,  # Ways to places and quests that Luna lacks
+    29708, 37949, 36060, 36075, 36076,  # Scoreboards of the Nightmare and the Gauntlet, and recipes for it
+    36195, 36196,  # Furnace and altar that the fight with Zalcano needs
+    36604,  # Crystal outcrop of the Iorwerth Dungeon
     14412, 14413, 14414, 14832, 14833, 14834, 14835, 14836, 14841,  # Rooftop agility course
     # Varrock Museum
     24390, 24391, 24392, 24452, 24534, 24535, 24556, 24557, 24558, 24559,
@@ -202,6 +216,13 @@ SCRIPTED = {
     10060, 10061,  # Booths of the Grand Exchange, with a banker and with a clerk
     26262,  # Spirit tree of the Grand Exchange
     20885,  # Crate of rotten tomatoes beside the stocks of Varrock
+    36556, 36215,  # Cave entrance and steps of the Trahaearn mine
+    36690, 36691,  # Cave and steps of the Iorwerth Dungeon
+    36692, 36693, 36694, 36695,  # Tight gaps of the Iorwerth Dungeon
+    36198, 36197, 36201,  # Platforms between Prifddinas and Zalcano's prison, and the barrier before her
+    36081, 36082, 36084,  # Portal to the lobby of the Gauntlet, the platform back and the way into the Gauntlet
+    29706, 37730,  # Pool of Nightmares and the energy barriers of the arena
+    32641, 32643,  # Trapdoors of Slepe
     24428,  # Stairs down to the basement of the Varrock Museum
     # Meiyerditch
     17955, 17961, 17958, 17959, 17960,  # Boat and the rocks beside it

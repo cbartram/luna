@@ -158,7 +158,11 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     VARROCK_RAT_PIT_UP(ladder = Position(2895, 5097), destination = Position(3267, 3400)),
 
     // Corsair Cove, down the outside of a hut whose ground tiles beside the ladder are blocked.
-    CORSAIR_COVE_HUT_DOWN(ladder = Position(2569, 2867, 1), destination = Position(2569, 2868));
+    CORSAIR_COVE_HUT_DOWN(ladder = Position(2569, 2867, 1), destination = Position(2569, 2868)),
+
+    // Slepe, up from the cellar west of the church and from the laboratory of the sanctuary into Crombwick Manor.
+    SLEPE_CELLAR_UP(ladder = Position(3733, 9683, 1), destination = Position(3720, 3307)),
+    CROMBWICK_MANOR_UP(ladder = Position(3726, 9756, 1), destination = Position(3725, 3356));
 
     companion object {
 
