@@ -6,6 +6,7 @@ import api.attr.setValue
 import game.player.item.consume.food.Food.Companion.lastEat
 import game.player.Messages
 import game.player.Sound
+import game.player.item.consume.food.Food.Companion.karambwanBlocks
 import io.luna.game.action.impl.ConsumeAction
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -121,6 +122,8 @@ object DwarvenRockCake {
 
     fun eat(player: Player, index: Int) {
         player.submitAction(object : ConsumeAction(player, player.lastEat, 3) {
+            override fun run(): Boolean = player.karambwanBlocks() || super.run()
+
             override fun execute() {
                 val item = player.inventory[index] ?: return
                 if (item.id != HOT && item.id != COOLED) return

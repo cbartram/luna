@@ -7,7 +7,7 @@ import api.bot.action.PkLoadoutPreparation
 import api.bot.action.eating.CarriedFood
 import api.combat.death.DeathHookHandler.deathItems
 import game.player.item.consume.food.Food
-import game.player.item.consume.food.Food.Companion.lastEat
+import game.player.item.consume.food.Food.Companion.canEat
 import io.luna.game.model.item.GroundItem
 import io.luna.game.model.item.shop.Currency
 import io.luna.game.model.mob.bot.Bot
@@ -73,13 +73,11 @@ internal class PkVictoryLoot(private val bot: Bot, private val handler: BotActio
         bot.inventory.sumOf { if (it != null && isFood(it.id)) it.amount.toLong() else 0L }
 
     private suspend fun eatCarriedFood(canContinue: () -> Boolean) {
-        val lastEat = bot.lastEat
         while (canContinue() && bot.health in 1 until bot.totalHealth) {
             val missing = bot.totalHealth - bot.health
             val food = CarriedFood.choose(CarriedFood.of(bot).filter { it.food.heal > 0 },
                 missing, bot.healthPercent < PkCombatRecovery.SURVIVAL_HEALTH_PERCENT, careful = true) ?: return
-            if (lastEat.isRunning && lastEat.durationTicks < food.food.delay &&
-                !waitFor(4.seconds) { !canContinue() || !lastEat.isRunning || lastEat.durationTicks >= food.food.delay }) {
+            if (!bot.canEat(food.food) && !waitFor(4.seconds) { !canContinue() || bot.canEat(food.food) }) {
                 return
             }
             val before = bot.health

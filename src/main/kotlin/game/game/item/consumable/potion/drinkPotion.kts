@@ -3,6 +3,7 @@ package game.item.consumable.potion
 import api.attr.Attr
 import api.predef.*
 import game.player.Sound
+import game.player.item.consume.food.Food.Companion.karambwanBlocks
 import game.player.item.consume.potion.Potion
 import io.luna.game.action.impl.ConsumeAction
 import io.luna.game.model.item.Item
@@ -34,6 +35,7 @@ val consumeDelay = 3
  *
  * A successful throttle check removes the dose, returns the next dose or empty vial, and applies the potion's
  * effects during submission. Potions submitted by client input take effect before that tick's combat turns.
+ * Potions have their own throttle, so one can follow food at once, but not a karambwan.
  *
  * @param plr The player drinking the potion.
  * @param drinkItem The potion dose to remove from the inventory.
@@ -43,6 +45,8 @@ val consumeDelay = 3
  */
 fun drink(plr: Player, drinkItem: Item, potion: Potion, index: Int) {
     plr.submitAction(object : ConsumeAction(plr, plr.lastDrink, consumeDelay) {
+        override fun run(): Boolean = plr.karambwanBlocks() || super.run()
+
         override fun execute() {
             val id = drinkItem.id
             val inv = plr.inventory

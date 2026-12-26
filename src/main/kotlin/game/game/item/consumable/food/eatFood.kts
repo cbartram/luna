@@ -2,7 +2,9 @@ package game.item.consumable.food
 
 import api.predef.*
 import game.player.item.consume.food.Food
+import game.player.item.consume.food.Food.Companion.canEat
 import game.player.item.consume.food.Food.Companion.lastEat
+import game.player.item.consume.food.Food.Companion.lastKarambwan
 import game.skill.cooking.brewing.BrewRecipe
 import game.skill.cooking.brewing.BrewingBatch
 import io.luna.game.action.impl.ConsumeAction
@@ -20,7 +22,8 @@ val eatAnimation = Animation(829)
  *
  * A successful throttle check removes the item before applying its effects, healing, and attack delay. Food
  * submitted by client input therefore takes effect before that tick's incoming hits and outgoing combat.
- * A strong action or an active eating throttle prevents the item effects.
+ * A strong action or an active eating throttle prevents the item effects. A karambwan has its own throttle, so it can
+ * follow other food on the same tick. The attack delays of the two add up.
  *
  * @param plr The player eating the food.
  * @param eatItem The food item to remove from the inventory.
@@ -31,7 +34,10 @@ val eatAnimation = Animation(829)
  */
 fun eat(plr: Player, eatItem: Item, food: Food, index: Int,
         nextId: Int? = food.getNextId(eatItem.id) ?: food.leftover) {
-    plr.submitAction(object : ConsumeAction(plr, plr.lastEat, food.delay) {
+    val timer = if (food == Food.KARAMBWAN) plr.lastKarambwan else plr.lastEat
+    plr.submitAction(object : ConsumeAction(plr, timer, food.delay) {
+        override fun run(): Boolean = !plr.canEat(food) || super.run()
+
         override fun execute() {
             val inv = plr.inventory
             if (inv.remove(index, eatItem)) {

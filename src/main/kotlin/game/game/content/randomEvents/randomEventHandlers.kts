@@ -8,6 +8,7 @@ import api.combat.npc.NpcCombatHandler.combat
 import api.combat.player.PlayerCombatHandler.playerStopAttack
 import api.combat.death.DeathHookHandler
 import engine.bot.speech.BotReactions
+import game.player.item.consume.food.Food.Companion.karambwanBlocks
 import io.luna.game.model.Position
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.bot.Bot
@@ -222,6 +223,8 @@ fun consumeFruit(player: Player, slot: Int) {
         return
     }
     player.submitAction(object : ConsumeAction(player, player.lastEat, 2) {
+        override fun run(): Boolean = player.karambwanBlocks() || super.run()
+
         override fun execute() {
             if (!player.inventory.remove(slot, Item(464))) return
             player.sendMessage("You eat the strange fruit.")

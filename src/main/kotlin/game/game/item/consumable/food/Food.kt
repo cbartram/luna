@@ -364,7 +364,7 @@ enum class Food(val heal: Int,
              delay = 3,
              id = 7946),
     KARAMBWAN(heal = 18,
-              delay = 1,
+              delay = 2,
               id = 3144),
     SHARK(heal = 20,
           delay = 3,
@@ -1261,9 +1261,31 @@ enum class Food(val heal: Int,
         }
 
         /**
-         * Throttles how often the player can eat.
+         * Throttles how often the player can eat food other than a karambwan.
          */
         val Player.lastEat by Attr.timeSource()
+
+        /**
+         * Runs from the last karambwan eaten. A karambwan is a combo food: it ignores [lastEat], and for its own
+         * delay afterwards it blocks every food and potion.
+         */
+        val Player.lastKarambwan by Attr.timeSource()
+
+        /**
+         * Returns whether a karambwan eaten moments ago still blocks food and potions.
+         */
+        fun Player.karambwanBlocks(): Boolean =
+            lastKarambwan.isRunning && lastKarambwan.durationTicks < KARAMBWAN.delay
+
+        /**
+         * Returns whether [food] can be eaten on this tick. It only reads the eating timers.
+         *
+         * A karambwan may follow other food at once. Other food waits [Food.delay] ticks since the last food that was
+         * not a karambwan, and also waits out a karambwan.
+         */
+        fun Player.canEat(food: Food): Boolean =
+            !karambwanBlocks() &&
+                    (food == KARAMBWAN || !lastEat.isRunning || lastEat.durationTicks >= food.delay)
 
         /**
          * Applies wine's Attack drain and the message used when it cannot restore health.

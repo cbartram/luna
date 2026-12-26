@@ -30,7 +30,7 @@ import engine.bot.speech.BotReactions
 import engine.combat.prayer.CombatPrayer
 import engine.controllers.Controllers.inWilderness
 import game.player.item.consume.food.Food
-import game.player.item.consume.food.Food.Companion.lastEat
+import game.player.item.consume.food.Food.Companion.canEat
 import game.player.item.consume.potion.Potion
 import io.luna.Luna
 import io.luna.game.model.EntityState
@@ -624,8 +624,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
                 }
                 return
             }
-            val lastEat = bot.lastEat
-            if (lastEat.isRunning && lastEat.durationTicks < food.food.delay) return
+            if (!bot.canEat(food.food)) return
             if (handler.inventory.eat(food.index, food.id) && retarget) targetEnemy()
             return
         }

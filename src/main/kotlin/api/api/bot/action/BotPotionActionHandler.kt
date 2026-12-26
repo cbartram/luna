@@ -4,6 +4,7 @@ import api.bot.action.trading.BotPotionDemand
 import api.predef.*
 import api.bot.script.BotScript.ActionSafety
 import game.player.item.consume.potion.Potion
+import game.player.item.consume.food.Food.Companion.karambwanBlocks
 import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Mob
@@ -247,10 +248,11 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
         drinkFor(Need.ENERGY, energyPotions())
 
     /**
-     * Respects death, strong actions, interface ownership and the native shared three-tick drink throttle.
+     * Respects death, strong actions, interface ownership, the native shared three-tick drink throttle and the block
+     * a karambwan puts on potions.
      */
     private fun canDrink(): Boolean = ActionSafety.COMBAT.allows(bot) && !bot.overlays.hasWindow() &&
-        System.currentTimeMillis() - lastDrinkAt >= DRINK_DELAY_MS
+        System.currentTimeMillis() - lastDrinkAt >= DRINK_DELAY_MS && !bot.karambwanBlocks()
 
     /**
      * Withdraws one antifire dose for a dragon trip, if the bot has none on it and one is banked.
