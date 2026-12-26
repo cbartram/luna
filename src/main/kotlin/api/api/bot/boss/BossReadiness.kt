@@ -38,10 +38,12 @@ internal object BossReadiness {
 
     /**
      * How many companions this bot wants beside it to keep fighting [target]. Always fewer than its party sets off
-     * with, so one member that dies or runs out of food does not end the fight for everyone.
+     * with, so one member that dies or runs out of food does not end the fight for everyone. Scurrius does not kill a bot
+     * that watches its food, so there the last one stays while the others fetch more, and he does not recover.
      */
     fun fightCompanions(bot: Bot, target: BossTarget): Int =
-        minOf(requiredCompanions(bot.personality.confidence), target.companions - 1)
+        if (target == BossTarget.SCURRIUS) 0
+        else minOf(requiredCompanions(bot.personality.confidence), target.companions - 1)
 
     /**
      * The bosses that bots only fight with melee.
@@ -56,6 +58,7 @@ internal object BossReadiness {
         BossTarget.KBD -> 70
         BossTarget.CHAOS_ELEMENTAL -> 80
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.combatFloor(group)
+        BossTarget.SCURRIUS -> if (group) 50 else 65
     }
 
     /**
@@ -68,6 +71,7 @@ internal object BossReadiness {
             BossTarget.KBD -> 70
             BossTarget.CHAOS_ELEMENTAL -> 80
             BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.combatFloor(group)
+            BossTarget.SCURRIUS -> if (group) 50 else 65
         }
         return if (purpose == BotGearPurpose.MAGIC) minOf(floor + 10, 99) else floor
     }
@@ -79,6 +83,7 @@ internal object BossReadiness {
         BossTarget.MOLE -> if (group) 60 else 90
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL -> 70
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.combatFloor(group)
+        BossTarget.SCURRIUS -> if (group) 45 else 55
     }
 
     /**
@@ -86,7 +91,7 @@ internal object BossReadiness {
      */
     fun prayerFloor(target: BossTarget, group: Boolean): Int = when (target) {
         BossTarget.MOLE -> if (group) CombatPrayer.PROTECT_FROM_MELEE.level else 60
-        BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL -> CombatPrayer.PROTECT_FROM_MELEE.level
+        BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> CombatPrayer.PROTECT_FROM_MELEE.level
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.prayerFloor(group)
     }
 
@@ -98,6 +103,7 @@ internal object BossReadiness {
     fun weaponFloor(target: BossTarget, group: Boolean): Int = when (target) {
         BossTarget.MOLE -> if (group) 2_900 else 5_000
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.KALPHITE_QUEEN -> 3_500
+        BossTarget.SCURRIUS -> 2_900
     }
 
     /**
@@ -221,7 +227,9 @@ internal object BossReadiness {
             BossTarget.MOLE -> GiantMoleTrip.ready(bot, group)
             BossTarget.KBD -> bot.status.isAntiPoison() || poisonCures.any { bot.itemTracker.contains(it) }
             BossTarget.CHAOS_ELEMENTAL -> ChaosElementalTrip.ready(bot, group)
-            else -> false
+            // Levels, gear and food are all that he takes.
+            BossTarget.SCURRIUS -> true
+            BossTarget.KALPHITE_QUEEN -> false
         }
     }
 

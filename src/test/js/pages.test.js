@@ -145,7 +145,7 @@ test('bosses belong to trips, whatever their capital letters', () => {
     {name: 'Elvarg', kills: 1}], [{boss: 'King black dragon', members: [{}, {}]}]);
   const of = name => trips.find(trip => trip.name === name);
   assert.deepEqual([of('Barrows brothers').kills, of('King Black Dragon').bots, of('Elvarg').kills], [5, 2, 1]);
-  assert.equal(trips.length, 8);
+  assert.equal(trips.length, 9);
 });
 
 const grudge = (from, to, strength = 0.5) => ({from, to, grudge: strength, liking: 0});

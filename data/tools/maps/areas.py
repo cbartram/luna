@@ -123,6 +123,7 @@ OPTIONS = {
     2402: {30: None, 31: b"Search"},  # Bookcase of the Shield of Arrav, whose script answers the second option
     44049: {30: b"Open"},  # Gates of Menaphos
     29706: {31: None},  # Pool of Nightmares, whose second option watches a fight
+    14203: {30: b"Climb-through", 31: None, 32: b"Peek"},  # Bars of Scurrius' lair, which has no private one
 }
 
 # Areas whose city walls get the floor of their walkway on the ground as well. The newer map has none there, which the

@@ -1430,6 +1430,7 @@ open class NpcCombatScript(bot: Bot,
         attend()
         if (forceBanking) safespotCombat.release()
         if (queenFight != null && forceBanking) return false
+        if (!forceBanking && bossFight?.react { isActionSafe() && !forceBanking && prepareCombat() } == true) return false
         if (waitingForBoss()) {
             safespotCombat.release()
             return false

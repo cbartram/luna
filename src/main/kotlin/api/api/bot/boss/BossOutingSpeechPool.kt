@@ -119,6 +119,7 @@ object BossOutingSpeechPool : BotSpeechPool<BossOutingSpeechPool.Speech>("boss_o
         BossTarget.KBD -> "KBD"
         BossTarget.CHAOS_ELEMENTAL -> "Chaos Elemental"
         BossTarget.KALPHITE_QUEEN -> "Kalphite Queen"
+        BossTarget.SCURRIUS -> "Scurrius"
     }
 
     private fun bankName(bank: SubZone): String = when (bank) {
@@ -126,6 +127,7 @@ object BossOutingSpeechPool : BotSpeechPool<BossOutingSpeechPool.Speech>("boss_o
         SubZone.EDGEVILLE_MAIN -> "Edgeville bank"
         SubZone.HOME -> "Varrock west bank"
         SubZone.AL_KHARID_BANK -> "Al Kharid bank"
+        SubZone.VARROCK_EAST_BANK -> "Varrock east bank"
         else -> error("$bank is no meeting bank.")
     }
 }

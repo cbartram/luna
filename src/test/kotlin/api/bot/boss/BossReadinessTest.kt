@@ -70,6 +70,19 @@ class BossReadinessTest {
     }
 
     @Test
+    fun scurriusIsTheFirstBoss() {
+        val scurrius = BossTarget.SCURRIUS
+        assertTrue(BossReadiness.levelsReady(bot(50, combat = 61, defence = 45), scurrius, true))
+        assertFalse(BossReadiness.levelsReady(bot(49, combat = 61, defence = 45), scurrius, true))
+        assertFalse(BossReadiness.levelsReady(bot(50, combat = 61, defence = 45), scurrius, false))
+        assertTrue(BossReadiness.levelsReady(bot(65, combat = 78, defence = 55), scurrius, false))
+        assertFalse(BossReadiness.levelsReady(bot(64, combat = 78, defence = 55), scurrius, false))
+        for (target in BossTarget.entries - scurrius) {
+            assertFalse(BossReadiness.levelsReady(bot(64, combat = 78, defence = 55), target, true), "$target")
+        }
+    }
+
+    @Test
     fun magicTakesTenLevelsMore() {
         assertTrue(BossReadiness.levelsReady(bot(65), BossTarget.MOLE, true, BotGearPurpose.RANGED))
         assertFalse(BossReadiness.levelsReady(bot(74), BossTarget.MOLE, true, BotGearPurpose.MAGIC))
@@ -77,10 +90,11 @@ class BossReadinessTest {
     }
 
     @Test
-    fun onlyTheMoleIsFoughtAlone() {
+    fun onlyTheMoleAndScurriusAreFoughtAlone() {
+        val alone = setOf(BossTarget.MOLE, BossTarget.SCURRIUS)
         val strongest = bot(99, prayer = 99, combat = 126)
         for (target in BossTarget.entries) {
-            assertEquals(target == BossTarget.MOLE, BossReadiness.levelsReady(strongest, target, false)) { "$target" }
+            assertEquals(target in alone, BossReadiness.levelsReady(strongest, target, false)) { "$target" }
             assertTrue(BossReadiness.levelsReady(strongest, target, true)) { "$target" }
         }
     }
@@ -146,7 +160,7 @@ class BossReadinessTest {
             .take(100).toSet()
         assertTrue(phrases.size > 1)
         val banks = listOf(SubZone.FALADOR_EAST_BANK, SubZone.EDGEVILLE_MAIN, SubZone.HOME,
-            SubZone.AL_KHARID_BANK)
+            SubZone.AL_KHARID_BANK, SubZone.VARROCK_EAST_BANK)
         for (phrase in phrases) for (target in BossTarget.entries) for (bank in banks) {
             val text = BossOutingSpeechPool.yellText(phrase, target, bank)
             assertTrue(WorldYell.isValid(text)) { text }

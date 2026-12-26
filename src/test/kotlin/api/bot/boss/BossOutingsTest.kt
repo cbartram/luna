@@ -193,7 +193,9 @@ class BossOutingsTest {
     fun aFightOutlastsTheLossOfOneMember() {
         for (target in BossTarget.entries) for (confidence in listOf(0.0, 0.5, 1.0)) {
             val wanted = BossReadiness.fightCompanions(bot("member", confidence), target)
-            assertTrue(wanted in 1 until target.companions) { "$target at $confidence wants $wanted" }
+            // The last one holds out against Scurrius until the others are back.
+            val least = if (target == BossTarget.SCURRIUS) 0 else 1
+            assertTrue(wanted in least until target.companions) { "$target at $confidence wants $wanted" }
         }
     }
 

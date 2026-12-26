@@ -384,10 +384,15 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
                 }
             }
             if (camps.isEmpty()) continue
-            // The Queen's native entrance, supplies and form transition are one dedicated outing.
-            var selected = if (SubZone.KALPHITE_QUEEN in camps) {
-                mapOf(SubZone.KALPHITE_QUEEN to camps.getValue(SubZone.KALPHITE_QUEEN))
-            } else camps
+            // The Queen's native entrance, supplies and form transition are one dedicated outing. So is the lair of
+            // Scurrius, where bots that can fight him alone go now and then instead of to ordinary rats.
+            var selected = when {
+                SubZone.KALPHITE_QUEEN in camps ->
+                    mapOf(SubZone.KALPHITE_QUEEN to camps.getValue(SubZone.KALPHITE_QUEEN))
+                SubZone.SCURRIUS_LAIR in camps && (camps.size == 1 || rand(0.25)) ->
+                    mapOf(SubZone.SCURRIUS_LAIR to camps.getValue(SubZone.SCURRIUS_LAIR))
+                else -> camps - SubZone.SCURRIUS_LAIR
+            }
             // Rock crabs sit disguised as rocks, so they need a script that waits for them to wake. The ordinary
             // script trains at the task's other camps, if it has any.
             val crabCamps = selected.filter { (zone, targets) ->

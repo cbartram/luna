@@ -225,7 +225,7 @@ class BotIndexTest {
         assertEquals(BossFloorSnapshot("Hitpoints", 90, 1, 1), hitpoints)
         assertEquals(CloseBotSnapshot("weak", 40), mole.closest.first())
         assertEquals(listOf("weak", "new"), mole.closest.map { it.bot })
-        assertEquals(5, snapshot.trips.size)
+        assertEquals(7, snapshot.trips.size)
     }
 
     @Test fun saveOfAnOfflineBotFillsItsPage() {

@@ -10,8 +10,10 @@ import io.luna.game.model.Position
 import io.luna.game.model.chunk.ChunkUpdatableView
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
+import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.block.Animation.AnimationPriority
+import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.game.model.path.route.RouteStrategy
 import io.luna.util.parser.impl.ImportedNpcs
 
@@ -38,9 +40,8 @@ class ScurriusFight(val boss: Npc) {
         /**
          * Ticks he fights before he goes back to eat, and before he calls rats again.
          */
-        const val EAT_AGAIN = 50
-        const val CALL_AGAIN = 50
-        const val RAGE_CALL_AGAIN = 15
+        const val EAT_AGAIN = 200
+        const val CALL_AGAIN = 200
 
         /**
          * Ticks he tries to get to a place, and without a step before he gives up.
@@ -82,6 +83,23 @@ class ScurriusFight(val boss: Npc) {
     }
 
     private val life = boss.spawnCount
+
+    /**
+     * How strong he is now.
+     */
+    var strength = Scurrius.Strength.ALONE
+        private set
+
+    /**
+     * The style of his last attack that players can pray against.
+     */
+    var style = CombatDamageType.MELEE
+        private set
+
+    /**
+     * The tiles of each stomp whose bricks have not landed yet.
+     */
+    private val falling = ArrayList<Set<Position>>()
 
     var phase = Phase.BRAWLING
         private set
@@ -129,11 +147,13 @@ class ScurriusFight(val boss: Npc) {
         if (!boss.isAlive || boss.state != EntityState.ACTIVE) {
             return true
         }
-        empty = if (Scurrius.players().isEmpty()) empty + 1 else 0
+        val players = Scurrius.players().size
+        empty = if (players == 0) empty + 1 else 0
         if (empty >= EMPTY_TICKS) {
             recover()
             return false
         }
+        grow(players)
         if (untilEating > 0) untilEating--
         if (untilCall > 0) untilCall--
 
@@ -153,6 +173,32 @@ class ScurriusFight(val boss: Npc) {
         }
         return true
     }
+
+    /**
+     * Makes him strong enough for [players] players. The damage that he has taken stays, so he can leave his rage again.
+     */
+    private fun grow(players: Int) {
+        val wanted = Scurrius.Strength.of(players)
+        if (wanted <= strength) {
+            return
+        }
+        strength = wanted
+        boss.setTotalHealth(wanted.hitpoints)
+        val attack = boss.skill(Skill.ATTACK)
+        attack.staticLevel = wanted.attack
+        attack.level = wanted.attack
+        if (phase.isLast && boss.health * 100 > boss.totalHealth * Scurrius.RAGE_PERCENT) {
+            boss.navigator.cancel()
+            boss.walking.clear()
+            rageCalls = 0
+            brawl()
+        }
+    }
+
+    /**
+     * Returns the tiles that bricks are about to fall on.
+     */
+    fun shadows(): Set<Position> = falling.flatMapTo(HashSet()) { it }
 
     /**
      * Whether he has come back to another life since.
@@ -224,6 +270,7 @@ class ScurriusFight(val boss: Npc) {
     }
 
     private fun brawl() {
+        style = CombatDamageType.MELEE
         untilEating = EAT_AGAIN
         start(Phase.BRAWLING)
     }
@@ -250,9 +297,10 @@ class ScurriusFight(val boss: Npc) {
     }
 
     /**
-     * Called when he has made his next attack.
+     * Called when he has made an attack of [kind].
      */
-    fun onAttack() {
+    fun onAttack(kind: ScurriusAttack.Kind) {
+        kind.style?.let { style = it }
         if (phase == Phase.EATING) {
             untilBite = BITE_AFTER_ATTACK
         }
@@ -268,7 +316,8 @@ class ScurriusFight(val boss: Npc) {
 
     private fun mayCall(): Boolean {
         val hungry = boss.health * 100 <= boss.totalHealth * Scurrius.HUNGRY_PERCENT
-        return hungry && untilCall == 0 && Scurrius.ratPlaces().size + Scurrius.RATS_PER_CALL <= Scurrius.MOST_RATS &&
+        return hungry && untilCall == 0 &&
+            Scurrius.ratPlaces().size <= (Scurrius.MOST_CALLS_ALIVE - 1) * strength.rats &&
             (!phase.isLast || rageCalls < Scurrius.RAGE_CALLS)
     }
 
@@ -278,12 +327,10 @@ class ScurriusFight(val boss: Npc) {
     fun callRats() {
         if (phase == Phase.RAGING) {
             rageCalls++
-            untilCall = RAGE_CALL_AGAIN
-        } else {
-            untilCall = CALL_AGAIN
         }
+        untilCall = CALL_AGAIN
         val players = Scurrius.players()
-        for (tile in Scurrius.ratTiles(boss.position, Scurrius.ratPlaces(), Scurrius.RATS_PER_CALL, rand())) {
+        for (tile in Scurrius.ratTiles(boss.position, Scurrius.ratPlaces(), strength.rats, rand())) {
             val rat = Rat(boss, tile)
             rat.combat.retreatPolicy = RetreatPolicy.NONE
             if (Scurrius.addRat(rat)) {
@@ -300,7 +347,9 @@ class ScurriusFight(val boss: Npc) {
         for (tile in tiles) {
             LocalGraphic(boss.context, ScurriusAttack.BRICKS, 0, 0, tile, ChunkUpdatableView.globalView()).display()
         }
+        falling += tiles
         boss.world.scheduleOnce(Scurrius.BRICK_TICKS) {
+            falling.remove(tiles)
             if (isFighting()) {
                 Scurrius.players().filter { it.position in tiles }.forEach { attack.hitWithBrick(it) }
             }
@@ -319,7 +368,7 @@ class ScurriusFight(val boss: Npc) {
         boss.combat.target = null
         boss.combat.damageStack.clear()
         boss.status.remove(StatusEffectType.POISONED)
-        boss.health = boss.totalHealth
+        boss.resetLevels()
         boss.setRouteStrategy(RouteStrategy.NORMAL)
         boss.navigator.navigate(boss.basePosition, false)
     }

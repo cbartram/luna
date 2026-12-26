@@ -96,6 +96,11 @@ public class Npc extends Mob {
     private int spawnCount;
 
     /**
+     * The maximum health in this life if a script changed it, or {@code -1} for the one of the combat definition.
+     */
+    private int totalHealth = -1;
+
+    /**
      * The human sessions that currently have this NPC in their local view.
      * <p>
      * The concurrent view stores session handles, so observing this NPC cannot keep a logged-out player alive.
@@ -193,7 +198,31 @@ public class Npc extends Mob {
 
     @Override
     public int getTotalHealth() {
-        return combatDefinition.map(NpcCombatDefinition::getHitpoints).orElse(-1);
+        return totalHealth > 0 ? totalHealth : combatDefinition.map(NpcCombatDefinition::getHitpoints).orElse(-1);
+    }
+
+    /**
+     * Changes the maximum health of this NPC until it respawns, transforms or gets its levels back. The damage that it
+     * has taken stays, but does not kill it. A dead NPC is left alone.
+     *
+     * @param newTotal The new maximum health.
+     */
+    public void setTotalHealth(int newTotal) {
+        checkArgument(newTotal > 0, "The maximum health must be above 0.");
+        if (getHealth() <= 0) {
+            return;
+        }
+        int taken = Math.max(0, getTotalHealth() - getHealth());
+        totalHealth = newTotal;
+        skill(Skill.HITPOINTS).setStaticLevel(newTotal);
+        setHealth(Math.max(1, newTotal - taken));
+    }
+
+    /**
+     * Gives this NPC the levels and the maximum health of its combat definition again, at full health.
+     */
+    public void resetLevels() {
+        setSkills();
     }
 
     /**
@@ -396,6 +425,7 @@ public class Npc extends Mob {
      * Updates combat base levels while allowing reversible forms to retain current damage, boosts and drains.
      */
     private void setSkills(boolean resetCurrentLevels) {
+        totalHealth = -1;
         // Set the attack, strength, defence, ranged, and magic levels.
         combatDefinition.ifPresent(def -> {
             Skill attack = skill(Skill.ATTACK);

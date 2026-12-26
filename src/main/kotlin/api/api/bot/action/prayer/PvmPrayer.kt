@@ -340,6 +340,8 @@ class PvmPrayer(private val bot: Bot, private val boosts: () -> Boolean = { true
             knownStyle = (if (habit.knowsStyles) MonsterStyles.usualStyle(strongest) else null)
                 ?: bot.monsterMemory.usualStyle(strongest)
         }
+        // What such a monster does next can be seen, so there is nothing to remember or to guess from the last hit.
+        fight.opponents.firstOrNull { MonsterStyles.changesStyle(it) }?.let { knownStyle = MonsterStyles.usualStyle(it) }
         val hit = lastHit(fight)
         val style = knownStyle ?: hit?.type ?: return null
         if (readStyle == null || hit !== readHit || style != readFrom) {

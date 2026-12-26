@@ -40,7 +40,7 @@ object ScurriusLair {
     /**
      * Returns the numbers of the bars into the lair.
      */
-    fun bars(): List<Int> = find("Broken bars", 0, "Climb-through (normal)")
+    fun bars(): List<Int> = find("Broken bars", 0, "Climb-through")
 
     /**
      * Returns the numbers of the water out of the lair.
@@ -53,7 +53,7 @@ object ScurriusLair {
     fun foodPiles(): List<Int> = find("Food Pile", 0, "Eat")
 
     private fun find(name: String, option: Int, text: String) = GameObjectDefinition.ALL.filterNotNull()
-        .filter { it.name == name && it.hasAction(option, text) }.map { it.id() }
+        .filter { it.name == name && it.actions.getOrNull(option)?.startsWith(text) == true }.map { it.id() }
 
     /**
      * Moves [plr] from the sewers into the lair.

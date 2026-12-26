@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.bot.bank.BankFood
 import api.bot.isRealBot
 import api.predef.hitpoints
+import game.combat.npcHooks.scurrius.Scurrius
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.bot.Bot
@@ -42,7 +43,7 @@ object BossEncounterLearning {
      * @author lare96
      */
     class Progress {
-        var memories = Array(4) { Memory() }
+        var memories = Array(BossTarget.entries.size) { Memory() }
     }
 
     private val Bot.bossExperience by Attr.obj { Progress() }.persist("boss_encounter_learning_v1")
@@ -55,6 +56,7 @@ object BossEncounterLearning {
         50 -> BossTarget.KBD
         3200 -> BossTarget.CHAOS_ELEMENTAL
         1158, 1160, 3835, 3836 -> BossTarget.KALPHITE_QUEEN
+        Scurrius.ID -> BossTarget.SCURRIUS
         else -> null
     }
 
@@ -63,7 +65,11 @@ object BossEncounterLearning {
      */
     internal fun memory(bot: Bot, target: BossTarget): Memory {
         val progress = bot.bossExperience
-        if (progress.memories.size != 4) progress.memories = Array(4) { Memory() }
+        // A save from before a boss was added has a shorter list, whose bosses keep their places.
+        if (progress.memories.size != BossTarget.entries.size) {
+            val saved = progress.memories
+            progress.memories = Array(BossTarget.entries.size) { saved.getOrNull(it) ?: Memory() }
+        }
         return progress.memories[target.ordinal]
     }
 
@@ -126,6 +132,7 @@ object BossEncounterLearning {
             BossTarget.KBD -> 25
             BossTarget.CHAOS_ELEMENTAL -> 28
             BossTarget.KALPHITE_QUEEN -> 31
+            BossTarget.SCURRIUS -> Scurrius.BRICK_DAMAGE.last
         })
         val poison = bot.status.isPoisoned() && !bot.status.isAntiPoison()
         val reserve = maxOf(maximum + if (poison) 10 else 4, bot.hitpoints.staticLevel / 5)

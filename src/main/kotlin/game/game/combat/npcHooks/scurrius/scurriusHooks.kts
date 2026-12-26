@@ -1,10 +1,13 @@
 package game.combat.npcHooks.scurrius
 
+import api.bot.action.prayer.MonsterStyles
 import api.combat.npc.NpcCombatHandler.combat
 import engine.combat.prayer.CombatPrayer
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.combat.damage.CombatDamageRequest
 import io.luna.game.model.mob.combat.damage.CombatDamageType
+
+MonsterStyles.watch(Scurrius.ID) { Scurrius.style(it) }
 
 combat(Scurrius.ID) {
     damageExperienceMultiplier = Scurrius.EXPERIENCE

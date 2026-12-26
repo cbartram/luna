@@ -18,5 +18,6 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
     MOLE(SubZone.GIANT_MOLE_LAIR, 100, 65, 3, setOf("Giant Mole")),
     KBD(SubZone.KBD_LAIR, null, 80, 3, setOf("King black dragon")),
     CHAOS_ELEMENTAL(SubZone.CHAOS_ELEMENTAL_WILDERNESS, null, 80, 3, setOf("Chaos Elemental")),
-    KALPHITE_QUEEN(SubZone.KALPHITE_QUEEN, null, 95, 4, setOf("Kalphite Queen"))
+    KALPHITE_QUEEN(SubZone.KALPHITE_QUEEN, null, 95, 4, setOf("Kalphite Queen")),
+    SCURRIUS(SubZone.SCURRIUS_LAIR, 75, 45, 2, setOf("Scurrius"))
 }

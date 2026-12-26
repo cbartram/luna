@@ -27,6 +27,7 @@ internal interface BossFight {
             SubZone.GIANT_MOLE_LAIR in zones -> GiantMoleFight(bot, group)
             SubZone.CHAOS_ELEMENTAL_WILDERNESS in zones -> ChaosElementalFight(bot, group)
             SubZone.KBD_LAIR in zones -> KingBlackDragonFight(bot, group)
+            SubZone.SCURRIUS_LAIR in zones -> ScurriusBotFight(bot, group)
             else -> null
         }
     }
@@ -80,6 +81,15 @@ internal interface BossFight {
      * Whether [focus] is the boss while nobody can fight it for a moment. The bot waits and keeps it as its target.
      */
     fun isAway(focus: Npc?): Boolean = false
+
+    /**
+     * Does what the fight asks for at this moment besides attacking the boss, such as getting out of the way of
+     * something. The bot goes on with the boss afterwards.
+     *
+     * @param allowed Whether the bot may still act.
+     * @return Whether there was something to do.
+     */
+    suspend fun react(allowed: () -> Boolean): Boolean = false
 
     /**
      * Whether the bot carries the tools that the fight can't go on without.

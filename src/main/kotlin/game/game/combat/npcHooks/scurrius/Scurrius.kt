@@ -7,25 +7,28 @@ import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.util.parser.impl.ImportedNpcs
 import java.util.Random
 
 /**
- * Scurrius, the rat king in the shared lair at the end of the Varrock Sewers.
+ * Scurrius, the rat king in the lair at the end of the Varrock Sewers.
  *
  * He fights in three phases. Until he is down to [HUNGRY_PERCENT] of his hitpoints he swipes with his tail and makes
  * bricks fall now and then. Below that he goes to a pile of food again and again, where he heals and attacks from afar.
  * From [RAGE_PERCENT] on he stays in the middle of the lair and only attacks from afar, faster than before.
  *
- * The numbers are those of the Old School Wiki. It has none for how often he goes to eat or calls rats, for how many
- * bricks fall, and for how fast his projectiles fly, so those are estimates.
+ * He is meant as a first boss, whom three bots of about level 50 beat together and one of about level 65 alone. So he has
+ * the phases, the attacks and the defence of the Old School Wiki's version for one player, but grows with the number of
+ * players ([Strength]), hits less hard, and gives twice the experience. How often he eats, calls rats and stomps comes from
+ * a simulation of such fights.
  *
  * @author cbartram
  */
 object Scurrius {
 
     /**
-     * The one of the shared lair. The Old School game has a weaker one for private lairs.
+     * The one of the shared lair in the Old School game, which has a weaker one for private lairs.
      */
     val ID = ImportedNpcs.npc(7221)
 
@@ -37,14 +40,36 @@ object Scurrius {
     const val HUNGRY_PERCENT = 80
     const val RAGE_PERCENT = 30
 
-    const val TAIL_MAX_HIT = 13
-    const val BOLT_MAX_HIT = 14
-    const val FUR_MAX_HIT = 13
+    /**
+     * How strong he is against some number of players. He gets stronger when more of them come in, and never weaker until
+     * the lair has been empty or he is back from his death.
+     *
+     * @property players The number of players from which on he is this strong.
+     * @property attack His Attack level, which decides how often his tail hits.
+     * @property tail The highest hit of his tail.
+     * @property bolt The highest hit of his bolts.
+     * @property fur The highest hit of his fur.
+     * @property rats How many rats he calls at once.
+     */
+    enum class Strength(val players: Int, val hitpoints: Int, val attack: Int, val tail: Int, val bolt: Int,
+                        val fur: Int, val rats: Int) {
+        ALONE(1, 500, 20, 6, 6, 6, 2),
+        PAIR(2, 750, 30, 7, 7, 7, 3),
+        GROUP(3, 1000, 40, 8, 8, 8, 4);
+
+        companion object {
+
+            /**
+             * Returns how strong he is against [players] players.
+             */
+            fun of(players: Int): Strength = values().lastOrNull { players >= it.players } ?: ALONE
+        }
+    }
 
     /**
      * What a player takes who still stands where a brick comes down. No prayer helps against it.
      */
-    val BRICK_DAMAGE = 15..24
+    val BRICK_DAMAGE = 12..18
 
     /**
      * The bricks that fall on random tiles, besides the one on every player.
@@ -66,12 +91,10 @@ object Scurrius {
      */
     val HEALS = listOf(5, 10)
 
-    const val RATS_PER_CALL = 6
-
     /**
-     * He does not call for more rats while that would make more than this.
+     * He does not call for more rats while that would make more than this many calls.
      */
-    const val MOST_RATS = 18
+    const val MOST_CALLS_ALIVE = 3
 
     /**
      * How often he calls for rats once he rages.
@@ -88,7 +111,7 @@ object Scurrius {
     /**
      * What damage to him is worth in experience, compared with other monsters.
      */
-    const val EXPERIENCE = 1.425
+    const val EXPERIENCE = 2.0
 
     /**
      * Where he stands in the middle of the lair. Places of his are the south western of his nine tiles.
@@ -144,6 +167,16 @@ object Scurrius {
         }
         return fight
     }
+
+    /**
+     * Returns the style of what [boss] last sent at somebody, as every player can see, or melee while he uses his tail.
+     */
+    fun style(boss: Npc): CombatDamageType = fights[boss]?.style ?: CombatDamageType.MELEE
+
+    /**
+     * Returns the tiles that bricks are about to fall on.
+     */
+    fun shadows(): Set<Position> = fights.values.flatMapTo(HashSet()) { it.shadows() }
 
     /**
      * Returns the places of his living rats.

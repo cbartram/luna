@@ -20,6 +20,7 @@ internal object BossFood {
         BossTarget.KBD -> if (group) BankFood.Budget(8, 180) else BankFood.Budget(12, 252)
         BossTarget.CHAOS_ELEMENTAL -> if (group) BankFood.Budget(10, 220) else BankFood.Budget(14, 280)
         BossTarget.KALPHITE_QUEEN -> if (group) BankFood.Budget(11, 240) else BankFood.Budget(14, 280)
+        BossTarget.SCURRIUS -> if (group) BankFood.Budget(7, 200) else BankFood.Budget(10, 210)
     }
 
     /**

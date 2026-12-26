@@ -30,6 +30,7 @@ object BossRecruitment : BotChatHandler {
             .minBy { bot.position.computeLongestDistance(it.inside) }
         BossTarget.CHAOS_ELEMENTAL -> SubZone.EDGEVILLE_MAIN
         BossTarget.KALPHITE_QUEEN -> SubZone.AL_KHARID_BANK
+        BossTarget.SCURRIUS -> SubZone.VARROCK_EAST_BANK
     }
 
     /**

@@ -59,7 +59,8 @@ internal class BossTripSupplies(private val bot: Bot) {
             listOf(Potion.PRAYER_POTION, Potion.SUPER_RESTORE).map(PotionFamily::forPotion)
         }
 
-        fun supports(target: BossTarget): Boolean = target == BossTarget.MOLE || target == BossTarget.KBD
+        fun supports(target: BossTarget): Boolean =
+            target == BossTarget.MOLE || target == BossTarget.KBD || target == BossTarget.SCURRIUS
 
         fun mayStart(bot: Bot, target: BossTarget): Boolean = supports(target) && bot.isRealBot() && !bot.isTemporary &&
             System.currentTimeMillis() >= (bot.attributes()[retryAt.attr][target] ?: 0L) &&
@@ -99,12 +100,16 @@ internal class BossTripSupplies(private val bot: Bot) {
         fun shopping() = allowed() && purchase.safe() && System.currentTimeMillis() < deadline
 
         if (!shopping()) return
-        val supplyIds = if (target == BossTarget.MOLE) listOf(GiantMoleTrip.SPADE, Firemaking.TINDERBOX) +
-            LightSource.entries.flatMap { listOf(it.lit, it.unlit) } else listOf(DRAGON_SHIELD) + BossReadiness.poisonCures
+        val supplyIds = when (target) {
+            BossTarget.MOLE -> listOf(GiantMoleTrip.SPADE, Firemaking.TINDERBOX) +
+                LightSource.entries.flatMap { listOf(it.lit, it.unlit) }
+            BossTarget.KBD -> listOf(DRAGON_SHIELD) + BossReadiness.poisonCures
+            else -> emptyList()
+        }
         bankNotes(notes(meals + supplyIds))
         if (target == BossTarget.MOLE) {
             prepareMoleTools(::shopping)
-        } else {
+        } else if (target == BossTarget.KBD) {
             buyOne(listOf(DRAGON_SHIELD), ::shopping)
             if (!bot.status.isAntiPoison() && BossReadiness.poisonCures.none { bot.totalItemAmount(it) > 0 }) {
                 buyOne(BossReadiness.poisonCures, ::shopping)

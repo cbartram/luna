@@ -27,6 +27,23 @@ object MonsterStyles {
     private val seen = HashMap<Int, IntArray>()
 
     /**
+     * What players can tell about the next attack of monsters that change their style during a fight, by NPC id.
+     */
+    private val changing = HashMap<Int, (Npc) -> CombatDamageType>()
+
+    /**
+     * Makes players watch monsters of the kind [id], which change their style. [style] tells it from what they see.
+     */
+    fun watch(id: Int, style: (Npc) -> CombatDamageType) {
+        changing[id] = style
+    }
+
+    /**
+     * Whether [npc] changes its style during a fight, in a way that players can see.
+     */
+    fun changesStyle(npc: Npc): Boolean = npc.id in changing
+
+    /**
      * Records that [npc] attacked a player with [style].
      */
     fun record(npc: Npc, style: CombatDamageType) {
@@ -37,6 +54,7 @@ object MonsterStyles {
      * Returns the style [npc] usually attacks with, or `null` if that isn't known yet.
      */
     fun usualStyle(npc: Npc): CombatDamageType? {
+        changing[npc.id]?.let { return it(npc) }
         if (NpcCombatHandler.usesStandardAttack(npc)) {
             return CombatDamageType.MELEE
         }

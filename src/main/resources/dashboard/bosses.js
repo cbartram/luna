@@ -16,6 +16,7 @@ const TRIPS = [
   {name: 'Barrows brothers', bosses: ['Dharok the Wretched', 'Ahrim the Blighted', 'Guthan the Infested',
     'Karil the Tainted', 'Torag the Corrupted', 'Verac the Defiled']},
   {name: 'TzTok-Jad', bosses: ['TzTok-Jad']},
+  {name: 'Scurrius', bosses: ['Scurrius']},
 ];
 
 /**

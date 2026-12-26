@@ -166,7 +166,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             Camp(SubZone.KBD_LAIR, 85, setOf("King black dragon"), true),
             Camp(SubZone.GIANT_MOLE_LAIR, 75, setOf("Giant Mole"), true),
             Camp(SubZone.CHAOS_ELEMENTAL_WILDERNESS, 95, setOf("Chaos Elemental"), true),
-            Camp(SubZone.KALPHITE_QUEEN, 110, setOf("Kalphite Queen"), true)
+            Camp(SubZone.KALPHITE_QUEEN, 110, setOf("Kalphite Queen"), true),
+            Camp(SubZone.SCURRIUS_LAIR, 75, setOf("Scurrius"), true)
         ) + hillGiantCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HILL_GIANT), true) } +
             hobgoblinCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HOBGOBLIN), true) }
 
@@ -262,7 +263,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             // Keep several adjacent tiers available so sessions distribute across camps instead of one top-level zone.
             // Optional boss outings and advanced camps retain the ordinary mid-game alternatives.
             val bosses = setOf(SubZone.KBD_LAIR, SubZone.KALPHITE_QUEEN, SubZone.GIANT_MOLE_LAIR,
-                SubZone.CHAOS_ELEMENTAL_WILDERNESS)
+                SubZone.CHAOS_ELEMENTAL_WILDERNESS, SubZone.SCURRIUS_LAIR)
             val ordinary = preferred.filter { it.zone !in bosses }.ifEmpty { preferred }
             // Advanced alternatives supplement the established mid-game camps rather than displacing them.
             val tierThreshold = minOf(75, ordinary.maxOfOrNull { it.minimum } ?: 3) - 25
@@ -489,7 +490,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                     magicOnly = magicOnly).also { if (training) it.trainingGoal = trainingGoal }
             }
             val dedicated = setOf(SubZone.KBD_LAIR, SubZone.KALPHITE_QUEEN, SubZone.GIANT_MOLE_LAIR,
-                SubZone.CHAOS_ELEMENTAL_WILDERNESS)
+                SubZone.CHAOS_ELEMENTAL_WILDERNESS, SubZone.SCURRIUS_LAIR)
             val selected = if (first in dedicated) groups.first()
                 else otherGroups.filter { it.first().zone !in dedicated }.take(4).flatten()
             if (selected.isEmpty()) return null
@@ -538,6 +539,14 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         }
         if (!training && rand(0.25)) {
             BossRecruitment.candidate(bot, duration)?.let {
+                bot.scriptStack.push(it)
+                return
+            }
+        }
+        // He gives twice the experience of other monsters, so bots that train go to him as well, in a party or alone.
+        if (training && !bot.findsDangerous(SubZone.SCURRIUS_LAIR) && rand(0.25)) {
+            BossRecruitment.hostScript(bot, BossTarget.SCURRIUS, duration)?.let {
+                it.trainingGoal = -1
                 bot.scriptStack.push(it)
                 return
             }

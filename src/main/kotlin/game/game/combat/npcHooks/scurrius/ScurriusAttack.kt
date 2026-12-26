@@ -35,10 +35,11 @@ class ScurriusAttack(private val fight: ScurriusFight, target: Mob, val kind: Ki
     /**
      * The attacks, with their Old School animations in general, while he eats and while he rages.
      */
-    enum class Kind(private val usual: List<Int>, private val eating: Int, private val raging: Int) {
-        TAIL(listOf(10692, 10693), -1, -1),
-        FUR(listOf(10694), 10695, 10694),
-        BOLT(listOf(10696), 10697, 10696),
+    enum class Kind(private val usual: List<Int>, private val eating: Int, private val raging: Int,
+                    val style: CombatDamageType? = null) {
+        TAIL(listOf(10692, 10693), -1, -1, CombatDamageType.MELEE),
+        FUR(listOf(10694), 10695, 10694, CombatDamageType.RANGED),
+        BOLT(listOf(10696), 10697, 10696, CombatDamageType.MAGIC),
         STOMP(listOf(10698), 10699, 10698),
         CALL(listOf(10700), 10703, 10701);
 
@@ -54,15 +55,19 @@ class ScurriusAttack(private val fight: ScurriusFight, target: Mob, val kind: Ki
         companion object {
 
             /**
+             * One of so many attacks is a stomp.
+             */
+            private const val STOMP_CHANCE = 12
+
+            /**
              * Returns what he attacks with next in [phase], apart from calls for rats.
              */
-            fun choose(phase: Phase, random: Random): Kind = when (phase) {
-                Phase.BRAWLING -> if (random.nextInt(6) == 0) STOMP else TAIL
-                Phase.RAGING -> if (random.nextInt(3) == 0) STOMP else fromAfar(random)
-                else -> if (random.nextInt(5) == 0) STOMP else fromAfar(random)
+            fun choose(phase: Phase, random: Random): Kind = when {
+                random.nextInt(STOMP_CHANCE) == 0 -> STOMP
+                phase == Phase.BRAWLING -> TAIL
+                random.nextBoolean() -> FUR
+                else -> BOLT
             }
-
-            private fun fromAfar(random: Random) = if (random.nextBoolean()) FUR else BOLT
         }
     }
 
@@ -99,7 +104,7 @@ class ScurriusAttack(private val fight: ScurriusFight, target: Mob, val kind: Ki
     }
 
     override fun calculateDamage(other: Mob): CombatDamage =
-        if (kind == Kind.TAIL) roll(other, CombatDamageType.MELEE, Scurrius.TAIL_MAX_HIT)
+        if (kind == Kind.TAIL) roll(other, CombatDamageType.MELEE, fight.strength.tail)
         else CombatDamageRequest.zero(attacker, other).resolve()
 
     override fun getNpcAttackSound() = when (kind) {
@@ -117,18 +122,18 @@ class ScurriusAttack(private val fight: ScurriusFight, target: Mob, val kind: Ki
         when (kind) {
             Kind.TAIL -> victim.combat.impacts.schedule(1, { if (canHit(victim)) land(nextDamage) }, {})
             Kind.FUR -> launch(FUR, FUR_LEAVES_AT, flight(phase)) {
-                land(FUR_HITS, CombatDamageType.RANGED, Scurrius.FUR_MAX_HIT)
+                land(FUR_HITS, CombatDamageType.RANGED, fight.strength.fur)
             }
             Kind.BOLT -> {
                 attacker.graphic(Graphic(if (phase == Phase.EATING) BOLT_LEAVES_EATING else BOLT_LEAVES))
                 launch(BOLT, BOLT_LEAVES_AT, flight(phase)) {
-                    land(BOLT_HITS, CombatDamageType.MAGIC, Scurrius.BOLT_MAX_HIT)
+                    land(BOLT_HITS, CombatDamageType.MAGIC, fight.strength.bolt)
                 }
             }
             Kind.STOMP -> fight.dropBricks(this)
             Kind.CALL -> fight.callRats()
         }
-        fight.onAttack()
+        fight.onAttack(kind)
     }
 
     /**

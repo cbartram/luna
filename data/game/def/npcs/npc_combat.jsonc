@@ -47466,8 +47466,8 @@
     "aggression": { "policy": "ALWAYS", "tolerance_minutes": -1, "hunt_range": 15, "line_of_sight": true },
     "poisonous": false,
     "immune_poison": false,
-    "hitpoints": 1500,
-    "maximum_hit": 13,
+    "hitpoints": 500,
+    "maximum_hit": 6,
     "attack_speed": 4,
     "attack_animation": 10692,
     "defence_animation": 10687,
@@ -47478,11 +47478,11 @@
     "magic_bonus": 150,
     "ranged_bonus": 150,
     "skills": [
-      300,
+      20,
       100,
-      100,
-      100,
-      100
+      60,
+      50,
+      50
     ],
     "bonuses": [
       20,

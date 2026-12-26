@@ -1,6 +1,7 @@
 package game.combat.npcHooks.scurrius
 
 import engine.bot.coordinator.skill.ScriptFixtures
+import game.combat.npcHooks.scurrius.Scurrius.Strength
 import game.combat.npcHooks.scurrius.ScurriusAttack.Kind
 import game.combat.npcHooks.scurrius.ScurriusFight.Phase
 import game.obj.entrances.ScurriusLair
@@ -63,6 +64,18 @@ class ScurriusTest {
     }
 
     @Test
+    fun heGrowsWithThePlayers() {
+        assertEquals(listOf(Strength.ALONE, Strength.ALONE, Strength.PAIR, Strength.GROUP, Strength.GROUP),
+                     listOf(0, 1, 2, 3, 9).map { Strength.of(it) })
+        assertEquals(listOf(500, 750, 1000), Strength.values().map { it.hitpoints })
+    }
+
+    @Test
+    fun onlyTheAttacksThatPrayersStopHaveAStyle() {
+        assertEquals(setOf(Kind.TAIL, Kind.FUR, Kind.BOLT), Kind.values().filter { it.style != null }.toSet())
+    }
+
+    @Test
     fun rageIsFaster() {
         assertEquals(4, ScurriusAttack.speed(Phase.BRAWLING))
         assertEquals(4, ScurriusAttack.speed(Phase.EATING))
@@ -82,10 +95,10 @@ class ScurriusTest {
     fun ratsHaveTilesOfTheirOwn() {
         repeat(100) {
             val boss = Scurrius.FoodPile.values().random().place
-            val living = Scurrius.ratTiles(boss, emptyList(), Scurrius.RATS_PER_CALL, random)
-            val called = Scurrius.ratTiles(boss, living, Scurrius.RATS_PER_CALL, random)
+            val living = Scurrius.ratTiles(boss, emptyList(), Scurrius.Strength.GROUP.rats, random)
+            val called = Scurrius.ratTiles(boss, living, Scurrius.Strength.GROUP.rats, random)
             val tiles = living + called
-            assertEquals(2 * Scurrius.RATS_PER_CALL, tiles.size)
+            assertEquals(2 * Scurrius.Strength.GROUP.rats, tiles.size)
             val taken = tiles.flatMap { rat -> body(rat, 2) } + body(boss, 3)
             assertEquals(taken.size, taken.toSet().size, "$boss $tiles")
             assertTrue(taken.all { it in Scurrius.FLOOR }, "$boss $tiles")

@@ -9,6 +9,8 @@ import game.player.Sound
 import game.player.command.CommandInput
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
+import io.luna.game.model.mob.interact.InteractionPolicy
+import io.luna.game.model.mob.interact.InteractionType
 
 /**
  * What players get from the piles of food in the lair of [Scurrius]: all of their hitpoints, once in a while. The wait is
@@ -22,6 +24,12 @@ object FoodPileMeal {
      * How long players wait between two meals, in milliseconds.
      */
     const val COOLDOWN = 5 * 60_000L
+
+    /**
+     * How close players have to be. A pile is four objects in a square, and the ones at its back can only be reached over
+     * those at its front.
+     */
+    val REACH = InteractionPolicy(InteractionType.DISTANCE, 2)
 
     private val EAT = Animation(829)
 
@@ -38,6 +46,11 @@ object FoodPileMeal {
         val elapsed = now - last
         return if (elapsed in 0 until COOLDOWN) COOLDOWN - elapsed else 0
     }
+
+    /**
+     * Whether [plr] can eat from a pile now, as far as the wait goes.
+     */
+    fun ready(plr: Player): Boolean = wait(plr.lastPileMeal, System.currentTimeMillis()) == 0L
 
     /**
      * Lets [plr] eat from a pile. A player who has all hitpoints keeps the meal for later.
