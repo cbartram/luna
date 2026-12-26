@@ -9,9 +9,9 @@ import io.luna.game.model.mob.Player
 /**
  * An [Action] that handles prayer-point drain while any [CombatPrayer] is active.
  *
- * Uses the five-tick timer from Lost City's 377 prayer script, converting combined drain into whole points
- * while [CombatPrayerSet] retains the remainder. Turning off the last prayer cancels this timer immediately.
- * The drain is soft, not normal: combat keeps running behind an open window, so the drain must too.
+ * Runs every tick and takes the points that [CombatPrayerSet.drain] returns. Turning off the last prayer cancels
+ * this action immediately. The drain is soft, not normal: combat keeps running behind an open window, so the drain
+ * must too.
  *
  * If the player reaches 0 prayer points, it plays the appropriate sound/message and deactivates all prayers.
  *
@@ -19,33 +19,11 @@ import io.luna.game.model.mob.Player
  */
 class CombatPrayerDrainAction(private val plr: Player) : Action<Player>(plr, ActionType.SOFT, true, 1) {
 
-    /**
-     * Prayer timer constants.
-     *
-     * @author lare96
-     */
-    companion object {
-
-        /**
-         * The interval between prayer drain executions, in game ticks.
-         */
-        const val DRAIN_INTERVAL = 5
-    }
-
-    /**
-     * The next due world tick.
-     */
-    private var nextDrain = world.currentTick + DRAIN_INTERVAL
-
     override fun run(): Boolean {
         val prayerSet = plr.combat.prayers
         if (prayerSet.active.isEmpty()) {
             return true
         }
-        if (world.currentTick < nextDrain) {
-            return false
-        }
-        nextDrain = world.currentTick + DRAIN_INTERVAL
         val points = prayerSet.drain()
         if (points > 0) {
             plr.prayer.level = (plr.prayer.level - points).coerceAtLeast(0)

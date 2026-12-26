@@ -8,7 +8,7 @@ import io.luna.game.model.mob.PrayerIcon
 /**
  * An enum representing combat prayers.
  *
- * @property drain The drain units accrued per game tick while active, combined by the shared prayer timer.
+ * @property drain The drain units accrued per game tick while active, added to the drain counter.
  * @author lare96
  */
 enum class CombatPrayer(val level: Int,

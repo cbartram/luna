@@ -32,6 +32,7 @@ class PostDeathReceiver(val receiver: DeathHookReceiver<*>) {
         val victim = receiver.victim
         if (victim is Player) {
             victim.combat.prayers.deactivateAll()
+            victim.combat.prayers.resetDrain()
             victim.combat.magic.selectedSpell = io.luna.game.model.def.CombatSpellDefinition.NONE
             victim.combat.target = null
             victim.combat.autoRetaliateTarget = null

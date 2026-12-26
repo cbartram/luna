@@ -17,14 +17,14 @@ import java.util.EnumSet
  * This class is responsible for:
  * - Toggling prayers on/off (including mutual exclusion via [CombatPrayer.group]).
  * - Driving client state (varps, head icons, sounds/messages) for [Player]s.
- * - Accumulating the combined drain of active prayers, retaining the remainder between timer executions.
+ * - Adding the combined drain of active prayers to the drain counter each tick.
  *
  * @author lare96
  */
 class CombatPrayerSet(private val player: Player) {
 
     /**
-     * The active prayers, changed only through activation and deactivation so their timer stays in sync.
+     * The active prayers, changed only through activation and deactivation so the drain action stays in sync.
      */
     private val activePrayers = EnumSet.noneOf(CombatPrayer::class.java)
 
@@ -34,7 +34,12 @@ class CombatPrayerSet(private val player: Player) {
     val active: Set<CombatPrayer> = Collections.unmodifiableSet(activePrayers)
 
     /**
-     * Accrued drain not yet converted into a whole prayer point. Ordinary toggles preserve this remainder.
+     * The world tick on which each prayer was last turned on, indexed by ordinal.
+     */
+    private val activatedAt = LongArray(CombatPrayer.VALUES.size)
+
+    /**
+     * Drain not yet taken as prayer points. Turning prayers off keeps it, only [resetDrain] clears it.
      */
     private var drainCounter = 0
 
@@ -50,8 +55,7 @@ class CombatPrayerSet(private val player: Player) {
      * If [prayer] is already active, this method toggles it off (non-silently).
      * Requirements are checked before replacing prayers in the same group, so rejected upgrades preserve the active
      * prayer. The dragon scimitar status restricts protection prayers only.
-     * A valid replacement becomes active before conflicting prayers are removed, preserving the shared drain timer
-     * and its due tick. Repeated switches within a group therefore cannot postpone prayer drain.
+     * A valid replacement becomes active before conflicting prayers are removed, so the drain action keeps running.
      */
     fun activate(prayer: CombatPrayer) {
 
@@ -81,8 +85,9 @@ class CombatPrayerSet(private val player: Player) {
             player.sendMessage("Use an altar to recharge your Prayer points.")
             return
         }
-        // Keep the set nonempty during a group switch so deactivation cannot cancel the existing drain timer.
+        // Keep the set nonempty during a group switch so deactivation cannot cancel the drain action.
         activePrayers.add(prayer)
+        activatedAt[prayer.ordinal] = player.world.currentTick
         if (prayer.group != null) {
             for (otherPrayer in prayer.group.getPrayers()) {
                 if (otherPrayer != prayer) {
@@ -96,7 +101,7 @@ class CombatPrayerSet(private val player: Player) {
             player.prayerIcon = prayer.icon
         }
 
-        // Start the shared drain timer if needed.
+        // Start the shared drain action if needed.
         if (!player.actions.contains(CombatPrayerDrainAction::class)) {
             player.submitAction(CombatPrayerDrainAction(player))
         }
@@ -173,7 +178,7 @@ class CombatPrayerSet(private val player: Player) {
     /**
      * Deactivates all prayers for this set.
      *
-     * This also clears all prayer varps, the drain remainder and timer, and any active head icon.
+     * This also clears all prayer varps, the drain action, and any active head icon. The drain counter is kept.
      * Recovery clocks controlled by active rapid prayers restart at their normal intervals.
      */
     fun deactivateAll() {
@@ -182,7 +187,6 @@ class CombatPrayerSet(private val player: Player) {
         val rapidHeal = isActive(CombatPrayer.RAPID_HEAL)
         val rapidRestore = isActive(CombatPrayer.RAPID_RESTORE)
         activePrayers.clear()
-        drainCounter = 0
         if (rapidHeal) restartRecovery(CombatPrayer.RAPID_HEAL)
         if (rapidRestore) restartRecovery(CombatPrayer.RAPID_RESTORE)
         player.actions.first(CombatPrayerDrainAction::class.java)?.interrupt()
@@ -194,23 +198,38 @@ class CombatPrayerSet(private val player: Player) {
     fun isActive(prayer: CombatPrayer): Boolean = active.contains(prayer)
 
     /**
-     * Accumulates five ticks of combined prayer drain and returns the whole points to deduct.
+     * Adds one tick of drain to the drain counter and returns the whole prayer points to deduct.
      *
-     * Matches the shared timer in Lost City's 377 prayer script. The remainder survives ordinary toggles, and
-     * resistance is read each time so equipment changes take effect on the next drain. Integer arithmetic avoids
-     * rounding each prayer's interval down to a whole number of ticks.
+     * A prayer counts from the tick after it was turned on, so one that is turned off and on again within every tick
+     * never drains. A point is taken each time the counter passes the resistance, which is read each time so that
+     * equipment changes take effect at once.
      *
-     * @return The number of prayer points consumed by this timer execution.
+     * @return The number of prayer points consumed on this tick.
      */
     internal fun drain(): Int {
-        if (activePrayers.isEmpty()) {
+        val now = player.world.currentTick
+        var effect = 0
+        for (prayer in activePrayers) {
+            if (activatedAt[prayer.ordinal] < now) {
+                effect += prayer.drain
+            }
+        }
+        drainCounter += effect
+        // The resistance is never below its base, so the equipment is only read once the counter passes that.
+        if (effect == 0 || drainCounter <= CombatPrayer.BASE_RESISTANCE) {
             return 0
         }
-        drainCounter += activePrayers.sumOf { it.drain } * CombatPrayerDrainAction.DRAIN_INTERVAL
         val resistance = computeResistance()
-        val points = drainCounter / resistance
-        drainCounter %= resistance
+        val points = (drainCounter - 1) / resistance
+        drainCounter -= points * resistance
         return points
+    }
+
+    /**
+     * Empties the drain counter, as a death does.
+     */
+    fun resetDrain() {
+        drainCounter = 0
     }
 
     /**
