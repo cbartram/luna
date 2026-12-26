@@ -12,6 +12,8 @@ import io.luna.game.event.impl.NpcClickEvent.AttackNpcEvent;
 import io.luna.game.event.impl.PlayerClickEvent.PlayerFirstClickEvent;
 import io.luna.game.event.impl.UseSpellEvent.MagicOnNpcEvent;
 import io.luna.game.event.impl.UseSpellEvent.MagicOnPlayerEvent;
+import io.luna.game.model.def.CombatSpellDefinition;
+import io.luna.game.event.impl.UseSpellEvent;
 import io.luna.game.model.Direction;
 import io.luna.game.model.Entity;
 import io.luna.game.model.EntityState;
@@ -211,7 +213,7 @@ public final class InteractionAction extends Action<Player> {
     @Override
     public void onSubmit() {
         try {
-            if (event instanceof AttackNpcEvent) {
+            if (event instanceof AttackNpcEvent || isCombatCast()) {
                 // The client queued its route before this click. A chase that no longer owns the navigation leaves that
                 // route, and its Ctrl click speed, in place when it is interrupted.
                 mob.getNavigator().cancel();
@@ -320,11 +322,20 @@ public final class InteractionAction extends Action<Player> {
         if (listeners.isEmpty()) {
             return true;
         }
-        if (npcAttack && isAttackPrepared()) {
-            // CombatAction follows the NPC from here, starting on the route the client has already queued.
+        boolean combatCast = isCombatCast();
+        if (combatCast && target instanceof Player) {
+            // A client route can end at a moving player's old tile.
+            mob.getWalking().clear();
+        }
+        if (combatCast || npcAttack && isAttackPrepared()) {
+            // CombatAction follows the target from here, starting on the route the client has already queued.
             List<InteractionActionListener> remaining = new ArrayList<>(listeners);
             listeners.clear();
             remaining.forEach(listener -> executeListener(listener, this));
+            if (combatCast && mob.getCombat().getTarget() != target) {
+                // The attack was refused, so nothing takes the client's route towards the target over.
+                mob.getWalking().clear();
+            }
             return true;
         }
         if (!mob.getWalking().isEmpty()) {
@@ -356,6 +367,21 @@ public final class InteractionAction extends Action<Player> {
         var attack = mob.getCombat().getFirstAttack();
         return attack != null && attack.getVictim() == target && target instanceof Npc npc &&
                 npc.getCombat().isAttackable();
+    }
+
+    /**
+     * Determines whether this interaction casts a combat spell from the player's spellbook on a target that can be
+     * attacked. Its listeners prepare the attack, so they run without waiting for reach.
+     */
+    private boolean isCombatCast() {
+        boolean onNpc = event instanceof MagicOnNpcEvent;
+        if (!onNpc && !(event instanceof MagicOnPlayerEvent)) {
+            return false;
+        }
+        CombatSpellDefinition spell =
+                CombatSpellDefinition.ALL.get(((UseSpellEvent) event).getSpellId()).orElse(null);
+        return spell != null && spell.getSpellbook() == mob.getSpellbook() && target instanceof Mob victim &&
+                victim.getCombat().isAttackable() && (onNpc || mob.getCombat().isAttackable());
     }
 
     private void captureNpcTarget() {

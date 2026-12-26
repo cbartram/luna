@@ -1,5 +1,10 @@
 package io.luna.game.model.mob.combat;
 
+import io.luna.game.model.mob.combat.state.PlayerCombatContext;
+import io.luna.game.model.mob.combat.CombatSpell;
+import io.luna.game.model.def.CombatSpellDefinition;
+import io.luna.game.event.impl.UseSpellEvent.MagicOnPlayerEvent;
+import io.luna.game.event.impl.UseSpellEvent.MagicOnNpcEvent;
 import api.bot.script.InventoryProductionFixtures;
 import io.luna.game.action.ActionQueue;
 import io.luna.game.event.impl.InteractableEvent;
@@ -49,7 +54,7 @@ import static org.mockito.Mockito.*;
 class AttackChaseTest {
 
     @BeforeAll static void bindings() {
-        InventoryProductionFixtures.INSTANCE.initialize();
+        InventoryProductionFixtures.INSTANCE.initializeCombat();
     }
 
     /**
@@ -71,6 +76,7 @@ class AttackChaseTest {
         Position targetPosition;
         Mob combatTarget;
         boolean preparesAttack = true;
+        int spellId = -1;
         int listenerCalls;
         int swings;
         long tick;
@@ -169,6 +175,17 @@ class AttackChaseTest {
         }
 
         /**
+         * Turns the clicks into casts of Wind Strike, which attacks from ten tiles away.
+         */
+        void castSpells() {
+            var spell = CombatSpellDefinition.getSpells().get(CombatSpell.WIND_STRIKE);
+            spellId = spell.id();
+            policy = new InteractionPolicy(InteractionType.LINE_OF_SIGHT, 10);
+            when(player.getSpellbook()).thenReturn(spell.getSpellbook());
+            when(player.getCombat().isAttackable()).thenReturn(true);
+        }
+
+        /**
          * Sends an attack click. The client first queues its own route to the tile the NPC stands on at that moment.
          */
         void click() {
@@ -179,8 +196,14 @@ class AttackChaseTest {
         }
 
         void attack() {
-            InteractableEvent event = pvp ? new PlayerFirstClickEvent(player, (Player) target) :
-                    new AttackNpcEvent(player, (Npc) target);
+            InteractableEvent event;
+            if (spellId != -1) {
+                event = pvp ? new MagicOnPlayerEvent(player, spellId, (Player) target) :
+                        new MagicOnNpcEvent(player, spellId, (Npc) target);
+            } else {
+                event = pvp ? new PlayerFirstClickEvent(player, (Player) target) :
+                        new AttackNpcEvent(player, (Npc) target);
+            }
             var listener = new InteractionActionListener(policy, () -> {
                 listenerCalls++;
                 if (preparesAttack) {
@@ -330,6 +353,62 @@ class AttackChaseTest {
         assertTrue(f.player.getNavigator().isRouteIncomplete());
         f.player.getNavigator().cancel();
         assertFalse(f.player.getNavigator().isRouteIncomplete());
+    }
+
+    @Test void castOnAnNpcThatKeepsWalkingAwayIsFollowedUntilItReaches() {
+        Fixture f = new Fixture(false, 16, true);
+        f.castSpells();
+        f.click();
+        assertEquals(1, f.listenerCalls, "the cast goes to combat on the click");
+        for (int tick = 0; tick < 20; tick++) f.turn(1);
+        assertTrue(f.swings > 0, "gap " + f.gap());
+        assertEquals(List.of(), f.messages);
+    }
+
+    @Test void castOnAFleeingPlayerIsFollowedUntilItReaches() {
+        Fixture f = new Fixture(true, 16, true);
+        f.castSpells();
+        f.click();
+        for (int tick = 0; tick < 20; tick++) f.turn(1);
+        assertTrue(f.swings > 0, "gap " + f.gap());
+        assertEquals(List.of(), f.messages);
+    }
+
+    @Test void castStopsAtSpellRange() {
+        Fixture f = new Fixture(false, 14, true);
+        f.castSpells();
+        f.click();
+        for (int tick = 0; tick < 10; tick++) f.turn(0);
+        assertTrue(f.swings > 0);
+        assertEquals(10, f.gap());
+    }
+
+    @Test void spellThatIsNoCombatSpellStillWaitsForReach() {
+        Fixture f = new Fixture(false, 14, false);
+        f.castSpells();
+        // Low level alchemy is no combat spell.
+        f.spellId = 1162;
+        f.attack();
+        for (int tick = 0; tick < 2; tick++) f.turn(0);
+        assertEquals(0, f.listenerCalls);
+        assertNull(f.combatTarget);
+    }
+
+    @Test void refusedCastDoesNotWalkThePlayerUpToTheTarget() {
+        Fixture f = new Fixture(false, 16, true);
+        f.castSpells();
+        var combat = f.player.getCombat();
+        doAnswer(call -> null).when(combat).attack(any());
+        f.click();
+        assertTrue(f.walking.isEmpty());
+    }
+
+    @Test void aCastThatIsWalkedAwayFromIsForgotten() {
+        Player player = mock(Player.class, RETURNS_DEEP_STUBS);
+        PlayerCombatContext combat = new PlayerCombatContext(player);
+        combat.getMagic().setSelectedSpell(CombatSpell.WIND_STRIKE);
+        combat.onCombatFinished();
+        assertSame(CombatSpellDefinition.NONE, combat.getMagic().getSelectedSpell());
     }
 
     @Test void attackPacketThatPreparesNoAttackStillWaitsForReach() {

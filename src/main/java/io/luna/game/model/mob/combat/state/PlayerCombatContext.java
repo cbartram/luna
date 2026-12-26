@@ -372,6 +372,11 @@ public final class PlayerCombatContext extends CombatContext<Player> {
     public void onCombatFinished() {
         if (firstAttackOwner == null) {
             setFirstAttack(null);
+            // A manual cast ends with the combat it started, so a later attack does not cast it. Bots choose their
+            // spell before they attack and reset it themselves.
+            if (!(player instanceof Bot controller && (controller.isBot() || controller.isAutomationActive()))) {
+                magic.setSelectedSpell(NONE);
+            }
         }
         releasePursuit(pursuitOwner);
     }
