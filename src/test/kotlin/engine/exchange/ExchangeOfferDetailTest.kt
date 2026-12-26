@@ -1,5 +1,12 @@
 package engine.exchange
 
+import engine.exchange.Items.FEATHER
+import java.util.OptionalInt
+import io.luna.game.model.def.ChargedWeaponDefinition.Hold
+import io.luna.game.model.def.ChargedWeaponDefinition
+import com.google.common.collect.ImmutableSet
+import com.google.common.collect.ImmutableList
+import api.item.charge.ChargedWeapons
 import api.event.Matcher
 import api.predef.scriptListeners
 import api.predef.scriptMatchers
@@ -847,6 +854,46 @@ internal class ExchangeOfferDetailTest {
         alice.overlays.closeWindows()
 
         assertFalse(alice.inventory.secondaryWidget.isPresent)
+    }
+
+    @Test
+    fun aChargedWeaponIsNotOffered() = withScreens {
+        ChargedWeaponDefinition.loadAll(listOf(ChargedWeaponDefinition(WHIP, WHIP, OptionalInt.empty(),
+            OptionalInt.empty(), ImmutableList.of(Hold("feathers", ImmutableSet.of(FEATHER), 100, 1, 1.0)))))
+        try {
+            val weapon = ChargedWeapons.load(Item(WHIP), FEATHER, 10).weapon
+            val alice = player(inventory = listOf(weapon))
+            alice.open()
+
+            alice.offerItem(0)
+
+            assertEquals(ChargedWeapons.UNCHARGE_FIRST, messages("alice").last())
+            assertFalse(alice.screen().detail.isShown)
+
+            alice.inventory.set(0, ChargedWeapons.unload(weapon).weapon)
+            alice.offerItem(0)
+
+            assertTrue(alice.screen().detail.isShown)
+        } finally {
+            ChargedWeaponDefinition.loadAll(emptyList())
+        }
+    }
+
+    @Test
+    fun anUntradeableChargedWeaponIsNotToldToUncharge() = withScreens {
+        ChargedWeaponDefinition.loadAll(listOf(ChargedWeaponDefinition(7958, 7958, OptionalInt.empty(),
+            OptionalInt.empty(), ImmutableList.of(Hold("feathers", ImmutableSet.of(FEATHER), 100, 1, 1.0)))))
+        try {
+            val alice = player(inventory = listOf(ChargedWeapons.load(Item(7958), FEATHER, 10).weapon))
+            alice.open()
+
+            alice.offerItem(0)
+
+            assertEquals(HAS_OWN_DATA.message, messages("alice").last())
+            assertFalse(alice.screen().detail.isShown)
+        } finally {
+            ChargedWeaponDefinition.loadAll(emptyList())
+        }
     }
 
     @Test

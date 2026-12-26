@@ -1,5 +1,6 @@
 package engine.trade
 
+import api.item.charge.ChargedWeapons
 import api.predef.*
 import api.predef.ext.*
 import io.luna.game.model.item.IndexedItem
@@ -211,6 +212,10 @@ class OfferTradeInterface(val other: Player) : InventoryOverlayInterface(3323, 3
         val inv = plr.inventory
         val item = inv.get(index) ?: return
 
+        if (ChargedWeapons.unchargingHelps(item)) {
+            plr.sendMessage(ChargedWeapons.UNCHARGE_FIRST)
+            return
+        }
         if (item.isDynamic || !itemDef(item.id).isTradeable) {
             plr.sendMessage("This item cannot be traded.")
             return

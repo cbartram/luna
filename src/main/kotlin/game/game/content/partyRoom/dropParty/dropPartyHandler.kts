@@ -1,5 +1,6 @@
 package game.content.partyRoom.dropParty
 
+import api.item.charge.ChargedWeapons
 import api.predef.*
 import api.predef.ext.*
 import game.content.partyRoom.dropParty.DropPartyOption.BalloonObject
@@ -17,7 +18,9 @@ import io.luna.game.model.mob.overlay.NumberInput
  */
 fun deposit(plr: Player, event: WidgetItemClickEvent, amount: Int) {
     if (!DropPartyOption.stageDeposit(plr, event.itemId, event.index, amount)) {
-        plr.sendMessage("The selected items cannot be deposited into the party chest.")
+        val held = if (event.index in 0 until plr.inventory.capacity()) plr.inventory[event.index] else null
+        plr.sendMessage(if (ChargedWeapons.unchargingHelps(held)) ChargedWeapons.UNCHARGE_FIRST
+                        else "The selected items cannot be deposited into the party chest.")
     }
 }
 /**

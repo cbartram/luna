@@ -1,5 +1,6 @@
 package io.luna.game.model.item.shop;
 
+import api.item.charge.ChargedWeapons;
 import api.shop.dsl.ShopHandler.PendingShopItem;
 import api.bot.action.trading.BotStoreSales;
 import com.google.common.base.Preconditions;
@@ -288,7 +289,9 @@ public final class Shop {
      */
     public void sendSellValue(Player player, int index) {
         Item item = player.getInventory().get(index);
-        if (item != null && computeCanSell(item)) {
+        if (ChargedWeapons.unchargingHelps(item, this::computeCanSell)) {
+            player.sendMessage(ChargedWeapons.UNCHARGE_FIRST);
+        } else if (item != null && computeCanSell(item)) {
             int value = quoteSale(item.getId(), 1);
             if (value == 0) {
                 player.sendMessage("The shop cannot take that item right now.");
@@ -485,6 +488,11 @@ public final class Shop {
         }
         Inventory inventory = player.getInventory();
         Item inventoryItem = inventory.get(index);
+
+        if (ChargedWeapons.unchargingHelps(inventoryItem, this::computeCanSell)) {
+            player.sendMessage(ChargedWeapons.UNCHARGE_FIRST);
+            return false;
+        }
 
         if (inventoryItem == null || !computeCanSell(inventoryItem)) {
             player.sendMessage("You cannot sell that item here.");

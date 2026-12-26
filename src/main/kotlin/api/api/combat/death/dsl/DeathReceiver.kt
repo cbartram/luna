@@ -52,7 +52,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
          */
         fun removeItems(container: ItemContainer, items: ArrayList<Item>) {
             container.forIndexedItems { index, item ->
-                if (item != null && item.itemDef.isTradeable &&
+                if (item != null && PlayerDeathItems.canBeLost(item) &&
                     !PlayerDeathItems.isProtectedBotTeamCape(receiver.victim, item)) {
                     items.add(item)
                     container.set(index, null)

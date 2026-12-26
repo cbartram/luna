@@ -1,5 +1,6 @@
 package engine.exchange
 
+import api.item.charge.ChargedWeapons
 import api.predef.ext.*
 import api.widget.BarColour
 import api.widget.OptionButton
@@ -151,6 +152,7 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
         if (item == null || item.id != itemId) return
         val base = unnoted(itemId)
         val refusal = when {
+            ChargedWeapons.unchargingHelps(item) { refusalOf(unnoted(it.id)) == null } -> ExchangeRefusal.CHARGED
             item.isDynamic -> ExchangeRefusal.HAS_OWN_DATA
             else -> refusalOf(base)
         }

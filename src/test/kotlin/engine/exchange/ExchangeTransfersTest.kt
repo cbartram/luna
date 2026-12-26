@@ -1,5 +1,8 @@
 package engine.exchange
 
+import api.item.charge.ChargedWeapons
+import com.google.common.collect.ImmutableList
+import com.google.common.collect.ImmutableSet
 import engine.controllers.WildernessLocatableController.wildernessLevel
 import engine.exchange.ExchangeRefusal.*
 import engine.exchange.Items.COINS
@@ -21,6 +24,8 @@ import game.content.duelArena.DuelController
 import io.luna.game.action.ActionQueue
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
+import io.luna.game.model.def.ChargedWeaponDefinition
+import io.luna.game.model.def.ChargedWeaponDefinition.Hold
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.WidgetDefinition
 import io.luna.game.model.item.Bank
@@ -46,6 +51,7 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.OptionalInt
 
 /**
  * Placing, aborting and collecting for one player: every refusal, what moves where, and the messages.
@@ -137,6 +143,22 @@ internal class ExchangeTransfersTest {
 
     private fun rich() = player(inventory = listOf(Item(LOGS_NOTE, 100), Item(COINS, 10_000)),
         bank = listOf(Item(COINS, 10_000)))
+
+    @Test
+    fun aChargedWeaponIsRefusedUntilItIsUncharged() {
+        ChargedWeaponDefinition.loadAll(listOf(ChargedWeaponDefinition(WHIP, WHIP, OptionalInt.empty(),
+            OptionalInt.empty(), ImmutableList.of(Hold("feathers", ImmutableSet.of(FEATHER), 100, 1, 1.0)))))
+        try {
+            val weapon = ChargedWeapons.load(Item(WHIP), FEATHER, 10).weapon
+            val alice = player(inventory = listOf(weapon))
+            refusedWith(CHARGED, alice, item = WHIP)
+
+            alice.inventory.set(0, ChargedWeapons.unload(weapon).weapon)
+            placed(place(alice, SELL, WHIP, 1, 100))
+        } finally {
+            ChargedWeaponDefinition.loadAll(emptyList())
+        }
+    }
 
     @Test
     fun theValuesOfAnOfferAreRefused() {

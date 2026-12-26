@@ -1,5 +1,6 @@
 package engine.exchange
 
+import api.item.charge.ChargedWeapons
 import engine.controllers.Controllers.inWilderness
 import engine.trade.ConfirmTradeInterface
 import engine.trade.OfferTradeInterface
@@ -102,8 +103,12 @@ internal object ExchangeTransfers {
             val note = ItemDefinition.ALL.retrieve(item).notedId.orElse(item)
             val kinds = listOf(note, item).distinct()
             if (kinds.sumOf { count(inventory, it) } < quantity) {
-                val own = player.inventory.any { it != null && it.isDynamic && unnoted(it.id) == item }
-                return refused(if (own) ExchangeRefusal.HAS_OWN_DATA else ExchangeRefusal.NOT_ENOUGH_ITEMS)
+                val own = player.inventory.filter { it != null && it.isDynamic && unnoted(it.id) == item }
+                return refused(when {
+                    own.any { ChargedWeapons.unchargingHelps(it) } -> ExchangeRefusal.CHARGED
+                    own.isNotEmpty() -> ExchangeRefusal.HAS_OWN_DATA
+                    else -> ExchangeRefusal.NOT_ENOUGH_ITEMS
+                })
             }
             var left = quantity
             for (kind in kinds) {

@@ -37,6 +37,11 @@ data class UnloadResult(val weapon: Item, val items: List<Item>)
  */
 object ChargedWeapons {
 
+    /**
+     * What a player reads when a charged weapon is refused.
+     */
+    const val UNCHARGE_FIRST = "You need to uncharge that weapon first."
+
     private val CHARGES = Attr.obj { WeaponCharges() }.persist("weapon_charges")
 
     /**
@@ -44,6 +49,18 @@ object ChargedWeapons {
      */
     @JvmStatic
     fun isCharged(item: Item?): Boolean = read(item)?.amounts?.any { it > 0 } == true
+
+    /**
+     * Whether a place that refuses the charged weapon [item] would take it once it is uncharged. [accepts] is the
+     * check of that place, which is given the empty weapon. The empty id is the one stored on the item, so that this
+     * works without a definition. It is `false` for an item that holds nothing.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun unchargingHelps(item: Item?, accepts: (Item) -> Boolean = { it.itemDef.isTradeable }): Boolean {
+        val charges = read(item) ?: return false
+        return isCharged(item) && accepts(Item(charges.emptyId))
+    }
 
     /**
      * The items inside [item], or an empty list. This goes by what is stored on the item and not by the definitions.

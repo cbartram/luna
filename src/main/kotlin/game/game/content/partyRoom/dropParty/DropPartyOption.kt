@@ -2,6 +2,7 @@ package game.content.partyRoom.dropParty
 
 import api.attr.Attr
 import api.attr.getValue
+import api.item.charge.ChargedWeapons
 import api.predef.*
 import api.predef.ext.*
 import com.google.common.collect.ImmutableList
@@ -328,7 +329,7 @@ object DropPartyOption : PartyRoomOption(1_000, "Drop Party") {
             chest.locked && plr.rights < RIGHTS_ADMIN) return false
         if (index !in 0 until plr.inventory.capacity()) return false
         val held = plr.inventory[index] ?: return false
-        if (held.id != id || !held.itemDef.isTradeable) return false
+        if (held.id != id || !held.itemDef.isTradeable || ChargedWeapons.isCharged(held)) return false
         val count = minOf(amount, plr.inventory.computeNonDynamicAmountForId(id),
             if (held.itemDef.isStackable) Int.MAX_VALUE else 8)
         val transfer = if (held.isDynamic) held else held.withAmount(count)
@@ -348,6 +349,10 @@ object DropPartyOption : PartyRoomOption(1_000, "Drop Party") {
             chest.locked && plr.rights < RIGHTS_ADMIN) return false
         var moved = false
         for (item in plr.depositItems.filterNotNull().toList()) {
+            if (ChargedWeapons.isCharged(item)) {
+                if (ChargedWeapons.unchargingHelps(item)) plr.sendMessage(ChargedWeapons.UNCHARGE_FIRST)
+                continue
+            }
             if (!item.itemDef.isTradeable || !chest.items.hasSpaceFor(item)) continue
             if (chest.items.add(item)) {
                 check(plr.depositItems.remove(item)) { "Staged party deposit changed during confirmation." }

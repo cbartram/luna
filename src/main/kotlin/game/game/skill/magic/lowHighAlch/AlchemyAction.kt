@@ -1,6 +1,7 @@
 package game.skill.magic.lowHighAlch
 
 import api.bot.isRealBot
+import api.item.charge.ChargedWeapons
 import api.predef.*
 import api.predef.ext.*
 import game.content.randomEvents.RandomEvents
@@ -30,6 +31,10 @@ class AlchemyAction(plr: Player, private val type: AlchemyType, private val inve
 
     override fun execute() {
         if (mob.inventory[inventoryIndex] !== item) return
+        if (ChargedWeapons.unchargingHelps(item) { type.coinPayout(it.itemDef) > 0 }) {
+            mob.sendMessage(ChargedWeapons.UNCHARGE_FIRST)
+            return
+        }
         val removeItems = Magic.checkRequirements(mob, type.level, type.requirements, spellbook = Spellbook.REGULAR)
         if (removeItems != null) {
             if (item.id == 995) {
@@ -37,7 +42,8 @@ class AlchemyAction(plr: Player, private val type: AlchemyType, private val inve
                 return
             }
             val lowAlch = type == AlchemyType.LOW
-            val goldAmount = type.coinPayout(item.itemDef)
+            // A charged weapon is never converted.
+            val goldAmount = if (ChargedWeapons.isCharged(item)) 0 else type.coinPayout(item.itemDef)
             if (goldAmount == 0) {
                 mob.sendMessage("You cannot use alchemy on that item.")
                 return

@@ -76,12 +76,16 @@ DeathHookHandler.setDefaultHook(Player::class) {
             val view =
                 if (source is Player) ChunkUpdatableView.localView(source) else ChunkUpdatableView.localView(victim)
             world.addItem(DeathGroundItem(ctx, 526, 1, victim.position, view, victim))
-            selection.lost.forEach {
+            selection.lost.flatMap { PlayerDeathItems.fallApart(it) }.forEach {
                 if(it.amount > 0) {
-                    val groundItem = DeathGroundItem(ctx, it.id, it.amount, victim.position, view, victim)
-                    world.addItem(groundItem)
-                    // Retain every generated drop in the recovery collection, including earlier unrecovered drops.
-                    victim.deathItems += groundItem
+                    // Only a stackable item lies on the ground as one pile.
+                    val piles = if (it.itemDef.isStackable) listOf(it.amount) else List(it.amount) { 1 }
+                    for (amount in piles) {
+                        val groundItem = DeathGroundItem(ctx, it.id, amount, victim.position, view, victim)
+                        world.addItem(groundItem)
+                        // Retain every generated drop in the recovery collection, including earlier unrecovered drops.
+                        victim.deathItems += groundItem
+                    }
                 }
             }
         } else BotWildernessLures.onDeath(victim, source, false)

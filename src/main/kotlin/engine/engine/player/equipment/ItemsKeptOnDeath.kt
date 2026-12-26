@@ -31,7 +31,8 @@ object ItemsKeptOnDeath {
      * @property protectItem Whether Protect Item adds one.
      * @property kept Tradeable items the keep count protects, most valuable first.
      * @property untradeable Items that stay where they are: untradeables, and a bot's team cape.
-     * @property lost Tradeable items dropped on death, most valuable first.
+     * @property lost Tradeable items dropped on death, most valuable first. A charged weapon is listed as the empty
+     * weapon followed by the items inside it.
      * @property destroyed Items removed before the split: developer toys and essence pouches.
      * @property controllerRules Where the player is (a minigame, for example) has its own death hook, so the rest of
      * the preview only applies elsewhere.
@@ -65,11 +66,11 @@ object ItemsKeptOnDeath {
         val destroyed = carried.filter { isDestroyedOnDeath(it) }
         val remaining = carried.filterNot { isDestroyedOnDeath(it) }
         val (tradeable, untradeable) = remaining.partition {
-            it.itemDef.isTradeable && !PlayerDeathItems.isProtectedBotTeamCape(plr, it)
+            PlayerDeathItems.canBeLost(it) && !PlayerDeathItems.isProtectedBotTeamCape(plr, it)
         }
         val selection = PlayerDeathItems.select(tradeable, keepCount)
-        return Preview(false, keepCount, skulled, protectItem, selection.kept, untradeable, selection.lost, destroyed,
-                       controllerRules)
+        return Preview(false, keepCount, skulled, protectItem, selection.kept, untradeable,
+                       selection.lost.flatMap { PlayerDeathItems.fallApart(it) }, destroyed, controllerRules)
     }
 
     /**

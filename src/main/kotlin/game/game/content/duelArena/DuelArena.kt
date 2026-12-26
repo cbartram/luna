@@ -3,6 +3,7 @@
  */
 package game.content.duelArena
 
+import api.item.charge.ChargedWeapons
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
@@ -263,7 +264,12 @@ object DuelArena {
             }
             val offered = escrow(player).toMutableList()
             val source = if (remove) offered.getOrNull(index) else player.inventory.get(index)
-            if (source == null || source.id != id || source.isDynamic || !source.itemDef.isTradeable) return false
+            if (source == null || source.id != id) return false
+            if (ChargedWeapons.unchargingHelps(source)) {
+                player.sendMessage(ChargedWeapons.UNCHARGE_FIRST)
+                return false
+            }
+            if (source.isDynamic || !source.itemDef.isTradeable) return false
             val total = if (remove) offered.filter { it.id == id }.sumOf { it.amount.toLong() }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
                 else player.inventory.computeNonDynamicAmountForId(id)
             val count = if (quantity == -1) total else minOf(quantity, total)

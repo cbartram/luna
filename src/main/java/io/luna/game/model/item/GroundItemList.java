@@ -59,6 +59,12 @@ public final class GroundItemList extends StationaryEntityList<GroundItem> {
     public static final int GLOBAL_TICKS = 300;
 
     /**
+     * The whole lifetime of a charged weapon, which stays with its owner for as long as a tradeable item is on the
+     * ground in total.
+     */
+    public static final int CHARGED_LOCAL_TICKS = TRADEABLE_LOCAL_TICKS + GLOBAL_TICKS;
+
+    /**
      * The maximum number of ground items that may be visible on a single tile.
      * <p>
      * The client builds a right-click entry for every action of every item on a hovered tile into a fixed
@@ -71,8 +77,13 @@ public final class GroundItemList extends StationaryEntityList<GroundItem> {
      * Shares expiration policy with developer inspection without duplicating lifetime constants.
      */
     static int expirationTransitionTicks(GroundItem item) {
-        return item.isGlobal() ? item.globalLifetimeTicks() + item.publicLifetimeExtension() :
-                item.def().isTradeable() ? TRADEABLE_LOCAL_TICKS : UNTRADEABLE_LOCAL_TICKS;
+        if (item.isGlobal()) {
+            return item.globalLifetimeTicks() + item.publicLifetimeExtension();
+        }
+        if (item.isCharged()) {
+            return CHARGED_LOCAL_TICKS;
+        }
+        return item.def().isTradeable() ? TRADEABLE_LOCAL_TICKS : UNTRADEABLE_LOCAL_TICKS;
     }
 
     /**
@@ -104,20 +115,21 @@ public final class GroundItemList extends StationaryEntityList<GroundItem> {
                     continue;
                 }
 
-                boolean isTradeable = item.def().isTradeable();
+                // A charged weapon never becomes public.
+                boolean becomesPublic = item.def().isTradeable() && !item.isCharged();
                 int expireTicks = item.addExpireTick();
 
                 if (item.isLocal()) {
-                    if (isTradeable && expireTicks >= TRADEABLE_LOCAL_TICKS) {
+                    if (becomesPublic && expireTicks >= TRADEABLE_LOCAL_TICKS) {
                         /*
                          * Local + tradeable: publish the same drop, preserving recovery references and item state.
                          */
                         if (item.onLocalExpiration()) {
                             item.makePublic();
                         }
-                    } else if (!isTradeable && expireTicks >= UNTRADEABLE_LOCAL_TICKS) {
+                    } else if (!becomesPublic && expireTicks >= expirationTransitionTicks(item)) {
                         /*
-                         * Local + untradeable: remove after local-only lifetime.
+                         * Local and never public (untradeable or charged): remove at the end of its local lifetime.
                          */
                         if (item.onLocalExpiration()) {
                             it.remove();

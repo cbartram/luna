@@ -1,5 +1,6 @@
 package engine.exchange
 
+import api.item.charge.ChargedWeapons
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
@@ -30,6 +31,7 @@ enum class ExchangeRefusal(val message: String) {
     COINS("You can't trade coins on the Grand Exchange."),
     NOT_LISTED("That item can't be traded on the Grand Exchange."),
     HAS_OWN_DATA("You can't trade that item in its current state."),
+    CHARGED(ChargedWeapons.UNCHARGE_FIRST),
     NOT_ENOUGH_ITEMS("You don't have that many of that item."),
     NOT_ENOUGH_COINS("You don't have enough coins to make that offer."),
     NO_FREE_SLOT("You don't have a free offer slot."),

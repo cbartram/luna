@@ -1,6 +1,7 @@
 package api.combat.death
 
 import api.bot.isRealBot
+import api.item.charge.ChargedWeapons
 import api.predef.world
 import engine.combat.prayer.CombatPrayer
 import io.luna.game.model.item.Item
@@ -23,7 +24,22 @@ object PlayerDeathItems {
     /**
      * A [Comparator] that sorts items by economy value.
      */
-    val ECONOMY_VALUE_COMPARATOR = Comparator.comparingLong<Item> { world.economy.getPrice(it.id) }.reversed()
+    val ECONOMY_VALUE_COMPARATOR =
+        Comparator.comparingLong<Item> { world.economy.getPrice(ChargedWeapons.unload(it).weapon.id) }.reversed()
+
+    /**
+     * Whether a death can take [item] from its owner. A charged weapon goes by its empty weapon.
+     */
+    fun canBeLost(item: Item): Boolean = ChargedWeapons.unload(item).weapon.itemDef.isTradeable
+
+    /**
+     * What [item] turns into when it is lost. A charged weapon gives the empty weapon and each kind of item inside,
+     * any other item is itself.
+     */
+    fun fallApart(item: Item): List<Item> {
+        val (weapon, contents) = ChargedWeapons.unload(item)
+        return listOf(weapon) + contents
+    }
 
     /**
      * Identifies an autonomous bot's carried team cape, including bank notes of a native team cape.
@@ -82,7 +98,7 @@ object PlayerDeathItems {
      */
     fun select(items: Iterable<Item>, keepCount: Int): Selection {
         require(keepCount >= 0)
-        val sorted = items.filter { it.amount > 0 && it.itemDef.isTradeable }.sortedWith(ECONOMY_VALUE_COMPARATOR)
+        val sorted = items.filter { it.amount > 0 && canBeLost(it) }.sortedWith(ECONOMY_VALUE_COMPARATOR)
         val kept = ArrayList<Item>()
         val lost = ArrayList<Item>()
         var remaining = keepCount

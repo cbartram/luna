@@ -1,5 +1,6 @@
 package io.luna.game.model.item;
 
+import api.item.charge.ChargedWeapons;
 import com.google.common.base.MoreObjects;
 import io.luna.LunaContext;
 import io.luna.game.model.EntityState;
@@ -466,6 +467,13 @@ public class GroundItem extends StationaryEntity {
      */
     public final int getAmount() {
         return amount;
+    }
+
+    /**
+     * @return {@code true} if this is a charged weapon, which only its owner ever sees.
+     */
+    public final boolean isCharged() {
+        return hasAttributes() && ChargedWeapons.isCharged(toItem());
     }
 
     /**
