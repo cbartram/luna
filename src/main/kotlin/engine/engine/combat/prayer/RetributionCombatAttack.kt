@@ -14,7 +14,7 @@ import io.luna.game.model.mob.controller.PlayerController
 import io.luna.game.model.mob.interact.InteractionPolicy
 
 /**
- * A single Retribution recipient. Delivers an accurate 0..base-Prayer/4 hit through the ordinary defence and kill
+ * A single Retribution recipient. Delivers an accurate 1..base-Prayer/4 hit through the ordinary defence and kill
  * attribution pipeline, ignoring protection prayers and granting no attack XP, poison, Smite, or chained explosion.
  * Single combat permits only the original opponent; multi combat permits adjacent legal targets in multi combat.
  *

@@ -424,7 +424,8 @@ public final class CombatDamageRequest {
      *     <li>If the hit is inaccurate, magic splashes and all other styles resolve as zero damage.</li>
      *     <li>If the hit is accurate and damage is disabled, a special non-damaging hit marker is produced.</li>
      *     <li>Otherwise, base max hit is resolved and max-hit and strength bonuses are applied.</li>
-     *     <li>Protection prayers reduce this max hit before damage is rolled uniformly from zero to the cap.</li>
+     *     <li>Protection prayers reduce this max hit before damage is rolled uniformly from zero to the cap.
+     *     A player attacker deals 1 instead of a rolled 0.</li>
      *     <li>Percentage damage bonuses and separately prayer-adjusted flat damage bonuses are applied.</li>
      * </ul>
      *
@@ -445,7 +446,7 @@ public final class CombatDamageRequest {
                 baseMaxHit += (int) Math.floor(baseMaxHit * percentBonusStrength);
                 baseMaxHit = applyPrayer(baseMaxHit);
 
-                int damage = baseMaxHit < 1 ? 0 : RandomUtils.inclusive(baseMaxHit);
+                int damage = rollDamage(baseMaxHit);
                 int damageMod = percentBonusDamage != 0.0 ? (int) Math.floor(damage * Math.abs(percentBonusDamage)) : 0;
                 if (percentBonusDamage > 0.0) {
                     damage += damageMod;
@@ -463,6 +464,22 @@ public final class CombatDamageRequest {
             computedDamage = OptionalInt.of(0);
         }
         return new CombatDamage(attacker, victim, type, computedDamage, accurate);
+    }
+
+    /**
+     * Rolls the damage of an accurate hit, uniformly from zero to {@code cap}. A player's 0 counts as 1, unless the
+     * cap itself is below 1 or flat bonus damage already lifts the hit above 0.
+     *
+     * @param cap The max hit after every modifier and prayer.
+     * @return The rolled damage.
+     */
+    private int rollDamage(int cap) {
+        if (cap < 1) {
+            return 0;
+        }
+        int damage = RandomUtils.inclusive(cap);
+        boolean raised = attacker instanceof Player && applyPrayer(flatBonusDamage) < 1;
+        return raised ? Math.max(1, damage) : damage;
     }
 
     /**
