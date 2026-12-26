@@ -156,6 +156,11 @@ class ChargedWeaponDefinitionFileParserTest {
     }
 
     @Test
+    fun `refuses check in slot 5`() {
+        assertRefused(entry(extra = """"check_option": 5,"""), "entry 1", "7958", "check_option is 5", "drop")
+    }
+
+    @Test
     fun `refuses a missing field`() {
         assertRefused("""{ "charged_id": 7958, "holds": [$HOLD] }""", "entry 1", "\"empty_id\" is missing")
     }

@@ -11,6 +11,7 @@ import game.content.merlinsCrystal.MerlinsCrystal
 import game.content.monkeyMadness.MmPalace
 import game.content.petCats.PetCats
 import game.content.treasureTrails.TreasureTrails
+import game.item.charged.ChargedWeaponActions
 import game.item.degradable.DegradableDropWarningDialogue
 import game.item.degradable.DegradableEquipmentHandler
 import game.player.Sound
@@ -41,6 +42,7 @@ on(DropItemEvent::class, EventPriority.HIGH) {
         if (DeveloperItemHandler.allowed(plr)) plr.sendMessage("You cannot drop Luna's toy.")
         return@on
     }
+    if (ChargedWeaponActions.drop(plr, index)) return@on
     if (plr.isEventBot) {
         plr.inventory[index] = null
         plr.overlays.closeWindows()

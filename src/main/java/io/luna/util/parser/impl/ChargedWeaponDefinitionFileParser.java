@@ -116,6 +116,8 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
         int chargedId = readInt(token, "charged_id", entry);
         OptionalInt checkOption = readOption(token, "check_option", entry);
         OptionalInt unchargeOption = readOption(token, "uncharge_option", entry);
+        check(!checkOption.equals(OptionalInt.of(5)), entry,
+                "check_option is 5, but slot 5 of the item menu always arrives as a drop, so it has to be 1 to 4");
 
         JsonArray holdArray = readArray(token, "holds", entry);
         check(!holdArray.isEmpty(), entry, "it has no holds");

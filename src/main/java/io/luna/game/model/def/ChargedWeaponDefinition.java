@@ -16,7 +16,7 @@ import java.util.OptionalInt;
  *
  * @param emptyId The id of the empty weapon.
  * @param chargedId The id of the charged weapon.
- * @param checkOption The item menu slot (1 to 5) of "Check", if the weapon has one.
+ * @param checkOption The item menu slot (1 to 4) of "Check", if the weapon has one.
  * @param unchargeOption The item menu slot (1 to 5) of "Uncharge", if the weapon has one.
  * @param holds What the weapon can hold.
  * @author cbartram
