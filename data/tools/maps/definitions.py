@@ -1102,13 +1102,15 @@ class Items:
     # The attributes that nothing needs, with their sizes: where an item is worn, trade, weight, category and placeholder.
     LEFT_OUT = {13: 1, 14: 1, 15: 0, 75: 2, 94: 2, 95: 2, 148: 2, 160: 0}
     OPTIONS = range(30, 40)
-    # Options of items that players own which their scripts do not have.
-    LEFT_OUT_OPTIONS = (b"Check", b"Uncharge")
+    # The options of weapons that hold charges.
+    CHARGE_OPTIONS = (b"Check", b"Uncharge")
 
-    def __init__(self, archive, newer, model):
+    def __init__(self, archive, newer, model, left_out=()):
+        """:param left_out: the options that items which players own do not get."""
         self.data, self.index = bytearray(archive[name_hash("obj.dat")]), bytearray(archive[name_hash("obj.idx")])
         self.newer = newer.files(2, 10)
         self.model = model
+        self.left_out = left_out
         self.numbers = {}
 
     def own(self, listed):
@@ -1138,7 +1140,7 @@ class Items:
                 out += bytes([attribute]) + reader.text(0) + b"\n"
             elif attribute in self.OPTIONS:
                 option = reader.text(0)
-                if owned and option not in self.LEFT_OUT_OPTIONS:
+                if owned and option not in self.left_out:
                     out += bytes([attribute]) + option + b"\n"
             elif attribute == 12:
                 value = reader.take(4)

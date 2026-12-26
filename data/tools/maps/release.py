@@ -32,6 +32,8 @@ NEWER = "https://archive.openrs2.org/caches/runescape/{}/disk.zip"
 PACKS_SINCE = "4.1.0"
 # The first version with the items of items.txt.
 ITEMS_SINCE = "2.1.0"
+# The first version where weapons that hold charges have the options Check and Uncharge.
+CHARGE_OPTIONS_SINCE = "4.0.1"
 
 
 def sha256(path):
@@ -98,8 +100,10 @@ def build(version, newer, numbers, out):
     importer = Path(__file__).resolve().parent / "import_maps.py"
     older = parts(version) < parts(PACKS_SINCE)
     itemless = parts(version) < parts(ITEMS_SINCE)
+    uncharged = parts(version) < parts(CHARGE_OPTIONS_SINCE)
     subprocess.run([sys.executable, "-I", str(importer), "--classic", str(classic_cache()), "--newer", str(newer),
-                    "--numbers", str(numbers), "--out", str(out)] + ["--without-exchange"] * older + ["--without-items"] * itemless,
+                    "--numbers", str(numbers), "--out", str(out)] + ["--without-exchange"] * older
+                   + ["--without-items"] * itemless + ["--without-charge-options"] * uncharged,
                    check=True)
     if not older:
         packer = Path(__file__).resolve().parents[1] / "interfaces" / "pack.py"

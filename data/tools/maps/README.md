@@ -173,8 +173,11 @@ The client joins a graphic with the character that shows it, and draws at most 8
 `ItemDefinition.SIZE` with every line. Cache versions before 2.1.0 do not have them, and the server keeps their drops and
 recipes switched off then.
 
-What an item does is up to the server: `items.jsonc`, the files in `data/game/def/equipment`, and scripts. Its options come
-from the newer cache, without those that no script has (`LEFT_OUT_OPTIONS` in `definitions.py`).
+What an item does is up to the server: `items.jsonc`, the files in `data/game/def/equipment`, and scripts. The options of an
+item that players own come from the newer cache, so the server needs an answer for each of them. Weapons that hold
+charges have "Check" and "Uncharge" from version 4.0.1 on, and `data/game/def/equipment/charged_weapons.jsonc` names
+their slots, which a test asks of every imported item with either option. `--without-charge-options` leaves both out,
+and `release.py` passes it for versions before 4.0.1. The items that animations put into a hand have no options.
 
 ## Animations of players
 

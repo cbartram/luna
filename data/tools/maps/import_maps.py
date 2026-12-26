@@ -145,6 +145,8 @@ def main():
                         help="leave out the options of the Grand Exchange, as the versions of the cache before 3.1 do")
     parser.add_argument("--without-items", action="store_true",
                         help="leave out the items of items.txt, as the 2.0 versions of the cache do")
+    parser.add_argument("--without-charge-options", action="store_true",
+                        help="leave out the options Check and Uncharge of items, as the versions of the cache before 4.0.1 do")
     arguments = parser.parse_args()
     if arguments.only and arguments.numbers == parser.get_default("numbers"):
         parser.error("--only needs --numbers, because the server does not start with the numbers of only some areas")
@@ -263,7 +265,7 @@ def main():
     write_json(arguments.numbers / "imported_npcs.json", npcs.numbers)
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
     graphics.add(read_list(arguments.graphics))
-    items = Items(config, newer, objects.model)
+    items = Items(config, newer, objects.model, Items.CHARGE_OPTIONS if arguments.without_charge_options else ())
     if not arguments.without_items:
         items.own(read_list(arguments.items))
     for animation in read_list(arguments.animations):

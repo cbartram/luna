@@ -56,6 +56,7 @@ counts as your own too, so delete that folder once. Give the client the same fil
 You need Python 3.8 to 3.13. Change what the importer adds first, see [its README](../data/tools/maps/README.md).
 From version 4.1.0 on, the build also packs the new screens and sprites, see
 [the interface packer](../data/tools/interfaces/README.md), and adds the options of the Grand Exchange.
+From version 4.0.1 on, weapons that hold charges, such as the Bone staff, have the options "Check" and "Uncharge".
 
 1. Build it: `python -I data/tools/maps/release.py 1.1.0`. This downloads the two source caches once, runs the importer,
    and the packer, and writes `build/luna-cache-243-1.1.0.zip`, `cache.properties` and the number files in
