@@ -8,6 +8,7 @@ import game.item.degradable.DegradableEquipmentHandler.ringOfRecoilCharges
 import io.luna.game.event.impl.CombatDamageReceivedEvent
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Npc
+import io.luna.game.model.mob.block.Hit.HitType
 import kotlin.math.floor
 
 // Reflect damage whenever the player is wearing the ring and is hit for > 0.
@@ -25,7 +26,7 @@ on(CombatDamageReceivedEvent::class) {
         plr.ringOfRecoilCharges -= reflected
         // Native finishing protection preserves one hitpoint without refunding the reflected hit's charge cost.
         val applied = if (npc != null) NpcCombatHandler.capIndirectDamage(npc, reflected) else reflected
-        damage.attacker.damage(applied)
+        damage.attacker.damage(applied, HitType.NORMAL, plr)
         if (plr.ringOfRecoilCharges <= 0) {
             plr.equipment[Equipment.RING] = null
             plr.sendMessage("Your Ring of Recoil shatters.")

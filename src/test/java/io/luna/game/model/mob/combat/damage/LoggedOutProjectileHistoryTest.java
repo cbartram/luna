@@ -1,6 +1,7 @@
 package io.luna.game.model.mob.combat.damage;
 
 import io.luna.game.model.EntityState;
+import io.luna.game.model.mob.block.Hit.HitType;
 import io.luna.game.model.mob.Npc;
 import io.luna.game.model.mob.Player;
 import io.luna.game.model.mob.combat.attack.CombatAttack;
@@ -54,7 +55,7 @@ class LoggedOutProjectileHistoryTest {
         combat.getImpacts().process();
 
         assertFalse(interrupted.get());
-        verify(npc).damage(5);
+        verify(npc).damage(5, HitType.NORMAL, shooter, false);
         ArgumentCaptor<CombatDamage> applied = ArgumentCaptor.forClass(CombatDamage.class);
         verify(source).onDamageApplied(applied.capture());
         assertEquals(5, applied.getValue().getRawAmount());
@@ -67,6 +68,6 @@ class LoggedOutProjectileHistoryTest {
         assertNull(combat.getLastCombatWith());
         assertNull(combat.getLastAttackingPlayer());
         combat.getImpacts().process();
-        verify(npc, times(1)).damage(5);
+        verify(npc, times(1)).damage(5, HitType.NORMAL, shooter, false);
     }
 }

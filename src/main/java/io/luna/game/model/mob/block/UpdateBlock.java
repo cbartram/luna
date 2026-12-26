@@ -83,6 +83,18 @@ public abstract class UpdateBlock {
     }
 
     /**
+     * Encodes this block for an NPC as the given player receives it. Blocks that look the same to everyone ignore the
+     * viewer.
+     *
+     * @param msg The buffer to write into.
+     * @param data The NPC's update state for this cycle.
+     * @param viewer The player who receives the block.
+     */
+    public void encodeForNpc(ByteMessage msg, UpdateBlockData data, Player viewer) {
+        encodeForNpc(msg, data);
+    }
+
+    /**
      * Returns the bitmask value representing this block when applied to a player.
      *
      * @return The player mask bit.

@@ -31,7 +31,8 @@ public final class NpcUpdateBlockSet extends AbstractUpdateBlockSet<Npc> {
 
     @Override
     public void addBlockSet(Npc npc, ByteMessage msg, UpdateState state, Player viewer) {
-        ByteBuf cachedBlock = npc.acquireCachedBlock();
+        boolean cacheable = sharesHits(npc, viewer);
+        ByteBuf cachedBlock = cacheable ? npc.acquireCachedBlock() : null;
         if (cachedBlock != null) {
             try {
                 msg.putBytes(cachedBlock);
@@ -45,7 +46,9 @@ public final class NpcUpdateBlockSet extends AbstractUpdateBlockSet<Npc> {
         try {
             encodeBlockSet(npc, blockMsg, state, viewer);
             msg.putBytes(blockMsg);
-            npc.cacheBlockIfAbsent(blockMsg);
+            if (cacheable) {
+                npc.cacheBlockIfAbsent(blockMsg);
+            }
         } finally {
             // Release the temporary buffer now that the cached copy has been made.
             blockMsg.release();
@@ -54,7 +57,7 @@ public final class NpcUpdateBlockSet extends AbstractUpdateBlockSet<Npc> {
 
     @Override
     public void encodeBlock(Npc npc, UpdateBlock block, ByteMessage blockMsg, Player viewer) {
-        block.encodeForNpc(blockMsg, npc.getBlockData());
+        block.encodeForNpc(blockMsg, npc.getBlockData(), viewer);
     }
 
     @Override

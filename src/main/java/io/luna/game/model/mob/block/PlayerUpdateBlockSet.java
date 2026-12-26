@@ -33,7 +33,8 @@ public final class PlayerUpdateBlockSet extends AbstractUpdateBlockSet<Player> {
     @Override
     public void addBlockSet(Player player, ByteMessage msg, UpdateState state, Player viewer) {
         boolean cacheable = state == UpdateState.UPDATE_LOCAL &&
-                !player.getFlagData().contains(UpdateFlag.EXACT_MOVEMENT);
+                !player.getFlagData().contains(UpdateFlag.EXACT_MOVEMENT) &&
+                sharesHits(player, viewer);
         // The block has already been encoded for someone this cycle; reuse it.
         if (cacheable) {
             ByteBuf cachedBlock = player.acquireCachedBlock();

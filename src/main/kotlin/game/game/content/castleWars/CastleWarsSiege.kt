@@ -18,6 +18,7 @@ import io.luna.game.model.Direction
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.block.Hit.HitType
 import io.luna.game.model.mob.combat.CombatFormula
 import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.game.model.mob.interact.InteractionPolicy
@@ -358,7 +359,7 @@ class CastleWarsSiege(private val game: CastleWarsGame) {
             val tunnel = world.locator.findObjectsOnTile(pos) { it.id in 4437..4439 }.firstOrNull() ?: return
             if (tunnel.id != 4439) return
             replace(tunnel, 4437)
-            game.match.players().keys.filter { it.position.isWithinDistance(pos, 1) }.forEach { it.damage(255) }
+            game.match.players().keys.filter { it.position.isWithinDistance(pos, 1) }.forEach { it.damage(255, HitType.NORMAL, player) }
         } else if (obj.id in 4437..4438) replace(obj, obj.id + 1)
     }
 
@@ -400,7 +401,7 @@ class CastleWarsSiege(private val game: CastleWarsGame) {
         player.overlays.closeWindows()
         later(3) {
             game.match.players().keys.filter { it.position.isWithinDistance(target, 2) && !CastleWarsGame.inSpawnRoom(it.position) }
-                .forEach { it.damage(rand().nextInt(15, 31)) }
+                .forEach { it.damage(rand().nextInt(15, 31), HitType.NORMAL, player) }
         }
     }
 }

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import io.luna.game.model.EntityType;
 import io.luna.game.model.mob.Mob;
 import io.luna.game.model.mob.Player;
+import io.luna.game.model.mob.block.UpdateFlagSet.UpdateFlag;
 import io.luna.net.codec.ByteMessage;
 import io.luna.net.codec.ByteOrder;
 
@@ -72,6 +73,29 @@ public abstract class AbstractUpdateBlockSet<E extends Mob> {
      * @return An immutable list defining all possible update blocks.
      */
     public abstract ImmutableList<UpdateBlock> computeBlocks();
+
+    /**
+     * Checks whether a viewer may share the cached block of a mob. Hitsplats look different to whoever dealt or took
+     * them and to clients that only draw the plain ones, so those viewers get a block of their own while the mob shows
+     * a hit. Everyone else shares one.
+     *
+     * @param mob The mob being encoded.
+     * @param viewer The player receiving the block.
+     * @return {@code true} if the block is the same for this viewer as for other onlookers.
+     */
+    final boolean sharesHits(E mob, Player viewer) {
+        var flags = mob.getFlagData();
+        boolean primary = flags.contains(UpdateFlag.PRIMARY_HIT);
+        boolean secondary = flags.contains(UpdateFlag.SECONDARY_HIT);
+        if (!primary && !secondary) {
+            return true;
+        }
+        if (!viewer.drawsViewerHitsplats()) {
+            return false;
+        }
+        UpdateBlockData data = mob.getBlockData();
+        return (!primary || !data.hit1.concerns(viewer)) && (!secondary || !data.hit2.concerns(viewer));
+    }
 
     /**
      * Encodes all pending update blocks into the specified message buffer. This method determines which blocks are

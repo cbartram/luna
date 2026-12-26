@@ -219,6 +219,11 @@ public class Player extends Mob {
     private boolean keepWindowsOnMove;
 
     /**
+     * Whether this player's client draws tinted and max hit splats.
+     */
+    private boolean viewerHitsplats;
+
+    /**
      * The current dialogue queue, or {@code null} if none is active.
      */
     private DialogueQueue dialogues;
@@ -682,6 +687,20 @@ public class Player extends Mob {
      */
     public void sendText(Object msg, int id) {
         queue(new WidgetTextMessageWriter(msg, id));
+    }
+
+    /**
+     * Records that the player's client draws tinted and max hit splats.
+     */
+    public void setDrawsViewerHitsplats() {
+        viewerHitsplats = true;
+    }
+
+    /**
+     * @return Whether the player's client draws tinted and max hit splats.
+     */
+    public boolean drawsViewerHitsplats() {
+        return viewerHitsplats;
     }
 
     /**

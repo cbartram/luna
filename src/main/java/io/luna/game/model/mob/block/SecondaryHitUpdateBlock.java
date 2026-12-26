@@ -1,6 +1,7 @@
 package io.luna.game.model.mob.block;
 
 import io.luna.game.model.mob.block.UpdateFlagSet.UpdateFlag;
+import io.luna.game.model.mob.Player;
 import io.luna.net.codec.ByteMessage;
 import io.luna.net.codec.ValueType;
 
@@ -19,17 +20,17 @@ public final class SecondaryHitUpdateBlock extends UpdateBlock {
     }
 
     @Override
-    public void encodeForPlayer(ByteMessage msg, UpdateBlockData data) {
+    public void encodeForPlayer(ByteMessage msg, UpdateBlockData data, Player viewer) {
         msg.put(data.hit2.getDamage(), ValueType.ADD);
-        msg.put(data.hit2.getType().getOpcode(), ValueType.SUBTRACT);
+        msg.put(data.hit2.getOpcode(viewer), ValueType.SUBTRACT);
         msg.put(data.hit2.getCurrentHealth(), ValueType.NEGATE);
         msg.put(data.hit2.getTotalHealth());
     }
 
     @Override
-    public void encodeForNpc(ByteMessage msg, UpdateBlockData data) {
+    public void encodeForNpc(ByteMessage msg, UpdateBlockData data, Player viewer) {
         msg.put(data.hit2.getDamage(), ValueType.SUBTRACT);
-        msg.put(data.hit2.getType().getOpcode(), ValueType.SUBTRACT);
+        msg.put(data.hit2.getOpcode(viewer), ValueType.SUBTRACT);
         msg.put(data.hit2.getCurrentHealth());
         msg.put(data.hit2.getTotalHealth(), ValueType.NEGATE);
     }

@@ -568,6 +568,30 @@ public abstract class Mob extends Entity {
      * @param type The hit type to use.
      */
     public final void damage(int amount, HitType type) {
+        damage(amount, type, null);
+    }
+
+    /**
+     * Applies a single hit that another mob dealt, so that its hitsplat looks like that mob's own to it.
+     *
+     * @param amount The damage amount (negative values will be treated as zero).
+     * @param type The hit type to use.
+     * @param source The mob that dealt the hit, or {@code null}.
+     */
+    public final void damage(int amount, HitType type, Mob source) {
+        damage(amount, type, source, false);
+    }
+
+    /**
+     * Applies a single hit that another mob dealt, which may be its max hit.
+     *
+     * @param amount The damage amount (negative values will be treated as zero).
+     * @param type The hit type to use.
+     * @param source The mob that dealt the hit, or {@code null}.
+     * @param maximum Whether the amount is the highest that the attack could deal. It no longer counts if the hit is
+     * cut down to the remaining health.
+     */
+    public final void damage(int amount, HitType type, Mob source, boolean maximum) {
         if (this instanceof Player player && player.getControllers().getPrimary().isSpectator()) {
             return;
         }
@@ -583,12 +607,13 @@ public abstract class Mob extends Entity {
         // Apply damage to hitpoints (clamped to >= 0).
         if (getHealth() - amount < 0) {
             amount = getHealth();
+            maximum = false;
             setHealth(0);
         } else {
             addHealth(-amount);
         }
 
-        Hit hit = new Hit(amount, type, getHealth(), getTotalHealth());
+        Hit hit = new Hit(amount, type, getHealth(), getTotalHealth(), source, this, maximum);
         if (pendingBlockData.getHit1() == null) {
             hit1(hit);
         } else {

@@ -436,6 +436,7 @@ public final class CombatDamageRequest {
                 CombatFormula.calculateHitChance(attacker, victim, type);
         baseAccuracy +=  flatBonusAccuracy;
         OptionalInt computedDamage;
+        boolean maximum = false;
         boolean accurate = baseAccuracy > 0.0 && RandomUtils.roll(baseAccuracy);
         if (accurate) {
             if (damageDisabled) {
@@ -446,24 +447,37 @@ public final class CombatDamageRequest {
                 baseMaxHit += (int) Math.floor(baseMaxHit * percentBonusStrength);
                 baseMaxHit = applyPrayer(baseMaxHit);
 
-                int damage = rollDamage(baseMaxHit);
-                int damageMod = percentBonusDamage != 0.0 ? (int) Math.floor(damage * Math.abs(percentBonusDamage)) : 0;
-                if (percentBonusDamage > 0.0) {
-                    damage += damageMod;
-                } else if (percentBonusDamage < 0.0) {
-                    damage -= damageMod;
-                }
-                if (flatBonusDamage != 0) {
-                    damage += applyPrayer(flatBonusDamage);
-                }
-                computedDamage = OptionalInt.of(Math.max(0, damage));
+                int damage = applyBonuses(rollDamage(baseMaxHit));
+                maximum = (baseMaxHit >= 1 || flatBonusDamage > 0) && damage >= 1 &&
+                        damage >= applyBonuses(Math.max(0, baseMaxHit));
+                computedDamage = OptionalInt.of(damage);
             }
         } else if (type == CombatDamageType.MAGIC) {
             computedDamage = OptionalInt.empty();
         } else {
             computedDamage = OptionalInt.of(0);
         }
-        return new CombatDamage(attacker, victim, type, computedDamage, accurate);
+        return new CombatDamage(attacker, victim, type, computedDamage, accurate, false, maximum);
+    }
+
+    /**
+     * Applies the damage bonuses of this attack to a roll.
+     *
+     * @param roll The damage rolled from the max hit.
+     * @return The damage that the roll deals.
+     */
+    private int applyBonuses(int roll) {
+        int damage = roll;
+        int damageMod = percentBonusDamage != 0.0 ? (int) Math.floor(damage * Math.abs(percentBonusDamage)) : 0;
+        if (percentBonusDamage > 0.0) {
+            damage += damageMod;
+        } else if (percentBonusDamage < 0.0) {
+            damage -= damageMod;
+        }
+        if (flatBonusDamage != 0) {
+            damage += applyPrayer(flatBonusDamage);
+        }
+        return Math.max(0, damage);
     }
 
     /**

@@ -7,6 +7,7 @@ import engine.combat.prayer.CombatPrayerEffects;
 import game.combat.npcHooks.giantMole.GiantMole;
 import game.content.randomEvents.RandomEventDamage;
 import io.luna.game.model.mob.Mob;
+import io.luna.game.model.mob.block.Hit.HitType;
 import io.luna.game.model.mob.Npc;
 import io.luna.game.model.mob.Player;
 import io.luna.game.model.mob.bot.Bot;
@@ -68,6 +69,11 @@ public final class CombatDamage {
     private final boolean launchExperience;
 
     /**
+     * Whether the amount is the highest that the attack could deal. A copy with another amount loses this mark.
+     */
+    private final boolean maximum;
+
+    /**
      * Creates a resolved hit whose accuracy is inferred from the presence of a numeric amount.
      * Use the explicit-accuracy constructor for physical misses, whose amount is present but whose accuracy failed.
      *
@@ -90,7 +96,7 @@ public final class CombatDamage {
      * @param accurate Whether the accuracy roll succeeded.
      */
     CombatDamage(Mob attacker, Mob victim, CombatDamageType type, OptionalInt amount, boolean accurate) {
-        this(attacker, victim, type, amount, accurate, false);
+        this(attacker, victim, type, amount, accurate, false, false);
     }
 
     /**
@@ -102,15 +108,17 @@ public final class CombatDamage {
      * @param amount The damage amount, {@code -1} for an effect-only hit, or empty for a magic splash.
      * @param accurate Whether the accuracy roll succeeded.
      * @param launchExperience Whether the attacker's experience for this hit was awarded at launch.
+     * @param maximum Whether the amount is the highest that the attack could deal.
      */
-    private CombatDamage(Mob attacker, Mob victim, CombatDamageType type, OptionalInt amount, boolean accurate,
-                         boolean launchExperience) {
+    CombatDamage(Mob attacker, Mob victim, CombatDamageType type, OptionalInt amount, boolean accurate,
+                 boolean launchExperience, boolean maximum) {
         this.attacker = attacker;
         this.victim = victim;
         this.type = type;
         this.amount = amount;
         this.accurate = accurate;
         this.launchExperience = launchExperience;
+        this.maximum = maximum;
     }
 
     /**
@@ -142,12 +150,13 @@ public final class CombatDamage {
                 int actualAmount = source.isRandomEventHit(this)
                         ? RandomEventDamage.cap(victim, rawAmount)
                         : Math.min(rawAmount, victim.getHealth());
+                boolean maxHit = maximum && actualAmount == rawAmount;
                 applied = new CombatDamage(attacker, victim, type, OptionalInt.of(actualAmount), accurate,
-                        launchExperience);
+                        launchExperience, maxHit);
                 // Record the killing hit before reducing health.
                 victim.getCombat().getDamageStack().push(applied);
                 CombatPrayerEffects.INSTANCE.smite(applied, source);
-                victim.damage(actualAmount);
+                victim.damage(actualAmount, HitType.NORMAL, attacker, maxHit);
                 CombatPrayerEffects.INSTANCE.combatDeath(applied, source);
             }
         }
@@ -181,7 +190,7 @@ public final class CombatDamage {
         }
         int capped = Math.min(amount.getAsInt(), Math.max(0, maximum));
         return capped == amount.getAsInt() ? this :
-                new CombatDamage(attacker, victim, type, OptionalInt.of(capped), accurate, launchExperience);
+                new CombatDamage(attacker, victim, type, OptionalInt.of(capped), accurate, launchExperience, false);
     }
 
     /**
@@ -190,7 +199,8 @@ public final class CombatDamage {
      * @return This hit if already marked, otherwise a marked copy with the same participants, amount and accuracy.
      */
     public CombatDamage withLaunchExperience() {
-        return launchExperience ? this : new CombatDamage(attacker, victim, type, amount, accurate, true);
+        return launchExperience ? this :
+                new CombatDamage(attacker, victim, type, amount, accurate, true, maximum);
     }
 
     /**
@@ -198,6 +208,13 @@ public final class CombatDamage {
      */
     public boolean hasLaunchExperience() {
         return launchExperience;
+    }
+
+    /**
+     * @return Whether the amount is the highest that the attack could deal.
+     */
+    public boolean isMaximum() {
+        return maximum;
     }
 
     /**

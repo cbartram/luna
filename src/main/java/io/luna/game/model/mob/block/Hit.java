@@ -1,5 +1,8 @@
 package io.luna.game.model.mob.block;
 
+import io.luna.game.model.mob.Mob;
+import io.luna.game.model.mob.Player;
+
 /**
  * Represents single damage hit applied to a mob.
  * <p>
@@ -9,6 +12,7 @@ package io.luna.game.model.mob.block;
  *     <li>The damage amount inflicted.</li>
  *     <li>A visual style that describes how the hit occurred (blocked, normal, poison, disease).</li>
  *     <li>The mob's current and maximum health after the hit is applied, for updating the HP bar.</li>
+ *     <li>Who dealt and who took the hit, and whether it was a max hit, which decide how each viewer sees it.</li>
  * </ul>
  *
  * @author lare96
@@ -61,6 +65,27 @@ public final class Hit {
     }
 
     /**
+     * The virtual button a client clicks after login to say that it draws {@link #TINTED_BLOCKED},
+     * {@link #TINTED_NORMAL} and {@link #MAXIMUM}. Other clients are only ever sent the {@link HitType} opcodes.
+     */
+    public static final int CLIENT_BUTTON = 20090;
+
+    /**
+     * A blocked hit between others than the viewer.
+     */
+    public static final int TINTED_BLOCKED = 5;
+
+    /**
+     * A normal hit between others than the viewer.
+     */
+    public static final int TINTED_NORMAL = 6;
+
+    /**
+     * A max hit that the viewer dealt.
+     */
+    public static final int MAXIMUM = 7;
+
+    /**
      * The most health that a hit can carry, because the protocol has one byte for it.
      */
     private static final int MAX_HEALTH = 255;
@@ -98,7 +123,22 @@ public final class Hit {
     private final int totalHealth;
 
     /**
-     * Creates a new {@link Hit} with an explicit type.
+     * The mob that dealt this hit, or {@code null} if nobody did.
+     */
+    private final Mob source;
+
+    /**
+     * The mob that took this hit, or {@code null} if it is not known.
+     */
+    private final Mob victim;
+
+    /**
+     * Whether this is the highest damage that the attack could deal.
+     */
+    private final boolean maximum;
+
+    /**
+     * Creates a new {@link Hit} with an explicit type, that nobody dealt.
      * <p>
      * Health that does not fit into the protocol is scaled down. It is rounded up, so that the HP bar is only empty once
      * the mob is dead.
@@ -109,6 +149,25 @@ public final class Hit {
      * @param totalHealth The mob's maximum health.
      */
     public Hit(int damage, HitType type, int currentHealth, int totalHealth) {
+        this(damage, type, currentHealth, totalHealth, null, null, false);
+    }
+
+    /**
+     * Creates a new {@link Hit} with its participants. Health that does not fit into the protocol is scaled down.
+     *
+     * @param damage The damage amount.
+     * @param type The hitsplat type.
+     * @param currentHealth The mob's health after this hit.
+     * @param totalHealth The mob's maximum health.
+     * @param source The mob that dealt the hit, or {@code null}.
+     * @param victim The mob that took the hit, or {@code null}.
+     * @param maximum Whether this is the highest damage that the attack could deal.
+     */
+    public Hit(int damage, HitType type, int currentHealth, int totalHealth, Mob source, Mob victim,
+               boolean maximum) {
+        this.source = source;
+        this.victim = victim;
+        this.maximum = maximum;
         this.damage = damage;
         this.type = type;
         if (totalHealth > MAX_HEALTH) {
@@ -129,6 +188,40 @@ public final class Hit {
      */
     public Hit(int damage, int currentHealth, int totalHealth) {
         this(damage, HitType.NORMAL, totalHealth, currentHealth);
+    }
+
+    /**
+     * Returns the hitsplat number that a viewer is sent. Viewers whose client does not draw the extra splats get the
+     * number of the {@link HitType}. Others see blocked and normal hits tinted when they neither dealt nor took them,
+     * and their own max hits as {@link #MAXIMUM}. Poison and disease look the same to everyone.
+     *
+     * @param viewer The player who is sent the hit.
+     * @return The hitsplat number.
+     */
+    public int getOpcode(Player viewer) {
+        if (!viewer.drawsViewerHitsplats()) {
+            return type.getOpcode();
+        }
+        if (maximum && source == viewer && type == HitType.NORMAL) {
+            return MAXIMUM;
+        }
+        if (!concerns(viewer)) {
+            if (type == HitType.BLOCKED) {
+                return TINTED_BLOCKED;
+            }
+            if (type == HitType.NORMAL) {
+                return TINTED_NORMAL;
+            }
+        }
+        return type.getOpcode();
+    }
+
+    /**
+     * @param player The player.
+     * @return Whether the player dealt or took this hit.
+     */
+    public boolean concerns(Player player) {
+        return source == player || victim == player;
     }
 
     /**

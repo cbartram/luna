@@ -2,6 +2,7 @@ package io.luna.net.client;
 
 import io.luna.game.model.def.WeaponSpecialBarDefinition;
 import io.luna.game.model.mob.Player;
+import io.luna.game.model.mob.block.Hit;
 import io.luna.game.model.mob.overlay.GameTabSet.TabIndex;
 
 /**
@@ -40,8 +41,8 @@ final class DrawnClientControls {
      * Returns whether the client shows the drawn button {@code id} to {@code player}.
      */
     static boolean allowsButton(Player player, int id, ClientInterfaceState state) {
-        // The client sends this one by itself after every login, to say that it draws bank tabs.
-        if (id == 20049) return true;
+        // The client sends these by itself after every login, to say that it draws bank tabs and viewer hitsplats.
+        if (id == 20049 || id == Hit.CLIENT_BUTTON) return true;
         if (state.isFullscreen()) return false;
 
         // The bank's amounts, quantities, deposit buttons, tabs, placeholders and fillers.
