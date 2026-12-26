@@ -1,1 +1,23 @@
-[]
+[
+  { "id": "fairy_ring_aiq", "code": "AIQ", "pos": [2996, 3113, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_ajr", "code": "AJR", "pos": [2780, 3612, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_akq", "code": "AKQ", "pos": [2319, 3618, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_aks", "code": "AKS", "pos": [2571, 2955, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_alq", "code": "ALQ", "pos": [3597, 3494, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_als", "code": "ALS", "pos": [2644, 3494, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_biq", "code": "BIQ", "pos": [3251, 3094, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_bkp", "code": "BKP", "pos": [2385, 3034, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_bkr", "code": "BKR", "pos": [3469, 3430, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_bks", "code": "BKS", "pos": [2412, 4433, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_blp", "code": "BLP", "pos": [2437, 5125, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_blr", "code": "BLR", "pos": [2739, 3351, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_ciq", "code": "CIQ", "pos": [2528, 3126, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_cjr", "code": "CJR", "pos": [2704, 3576, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_cks", "code": "CKS", "pos": [3447, 3469, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_cls", "code": "CLS", "pos": [2682, 3080, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_dis", "code": "DIS", "pos": [3108, 3148, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_djp", "code": "DJP", "pos": [2658, 3229, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_dkp", "code": "DKP", "pos": [2900, 3110, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_dkr", "code": "DKR", "pos": [3129, 3495, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_dlq", "code": "DLQ", "pos": [3423, 3015, 0], "requirements": { "flags": ["fairy_rings"] } }
+]

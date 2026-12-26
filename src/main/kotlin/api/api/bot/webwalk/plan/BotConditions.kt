@@ -17,6 +17,7 @@ import api.bot.webwalk.walk.crossing.BrimhavenCrossing
 import api.bot.webwalk.walk.crossing.ProductionAccessCrossing
 import api.bot.webwalk.walk.crossing.SubzoneEntranceCrossing
 import api.bot.zone.SubZone
+import api.bot.webwalk.walk.FairyRingTravel
 import game.skill.runecrafting.essenceMine.EssenceMine
 import game.skill.runecrafting.essenceMine.EssenceMineWizard
 import game.skill.runecrafting.enterAltar.Altar
@@ -124,6 +125,7 @@ object BotConditions {
                           Greegree.ITEMS.keys.any { bot.inventory.contains(it) } },
                       AreaPassageCrossing.SHRINE_READY to AreaPassageCrossing::canLeaveShrine,
                       SLASH_WEB to { bot: Bot -> Web.blade(bot) != null },
+                      CapabilitySnapshot.FAIRY_RINGS to FairyRingTravel::ready,
                       ZanarisCrossing.ENTRY_READY to ZanarisCrossing::canEnter,
                       KharaziJungleCrossing.READY to { bot: Bot -> KharaziJungleCrossing.ready(bot) },
                       MoleCrossing.LIGHT_READY to { bot: Bot -> MoleCrossing.lightReady(bot) },

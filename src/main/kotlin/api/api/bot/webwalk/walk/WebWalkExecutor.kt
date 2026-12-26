@@ -41,8 +41,8 @@ import io.luna.game.model.`object`.GameObject
  *   down in the dialogue that asks.
  * - Trapdoors are opened if they are closed, then climbed down.
  * - Cave and dungeon entrances are used with the option that the plan says, which never asks anything.
- * - Teleports are cast, rubbed or typed as a player would. Fairy rings are not supported yet, so a plan with one fails
- *   when it gets to it.
+ * - Teleports are cast, rubbed or typed as a player would.
+ * - Fairy rings are dialled by their options and dialogues as a player would, see [FairyRingTravel].
  * - Ships are boarded by talking to their crew and left by their gangplank, see
  *   [api.bot.webwalk.walk.ship.ShipVoyage].
  * - Crossings, such as the Al Kharid toll gate, are left to the [api.bot.webwalk.walk.crossing.CrossingHandler] that the
@@ -152,6 +152,7 @@ class WebWalkExecutor(private val bot: Bot,
                 EdgeType.LADDER, EdgeType.STAIR, EdgeType.ENTRANCE -> climb(leg)
                 EdgeType.TRAPDOOR -> climbTrapdoor(leg)
                 EdgeType.TELEPORT -> teleport(leg)
+                EdgeType.FAIRY_RING -> FairyRingTravel.travel(context, leg)
                 EdgeType.SHIP -> ShipVoyage.sail(context, leg)
                 else -> "${leg.type} legs are not supported yet"
             }
