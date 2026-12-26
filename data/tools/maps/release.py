@@ -29,7 +29,9 @@ CLASSIC_SHA256 = "db6401aeb2dc0d3c3b4340dad70488cdb8cddad5e69685772a7effa3e68fe1
 NEWER = "https://archive.openrs2.org/caches/runescape/{}/disk.zip"
 # The first version with the screens and sprites of data/tools/interfaces and the options of the Grand Exchange. Older
 # ones are built without them, so that --check still gives the file that was published.
-PACKS_SINCE = "4.1.0"
+PACKS_SINCE = "4.2.0"
+# The first version with the object that marks the grave of a player.
+GRAVE_SINCE = "4.1.0"
 # The first version with the items of items.txt.
 ITEMS_SINCE = "2.1.0"
 # The first version where weapons that hold charges have the options Check and Uncharge.
@@ -101,9 +103,10 @@ def build(version, newer, numbers, out):
     older = parts(version) < parts(PACKS_SINCE)
     itemless = parts(version) < parts(ITEMS_SINCE)
     uncharged = parts(version) < parts(CHARGE_OPTIONS_SINCE)
+    graveless = parts(version) < parts(GRAVE_SINCE)
     subprocess.run([sys.executable, "-I", str(importer), "--classic", str(classic_cache()), "--newer", str(newer),
                     "--numbers", str(numbers), "--out", str(out)] + ["--without-exchange"] * older
-                   + ["--without-items"] * itemless + ["--without-charge-options"] * uncharged,
+                   + ["--without-items"] * itemless + ["--without-charge-options"] * uncharged + ["--without-grave"] * graveless,
                    check=True)
     if not older:
         packer = Path(__file__).resolve().parents[1] / "interfaces" / "pack.py"

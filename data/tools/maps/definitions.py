@@ -757,6 +757,25 @@ class Objects:
             self.numbers[key] = self._add(newer, shape, decoration)
         return self.numbers[key]
 
+    def grave(self, newer):
+        """
+        Adds an object that looks like the grave of the newer NPC newer, and returns its 377 number. The newer game
+        marks a death with an NPC, but an object can be shown to its owner alone and never moves. It blocks nothing.
+        """
+        npc = read_newer_npc(self.cache.files(2, 9)[newer])
+        shape = ObjectShape()
+        shape.name, shape.models, shape.colours = npc.name, npc.models, npc.colours
+        shape.options = {30 + index: text for index, (_, text) in enumerate(sorted(npc.options.items()))}
+        # Not solid and no obstacle for projectiles, with options, at the size of the NPC.
+        shape.marks = {17, 18}
+        shape.textures = npc.textures
+        width, height = npc.values.get(97, (2, 128))[1], npc.values.get(98, (2, 128))[1]
+        shape.values = {19: (1, 1), 65: (2, width), 66: (2, height), 67: (2, width)}
+        number = self._add(newer, shape, False)
+        if number is None:
+            raise SystemExit(f"the client cannot draw the model of NPC {newer}")
+        return number
+
     def open_door(self, newer):
         """
         The 377 number of a new closed door when it stands open, or None if the client cannot draw it. The open form

@@ -36,6 +36,8 @@ MOST_BYTES = 65000
 CLASSIC_BANKERS, NEWER_BANKERS = (2271, 2619, 902), (7994,)
 # The largest file that the client reads from its cache, `FileStore` in its client.java.
 MOST_CONFIG_BYTES = 600000
+# The newer NPC that marks a death, whose look and options the grave of a player gets as an object.
+GRAVE_NPC = 9856
 GROUND_DECORATION = 22
 STRAIGHT_WALL, DIAGONAL_WALL = 0, 9
 
@@ -147,6 +149,8 @@ def main():
                         help="leave out the items of items.txt, as the 2.0 versions of the cache do")
     parser.add_argument("--without-charge-options", action="store_true",
                         help="leave out the options Check and Uncharge of items, as the versions of the cache before 4.0.1 do")
+    parser.add_argument("--without-grave", action="store_true",
+                        help="leave out the grave of players, as the versions of the cache before 4.1 do")
     arguments = parser.parse_args()
     if arguments.only and arguments.numbers == parser.get_default("numbers"):
         parser.error("--only needs --numbers, because the server does not start with the numbers of only some areas")
@@ -263,6 +267,8 @@ def main():
                 {} if arguments.without_exchange else KEPT_NPC_OPTIONS)
     import_npcs(arguments.npcs, npcs)
     write_json(arguments.numbers / "imported_npcs.json", npcs.numbers)
+    write_json(arguments.numbers / "imported_grave.json",
+               {} if arguments.without_grave else {GRAVE_NPC: objects.grave(GRAVE_NPC)})
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
     graphics.add(read_list(arguments.graphics))
     items = Items(config, newer, objects.model, Items.CHARGE_OPTIONS if arguments.without_charge_options else ())

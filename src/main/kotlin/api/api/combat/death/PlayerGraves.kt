@@ -15,6 +15,7 @@ import io.luna.game.model.Direction
 import io.luna.game.model.EntityType
 import io.luna.game.model.Position
 import io.luna.game.model.chunk.ChunkUpdatableView
+import io.luna.game.model.def.GameObjectDefinition
 import io.luna.game.model.item.DeathGroundItem
 import io.luna.game.model.item.IndexedItem
 import io.luna.game.model.item.Item
@@ -24,6 +25,7 @@ import io.luna.game.model.`object`.GraveObject
 import io.luna.game.model.`object`.ObjectType
 import io.luna.game.task.Task
 import io.luna.net.msg.out.PositionHintMessageWriter
+import io.luna.util.parser.impl.ImportedNpcs
 import kotlin.math.abs
 
 /**
@@ -63,9 +65,27 @@ object PlayerGraves {
     private const val CHECK_LINES = 90
 
     /**
-     * The 377 object that marks a grave, a wooden cross. Its first option checks the grave, and the second takes from it.
+     * The wooden cross of the 377 cache, which marks a grave when the cache has no grave of its own.
      */
-    const val GRAVE_OBJECT = 5169
+    const val CROSS_OBJECT = 5169
+
+    /**
+     * The Old School NPC that the grave of the cache looks like.
+     */
+    private const val GRAVE_NPC = 9856
+
+    /**
+     * The object that marks a grave: the imported one if the cache has it, else [CROSS_OBJECT]. The first option of
+     * either one checks the grave, and the second takes from it.
+     */
+    val graveObject: Int by lazy {
+        val imported = ImportedNpcs.grave(GRAVE_NPC)
+        // The number of an object that the cache does not have is out of the bounds of the definitions.
+        val definition = imported.let {
+            if (it.isPresent) runCatching { GameObjectDefinition.ALL.get(it.asInt).orElse(null) }.getOrNull() else null
+        }
+        if (definition?.name == "Grave") imported.asInt else CROSS_OBJECT
+    }
 
     /**
      * The saved grave. It is a plain JSON object, so that a server that knows nothing of graves keeps it in the save.
@@ -188,7 +208,7 @@ object PlayerGraves {
     fun appear(player: Player) {
         val grave = read(player) ?: return
         unmark(player)
-        val marker = GraveObject(player.context, GRAVE_OBJECT, grave.position, player)
+        val marker = GraveObject(player.context, graveObject, grave.position, player)
         player.world.objects.register(marker)
         player.graveMarker = marker
         player.queue(PositionHintMessageWriter(grave.position, 120))

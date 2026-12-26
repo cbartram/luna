@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.OptionalInt;
 
 /**
  * The numbers that NPCs and graphics of the newer cache, and the animations the server plays for them, have in the 377
@@ -27,6 +28,7 @@ public final class ImportedNpcs {
     private static final Map<Integer, Integer> NPCS = read("imported_npcs.json");
     private static final Map<Integer, Integer> ANIMATIONS = read("imported_animations.json");
     private static final Map<Integer, Integer> GRAPHICS = read("imported_graphics.json");
+    private static final Map<Integer, Integer> GRAVES = read("imported_grave.json");
 
     private ImportedNpcs() {
     }
@@ -70,6 +72,15 @@ public final class ImportedNpcs {
      */
     public static int graphic(int id) {
         return find(GRAPHICS, id, "Graphic");
+    }
+
+    /**
+     * Returns the number in the cache of the object that looks like the Old School grave NPC {@code id}, or nothing if
+     * the importer left it out.
+     */
+    public static OptionalInt grave(int id) {
+        Integer number = GRAVES.get(id);
+        return number == null ? OptionalInt.empty() : OptionalInt.of(number);
     }
 
     /**

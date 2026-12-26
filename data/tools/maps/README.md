@@ -61,7 +61,7 @@ but nobody can trade with it yet.
 The clerks get "Exchange" and "History", and the booths in front of them "Exchange" and "Collect" (`KEPT_NPC_OPTIONS` and
 `KEPT_OBJECT_OPTIONS`). Every banker, bank booth and bank chest of both maps gets "Collect" as its third option, where
 that place is free (`add_collect` in `definitions.py`, which follows `Banking` of the server). No number changes by this.
-`--without-exchange` leaves all of it out. `release.py` passes it for versions before 4.1.0.
+`--without-exchange` leaves all of it out. `release.py` passes it for versions before 4.2.0.
 
 ## What changes on the way
 
@@ -165,6 +165,13 @@ append lines here too. Their new numbers go into `data/game/world/imported_graph
 Old School number with `ImportedNpcs.graphic(2640)`.
 
 The client joins a graphic with the character that shows it, and draws at most 8,192 faces as one model.
+
+## The grave of a player
+
+The newer game marks a death with an NPC. The importer makes an object out of its model, size, name and options
+(`GRAVE_NPC` in `import_maps.py`), because an object can be shown to its owner alone. It blocks nothing. Its number goes
+into `data/game/world/imported_grave.json`. A server whose cache lacks it marks graves with a 377 wooden cross.
+`--without-grave` leaves it out, and `release.py` passes it for versions before 4.1.0.
 
 ## Items
 

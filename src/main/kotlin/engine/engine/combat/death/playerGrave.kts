@@ -14,12 +14,11 @@ on(LoginEvent::class) { PlayerGraves.loggedIn(plr) }
 
 on(LogoutEvent::class) { PlayerGraves.unmark(plr) }
 
-// Check.
-object1(PlayerGraves.GRAVE_OBJECT) {
+// Check and loot.
+object1(PlayerGraves.graveObject) {
     if ((gameObject as? GraveObject)?.owner === plr) PlayerGraves.check(plr)
 }
 
-// Loot.
-object2(PlayerGraves.GRAVE_OBJECT) {
+object2(PlayerGraves.graveObject) {
     if ((gameObject as? GraveObject)?.owner === plr) PlayerGraves.loot(plr)
 }
