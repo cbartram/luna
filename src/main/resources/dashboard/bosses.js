@@ -142,8 +142,9 @@ export class BossPage {
 /**
  * Tells groups apart by what stays the same while they last.
  */
-function keyOf({boss, phase, members}) {
-  return `${boss} ${phase} ${members.find(({host}) => host)?.bot ?? (phase === 'FIGHTING' ? members[0].bot : '')}`;
+function keyOf({boss, phase, leader, members}) {
+  const head = leader ?? members.find(({host}) => host)?.bot;
+  return `${boss} ${phase} ${head ?? (phase === 'FIGHTING' ? members[0].bot : '')}`;
 }
 
 /**
@@ -209,7 +210,7 @@ class Group {
       create('span', {className: 'portrait'}, this.#icon.element),
       create('div', {}, create('h3', {}, this.#name, this.#phase), this.#where, this.#health)), this.#members);
 
-  update({boss, phase, zone, size, until, members, targets}, time) {
+  update({boss, phase, zone, leader, size, until, members, targets}, time) {
     this.#icon.show(targets[0]?.name ?? tripOf(boss).bosses[0]);
     setText(this.#name, tripOf(boss).name);
     setText(this.#phase, PHASES[phase] ?? label(phase));
@@ -218,6 +219,7 @@ class Group {
     const parts = [
       size === undefined ? `${number(members.length)} ${members.length === 1 ? 'bot' : 'bots'}`
           : `${number(members.length)} of ${number(size)} bots`,
+      leader && `led by ${leader}`,
       zone && phase !== 'PREPARING' ? `${phase === 'TRAVELLING' ? 'to' : 'at'} ${label(zone)}` : undefined,
       left && (phase === 'RECRUITING' ? `gives up in ${left}` : `has ${left} to get there`),
     ];

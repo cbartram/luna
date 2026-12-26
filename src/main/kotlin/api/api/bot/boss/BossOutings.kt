@@ -5,11 +5,15 @@ import api.bot.social.BotFriendships
 import api.bot.zone.SubZone
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Mob
+import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 
 /**
- * Temporary bot-only recruitment and travel ownership. Every operation belongs to the game thread; native
+ * Temporary recruitment and travel ownership of bots. Every operation belongs to the game thread; native
  * preparation, movement and combat remain with each member's script. Arrival releases that member immediately.
+ *
+ * A party is hosted by one of its bots, or led by a player who called a [PlayerBossGroup] together. Only bots are
+ * members. A party that a player leads sets off when the player says so, and its members follow the player.
  *
  * @author lare96
  */
@@ -27,7 +31,7 @@ object BossOutings {
 
     internal var clock: () -> Long = System::currentTimeMillis
     private val memberships = HashMap<Bot, Member>()
-    private val recruitment = HashMap<Pair<BossTarget, SubZone>, MutableList<Session>>()
+    private val advertised = ArrayList<Session>()
 
     /**
      * Only recruiting and travelling members retain temporary ally identity.
@@ -46,6 +50,18 @@ object BossOutings {
         val phase: Phase get() = session.phase
         var prepared = false
             internal set
+
+        /**
+         * Whether the bot joined without enough food, and buys it before it packs.
+         */
+        var shopping = false
+            internal set
+
+        /**
+         * Whether the bot has packed and is on its way to the meeting place.
+         */
+        var packed = false
+            internal set
     }
 
     /**
@@ -53,13 +69,17 @@ object BossOutings {
      * an unexpected loss or separated link pauses departure until its single recovery deadline expires.
      * Each recruit extends the lease by [JOIN_GRACE_MILLIS], and each member reaching the meeting bank by
      * [ARRIVAL_GRACE_MILLIS], so a member called from across the world has time to prepare and walk there, but
-     * never past [MAX_RECRUITMENT_MILLIS] after the session opened.
+     * never past [MAX_RECRUITMENT_MILLIS] after the session opened. A party that a player leads has all of that time.
      *
+     * @property host The bot that opened the party, or the player who leads it.
+     * @property size How many bots the party takes, with its host if that is one.
+     * @property group The group of the player who leads the party, or `null` if a bot hosts it.
      * @author lare96
      */
-    class Session internal constructor(val host: Bot, val target: BossTarget, val bank: SubZone,
-                                       val opened: Long) {
-        var deadline = opened + RECRUITMENT_MILLIS
+    class Session internal constructor(val host: Player, val target: BossTarget, val place: BossMeetingPlace,
+                                       val opened: Long, val size: Int = target.companions + 1,
+                                       val group: PlayerBossGroup? = null) {
+        var deadline = opened + if (group == null) RECRUITMENT_MILLIS else MAX_RECRUITMENT_MILLIS
             internal set
         internal val roster = ArrayList<Member>()
         internal var closed = false
@@ -75,12 +95,7 @@ object BossOutings {
             internal set
         val members: List<Member> get() = roster.toList()
 
-        /**
-         * How many members the party needs beside its host before it sets off.
-         */
-        val requiredCompanions: Int get() = target.companions
-
-        internal val openSlots: Int get() = (requiredCompanions + 1 - roster.size).coerceAtLeast(0)
+        internal val openSlots: Int get() = (size - roster.size).coerceAtLeast(0)
 
         /**
          * The first remaining member leads after the host has already reached the boss.
@@ -95,16 +110,37 @@ object BossOutings {
      */
     fun joinOrCreate(bot: Bot, target: BossTarget, bank: SubZone): Member? {
         if (!active(bot)) return null
-        member(bot)?.let { return it.takeIf { it.target == target && it.session.bank == bank } }
-        val key = target to bank
-        val candidates = recruitment[key]?.toList().orEmpty()
+        member(bot)?.let { return it.takeIf { it.target == target && it.session.place.bank == bank } }
+        val candidates = advertised.filter { it.target == target && it.place.bank == bank }
         candidates.forEach(::refresh)
         val session = candidates.filter { canRecruit(it, bot) }.maxByOrNull { friendsIn(it, bot) }
-            ?: Session(bot, target, bank, clock()).also {
-                recruitment.getOrPut(key) { ArrayList() } += it
-            }
+            ?: Session(bot, target, BossMeetingPlace.of(bank), clock()).also { advertised += it }
         return add(bot, session)
     }
+
+    /**
+     * Opens the party of a player, which bots join like any other.
+     */
+    internal fun open(leader: Player, group: PlayerBossGroup): Session =
+        Session(leader, group.target, group.place, clock(), group.size, group).also { advertised += it }
+
+    /**
+     * Sends the party of a player on its way with the bots it has. Those that have not reached the meeting place yet
+     * catch up.
+     *
+     * @return `false` if the party is over, on its way already or has no members.
+     */
+    internal fun setOff(session: Session): Boolean {
+        refresh(session)
+        if (session.closed || session.phase != Phase.RECRUITING || session.roster.isEmpty()) return false
+        depart(session)
+        return true
+    }
+
+    /**
+     * Ends the party of a player, whatever it was doing.
+     */
+    internal fun disband(session: Session) = close(session)
 
     /**
      * Whether [bot] could join [session] now. Cheap, so callers ask before checking the bot's supplies.
@@ -120,14 +156,15 @@ object BossOutings {
     internal fun join(bot: Bot, session: Session): Member? = if (canJoin(bot, session)) add(bot, session) else null
 
     /**
-     * Every session that is still recruiting, revalidated first, oldest first. With [withRoom] only those that can
-     * take another member; without it also full ones still gathering at their meeting bank.
+     * Every session that is still recruiting, revalidated first, those of players first and then the oldest. With
+     * [withRoom] only those that can take another member; without it also full ones still gathering at their meeting
+     * place.
      */
     internal fun recruiting(withRoom: Boolean = true): List<Session> {
-        val sessions = recruitment.values.flatten()
+        val sessions = advertised.toList()
         sessions.forEach(::refresh)
         return sessions.filter { !it.closed && it.phase == Phase.RECRUITING && (!withRoom || it.openSlots > 0) }
-            .sortedBy { it.opened }
+            .sortedWith(compareBy({ it.group == null }, { it.opened }))
     }
 
     private fun canRecruit(session: Session, bot: Bot): Boolean =
@@ -135,14 +172,19 @@ object BossOutings {
             !bot.preferences.dislikesPlayer(session.host.username)
 
     /**
-     * How many friends of [bot] are in a party.
+     * How many friends of [bot] are in a party, with the player who leads it.
      */
     internal fun friendsIn(session: Session, bot: Bot): Int =
-        session.roster.count { BotFriendships.areFriends(bot, it.bot) }
+        session.roster.count { BotFriendships.areFriends(bot, it.bot) } +
+            if (session.group != null && BotFriendships.areFriends(bot, session.host)) 1 else 0
 
     private fun add(bot: Bot, session: Session): Member {
         if (session.roster.isNotEmpty()) extend(session, JOIN_GRACE_MILLIS)
-        return Member(bot, session).also { session.roster += it; memberships[bot] = it }
+        return Member(bot, session).also {
+            session.roster += it
+            memberships[bot] = it
+            session.group?.enlist(it)
+        }
     }
 
     private fun extend(session: Session, grace: Long) {
@@ -210,14 +252,21 @@ object BossOutings {
     fun travelling(bot: Bot): Boolean = member(bot)?.phase == Phase.TRAVELLING
 
     /**
-     * Supplies the previous remaining bot in the original join order, preserving a train rather than a fan.
+     * Supplies the previous remaining bot in the original join order, preserving a train rather than a fan. The train of
+     * a player is made up of the bots near the player, and any other member heads for the player. `null` for a bot that
+     * finds its own way, which is the first one of a party of bots and everybody whose player gives no lead.
      */
-    fun predecessor(bot: Bot): Bot? {
+    fun predecessor(bot: Bot): Player? {
         val membership = member(bot) ?: return null
         val roster = membership.session.roster
         val index = roster.indexOf(membership)
-        return roster.getOrNull(index - 1)?.bot
+        val group = membership.session.group ?: return roster.getOrNull(index - 1)?.bot
+        val leader = group.guide ?: return null
+        return roster.take(index).lastOrNull { near(it.bot, leader) && near(it.bot, bot) }?.bot ?: leader
     }
+
+    private fun near(first: Player, second: Player): Boolean = first.position.z == second.position.z &&
+        first.position.computeLongestDistance(second.position) <= FORMATION_DISTANCE
 
     /**
      * Clears this member's group protection before its independent boss or banking behavior starts. Those who made it
@@ -229,6 +278,7 @@ object BossOutings {
         if (session.phase != Phase.TRAVELLING) return
         if (bot === session.host) session.hostArrived = true
         session.arrived.forEach { BotFriendships.teamed(bot, it) }
+        session.group?.leader?.let { BotFriendships.teamed(bot, it) }
         session.arrived += bot
         remove(membership)
         if (session.roster.isEmpty()) close(session) else refresh(session)
@@ -251,7 +301,7 @@ object BossOutings {
         if (member.bot === session.host && !session.hostArrived) close(session)
         else {
             remove(member)
-            if (session.roster.isEmpty()) close(session) else refresh(session)
+            if (deserted(session)) close(session) else refresh(session)
         }
     }
 
@@ -275,25 +325,42 @@ object BossOutings {
 
     private fun active(bot: Bot): Boolean = bot.isRealBot() && bot.state == EntityState.ACTIVE && bot.isAlive
 
+    /**
+     * Whether nobody is left in a party. That of a player waits for others while it gathers.
+     */
+    private fun deserted(session: Session): Boolean = session.roster.isEmpty() &&
+        (session.group == null || session.phase != Phase.RECRUITING)
+
+    private fun hostLost(session: Session): Boolean {
+        val host = session.host as? Bot ?: return false
+        return session.group == null && !session.hostArrived && !active(host)
+    }
+
+    private fun depart(session: Session) {
+        session.phase = Phase.TRAVELLING
+        session.departureSize = session.roster.size
+        session.travelDeadline = clock() + TRAVEL_MILLIS
+        advertised -= session
+    }
+
     private fun refresh(session: Session) {
         if (session.closed) return
         val now = clock()
-        if ((!session.hostArrived && !active(session.host)) ||
+        if (hostLost(session) ||
             session.phase == Phase.RECRUITING && now >= session.deadline ||
             session.travelDeadline?.let { now >= it } == true) {
             close(session); return
         }
         session.roster.toList().filter { !active(it.bot) }.forEach(::remove)
-        if (session.roster.isEmpty()) { close(session); return }
+        if (deserted(session)) { close(session); return }
+        // A player decides when to set off, and nobody has to stay in formation behind one.
+        if (session.group != null) return
         if (session.phase == Phase.RECRUITING) {
             if (session.openSlots > 0 || now < session.holdUntil || session.roster.any {
-                    !it.prepared || !session.bank.area.contains(it.bot.position) ||
+                    !it.prepared || !session.place.area.contains(it.bot.position) ||
                         !it.bot.isWithinDistance(session.host, MEETING_DISTANCE)
                 }) return
-            session.phase = Phase.TRAVELLING
-            session.departureSize = session.roster.size
-            session.travelDeadline = now + TRAVEL_MILLIS
-            removeAdvertisement(session)
+            depart(session)
         }
         val separated = session.roster.size < session.departureSize - session.arrivals ||
             session.roster.zipWithNext().any { (first, second) ->
@@ -312,22 +379,14 @@ object BossOutings {
         BossOutingDefence.forget(member.bot)
     }
 
-    private fun removeAdvertisement(session: Session) {
-        val key = session.target to session.bank
-        recruitment[key]?.let { list ->
-            list.remove(session)
-            if (list.isEmpty()) recruitment.remove(key)
-        }
-    }
-
     private fun close(session: Session) {
         if (session.closed) return
         session.closed = true
         session.roster.toList().forEach(::remove)
-        removeAdvertisement(session)
+        advertised -= session
     }
 
     internal fun clear() {
-        memberships.values.map { it.session }.distinct().forEach(::close)
+        (memberships.values.map { it.session } + advertised).distinct().forEach(::close)
     }
 }

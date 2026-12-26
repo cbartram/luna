@@ -19,5 +19,16 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
     KBD(SubZone.KBD_LAIR, null, 80, 3, setOf("King black dragon")),
     CHAOS_ELEMENTAL(SubZone.CHAOS_ELEMENTAL_WILDERNESS, null, 80, 3, setOf("Chaos Elemental")),
     KALPHITE_QUEEN(SubZone.KALPHITE_QUEEN, null, 95, 4, setOf("Kalphite Queen")),
-    SCURRIUS(SubZone.SCURRIUS_LAIR, 75, 45, 2, setOf("Scurrius"))
+    SCURRIUS(SubZone.SCURRIUS_LAIR, 75, 45, 2, setOf("Scurrius"));
+
+    /**
+     * What players call the boss.
+     */
+    val displayName: String get() = when (this) {
+        MOLE -> "Giant Mole"
+        KBD -> "KBD"
+        CHAOS_ELEMENTAL -> "Chaos Elemental"
+        KALPHITE_QUEEN -> "Kalphite Queen"
+        SCURRIUS -> "Scurrius"
+    }
 }

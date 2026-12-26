@@ -159,10 +159,8 @@ class BossReadinessTest {
         val phrases = generateSequence { BossOutingSpeechPool.take(bot, BossOutingSpeechPool.Speech.YELL) }
             .take(100).toSet()
         assertTrue(phrases.size > 1)
-        val banks = listOf(SubZone.FALADOR_EAST_BANK, SubZone.EDGEVILLE_MAIN, SubZone.HOME,
-            SubZone.AL_KHARID_BANK, SubZone.VARROCK_EAST_BANK)
-        for (phrase in phrases) for (target in BossTarget.entries) for (bank in banks) {
-            val text = BossOutingSpeechPool.yellText(phrase, target, bank)
+        for (phrase in phrases) for (target in BossTarget.entries) for (bank in BossMeetingPlace.BANKS) {
+            val text = BossOutingSpeechPool.yellText(phrase, target, BossMeetingPlace.of(bank))
             assertTrue(WorldYell.isValid(text)) { text }
             assertFalse('{' in text) { text }
             assertTrue("bank" in text) { text }

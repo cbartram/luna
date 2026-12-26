@@ -12,5 +12,18 @@
     "{boss} trip gathering at {bank}, come along!",
     "Anyone want to fight {boss}? We meet at {bank}",
     "Leaving for {boss} soon from {bank}, join us"
+  ],
+  "GREETING": [
+    "Hey {leader}, ready for {boss} when you are",
+    "All packed, lead the way {leader}",
+    "Got my food and gear, lets do this",
+    "Here for {boss}! Just say when",
+    "Hi {leader}, I'm ready to go"
+  ],
+  "FAREWELL": [
+    "Thanks for the trip {leader}",
+    "Gf, see you around {leader}",
+    "Was fun, call me again for {boss}",
+    "Cya {leader}, good hunting"
   ]
 }

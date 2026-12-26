@@ -3,7 +3,7 @@ package api.bot.boss
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
-import api.bot.zone.SubZone
+import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.io.BotOutputMessageHandler.ChatColor
 import io.luna.game.model.mob.bot.io.BotOutputMessageHandler.ChatEffect
@@ -24,7 +24,7 @@ object BossOutingSpeechPool : BotSpeechPool<BossOutingSpeechPool.Speech>("boss_o
      *
      * @author lare96
      */
-    enum class Speech { INVITATION, YELL }
+    enum class Speech { INVITATION, YELL, GREETING, FAREWELL }
 
     /**
      * How long a host waits before it yells for the same party again.
@@ -70,12 +70,12 @@ object BossOutingSpeechPool : BotSpeechPool<BossOutingSpeechPool.Speech>("boss_o
     fun advertise(bot: Bot, target: BossTarget, needed: Int): Boolean {
         val member = BossOutings.member(bot) ?: return false
         if (member.session.host !== bot || member.target != target || member.phase != BossOutings.Phase.RECRUITING ||
-            !member.prepared || !member.session.bank.area.contains(bot.position) || needed <= 0) return false
+            !member.prepared || !member.session.place.area.contains(bot.position) || needed <= 0) return false
         val old = bot.advertisement
         val current = if (old != null && old.session === member.session && old.target == target && old.needed == needed) old else {
             val phrase = take(bot, Speech.INVITATION) ?: return false
             Advertisement(member.session, target, needed,
-                phrase.replace("{boss}", bossName(target)).replace("{needed}", needed.toString()),
+                phrase.replace("{boss}", target.displayName).replace("{needed}", needed.toString()),
                 ChatColor.entries.random(), listOf(ChatEffect.NONE, ChatEffect.WAVE, ChatEffect.WAVE_2,
                     ChatEffect.SHAKE, ChatEffect.SLIDE).random(), old?.nextAt ?: 0).also { bot.advertisement = it }
         }
@@ -97,9 +97,9 @@ object BossOutingSpeechPool : BotSpeechPool<BossOutingSpeechPool.Speech>("boss_o
         val member = BossOutings.member(bot) ?: return false
         val session = member.session
         if (session.host !== bot || session.phase != BossOutings.Phase.RECRUITING || !member.prepared ||
-            !session.bank.area.contains(bot.position) ||
+            !session.place.area.contains(bot.position) ||
             bot.yelledFor === session && (now < bot.nextYellAt || now < channelFreeAt)) return false
-        val text = take(bot, Speech.YELL)?.let { yellText(it, session.target, session.bank) } ?: return false
+        val text = take(bot, Speech.YELL)?.let { yellText(it, session.target, session.place) } ?: return false
         if (!bot.world.yellChat.sendFromBot(bot, text)) return false
         BossOutings.holdForPlayers(session)
         bot.yelledFor = session
@@ -109,25 +109,16 @@ object BossOutingSpeechPool : BotSpeechPool<BossOutingSpeechPool.Speech>("boss_o
     }
 
     /**
-     * Fills in the boss and the meeting bank of a yell.
+     * Fills in the boss and the meeting place of a yell.
      */
-    internal fun yellText(phrase: String, target: BossTarget, bank: SubZone): String =
-        phrase.replace("{boss}", bossName(target)).replace("{bank}", bankName(bank))
+    internal fun yellText(phrase: String, target: BossTarget, place: BossMeetingPlace): String =
+        phrase.replace("{boss}", target.displayName).replace("{bank}", place.name)
 
-    private fun bossName(target: BossTarget): String = when (target) {
-        BossTarget.MOLE -> "Giant Mole"
-        BossTarget.KBD -> "KBD"
-        BossTarget.CHAOS_ELEMENTAL -> "Chaos Elemental"
-        BossTarget.KALPHITE_QUEEN -> "Kalphite Queen"
-        BossTarget.SCURRIUS -> "Scurrius"
-    }
-
-    private fun bankName(bank: SubZone): String = when (bank) {
-        SubZone.FALADOR_EAST_BANK -> "Falador east bank"
-        SubZone.EDGEVILLE_MAIN -> "Edgeville bank"
-        SubZone.HOME -> "Varrock west bank"
-        SubZone.AL_KHARID_BANK -> "Al Kharid bank"
-        SubZone.VARROCK_EAST_BANK -> "Varrock east bank"
-        else -> error("$bank is no meeting bank.")
+    /**
+     * Lets a member of a [PlayerBossGroup] say something to the player who leads it.
+     */
+    internal fun say(bot: Bot, speech: Speech, leader: Player, target: BossTarget): Boolean {
+        val phrase = take(bot, speech) ?: return false
+        return bot.output.chat(phrase.replace("{leader}", leader.username).replace("{boss}", target.displayName))
     }
 }

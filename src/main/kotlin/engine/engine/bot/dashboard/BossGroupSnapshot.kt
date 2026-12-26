@@ -21,7 +21,8 @@ import java.time.Instant
  * @property boss The boss, or what several of them are called together: `Barrows brothers` or `Dagannoth Kings`.
  * @property zone Where the group meets while it is recruiting, and otherwise where the boss is. `null` where the place
  * is no zone.
- * @property size How many bots the party needs before it sets off, or `null` once it did and without a party.
+ * @property leader The player who leads the party, or `null` if it is one of bots or has reached the boss.
+ * @property size How many bots the party takes before it sets off, or `null` once it did and without a party.
  * @property until When the party gives up unless it sets off or arrives before that, or `null` without a party.
  * @property members The bots, with the host of a party first.
  * @property targets The bosses that members are attacking right now.
@@ -30,6 +31,7 @@ import java.time.Instant
 data class BossGroupSnapshot(val boss: String,
                              val phase: BossGroupPhase,
                              val zone: String?,
+                             val leader: String?,
                              val size: Int?,
                              val until: Instant?,
                              val members: List<BossGroupMember>,
@@ -63,7 +65,7 @@ data class BossGroupSnapshot(val boss: String,
                     val session = BossOutings.peek(bot)?.session?.takeIf { it.target == target }
                     when {
                         session?.phase == BossOutings.Phase.RECRUITING ->
-                            Trip(boss, BossGroupPhase.RECRUITING, session.bank.name, session)
+                            Trip(boss, BossGroupPhase.RECRUITING, session.place.bank?.name, session)
                         session != null -> Trip(boss, BossGroupPhase.TRAVELLING, target.zone.name, session)
                         else -> Trip(boss, phase(target.zone.area.contains(bot.position)), target.zone.name)
                     }
@@ -88,7 +90,8 @@ data class BossGroupSnapshot(val boss: String,
             val recruiting = trip.phase == BossGroupPhase.RECRUITING
             val opponents = bots.associateWith { bot -> (bot.combat.target as? Npc)?.takeIf { it.isAlive } }
             return BossGroupSnapshot(trip.boss, trip.phase, trip.zone,
-                size = session?.takeIf { recruiting }?.let { it.requiredCompanions + 1 },
+                leader = session?.group?.leader?.username,
+                size = session?.size?.takeIf { recruiting },
                 until = (if (recruiting) session?.deadline else session?.travelDeadline)?.let(Instant::ofEpochMilli),
                 members = ImmutableList.copyOf(bots.map { bot ->
                     BossGroupMember(bot.username, bot.combatLevel, bot.health, bot.totalHealth,

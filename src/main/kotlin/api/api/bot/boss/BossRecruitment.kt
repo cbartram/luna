@@ -84,13 +84,21 @@ object BossRecruitment : BotChatHandler {
             ?.takeIf { BossTripSupplies.canBuyMoleTools(bot) }
     }
 
+    /**
+     * The style of a bot that has the levels and the gear for a group outing to [target] but not the food, and may go and
+     * buy it. Only a [PlayerBossGroup] waits for such a bot.
+     */
+    internal fun shopperPurpose(bot: Bot, target: BossTarget): BotGearPurpose? =
+        if (!BossTripSupplies.mayStart(bot, target)) null
+        else disciplines.firstOrNull { BossReadiness.loadout(bot, target, true, it) != null }
+
     override fun handle(message: BotChatMessage): Boolean {
         val host = message.speaker as? Bot ?: return false
         if (!BossOutingSpeechPool.matchesAdvertisement(host, message.text)) return false
         val membership = BossOutings.member(host) ?: return false
         val session = membership.session
         if (session.host !== host || session.phase != BossOutings.Phase.RECRUITING ||
-            !session.bank.area.contains(host.position)) return false
+            !session.place.area.contains(host.position)) return false
         for (listener in message.hearers) {
             if (session.phase != BossOutings.Phase.RECRUITING || session.openSlots == 0) break
             if (BossOutings.member(listener) != null || listener.preferences.dislikesPlayer(host.username) ||

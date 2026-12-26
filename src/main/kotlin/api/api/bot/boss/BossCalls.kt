@@ -7,6 +7,7 @@ import api.bot.social.BotSocialInteractions
 import api.predef.rand
 import engine.bot.coordinator.CombatCoordinator
 import engine.bot.coordinator.PkCoverage
+import engine.bot.gear.BotGearPurpose
 import game.bot.scripts.NpcCombatScript
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotActivity
@@ -47,9 +48,10 @@ object BossCalls {
     private var reportedAt = Long.MIN_VALUE
 
     /**
-     * Calls busy supplied bots to each open party, friends of its members first and then the nearest to its meeting
-     * bank, then starts a party for each
-     * boss that has none gathering but enough supplied bots online to fill it. Idle bots are left to [idleScript] for
+     * Calls busy supplied bots to each open party, those of players first. Friends of its members are called first and
+     * then the nearest to its meeting place. The places that a player's party has left go to bots that only lack the
+     * food and buy it first. After that it starts a party for each boss that has none gathering but
+     * enough supplied bots online to fill it. Idle bots are left to [idleScript] for
      * joining, so the brain opens their diary session as usual. Only a supply check or a host attempt costs one of
      * the review's checks.
      * Returns a report every five minutes.
@@ -67,15 +69,22 @@ object BossCalls {
             val nearest = qualified.getValue(session.target).filter {
                 it.scriptStack.size() != 0 && checkAt(it, session.target) <= now && interruptible(it)
             }.sortedWith(compareByDescending<Bot> { BossOutings.friendsIn(session, it) }
-                .thenBy { it.position.computeLongestDistance(session.bank.inside) })
+                .thenBy { it.position.computeLongestDistance(session.place.position) })
             for (bot in nearest) {
                 if (checks[0] <= 0 || session.openSlots == 0) break
                 if (!BossOutings.canJoin(bot, session)) continue
                 checks[0]--
                 joinScript(bot, session, now)?.let { place(bot, it) }
             }
+            if (session.group == null) continue
+            for (bot in nearest) {
+                if (checks[0] <= 0 || session.openSlots == 0) break
+                if (!BossOutings.canJoin(bot, session)) continue
+                checks[0]--
+                shopperScript(bot, session, now)?.let { place(bot, it) }
+            }
         }
-        val gathering = BossOutings.recruiting(withRoom = false)
+        val gathering = gathering()
         for ((target, ready) in qualified) {
             if (checks[0] <= 0) break
             if (gathering.any { it.target == target } || (nextHostAt[target] ?: 0L) > now) continue
@@ -109,8 +118,8 @@ object BossCalls {
     }
 
     /**
-     * Gives an idle qualified bot a raid before its ordinary activity roll: it joins the open party with the most of
-     * its friends, or else the nearest, that it is supplied for, or with [HOST_CHANCE] hosts one where the last review saw enough qualified bots online, at most
+     * Gives an idle qualified bot a raid before its ordinary activity roll: it joins an open party that it is supplied
+     * for, one of a player first, then the one with the most of its friends and then the nearest. Or with [HOST_CHANCE] hosts one where the last review saw enough qualified bots online, at most
      * once every twenty minutes.
      */
     @JvmStatic
@@ -120,11 +129,12 @@ object BossCalls {
         if (targets.isEmpty()) return null
         val now = System.currentTimeMillis()
         BossOutings.recruiting().filter { it.target in targets }
-            .sortedWith(compareByDescending<BossOutings.Session> { BossOutings.friendsIn(it, bot) }
-                .thenBy { bot.position.computeLongestDistance(it.bank.inside) })
+            .sortedWith(compareByDescending<BossOutings.Session> { it.group != null }
+                .thenByDescending { BossOutings.friendsIn(it, bot) }
+                .thenBy { bot.position.computeLongestDistance(it.place.position) })
             .firstNotNullOfOrNull { joinScript(bot, it, now) }?.let { return it }
         if (now < bot.bossHostAt || !rand(HOST_CHANCE)) return null
-        val gathering = BossOutings.recruiting(withRoom = false)
+        val gathering = gathering()
         val checks = intArrayOf(MAX_IDLE_CHECKS)
         return targets.shuffled().firstNotNullOfOrNull { target ->
             val ready = qualifiedAtReview[target].orEmpty().filter { PkCoverage.online(it) }
@@ -207,13 +217,48 @@ object BossCalls {
             bot.attributes()[nextCheck.attr][target] = now + RECHECK_MILLIS
             return null
         }
+        return enlist(bot, session, purpose, now)
+    }
+
+    /**
+     * Joins a bot that still has to buy its food to the party of a player.
+     */
+    private fun shopperScript(bot: Bot, session: BossOutings.Session, now: Long): NpcCombatScript? {
+        if (onBossOuting(bot) || BotSocialInteractions.engaged(bot)) return null
+        val purpose = BossRecruitment.shopperPurpose(bot, session.target) ?: return null
+        return enlist(bot, session, purpose, now)?.also { it.outingMembership?.shopping = true }
+    }
+
+    private fun enlist(bot: Bot, session: BossOutings.Session, purpose: BotGearPurpose, now: Long): NpcCombatScript? {
+        val target = session.target
         val member = BossOutings.join(bot, session) ?: return null
         bot.attributes()[nextCheck.attr][target] = now + REJOIN_MILLIS
         joined++
-        bot.log("Answered ${session.host.username}'s call for a $target party at ${session.bank}.")
+        bot.log("Answered ${session.host.username}'s call for a $target party at ${session.place.name}.")
         return BossRecruitment.script(bot, target, purpose, RECRUIT_OUTING, group = true)
             .also { it.outingMembership = member }
     }
+
+    /**
+     * How many bots online have the levels and the gear to join a player at [target], and are on no other boss trip.
+     */
+    internal fun available(target: BossTarget): Int = qualifiedAtReview[target].orEmpty().count {
+        PkCoverage.online(it) && !busyWithBoss(it) && (BossRecruitment.recruitPurpose(it, target) != null ||
+            BossRecruitment.shopperPurpose(it, target) != null)
+    }
+
+    /**
+     * Lets a bot whose player disbanded the group answer the next call for [target] without the usual wait.
+     */
+    internal fun released(bot: Bot, target: BossTarget) {
+        bot.attributes()[nextCheck.attr].remove(target)
+    }
+
+    /**
+     * The parties that keep bots from hosting another one for the same boss, which are only those of other bots.
+     */
+    private fun gathering(): List<BossOutings.Session> =
+        BossOutings.recruiting(withRoom = false).filter { it.group == null }
 
     private fun checkAt(bot: Bot, target: BossTarget): Long = bot.attributes()[nextCheck.attr][target] ?: 0L
 
@@ -226,7 +271,7 @@ object BossCalls {
         if (counts.values.all { it == 0 } && open.isEmpty() && joined == 0 && hosted == 0) return null
         reportedAt = now
         val parties = open.joinToString(prefix = "[", postfix = "]") {
-            "${it.target}@${it.bank} host=${it.host.username} members=${it.members.size}/${it.requiredCompanions + 1} " +
+            "${it.target}@${it.place.name} host=${it.host.username} members=${it.members.size}/${it.size} " +
                 "left=${(it.deadline - now).coerceAtLeast(0) / 1000}s"
         }
         return "Boss parties: free qualified bots=$counts recruiting=$parties joined=$joined hosted=$hosted"

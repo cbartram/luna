@@ -168,7 +168,7 @@ class BossOutingsTest {
     fun thePartySizeBelongsToTheBossAndNotToTheConfidenceOfItsMembers() {
         for (target in BossTarget.entries) {
             val session = BossOutings.joinOrCreate(bot("host $target", confidence = 0.9), target, bank)!!.session
-            assertEquals(target.companions, session.requiredCompanions)
+            assertEquals(target.companions + 1, session.size)
             assertEquals(target.companions, session.openSlots)
         }
     }

@@ -189,6 +189,11 @@ open class NpcCombatScript(bot: Bot,
     private var bossArrivalUntil = 0L
     private var bossCompanyEstablished = false
     private var leavingUnsupportedBoss = false
+
+    /**
+     * Whether the player who called the bots for this boss together sent them home.
+     */
+    private val sentHome: Boolean get() = outingMembership?.session?.group?.disbanded == true
     private var companyObservedTick = Long.MIN_VALUE
     private var companyAvailable = false
     private var unsupportedFocus: Npc? = null
@@ -965,7 +970,7 @@ open class NpcCombatScript(bot: Bot,
         if (!BossReadiness.ready(bot, boss, groupBoss, purpose)) {
             if (!BossReadiness.levelsReady(bot, boss, groupBoss, purpose)) return false
             val supplies = bossSupplies ?: BossTripSupplies(bot).also { bossSupplies = it }
-            supplies.prepare(boss, groupBoss, purpose) { !isPaused() && !isTerminated() }
+            supplies.prepare(boss, groupBoss, purpose) { !isPaused() && !isTerminated() && !sentHome }
         }
         val ready = BossReadiness.ready(bot, boss, groupBoss, purpose)
         if (ready) bossSupplies = null
@@ -1317,6 +1322,7 @@ open class NpcCombatScript(bot: Bot,
         }
         val boss = bossTarget
         if (boss != null) {
+            if (sentHome) return false
             val previousOuting = outingMembership
             var token = previousOuting?.takeIf { BossOutings.member(bot) === it }
             if (token == null) {
@@ -1324,7 +1330,7 @@ open class NpcCombatScript(bot: Bot,
                 if (groupBoss && !BossReadiness.readyAlone(bot, boss, purpose, loadout) &&
                     !BossAttendance.enough(bot, boss)) {
                     if (!bossCompanyEstablished) return false
-                    val meetingBank = previousOuting?.session?.bank ?: BossRecruitment.meetingBank(bot, boss)
+                    val meetingBank = previousOuting?.session?.place?.bank ?: BossRecruitment.meetingBank(bot, boss)
                     token = BossOutings.joinOrCreate(bot, boss, meetingBank) ?: return false
                     outingMembership = token
                     bossCompanyEstablished = false
@@ -1837,6 +1843,10 @@ open class NpcCombatScript(bot: Bot,
             }
         }
         val boss = bossTarget
+        if (boss != null && sentHome) {
+            goHome(boss)
+            return true
+        }
         if (boss != null && groupBoss && !forceBanking && !BossReadiness.readyAlone(bot, boss, purpose, loadout) &&
             outingMembership?.let { BossOutings.member(bot) === it } != true &&
             (leavingUnsupportedBoss || !supportedBossFight(boss))) {
@@ -1887,6 +1897,21 @@ open class NpcCombatScript(bot: Bot,
         }
         if (inChamber) queenFight.pray()
         return inChamber && waitingForBoss()
+    }
+
+    /**
+     * Ends the trip of a bot that was sent home, and first walks out of the boss's lair if the bot is in it.
+     */
+    private suspend fun goHome(boss: BossTarget) {
+        bot.combat.target = null
+        bot.combat.autoRetaliateTarget = null
+        if (boss.zone.area.contains(bot.position)) {
+            bot.log("Leaving ${boss.zone}, because the player disbanded the group.")
+            bot.reflex.isDisableCombatReflex = true
+            if (bot.combat.inCombat()) handler.combat.fleeCombat()
+            handler.webWalkTo(BossRecruitment.meetingBank(bot, boss), bank = BankAccess.NONE, fallback = false)
+        }
+        stop()
     }
 
     /**
