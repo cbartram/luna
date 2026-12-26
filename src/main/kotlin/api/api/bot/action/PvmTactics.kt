@@ -12,7 +12,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Looks after a bot while it fights monsters, the way a player keeps an eye on their hitpoints and prayer between
- * clicks: eating through [PvmEating], then praying through [PvmPrayer].
+ * clicks: eating through [PvmEating], praying through [PvmPrayer], then firing special attacks through [PvmSpecial].
  *
  * @param bot The bot to look after.
  * @param boosts Whether the bot may spend prayer points on boost prayers now, and not only on protection.
@@ -29,6 +29,11 @@ class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true }) {
      * Prays for the bot.
      */
     private val prayer = PvmPrayer(bot, boosts)
+
+    /**
+     * Fires special attacks for the bot.
+     */
+    private val special = PvmSpecial(bot)
 
     /**
      * Prayers the current target warrants, including ones temporarily out of points.
@@ -50,6 +55,9 @@ class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true }) {
         val fight = PvmFight.of(bot)
         val fed = eating.check(fight)
         prayer.check(fight)
+        if (fed) {
+            special.check(fight)
+        }
         return fed
     }
 

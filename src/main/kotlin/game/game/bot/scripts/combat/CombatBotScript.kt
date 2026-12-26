@@ -11,6 +11,7 @@ import api.bot.action.PkCombatSwitcher
 import api.bot.action.PkFinisher
 import api.bot.action.PkRiskBudget
 import api.bot.action.PvmFight
+import api.bot.action.PvmSpecial
 import api.bot.action.prayer.PvmPrayer
 import api.bot.action.prayer.PvpOverheadStrategy
 import api.combat.death.PlayerDeathItems
@@ -227,14 +228,9 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private var specialWeapon: Int? = null
 
     /**
-     * The weapon equipped before swapping to a special attack weapon.
+     * Fires special attacks at monsters, and remembers what to wield again after a switch for one.
      */
-    private var previousWeapon: Int? = null
-
-    /**
-     * The shield equipped before swapping to a two-handed special attack weapon.
-     */
-    private var previousShield: Int? = null
+    private val special = PvmSpecial(bot)
 
     /**
      * The life of [focus] when it was given, for an NPC. A respawned NPC is the same object on its next life, and
@@ -480,6 +476,8 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     override suspend fun finish() {
         tacticalWithdrawal?.clearObservation()
         pkSwitcher.clearStyleConfirmation()
+        // A fight that ends any other way than by completing still gives the main weapon back.
+        if (!isPaused()) special.giveBack()
         clearFinisher()
         if (running) {
             bot.combat.isDisabled = false
@@ -496,7 +494,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     }
 
     override suspend fun completed() {
-        restoreWeapons()
+        special.giveBack()
     }
 
     private fun ownsTacticalTurn(): Boolean =
@@ -958,9 +956,10 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     /**
      * Attempts to use the bot's special attack weapon.
      *
-     * The special weapon is resolved once and cached. If enough energy is available and the bot is not already
-     * wielding that weapon, it attempts to equip it from inventory, then toggles the special attack bar on. Otherwise,
-     * the previous weapon and shield are re-equipped.
+     * Against a monster [PvmSpecial] decides, see [useMonsterSpecial]. Against a player, the special weapon is
+     * resolved once and cached. If enough energy is available and the bot is not already wielding that weapon, it
+     * equips it from inventory, then toggles the special attack bar on. Without the energy, the previous weapon and
+     * shield are re-equipped.
      */
     private suspend fun useSpecialAttack() {
         val weaponId = bot.equipment.weapon?.id
@@ -969,6 +968,10 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
                 weaponId != PkFinisher.DRAGON_DAGGER_S && !bot.combat.magic.isAutocasting &&
                 PkFinisher.canSpec(weaponId, bot.combat.specialBar.energy) &&
                 combatPolicy.prepareTrainingStyle()) bot.combat.specialBar.toggleOn()
+            return
+        }
+        if (focus is Npc) {
+            useMonsterSpecial()
             return
         }
 
@@ -992,23 +995,12 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         }
 
         if (bot.combat.specialBar.energy < SpecialAttackHandler.getDrain(specialWeapon!!)) {
-            restoreWeapons()
+            special.giveBack()
             return
         }
 
         if (weaponId != specialWeapon) {
-            val shieldId = bot.equipment.shield?.id
-            val twoHanded = equipDef(specialWeapon!!).isTwoHanded
-            if (bot.inventory.isFull && twoHanded && weaponId != null && shieldId != null) {
-                return
-            }
-
-            // Recorded before equipping, since pausing this script mid-equip doesn't stop the swap.
-            previousWeapon = weaponId
-            if (twoHanded && shieldId != null) {
-                previousShield = shieldId
-            }
-            if (!handler.equipment.equip(specialWeapon!!)) {
+            if (!special.switchTo(specialWeapon!!)) {
                 return
             }
 
@@ -1023,6 +1015,34 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             return
         }
         bot.combat.specialBar.toggleOn()
+    }
+
+    /**
+     * Uses a special attack on the monster, with the worn weapon or one carried for it, and wields the main weapon
+     * again once the carried one has nothing more to do.
+     */
+    private suspend fun useMonsterSpecial() {
+        val fight = PvmFight.of(bot)
+        // With a switched weapon in hand, the check also gives the main one back once it is done.
+        if (special.switched) {
+            special.check(fight)
+            return
+        }
+        val worn = bot.equipment.weapon?.id ?: return
+        if (fight != null && special.wants(worn, fight)) {
+            special.check(fight)
+            return
+        }
+        // A main weapon with a special of its own stays on while it waits for energy.
+        if (fight == null || PvmSpecial.usable(worn)) return
+        val carried = bot.inventory.firstOrNull { item ->
+            item != null && PvmSpecial.usable(item.id) && equipDef(item.id).meetsAllRequirements(bot) &&
+                special.wants(item.id, fight)
+        } ?: return
+        if (special.switchTo(carried.id) && !combatPolicy.prepareTrainingStyle()) {
+            bot.combat.target = null
+            stop()
+        }
     }
 
     /**
@@ -1078,24 +1098,6 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         if (finisherArmedAt != null && finisherWeapon == PkFinisher.DRAGON_DAGGER_S) bot.combat.specialBar.toggleOff()
         finisherArmedAt = null
         finisherWeapon = null
-    }
-
-    /**
-     * Re-equips the weapon and shield that were worn before swapping to the special attack weapon.
-     */
-    private suspend fun restoreWeapons() {
-        previousWeapon?.let { weapon ->
-            if (bot.equipment.weapon?.id != weapon && !handler.equipment.equip(weapon)) return
-            previousWeapon = null
-        }
-
-        previousShield?.let { shield ->
-            val weapon = bot.equipment.weapon ?: return
-            if (weapon.equipDef.isTwoHanded) return
-            if (bot.equipment.shield?.id == shield || handler.equipment.equip(shield)) {
-                previousShield = null
-            }
-        }
     }
 
     /**

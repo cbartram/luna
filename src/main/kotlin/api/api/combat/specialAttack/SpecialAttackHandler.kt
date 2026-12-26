@@ -25,6 +25,11 @@ object SpecialAttackHandler {
     var Player.specialBarClicks by Attr.int()
 
     /**
+     * The special attack buttons of all combat tabs.
+     */
+    val BUTTONS = setOf(7562, 7587, 7687, 7512, 7537, 7637, 7612, 7487, 8481, 7662, 7462, 7788, 12311, 18560)
+
+    /**
      * All registered special attacks keyed by their weapon special attack type.
      */
     private val specialAttacks = HashMap<SpecialAttackType, SpecialAttackDataReceiver>()

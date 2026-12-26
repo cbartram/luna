@@ -34,6 +34,8 @@ import api.bot.action.BotPyramidTravel
 import api.bot.action.MagicOnlyCombat
 import api.bot.action.MagicSupplyPreparation
 import api.bot.action.MagicSpellPolicy
+import api.bot.action.PvmFight
+import api.bot.action.PvmSpecial
 import api.bot.action.PvmTactics
 import api.bot.action.BotPotionActionHandler
 import api.bot.action.BotPotionSupport
@@ -442,6 +444,11 @@ open class NpcCombatScript(bot: Bot,
      * supply and prayer rules.
      */
     protected val tactics = PvmTactics(bot)
+
+    /**
+     * Fires special attacks at the Kalphite Queen, whose fight looks after itself instead of [tactics].
+     */
+    private val queenSpecial = PvmSpecial(bot)
 
     /** Selected owned gear; resumed sessions validate their actual equipment before attacking. */
     private var loadout: CombatLoadout? = null
@@ -1775,6 +1782,7 @@ open class NpcCombatScript(bot: Bot,
     private suspend fun attend() {
         if (queenFight != null) {
             if (!queenFight.attend()) retreatToBank("can't keep fighting the Kalphite Queen")
+            else if (bot.equipment.weapon?.let { PvmSpecial.usable(it.id) } == true) queenSpecial.check(PvmFight.of(bot))
             return
         }
         if (activeZone != null && bossFight?.canContinue() == false) {

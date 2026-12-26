@@ -3,6 +3,8 @@ package game.bot.scripts
 import api.bot.Suspendable.delay
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.BotLootActionHandler
+import api.bot.action.PvmFight
+import api.bot.action.PvmSpecial
 import api.bot.bank.BankFetch
 import api.bot.boss.DagannothKingsTrip
 import api.bot.script.BotScript
@@ -282,9 +284,15 @@ class DagannothKingsBotScript(bot: Bot, private var attempted: Boolean = false,
             }
             failures = if (success) 0 else failures + 1
         }
+        if (bot.equipment.weapon?.let { PvmSpecial.usable(it.id) } == true) special.check(PvmFight.of(bot))
         delay(1.seconds)
         return false
     }
+
+    /**
+     * Fires special attacks at the Kings.
+     */
+    private val special = PvmSpecial(bot)
 
     private fun clearMagic() {
         bot.combat.magic.selectedSpell = CombatSpellDefinition.NONE
