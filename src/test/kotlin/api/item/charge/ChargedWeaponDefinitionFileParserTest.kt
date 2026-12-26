@@ -77,9 +77,19 @@ class ChargedWeaponDefinitionFileParserTest {
     }
 
     @Test
-    fun `the shipped file is read and has no weapons`() {
+    fun `the shipped file is read and has the Bone staff`() {
         ChargedWeaponDefinitionFileParser().run()
-        assertTrue(ChargedWeaponDefinition.all().isEmpty())
+        val staff = ChargedWeaponDefinition.all().single()
+        assertEquals(7958, staff.emptyId())
+        assertEquals(7958, staff.chargedId())
+        assertEquals(OptionalInt.of(3), staff.checkOption())
+        assertEquals(OptionalInt.of(4), staff.unchargeOption())
+        val hold = staff.holds().single()
+        assertEquals("chaos runes", hold.name())
+        assertEquals(setOf(562), hold.items().toSet())
+        assertEquals(20_000, hold.capacity())
+        assertEquals(1, hold.perUse())
+        assertEquals(1.0, hold.useChance())
     }
 
     @Test

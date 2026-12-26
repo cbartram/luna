@@ -1,5 +1,6 @@
 package game.combat.npcHooks.scurrius
 
+import api.item.charge.ChargedWeapons
 import api.predef.*
 import api.predef.ext.*
 import game.skill.slayer.SlayerTaskType
@@ -20,7 +21,8 @@ import io.luna.game.model.mob.combat.damage.CombatDamageType
 
 /**
  * The weapons that players make from the spine of [Scurrius]. They only work against rats, which they hit harder, and
- * they need no time between two attacks on the rats that he calls.
+ * they need no time between two attacks on the rats that he calls. The staff attacks with the chaos runes inside of
+ * it, see [ChargedWeapons].
  *
  * The items come from `data/tools/maps/items.txt`, so versions of the cache before 2.1.0 do not have them.
  *
@@ -48,7 +50,6 @@ object RatBoneWeapons {
     const val LEVEL = 35
     const val EXPERIENCE = 300.0
 
-    private const val CHAOS_RUNE = 562
     private const val STAFF_SPEED = 4
     private const val STAFF_RANGE = 8
     private const val STAFF_EXPERIENCE = 35.0
@@ -147,7 +148,8 @@ object RatBoneWeapons {
     }
 
     /**
-     * The staff's own spell, which looks like [look] and takes a chaos rune. No spellbook has it.
+     * The staff's own spell, which looks like [look] and takes a charge from the staff, whether it hits or not. No
+     * spellbook has it.
      */
     private class StaffAttack(attacker: Player, victim: Mob, private val look: CombatSpell) :
         PlayerMagicCombatAttack(attacker, victim, look.def.castAnimation, look.def.startGraphic, look.def.projectile,
@@ -160,9 +162,12 @@ object RatBoneWeapons {
                 .setBaseMaxHit(staffMaxHit(attacker.magic.level)).build().resolve()
 
         override fun onAttack(damage: CombatDamage): CombatDamage? {
-            if (!attacker.inventory.remove(Item(CHAOS_RUNE))) {
-                attacker.sendMessage("The bone staff needs a chaos rune for each attack.")
+            if (ChargedWeapons.use(attacker) == null) {
+                attacker.sendMessage("Your Bone staff needs chaos runes to attack.")
                 return null
+            }
+            if (ChargedWeapons.chargesLeft(attacker.equipment.weapon) == 0) {
+                attacker.sendMessage("Your Bone staff has run out of chaos runes.")
             }
             look.def.startSound?.let { attacker.playSound(it) }
             if (damage.isAccurate) {

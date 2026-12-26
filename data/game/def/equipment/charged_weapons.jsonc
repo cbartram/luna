@@ -23,4 +23,14 @@
 
   The attack of the weapon is code, and it takes its charges with api.item.charge.ChargedWeapons.use.
 */
-[]
+[
+  {
+    "empty_id": 7958, // Bone staff
+    "charged_id": 7958,
+    "check_option": 3,
+    "uncharge_option": 4,
+    "holds": [
+      { "name": "chaos runes", "items": [562], "capacity": 20000, "per_use": 1 }
+    ]
+  }
+]
