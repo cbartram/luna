@@ -1,5 +1,6 @@
 package api.bot.action
 
+import api.bot.action.eating.ComboEating
 import api.bot.Suspendable.naturalDelay
 import api.bot.Suspendable.waitFor
 import api.bot.SuspendableCondition
@@ -341,8 +342,13 @@ class BotInventoryActionHandler(private val bot: Bot, private val handler: BotAc
      * @return `true` if a matching food item was found and clicked, or `false` if no matching food was available.
      */
     suspend fun eatAnyFood(minimumHeal: Int = 0): Boolean {
+        // A skilled bot saves its karambwans for a combo while it has other food.
+        val saveKarambwans = ComboEating.skilled(bot) && bot.inventory.any {
+            it != null && it.id != Food.KARAMBWAN.id &&
+                (Food.ID_TO_FOOD[it.id]?.heal ?: 0) >= minimumHeal.coerceAtLeast(1)
+        }
         bot.inventory.withIndex().forEach { (index, item) ->
-            if (item != null) {
+            if (item != null && !(saveKarambwans && item.id == Food.KARAMBWAN.id)) {
                 val food = Food.ID_TO_FOOD[item.id]
                 if (food != null && food.heal >= minimumHeal) {
                     bot.log("Eating food.")

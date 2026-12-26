@@ -3,6 +3,7 @@ package api.bot.action
 import api.bot.action.trading.BotGearDemand
 import api.bot.action.trading.BotCashBudget
 import api.bot.action.trading.BotTradeIntentions
+import api.bot.action.eating.ComboEating
 import api.bot.action.food.BotFood
 import api.bot.bank.BankFood
 import api.bot.script.BotScript.ActionSafety
@@ -340,6 +341,13 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
             }
             // Take enough food to fight, then complete the basic armour before filling the rest of the pack.
             fillFood(FOOD_TARGET / 2)
+            // A skilled bot takes a few karambwans among its food, to eat right after another bite.
+            val karambwan = Food.KARAMBWAN.id
+            if (ComboEating.skilled(bot) && karambwan in foods) {
+                while (foodCount < FOOD_TARGET && (quantities[karambwan] ?: 0) < ComboEating.PACKED && add(karambwan)) {
+                    foodCount++
+                }
+            }
             escapeItems.firstOrNull { it in quantities || add(it) }
 
             val primary = chosen.first()
@@ -555,6 +563,7 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
             }
             val foodCount = (plan.inventory + plan.equipment).filter { it.id in Food.ID_TO_FOOD }.sumOf { it.amount }
             if (foodCount > 0) BotTradeIntentions.requestFood(bot, foodCount, minimumHeal = 1)
+            ComboEating.requestStock(bot)
             handler.banking.clickBankingMode(noted = false)
             for (item in plan.equipment) {
                 if (!safe() || !bot.bank.isOpen || !handler.banking.withdraw(item) || !safe() ||

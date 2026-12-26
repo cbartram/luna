@@ -1,5 +1,7 @@
 package api.bot.boss
 
+import api.bot.action.eating.CarriedFood
+import api.bot.action.eating.ComboEating
 import api.bot.bank.BankFood
 import io.luna.game.model.mob.bot.Bot
 
@@ -50,15 +52,25 @@ internal object BossFood {
     /**
      * Takes one native bite from a qualifying carried portion, preferring stronger and already-started food.
      */
-    suspend fun eat(bot: Bot, target: BossTarget, group: Boolean): Boolean = eat(bot, policy(target, group))
+    suspend fun eat(bot: Bot, target: BossTarget, group: Boolean): Boolean {
+        val budget = policy(target, group)
+        val selected = select(bot, budget) ?: return false
+        return ComboEating.eat(bot, selected, bot.health)
+    }
 
     suspend fun eat(bot: Bot, budget: BankFood.Budget): Boolean {
-        val selected = bot.inventory.withIndex().mapNotNull { (slot, item) ->
-            if (item == null) null
-            else BankFood.portion(item.id)?.takeIf { it.biteHealing >= budget.minimumBiteHealing }
-                ?.let { Triple(slot, item.id, it) }
-        }.maxWithOrNull(compareBy<Triple<Int, Int, BankFood.Portion>> { it.third.biteHealing }
-            .thenBy { -it.third.remainingBites }) ?: return false
-        return bot.actionHandler.inventory.eat(selected.first, selected.second)
+        val selected = select(bot, budget) ?: return false
+        return bot.actionHandler.inventory.eat(selected.index, selected.id)
+    }
+
+    private fun select(bot: Bot, budget: BankFood.Budget): CarriedFood? {
+        val portions = bot.inventory.withIndex().mapNotNull { (slot, item) ->
+            item?.let { BankFood.portion(it.id) }?.takeIf { it.biteHealing >= budget.minimumBiteHealing }
+                ?.let { CarriedFood(slot, bot.inventory[slot]!!.id, it.food) to it }
+        }.toMap()
+        // A skilled bot saves its karambwans for a combo.
+        return ComboEating.choices(bot, portions.keys.toList()).maxWithOrNull(
+            compareBy<CarriedFood> { portions.getValue(it).biteHealing }
+                .thenBy { -portions.getValue(it).remainingBites })
     }
 }

@@ -244,7 +244,8 @@ class PvmEating(private val bot: Bot) {
             return true
         }
         val inDanger = believedHp <= danger
-        val food = CarriedFood.choose(foods, maximumHp - believedHp, inDanger, habit.picksFoodCarefully())!!
+        val food = CarriedFood.choose(ComboEating.choices(bot, foods), maximumHp - believedHp, inDanger,
+            habit.picksFoodCarefully())!!
         val keep = habit.foodToKeep(danger, foods.maxOf { it.food.heal })
         bot.log("Eating ${food.food.formattedName} at $hp/$maximumHp hitpoints " +
                     "(eats at about $eatAt, expects hits up to $danger).")
@@ -252,7 +253,9 @@ class PvmEating(private val bot: Bot) {
             return true
         }
         panicBite = !panicBite && inDanger && Random.nextDouble() < habit.panicBiteChance
-        if (foods.size <= keep) {
+        // A combo takes a second piece with it.
+        val extra = (foods.size - 1 - CarriedFood.of(bot).size).coerceAtLeast(0)
+        if (foods.size - extra <= keep) {
             bot.log("Down to the food kept for getting away safely, leaving to restock.")
             return false
         }
@@ -300,7 +303,8 @@ class PvmEating(private val bot: Bot) {
         if (now < nextBiteAt) {
             return true
         }
-        val food = CarriedFood.choose(foods, maximumHp - believedHp, false, habit.picksFoodCarefully())
+        val food = CarriedFood.choose(ComboEating.choices(bot, foods), maximumHp - believedHp, false,
+            habit.picksFoodCarefully())
         if (food == null || believedHp + food.food.heal / 2 >= comfortable) {
             if (eatingBeforeRestock) {
                 bot.log("Low on hitpoints and food between fights, leaving to restock.")
@@ -323,7 +327,10 @@ class PvmEating(private val bot: Bot) {
      * @return `true` if the bot ate it.
      */
     private suspend fun eat(food: CarriedFood): Boolean {
-        if (!bot.actionHandler.inventory.eat(food.index, food.id)) {
+        // At a boss a skilled bot that is really low adds a karambwan.
+        val ate = if (opponent?.isBoss == true) ComboEating.eat(bot, food, bot.health + misjudged)
+            else bot.actionHandler.inventory.eat(food.index, food.id)
+        if (!ate) {
             return false
         }
         noticeAt = -1L

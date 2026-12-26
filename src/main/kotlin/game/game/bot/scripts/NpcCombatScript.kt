@@ -37,6 +37,7 @@ import api.bot.action.MagicSpellPolicy
 import api.bot.action.PvmFight
 import api.bot.action.PvmSpecial
 import api.bot.action.PvmTactics
+import api.bot.action.eating.ComboEating
 import api.bot.action.BotPotionActionHandler
 import api.bot.action.BotPotionSupport
 import api.bot.action.BotPotionTrip
@@ -927,6 +928,7 @@ open class NpcCombatScript(bot: Bot,
         if (ownedCombatSuppliesOnly) {
             if (!withdrawBoundedFood()) { stop(); return }
         } else if (foodTarget != null) {
+            ComboEating.pack(bot)
             if (!BossFood.withdraw(bot, foodTarget, groupBoss)) {
                 bot.log("Owned boss food could not meet this trip's healing budget.")
                 stop()

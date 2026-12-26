@@ -7,6 +7,7 @@ import api.bot.action.BotPotionActionHandler
 import api.bot.action.BotPotionSupport
 import api.bot.action.PkPotionUse
 import api.bot.action.eating.CarriedFood
+import api.bot.action.eating.ComboEating
 import api.bot.action.PkCombatSwitcher
 import api.bot.action.PkFinisher
 import api.bot.action.PkRiskBudget
@@ -613,7 +614,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             val emergency = bot.healthPercent < PkCombatRecovery.SURVIVAL_HEALTH_PERCENT
             val roomToEat = spaced && !world.collisionManager.reached(opponent, bot, PkCombatRecovery.attackReach(opponent))
             if (!emergency && !PkCombatRecovery.shouldEat(bot.health, bot.totalHealth, incoming, roomToEat)) return
-            val food = CarriedFood.choose(CarriedFood.of(bot).filter { it.food.heal > 0 },
+            val food = CarriedFood.choose(ComboEating.choices(bot, CarriedFood.of(bot).filter { it.food.heal > 0 }),
                 bot.totalHealth - bot.health, emergency || incoming >= bot.health, careful = true)
             if (food == null) {
                 if (emergency) {
@@ -623,13 +624,13 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
                 return
             }
             if (!bot.canEat(food.food)) return
-            if (handler.inventory.eat(food.index, food.id) && retarget) targetEnemy()
+            if (ComboEating.eat(bot, food, bot.health) && retarget) targetEnemy()
             return
         }
 
         val nervous = if (pkSession == null) bot.emotions.isNervousAboutHp
             else bot.healthPercent < PkCombatRecovery.SURVIVAL_HEALTH_PERCENT
-        if (nervous && handler.inventory.eatAnyFood()) {
+        if (nervous && (comboEat() || handler.inventory.eatAnyFood())) {
             if (retarget) targetEnemy()
             return
         }
@@ -643,6 +644,19 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         } else if (nervous) {
             fleePkFight()
         }
+    }
+
+    /**
+     * Against a player or a boss, a skilled bot that is really low eats its best food and a karambwan at once.
+     *
+     * @return `true` if it did.
+     */
+    private suspend fun comboEat(): Boolean {
+        if (focus !is Player && (focus as? Npc)?.isBoss != true) return false
+        if (!ComboEating.skilled(bot) || !bot.inventory.contains(Food.KARAMBWAN.id)) return false
+        val food = CarriedFood.choose(CarriedFood.of(bot).filter { it.food != Food.KARAMBWAN && it.food.heal > 0 },
+            bot.totalHealth - bot.health, inDanger = true, careful = true) ?: return false
+        return ComboEating.worthIt(bot, food.food, bot.health) && ComboEating.eat(bot, food, bot.health)
     }
 
     private suspend fun fleePkFight() {
