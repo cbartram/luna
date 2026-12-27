@@ -437,7 +437,17 @@ enum class Entrance(val id: Int,
                        message = "You drink from the pool...", delay = 2, arrival = "...and fall into a nightmare.",
                        animation = 829),
     NIGHTMARE_ARENA_OUT(id = ImportedObjects.number(37730), landing = tile(3808, 9778, 1), delay = 1,
-                        arrival = "You wake up beside the pool.");
+                        arrival = "You wake up beside the pool."),
+
+    // The two flights of steps to the upper level of the Rellekka Hunter area.
+    HUNTER_WEST_STEPS_UP(id = ImportedObjects.number(19690), landing = near(2715, 3802, 1),
+                         position = Position(2715, 3799)),
+    HUNTER_WEST_STEPS_DOWN(id = ImportedObjects.number(19691), landing = near(2715, 3798),
+                           position = Position(2715, 3800, 1)),
+    HUNTER_EAST_STEPS_UP(id = ImportedObjects.number(19690), landing = near(2726, 3805, 1),
+                         position = Position(2726, 3802)),
+    HUNTER_EAST_STEPS_DOWN(id = ImportedObjects.number(19691), landing = near(2726, 3801),
+                           position = Position(2726, 3803, 1));
 
     companion object {
 

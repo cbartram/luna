@@ -19,5 +19,6 @@
   { "id": "fairy_ring_djp", "code": "DJP", "pos": [2658, 3229, 0], "requirements": { "flags": ["fairy_rings"] } },
   { "id": "fairy_ring_dkp", "code": "DKP", "pos": [2900, 3110, 0], "requirements": { "flags": ["fairy_rings"] } },
   { "id": "fairy_ring_dkr", "code": "DKR", "pos": [3129, 3495, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_dks", "code": "DKS", "pos": [2744, 3718, 0], "requirements": { "flags": ["fairy_rings"] } },
   { "id": "fairy_ring_dlq", "code": "DLQ", "pos": [3423, 3015, 0], "requirements": { "flags": ["fairy_rings"] } }
 ]
