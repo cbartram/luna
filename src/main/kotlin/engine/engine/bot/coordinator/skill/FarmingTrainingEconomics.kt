@@ -17,15 +17,15 @@ internal object FarmingTrainingEconomics {
 
     /**
      * Ignores protection, compost, watering, saved harvest lives and experience multipliers. Counting a disease roll
-     * on every growth transition also includes native immune stages, making survival a lower bound. Ordinary plots
-     * give their delayed planting award only after harvest; health-check plots instead use their actual check award.
+     * on every growth transition also includes native immune stages, making survival a lower bound. A planting award
+     * that is not given on planting only counts if the crop survives, and health-check plots add their check award.
      */
     fun experience(patch: FarmingPatch, crop: Crop): Double {
         if (crop.stages !in 1..64 || listOf(crop.plantXp, crop.harvestXp, crop.checkHealthXp)
                 .any { !it.isFinite() || it < 0.0 }) return 0.0
         val checked = patch is AbstractTreePatch || patch is HealthCheckPatch
         val immediate = if (patch.plantXpOnPlanting) crop.plantXp else 0.0
-        val delayed = if (!patch.plantXpOnPlanting && !checked) crop.plantXp else 0.0
+        val delayed = if (patch.plantXpOnPlanting) 0.0 else crop.plantXp
         val harvests = if (checked) 1 else FarmingPatch.BASE_HARVEST_LIVES
         val future = delayed + crop.harvestXp * harvests + if (checked) crop.checkHealthXp else 0.0
         val survival = (1.0 - crop.baseDiseaseChance.coerceIn(0, 128) / 128.0)

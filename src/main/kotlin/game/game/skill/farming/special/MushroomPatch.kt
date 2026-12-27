@@ -22,6 +22,7 @@ class MushroomPatch(location: SpecialPatchLocation) : FarmingPatch(location) {
         const val MUSHROOMS = 6
     }
 
+    override val plantXpOnPlanting = true
     override val cycleMinutes = 40
     override val crops: List<Crop> = listOf(SpecialSeed.BITTERCAP)
     override val patchName = "mushroom patch"

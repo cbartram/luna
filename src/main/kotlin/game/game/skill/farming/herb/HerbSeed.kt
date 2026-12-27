@@ -20,7 +20,7 @@ enum class HerbSeed(override val seedId: Int,
                     override val chanceToSaveLow: Int,
                     override val chanceToSaveHigh: Int) : Crop {
 
-    GUAM(5291, 9, 3, Item(199), 11.5, 13.5, 25, 80),
+    GUAM(5291, 9, 3, Item(199), 11.0, 12.5, 25, 80),
     MARRENTILL(5292, 14, 10, Item(201), 13.5, 15.0, 28, 80),
     TARROMIN(5293, 19, 17, Item(203), 16.0, 18.0, 31, 80),
     HARRALANDER(5294, 26, 24, Item(205), 21.5, 24.0, 36, 80),

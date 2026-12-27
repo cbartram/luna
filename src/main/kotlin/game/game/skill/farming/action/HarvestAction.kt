@@ -10,7 +10,7 @@ import io.luna.game.model.`object`.*
 /**
  * Action that harvests the produce from a farming patch. Every cycle harvests one crop and gives its harvest
  * experience, then rolls to save a harvest life. Once the lives run out the patch is fully harvested, which gives the
- * crop's planting experience.
+ * crop's planting experience, unless planting it already did.
  *
  * @author hydrozoa
  */
@@ -62,9 +62,10 @@ class HarvestAction(plr: Player, private val patchObject: GameObject) : Action<P
         mob.inventory.add(crop.produce)
         mob.farming.addExperience(crop.harvestXp)
 
+        val plantXpDue = !patch.plantXpPaid
         val emptied = patch.harvest(rand(patch.chanceToSave(mob.farming.level)))
         if (emptied) {
-            mob.farming.addExperience(crop.plantXp)
+            if (plantXpDue) mob.farming.addExperience(crop.plantXp)
             mob.sendMessage("The ${patch.patchName} is now empty.")
         }
         Farming.commit(mob)

@@ -29,7 +29,7 @@ interface Crop {
     val level: Int
 
     /**
-     * The experience given once, when the patch is fully harvested.
+     * The experience given once for planting. See [FarmingPatch.plantXpOnPlanting] for when.
      */
     val plantXp: Double
 

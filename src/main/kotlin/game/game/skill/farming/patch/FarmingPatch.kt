@@ -152,9 +152,16 @@ abstract class FarmingPatch(val location: PatchLocation) {
     open val plantAnimation = Farming.SEED_DIBBING_ANIMATION
 
     /**
-     * If the crop's [Crop.plantXp] is given when it is planted, instead of when the patch is fully harvested.
+     * If the crop's [Crop.plantXp] is given when it is planted. Otherwise it is given later, when the patch is fully
+     * harvested, its health is checked or its dead crop is cleared away.
      */
     open val plantXpOnPlanting = false
+
+    /**
+     * If the current crop's [Crop.plantXp] was given when it was planted, so a harvest does not give it again. Only
+     * patches that are [plantXpOnPlanting] set this.
+     */
+    var plantXpPaid = false
 
     /**
      * Determines if the crop can become diseased at [stage]. By default every stage can, except the seed and fully
@@ -345,6 +352,7 @@ abstract class FarmingPatch(val location: PatchLocation) {
         diseased = false
         dead = false
         harvestLives = 0
+        plantXpPaid = false
         lastUpdated = now
     }
 
@@ -443,6 +451,7 @@ abstract class FarmingPatch(val location: PatchLocation) {
         gardenerProtected = false
         compost = CompostType.NONE
         harvestLives = 0
+        plantXpPaid = false
         onReset()
     }
 
@@ -461,6 +470,7 @@ abstract class FarmingPatch(val location: PatchLocation) {
         obj.addProperty("compost", compost.name)
         obj.addProperty("harvest_lives", harvestLives)
         obj.addProperty("last_updated", lastUpdated)
+        if (plantXpPaid) obj.addProperty("plant_xp_paid", true)
         saveExtra(obj)
         return obj
     }
@@ -480,6 +490,7 @@ abstract class FarmingPatch(val location: PatchLocation) {
         compost = CompostType.values().find { it.name == obj.get("compost")?.asString } ?: CompostType.NONE
         harvestLives = obj.get("harvest_lives")?.asInt ?: 0
         lastUpdated = obj.get("last_updated")?.asLong ?: 0L
+        plantXpPaid = crop != null && (obj.get("plant_xp_paid")?.asBoolean ?: false)
         loadExtra(obj)
     }
 }

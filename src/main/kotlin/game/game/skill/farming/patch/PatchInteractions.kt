@@ -40,6 +40,7 @@ fun plant(plr: Player, objectId: Int, crop: Crop) {
             patch.plant(crop, System.currentTimeMillis())
             if (patch.plantXpOnPlanting) {
                 plr.farming.addExperience(crop.plantXp)
+                patch.plantXpPaid = true
             }
             val planted = if (seeds == 1) addArticle(seedName) else "$seeds ${seedName}s"
             plr.sendMessage("You plant $planted in the ${patch.patchName}.")
@@ -137,6 +138,9 @@ fun prune(plr: Player, objectId: Int) {
 fun clearDead(plr: Player, patch: FarmingPatch) {
     plr.animation(Farming.DIG_ANIMATION)
     plr.sendMessage("You clear the dead plants away.")
+    if (!patch.plantXpOnPlanting) {
+        patch.crop?.let { plr.farming.addExperience(it.plantXp) }
+    }
     patch.clear()
     Farming.commit(plr)
 }
@@ -154,7 +158,8 @@ fun checkHealthOrPick(plr: Player, objectId: Int) {
     when {
         patch.canCheckHealth() -> {
             patch.checkHealth()
-            plr.farming.addExperience(crop.checkHealthXp)
+            val plantXp = if (patch.plantXpOnPlanting) 0.0 else crop.plantXp
+            plr.farming.addExperience(crop.checkHealthXp + plantXp)
             plr.sendMessage("You examine the ${patch.checkedName} for signs of disease and find that it is in perfect health.")
             Farming.commit(plr)
         }

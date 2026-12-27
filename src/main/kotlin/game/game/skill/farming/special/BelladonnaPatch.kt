@@ -13,6 +13,7 @@ import game.skill.farming.patch.*
  */
 class BelladonnaPatch(location: SpecialPatchLocation) : FarmingPatch(location) {
 
+    override val plantXpOnPlanting = true
     override val cycleMinutes = 80
     override val crops: List<Crop> = listOf(SpecialSeed.BELLADONNA)
     override val patchName = "belladonna patch"
