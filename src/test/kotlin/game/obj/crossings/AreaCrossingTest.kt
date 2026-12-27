@@ -120,6 +120,17 @@ class AreaCrossingTest {
     }
 
     @Test
+    fun theGodWarsBoulderAsksForStrengthOnTheWayInOnly() {
+        val player = InventoryProductionFixtures.bot()
+        val rule = AreaCrossing.GOD_WARS_BOULDER.rule
+        `when`(player.skill(Skill.STRENGTH).level).thenReturn(59)
+        assertFalse(rule.allows(player, true))
+        assertTrue(rule.allows(player, false))
+        `when`(player.skill(Skill.STRENGTH).level).thenReturn(60)
+        assertTrue(rule.allows(player, true))
+    }
+
+    @Test
     fun everyRuleOfACrossingIsAFlagThatBotsKnow() {
         for (passage in AreaPassageSpec.ALL) {
             assertTrue(BotConditions.flags.containsAll(passage.requirements.flags), "${passage.requirements.flags}")

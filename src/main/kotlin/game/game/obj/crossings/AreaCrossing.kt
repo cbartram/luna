@@ -143,7 +143,14 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                        (3134..3135).map { Lane(Position(it, 3640), Position(it, 3639)) } +
                        (3134..3135).map { Lane(Position(it, 3616), Position(it, 3617)) } +
                        (3634..3635).map { Lane(Position(3155, it), Position(3154, it)) },
-                   CrossingRule.FEROX_BARRIER, CrossingMove.BARRIER);
+                   CrossingRule.FEROX_BARRIER, CrossingMove.BARRIER),
+
+    // The two ways from the top of Trollheim to the hole of the God Wars Dungeon.
+    // TODO Once Troll Stronghold is added, both need Dad to be defeated.
+    GOD_WARS_BOULDER(setOf(26415), (2898..2899).map { Lane(Position(it, 3715), Position(it, 3719)) },
+                     CrossingRule.GOD_WARS_BOULDER, CrossingMove.CRAWL),
+    GOD_WARS_CRACK(setOf(26382), listOf(Lane(Position(2899, 3713), Position(2904, 3720))),
+                   CrossingRule.agilityToEnter(60), CrossingMove.CRAWL);
 
     /**
      * A way through, with the tiles a player stands on before and after.

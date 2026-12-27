@@ -123,6 +123,22 @@ internal abstract class CrossingRule {
         }
 
         /**
+         * Going in to the hole of the God Wars Dungeon takes 60 Strength, which a potion may give. Coming out takes
+         * none.
+         */
+        val GOD_WARS_BOULDER: CrossingRule = object : CrossingRule() {
+            override fun allows(plr: Player, entering: Boolean) = !entering || plr.strength.level >= 60
+
+            override fun admit(plr: Player, entering: Boolean): Boolean {
+                val allowed = allows(plr, entering)
+                if (!allowed) {
+                    plr.sendMessage("You need a Strength level of 60 to move this boulder.")
+                }
+                return allowed
+            }
+        }
+
+        /**
          * Going into the resource area of Corsair Cove takes 30 Agility and Dragon Slayer.
          */
         val RESOURCE_AREA: CrossingRule = object : CrossingRule() {

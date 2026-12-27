@@ -136,6 +136,7 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(2880, 3696, 2911, 3727, 0),
         Area.of(2888, 3728, 2911, 3775, 0),
         Area.of(2880, 3744, 2887, 3775, 0),
+        Area.of(2912, 3712, 2943, 3775, 0),
 
         // White Wolf Mountain
         Area.of(2816, 3456, 2879, 3519, 0),
