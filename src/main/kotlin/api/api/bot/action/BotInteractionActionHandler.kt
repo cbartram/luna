@@ -171,9 +171,11 @@ class BotInteractionActionHandler(private val bot: Bot, private val handler: Bot
     /**
      * Primitive used only while WebWalker is already executing a door/crossing/ship leg.
      * Starting a new web trip here would recursively plan the very obstacle being opened.
+     *
+     * @param done Whether the click did what it is for, given where the bot stood when it clicked, as for [interactUntil].
      */
-    internal suspend fun interactOnLeg(option: Int, target: Entity?): Boolean =
-        interactLocally(option, target, timeout = 10.seconds)
+    internal suspend fun interactOnLeg(option: Int, target: Entity?, done: ((Position) -> Boolean)? = null): Boolean =
+        withTimeoutOrNull(10.seconds) { interact(option, target, local = true, done = done) } == true
 
     /**
      * Approaches an object in the current scene using its native collision policy, then sends the ordinary click.
