@@ -391,7 +391,7 @@ class Floors:
         entry = floor, bytes(content + b"\0")
         if under or len(self.floors) >= self.LIMIT:
             if not self.free:
-                raise ValueError("no room for another floor")
+                raise ValueError(f"no room for another {key[0]} in flo.dat")
             slot = self.free.pop(0)
             self.floors[slot - 1] = entry
         else:
