@@ -5,7 +5,7 @@
   // Harrallak Menarous
   {"old_school_id": 13615, "position": {"x": 2866, "y": 3546, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
   // Jade
-  {"old_school_id": 2472, "position": {"x": 2841, "y": 3543, "z": 0}, "default_direction": "EAST"},
+  {"old_school_id": 2472, "position": {"x": 2841, "y": 3543, "z": 0}, "on_furniture": true, "default_direction": "EAST"},
   // Lidio
   {"old_school_id": 2469, "position": {"x": 2842, "y": 3551, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
   // Lilly

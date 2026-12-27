@@ -4,6 +4,9 @@ from terrain import block
 
 AREAS = {"warriors_guild": {**block((44, 44), (55, 55)), **block((45, 45), (155, 155))}}
 
+# Tenzing's two doors keep their numbers, which their script names.
+STAND_INS = {3745: 3745, 3746: 3746}
+
 # The doors into the guild, which have a level to meet, and those of the minigames and the cyclopes, which stay shut.
 SCRIPTED = {
     24318,  # The entrance
