@@ -105,7 +105,8 @@ A test that uses a new number fails until the number files of a build with that 
 
 `ObstacleGenerationDriftTest` compares all doors with a snapshot, which says "imported" in place of an imported number. If
 your area changes doors, delete `src/test/resources/api/bot/webwalk/obstacles.jsonc`, run the test with the trial cache and
-check the difference.
+check that only doors of your squares differ. Then put it back with `git checkout`. The snapshot belongs to the committed
+door files, so it is made again and committed together with the numbers.
 
 ### Limits
 

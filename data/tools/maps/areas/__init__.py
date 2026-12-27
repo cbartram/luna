@@ -83,9 +83,12 @@ BASE_AREAS = _FILES[BASE]
 
 
 def area_lists(kind, areas):
-    """The files `<file of an area>.<kind>.txt` of the given areas, in the order of the areas."""
+    """
+    The files `<file of an area>.<kind>.txt` of the given areas, in the order of the areas. Those of a file that has no
+    squares of its own always count.
+    """
     for path in FOLDER.glob(f"*.{kind}.txt"):
         if path.name.split(".")[0] not in _FILES:
             raise SystemExit(f"{path.name} has no {path.name.split('.')[0]}.py beside it")
-    paths = [FOLDER / f"{file}.{kind}.txt" for file, own in _FILES.items() if set(own) & set(areas)]
+    paths = [FOLDER / f"{file}.{kind}.txt" for file, own in _FILES.items() if not own or set(own) & set(areas)]
     return [path for path in paths if path.is_file()]
