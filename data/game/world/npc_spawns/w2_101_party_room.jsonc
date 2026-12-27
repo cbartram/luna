@@ -1,0 +1,29 @@
+// The Party Room in Falador, and the guards of the courthouse in Seers' Village.
+[
+  // Party Pete
+  {"id": 659, "position": {"x": 3052, "y": 3373, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Lucy
+  {"id": 662, "position": {"x": 3046, "y": 3383, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Megan
+  {"id": 661, "position": {"x": 3043, "y": 3373, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Guard
+  {"old_school_id": 4335, "position": {"x": 2734, "y": 3470, "z": 0}},
+  // Guard
+  {"old_school_id": 4336, "position": {"x": 2735, "y": 3468, "z": 0}},
+  // Banker
+  {"id": 495, "position": {"x": 2722, "y": 3495, "z": 0}, "on_furniture": true},
+  // Banker
+  {"id": 494, "position": {"x": 2722, "y": 3496, "z": 0}, "on_furniture": true},
+  // Banker
+  {"id": 494, "position": {"x": 2724, "y": 3495, "z": 0}, "on_furniture": true},
+  // Banker
+  {"id": 495, "position": {"x": 2726, "y": 3496, "z": 0}, "on_furniture": true},
+  // Banker
+  {"id": 495, "position": {"x": 2727, "y": 3495, "z": 0}, "on_furniture": true},
+  // Banker
+  {"id": 494, "position": {"x": 2727, "y": 3496, "z": 0}, "on_furniture": true},
+  // Banker
+  {"id": 494, "position": {"x": 2729, "y": 3495, "z": 0}, "on_furniture": true},
+  // Banker
+  {"id": 495, "position": {"x": 2729, "y": 3496, "z": 0}, "on_furniture": true}
+]

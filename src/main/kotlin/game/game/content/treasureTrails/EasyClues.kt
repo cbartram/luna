@@ -83,6 +83,7 @@ object EasyClues {
         setOf(354, 356, 357, 358, 366, 3813, 3814, 3815, 5355, 5356, 5357, 7513, 8912, 9381, 9382, 9533, 9534, 9535, 10279, 10280, 10281, 10282, 10298, 10380, 10381, 11485, 11486, 11488, 11599, 11970, 12104, 12105, 12874, 12877, 12879, 12961, 12977) + imported("Crate", "Search") + imported("Crates", "Search")
     }
     val emptyCrates = setOf(355, 12963, 12978)
+    val faladorCrates by lazy { setOf(11745) + imported("Crates", "Search") }
     val emptyBoxes by lazy { setOf(359, 360, 361, 3685, 3686, 3687, 9536, 11600) + imported("Boxes", "Search") }
     val emptyDrawer = setOf(349, 351, 353, 3191, 5619)
     val drawer by lazy { setOf(348, 350, 352, 3190, 5618) + imported("Drawers", "Open") }

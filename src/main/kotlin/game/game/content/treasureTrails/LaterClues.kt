@@ -34,7 +34,7 @@ object LaterClues {
         Clue(3506, tier = TrailTier.EASY, text = "Search for a crate in a|building in Hemenster.", position = Position(2636, 3453, 0), targetObjects = setOf(357)), // easy_vague022
         Clue(3507, tier = TrailTier.EASY, text = "Search the drawers in the|upstairs of a house in|Catherby.", position = Position(2809, 3451, 1), kind = Kind.EMPTY_DRAWER), // easy_vague023
         Clue(3508, tier = TrailTier.EASY, text = "Search upstairs in the houses|of Seers' Village for some|drawers.", position = Position(2716, 3471, 1), kind = Kind.EMPTY_DRAWER), // easy_vague024
-        Clue(3509, tier = TrailTier.EASY, text = "Search for a crate on the|ground floor of a house in|Seers' Village.", position = Position(2699, 3470, 0), targetObjects = setOf(357)), // easy_vague025
+        Clue(3509, tier = TrailTier.EASY, text = "Search for a crate on the|ground floor of a house in|Seers' Village.", position = Position(2699, 3470, 0), kind = Kind.EMPTY_CRATE), // easy_vague025
         Clue(3510, tier = TrailTier.EASY, text = "Dig near some giant mushrooms,|behind the Grand Tree.", position = Position(2458, 3504, 0), casket = 3511), // easy_vague026
         Clue(3512, tier = TrailTier.EASY, text = "Search the drawers in a house|in Draynor Village.", position = Position(3097, 3277, 0), kind = Kind.EMPTY_DRAWER), // easy_vague027
         Clue(3513, tier = TrailTier.EASY, text = "Speak to the staff of Sinclair|mansion.", npcId = 809), // easy_vague028

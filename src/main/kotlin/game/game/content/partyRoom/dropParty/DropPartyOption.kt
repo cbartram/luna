@@ -237,8 +237,8 @@ object DropPartyOption : PartyRoomOption(1_000, "Drop Party") {
      * Locations where balloons can potentially drop.
      */
     val BALLOON_LOCS = ImmutableList.of(
-        Area.of(2730, 3463, 2744, 3467),
-        Area.of(2731, 3469, 2744, 3476)
+        Area.of(3037, 3372, 3054, 3377),
+        Area.of(3037, 3379, 3054, 3382)
     )
 
     private val balloonPositions = BALLOON_LOCS.flatMap { it.positions }

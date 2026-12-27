@@ -7,6 +7,7 @@ import api.predef.*
 import api.predef.ext.*
 import game.content.treasureTrails.EasyClues.Kind
 import game.content.treasureTrails.TrailGuardians.defeatedGuardian
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.chunk.ChunkUpdatableView
@@ -270,7 +271,7 @@ object TreasureTrails {
             Kind.EMPTY_CRATES -> option == 1 && obj.id in EasyClues.emptyCrates
             Kind.EMPTY_BOXES -> option == 1 && obj.id in EasyClues.emptyBoxes
             // Falador's rebuilt 377 map uses these searchable crates at both original clue tiles.
-            Kind.FALADOR_CRATES -> option == 1 && obj.id == 11745
+            Kind.FALADOR_CRATES -> option == 1 && obj.id in EasyClues.faladorCrates
             Kind.DRAWER -> option == 1 && obj.id in EasyClues.drawer ||
                 option == 2 && obj.id in EasyClues.emptyDrawer
             Kind.EMPTY_DRAWER -> option == 2 && obj.id in EasyClues.emptyDrawer
