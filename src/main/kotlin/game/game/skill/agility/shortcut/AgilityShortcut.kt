@@ -2,6 +2,7 @@ package game.skill.agility.shortcut
 
 import api.predef.*
 import api.predef.ext.*
+import game.obj.crossings.ImportedObjects
 import game.skill.agility.Agility
 import game.skill.agility.AgilityAction
 import game.skill.agility.AgilityApproach
@@ -259,7 +260,12 @@ enum class AgilityShortcut(val level: Int,
     //  the low fence.
     BURGH_DE_ROTT_FENCE(25, 0.0, listOf(12776 to Position(3474, 3221)),
                         listOf(Position(3473, 3221), Position(3474, 3221)),
-                        crossing = { plr, _, to, _ -> ShortcutMoves.jumpFence(plr, to) });
+                        crossing = { plr, _, to, _ -> ShortcutMoves.jumpFence(plr, to) }),
+
+    // The stone in the lava between the isle of the lava dragons and the land south of it.
+    LAVA_DRAGON_STONE(74, 0.0, listOf(ImportedObjects.number(14918) to Position(3201, 3808)),
+                      listOf(Position(3201, 3807), Position(3201, 3810)), reach = ShortcutMoves.ACROSS_WATER,
+                      crossing = { plr, _, to, stone -> ShortcutMoves.leapOverStone(plr, to, stone.position) });
 
     companion object {
 
