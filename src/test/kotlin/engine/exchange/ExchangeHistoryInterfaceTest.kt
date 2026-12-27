@@ -82,6 +82,9 @@ internal class ExchangeHistoryInterfaceTest {
         private const val SCREEN = ExchangeHistoryInterface.SCREEN
         private const val ROWS = ExchangeHistoryInterface.ROWS
 
+        /** The widgets that this class defined, which no other had. */
+        private val added = ArrayList<Int>()
+
         @JvmStatic
         @BeforeAll
         fun definitions() {
@@ -103,6 +106,7 @@ internal class ExchangeHistoryInterfaceTest {
             if (WidgetDefinition.ALL.lookupAll { it.id() == widget }.isEmpty()) {
                 WidgetDefinition.ALL.storeDefinition(WidgetDefinition(widget, -1, type, emptyArray(),
                     children.toTypedArray(), false, options, "", "", -1, -1, action, 0))
+                added += widget
             }
         }
 
@@ -111,6 +115,16 @@ internal class ExchangeHistoryInterfaceTest {
         @JvmStatic
         @AfterAll
         fun removeItems() = Items.close()
+
+        /** Takes the widgets that this class defined out again, so that others can define their own trees. */
+        @JvmStatic
+        @AfterAll
+        fun removeWidgets() {
+            val field = WidgetDefinition.ALL.javaClass.getDeclaredField("definitions")
+            field.isAccessible = true
+            added.forEach { java.lang.reflect.Array.set(field.get(WidgetDefinition.ALL), it, null) }
+            added.clear()
+        }
     }
 
     @TempDir
@@ -578,6 +592,17 @@ internal class ExchangeHistoryInterfaceTest {
             actions(Matcher.ALL.getValue(NpcThirdClickEvent::class))[clerk].single { it in matchers }
                 .apply(NpcThirdClickEvent(alice, npc))
             assertNotNull(history(alice))
+        }
+    }
+
+    @Test
+    fun aClientWithoutAllWidgetsOfTheHistoryIsToldToUpdate() = withScreens {
+        val alice = player()
+        val needed = ImportedWidgets.countFor(ExchangeHistoryInterface.SCREEN)
+        for (widgets in listOf(needed - 1, needed)) {
+            `when`(alice.lacksWidgets(anyInt())).thenAnswer { it.getArgument<Int>(0) > widgets }
+            ExchangeDesk.history(alice)
+            assertEquals(widgets == needed, history(alice) != null, "with $widgets widgets")
         }
     }
 

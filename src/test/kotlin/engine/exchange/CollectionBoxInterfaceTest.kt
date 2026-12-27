@@ -35,6 +35,7 @@ import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.dialogue.DialogueQueueBuilder
+import io.luna.game.model.mob.overlay.AbstractOverlay
 import io.luna.game.model.mob.overlay.AbstractOverlaySet
 import io.luna.game.persistence.BankPinCredential
 import io.luna.game.task.Task
@@ -280,6 +281,81 @@ internal class CollectionBoxInterfaceTest {
         place(alice, BUY, item, quantity, 1)
         place(bob, SELL, item, quantity, 1)
         return alice
+    }
+
+    @Test
+    fun switchedOffAgainNoOfferIsTakenWhileThoseThatThereAreCanBeAbortedAndCollected() = withScreens {
+        val alice = player(inventory = listOf(Item(LOGS_NOTE, 5)))
+        val bob = player("bob", listOf(Item(COINS, 1_000)))
+        place(alice, SELL, LOGS, 5, 10)
+        place(bob, BUY, LOGS, 3, 10)
+        server.service.isEnabled = false
+
+        // A player with offers still gets the offers and the box, one without any gets neither.
+        assertTrue(ExchangeDesk.hasCollectionBox(alice))
+        assertTrue(ExchangeDesk.open(alice))
+        val session = server.service.open(alice)
+        session.setUp(SELL)
+        session.itemId = LOGS
+        session.quantity = 1
+        session.price = 10
+        assertEquals(ExchangeResult.Refused(ExchangeRefusal.CLOSED), session.confirm())
+        assertTrue(session.abort(0) is ExchangeResult.Aborted)
+        server.settle()
+        alice.open()
+        assertEquals(ExchangeResult.Collected(2, 30, null),
+            server.service.open(alice, collectOnly = true).collect(0, false, false, true, true))
+        server.settle()
+        assertEquals(emptyList<ExchangeOffer>(), server.service.offersOf("alice"))
+        assertEquals(2, alice.inventory.computeAmountForId(LOGS) + alice.inventory.computeAmountForId(LOGS_NOTE))
+        assertEquals(30, alice.inventory.computeAmountForId(COINS))
+
+        // With nothing left there is nothing to open.
+        assertFalse(ExchangeDesk.open(alice))
+        val carol = player("carol")
+        ExchangeDesk.collect(carol)
+        assertFalse(ExchangeDesk.hasCollectionBox(carol))
+        assertNull(showing(carol))
+        assertEquals(listOf(ExchangeDesk.NOT_OPEN), messages("carol"))
+    }
+
+    @Test
+    fun aClientWithAnOlderCacheIsToldToUpdateAndSeesNoScreen() = withScreens {
+        val alice = soldSome()
+        // The number of widgets of a cache without the screens.
+        `when`(alice.lacksWidgets(anyInt())).thenAnswer { it.getArgument<Int>(0) > 18_786 }
+
+        ExchangeDesk.collect(alice)
+        assertNull(showing(alice))
+        assertFalse(ExchangeDesk.open(alice))
+        ExchangeDesk.exchange(alice)
+        ExchangeDesk.history(alice)
+
+        assertEquals(listOf(ExchangeDesk.OLD_CLIENT, ExchangeDesk.OLD_CLIENT, ExchangeDesk.OLD_CLIENT),
+            messages().filter { it == ExchangeDesk.OLD_CLIENT || it == ExchangeDesk.NOT_OPEN })
+    }
+
+    @Test
+    fun everyClickAsksForTheWidgetsOfTheScreensThatItOpens() = withScreens {
+        val alice = soldSome()
+        var widgets = 0
+        `when`(alice.lacksWidgets(anyInt())).thenAnswer { it.getArgument<Int>(0) > widgets }
+        fun needed(vararg screens: String) = screens.maxOf { ImportedWidgets.countFor(it) }
+
+        fun opens(count: Int, click: () -> Unit, shown: Class<out AbstractOverlay>) {
+            for (short in listOf(true, false)) {
+                widgets = if (short) count - 1 else count
+                alice.overlays.closeWindows()
+                click()
+                assertEquals(!short, alice.overlays.getOverlay(shown) != null,
+                    "${shown.simpleName} with $widgets widgets")
+            }
+        }
+
+        opens(needed(ExchangeOffersInterface.SCREEN, ExchangeOffersInterface.ITEMS), { ExchangeDesk.exchange(alice) },
+            ExchangeOffersInterface::class.java)
+        opens(needed(CollectionBoxInterface.SCREEN), { ExchangeDesk.collect(alice) },
+            CollectionBoxInterface::class.java)
     }
 
     @Test

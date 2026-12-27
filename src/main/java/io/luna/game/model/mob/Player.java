@@ -189,6 +189,12 @@ public class Player extends Mob {
     private boolean lowMemory;
 
     /**
+     * How many widgets the cache of this player's client has, as it said at the login, and 0 for a client that did not
+     * say. A bot without a client of its own is short of none, see {@link #lacksWidgets(int)}.
+     */
+    private int clientWidgets;
+
+    /**
      * Whether this session explicitly enabled developer collision bypass for the currently loaded region.
      */
     private transient boolean debugNoclipEnabled;
@@ -1248,6 +1254,22 @@ public class Player extends Mob {
 
     public void setLowMemory(boolean lowMemory) {
         this.lowMemory = lowMemory;
+    }
+
+    /**
+     * Returns whether the cache of this player's client has fewer widgets than {@code count}, so that a screen whose
+     * widgets end there cannot be drawn.
+     */
+    public boolean lacksWidgets(int count) {
+        return clientWidgets < count;
+    }
+
+    public int getClientWidgets() {
+        return clientWidgets;
+    }
+
+    public void setClientWidgets(int clientWidgets) {
+        this.clientWidgets = clientWidgets;
     }
 
     /**

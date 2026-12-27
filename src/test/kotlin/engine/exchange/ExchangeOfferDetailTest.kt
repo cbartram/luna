@@ -479,6 +479,23 @@ internal class ExchangeOfferDetailTest {
     }
 
     @Test
+    fun whileNoNewOffersAreTakenNoneIsSetUp() = withScreens {
+        val alice = player(inventory = listOf(Item(LOGS_NOTE, 5)))
+        alice.open()
+        val screen = alice.overlays.getOverlay(ExchangeOffersInterface::class.java)!!
+        server.service.isEnabled = false
+
+        screen.create(0, BUY)
+        screen.create(0, SELL)
+        alice.offerItem(0)
+        screen.detail.fill(0, SELL, LOGS, 10, 1)
+
+        assertFalse(screen.detail.isShown)
+        assertNull(screen.session.type)
+        assertEquals(List(4) { ExchangeRefusal.CLOSED.message }, messages("alice"))
+    }
+
+    @Test
     fun aPromptThatIsAnsweredTooLateDoesNothing() = withScreens {
         val alice = player(inventory = listOf(Item(LOGS_NOTE, 5)))
         alice.open()

@@ -35,6 +35,7 @@ public final class PlayerAutomation {
         Bot player = Bot.connectedPlayer(pending.getContext(),
                 new PlayerCredentials(pending.getUsername(), pending.getPassword()));
         player.setLowMemory(pending.isLowMemory());
+        player.setClientWidgets(pending.getClientWidgets());
         return player;
     }
 

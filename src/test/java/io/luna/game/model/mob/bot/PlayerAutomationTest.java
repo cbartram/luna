@@ -72,6 +72,29 @@ final class PlayerAutomationTest {
     }
 
     @Test
+    void aDeveloperLoginKeepsTheWidgetsOfItsClient() {
+        // A client that does not say, one with the cache before the exchange, and one that has its screens.
+        for (int widgets : new int[]{0, 18_786, 19_667}) {
+            Player pending = new Player(context, new PlayerCredentials("tester", "original"));
+            pending.setClientWidgets(widgets);
+
+            Player login = PlayerAutomation.prepareLoginPlayer(pending, PlayerRights.DEVELOPER);
+
+            assertInstanceOf(Bot.class, login);
+            assertEquals(widgets < 19_667, login.lacksWidgets(19_667), "with " + widgets);
+        }
+    }
+
+    @Test
+    void onlyABotWithoutAClientCanDrawEverythingWithoutSaying() {
+        assertTrue(new Player(context, new PlayerCredentials("human", "original")).lacksWidgets(1));
+        assertTrue(player.lacksWidgets(1));
+        Bot autonomous = mock(Bot.class);
+        when(autonomous.lacksWidgets(anyInt())).thenCallRealMethod();
+        assertFalse(autonomous.lacksWidgets(19_667));
+    }
+
+    @Test
     void reconnectingHumanRetainsTheExistingCollectionHash() {
         Bot reconnected = Bot.connectedPlayer(context, new PlayerCredentials("tester", "different"));
         Set<Player> players = new HashSet<>();

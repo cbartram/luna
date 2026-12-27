@@ -392,6 +392,15 @@ public final class Bot extends Player {
     }
 
     /**
+     * A bot without a client has nothing to draw, so it is short of no widgets. A connected account is as short as its
+     * client says.
+     */
+    @Override
+    public boolean lacksWidgets(int count) {
+        return isConnectedPlayer() && super.lacksWidgets(count);
+    }
+
+    /**
      * @return Whether this human account is running explicitly injected work.
      */
     public boolean isAutomationActive() {

@@ -60,10 +60,13 @@ object BotExchangeStock {
         return if (name == null) emptyList() else exchange.offersOf(name)
     }
 
-    /** How many of an item are on their way to the bot. A bank note counts as its item. */
+    /**
+     * How many of an item are on their way to the bot. A bank note counts as its item. While the exchange takes no new
+     * offers, a bot collects nothing, so nothing is on its way.
+     */
     fun incoming(bot: Bot, id: Int): Long {
         val offers = offers(bot)
-        if (offers.isEmpty()) return 0
+        if (offers.isEmpty() || bot.world.exchange?.isEnabled != true) return 0
         val item = unnoted(id)
         return offers.sumOf { if (it.itemId == item) it.readyItems.toLong() else 0L }
     }
