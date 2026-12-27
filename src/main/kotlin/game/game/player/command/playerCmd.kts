@@ -2,6 +2,8 @@ package game.player.command
 
 import api.bot.isRealBot
 import api.event.Matcher
+import api.killcount.CountedBoss
+import api.killcount.KillCounts
 import api.predef.*
 import com.google.common.collect.HashMultimap
 import game.player.QuestJournalInterface
@@ -64,4 +66,21 @@ cmd("commands") {
 cmd("players") {
     plr.sendMessage("Real players online: ${world.players.count { it != null && !it.isRealBot() }}.")
     plr.sendMessage("Bots online: ${world.bots.onlineCount}.")
+}
+
+/**
+ * A command that shows how often the player has killed each boss.
+ */
+cmd("kc") {
+    val counted = CountedBoss.entries.map { it to KillCounts.get(plr, it) }.filter { it.second > 0 }
+    if (counted.isEmpty()) {
+        plr.sendMessage("You have no boss kill counts yet.")
+    } else {
+        val questJournal = QuestJournalInterface("@dbl@Kill counts")
+        for ((boss, count) in counted) {
+            val title = if (boss == CountedBoss.BARROWS) "Barrows chests" else boss.title
+            questJournal.addLine("$title: @dre@${numF(count)}")
+        }
+        plr.overlays.open(questJournal)
+    }
 }

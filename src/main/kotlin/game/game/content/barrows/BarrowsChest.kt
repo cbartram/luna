@@ -3,6 +3,8 @@ package game.content.barrows
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import api.killcount.CountedBoss
+import api.killcount.KillCounts
 import game.player.Jingles
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -65,6 +67,7 @@ object BarrowsChest {
         }
         manager.setAndSendValue(PersistentVarp.BARROWS, BarrowsRun.state(player) or BarrowsRun.COLLAPSING_MASK)
         player.pendingBarrowsReward = null
+        KillCounts.record(player, CountedBoss.BARROWS)
         player.queue(JingleMessageWriter(Jingles.GRAVE_ROBBER))
         BarrowsCollapse.enter(player)
     }
