@@ -32,8 +32,9 @@ import java.nio.file.Path
 
 /**
  * Loads the real map and walks from the 377 map into each imported area and out again, through the doors, passages and
- * barriers that the web gives to bots. Where bots have work to do, it counts the trees, rocks and stations in reach. [NewAreaRoutesTest] runs it in a process of its own, because definitions and
- * script bindings can only be loaded once. Darkmeyer is left out, because the way there leads over ladders.
+ * barriers that the web gives to bots. Where bots have work to do, it counts the trees, rocks and stations in reach.
+ * The checks are split into [PARTS] parts, which have nothing to do with each other. [NewAreaRoutesPart] runs each in a
+ * process of its own, because definitions and script bindings can only be loaded once. Darkmeyer is left out, because the way there leads over ladders.
  *
  * The first areas are listed here. Every other one has an [AreaRoutes] of its own.
  *
@@ -124,10 +125,18 @@ object NewAreaRoutes {
     const val DONE = "ROUTES DONE"
     const val PROBLEM = "PROBLEM"
 
+    /**
+     * How many parts the checks are split into. The routes and the anchors are shared out between them, and each of the
+     * other checks belongs to one of them.
+     */
+    const val PARTS = 4
+
     private val STEPS = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1, -1 to -1, -1 to 1, 1 to -1, 1 to 1)
 
     @JvmStatic
     fun main(args: Array<String>) {
+        val part = args.single().toInt()
+        require(part in 0 until PARTS) { "There is no part $part." }
         val context = LunaContext::class.java.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
         PluginBootstrap::class.java.getDeclaredMethod("setBindings", LunaContext::class.java).apply {
             isAccessible = true
@@ -139,7 +148,7 @@ object NewAreaRoutes {
                           MapDecoder())
         cache.waitForDecoders()
         context.world.collisionManager.build(false)
-        problems(context).forEach { println("$PROBLEM $it") }
+        problems(context, part).forEach { println("$PROBLEM $it") }
         println(DONE)
         Runtime.getRuntime().halt(0)
     }
@@ -165,7 +174,7 @@ object NewAreaRoutes {
         }
     }
 
-    private fun problems(context: LunaContext): List<String> {
+    private fun problems(context: LunaContext, part: Int): List<String> {
         val problems = ArrayList<String>()
         val table = context.cache.mapIndexTable
         val report = GenerationReport()
@@ -206,7 +215,9 @@ object NewAreaRoutes {
         val placed = context.world.objects.staticIterator().asSequence()
             .filter { obj -> work.any { (area, targets) -> obj.id in targets.first && obj.position in area.area } }.toList()
         val routes = ROUTES.toList() + AREAS.flatMap { it.routes.toList() }
-        for ((start, areas) in routes) {
+        fun <T> share(all: List<T>) = all.subList(all.size * part / PARTS, all.size * (part + 1) / PARTS)
+        val trips = routes.flatMap { (start, areas) -> areas.map { start to it } }
+        for ((start, areas) in share(trips).groupBy({ it.first }, { it.second })) {
             val out = reach(start)
             for (area in areas) {
                 if (area.inside !in area.area) problems += "$area does not contain its own arrival"
@@ -222,14 +233,16 @@ object NewAreaRoutes {
                 if (workable < needed) problems += "only $workable of $needed targets of $area are in reach"
             }
         }
-        problems += clueProblems(context)
-        val floor = BotMarketplace.VARROCK.positions
-        val cutOff = floor - reach(BotMarketplace.VARROCK.arrival)
-        if (floor.size < 400) problems += "traders have only ${floor.size} tiles in the Grand Exchange"
-        if (cutOff.isNotEmpty()) problems += "traders cannot reach $cutOff in the Grand Exchange"
-        problems += CharterShores.problems(::reach)
+        if (part == 0) problems += clueProblems(context)
+        if (part == 1) {
+            val floor = BotMarketplace.VARROCK.positions
+            val cutOff = floor - reach(BotMarketplace.VARROCK.arrival)
+            if (floor.size < 400) problems += "traders have only ${floor.size} tiles in the Grand Exchange"
+            if (cutOff.isNotEmpty()) problems += "traders cannot reach $cutOff in the Grand Exchange"
+        }
+        if (part == 2) problems += CharterShores.problems(::reach)
         val anchors = listOf(Zone.PRIFDDINAS, Zone.ZUL_ANDRA, Zone.CORSAIR_COVE, Zone.VER_SINHAZA, Zone.SLEPE)
-        for (zone in anchors + AREAS.flatMap { it.anchors }) {
+        for (zone in share(anchors + AREAS.flatMap { it.anchors })) {
             if (routes.none { (start, _) -> zone.anchor in reach(start) }) problems += "the anchor of $zone cannot be reached"
         }
         return problems
