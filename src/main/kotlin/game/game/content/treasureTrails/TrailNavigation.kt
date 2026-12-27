@@ -51,11 +51,24 @@ object TrailNavigation {
 
     fun hasEquipment(player: Player): Boolean = equipment.all { player.inventory.contains(it) }
 
-    fun talk(player: Player, npc: Npc): Boolean {
-        if (npc.id !in suppliers || !player.isAlive || player.isLocked) return false
+    /** Whether the supplier [npcId] has something to say or to hand to [player] about navigating. */
+    fun answers(player: Player, npcId: Int): Boolean {
+        if (npcId !in suppliers) return false
         val started = player.chartProgress
-        val hasCoordinate = TrailClues.all.any { it.coordinate && player.inventory.contains(it.id) }
-        if (started == 0 && !hasCoordinate) return false
+        if (started == 0 && TrailClues.all.none { it.coordinate && player.inventory.contains(it.id) }) return false
+        val item = when {
+            npcId == 488 && started < 3 -> return true
+            npcId == 488 -> 2576
+            npcId == 463 && started >= 1 -> 2574
+            npcId == 223 && started >= 2 -> 2575
+            else -> return false
+        }
+        return !player.inventory.contains(item) && !player.bank.contains(item)
+    }
+
+    fun talk(player: Player, npc: Npc): Boolean {
+        if (!player.isAlive || player.isLocked || !answers(player, npc.id)) return false
+        val started = player.chartProgress
         val item = when (npc.id) {
             488 -> {
                 if (started == 0) {
@@ -75,7 +88,6 @@ object TrailNavigation {
             223 -> if (started >= 2) 2575 else return false
             else -> return false
         }
-        if (player.inventory.contains(item) || player.bank.contains(item)) return false
         player.overlays.closeWindows()
         if (!player.inventory.hasSpaceFor(Item(item))) {
             player.sendMessage("You need a free inventory slot.")
