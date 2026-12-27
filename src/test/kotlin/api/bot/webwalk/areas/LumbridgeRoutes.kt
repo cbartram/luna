@@ -3,6 +3,7 @@ package api.bot.webwalk.areas
 import api.bot.zone.SubZone
 import api.bot.zone.Zone
 import game.skill.mining.Ore
+import game.skill.smithing.Smithing
 import io.luna.game.model.Position
 
 /**
@@ -17,7 +18,8 @@ object LumbridgeRoutes : AreaRoutes {
                                 SubZone.LUMBRIDGE_CHICKEN_COOP, SubZone.LUMBRIDGE_COW_PEN,
                                 SubZone.LUMBRIDGE_DAIRY_COW, SubZone.EAST_LUMBRIDGE_DAIRY_COW,
                                 SubZone.LUMBRIDGE_RIVER, SubZone.LUMBRIDGE_WOODLAND,
-                                SubZone.NORTH_LUMBRIDGE_FARMING, SubZone.LUMBRIDGE_COURT_YARD)
+                                SubZone.NORTH_LUMBRIDGE_FARMING, SubZone.LUMBRIDGE_COURT_YARD,
+                                SubZone.LUMBRIDGE_FURNACE)
 
     override val routes = mapOf(
         Position(3092, 3245) to places,
@@ -25,7 +27,8 @@ object LumbridgeRoutes : AreaRoutes {
 
     override val work
         get() = mapOf(
-        SubZone.SOUTH_LUMBRIDGE_MINE to (Ore.COAL.rocks.map { it.first }.toSet() to 5))
+        SubZone.SOUTH_LUMBRIDGE_MINE to (Ore.COAL.rocks.map { it.first }.toSet() to 5),
+            SubZone.LUMBRIDGE_FURNACE to (Smithing.FURNACE_OBJECTS to 1))
 
     override val anchors = listOf(Zone.LUMBRIDGE)
 }

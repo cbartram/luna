@@ -2531,7 +2531,7 @@ enum class SubZone(
      * Lumbridge's furnace north of the castle, containing one furnace for smelting and furnace crafting.
      */
     LUMBRIDGE_FURNACE(
-        inside = Position(3226, 3255),
+        inside = Position(3227, 3255),
         area = SimpleBoxArea.of(3222, 3252, 3230, 3260),
         parent = { LUMBRIDGE }),
 
