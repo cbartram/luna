@@ -22,6 +22,7 @@ import io.luna.game.model.Position
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.controller.PlayerController
 import io.luna.game.model.mob.dialogue.MakeItemDialogue
+import game.skill.crafting.textileCrafting.TextileType
 import io.luna.game.model.mob.dialogue.PlayerDialogue
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.minutes
@@ -41,7 +42,6 @@ class SheepShearerBotScript(bot: Bot) : QuestBotScript(bot) {
         private val recipe = Textile.BALL_OF_WOOL
         private val wool = recipe.rawItem.id
         private val ball = recipe.processedItem.id
-        private const val CASTLE_WHEEL = 2644
 
         private var Bot.sheepShearerRetryAt by Attr.long().persist("sheep_shearer_bot_retry_at")
 
@@ -199,7 +199,7 @@ class SheepShearerBotScript(bot: Bot) : QuestBotScript(bot) {
 
     private suspend fun spin(amount: Int): Boolean {
         val wheel = bot.world.locator.findObjects(spinningRoom.inside, spinningRoom.area.tileRadius) {
-            it.id == CASTLE_WHEEL && it.position in spinningRoom.area
+            it.id in TextileType.SPINNING_WHEEL.objectIds && it.position in spinningRoom.area
         }.firstOrNull() ?: return false
         if (!handler.interactions.approach(wheel, timeout = 90.seconds, allowOutOfView = true, canContinue = ::live)) return false
         val before = count(ball)

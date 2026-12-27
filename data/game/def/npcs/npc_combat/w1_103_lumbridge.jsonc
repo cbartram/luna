@@ -1,0 +1,96 @@
+[
+  // The frogs of Lumbridge Swamp, with the numbers of the Old School RuneScape wiki (2026-12-27)
+  {
+    "old_school_id": 8702, // Frog
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 8,
+    "maximum_hit": 1,
+    "attack_speed": 4,
+    "attack_animation": 1793,
+    "defence_animation": 1794,
+    "death_animation": 1795,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      5,
+      4,
+      3,
+      1,
+      1
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "old_school_id": 8701, // Big frog
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 18,
+    "maximum_hit": 2,
+    "attack_speed": 4,
+    "attack_animation": 1793,
+    "defence_animation": 1794,
+    "death_animation": 1795,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      8,
+      6,
+      4,
+      1,
+      1
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "old_school_id": 8700, // Giant frog
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 23,
+    "maximum_hit": 2,
+    "attack_speed": 4,
+    "attack_animation": 1793,
+    "defence_animation": 1794,
+    "death_animation": 1795,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [
+      10,
+      8,
+      6,
+      1,
+      1
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+]

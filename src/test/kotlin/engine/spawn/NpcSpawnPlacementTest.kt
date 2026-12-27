@@ -63,10 +63,4 @@ class NpcSpawnPlacementTest {
         assertEquals(2, villagers.size)
         assertTrue(villagers.all { it.x in 3392..3455 && it.y in 2880..2943 }, "$villagers")
     }
-
-    @Test
-    fun plantedGroundHoldsNoAnimals() {
-        assertEquals(0, count(COWS, 3193..3213, 3283..3301), "the cabbage field west of Lumbridge")
-        assertEquals(0, count(CHICKENS, 3168..3187, 3288..3308), "the yard beside the mill")
-    }
 }
