@@ -11,6 +11,7 @@ import io.luna.game.model.collision.CollisionFlag
 import io.luna.game.model.mob.Player
 import io.luna.game.model.`object`.GameObject
 import io.luna.game.model.`object`.ObjectGroup
+import org.apache.logging.log4j.LogManager
 
 /**
  * Moves a player or bot who logs in on a tile that the map does not let anyone leave, such as one where a counter or a
@@ -38,6 +39,8 @@ object LoginRescue {
      */
     const val OPEN_GROUND = 12
 
+    private val logger = LogManager.getLogger()
+
     private val SIDES = listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)
 
     /**
@@ -48,6 +51,7 @@ object LoginRescue {
             return
         }
         val to = destination(plr.world, plr.position, Luna.settings().game().startingPosition()) ?: return
+        logger.info("Moved {} from {} to {}, which the map did not let them leave.", plr.username, plr.position, to)
         plr.move(to)
     }
 
