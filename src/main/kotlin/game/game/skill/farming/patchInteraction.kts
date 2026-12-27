@@ -10,7 +10,7 @@ import game.skill.farming.tree.*
 
 // Registers the hooks of every farming patch. Luna allows one handler per item and object, so a hook shared by several
 // patch types routes to each type's own interaction, found in that type's package.
-Farming.LOCATIONS.forEach { location ->
+Farming.LOCATIONS.distinctBy { it.objectId }.forEach { location ->
     val objectId = location.objectId
     val isTreePatch = location.createPatch() is AbstractTreePatch
     val isFlowerPatch = location.createPatch() is FlowerPatch

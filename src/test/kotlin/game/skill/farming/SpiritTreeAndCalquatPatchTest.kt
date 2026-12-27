@@ -75,7 +75,7 @@ class SpiritTreeAndCalquatPatchTest {
         assertEquals(listOf(0, 8, 16, 24), shifts)
         val locations = Farming.LOCATIONS
         assertEquals(locations.size, locations.map { it.key }.toSet().size)
-        assertEquals(locations.size, locations.map { it.objectId }.toSet().size)
+        assertEquals(locations.size, locations.map { it.objectId to it.position }.toSet().size)
     }
 
     @Test

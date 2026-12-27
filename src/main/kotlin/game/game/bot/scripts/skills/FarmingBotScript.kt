@@ -162,6 +162,7 @@ class FarmingBotScript(
             TreePatchLocation.FALADOR to SubZone.FALADOR_TREE_PATCH,
             TreePatchLocation.VARROCK to SubZone.VARROCK_TREE_PATCH,
             TreePatchLocation.LUMBRIDGE to SubZone.LUMBRIDGE_TREE_PATCH,
+            TreePatchLocation.GNOME_STRONGHOLD to SubZone.GNOME_STRONGHOLD_TREE_PATCH,
             FruitTreePatchLocation.GNOME_STRONGHOLD to SubZone.GNOME_STRONGHOLD_FRUIT_PATCH,
             FruitTreePatchLocation.GNOME_VILLAGE to SubZone.GNOME_VILLAGE_FRUIT_PATCH,
             FruitTreePatchLocation.BRIMHAVEN to SubZone.BRIMHAVEN_FRUIT_PATCH,

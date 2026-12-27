@@ -11,3 +11,10 @@ on(LoginEvent::class) {
     Farming.update(plr)
     Farming.sendPatches(plr, true)
 }
+
+// Which of two patches that share an object is shown depends on where the player is
+on(RegionChangedEvent::class) {
+    if (!plr.isBot) {
+        Farming.sendPatches(plr)
+    }
+}

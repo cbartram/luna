@@ -50,8 +50,19 @@ object GardenerProtection {
         2341 to listOf(TreePatchLocation.VARROCK),
         2342 to listOf(TreePatchLocation.LUMBRIDGE),
         2343 to listOf(FruitTreePatchLocation.GNOME_STRONGHOLD),
-        2344 to listOf(FruitTreePatchLocation.GNOME_VILLAGE)
+        2344 to listOf(FruitTreePatchLocation.GNOME_VILLAGE),
+        // The cache has no Prissy Scilla or Liliwen, so its nameless gardener stands at both of their patches.
+        AddedPatches.GARDENER_ID to listOf(TreePatchLocation.GNOME_STRONGHOLD, FruitTreePatchLocation.LLETYA)
     )
+
+    /**
+     * The patches that [gardener] looks after. The gardener of the added patches only looks after the one it stands at.
+     */
+    private fun locationsFor(gardener: Npc): List<PatchLocation>? {
+        val locations = locationsByGardener[gardener.id] ?: return null
+        if (gardener.id != AddedPatches.GARDENER_ID) return locations
+        return listOf(locations.minBy { gardener.position.computeLongestDistance(checkNotNull(it.position)) })
+    }
 
     private val fees = mapOf<Crop, Item>(
         AllotmentSeed.POTATO to Item(6032, 2), // Compost
@@ -98,7 +109,7 @@ object GardenerProtection {
      * Offers the gardener's services for the current state of their patches.
      */
     fun talk(plr: Player, gardener: Npc) {
-        val locations = locationsByGardener[gardener.id] ?: return
+        val locations = locationsFor(gardener) ?: return
         Farming.update(plr)
         val patches = locations.map { Farming.patches(plr).getValue(it) }
         val tree = patches.singleOrNull() as? TreePatch

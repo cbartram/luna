@@ -100,6 +100,13 @@ enum class SubZone(
         parent = { LUMBRIDGE }),
 
     /**
+     * The tree plot of the Tree Gnome Stronghold.
+     */
+    GNOME_STRONGHOLD_TREE_PATCH(
+        inside = Position(2438, 3415), area = SimpleBoxArea.of(2433, 3412, 2441, 3420),
+        parent = { GNOME_STRONGHOLD }),
+
+    /**
      * Fruit-tree plots with existing travel parents. Shared webwalking handles approach to the actual tree.
      */
     GNOME_STRONGHOLD_FRUIT_PATCH(

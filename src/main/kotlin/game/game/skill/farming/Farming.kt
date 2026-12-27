@@ -263,9 +263,9 @@ object Farming {
             SpiritTreePatchLocation.values() + CalquatPatchLocation.values()
 
     /**
-     * The location of every farming patch, keyed by object id.
+     * The locations of the farming patches, keyed by object id.
      */
-    private val locationsByObject = LOCATIONS.associateBy(PatchLocation::objectId)
+    private val locationsByObject = LOCATIONS.groupBy(PatchLocation::objectId)
 
     // Default states are shared read-only templates, including subclass-specific values. Legacy saves contain
     // every patch, even when the account has never farmed. An empty entry needs no per-account patch or JSON.
@@ -396,12 +396,22 @@ object Farming {
     }
 
     /**
+     * Returns the patch that the object [objectId] stands for to [plr]: the one with that object id, or the nearest of
+     * them if two patches share it.
+     */
+    fun locationFor(objectId: Int, plr: Player): PatchLocation? {
+        val sharing = locationsByObject[objectId] ?: return null
+        return if (sharing.size == 1) sharing[0]
+        else sharing.minByOrNull { plr.position.computeLongestDistance(checkNotNull(it.position)) }
+    }
+
+    /**
      * Finds a players farming patch based on the object id, after bringing their patches up to date. Useful for
      * handling interactions with patches.
      * @return FarmingPatch corresponding to the object id for a given player.
      */
     fun findPatch(objectId: Int, plr: Player): FarmingPatch? {
-        val location = locationsByObject[objectId] ?: return null
+        val location = locationFor(objectId, plr) ?: return null
         update(plr)
         return patches(plr)[location]
     }
@@ -505,7 +515,8 @@ object Farming {
 
     /**
      * Combines the states of the player's patches and compost bins per varp and sends them, either all of them if
-     * [force] is true, or only the ones that changed since they were last sent.
+     * [force] is true, or only the ones that changed since they were last sent. Of two patches that share an object, only
+     * the one that [locationFor] gives is sent.
      */
     fun sendPatches(plr: Player, force: Boolean = false) {
         val loaded = plr.loadedPatches ?: if (compact(plr).size() == 0) {
@@ -514,7 +525,10 @@ object Farming {
         } else loaded(plr)
         val values = HashMap<Int, Int>()
         loaded.patches.values.forEach { patch ->
-            values.merge(patch.location.varpId, patch.getVarpValue()) { old, new -> old or new }
+            val location = patch.location
+            if (location.position == null || locationFor(location.objectId, plr) == location) {
+                values.merge(location.varpId, patch.getVarpValue()) { old, new -> old or new }
+            }
         }
         loaded.bins.values.forEach { bin ->
             values.merge(bin.location.varpId, bin.getVarpValue()) { old, new -> old or new }
@@ -526,6 +540,11 @@ object Farming {
             }
         }
     }
+
+    /**
+     * Returns the value of the varp [varpId] that the player's patches last sent, or `null` if none was.
+     */
+    internal fun sentValue(plr: Player, varpId: Int): Int? = plr.loadedPatches?.sentVarps?.get(varpId)
 
     /**
      * Sends the tools stored with tool leprechauns to the player.

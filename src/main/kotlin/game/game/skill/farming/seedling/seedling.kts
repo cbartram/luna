@@ -55,7 +55,7 @@ fun waterSeedling(plr: Player, seedling: TreeSeedling, can: Int) {
 }
 
 // Hook for filling plant pots with soil from any farming patch
-Farming.LOCATIONS.forEach { location ->
+Farming.LOCATIONS.distinctBy { it.objectId }.forEach { location ->
     useItem(Farming.PLANT_POT).onObject(location.objectId) { fillPlantPot(plr, location.objectId) }
 }
 
