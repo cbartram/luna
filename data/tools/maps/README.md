@@ -300,7 +300,7 @@ something in it is named:
 * A port of the charter ships needs an entry in `CharterPort.kt` (`src/main/kotlin/game/game/content/charterShips`) and
   both of Trader Stan's crew in `npc_spawns.jsonc`. Bots then sail to it and from it.
 * Corridors of more than 25 tiles without a waypoint need one in `data/game/bots/webwalk/waypoints_manual.json`.
-* `NewAreaRoutesTest` walks from the 377 map into every area and out again. A new area gets an `AreaRoutes` object.
+* `NewAreaRoutesTest.kt` walks from the 377 map into every area and out again, in four test classes. A new area gets an `AreaRoutes` object.
 * Trees, rocks, stalls, ranges, anvils and spinning wheels work by their name and option, see `ImportedObjects.named`. A
   tree or rock with a new name needs that name in `TreeStump.kt` or `Ore.kt`.
 * A place to work at needs a `SubZone` and an entry in its factory in
