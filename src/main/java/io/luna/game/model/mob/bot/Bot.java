@@ -915,6 +915,7 @@ public final class Bot extends Player {
                 // Older versions of the cache lack the items that were added to it later.
                 if (ItemDefinition.ALL.get(def.id()).isPresent() && !EquipmentDefinition.WITHOUT_SOURCE.contains(def.id())
                         && !VoidKnightSet.PIECES.contains(def.id())
+                        && !EquipmentDefinition.NOT_BOT_GEAR.contains(def.id())
                         && def.meetsAllRequirements(this) && filter.test(def)) {
                     eligible.add(def);
                 }

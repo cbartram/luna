@@ -138,10 +138,11 @@ object BotTools {
     private val WAY_NAMES = Way.entries.map { it.name }.toSet()
 
     /**
-     * The tools of each skill, best first. Dragon axes are left out: the Dragon axe is not an upgrade a bot goes out for.
+     * The tools of each skill, best first. The Dragon axe and the Dragon pickaxe are left out: they are not upgrades a bot
+     * goes out for.
      */
     private val families: Map<Int, List<Int>> by lazy {
-        mapOf(Skill.MINING to BotGearDemand.toolOrder(Pickaxe.entries.map { it.id }),
+        mapOf(Skill.MINING to BotGearDemand.toolOrder(Pickaxe.BOT_TARGETS.map { it.id }),
             Skill.WOODCUTTING to BotGearDemand.toolOrder(Axe.entries.filter { it != Axe.DRAGON }.map { it.id }))
     }
 
@@ -231,6 +232,7 @@ object BotTools {
         val owned = other.itemTracker.count(id)
         if (owned < 1 || BotTradeManager.saleableAmount(other, id) < 1) return false
         if (owned > 1) return true
+        if (id == Pickaxe.DRAGON.id) return !BotGearDemand.usableNow(other, id)
         val skill = families.entries.firstOrNull { id in it.value }?.key ?: return true
         return !BotGearDemand.usableNow(other, id) || rank(other, skill) < family(skill).indexOf(id)
     }
@@ -251,9 +253,11 @@ object BotTools {
 
     /**
      * @return The place of the best tool of the skill that the bot owns and can use now, `0` for the best of the
-     * family; the family's size if it has none.
+     * family; the family's size if it has none. A Dragon pickaxe counts as the best.
      */
     fun rank(bot: Bot, skill: Int): Int {
+        if (skill == Skill.MINING && BotGearDemand.usableNow(bot, Pickaxe.DRAGON.id) &&
+            bot.totalItemAmount(Pickaxe.DRAGON.id) > 0) return 0
         val order = family(skill)
         val place = order.indexOfFirst { BotGearDemand.usableNow(bot, it) && bot.totalItemAmount(it) > 0 }
         return if (place < 0) order.size else place

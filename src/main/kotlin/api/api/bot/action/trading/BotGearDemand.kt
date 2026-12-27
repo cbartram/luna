@@ -332,7 +332,7 @@ object BotGearDemand {
 
     fun toolOrder(ids: Collection<Int>): List<Int> {
         val axes = Axe.entries.associate { it.id to it.chances.values.sumOf { (min, max) -> min + max } }
-        val picks = Pickaxe.entries.associate { it.id to -it.speed }
+        val picks = Pickaxe.entries.associate { it.id to it.ordinal }
         return ids.sortedWith(compareByDescending<Int> { axes[it] ?: picks[it] ?: 0 }.thenBy { it })
     }
 }

@@ -4,6 +4,8 @@ import api.predef.*
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
+import io.luna.util.parser.impl.ImportedNpcs
+import kotlin.random.Random
 
 /**
  * An enumerated type representing all pickaxes that can be used to mine [Ore]s.
@@ -37,7 +39,16 @@ enum class Pickaxe(val level: Int,
     RUNE(level = 41,
          id = 1275,
          animation = Animation(624),
-         speed = 3);
+         speed = 3),
+    DRAGON(level = 61,
+           id = 7963,
+           animation = Animation(ImportedNpcs.animation(7139)),
+           speed = 3);
+
+    /**
+     * The ticks until the next roll. The Dragon pickaxe takes a tick less than its [speed] one roll in six.
+     */
+    fun rollDelay(): Int = if (this == DRAGON && Random.nextInt(6) == 0) speed - 1 else speed
 
 
     companion object {
@@ -46,6 +57,12 @@ enum class Pickaxe(val level: Int,
          * Pickaxe ID -> Pickaxe instance.
          */
         val ID_TO_PICKAXE = values().associateBy { it.id }
+
+        /**
+         * The pickaxes that bots go out to buy or obtain. A bot uses a Dragon pickaxe that it owns, but never looks
+         * for one, as it only drops from bosses.
+         */
+        val BOT_TARGETS = values().filter { it != DRAGON }
 
         /**
          * Determines which pickaxe to use (based on equipment and inventory).
@@ -67,7 +84,7 @@ enum class Pickaxe(val level: Int,
                 val newPick = ID_TO_PICKAXE[item.id]
                 if (newPick != null &&
                     plr.mining.level >= newPick.level &&
-                    (pick == null || newPick.speed < pick.speed)) {
+                    (pick == null || newPick.ordinal > pick.ordinal)) {
                     pick = newPick
                 }
             }

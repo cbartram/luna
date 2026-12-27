@@ -140,11 +140,17 @@ public final class EquipmentDefinition implements Definition {
 
     /**
      * The worn items of {@code data/tools/maps/items.txt} that nothing in the game gives out yet: the Black mask, the
-     * Slayer helmet, the Dragon pickaxe and the graceful outfit. Bots do not want, wear or price them.
+     * Slayer helmet and the graceful outfit. Bots do not want, wear or price them.
      * An item leaves this set together with the change that gives it a source.
      */
-    public static final ImmutableSet<Integer> WITHOUT_SOURCE = ImmutableSet.of(7960, 7962, 7963, 7965, 7966, 7967,
+    public static final ImmutableSet<Integer> WITHOUT_SOURCE = ImmutableSet.of(7960, 7962, 7965, 7966, 7967,
             7968, 7969, 7970);
+
+    /**
+     * The worn items that players get, but that bots never choose as gear: the Dragon pickaxe, which bots only mine
+     * with.
+     */
+    public static final ImmutableSet<Integer> NOT_BOT_GEAR = ImmutableSet.of(7963);
 
     /**
      * Repository of all {@link EquipmentDefinition}s keyed by equip index.

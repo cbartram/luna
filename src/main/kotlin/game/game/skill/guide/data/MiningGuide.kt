@@ -33,5 +33,6 @@ val miningGuide = skillGuide("Mining") {
         row(21, 1273, "Mithril pickaxe")
         row(31, 1271, "Adamant pickaxe")
         row(41, 1275, "Rune pickaxe")
+        row(61, 7963, "Dragon pickaxe")
     }
 }

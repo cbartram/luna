@@ -77,7 +77,7 @@ abstract class SkillingBotScript<E : Entity>(
         private val axeQuality = Axe.entries.associate { axe ->
             axe.id to axe.chances.values.sumOf { (minimum, maximum) -> minimum + maximum }
         }
-        private val pickaxeQuality = Pickaxe.entries.associate { it.id to -it.speed }
+        private val pickaxeQuality = Pickaxe.entries.associate { it.id to it.ordinal }
     }
 
     /**
@@ -363,7 +363,9 @@ abstract class SkillingBotScript<E : Entity>(
         if (!bot.personality.isDumb) tool = owned
         val activeFor = duration.inWholeMilliseconds.coerceIn(0L, 8 * 60 * 60_000L) + 2 * 60 * 60_000L
         fun record(id: Int) {
-            BotTradeIntentions.recordToolUpgrade(bot, quality.keys, id, retained = owned.id,
+            // An owned Dragon pickaxe is kept like any tool in use. Otherwise it is neither a want nor an alternative.
+            val family = if (id == Pickaxe.DRAGON.id) quality.keys else quality.keys - Pickaxe.DRAGON.id
+            BotTradeIntentions.recordToolUpgrade(bot, family, id, retained = owned.id,
                 activeForMillis = activeFor)
         }
         val better = candidates().filter { quality.getValue(it.id) > quality.getValue(owned.id) }

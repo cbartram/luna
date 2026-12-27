@@ -4792,6 +4792,13 @@
         "table": 1
       },
       {
+        "id": 7963, // Dragon pickaxe
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.001,
+        "table": 1
+      },
+      {
         "id": 554, // Fire rune
         "quantity": "300",
         "noted": false,
@@ -21993,6 +22000,13 @@
         "table": 1
       },
       {
+        "id": 7963, // Dragon pickaxe
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0025,
+        "table": 1
+      },
+      {
         "id": 565, // Blood rune
         "quantity": "100",
         "noted": false,
@@ -27109,6 +27123,13 @@
         "quantity": "1",
         "noted": false,
         "rarity": 0.2,
+        "table": 1
+      },
+      {
+        "id": 7963, // Dragon pickaxe
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00390625,
         "table": 1
       },
       {

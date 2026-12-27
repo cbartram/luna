@@ -6,7 +6,8 @@
   {
     "ids": [50], // King black dragon
     "items": [
-      1149 // Dragon med helm
+      1149, // Dragon med helm
+      7963 // Dragon pickaxe
     ]
   },
   {
@@ -17,7 +18,8 @@
     "ids": [1160], // Kalphite Queen
     "items": [
       3140, // Dragon chainbody
-      7158 // Dragon 2h sword
+      7158, // Dragon 2h sword
+      7963 // Dragon pickaxe
     ]
   },
   {
@@ -59,7 +61,8 @@
   {
     "ids": [3200], // Chaos Elemental
     "items": [
-      7158 // Dragon 2h sword
+      7158, // Dragon 2h sword
+      7963 // Dragon pickaxe
     ]
   },
   {

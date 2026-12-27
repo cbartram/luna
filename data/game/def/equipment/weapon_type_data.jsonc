@@ -1031,6 +1031,10 @@
     "type": "PICKAXE",
     "id": 5570,
     "line": 5573,
+    "special": {
+      "bar": 7724,
+      "meter": 7736
+    },
     "styles": [
       {
         "type": "PICKAXE_SPIKE",

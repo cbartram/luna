@@ -21,6 +21,7 @@ import api.bot.Suspendable.delay
 import api.bot.Suspendable.waitFor
 import api.drops.DropTableHandler
 import api.drops.SimpleDropTable
+import game.skill.mining.Pickaxe
 import io.luna.game.model.mob.bot.Bot
 import api.bot.script.DynamicBotScript
 import api.bot.script.ZonedBotScript
@@ -992,12 +993,14 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         if (specialWeapon == null) {
             specialWeapon = -1
 
-            if (weaponId in SpecialAttackHandler.getAllWeaponIds()) {
+            if (weaponId != Pickaxe.DRAGON.id && weaponId in SpecialAttackHandler.getAllWeaponIds()) {
                 specialWeapon = weaponId
             }
 
             for (item in bot.inventory) {
-                if (item != null && item.id in SpecialAttackHandler.getAllWeaponIds()) {
+                // The Dragon pickaxe's special raises Mining, which is no use in a fight.
+                if (item != null && item.id != Pickaxe.DRAGON.id &&
+                    item.id in SpecialAttackHandler.getAllWeaponIds()) {
                     specialWeapon = item.id
                     break
                 }

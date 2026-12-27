@@ -634,7 +634,7 @@ class MineBotScript(bot: Bot, val ores: Set<Ore>, duration: Duration, zones: Mut
     }
 
     override fun tools(): TreeSet<SkillingTool> =
-        Pickaxe.ID_TO_PICKAXE.values
+        (Pickaxe.BOT_TARGETS + Pickaxe.entries.filter { it !in Pickaxe.BOT_TARGETS && bot.itemTracker.contains(it.id) })
             .mapTo(TreeSet<SkillingTool>()) { SkillingTool(it.id, it.level) }
 
     override suspend fun recoverMissingTool() {

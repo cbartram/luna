@@ -23,6 +23,11 @@ public enum SpecialAttackType {
     DRAGON_AXE(6739),
 
     /**
+     * The Dragon pickaxe special attack.
+     */
+    DRAGON_PICKAXE(7963),
+
+    /**
      * Name: Sanctuary
      *
      * <p>Energy Used: 100%

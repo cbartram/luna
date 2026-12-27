@@ -189,7 +189,8 @@ internal object CampRules {
         }
         if (SubZone.ICE_QUEEN_LAIR in entering) {
             // Carry a pickaxe even if the bot currently wields one. Its combat loadout may replace it.
-            val pickaxe = Pickaxe.entries.lastOrNull { bot.itemTracker.contains(it.id) } ?: Pickaxe.BRONZE
+            val pickaxe = Pickaxe.entries.lastOrNull { bot.mining.level >= it.level && bot.itemTracker.contains(it.id) }
+                ?: Pickaxe.BRONZE
             tools += Item(pickaxe.id)
         }
         if (entering.any { it in BRIMHAVEN } && Axe.computeAxeType(bot) == null) {

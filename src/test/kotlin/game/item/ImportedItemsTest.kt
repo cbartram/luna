@@ -102,9 +102,10 @@ class ImportedItemsTest {
     }
 
     @Test
-    fun `bots know none of the worn items that nobody can get`() {
+    fun `bots know none of the worn items that nobody can get or that they do not wear`() {
         val worn = (BATCH until ItemDefinition.SIZE).filter { EquipmentDefinition.ALL.get(it).isPresent }
-        assertEquals(worn - VoidKnightSet.PIECES, EquipmentDefinition.WITHOUT_SOURCE.toList())
+        assertEquals(worn.toSet(),
+            EquipmentDefinition.WITHOUT_SOURCE + EquipmentDefinition.NOT_BOT_GEAR + VoidKnightSet.PIECES)
         assertEquals(emptyList<Int>(), BotGearSelector.ALL_GEAR_IDS.value.keys.filter { it >= BATCH })
     }
 }

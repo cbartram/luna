@@ -186,7 +186,7 @@ object MiningRandomEvents {
                 LocalGraphic(mob.context, 157, 92, 0, rock.position, ChunkUpdatableView.globalView()).display()
                 mob.damage(RandomEventDamage.cap(mob, 10))
                 val current = Pickaxe.computePickType(mob) ?: return true
-                val parts = Parts.entries.first { it.pickaxe == current }
+                val parts = Parts.entries.firstOrNull { it.pickaxe == current } ?: return true
                 if (replacePickaxe(mob, current, parts.broken)) {
                     mob.sendMessage("A spark from your pickaxe ignites the gas!")
                     mob.sendMessage("The blast damages your pickaxe!")
@@ -241,9 +241,10 @@ object MiningRandomEvents {
     /**
      * Detaches one real pickaxe and launches its head to a nearby tile with an unobstructed walking ray.
      * Ground-item ownership and expiry retain the native source loot lifetime rather than granting a new tool.
+     * A pickaxe without [Parts], the Dragon pickaxe, keeps its head.
      */
     fun loseHead(player: Player, pickaxe: Pickaxe): Boolean {
-        val parts = Parts.entries.first { it.pickaxe == pickaxe }
+        val parts = Parts.entries.firstOrNull { it.pickaxe == pickaxe } ?: return false
         val world = player.world
         val from = player.position
         val candidates = (-7..7).flatMap { x -> (-7..7).map { y -> from.translate(x, y) } }.filter {

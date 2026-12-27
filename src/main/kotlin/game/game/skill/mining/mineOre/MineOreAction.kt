@@ -22,8 +22,8 @@ import java.util.WeakHashMap
 
 /**
  * An [InventoryAction] that will enable the mining of rocks. The swing comes on the tick after the click and the first
- * roll two ticks before one [Pickaxe.speed] has passed, then one roll every [Pickaxe.speed] ticks, each restarting the
- * animation.
+ * roll two ticks before one [Pickaxe.speed] has passed, then one roll every [Pickaxe.rollDelay] ticks, each restarting
+ * the animation.
  *
  * @author lare96
  */
@@ -102,7 +102,7 @@ class MineOreAction(plr: Player, val pick: Pickaxe, val ore: Ore, val rockObj: G
         start && RandomEvents.offerMining(mob, rockObj, pick) -> false
         else -> {
             if (!start) {
-                delay = pick.speed
+                delay = pick.rollDelay()
                 swing()
             }
             true
