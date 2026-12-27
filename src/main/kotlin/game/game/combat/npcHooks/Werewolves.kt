@@ -9,6 +9,7 @@ import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.combat.damage.CombatDamage
+import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * Canifis citizens change into their matching werewolf before receiving a numeric player hit, unless that player
@@ -21,9 +22,18 @@ import io.luna.game.model.mob.combat.damage.CombatDamage
 object Werewolves {
 
     /**
-     * Canifis human forms and their corresponding Wolfman or Wolfwoman forms in the revision 377 cache.
+     * The named citizens of Canifis with the Wolfman or Wolfwoman that each turns into: the men (Old School 2613 to
+     * 2620) into the 377 Wolfman forms, the women (2621 to 2632) into the Wolfwoman forms.
      */
-    val FORMS = (1024..1029).associateWith { it + 6 }
+    private val CITIZENS: Map<Int, Int> =
+        (2613..2620).associate { ImportedNpcs.npc(it) to 1030 + (it - 2613) % 3 } +
+            (2621..2632).associate { ImportedNpcs.npc(it) to 1033 + (it - 2621) % 3 }
+
+    /**
+     * Canifis human forms and their corresponding Wolfman or Wolfwoman forms: the 377 Man and Woman, and the named
+     * citizens.
+     */
+    val FORMS = (1024..1029).associateWith { it + 6 } + CITIZENS
 
     /**
      * The equipped quest dagger that prevents the citizen's transformation.

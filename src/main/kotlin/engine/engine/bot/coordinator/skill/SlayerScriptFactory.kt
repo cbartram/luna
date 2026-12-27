@@ -94,7 +94,7 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 100, setOf("Gargoyle")),
         Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 110, setOf("Nechryael")),
         Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 110, setOf("Abyssal demon")),
-        Camp(SubZone.CANIFIS_MAIN, 80, setOf("Man", "Woman", "Wolfman", "Wolfwoman")),
+        taskCamp(SubZone.CANIFIS_MAIN, 80, SlayerTaskType.WEREWOLF),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 40, setOf("Cave crawler")),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 45, setOf("Rockslug")),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 50, setOf("Cockatrice")),

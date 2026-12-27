@@ -293,7 +293,7 @@ class MyrequeBotScript(bot: Bot, private val data: MyrequeData = MyrequeData()) 
     private suspend fun reachBasement(): Boolean {
         if (inBasement()) return true
         if (inTunnel()) return actions.click(5052, Quest.wall) && actions.await { inBasement() }
-        return actions.click(5055, Position(3494, 3464)) && actions.await { inBasement() }
+        return actions.click(5055, Position(3495, 3464)) && actions.await { inBasement() }
     }
 
     private suspend fun leaveHideout(): Boolean {

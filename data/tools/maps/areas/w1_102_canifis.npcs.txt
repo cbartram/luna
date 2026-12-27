@@ -1,0 +1,21 @@
+# The citizens of Canifis (#102), with the animations of their fight as humans.
+2613 422 424 836  # Boris
+2614 422 424 836  # Imre
+2615 422 424 836  # Yuri
+2616 422 424 836  # Joseph
+2617 422 424 836  # Nikolai
+2618 422 424 836  # Eduard
+2619 422 424 836  # Lev
+2620 422 424 836  # Georgy
+2621 422 424 836  # Svetlana
+2622 422 424 836  # Irina
+2623 422 424 836  # Alexis
+2624 422 424 836  # Milla
+2625 422 424 836  # Galina
+2626 422 424 836  # Sofiya
+2627 422 424 836  # Ksenia
+2628 422 424 836  # Yadviga
+2629 422 424 836  # Nikita
+2630 422 424 836  # Vera
+2631 422 424 836  # Zoja
+2632 422 424 836  # Liliya

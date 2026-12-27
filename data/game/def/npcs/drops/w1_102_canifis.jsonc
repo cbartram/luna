@@ -1,0 +1,333 @@
+/*
+  The citizens of Canifis (#102) drop what the 377 citizens do when they die as humans.
+ */
+[
+  {
+    "old_school_ids": [
+      2613, // Boris
+      2614, // Imre
+      2615, // Yuri
+      2616, // Joseph
+      2617, // Nikolai
+      2618, // Eduard
+      2619, // Lev
+      2620, // Georgy
+      2621, // Svetlana
+      2622, // Irina
+      2623, // Alexis
+      2624, // Milla
+      2625, // Galina
+      2626, // Sofiya
+      2627, // Ksenia
+      2628, // Yadviga
+      2629, // Nikita
+      2630, // Vera
+      2631, // Zoja
+      2632 // Liliya
+    ],
+    "drops": [
+      {
+        "id": 2859, // Wolf bones
+        "quantity": "1",
+        "noted": false,
+        "rarity": 1,
+        "table": 1
+      },
+      {
+        "id": 1353, // Steel axe
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 886, // Steel arrow
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 887, // Steel arrow(p)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 199, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0009765625,
+        "table": 1
+      },
+      {
+        "id": 201, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.000732421875,
+        "table": 1
+      },
+      {
+        "id": 203, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00054931640625,
+        "table": 1
+      },
+      {
+        "id": 205, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00042724609375,
+        "table": 1
+      },
+      {
+        "id": 207, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.000335693359375,
+        "table": 1
+      },
+      {
+        "id": 209, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.000244140625,
+        "table": 1
+      },
+      {
+        "id": 211, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00018310546875,
+        "table": 1
+      },
+      {
+        "id": 213, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.000152587890625,
+        "table": 1
+      },
+      {
+        "id": 215, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0001220703125,
+        "table": 1
+      },
+      {
+        "id": 2485, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.000091552734375,
+        "table": 1
+      },
+      {
+        "id": 217, // Herb
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.000091552734375,
+        "table": 1
+      },
+      {
+        "id": 227, // Vial of water
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.09765625,
+        "table": 1
+      },
+      {
+        "id": 440, // Iron ore
+        "quantity": "5",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 453, // Coal
+        "quantity": "2",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 2353, // Steel bar
+        "quantity": "2",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 2138, // Raw chicken
+        "quantity": "2",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 2132, // Raw beef
+        "quantity": "2",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 2136, // Raw bear meat
+        "quantity": "2",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 221, // Eye of newt
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00390625,
+        "table": 1
+      },
+      {
+        "id": 231, // Snape grass
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00390625,
+        "table": 1
+      },
+      {
+        "id": 247, // Jangerberries
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00390625,
+        "table": 1
+      },
+      {
+        "id": 239, // White berries
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00390625,
+        "table": 1
+      },
+      {
+        "id": 225, // Limpwurt root
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00390625,
+        "table": 1
+      },
+      {
+        "id": 245, // Wine of zamorak
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00390625,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "6",
+        "noted": false,
+        "rarity": 0.0390625,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "20",
+        "noted": false,
+        "rarity": 0.01953125,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "15",
+        "noted": false,
+        "rarity": 0.009765625,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "16",
+        "noted": false,
+        "rarity": 0.009765625,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "38",
+        "noted": false,
+        "rarity": 0.009765625,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "50",
+        "noted": false,
+        "rarity": 0.009765625,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "96",
+        "noted": false,
+        "rarity": 0.009765625,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "120",
+        "noted": false,
+        "rarity": 0.009765625,
+        "table": 1
+      },
+      {
+        "id": 948, // Bear fur
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.1953125,
+        "table": 1
+      },
+      {
+        "id": 958, // Grey wolf fur
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.1953125,
+        "table": 1
+      },
+      {
+        "id": 229, // Vial
+        "quantity": "2",
+        "noted": false,
+        "rarity": 0.09765625,
+        "table": 1
+      },
+      {
+        "id": 1925, // Bucket
+        "quantity": "2",
+        "noted": false,
+        "rarity": 0.048828125,
+        "table": 1
+      },
+      {
+        "id": 590, // Tinderbox
+        "quantity": "2",
+        "noted": false,
+        "rarity": 0.0390625,
+        "table": 1
+      },
+      {
+        "id": 1582, // Blamish oil
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.001953125,
+        "table": 1
+      },
+      {
+        "id": -1, // Lost City jewel subroll
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.001953125,
+        "table": 1,
+        "shared": "JEWEL"
+      }
+    ]
+  }
+]
