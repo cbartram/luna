@@ -17,12 +17,25 @@ import io.luna.game.model.mob.controller.PlayerAreaListener
 import io.luna.game.model.mob.overlay.WalkableInterface
 
 /**
- * The Wilderness on the surface, without the safe town of [FeroxEnclave].
+ * The valley behind the Black Knights' Fortress, which lies north of the ditch's line without being Wilderness. It is
+ * reached from the south without a jump.
+ */
+private val FORTRESS_VALLEY = listOf(
+    Area.of(2997, 3525, 3030, 3533),
+    Area.of(3000, 3534, 3004, 3538),
+    Area.of(3005, 3534, 3025, 3543),
+    Area.of(3031, 3525, 3032, 3526)
+)
+
+/**
+ * The Wilderness on the surface, north of the ditch, without the safe town of [FeroxEnclave] and the valley behind the
+ * Black Knights' Fortress.
  */
 private val SURFACE = object : Locatable {
-    private val box = Area.of(2944, 3519, 3392, 3966)
+    private val box = Area.of(2944, 3525, 3392, 3966)
 
-    override fun contains(position: Position) = box.contains(position) && !FeroxEnclave.contains(position)
+    override fun contains(position: Position) = box.contains(position) && !FeroxEnclave.contains(position) &&
+        FORTRESS_VALLEY.none { it.contains(position) }
 
     override fun abs(): Position = box.abs()
 

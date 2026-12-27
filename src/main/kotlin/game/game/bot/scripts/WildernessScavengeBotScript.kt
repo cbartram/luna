@@ -128,7 +128,7 @@ class WildernessScavengeBotScript(bot: Bot, data: ScavengeData) : BotScript(bot)
     /**
      * Keeps pickup and roaming destinations within surface Wilderness and the current identity boundary.
      */
-    internal fun allowsPosition(position: Position): Boolean = position.z == 0 && position.y in 3520..3966 &&
+    internal fun allowsPosition(position: Position): Boolean = position.z == 0 && position.y in 3525..3966 &&
         levelAt(position) in 1..maximumDepth() &&
         (introductory || bot.preferences.pk?.purpose() != Purpose.SKILL || position.regionId == EDGEVILLE_REGION) &&
         bot.recentEscape?.avoids(position) != true

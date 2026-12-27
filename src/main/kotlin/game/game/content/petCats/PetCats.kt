@@ -1,5 +1,6 @@
 package game.content.petCats
 
+import engine.controllers.WildernessDitch
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
@@ -197,7 +198,9 @@ object PetCats {
             spawn(plr, cat, plr.position)?.speak("Meeeew!")
             return
         }
-        if (npc.position.z != plr.position.z || !npc.position.isWithinDistance(plr.position, LOST_DISTANCE)) {
+        // A cat cannot jump the Wilderness Ditch, so it appears beside an owner who has.
+        if (npc.position.z != plr.position.z || !npc.position.isWithinDistance(plr.position, LOST_DISTANCE) ||
+            WildernessDitch.separates(npc.position, plr.position)) {
             nearbySquare(plr)?.let { npc.move(it) }
         }
         if (npc.navigator.currentTarget !== plr && !npc.isLocked) npc.navigator.follow(plr)

@@ -116,9 +116,15 @@ class PlayerBossGroup internal constructor(leader: Player, val target: BossTarge
         private const val WILDERNESS_MARGIN = 5
 
         /**
-         * Whether [position] is in the Wilderness or at most [tiles] south of it.
+         * How far north of the last tile before the Wilderness Ditch the Wilderness begins.
+         */
+        private const val DITCH_TO_WILDERNESS = 6
+
+        /**
+         * Whether [position] is in the Wilderness or at most [tiles] south of it, not counting the ditch and the safe
+         * ground behind it.
          */
         internal fun nearWilderness(position: Position, tiles: Int): Boolean =
-            levelAt(position) > 0 || levelAt(position.translate(0, tiles)) > 0
+            levelAt(position) > 0 || levelAt(position.translate(0, tiles + DITCH_TO_WILDERNESS)) > 0
     }
 }

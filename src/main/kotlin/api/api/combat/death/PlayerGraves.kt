@@ -10,6 +10,7 @@ import api.predef.ext.*
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import engine.controllers.Controllers.inWilderness
+import engine.controllers.WildernessDitch
 import game.player.QuestJournalInterface
 import io.luna.game.model.Direction
 import io.luna.game.model.EntityType
@@ -119,7 +120,8 @@ object PlayerGraves {
         val items = data.getAsJsonArray("items").map {
             Attr.gson().fromJson(it, IndexedItem::class.java).toItem()
         }
-        val position = Position(data["x"].asInt, data["y"].asInt, data["z"].asInt)
+        // A grave on a tile of the Wilderness Ditch stands beside it.
+        val position = WildernessDitch.clear(Position(data["x"].asInt, data["y"].asInt, data["z"].asInt))
         return Grave(position, data["ticks"].asInt, items)
     }
 

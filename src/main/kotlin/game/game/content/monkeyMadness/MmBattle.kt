@@ -1,5 +1,6 @@
 package game.content.monkeyMadness
 
+import engine.controllers.WildernessLocatableController
 import api.predef.*
 import api.predef.ext.*
 import engine.obj.LadderDestination
@@ -66,7 +67,8 @@ object MmBattle {
 
     fun inArena(position: Position) = position.x in 2688..2751 && position.y in 9152..9215
 
-    private fun inWilderness(position: Position) = position.x in 2944..3391 && position.y in 3520..3967
+    private fun inWilderness(position: Position) =
+        position.y in 3520..3967 && WildernessLocatableController.levelAt(position) > 0
 
     /**
      * Whether [attacker] may fight [npc]. A Jungle Demon is only ever its own summoner's enemy.

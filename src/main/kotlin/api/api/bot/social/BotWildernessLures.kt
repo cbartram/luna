@@ -14,7 +14,9 @@ import engine.bot.speech.BotReactions
 import engine.bot.speech.BotScamSpeechPool
 import engine.bot.speech.BotScamSpeechPool.ScamSpeech
 import engine.controllers.WildernessController
+import engine.controllers.WildernessDitch
 import engine.controllers.WildernessLocatableController.levelAt
+import game.obj.crossings.DitchJump
 import game.bot.scripts.combat.CombatBotScript
 import game.bot.scripts.combat.PkBotScript
 import game.bot.scripts.scams.PkScamBotScript
@@ -384,7 +386,8 @@ object BotWildernessLures {
         }
 
         /**
-         * Splits each linked corridor into short ground walks using the native collision route.
+         * Splits each linked corridor into short ground walks using the native collision route, and jumps the
+         * Wilderness Ditch where it lies across one.
          * The lurer keeps one fixed meeting point until the victim catches up.
          */
         private suspend fun leadToTrap(): Boolean {
@@ -392,6 +395,10 @@ object BotWildernessLures {
             for (anchor in checkpoints) {
                 val origin = actor.position
                 if (anchor == origin) continue
+                if (WildernessDitch.separates(origin, anchor)) {
+                    if (!advanceTo(anchor)) return false
+                    continue
+                }
                 val path = withTimeoutOrNull(6.seconds) {
                     actor.navigator.findPath(origin, anchor, Pathfinders.localForPlayer(actor), true).await()
                 } ?: return false
@@ -414,6 +421,7 @@ object BotWildernessLures {
 
         private suspend fun walkTo(bot: Bot, stand: Position): Boolean {
             if (!valid()) return false
+            if (WildernessDitch.separates(bot.position, stand) && !jumpDitch(bot, stand.x)) return false
             if (bot.position == stand) return true
             if (bot.navigator.isActive || !bot.walking.isEmpty) return false
             val walk = bot.navigator.navigate(stand, true)
@@ -426,6 +434,21 @@ object BotWildernessLures {
                 pendingWalks.remove(bot)
                 cancelWalk(bot, walk)
             }
+        }
+
+        /**
+         * Walks [bot] to the ditch in [column] and jumps it.
+         */
+        private suspend fun jumpDitch(bot: Bot, column: Int): Boolean {
+            val fromSouth = bot.position.y <= WildernessDitch.SOUTH
+            val front = Position(column, if (fromSouth) WildernessDitch.SOUTH else WildernessDitch.NORTH)
+            val landing = Position(column, if (fromSouth) WildernessDitch.NORTH else WildernessDitch.SOUTH)
+            if (!walkTo(bot, front)) return false
+            val ditch = bot.world.locator.findObjectsOnTile(Position(column, WildernessDitch.SOUTH + 1)) {
+                it.id in DitchJump.ids
+            }.firstOrNull() ?: return false
+            return bot.output.sendObjectInteraction(1, ditch) &&
+                waitFor(WALK_LIMIT) { bot.position == landing || !valid() } && valid()
         }
 
         private fun cancelWalk(bot: Bot, walk: CompletableFuture<NavigationResult>) {

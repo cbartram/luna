@@ -18,10 +18,10 @@ internal object BotWildernessLureRoutes {
     private const val TILE_BLOCKERS = CollisionFlag.LOC or CollisionFlag.GROUND_DECOR or CollisionFlag.BLOCK_WALK
 
     private val westApproach = listOf(
-        Position(3084, 3506), Position(3081, 3520), Position(3078, 3532), Position(3080, 3546)
+        Position(3084, 3506), Position(3081, 3520), Position(3081, 3523), Position(3078, 3532), Position(3080, 3546)
     )
     private val eastApproach = listOf(
-        Position(3102, 3505), Position(3107, 3518), Position(3109, 3532), Position(3108, 3546)
+        Position(3102, 3505), Position(3107, 3520), Position(3107, 3523), Position(3109, 3532), Position(3108, 3546)
     )
 
     val near = listOf(westApproach, eastApproach)
