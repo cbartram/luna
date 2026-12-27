@@ -185,6 +185,7 @@ object Banking {
             .forEach { npcDefinition -> loadBankingNpcs.add(npcDefinition.id()) }
         loadBankingNpcs += 2271 // Emerald benedict.
         loadBankingNpcs += ImportedNpcs.npc(7994) // Yusuf of Corsair Cove.
+        loadBankingNpcs += ImportedNpcs.npc(2472) // Jade of the Warriors' Guild.
         loadBankingNpcs += scriptedBankers
     }
 }

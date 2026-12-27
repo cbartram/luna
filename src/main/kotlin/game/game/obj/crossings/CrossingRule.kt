@@ -8,6 +8,7 @@ import game.npc.spawn.shantayPass.ShantayPass
 import game.skill.agility.Agility
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.Skill
 
 /**
  * What an [AreaCrossing] asks of a player. Going in means from the first end of a lane to the second.
@@ -84,6 +85,17 @@ internal abstract class CrossingRule {
          */
         val MEIYERDITCH: CrossingRule = Ask("You need an Agility level of 25 to do this.", always = true) {
             it.agility.staticLevel >= 25
+        }
+
+        /**
+         * Going into the Warriors' Guild takes 130 Attack and Strength together, or 99 in one of them, which boosts
+         * don't count towards. Everybody may leave.
+         */
+        val WARRIORS_GUILD: CrossingRule = Ask("You need a combined Attack and Strength level of 130, or 99 in " +
+                                                   "either, to enter the Warriors' Guild.") {
+            val attack = it.skill(Skill.ATTACK).staticLevel
+            val strength = it.skill(Skill.STRENGTH).staticLevel
+            attack + strength >= 130 || attack >= 99 || strength >= 99
         }
 
         /**

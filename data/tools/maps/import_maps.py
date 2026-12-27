@@ -257,7 +257,7 @@ def main():
                     if element is not None and objects.icons.number(element) is None:
                         icons[objects.icons.pictures.get(element)] += 1
                     new_look = not objects.keeps_classic(chosen) and chosen not in STAND_INS
-                    if new_look and objects.shape(chosen).is_closed_door(kind):
+                    if new_look and chosen not in SCRIPTED and objects.shape(chosen).is_closed_door(kind):
                         # The server swings straight walls, and diagonal ones if they are single doors.
                         if kind != STRAIGHT_WALL and (kind != DIAGONAL_WALL or chosen in LEAVES):
                             raise SystemExit(f"the server cannot open door {chosen} of type {kind}")

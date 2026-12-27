@@ -1,0 +1,105 @@
+// The people of the Warriors' Guild, and the cyclopes of its top floor and its basement.
+[
+  // Ghommal
+  {"old_school_id": 13613, "position": {"x": 2878, "y": 3545, "z": 0}, "default_direction": "EAST"},
+  // Harrallak Menarous
+  {"old_school_id": 13615, "position": {"x": 2866, "y": 3546, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Jade
+  {"old_school_id": 2472, "position": {"x": 2841, "y": 3543, "z": 0}, "default_direction": "EAST"},
+  // Lidio
+  {"old_school_id": 2469, "position": {"x": 2842, "y": 3551, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Lilly
+  {"old_school_id": 2470, "position": {"x": 2845, "y": 3553, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Ajjat
+  {"old_school_id": 2460, "position": {"x": 2851, "y": 3553, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Shanomi
+  {"old_school_id": 2462, "position": {"x": 2854, "y": 3541, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Anton
+  {"old_school_id": 2471, "position": {"x": 2855, "y": 3536, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Gamfred
+  {"old_school_id": 2459, "position": {"x": 2840, "y": 3541, "z": 1}, "default_direction": "SOUTH"},
+  // Jimmy
+  {"old_school_id": 6072, "position": {"x": 2872, "y": 3539, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Ref
+  {"old_school_id": 6073, "position": {"x": 2867, "y": 3556, "z": 1}, "default_direction": "SOUTH"},
+  // Ref
+  {"old_school_id": 6074, "position": {"x": 2867, "y": 3544, "z": 1}, "default_direction": "NORTH"},
+  // Sloane
+  {"old_school_id": 13616, "position": {"x": 2855, "y": 3552, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Kamfreena
+  {"old_school_id": 2461, "position": {"x": 2846, "y": 3539, "z": 2}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Lorelai
+  {"old_school_id": 2135, "position": {"x": 2909, "y": 9972, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Rory
+  {"old_school_id": 2136, "position": {"x": 2908, "y": 9971, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2467, "position": {"x": 2851, "y": 3535, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2465, "position": {"x": 2855, "y": 3535, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2466, "position": {"x": 2851, "y": 3540, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2468, "position": {"x": 2870, "y": 3541, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2464, "position": {"x": 2854, "y": 3542, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2463, "position": {"x": 2866, "y": 3544, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2468, "position": {"x": 2842, "y": 3550, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2465, "position": {"x": 2858, "y": 3550, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2466, "position": {"x": 2862, "y": 3550, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2463, "position": {"x": 2848, "y": 3551, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2467, "position": {"x": 2868, "y": 3552, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2464, "position": {"x": 2872, "y": 3552, "z": 2}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2142, "position": {"x": 2916, "y": 9958, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2141, "position": {"x": 2924, "y": 9958, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2138, "position": {"x": 2938, "y": 9958, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2137, "position": {"x": 2911, "y": 9959, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2137, "position": {"x": 2929, "y": 9959, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2142, "position": {"x": 2933, "y": 9959, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2137, "position": {"x": 2906, "y": 9960, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2137, "position": {"x": 2919, "y": 9961, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2138, "position": {"x": 2906, "y": 9963, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2140, "position": {"x": 2913, "y": 9963, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2139, "position": {"x": 2933, "y": 9963, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2139, "position": {"x": 2937, "y": 9963, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2139, "position": {"x": 2919, "y": 9964, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2140, "position": {"x": 2927, "y": 9964, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2141, "position": {"x": 2932, "y": 9966, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2142, "position": {"x": 2927, "y": 9967, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2141, "position": {"x": 2919, "y": 9968, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2141, "position": {"x": 2932, "y": 9970, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2139, "position": {"x": 2913, "y": 9971, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2140, "position": {"x": 2918, "y": 9971, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2140, "position": {"x": 2924, "y": 9971, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2137, "position": {"x": 2937, "y": 9971, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Cyclops
+  {"old_school_id": 2138, "position": {"x": 2928, "y": 9972, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}
+]

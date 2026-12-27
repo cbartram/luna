@@ -1,0 +1,424 @@
+/*
+  The cyclopes of the Warriors' Guild (#107) drop what the 377 cyclops (116) does. Defenders come with the minigames.
+ */
+[
+  {
+    "old_school_ids": [
+      2137,
+      2138,
+      2139,
+      2140,
+      2141,
+      2142,
+      2463,
+      2464,
+      2465,
+      2466,
+      2467,
+      2468
+    ],
+    "gem_chance": 0.02,
+    "rare_chance": 0.0390625,
+    "drops": [
+      {
+        "id": 532, // Big bones
+        "quantity": "1",
+        "noted": false,
+        "rarity": 1.0,
+        "table": 1
+      },
+      {
+        "id": 869, // Black knife
+        "quantity": "4-13",
+        "noted": false,
+        "rarity": 0.16,
+        "table": 1
+      },
+      {
+        "id": 1105, // Steel chainbody
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1309, // Iron 2h sword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1101, // Iron chainbody
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1207, // Steel dagger
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1424, // Steel mace
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1281, // Steel sword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1365, // Steel battleaxe
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1311, // Steel 2h sword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1295, // Steel longsword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1141, // Steel med helm
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.02,
+        "table": 1
+      },
+      {
+        "id": 1313, // Black 2h sword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 1
+      },
+      {
+        "id": 1209, // Mithril dagger
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 1
+      },
+      {
+        "id": 1299, // Mithril longsword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 1
+      },
+      {
+        "id": 1430, // Adamant mace
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 1
+      },
+      {
+        "id": 1283, // Black sword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 1
+      },
+      {
+        "id": 1297, // Black longsword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 1
+      },
+      {
+        "id": 1217, // Black dagger
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 1
+      },
+      {
+        "id": 1317, // Adamant 2h sword
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.01,
+        "table": 1
+      },
+      {
+        "id": 199, // Grimy guam leaf
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.007501875468867216,
+        "table": 1
+      },
+      {
+        "id": 201, // Grimy marrentill
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00562429696287964,
+        "table": 1
+      },
+      {
+        "id": 203, // Grimy tarromin
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.004219409282700422,
+        "table": 1
+      },
+      {
+        "id": 205, // Grimy harralander
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0032808398950131233,
+        "table": 1
+      },
+      {
+        "id": 207, // Grimy ranarr weed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.002577984016499098,
+        "table": 1
+      },
+      {
+        "id": 209, // Grimy irit leaf
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0018751171948246767,
+        "table": 1
+      },
+      {
+        "id": 211, // Grimy avantoe
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.001406271972999578,
+        "table": 1
+      },
+      {
+        "id": 213, // Grimy kwuarm
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0011719207781553968,
+        "table": 1
+      },
+      {
+        "id": 215, // Grimy cadantine
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0009374707040404987,
+        "table": 1
+      },
+      {
+        "id": 2485, // Grimy lantadyme
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.000703135986499789,
+        "table": 1
+      },
+      {
+        "id": 217, // Grimy dwarf weed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.000703135986499789,
+        "table": 1
+      },
+      {
+        "id": 5100, // Limpwurt seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00130718954248366,
+        "table": 1
+      },
+      {
+        "id": 5323, // Strawberry seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00125,
+        "table": 1
+      },
+      {
+        "id": 5292, // Marrentill seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0011927480916030535,
+        "table": 1
+      },
+      {
+        "id": 5104, // Jangerberry seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0008778860503906593,
+        "table": 1
+      },
+      {
+        "id": 5293, // Tarromin seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0008110957904128477,
+        "table": 1
+      },
+      {
+        "id": 5311, // Wildblood seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0007919537499010057,
+        "table": 1
+      },
+      {
+        "id": 5321, // Watermelon seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0006011421701232341,
+        "table": 1
+      },
+      {
+        "id": 5294, // Harralander seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0005343593031954686,
+        "table": 1
+      },
+      {
+        "id": 5295, // Ranarr seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0003721345638582912,
+        "table": 1
+      },
+      {
+        "id": 5105, // Whiteberry seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00032442252790033737,
+        "table": 1
+      },
+      {
+        "id": 5282, // Mushroom spore
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00027671702916597487,
+        "table": 1
+      },
+      {
+        "id": 5296, // Toadflax seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0002576323586242432,
+        "table": 1
+      },
+      {
+        "id": 5281, // Belladonna seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00017175638074954486,
+        "table": 1
+      },
+      {
+        "id": 5297, // Irit seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00017175638074954486,
+        "table": 1
+      },
+      {
+        "id": 5106, // Poison ivy seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00012404639335111332,
+        "table": 1
+      },
+      {
+        "id": 5298, // Avantoe seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00011450425383302991,
+        "table": 1
+      },
+      {
+        "id": 5280, // Cactus seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.00011450425383302991,
+        "table": 1
+      },
+      {
+        "id": 5299, // Kwuarm seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 8.587819037477243e-05,
+        "table": 1
+      },
+      {
+        "id": 5300, // Snapdragon seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 4.770992366412214e-05,
+        "table": 1
+      },
+      {
+        "id": 5301, // Cadantine seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 3.816793893129771e-05,
+        "table": 1
+      },
+      {
+        "id": 5302, // Lantadyme seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 2.8625981513341138e-05,
+        "table": 1
+      },
+      {
+        "id": 5303, // Dwarf weed seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 1.9083969465648855e-05,
+        "table": 1
+      },
+      {
+        "id": 5304, // Torstol seed
+        "quantity": "1",
+        "noted": false,
+        "rarity": 9.541984732824428e-06,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "3-102",
+        "noted": false,
+        "rarity": 0.31,
+        "table": 1
+      },
+      {
+        "id": 995, // Coins
+        "quantity": "5-204",
+        "noted": false,
+        "rarity": 0.1,
+        "table": 1
+      },
+      {
+        "id": 6800, // Champion scroll
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0002,
+        "table": 1
+      }
+    ]
+  }
+]

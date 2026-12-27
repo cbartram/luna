@@ -171,7 +171,7 @@ that place is free (`add_collect` in `definitions.py`, which follows `Banking` o
   `LEFT_OUT_OBJECT_OPTIONS` single options. `LEFT_OUT_KINDS` leaves objects out altogether.
 * **Gates and barriers** that a script handles are in `SCRIPTED`. Scripts name them by their newer number, which
   `data/game/world/imported_objects.json` turns into the one in the cache. The scripts are in
-  `src/main/kotlin/game/game/obj/crossings`.
+  `src/main/kotlin/game/game/obj/crossings`. A door in `SCRIPTED` gets no open form and stays out of the door files.
 * **`LEFT_OUT`** has single objects that would shut a place off for good.
 * **`REPLACED`** puts another object in the place of a single one, or nothing. The portal to the clan hall in the Grand
   Exchange is a piece of the wall, so ordinary wall fills its gap, and what hung around it is gone.

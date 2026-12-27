@@ -1,0 +1,29 @@
+# The people and the cyclopes of the Warriors' Guild (#107).
+2135  # Lorelai
+2136  # Rory
+2137 4652 4651 4653  # Cyclops
+2138 4652 4651 4653  # Cyclops
+2139 4652 4651 4653  # Cyclops
+2140 4652 4651 4653  # Cyclops
+2141 4652 4651 4653  # Cyclops
+2142 4652 4651 4653  # Cyclops
+2459  # Gamfred
+2460  # Ajjat
+2461  # Kamfreena
+2462  # Shanomi
+2463 4652 4651 4653  # Cyclops
+2464 4652 4651 4653  # Cyclops
+2465 4652 4651 4653  # Cyclops
+2466 4652 4651 4653  # Cyclops
+2467 4652 4651 4653  # Cyclops
+2468 4652 4651 4653  # Cyclops
+2469  # Lidio
+2470  # Lilly
+2471  # Anton
+2472  # Jade
+6072  # Jimmy
+6073  # Ref
+6074  # Ref
+13613  # Ghommal
+13615  # Harrallak Menarous
+13616  # Sloane
