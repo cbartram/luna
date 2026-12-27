@@ -20,6 +20,11 @@ import kotlin.time.Duration.Companion.seconds
 object GliderCrossing : CrossingHandler {
     const val ID = "gnome_glider"
 
+    /**
+     * How far from a landing its pilot can be. The one at Lemantolly Undri strolls up to 10 tiles away.
+     */
+    private const val PILOT_RADIUS = 12
+
     override suspend fun cross(context: LegContext, leg: PlanLeg): String? {
         if (context.arrived(leg, 1)) return null
         val from = GliderSite.entries.firstOrNull { leg.from.isWithinDistance(it.landing, 1) }
@@ -29,10 +34,11 @@ object GliderCrossing : CrossingHandler {
         if (!GliderRouteGenerator.flies(from, to)) return "no native glider flight from $from to $to"
         context.walk(leg.from, 0)?.let { return it }
         val id = if (from == GliderSite.LEMANTOLLY_UNDRI) 1800 else 170
-        val npc = context.findNpc(from.landing, setOf(id), 8) ?: return "no pilot at $from"
+        context.findNpc(from.landing, setOf(id), PILOT_RADIUS) ?: return "no pilot at $from"
         val bot = context.bot
-        if (!context.closeLeftoverWindows() || !context.handler.interactions.interactOnLeg(1, npc))
-            return "could not request a flight from $from"
+        if (!context.closeLeftoverWindows() || !context.clickStrolling(1, from.landing, id, PILOT_RADIUS) {
+                bot.overlays.getOverlay(OptionDialogue::class.java) != null
+            }) return "could not request a flight from $from"
         if (!waitFor(10.seconds) { bot.overlays.getOverlay(OptionDialogue::class.java) != null })
             return "the pilot did not offer a flight"
         val option = if (from == GliderSite.LEMANTOLLY_UNDRI) "Can I take a flight in the glider?"
