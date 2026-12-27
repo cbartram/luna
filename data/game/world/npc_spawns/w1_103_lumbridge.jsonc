@@ -1,0 +1,1759 @@
+[
+  // Lumbridge, its farms and the swamp (#103), at the positions of the Old School NPC list of mejrs/data_osrs
+  // Cow
+  {
+    "id": 81,
+    "position": {
+      "x": 3196,
+      "y": 3283,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 397,
+    "position": {
+      "x": 3200,
+      "y": 3284,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 1767,
+    "position": {
+      "x": 3203,
+      "y": 3286,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 81,
+    "position": {
+      "x": 3195,
+      "y": 3287,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 397,
+    "position": {
+      "x": 3209,
+      "y": 3288,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 1767,
+    "position": {
+      "x": 3202,
+      "y": 3289,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 81,
+    "position": {
+      "x": 3206,
+      "y": 3290,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 397,
+    "position": {
+      "x": 3211,
+      "y": 3291,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 1767,
+    "position": {
+      "x": 3197,
+      "y": 3291,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 81,
+    "position": {
+      "x": 3204,
+      "y": 3293,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 397,
+    "position": {
+      "x": 3194,
+      "y": 3293,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 1767,
+    "position": {
+      "x": 3208,
+      "y": 3294,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 81,
+    "position": {
+      "x": 3201,
+      "y": 3295,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 397,
+    "position": {
+      "x": 3197,
+      "y": 3297,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 1767,
+    "position": {
+      "x": 3204,
+      "y": 3298,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 81,
+    "position": {
+      "x": 3209,
+      "y": 3300,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow
+  {
+    "id": 397,
+    "position": {
+      "x": 3197,
+      "y": 3300,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3174,
+      "y": 3305,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3177,
+      "y": 3305,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3177,
+      "y": 3304,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3173,
+      "y": 3302,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3176,
+      "y": 3301,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3179,
+      "y": 3301,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3182,
+      "y": 3301,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3174,
+      "y": 3300,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3183,
+      "y": 3299,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3171,
+      "y": 3298,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3175,
+      "y": 3298,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3178,
+      "y": 3298,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3180,
+      "y": 3298,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3174,
+      "y": 3297,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3173,
+      "y": 3296,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3177,
+      "y": 3296,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3181,
+      "y": 3296,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3183,
+      "y": 3296,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3178,
+      "y": 3295,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3171,
+      "y": 3293,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3172,
+      "y": 3291,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3172,
+      "y": 3293,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3175,
+      "y": 3293,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3178,
+      "y": 3292,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3174,
+      "y": 3291,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3181,
+      "y": 3290,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3183,
+      "y": 3290,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Chicken
+  {
+    "id": 41,
+    "position": {
+      "x": 3176,
+      "y": 3289,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow calf
+  {
+    "id": 1766,
+    "position": {
+      "x": 3205,
+      "y": 3285,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow calf
+  {
+    "id": 1768,
+    "position": {
+      "x": 3207,
+      "y": 3299,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow calf
+  {
+    "id": 1766,
+    "position": {
+      "x": 3194,
+      "y": 3289,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow calf
+  {
+    "id": 1768,
+    "position": {
+      "x": 3200,
+      "y": 3299,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Cow calf
+  {
+    "id": 1766,
+    "position": {
+      "x": 3194,
+      "y": 3300,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Duck
+  {
+    "id": 44,
+    "position": {
+      "x": 3229,
+      "y": 3280,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Duck
+  {
+    "id": 45,
+    "position": {
+      "x": 3169,
+      "y": 3274,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Duck
+  {
+    "id": 44,
+    "position": {
+      "x": 3226,
+      "y": 3283,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3157,
+      "y": 3191,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3158,
+      "y": 3172,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3158,
+      "y": 3186,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3163,
+      "y": 3167,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3163,
+      "y": 3197,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3166,
+      "y": 3177,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3167,
+      "y": 3163,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3170,
+      "y": 3198,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3172,
+      "y": 3167,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3173,
+      "y": 3177,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3174,
+      "y": 3189,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3175,
+      "y": 3157,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3175,
+      "y": 3171,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3177,
+      "y": 3166,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3181,
+      "y": 3196,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3182,
+      "y": 3156,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3184,
+      "y": 3183,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3185,
+      "y": 3178,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3187,
+      "y": 3162,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3191,
+      "y": 3195,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3192,
+      "y": 3179,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3193,
+      "y": 3161,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3194,
+      "y": 3166,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3194,
+      "y": 3190,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3195,
+      "y": 3175,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3197,
+      "y": 3187,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3198,
+      "y": 3181,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3205,
+      "y": 3195,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3211,
+      "y": 3162,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3212,
+      "y": 3191,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3214,
+      "y": 3186,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3214,
+      "y": 3195,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3215,
+      "y": 3165,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3217,
+      "y": 3160,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3219,
+      "y": 3179,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3221,
+      "y": 3183,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3222,
+      "y": 3157,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3222,
+      "y": 3174,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3225,
+      "y": 3195,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3226,
+      "y": 3187,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3227,
+      "y": 3161,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3230,
+      "y": 3169,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3233,
+      "y": 3178,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Frog
+  {
+    "old_school_id": 8702,
+    "position": {
+      "x": 3233,
+      "y": 3191,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3175,
+      "y": 3198,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3176,
+      "y": 3165,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3177,
+      "y": 3158,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3177,
+      "y": 3191,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3179,
+      "y": 3195,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3180,
+      "y": 3173,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3181,
+      "y": 3187,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3182,
+      "y": 3177,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3185,
+      "y": 3180,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3185,
+      "y": 3182,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3185,
+      "y": 3199,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3187,
+      "y": 3161,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3188,
+      "y": 3167,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3193,
+      "y": 3157,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3203,
+      "y": 3176,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3204,
+      "y": 3188,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3204,
+      "y": 3193,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3206,
+      "y": 3190,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3207,
+      "y": 3173,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3209,
+      "y": 3165,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3211,
+      "y": 3185,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3213,
+      "y": 3168,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3213,
+      "y": 3190,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3217,
+      "y": 3181,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3218,
+      "y": 3184,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3221,
+      "y": 3164,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3227,
+      "y": 3173,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Big frog
+  {
+    "old_school_id": 8701,
+    "position": {
+      "x": 3229,
+      "y": 3164,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Giant frog
+  {
+    "old_school_id": 8700,
+    "position": {
+      "x": 3190,
+      "y": 3180,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Giant frog
+  {
+    "old_school_id": 8700,
+    "position": {
+      "x": 3194,
+      "y": 3194,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Giant frog
+  {
+    "old_school_id": 8700,
+    "position": {
+      "x": 3196,
+      "y": 3170,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Giant frog
+  {
+    "old_school_id": 8700,
+    "position": {
+      "x": 3196,
+      "y": 3176,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Giant frog
+  {
+    "old_school_id": 8700,
+    "position": {
+      "x": 3197,
+      "y": 3189,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Giant frog
+  {
+    "old_school_id": 8700,
+    "position": {
+      "x": 3200,
+      "y": 3177,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Giant frog
+  {
+    "old_school_id": 8700,
+    "position": {
+      "x": 3201,
+      "y": 3186,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Giant frog
+  {
+    "old_school_id": 8700,
+    "position": {
+      "x": 3203,
+      "y": 3174,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fishing spot
+  {
+    "old_school_id": 1530,
+    "position": {
+      "x": 3240,
+      "y": 3146,
+      "z": 0
+    }
+  },
+  // Fishing spot
+  {
+    "old_school_id": 1530,
+    "position": {
+      "x": 3240,
+      "y": 3147,
+      "z": 0
+    }
+  },
+  // Fishing spot
+  {
+    "old_school_id": 1530,
+    "position": {
+      "x": 3244,
+      "y": 3150,
+      "z": 0
+    }
+  }
+]

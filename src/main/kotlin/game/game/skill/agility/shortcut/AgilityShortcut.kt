@@ -59,10 +59,6 @@ enum class AgilityShortcut(val level: Int,
                    listOf(Position(2575, 3107), Position(2575, 3112)),
                    crossing = { plr, from, to, _ -> ShortcutMoves.underWall(plr, from, to) }),
 
-    LUMBRIDGE_FENCE(29, 0.0, listOf(9299 to Position(3240, 3190)),
-                    listOf(Position(3240, 3191), Position(3240, 3190)),
-                    crossing = { plr, _, to, _ -> ShortcutMoves.squeezeThroughFence(plr, to) }),
-
     COAL_TRUCK_LOG(20, 8.5, listOf(2296 to Position(2599, 3477, 1), 2296 to Position(2602, 3477, 1)),
                    listOf(Position(2598, 3477), Position(2603, 3477)),
                    crossing = { plr, _, to, _ -> ShortcutMoves.walkLog(plr, to) }),
