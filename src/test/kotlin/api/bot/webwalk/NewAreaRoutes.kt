@@ -1,21 +1,27 @@
 package api.bot.webwalk
 
 import api.bot.action.trading.BotMarketplace
+import api.bot.webwalk.areas.AreaRoutes
 import api.bot.webwalk.generate.*
 import api.bot.zone.SubZone
 import api.bot.zone.Zone
+import game.bot.scripts.TreasureTrailBotScript
+import game.content.treasureTrails.TrailClues
 import game.obj.resource.harvestable.FlaxResource
 import game.skill.crafting.textileCrafting.TextileType
 import game.skill.mining.Ore
 import game.skill.smithing.Smithing
 import game.skill.woodcutting.cutTree.Tree
 import game.skill.woodcutting.cutTree.TreeStump
+import io.github.classgraph.ClassGraph
 import io.luna.LunaContext
 import io.luna.game.cache.codec.ItemDefinitionDecoder
 import io.luna.game.cache.codec.MapDecoder
 import io.luna.game.cache.codec.ObjectDefinitionDecoder
 import io.luna.game.cache.codec.VarBitDefinitionDecoder
 import io.luna.game.cache.codec.VarpDefinitionDecoder
+import io.luna.game.model.Direction
+import io.luna.game.model.EntityType
 import io.luna.game.model.Position
 import io.luna.game.model.def.GameObjectDefinition
 import io.luna.game.model.mob.interact.InteractionPolicy
@@ -28,6 +34,8 @@ import java.nio.file.Path
  * Loads the real map and walks from the 377 map into each imported area and out again, through the doors, passages and
  * barriers that the web gives to bots. Where bots have work to do, it counts the trees, rocks and stations in reach. [NewAreaRoutesTest] runs it in a process of its own, because definitions and
  * script bindings can only be loaded once. Darkmeyer is left out, because the way there leads over ladders.
+ *
+ * The first areas are listed here. Every other one has an [AreaRoutes] of its own.
  *
  * @author cbartram
  */
@@ -101,6 +109,16 @@ object NewAreaRoutes {
     }
 
     /**
+     * The routes of the areas that have a file of their own, in the order of their names.
+     */
+    private val AREAS by lazy {
+        ClassGraph().enableClassInfo().acceptPackages(AreaRoutes::class.java.packageName).scan().use { found ->
+            found.getClassesImplementing(AreaRoutes::class.java.name).loadClasses(AreaRoutes::class.java)
+                .sortedBy { it.name }.map { requireNotNull(it.kotlin.objectInstance) { "${it.name} has to be an object" } }
+        }
+    }
+
+    /**
      * Says so when the walks are done. Everything printed after a "PROBLEM" is a failure.
      */
     const val DONE = "ROUTES DONE"
@@ -124,6 +142,27 @@ object NewAreaRoutes {
         problems(context).forEach { println("$PROBLEM $it") }
         println(DONE)
         Runtime.getRuntime().halt(0)
+    }
+
+    /**
+     * The clues that name furniture which no longer stands on their tile, and the digging spots that nobody can stand
+     * on any more, such as after a square was replaced.
+     */
+    private fun clueProblems(context: LunaContext): List<String> {
+        val placed = context.world.objects.staticIterator().asSequence().groupBy { it.position }
+        return TrailClues.all.mapNotNull { clue ->
+            val tile = clue.position ?: return@mapNotNull null
+            if (clue.kind == null && clue.targetObjects.isEmpty()) {
+                val stuck = clue.npcId == -1 && STEPS.none { (dx, dy) ->
+                    context.world.collisionManager.traversable(tile, EntityType.PLAYER, Direction.between(tile, tile.translate(dx, dy)))
+                }
+                return@mapNotNull if (stuck) "clue ${clue.id} is dug up at $tile, which nobody can stand on" else null
+            }
+            val there = placed[tile].orEmpty() + placed[tile.translate(0, 0, 1)].orEmpty()
+                .filter { context.world.collisionManager.isLoweredOnto(it, tile.z) }
+            if (there.any { TreasureTrailBotScript.objectOption(clue, it.id) != null }) null
+            else "clue ${clue.id} finds nothing to search at $tile, where ${there.map { "${it.id} ${it.def().name}" }} stand"
+        }
     }
 
     private fun problems(context: LunaContext): List<String> {
@@ -163,15 +202,17 @@ object NewAreaRoutes {
             }
             return seen
         }
+        val work = AREAS.fold(WORK) { all, area -> all + area.work }
         val placed = context.world.objects.staticIterator().asSequence()
-            .filter { obj -> WORK.any { (area, work) -> obj.id in work.first && obj.position in area.area } }.toList()
-        for ((start, areas) in ROUTES) {
+            .filter { obj -> work.any { (area, targets) -> obj.id in targets.first && obj.position in area.area } }.toList()
+        val routes = ROUTES.toList() + AREAS.flatMap { it.routes.toList() }
+        for ((start, areas) in routes) {
             val out = reach(start)
             for (area in areas) {
                 if (area.inside !in area.area) problems += "$area does not contain its own arrival"
                 if (area.inside !in out) problems += "$area cannot be reached from $start"
                 else if (start !in reach(area.inside)) problems += "there is no way from $area back to $start"
-                val (ids, needed) = WORK[area] ?: continue
+                val (ids, needed) = work[area] ?: continue
                 val workable = placed.filter { it.id in ids && it.position in area.area }.count { obj ->
                     (-1..obj.sizeX()).any { dx -> (-1..obj.sizeY()).any { dy ->
                         val stand = obj.position.translate(dx, dy)
@@ -181,13 +222,15 @@ object NewAreaRoutes {
                 if (workable < needed) problems += "only $workable of $needed targets of $area are in reach"
             }
         }
+        problems += clueProblems(context)
         val floor = BotMarketplace.VARROCK.positions
         val cutOff = floor - reach(BotMarketplace.VARROCK.arrival)
         if (floor.size < 400) problems += "traders have only ${floor.size} tiles in the Grand Exchange"
         if (cutOff.isNotEmpty()) problems += "traders cannot reach $cutOff in the Grand Exchange"
         problems += CharterShores.problems(::reach)
-        for (zone in listOf(Zone.PRIFDDINAS, Zone.ZUL_ANDRA, Zone.CORSAIR_COVE, Zone.VER_SINHAZA, Zone.SLEPE)) {
-            if (ROUTES.keys.none { zone.anchor in reach(it) }) problems += "the anchor of $zone cannot be reached"
+        val anchors = listOf(Zone.PRIFDDINAS, Zone.ZUL_ANDRA, Zone.CORSAIR_COVE, Zone.VER_SINHAZA, Zone.SLEPE)
+        for (zone in anchors + AREAS.flatMap { it.anchors }) {
+            if (routes.none { (start, _) -> zone.anchor in reach(start) }) problems += "the anchor of $zone cannot be reached"
         }
         return problems
     }

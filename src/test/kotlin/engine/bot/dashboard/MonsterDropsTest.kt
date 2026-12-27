@@ -21,6 +21,7 @@ import game.content.randomEvents.ZombieDropTable
 import game.content.treasureTrails.TreasureTrails
 import io.luna.game.model.def.NpcDefinition
 import io.luna.util.GsonUtils
+import io.luna.util.parser.AreaFiles
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -254,7 +255,8 @@ class MonsterDropsTest {
 
     @Test
     fun everyChosenItemIsInTheTableOfItsMonster() {
-        val tables = GsonUtils.readAsType(Path.of("data/game/def/npcs/drops.jsonc"), Array<StaticNpcDropTable>::class.java)
+        val tables = GsonUtils.GSON.fromJson(AreaFiles.read(Path.of("data/game/def/npcs/drops.jsonc")),
+                                    Array<StaticNpcDropTable>::class.java)
             .flatMap { table -> table.ids.map { it to table.drops } }.toMap()
         val chosen = GsonUtils.readAsType(StaticUniqueDrops.PATH, Array<StaticUniqueDrops>::class.java)
         assertEquals(chosen.flatMap { it.ids }.size, chosen.flatMap { it.ids }.toSet().size)

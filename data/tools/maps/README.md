@@ -31,6 +31,97 @@ install `luna-cache.zip` the same way. Always start from the original cache, not
 `--only desert morytania` adds just those areas. It needs `--numbers` with another folder, because the server does not
 start without the numbers of all areas.
 
+## Add or change an area
+
+Every area has files of its own, so that several people can each add one in a branch of their own and merge them without
+conflicts. They share a name, `w<wave>_<name>`, such as `w1_102_canifis` for the story #102 of the first wave. The files are
+read in the order of their names, which gives the numbers in the cache, so a new area gets a higher wave than the
+published ones. Only the `.py` file is needed.
+
+| File | What it has |
+|---|---|
+| `data/tools/maps/areas/w1_102_canifis.py` | The squares, and what has to change on them |
+| `data/tools/maps/areas/w1_102_canifis.npcs.txt` | NPCs, as in `npcs.txt` |
+| `data/tools/maps/areas/w1_102_canifis.graphics.txt` | Graphics, as in `graphics.txt`, which all count as "late" |
+| `data/tools/maps/areas/w1_102_canifis.animations.txt` | Player animations, as in `animations.txt` |
+| `data/game/world/npc_spawns/w1_102_canifis.jsonc` | NPC spawns, a list as in `npc_spawns.jsonc` |
+| `data/game/world/item_spawns/w1_102_canifis.json` | Item spawns |
+| `data/game/def/npcs/npc_combat/w1_102_canifis.jsonc` | Fights of its NPCs |
+| `data/game/def/npcs/drops/w1_102_canifis.jsonc` | Drops of its NPCs |
+| `src/test/kotlin/api/bot/webwalk/areas/CanifisRoutes.kt` | An `AreaRoutes` object with the ways that bots walk into it |
+
+The `.py` file has the names that it needs out of those in `areas/w0_base.py`, which holds the first areas:
+
+```python
+"""Canifis (#102)."""
+from terrain import block
+
+AREAS = {"canifis": block((54, 54), (54, 54))}
+SCRIPTED = {12345}  # Only an example
+```
+
+What the files say is joined. The importer stops if two of them give one square to two areas, or one object two different
+values, or one NPC two different lines. The same NPC line in two lists adds the NPC once. Each NPC line ends with two spaces, `#` and the NPC's name,
+which `ImportedNpcsTest` compares with the cache.
+
+Entries of the main data files that a replaced square breaks are changed or removed where they are. New ones go into the
+files of the area. `npcs.txt`, `graphics.txt` and `animations.txt` stay as they are. `items.txt` is one list for all areas,
+because saves hold the numbers of items, so agree on a new item with whoever merges the branches.
+
+`sailing.py` lists the objects of Sailing, such as ledger tables and buoys. The squares of every area outside `w0_base.py`
+come without them.
+
+### Try an area
+
+```bash
+python -I data/tools/maps/trial.py
+./gradlew installCache -PcacheZip=build/luna-cache-trial.zip
+./gradlew test
+python -I data/tools/maps/trial.py --restore
+```
+
+`trial.py` builds the areas of the checkout with everything that the newest version has. It writes the number files into
+`data/game/world`, where the server and the tests read them, so the cache and those files always belong together. Put the
+committed ones back before you commit, and stage files by name. The numbers are committed only together with a published
+version. `--newer` takes a folder with the newer cache, which saves the download in another checkout.
+
+The installed trial cache stays until you delete `data/game/cache`. After `--restore` the numbers no longer belong to it, so
+build again before the next test run. Give the client the same zip with `./gradlew run -PcacheZip=...`. After another
+change of the areas, run `trial.py` and `installCache` again.
+
+The report of the importer ends with the numbers that are used up and with what each area costs.
+
+### Name an imported object or NPC
+
+Their numbers change with the list of areas, so nothing but the number files may hold one.
+
+* NPCs: `old_school_id` in the data files, and `ImportedNpcs.npc(9182)` in scripts and tests.
+* Animations and graphics: `ImportedNpcs.animation(4847)` and `ImportedNpcs.graphic(2640)`.
+* Objects: add the newer number to `SCRIPTED` in the file of the area, and use `ImportedObjects.number(36522)` in scripts
+  and tests. `ImportedObjects.named` finds trees, rocks and stations by name without that.
+* Items keep their numbers, see [Items](#items).
+
+A test that uses a new number fails until the number files of a build with that area are there.
+
+`ObstacleGenerationDriftTest` compares all doors with a snapshot, which says "imported" in place of an imported number. If
+your area changes doors, delete `src/test/resources/api/bot/webwalk/obstacles.jsonc`, run the test with the trial cache and
+check that only doors of your squares differ. Then put it back with `git checkout`. The snapshot belongs to the committed
+door files, so it is made again and committed together with the numbers.
+
+### Limits
+
+| What | Limit |
+|---|---|
+| Object numbers | 32,767 |
+| NPC numbers | 8,190 |
+| Floors in `flo.dat` | 255 |
+| Underlays among them | Numbers up to 174, in the slots that no square of the 377 map uses |
+| Definitions | 2,000,000 bytes |
+| Each of the two files of a square | 65,000 bytes |
+
+The underlays of the newer map need five slots more than there are. `UNDERLAY_STAND_INS` in `definitions.py` names five
+colours that get the closest underlay of the 377 cache instead. Any other colour without a slot stops the import.
+
 ## Publish
 
 `release.py` does all of the above with one command and gives the result a version, see
@@ -42,7 +133,7 @@ numbers, and `ImportedObjectsTest` and `ImportedNpcsTest` fail.
 
 ## What it adds
 
-`areas.py` lists the squares, by 64 tiles: Zul-Andra, Corsair Cove with the Myths' Guild, Prifddinas with Gwenith, the
+The files in `areas` list the squares, by 64 tiles: Zul-Andra, Corsair Cove with the Myths' Guild, Prifddinas with Gwenith, the
 east of Morytania, the south and east of the desert, the peninsula south of the Piscatoris Fishing Colony, and the lair
 of Scurrius in the Varrock Sewers. Prifddinas is stored away from the surface on the newer map. It
 is put on the surface, where that map has an empty lawn, so players walk in through its gates.
@@ -67,7 +158,7 @@ that place is free (`add_collect` in `definitions.py`, which follows `Banking` o
 
 * **Objects** that differ from the 377 ones get numbers after the last 377 one, because the client has 15 bits for them.
 * **Varbits** of the newer game do not exist, so an object takes the shape a new player sees. `CHOSEN_SHAPES` overrides
-  that.
+  that. It and the other names in capitals below are in the files of the areas.
 * **Doors** with new numbers get an open form, which is the closed one with the option "Close". `LEAVES` says which ones
   swing as a leaf of a double door, and `GATES` which ones as a gate. Both numbers go into
   `data/game/world/doors/imported_doors.json`, `imported_double_doors.json` and `imported_gates.json`. `OPEN_FORMS` names
@@ -126,14 +217,13 @@ The scripts of the server know the old square by numbers and by tiles. After an 
 9182 428 430 836  # Guard
 ```
 
-That is the newer number of the NPC and those of the animations that the server plays for it, here to attack, to block
+The lists of the areas have the same lines. That is the newer number of the NPC and those of the animations that the server plays for it, here to attack, to block
 and to die. The importer brings its models, its chat head, the animations it stands and walks with, and those of the line.
-The head of the file explains the other words. Only append lines, because the order gives the numbers after the last 377
-NPC.
+The head of the file explains the other words. The order gives the numbers after the last 377 NPC.
 
 * The report names every NPC that cannot play one of its animations, or whose chat head is too large.
 * An NPC takes the shape that a new player sees, unless `shape=` picks another one.
-* `LEFT_OUT_OPTIONS` in `areas.py` has the options that Luna has nothing for, such as "Pet". They are taken off every NPC.
+* `LEFT_OUT_OPTIONS` in the files of the areas has the options that Luna has nothing for, such as "Pet". They are taken off every NPC.
 * `less=` takes a model off, such as the hats of the Christmas event in a cache from December.
 * The new numbers go into `data/game/world/imported_npcs.json` and `imported_animations.json`. Everything else names an
   NPC by its Old School number: `old_school_id` in `npc_spawns.jsonc` and `npc_combat.jsonc`, `old_school_ids` in
@@ -210,7 +300,7 @@ something in it is named:
 * A port of the charter ships needs an entry in `CharterPort.kt` (`src/main/kotlin/game/game/content/charterShips`) and
   both of Trader Stan's crew in `npc_spawns.jsonc`. Bots then sail to it and from it.
 * Corridors of more than 25 tiles without a waypoint need one in `data/game/bots/webwalk/waypoints_manual.json`.
-* `NewAreaRoutesTest` walks from the 377 map into every area and out again. Add new areas to `NewAreaRoutes`.
+* `NewAreaRoutesTest` walks from the 377 map into every area and out again. A new area gets an `AreaRoutes` object.
 * Trees, rocks, stalls, ranges, anvils and spinning wheels work by their name and option, see `ImportedObjects.named`. A
   tree or rock with a new name needs that name in `TreeStump.kt` or `Ore.kt`.
 * A place to work at needs a `SubZone` and an entry in its factory in

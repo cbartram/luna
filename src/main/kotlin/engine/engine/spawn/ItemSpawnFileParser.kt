@@ -3,11 +3,14 @@ package engine.spawn
 import api.predef.*
 import api.predef.ext.*
 import com.google.common.collect.ImmutableList
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import io.luna.game.model.Position
 import io.luna.game.model.item.Item
 import io.luna.util.GsonUtils
+import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.JsonFileParser
+import java.io.BufferedReader
 import java.nio.file.Paths
 import java.util.concurrent.ConcurrentLinkedQueue
 
@@ -30,6 +33,8 @@ internal class ItemSpawnFileParser : JsonFileParser<PersistentGroundItem>(PATH) 
          */
         private val PATH = Paths.get("data", "game", "world", "item_spawns.json")
     }
+
+    override fun newParser(reader: BufferedReader): JsonArray = AreaFiles.addAreas(super.newParser(reader), filePath)
 
     override fun convert(token: JsonObject): PersistentGroundItem {
         val nameOrId = if (token.has("name")) token["name"].asString else token["id"].asInt

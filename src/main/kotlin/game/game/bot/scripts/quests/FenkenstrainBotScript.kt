@@ -32,7 +32,7 @@ import kotlin.time.Duration.Companion.minutes
  */
 class FenkenstrainBotScript(bot: Bot, private val data: Attempt = Attempt()) : QuestBotScript(bot) {
     companion object {
-        private val notice = Position(3493, 3485)
+        private val notice = Position(3488, 3485)
         private val doctor = Position(3551, 3550)
         private val gardener = Position(3551, 3561)
         private val memorial = Position(3578, 3527)

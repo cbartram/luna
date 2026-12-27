@@ -1,13 +1,12 @@
 package api.bot.webwalk
 
-import com.google.gson.JsonParser
 import game.content.charterShips.CharterPort
 import game.content.charterShips.CharterShips
 import game.obj.entrances.GwenithBoat
 import io.luna.game.model.Position
 import io.luna.game.model.`object`.GameObject
+import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.ImportedNpcs
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -37,8 +36,7 @@ internal object CharterShores {
      * @param reach Returns the tiles that can be walked to from a tile.
      */
     fun problems(reach: (Position) -> Set<Position>): List<String> {
-        val crews = Files.newBufferedReader(Path.of("data", "game", "world", "npc_spawns.jsonc"))
-            .use { JsonParser.parseReader(it) }.asJsonArray.map { it.asJsonObject }
+        val crews = AreaFiles.read(Path.of("data", "game", "world", "npc_spawns.jsonc")).map { it.asJsonObject }
             .filter { ImportedNpcs.idOf(it) in CharterShips.CREW }.map { it.getAsJsonObject("position") }
             .map { Position(it["x"].asInt, it["y"].asInt, it["z"].asInt) }
         return CharterPort.entries.flatMap { port ->

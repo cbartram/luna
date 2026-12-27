@@ -16,7 +16,7 @@ object MilkResource : FillableResource() {
 
     override fun isResource(obj: GameObjectDefinition) =
         when (obj.name) {
-            "Dairy Cow" -> true
+            "Dairy Cow", "Dairy cow" -> true
             else -> false
         }
 

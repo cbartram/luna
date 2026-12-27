@@ -2,6 +2,7 @@ package game.skill.slayer
 
 import api.predef.*
 import com.google.common.collect.ImmutableSet
+import game.combat.npcHooks.Werewolves
 import game.content.tirannwn.LletyaTrees
 import game.item.teleport.TeleportCrystal
 import game.skill.agility.IsafdarForest
@@ -215,7 +216,7 @@ enum class SlayerTaskType(val level: Int = 1,
                 "vulnerable to poisons, they usually use crushing\n" +
                 "weapons."),
     WEREWOLF(plural = "werewolves",
-             npcs = setOf(1030, 1031, 1032, 1033, 1034, 1035, 1024, 1025, 1026, 1027, 1028, 1029),
+             npcs = setOf(1030, 1031, 1032, 1033, 1034, 1035) + Werewolves.FORMS.keys,
              difficulty = { combatLevel >= 60 },
              tip = "Werewolves are feral creatures, they are strong\n" +
                    "and tough with sharp claws and teeth."),

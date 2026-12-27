@@ -58,10 +58,8 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     GLARIALS_TOMB_UP(ladder = Position(2556, 9844), destination = Position(2558, 3443)),
 
     // Observatory dungeon.
-    OBSERVATORY_DUNGEON_DOWN(ladder = Position(2444, 3191), destination = Position(2420, 9459)),
-    OBSERVATORY_DUNGEON_UP(ladder = Position(2420, 9460), destination = Position(2444, 3192)),
-    OBSERVATORY_DOME_UP(ladder = Position(2423, 9439), destination = Position(2440, 3165)),
-    OBSERVATORY_DOME_DOWN(ladder = Position(2440, 3164), destination = Position(2423, 9438)),
+    OBSERVATORY_DUNGEON_UP(ladder = Position(2420, 9460), destination = Position(2458, 3185)),
+    OBSERVATORY_DOME_UP(ladder = Position(2423, 9439), destination = Position(2439, 3164)),
 
     // Entrana dungeon (one way, the way out is a portal).
     ENTRANA_DUNGEON(ladder = Position(2820, 3374), destination = Position(2822, 9774)),
@@ -138,7 +136,7 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     // Ladders out to the trapdoor above.
     CHAMPIONS_GUILD_UP(ladder = Position(3190, 9758, 1), destination = Position(3190, 3356)),
     CHAMPIONS_ARENA_UP(ladder = Position(3183, 9758), destination = Position(3185, 9758)),
-    CANIFIS_CELLAR_UP(ladder = Position(3477, 9846), destination = Position(3494, 3464)),
+    CANIFIS_CELLAR_UP(ladder = Position(3477, 9846), destination = Position(3495, 3465)),
     WEREWOLF_AGILITY_COURSE_UP(ladder = Position(3549, 9864), destination = Position(3543, 3462)),
     ECTOFUNTUS_UP(ladder = Position(3668, 9888, 3), destination = Position(3653, 3519)),
     MOURNER_HEADQUARTERS_UP(ladder = Position(2044, 4650), destination = Position(2542, 3327)),

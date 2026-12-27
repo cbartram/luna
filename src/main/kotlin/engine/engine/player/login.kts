@@ -6,6 +6,7 @@ import api.bot.zone.Zone
 import api.predef.*
 import api.predef.ext.*
 import engine.combat.prayer.CombatPrayer
+import engine.player.LoginRescue
 import engine.player.punishment.PunishmentHandler
 import engine.trade.claimTradeRefund
 import game.content.partyRoom.dropParty.DropPartyOption.depositItems
@@ -61,6 +62,14 @@ on(LoginEvent::class, EventPriority.HIGH) {
         SubZone.updateLocalSubZones(bot, bot.position.regionId)
         SubZone.updateSubZone(bot)
     }
+}
+
+/**
+ * Gets a player off a tile that the map does not let anyone leave. It runs after the content that moves players out
+ * of the places it knows, such as the lobby of the Fishing Trawler.
+ */
+on(LoginEvent::class, EventPriority.LOW) {
+    LoginRescue.rescue(plr)
 }
 
 on(DefaultTabOpenedEvent::class).filter { tab == TabIndex.EQUIPMENT }.then {

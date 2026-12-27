@@ -44,7 +44,7 @@ object RestlessGhost {
     const val COMPLETE = 5
 
     val church = Position(3244, 3206)
-    val hut = Position(3235, 3153)
+    val hut = Position(3146, 3174)
     val coffin = Position(3249, 3192)
     val skull = Position(3120, 9567)
     private val ghostSpawn = Position(3249, 3194)

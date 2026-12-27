@@ -10,6 +10,7 @@ import com.google.common.collect.ListMultimap
 import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
 import io.luna.game.model.def.ItemDefinition
 import io.luna.util.GsonUtils
+import io.luna.util.parser.AreaFiles
 import java.nio.file.Paths
 import java.util.concurrent.CompletableFuture
 
@@ -143,7 +144,7 @@ fun getAmountRange(amount: String): IntRange {
 on(ServerLaunchEvent::class) {
     val dropsPath = Paths.get("data", "game", "def", "npcs", "drops.jsonc")
     CompletableFuture
-        .supplyAsync({ GsonUtils.readAsType(dropsPath, Array<StaticNpcDropTable>::class.java) to StaticUniqueDrops.read() },
+        .supplyAsync({ GsonUtils.GSON.fromJson(AreaFiles.read(dropsPath), Array<StaticNpcDropTable>::class.java) to StaticUniqueDrops.read() },
                      taskPool)
         .thenAcceptAsync({ (drops, uniques) ->
                              load(drops)

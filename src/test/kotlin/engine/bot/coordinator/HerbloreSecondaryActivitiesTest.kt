@@ -7,7 +7,6 @@ import api.bot.action.trading.BotTradePurpose
 import api.bot.script.InventoryProductionFixtures
 import api.bot.zone.SubZone
 import api.predef.world
-import com.google.gson.JsonParser
 import engine.bot.coordinator.HerbloreSecondaryActivities.Place
 import game.bot.scripts.CollectGroundItemBotScript
 import game.bot.scripts.trading.TradeBotScript
@@ -18,6 +17,7 @@ import io.luna.game.model.item.economy.WorldEconomy
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.memory.BotMemory
 import io.luna.game.model.mob.controller.PlayerController
+import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.WantedItemDefinitionFileParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
-import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.time.Duration.Companion.minutes
 
@@ -114,7 +113,7 @@ class HerbloreSecondaryActivitiesTest {
 
     @Test
     fun everyPlaceHoldsTheSpawnsItCounts() {
-        val spawns = JsonParser.parseString(Files.readString(Path.of("data/game/world/item_spawns.json"))).asJsonArray
+        val spawns = AreaFiles.read(Path.of("data/game/world/item_spawns.json"))
             .map { it.asJsonObject }.filter { it.has("id") }.map { spawn ->
                 val tile = spawn.getAsJsonObject("position")
                 spawn.get("id").asInt to Position(tile.get("x").asInt, tile.get("y").asInt, tile.get("z").asInt)

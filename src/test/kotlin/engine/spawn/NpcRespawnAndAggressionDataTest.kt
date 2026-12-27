@@ -7,6 +7,7 @@ import engine.bot.coordinator.skill.ScriptFixtures
 import io.luna.game.model.def.NpcCombatDefinition
 import io.luna.game.model.def.NpcDefinition
 import io.luna.game.model.mob.NpcAggressionProfile.NpcAggressionPolicy
+import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.NpcCombatDefinitionFileParser
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -31,9 +31,7 @@ class NpcRespawnAndAggressionDataTest {
         private val TYPED = NpcDefinition.SIZE - 1
         private val UNTYPED = NpcDefinition.SIZE - 2
 
-        private fun entries(file: String): List<JsonObject> = Files.newBufferedReader(Path.of(file)).use { reader ->
-            JsonParser.parseReader(reader).asJsonArray.map { it.asJsonObject }
-        }
+        private fun entries(file: String): List<JsonObject> = AreaFiles.read(Path.of(file)).map { it.asJsonObject }
 
         private val types: Map<Int, NpcCombatDefinition> by lazy {
             val parser = NpcCombatDefinitionFileParser()

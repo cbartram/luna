@@ -17,6 +17,7 @@ import io.luna.game.model.mob.combat.SpecialAttackType
 import io.luna.game.model.def.WeaponTypeDefinition
 import io.luna.game.model.mob.combat.Weapon
 import io.luna.util.GsonUtils
+import io.luna.util.parser.AreaFiles
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -109,9 +110,8 @@ class DragonPickaxeTest {
 
     @Test
     fun `the three bosses drop it and it counts as unique`() {
-        fun entries(file: String) = GsonUtils.readAsType(Path.of("data", "game", "def", "npcs", file),
-            Array<JsonObject>::class.java)
-        fun of(entries: Array<JsonObject>, npc: Int) =
+        fun entries(file: String) = AreaFiles.read(Path.of("data", "game", "def", "npcs", file)).map { it.asJsonObject }
+        fun of(entries: List<JsonObject>, npc: Int) =
             entries.first { entry -> entry["ids"].asJsonArray.any { it.asInt == npc } }
         val drops = entries("drops.jsonc")
         val uniques = entries("uniques.jsonc")

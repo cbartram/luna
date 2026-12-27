@@ -2,7 +2,10 @@ package game.combat.npcHooks
 
 import api.combat.npc.NpcCombatHandler.combat
 import api.predef.npc1
+import api.predef.npc2
+import io.luna.game.event.impl.NpcClickEvent
 import io.luna.game.model.mob.dialogue.Expression
+import io.luna.util.parser.impl.ImportedNpcs
 import kotlin.random.Random
 
 /**
@@ -16,11 +19,13 @@ combat(*Werewolves.FORMS.keys.toIntArray()) {
     }
 }
 
+val IMRE = ImportedNpcs.npc(2614)
+
 // The human forms share one pool of Talk-to responses, as in Lost City's canafis_citizen script.
 for (humanId in Werewolves.FORMS.keys) {
-    npc1(humanId, focus = false) {
+    val talk: NpcClickEvent.() -> Unit = talk@{
         // The citizen may transform while the player is walking over.
-        if (targetNpc.id != humanId) return@npc1
+        if (targetNpc.id != humanId) return@talk
 
         val dialogue = plr.newDialogue()
         when (Random.nextInt(10)) {
@@ -41,4 +46,7 @@ for (humanId in Werewolves.FORMS.keys) {
         dialogue.open()
         targetNpc.interact(plr)
     }
+    npc1(humanId, focus = false, action = talk)
+    // Imre alone has "Talk-to" in his third option slot, which the client sends as the second click.
+    if (humanId == IMRE) npc2(humanId, focus = false, action = talk)
 }

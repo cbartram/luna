@@ -1,14 +1,5 @@
-"""Which squares of the newer map are added, by their x and y in squares of 64 tiles."""
-from terrain import OPEN_SEA
-
-
-def block(xs, ys):
-    return {(x, y): (x, y) for x in range(xs[0], xs[1] + 1) for y in range(ys[0], ys[1] + 1)}
-
-
-def sea(*squares):
-    """Open water where the newer map has islands that are not wanted."""
-    return {square: OPEN_SEA for square in squares}
+"""The first areas of the newer map that were added, and what has to change on their squares."""
+from terrain import block, sea
 
 
 AREAS = {

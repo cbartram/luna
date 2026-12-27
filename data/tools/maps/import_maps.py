@@ -15,12 +15,13 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS, KEPT_NPC_OPTIONS,  # noqa: E402
+from areas import (AREAS, BASE_AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS, KEPT_NPC_OPTIONS,  # noqa: E402
                    KEPT_OBJECT_OPTIONS, LEAVES, LEFT_OUT, LEFT_OUT_ITEM_OPTIONS, LEFT_OUT_KINDS, LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS,
-                   OPEN_FORMS, OPTIONS, REPLACED, SCENERY, SCRIPTED, SIZES, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR)
+                   OPEN_FORMS, OPTIONS, REPLACED, SCENERY, SCRIPTED, SIZES, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR, area_lists)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
 from definitions import Animations, Floors, Graphics, Items, Npcs, Objects, add_collect  # noqa: E402
 from models import convert  # noqa: E402
+from sailing import SAILING  # noqa: E402
 from terrain import (BLOCKED, BRIDGE, OPEN_SEA, open_sea, read_ground, read_objects, write_ground,  # noqa: E402
                      write_objects)
 
@@ -96,26 +97,35 @@ def write_json(path, numbers):
     path.write_text(f"{{\n{lines}\n}}\n", encoding="utf-8", newline="\n")
 
 
-def import_npcs(path, npcs):
+def import_npcs(paths, npcs):
     """
-    Adds the NPCs of a list, in its order. A line has the newer number of an NPC and then those of the animations that
-    the server plays for it. shape=, stand= and walk= override what the definition says, without= takes an option off it
-    and less= a model. The rest behind # is a remark.
+    Adds the NPCs of the lists, in their order. A line has the newer number of an NPC and then those of the animations
+    that the server plays for it. shape=, stand= and walk= override what the definition says, without= takes an option off
+    it and less= a model. The rest behind # is a remark. Two lists may have the same line, which adds the NPC once.
     """
-    for line in path.read_text(encoding="utf-8").splitlines():
-        words = line.split("#")[0].split()
-        if not words:
-            continue
-        choices = {name: int(value) for name, value in (word.split("=") for word in words if "=" in word)}
-        newer, *extra = (int(word) for word in words if "=" not in word)
-        if newer in npcs.numbers:
-            raise SystemExit(f"NPC {newer} is in {path.name} twice")
-        if newer not in npcs.newer:
-            raise SystemExit(f"the newer cache has no NPC {newer}")
-        npcs.add(newer, extra, choices.pop("shape", None), choices.pop("stand", None), choices.pop("walk", None),
-                 choices.pop("without", None), choices.pop("less", None))
-        if choices:
-            raise SystemExit(f"NPC {newer} in {path.name} has unknown words: {', '.join(choices)}")
+    listed = {}
+    for path in paths:
+        own = set()
+        for line in path.read_text(encoding="utf-8").splitlines():
+            words = line.split("#")[0].split()
+            if not words:
+                continue
+            choices = {name: int(value) for name, value in (word.split("=") for word in words if "=" in word)}
+            newer, *extra = (int(word) for word in words if "=" not in word)
+            if newer in own:
+                raise SystemExit(f"NPC {newer} is in {path.name} twice")
+            own.add(newer)
+            if newer in listed:
+                if listed[newer] != (extra, choices):
+                    raise SystemExit(f"NPC {newer} has another line in {path.name} than in an earlier list")
+                continue
+            listed[newer] = extra, dict(choices)
+            if newer not in npcs.newer:
+                raise SystemExit(f"the newer cache has no NPC {newer}")
+            npcs.add(newer, extra, choices.pop("shape", None), choices.pop("stand", None), choices.pop("walk", None),
+                     choices.pop("without", None), choices.pop("less", None))
+            if choices:
+                raise SystemExit(f"NPC {newer} in {path.name} has unknown words: {', '.join(choices)}")
 
 
 def read_list(path):
@@ -140,6 +150,11 @@ def read_graphics(path):
         raise SystemExit(f"{path.name} has a number twice, or a line without \"late\" behind one with it")
     first = late.count(False)
     return listed[:first], listed[first:]
+
+
+def joined(lists):
+    """The numbers of several lists, in their order, each of them once."""
+    return list(dict.fromkeys(number for numbers in lists for number in numbers))
 
 
 def main():
@@ -192,7 +207,11 @@ def main():
     kept_numbers = set()
     dropped, kinds, icons = Counter(), Counter(), Counter()
     replacing = set()
+    # A line of the report for each area.
+    costs = []
     for area in arguments.only or AREAS:
+        before = objects.count, len(objects.data), floors.added, len(objects.models), placed
+        largest = 0
         for (x, y), source in AREAS[area].items():
             if source is OPEN_SEA:
                 ground, standing = open_sea(floors.water), []
@@ -219,6 +238,8 @@ def main():
                     if not inside(coast, dx, dy) or inside(kept, dx, dy):
                         continue
                     if (number, x << 6 | dx, y << 6 | dy, plane) in LEFT_OUT or number in LEFT_OUT_KINDS:
+                        continue
+                    if number in SAILING and area not in BASE_AREAS:
                         continue
                     if number in STAYS_CLASSIC:
                         standing.append((STAYS_CLASSIC[number], dx, dy, plane, kind, rotation))
@@ -259,11 +280,16 @@ def main():
                     standing = [thing for thing in standing if thing[1:5] not in places] + marks
                     kept_numbers.update(thing[0] for thing in marks)
             ground, scenery = write_ground(ground), write_objects(standing)
+            largest = max(largest, len(ground), len(scenery))
             if max(len(ground), len(scenery)) > MOST_BYTES:
                 raise SystemExit(f"square {x},{y} is too large for the client: {len(ground)} and {len(scenery)} bytes")
             versions.set_square(x << 8 | y, versions.add(classic.MAPS, ground), versions.add(classic.MAPS, scenery))
             placed += len(standing)
             kinds["replaced" if (x << 8 | y) in present else "added"] += 1
+        costs.append(f"{area}: {len(AREAS[area])} squares, {placed - before[4]} objects placed, "
+                     f"{objects.count - before[0]} object definitions of {len(objects.data) - before[1]} bytes, "
+                     f"{floors.added - before[2]} floors, {len(objects.models) - before[3]} models, "
+                     f"largest square file {largest} bytes")
 
     untouched = [files[1] for square, files in versions.squares().items() if present.get(square) == files]
     for scenery in untouched:
@@ -280,18 +306,21 @@ def main():
 
     npcs = Npcs(config, newer, animations, objects.model, LEFT_OUT_OPTIONS,
                 {} if arguments.without_exchange else KEPT_NPC_OPTIONS)
-    import_npcs(arguments.npcs, npcs)
+    areas = arguments.only or AREAS
+    import_npcs([arguments.npcs] + area_lists("npcs", areas), npcs)
     write_json(arguments.numbers / "imported_npcs.json", npcs.numbers)
     write_json(arguments.numbers / "imported_grave.json",
                {} if arguments.without_grave else {GRAVE_NPC: objects.grave(GRAVE_NPC)})
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
     early_graphics, late_graphics = read_graphics(arguments.graphics)
+    area_graphics = joined(sum(read_graphics(path), []) for path in area_lists("graphics", areas))
+    late_graphics += [number for number in area_graphics if number not in early_graphics + late_graphics]
     graphics.add(early_graphics)
     items = Items(config, newer, objects.model, Items.CHARGE_OPTIONS if arguments.without_charge_options else (),
                   LEFT_OUT_ITEM_OPTIONS)
     if not arguments.without_items:
         items.own(read_list(arguments.items))
-    for animation in read_list(arguments.animations):
+    for animation in joined(map(read_list, [arguments.animations] + area_lists("animations", areas))):
         animations.player(animation, items.number)
     graphics.add(late_graphics)
     write_json(arguments.numbers / "imported_graphics.json", graphics.numbers)
@@ -333,6 +362,10 @@ def main():
               f"average and {skin.furthest:.0f} at most")
     for problem in npcs.problems:
         print("  " + problem)
+    print(f"{objects.count} object numbers of {objects.LIMIT}, {len(floors.floors)} floors of {floors.LIMIT}, "
+          f"{npcs.count} NPC numbers of {npcs.LIMIT}")
+    for line in costs:
+        print("  " + line)
     print(f"the definitions take {len(config_archive)} of the {MOST_CONFIG_BYTES} bytes that the client reads")
     print("sha256", hashlib.sha256(Path(arguments.out).read_bytes()).hexdigest(), arguments.out)
 

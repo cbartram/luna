@@ -2,6 +2,7 @@ package game.content.treasureTrails
 
 import game.content.treasureTrails.EasyClues.Clue
 import game.content.treasureTrails.EasyClues.Kind
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 
 /**
@@ -9,6 +10,11 @@ import io.luna.game.model.Position
  * caskets, keys, puzzle boxes and challenge scrolls are the 377 cache's own.
  */
 object LaterClues {
+    /**
+     * The crates of the houses in Canifis.
+     */
+    private val canifisCrate = ImportedObjects.number(24344)
+
     val easy = listOf(
         Clue(3490, tier = TrailTier.EASY, text = "Search the drawers of houses|in Burthorpe.", position = Position(2929, 3570, 0), kind = Kind.EMPTY_DRAWER), // easy_vague006
         Clue(3491, tier = TrailTier.EASY, text = "Search the crates in a house|in Yanille that has a piano.", position = Position(2598, 3105, 0), targetObjects = setOf(357)), // easy_vague007
@@ -37,7 +43,7 @@ object LaterClues {
         Clue(3516, tier = TrailTier.EASY, map = 9108, position = Position(2612, 3482, 0), casket = 3517), // easy_map004
         Clue(3518, tier = TrailTier.EASY, map = 9275, position = Position(3109, 3153, 0), casket = 3519), // easy_map005
         Clue(7236, tier = TrailTier.EASY, map = 17537, position = Position(2970, 3415, 0), casket = 7237), // easy_map006
-        Clue(7238, tier = TrailTier.EASY, text = "Search the crates in Canifis.", position = Position(3509, 3497, 0), targetObjects = setOf(356)), // easy_vague031
+        Clue(7238, tier = TrailTier.EASY, text = "Search the crates in Canifis.", position = Position(3509, 3497, 0), targetObjects = setOf(canifisCrate)), // easy_vague031
     )
     val medium = listOf(
         Clue(3582, tier = TrailTier.MEDIUM, text = "11 degrees 03 minutes North|31 degrees 20 minutes East", position = Position(3443, 3515, 0), casket = 3583, coordinate = true), // medium_sextant014
@@ -54,7 +60,7 @@ object LaterClues {
         Clue(3604, tier = TrailTier.MEDIUM, text = "In a village made of bamboo,|look for some crates under one|of the houses.", position = Position(2800, 3074, 0), targetObjects = setOf(356)), // medium_riddle006
         Clue(3605, tier = TrailTier.MEDIUM, text = "Search the upstairs drawers of|a house in a village where|pirates are known to have a|good time.", position = Position(2809, 3165, 1), kind = Kind.DRAWER, key = 3606, keyNpcs = setOf(183)), // medium_riddle007
         Clue(3607, tier = TrailTier.MEDIUM, text = "Go to the village being|attacked by trolls, search the|drawers in one of the houses.", position = Position(2921, 3577, 0), kind = Kind.DRAWER, key = 3608, keyNpcs = setOf(1087)), // medium_riddle008
-        Clue(3609, tier = TrailTier.MEDIUM, text = "A town with a different sort|of night-life is your|destination. Search for some|crates in one of the houses.", position = Position(3498, 3507, 0), targetObjects = setOf(356)), // medium_riddle009
+        Clue(3609, tier = TrailTier.MEDIUM, text = "A town with a different sort|of night-life is your|destination. Search for some|crates in one of the houses.", position = Position(3498, 3507, 0), targetObjects = setOf(canifisCrate)), // medium_riddle009
         Clue(3610, tier = TrailTier.MEDIUM, text = "Find a crate close to the|monks that like to paaarty!", position = Position(2614, 3204, 0), targetObjects = setOf(354)), // medium_riddle010
         Clue(3611, tier = TrailTier.MEDIUM, text = "This anagram reveals|who to speak to next:||ME IF", npcId = 676), // medium_anagram013
         Clue(3612, tier = TrailTier.MEDIUM, text = "This anagram reveals|who to speak to next:||BAIL TRIMS", npcId = 171), // medium_anagram014
@@ -92,7 +98,7 @@ object LaterClues {
     val hard = listOf(
         Clue(3520, tier = TrailTier.HARD, map = 9043, position = Position(2616, 3077, 0), casket = 3521), // hard_map002
         Clue(3522, tier = TrailTier.HARD, map = 9359, position = Position(2488, 3308, 0), casket = 3523), // hard_map003
-        Clue(3524, tier = TrailTier.HARD, map = 9454, position = Position(2459, 3179, 0), targetObjects = setOf(357)), // hard_map004
+        Clue(3524, tier = TrailTier.HARD, map = 9454, position = Position(2457, 3182, 0), targetObjects = crates()), // hard_map004
         Clue(3525, tier = TrailTier.HARD, map = 9507, position = Position(3026, 3628, 0), targetObjects = setOf(354)), // hard_map005
         Clue(3526, tier = TrailTier.HARD, text = "16 degrees 03 minutes North|14 degrees 07 minutes East", position = Position(2892, 3675, 0), casket = 3527, coordinate = true), // hard_sextant014
         Clue(3528, tier = TrailTier.HARD, text = "16 degrees 31 minutes North|12 degrees 54 minutes East", position = Position(2853, 3690, 0), casket = 3529, coordinate = true), // hard_sextant015
@@ -176,4 +182,9 @@ object LaterClues {
         7298, 7300, 7301, 7303, 7304, 7305, 7306, 7307, 7308, 7309, 7310, 7311, 7312, 7313, 7314,
         7315, 7316, 7317, 7318,
     )
+
+    /**
+     * The crates of the imported areas that can be searched.
+     */
+    private fun crates() = ImportedObjects.named(setOf("Crate"), "Search").map { it.id() }.toSet()
 }
