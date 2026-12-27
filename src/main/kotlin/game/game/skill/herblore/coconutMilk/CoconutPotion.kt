@@ -13,7 +13,9 @@ import io.luna.game.model.item.Item
  * @author TheLining
  */
 enum class CoconutPotion(val id: Int, val ingredient: Int, val level: Int) {
+    ANTIDOTE_PLUS(id = 5942, ingredient = 2998, level = 68),
     EXTRA_STRONG_WEAPON_POISON(id = 5936, ingredient = 6016, level = 73),
+    ANTIDOTE_PLUS_PLUS(id = 5951, ingredient = 259, level = 79),
     SUPER_STRONG_WEAPON_POISON(id = 5939, ingredient = 2398, level = 82);
 
     companion object {

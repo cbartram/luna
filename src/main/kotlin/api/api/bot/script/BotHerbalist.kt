@@ -148,16 +148,20 @@ object BotHerbalist {
             forms.sumOf { bot.totalItemAmount(it) } >= BotSupplyLots.minimumLot(forms.last())
         }
 
+    private val waterPotions by lazy { UnfPotion.entries.mapTo(HashSet()) { it.id } }
+
     /**
      * The next milestone, or `null` past the last one.
      */
     internal fun step(level: Int): BotGoals.Step? = milestones.firstOrNull { it.level > level }
 
     /**
-     * The level up to which it makes sense to stock the current recipes: the next milestone, or a later potion.
+     * The level up to which it makes sense to stock the current recipes: the next milestone, or a later potion that
+     * starts in a vial of water.
      */
     fun stockLevel(level: Int): Int = step(level)?.level
-        ?: FinishedPotion.entries.filter { it.level > level }.minOfOrNull { it.level } ?: 99
+        ?: FinishedPotion.entries.filter { it.level > level && it.unf in waterPotions }
+            .minOfOrNull { it.level } ?: 99
 
     /**
      * How many potions of each kind lead from [experience] to [target], always taking the best one known.

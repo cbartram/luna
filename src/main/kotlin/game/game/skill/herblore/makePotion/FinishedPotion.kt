@@ -6,7 +6,7 @@ import io.luna.game.model.item.Item
 /**
  * Recipes registered by the player finished-potion mixing script.
  * Each operation consumes one unfinished potion and one secondary ingredient, producing the configured
- * three-dose potion or preparation oil. The gameplay action checks current Herblore level and awards XP.
+ * potion or preparation oil. The gameplay action checks current Herblore level and awards XP.
  * Ingredient IDs correspond to [game.skill.herblore.makeUnfPotion.UnfPotion]; drinkable outputs agree
  * with [game.player.item.consume.potion.Potion].
  *
@@ -119,6 +119,11 @@ enum class FinishedPotion(val id: Int,
                   secondary = 239,
                   level = 66,
                   exp = 150.0),
+    ANTIDOTE_PLUS(id = 5943,
+                  unf = 5942,
+                  secondary = 6049,
+                  level = 68,
+                  exp = 155.0),
     ANTIFIRE_POTION(id = 2454,
                     unf = 2483,
                     secondary = 241,
@@ -144,6 +149,11 @@ enum class FinishedPotion(val id: Int,
                  secondary = 247,
                  level = 78,
                  exp = 175.0),
+    ANTIDOTE_PLUS_PLUS(id = 5952,
+                       unf = 5951,
+                       secondary = 6051,
+                       level = 79,
+                       exp = 177.5),
     WEAPON_POISON_SUPER_STRONG(id = 5940,
                                unf = 5939,
                                secondary = 6018,

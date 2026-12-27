@@ -140,7 +140,7 @@ class BotHerbalistTest {
     fun milestonesFollowThePotions() {
         assertEquals(listOf(8, 26, 38, 45, 55, 63, null),
             listOf(1, 8, 26, 38, 45, 62, 63).map { BotHerbalist.step(it)?.level })
-        assertEquals(listOf(8, 38, 66, 99), listOf(1, 37, 63, 82).map(BotHerbalist::stockLevel))
+        assertEquals(listOf(8, 38, 66, 69, 81, 99), listOf(1, 37, 63, 66, 78, 82).map(BotHerbalist::stockLevel))
     }
 
     @Test

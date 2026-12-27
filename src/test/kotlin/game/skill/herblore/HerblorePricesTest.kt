@@ -37,8 +37,8 @@ class HerblorePricesTest {
         /**
          * Potions without a price for their ingredients: they start from coconut milk, which bots do not make.
          */
-        private val NOT_MADE_BY_BOTS = setOf(FinishedPotion.WEAPON_POISON_EXTRA_STRONG,
-            FinishedPotion.WEAPON_POISON_SUPER_STRONG)
+        private val NOT_MADE_BY_BOTS = setOf(FinishedPotion.ANTIDOTE_PLUS, FinishedPotion.ANTIDOTE_PLUS_PLUS,
+            FinishedPotion.WEAPON_POISON_EXTRA_STRONG, FinishedPotion.WEAPON_POISON_SUPER_STRONG)
 
         /**
          * Blamish oil is made for a quest. It and its snail slime are untradeable and have no price.
