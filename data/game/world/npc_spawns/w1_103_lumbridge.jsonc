@@ -1755,5 +1755,27 @@
       "y": 3150,
       "z": 0
     }
+  },
+  // Banker of Lumbridge Castle, behind the booths
+  {
+    "id": 494,
+    "position": {
+      "x": 3208,
+      "y": 3222,
+      "z": 2
+    },
+    "default_direction": "SOUTH",
+    "on_furniture": true
+  },
+  // Banker of Lumbridge Castle, behind the booths
+  {
+    "id": 494,
+    "position": {
+      "x": 3209,
+      "y": 3222,
+      "z": 2
+    },
+    "default_direction": "SOUTH",
+    "on_furniture": true
   }
 ]

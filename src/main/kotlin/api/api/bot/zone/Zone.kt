@@ -308,8 +308,9 @@ enum class Zone(val price: Int,
     LUMBRIDGE(price = 250,
               anchor = Position(3222, 3219),
               regions = setOf(12594, 12595, 12850, 12851, 12849, 12593),
-              // No bank in Lumbridge. Draynor's is the nearest.
-              bankAnchors = DRAYNOR.bankAnchors),
+              // The castle's bank is two floors up, so Draynor's is nearer from parts of the zone. Bots take the
+              // one with the shorter trip.
+              bankAnchors = listOf(Position(3208, 3221, 2), Position(3209, 3221, 2)) + DRAYNOR.bankAnchors),
     AL_KHARID(price = 250,
               anchor = Position(3277, 3224),
               regions = setOf(13107, 13106, 13362, 13361, 13105),
