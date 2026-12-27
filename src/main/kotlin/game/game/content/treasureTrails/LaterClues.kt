@@ -98,7 +98,7 @@ object LaterClues {
     val hard = listOf(
         Clue(3520, tier = TrailTier.HARD, map = 9043, position = Position(2616, 3077, 0), casket = 3521), // hard_map002
         Clue(3522, tier = TrailTier.HARD, map = 9359, position = Position(2488, 3308, 0), casket = 3523), // hard_map003
-        Clue(3524, tier = TrailTier.HARD, map = 9454, position = Position(2459, 3179, 0), targetObjects = setOf(357)), // hard_map004
+        Clue(3524, tier = TrailTier.HARD, map = 9454, position = Position(2457, 3182, 0), targetObjects = crates()), // hard_map004
         Clue(3525, tier = TrailTier.HARD, map = 9507, position = Position(3026, 3628, 0), targetObjects = setOf(354)), // hard_map005
         Clue(3526, tier = TrailTier.HARD, text = "16 degrees 03 minutes North|14 degrees 07 minutes East", position = Position(2892, 3675, 0), casket = 3527, coordinate = true), // hard_sextant014
         Clue(3528, tier = TrailTier.HARD, text = "16 degrees 31 minutes North|12 degrees 54 minutes East", position = Position(2853, 3690, 0), casket = 3529, coordinate = true), // hard_sextant015
@@ -182,4 +182,9 @@ object LaterClues {
         7298, 7300, 7301, 7303, 7304, 7305, 7306, 7307, 7308, 7309, 7310, 7311, 7312, 7313, 7314,
         7315, 7316, 7317, 7318,
     )
+
+    /**
+     * The crates of the imported areas that can be searched.
+     */
+    private fun crates() = ImportedObjects.named(setOf("Crate"), "Search").map { it.id() }.toSet()
 }

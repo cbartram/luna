@@ -1,0 +1,38 @@
+[
+  // Smellytoes
+  {
+    "old_school_id": 5379,
+    "position": {
+      "x": 2465,
+      "y": 3183,
+      "z": 0
+    }
+  },
+  // Greasycheeks
+  {
+    "old_school_id": 5378,
+    "position": {
+      "x": 2467,
+      "y": 3183,
+      "z": 0
+    }
+  },
+  // Clothears
+  {
+    "old_school_id": 5381,
+    "position": {
+      "x": 2469,
+      "y": 3158,
+      "z": 0
+    }
+  },
+  // Creakyknees
+  {
+    "old_school_id": 5380,
+    "position": {
+      "x": 2470,
+      "y": 3185,
+      "z": 0
+    }
+  }
+]
