@@ -23,11 +23,11 @@ import io.luna.game.model.mob.block.Animation
  * An [InventoryAction] that chops down a fully grown tree in a tree patch. It follows [CutTreeAction] and reuses the
  * woodcutting plugin's [Axe], [Tree] and [Woodcutting] rules, with the same timing, sounds and messages. A farmed tree
  * is drawn from the player's own patch state instead of a world object, so when it falls the patch turns into a stump
- * that grows back after the tree's [Tree.respawnTicks].
+ * that grows back after the sapling's [TreeSapling.regrowTicks]. A farmed tree runs no despawn timer.
  *
  * @author hydrozoa
  */
-class ChopPatchTreeAction(plr: Player, val axe: Axe, val patch: TreePatch, sapling: TreeSapling) :
+class ChopPatchTreeAction(plr: Player, val axe: Axe, val patch: TreePatch, private val sapling: TreeSapling) :
     InventoryAction(plr, false, CutTreeAction.FIRST_ATTEMPT_DELAY, Int.MAX_VALUE) {
 
     /**
@@ -154,7 +154,7 @@ class ChopPatchTreeAction(plr: Player, val axe: Axe, val patch: TreePatch, sapli
      */
     private fun fellTree() {
         val plr = mob
-        val regrowTicks = tree.respawnTicks.random()
+        val regrowTicks = sapling.regrowTicks
         plr.playSound(Sound.TREE_FALL)
         patch.fell(System.currentTimeMillis(), regrowTicks)
         Farming.commit(plr)

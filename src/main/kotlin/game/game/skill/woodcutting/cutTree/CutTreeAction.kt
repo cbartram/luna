@@ -5,6 +5,7 @@ import api.predef.ext.*
 import game.player.Sound
 import game.content.randomEvents.RandomEvents
 import game.skill.woodcutting.Woodcutting
+import game.skill.woodcutting.cutTree.TreeDepletion.Companion.depletion
 import game.skill.woodcutting.searchNest.Nest
 import io.luna.Luna
 import io.luna.game.action.impl.ItemContainerAction.InventoryAction
@@ -20,6 +21,8 @@ import io.luna.game.model.`object`.GameObject
 /**
  * An [InventoryAction] that will enable the cutting of trees. The swing comes on the tick after the click, the first
  * attempt two ticks after the swing, then one attempt every `woodcutting_speed` ticks, each restarting the animation.
+ *
+ * Each tick of this action runs down the [TreeDepletion] timer of the tree.
  *
  * @author lare96
  */
@@ -93,7 +96,7 @@ class CutTreeAction(plr: Player, val axe: Axe, val tree: Tree, val treeObj: Game
         if (mob.inventory.isFull) {
             stopFull = true
         }
-        if (Woodcutting.fallsAfterLog(tree)) {
+        if (tree.despawnTicks == 0 || treeObj.depletion?.expired == true) {
             deleteAndRespawnTree()
             complete()
         }
@@ -122,6 +125,9 @@ class CutTreeAction(plr: Player, val axe: Axe, val tree: Tree, val treeObj: Game
             swung = true
             mob.sendMessage("You swing your axe at the tree.")
             swing()
+        }
+        if (tree.despawnTicks > 0) {
+            TreeDepletion.chop(treeObj, tree, world.currentTick)
         }
     }
 
@@ -156,7 +162,7 @@ class CutTreeAction(plr: Player, val axe: Axe, val tree: Tree, val treeObj: Game
                     treeObj.objectType,
                     treeObj.direction)
             }
-            world.scheduleOnce(Woodcutting.scaleRespawn(tree.respawnTicks.random(), world.players.size())) {
+            world.scheduleOnce(tree.respawnTicks.random()) {
                 world.addObject(
                     treeObj.id,
                     treeObj.position,

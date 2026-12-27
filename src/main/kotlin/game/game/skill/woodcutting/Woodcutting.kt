@@ -68,11 +68,12 @@ object Woodcutting {
     }
 
     /**
-     * Determines if a tree falls after giving a log. Normal and achey trees give one log. Other trees have a 1 in 8
-     * chance each time they give a log.
+     * Determines if a tree grown in a tree patch falls after giving a log. Trees that fall after one log do so, and
+     * the others have a 1 in 8 chance each time they give a log. Trees in the world run a
+     * [game.skill.woodcutting.cutTree.TreeDepletion] timer instead.
      */
     fun fallsAfterLog(tree: Tree): Boolean =
-        tree == Tree.NORMAL || tree == Tree.ACHEY || rand().nextInt(8) == 0
+        tree.despawnTicks == 0 || rand().nextInt(8) == 0
 
     /**
      * A function that determines if a log was successfully cut from a tree.

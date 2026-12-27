@@ -11,7 +11,8 @@ import io.luna.game.model.item.Item
  * The tree is drawn as its [configIndexOffset] plus its stage minus one, so the seedling is drawn as [configIndexOffset]
  * itself. [stages] is the fully grown stage, where the tree is waiting to have its health checked. [plantXp] is given
  * when the sapling is planted and [checkHealthXp] when the tree's health is checked. [produce] is the logs the tree gives
- * when chopped, which uses [tree] for the Woodcutting level, experience and regrowth time.
+ * when chopped, which uses [tree] for the Woodcutting level and experience. A felled tree grows back after
+ * [regrowTicks].
  *
  * The [baseDiseaseChance] values of oak, willow and yew are unchecked placeholders, the wiki only gives maple and
  * magic.
@@ -26,7 +27,8 @@ enum class TreeSapling(override val seedId: Int,
                        override val checkHealthXp: Double,
                        override val baseDiseaseChance: Int,
                        val roots: Int,
-                       val tree: Tree) : Crop {
+                       val tree: Tree,
+                       val regrowTicks: Int) : Crop {
 
     OAK(seedId = 5370,
         level = 15,
@@ -36,7 +38,8 @@ enum class TreeSapling(override val seedId: Int,
         checkHealthXp = 467.3,
         baseDiseaseChance = 13,
         roots = 6043,
-        tree = Tree.OAK),
+        tree = Tree.OAK,
+        regrowTicks = 30),
     WILLOW(seedId = 5371,
            level = 30,
            configIndexOffset = 15,
@@ -45,7 +48,8 @@ enum class TreeSapling(override val seedId: Int,
            checkHealthXp = 1456.5,
            baseDiseaseChance = 13,
            roots = 6045,
-           tree = Tree.WILLOW),
+           tree = Tree.WILLOW,
+           regrowTicks = 30),
     MAPLE(seedId = 5372,
           level = 45,
           configIndexOffset = 24,
@@ -54,7 +58,8 @@ enum class TreeSapling(override val seedId: Int,
           checkHealthXp = 3403.4,
           baseDiseaseChance = 13,
           roots = 6047,
-          tree = Tree.MAPLE),
+          tree = Tree.MAPLE,
+          regrowTicks = 120),
     YEW(seedId = 5373,
         level = 60,
         configIndexOffset = 35,
@@ -63,7 +68,8 @@ enum class TreeSapling(override val seedId: Int,
         checkHealthXp = 7069.9,
         baseDiseaseChance = 13,
         roots = 6049,
-        tree = Tree.YEW),
+        tree = Tree.YEW,
+        regrowTicks = 200),
     MAGIC(seedId = 5374,
           level = 75,
           configIndexOffset = 48,
@@ -72,7 +78,8 @@ enum class TreeSapling(override val seedId: Int,
           checkHealthXp = 13768.3,
           baseDiseaseChance = 9,
           roots = 6051,
-          tree = Tree.MAGIC);
+          tree = Tree.MAGIC,
+          regrowTicks = 400);
 
     override val produce = Item(tree.logId)
 
