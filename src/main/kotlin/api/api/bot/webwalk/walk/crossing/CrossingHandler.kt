@@ -36,6 +36,7 @@ object CrossingHandlers {
     private val handlers: Map<String, CrossingHandler> = mapOf(AltarCrossing.ID to AltarCrossing,
                                                                AreaPassageCrossing.ID to AreaPassageCrossing,
                                                                GliderCrossing.ID to GliderCrossing,
+                                                               VoidFerryCrossing.ID to VoidFerryCrossing,
                                                                CanoeCrossing.ID to CanoeCrossing,
                                                                CharterShipCrossing.ID to CharterShipCrossing,
                                                                SpiritTreeCrossing.ID to SpiritTreeCrossing,

@@ -298,6 +298,7 @@ object WebWalkLiveGenerator {
         climbs += BrimhavenRouteGenerator.gather(report)
         climbs += KillerwattRouteGenerator.gather(report)
         climbs += GliderRouteGenerator.gather(report)
+        climbs += VoidFerryRouteGenerator.gather(report)
         climbs += CanoeRouteGenerator.gather(report)
         climbs += CharterShipRouteGenerator.gather(report)
         climbs += SpiritTreeRouteGenerator.gather(report)
