@@ -981,7 +981,7 @@ enum class SubZone(
      * - Trolls, mountain goats and squirrels
      */
     WEISS(
-        inside = Position(2868, 3940),
+        inside = Position(2870, 3939),
         area = SimpleBoxArea.of(2846, 3918, 2893, 3949),
         parent = { RELLEKKA }),
 
