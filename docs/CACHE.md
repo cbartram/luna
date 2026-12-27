@@ -55,7 +55,7 @@ counts as your own too, so delete that folder once. Give the client the same fil
 
 You need Python 3.8 to 3.13. Change what the importer adds first, see [its README](../data/tools/maps/README.md).
 From version 4.1.0 on, the build adds the object that marks the grave of a player.
-From version 4.2.0 on, the build also packs the new screens and sprites, see
+From version 4.3.0 on, the build also packs the new screens and sprites, see
 [the interface packer](../data/tools/interfaces/README.md), and adds the options of the Grand Exchange.
 From version 4.0.1 on, weapons that hold charges, such as the Bone staff, have the options "Check" and "Uncharge".
 

@@ -61,7 +61,7 @@ but nobody can trade with it yet.
 The clerks get "Exchange" and "History", and the booths in front of them "Exchange" and "Collect" (`KEPT_NPC_OPTIONS` and
 `KEPT_OBJECT_OPTIONS`). Every banker, bank booth and bank chest of both maps gets "Collect" as its third option, where
 that place is free (`add_collect` in `definitions.py`, which follows `Banking` of the server). No number changes by this.
-`--without-exchange` leaves all of it out. `release.py` passes it for versions before 4.2.0.
+`--without-exchange` leaves all of it out. `release.py` passes it for versions before 4.3.0.
 
 ## What changes on the way
 
@@ -161,7 +161,7 @@ The limits are 60 labels and 15 ways to fade, because the steps of a 377 rig are
 ## Graphics
 
 `graphics.txt` lists the newer graphics to add, such as projectiles and what is shown on an NPC, one number each. Only
-append lines here too. Their new numbers go into `data/game/world/imported_graphics.json`, and scripts name them by the
+append lines here too, with the word "late", which keeps the numbers of the player animations. Their new numbers go into `data/game/world/imported_graphics.json`, and scripts name them by the
 Old School number with `ImportedNpcs.graphic(2640)`.
 
 The client joins a graphic with the character that shows it, and draws at most 8,192 faces as one model.

@@ -29,6 +29,8 @@ class ChargedWeaponOptionsTest {
         /** The number of the first item that `data/tools/maps/items.txt` adds behind the 377 ones. */
         const val FIRST_IMPORTED = 7956
 
+        const val SLAYER_HELMET = 7962
+
         /** Reads every item of the installed cache, by item id. */
         fun readItems(): Map<Int, ItemDefinition> {
             val builder = ImmutableList.builder<ItemDefinition>()
@@ -69,6 +71,8 @@ class ChargedWeaponOptionsTest {
         for (item in items.values.filter { it.id() >= FIRST_IMPORTED }) {
             item.inventoryActions.forEachIndexed { index, option ->
                 if (option != "Check" && option != "Uncharge") return@forEachIndexed
+                // The "Check" of the Slayer helmet tells the Slayer task, and holds no charges.
+                if (item.id() == SLAYER_HELMET && option == "Check") return@forEachIndexed
                 val weapon = ChargedWeaponDefinition.get(item.id())
                 val slot = weapon.map { if (option == "Check") it.checkOption() else it.unchargeOption() }
                     .orElse(OptionalInt.empty())

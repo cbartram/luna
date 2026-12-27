@@ -9,3 +9,56 @@
 28794  # Bone shortbow
 28796  # Bone staff
 28798  # Scurrius' spine
+
+# Slayer
+8921  # Black mask
+8922  # Black mask, noted
+11864  # Slayer helmet
+
+# Dragon pickaxe
+11920  # Dragon pickaxe
+11921  # Dragon pickaxe, noted
+
+# Agility
+11850  # Graceful hood
+11852  # Graceful cape
+11854  # Graceful top
+11856  # Graceful legs
+11858  # Graceful gloves
+11860  # Graceful boots
+11849  # Mark of Grace
+12640  # Amylase crystal
+
+# Void
+8839  # Void knight top
+8840  # Void knight robe
+8842  # Void knight gloves
+11663  # Void mage helm
+11664  # Void ranger helm
+11665  # Void melee helm
+
+# Teleport tablets
+8007  # Varrock teleport
+8008  # Lumbridge teleport
+8009  # Falador teleport
+8010  # Camelot teleport
+8011  # Ardougne teleport
+8012  # Watchtower teleport
+
+# Potions, from four doses to one, each with its note
+12625  # Stamina potion(4)
+12626  # noted
+12627  # Stamina potion(3)
+12628  # noted
+12629  # Stamina potion(2)
+12630  # noted
+12631  # Stamina potion(1)
+12632  # noted
+12695  # Super combat potion(4)
+12696  # noted
+12697  # Super combat potion(3)
+12698  # noted
+12699  # Super combat potion(2)
+12700  # noted
+12701  # Super combat potion(1)
+12702  # noted

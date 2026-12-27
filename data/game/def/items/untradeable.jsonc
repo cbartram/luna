@@ -2605,5 +2605,19 @@
   7956, // Bone mace
   7957, // Bone shortbow
   7958, // Bone staff
-  7959 // Scurrius' spine
+  7959, // Scurrius' spine
+  7962, // Slayer helmet
+  7965, // Graceful hood
+  7966, // Graceful cape
+  7967, // Graceful top
+  7968, // Graceful legs
+  7969, // Graceful gloves
+  7970, // Graceful boots
+  7971, // Mark of Grace
+  7973, // Void knight top
+  7974, // Void knight robe
+  7975, // Void knight gloves
+  7976, // Void mage helm
+  7977, // Void ranger helm
+  7978 // Void melee helm
 ]

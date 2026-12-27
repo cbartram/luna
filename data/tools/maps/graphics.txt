@@ -2,6 +2,9 @@
 # between gives every graphic after it another number.
 #
 # <newer graphic>  # name
+#
+# The word "late" after a number gives the animation of the graphic a number behind those of animations.txt, so that
+# the numbers of player animations that already exist stay. New lines need it.
 
 # Scurrius
 2638  # Bolts leave his tail
@@ -17,3 +20,6 @@
 802  # The circle lights up
 803  # Light rises from it
 804  # The caster leaves
+
+# Teleport tablets
+678 late  # The broken tablet takes the player

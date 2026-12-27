@@ -3,6 +3,7 @@ package io.luna.game.model.def;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableListMultimap;
+import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonObject;
 import game.content.quests.QuestGates;
 import io.luna.game.model.mob.Mob;
@@ -136,6 +137,14 @@ public final class EquipmentDefinition implements Definition {
      * Repository of all {@link EquipmentDefinition}s keyed by item id.
      */
     public static final DefinitionRepository<EquipmentDefinition> ALL = new MapDefinitionRepository<>();
+
+    /**
+     * The worn items of {@code data/tools/maps/items.txt} that nothing in the game gives out yet: the Black mask, the
+     * Slayer helmet, the Dragon pickaxe, the graceful outfit and the void armour. Bots do not want, wear or price them.
+     * An item leaves this set together with the change that gives it a source.
+     */
+    public static final ImmutableSet<Integer> WITHOUT_SOURCE = ImmutableSet.of(7960, 7962, 7963, 7965, 7966, 7967,
+            7968, 7969, 7970, 7973, 7974, 7975, 7976, 7977, 7978);
 
     /**
      * Repository of all {@link EquipmentDefinition}s keyed by equip index.

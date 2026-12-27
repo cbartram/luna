@@ -9,3 +9,11 @@
 4853  # Reads
 4855  # Light rises
 4857  # Leaves
+
+# Dragon pickaxe
+7139  # Mines
+7138  # Rock Knocker, its special attack
+
+# Teleport tablets
+4069  # Breaks the tablet
+4071  # Sinks into it

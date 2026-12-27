@@ -100,7 +100,7 @@ class ChargedWeaponDefinitionFileParserTest {
     @Test
     fun `skips an entry with an item that the cache does not have`() {
         parse(
-            "[${entry(7960)}, ${entry(1381, 100_000)}, " +
+            "[${entry(8001)}, ${entry(1381, 100_000)}, " +
                 "${entry(1383, holds = """{ "name": "x", "items": [-1], "capacity": 1 }""")}, ${entry()}]"
         )
         assertEquals(listOf(7958), ChargedWeaponDefinition.all().map { it.emptyId() })

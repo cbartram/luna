@@ -50,11 +50,15 @@ object BotGearSelector {
      *
      * The [RatBoneWeapons] are left out. They look like good weapons, but bots can neither buy them nor fight anything but
      * rats with them, and older versions of the cache do not have them. So is the Dramen staff, which every bot owns for
-     * the fairy rings and never fights with.
+     * the fairy rings and never fights with. The same goes for the items of [EquipmentDefinition.WITHOUT_SOURCE], which
+     * nothing gives out.
      */
     val ALL_GEAR = lazyVal {
         val map = ArrayListMultimap.create<Int, BotGearItem>()
-        EquipmentDefinition.ALL.filter { it.id() !in RatBoneWeapons.WEAPONS && it.id() != FairyRings.DRAMEN_STAFF }.forEach {
+        EquipmentDefinition.ALL.filter {
+            it.id() !in RatBoneWeapons.WEAPONS && it.id() != FairyRings.DRAMEN_STAFF &&
+                it.id() !in EquipmentDefinition.WITHOUT_SOURCE
+        }.forEach {
             map.put(it.index, BotGearItem(it.index, it.id(), setOf(BotGearPurpose.MELEE, BotGearPurpose.PKING), 0))
         }
         for (set in BotGearSet.entries) {

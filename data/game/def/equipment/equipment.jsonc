@@ -36490,5 +36490,527 @@
       0,
       0
     ]
+  },
+  {
+    "id": 7960, // Black mask
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Defence",
+        "level": 10
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      -3,
+      -1,
+      9,
+      10,
+      8,
+      -1,
+      9,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7962, // Slayer helmet
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": true,
+    "requirements": [
+      {
+        "name": "Defence",
+        "level": 10
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      -6,
+      -2,
+      30,
+      32,
+      27,
+      -1,
+      30,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7963, // Dragon pickaxe
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 60
+      }
+    ],
+    "bonuses": [
+      38,
+      -2,
+      32,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      42,
+      0
+    ]
+  },
+  {
+    "id": 7965, // Graceful hood
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": true,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7966, // Graceful cape
+    "index": 1,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7967, // Graceful top
+    "index": 4,
+    "two_handed?": false,
+    "full_body?": true,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7968, // Graceful legs
+    "index": 7,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7969, // Graceful gloves
+    "index": 9,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7970, // Graceful boots
+    "index": 10,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7973, // Void knight top
+    "index": 4,
+    "two_handed?": false,
+    "full_body?": true,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 42
+      },
+      {
+        "name": "Strength",
+        "level": 42
+      },
+      {
+        "name": "Defence",
+        "level": 42
+      },
+      {
+        "name": "Hitpoints",
+        "level": 42
+      },
+      {
+        "name": "Ranged",
+        "level": 42
+      },
+      {
+        "name": "Magic",
+        "level": 42
+      },
+      {
+        "name": "Prayer",
+        "level": 22
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      45,
+      45,
+      45,
+      45,
+      45,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7974, // Void knight robe
+    "index": 7,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 42
+      },
+      {
+        "name": "Strength",
+        "level": 42
+      },
+      {
+        "name": "Defence",
+        "level": 42
+      },
+      {
+        "name": "Hitpoints",
+        "level": 42
+      },
+      {
+        "name": "Ranged",
+        "level": 42
+      },
+      {
+        "name": "Magic",
+        "level": 42
+      },
+      {
+        "name": "Prayer",
+        "level": 22
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      30,
+      30,
+      30,
+      30,
+      30,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7975, // Void knight gloves
+    "index": 9,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 42
+      },
+      {
+        "name": "Strength",
+        "level": 42
+      },
+      {
+        "name": "Defence",
+        "level": 42
+      },
+      {
+        "name": "Hitpoints",
+        "level": 42
+      },
+      {
+        "name": "Ranged",
+        "level": 42
+      },
+      {
+        "name": "Magic",
+        "level": 42
+      },
+      {
+        "name": "Prayer",
+        "level": 22
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      6,
+      6,
+      4,
+      6,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7976, // Void mage helm
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": true,
+    "hide_beard?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 42
+      },
+      {
+        "name": "Strength",
+        "level": 42
+      },
+      {
+        "name": "Defence",
+        "level": 42
+      },
+      {
+        "name": "Hitpoints",
+        "level": 42
+      },
+      {
+        "name": "Ranged",
+        "level": 42
+      },
+      {
+        "name": "Magic",
+        "level": 42
+      },
+      {
+        "name": "Prayer",
+        "level": 22
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      6,
+      6,
+      6,
+      6,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7977, // Void ranger helm
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": true,
+    "hide_beard?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 42
+      },
+      {
+        "name": "Strength",
+        "level": 42
+      },
+      {
+        "name": "Defence",
+        "level": 42
+      },
+      {
+        "name": "Hitpoints",
+        "level": 42
+      },
+      {
+        "name": "Ranged",
+        "level": 42
+      },
+      {
+        "name": "Magic",
+        "level": 42
+      },
+      {
+        "name": "Prayer",
+        "level": 22
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      6,
+      6,
+      6,
+      6,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7978, // Void melee helm
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": true,
+    "hide_beard?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 42
+      },
+      {
+        "name": "Strength",
+        "level": 42
+      },
+      {
+        "name": "Defence",
+        "level": 42
+      },
+      {
+        "name": "Hitpoints",
+        "level": 42
+      },
+      {
+        "name": "Ranged",
+        "level": 42
+      },
+      {
+        "name": "Magic",
+        "level": 42
+      },
+      {
+        "name": "Prayer",
+        "level": 22
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      6,
+      6,
+      6,
+      6,
+      0,
+      0
+    ]
   }
 ]

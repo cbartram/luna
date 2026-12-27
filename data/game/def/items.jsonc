@@ -23065,5 +23065,160 @@
     "id": 7959, // Scurrius' spine
     "weight": 0.3,
     "tradeable": false
+  },
+  {
+    "id": 7960, // Black mask
+    "weight": 10.0,
+    "tradeable": true
+  },
+  {
+    "id": 7962, // Slayer helmet
+    "weight": 2.267,
+    "tradeable": false
+  },
+  {
+    "id": 7963, // Dragon pickaxe
+    "weight": 2.4,
+    "tradeable": true
+  },
+  {
+    "id": 7965, // Graceful hood
+    "weight": 0.6,
+    "tradeable": false
+  },
+  {
+    "id": 7966, // Graceful cape
+    "weight": 0.8,
+    "tradeable": false
+  },
+  {
+    "id": 7967, // Graceful top
+    "weight": 0.9,
+    "tradeable": false
+  },
+  {
+    "id": 7968, // Graceful legs
+    "weight": 0.9,
+    "tradeable": false
+  },
+  {
+    "id": 7969, // Graceful gloves
+    "weight": 0.1,
+    "tradeable": false
+  },
+  {
+    "id": 7970, // Graceful boots
+    "weight": 0.4,
+    "tradeable": false
+  },
+  {
+    "id": 7971, // Mark of Grace
+    "weight": 0.0,
+    "tradeable": false
+  },
+  {
+    "id": 7972, // Amylase crystal
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 7973, // Void knight top
+    "weight": 6.803,
+    "tradeable": false
+  },
+  {
+    "id": 7974, // Void knight robe
+    "weight": 8.164,
+    "tradeable": false
+  },
+  {
+    "id": 7975, // Void knight gloves
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 7976, // Void mage helm
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 7977, // Void ranger helm
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 7978, // Void melee helm
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 7979, // Varrock teleport
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 7980, // Lumbridge teleport
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 7981, // Falador teleport
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 7982, // Camelot teleport
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 7983, // Ardougne teleport
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 7984, // Watchtower teleport
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 7985, // Stamina potion(4)
+    "weight": 0.035,
+    "tradeable": true
+  },
+  {
+    "id": 7987, // Stamina potion(3)
+    "weight": 0.03,
+    "tradeable": true
+  },
+  {
+    "id": 7989, // Stamina potion(2)
+    "weight": 0.025,
+    "tradeable": true
+  },
+  {
+    "id": 7991, // Stamina potion(1)
+    "weight": 0.02,
+    "tradeable": true
+  },
+  {
+    "id": 7993, // Super combat potion(4)
+    "weight": 0.035,
+    "tradeable": true
+  },
+  {
+    "id": 7995, // Super combat potion(3)
+    "weight": 0.03,
+    "tradeable": true
+  },
+  {
+    "id": 7997, // Super combat potion(2)
+    "weight": 0.03,
+    "tradeable": true
+  },
+  {
+    "id": 7999, // Super combat potion(1)
+    "weight": 0.03,
+    "tradeable": true
   }
 ]

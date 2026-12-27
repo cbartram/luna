@@ -912,7 +912,8 @@ public final class Bot extends Player {
             List<EquipmentDefinition> defList = EquipmentDefinition.INDEXES.get(index);
             for (EquipmentDefinition def : defList) {
                 // Older versions of the cache lack the items that were added to it later.
-                if (ItemDefinition.ALL.get(def.id()).isPresent() && def.meetsAllRequirements(this) && filter.test(def)) {
+                if (ItemDefinition.ALL.get(def.id()).isPresent() && !EquipmentDefinition.WITHOUT_SOURCE.contains(def.id())
+                        && def.meetsAllRequirements(this) && filter.test(def)) {
                     eligible.add(def);
                 }
             }

@@ -127,6 +127,21 @@ def read_list(path):
     return listed
 
 
+def read_graphics(path):
+    """
+    The graphics of a list, as those before and those behind the player animations. A line that ends with "late" belongs
+    to the second ones, whose animations are numbered behind those of the players. Only the last lines can have it.
+    """
+    lines = [line.split("#")[0].split() for line in path.read_text(encoding="utf-8").splitlines()]
+    words = [line for line in lines if line]
+    late = [len(line) > 1 and line[1] == "late" for line in words]
+    listed = [int(line[0]) for line in words]
+    if len(listed) != len(set(listed)) or late != sorted(late):
+        raise SystemExit(f"{path.name} has a number twice, or a line without \"late\" behind one with it")
+    first = late.count(False)
+    return listed[:first], listed[first:]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--classic", required=True, help="the 377 cache, a zip or a folder")
@@ -270,13 +285,15 @@ def main():
     write_json(arguments.numbers / "imported_grave.json",
                {} if arguments.without_grave else {GRAVE_NPC: objects.grave(GRAVE_NPC)})
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
-    graphics.add(read_list(arguments.graphics))
+    early_graphics, late_graphics = read_graphics(arguments.graphics)
+    graphics.add(early_graphics)
     items = Items(config, newer, objects.model, Items.CHARGE_OPTIONS if arguments.without_charge_options else (),
                   LEFT_OUT_ITEM_OPTIONS)
     if not arguments.without_items:
         items.own(read_list(arguments.items))
     for animation in read_list(arguments.animations):
         animations.player(animation, items.number)
+    graphics.add(late_graphics)
     write_json(arguments.numbers / "imported_graphics.json", graphics.numbers)
     write_json(arguments.numbers / "imported_animations.json",
                {key[0]: number for key, number in animations.numbers.items()

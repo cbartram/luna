@@ -528,7 +528,8 @@
       1269, // steel_pickaxe
       1271, // adamant_pickaxe
       1273, // mithril_pickaxe
-      1275 // rune_pickaxe
+      1275, // rune_pickaxe
+      7963 // dragon_pickaxe
     ],
     "styles": [
       {
