@@ -10,6 +10,16 @@ OPEN_SEA = object()
 FLOOR_HEIGHT = 30
 
 
+def block(xs, ys):
+    """The squares from the first to the last x and y, each taken from the same place of the newer map."""
+    return {(x, y): (x, y) for x in range(xs[0], xs[1] + 1) for y in range(ys[0], ys[1] + 1)}
+
+
+def sea(*squares):
+    """Open water where the newer map has islands that are not wanted."""
+    return {square: OPEN_SEA for square in squares}
+
+
 class Tile:
     __slots__ = "overlay", "shape", "flags", "underlay", "height"
 
