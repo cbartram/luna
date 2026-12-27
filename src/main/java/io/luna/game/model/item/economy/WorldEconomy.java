@@ -273,6 +273,9 @@ public final class WorldEconomy extends AbstractScheduledService {
         for (int[] former : FormerHerbloreSeeds.PRICES) {
             refreshLegacySeed(former[0], former[1]);
         }
+        for (int[] former : FormerImportedSeeds.PRICES) {
+            refreshLegacySeed(former[0], former[1]);
+        }
     }
 
     /**
