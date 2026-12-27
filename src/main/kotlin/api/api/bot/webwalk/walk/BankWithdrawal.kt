@@ -17,7 +17,6 @@ import io.luna.game.model.item.Item
 import io.luna.game.model.item.ItemContainer
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.bot.Bot
-import io.luna.game.model.`object`.GameObject
 
 /**
  * What a bot has in its inventory and bank, copied on the game thread so that [BankWithdrawal.choose] can run on any thread.
@@ -26,7 +25,7 @@ import io.luna.game.model.`object`.GameObject
  * @property freeSlots The free slots of the inventory.
  * @property bank The amount of each item in the bank that a trip can spend (see [BankItems]), keyed by item id.
  * @property stackable The ids of the items in the bank that stack in the inventory.
- * @property wornJewellery The names of the teleport jewellery that the bot wears a charged piece of.
+ * @property wornJewellery The worn teleport items that must be removed before use.
  *
  * @author Hydrozoa
  */
@@ -60,10 +59,9 @@ object BankWithdrawal {
      */
     fun view(bot: Bot, banked: BankItems = BankItems.of(bot)): BankView {
         val bank = banked.amounts
-        val worn = TeleportJewellery.entries.filter { jewellery -> jewellery.items.any { bot.equipment.contains(it) } }
-            .map { it.name }.toSet() + SpecialTeleport.entries.filter { special ->
-                special.pieces.keys.any { bot.equipment.contains(it) }
-            }.map { it.chargeKey }
+        val worn = SpecialTeleport.entries.filter { special ->
+            special.pieces.keys.any { bot.equipment.contains(it) }
+        }.map { it.chargeKey }.toSet()
         return BankView(count(bot.inventory), bot.inventory.computeRemainingSize(), bank,
                         bank.keys.filter { bot.inventory.stackable(it) }.toSet(), worn)
     }
@@ -95,8 +93,7 @@ object BankWithdrawal {
      *
      * @param view What the bot has.
      * @param withdrawal What the trip requires and wants from the bank.
-     * @param keepFree The slots to leave free, such as one for worn jewellery that is taken off to be rubbed (see
-     * [WebWalkExecutor]), because the executor deposits the whole inventory to make room for it if there is none.
+     * @param keepFree Slots to leave for items that must be removed before use.
      * @return The items to withdraw, or `null` if what is required can't be withdrawn.
      */
     fun choose(view: BankView, withdrawal: Withdrawal, keepFree: Int): List<Item>? {
@@ -245,15 +242,6 @@ object BankWithdrawal {
     internal fun isBanker(npc: Npc, bankerIds: Set<Int> = Banking.bankingNpcs): Boolean =
         npc.state == EntityState.ACTIVE && npc.isAlive && npc.id in bankerIds &&
             npc.def().actions.any { it.equals("Bank", ignoreCase = true) }
-
-    /**
-     * Finds the booth of a bank of the web.
-     *
-     * @param bank The bank.
-     * @return The booth, or `null` if there is no bank object on its tile.
-     */
-    fun booth(bank: BankDefinition): GameObject? =
-        if (bank.npcId == null) resolve(bank) as? GameObject else null
 
     /**
      * Counts the amount of each item in a container.

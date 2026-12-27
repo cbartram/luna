@@ -174,6 +174,15 @@ object NewAreaRoutes {
         }
     }
 
+    /**
+     * The deposit boxes that nothing can be put into, such as when an area takes the option off an object that another
+     * area has too.
+     */
+    private fun depositBoxProblems(context: LunaContext) =
+        context.world.objects.staticIterator().asSequence()
+            .filter { it.def().name.equals("Bank deposit box", ignoreCase = true) && "Deposit" !in it.def().actions }
+            .map { "the deposit box ${it.id} at ${it.position} has no option to use it" }.toList()
+
     private fun problems(context: LunaContext, part: Int): List<String> {
         val problems = ArrayList<String>()
         val table = context.cache.mapIndexTable
@@ -241,6 +250,7 @@ object NewAreaRoutes {
             if (cutOff.isNotEmpty()) problems += "traders cannot reach $cutOff in the Grand Exchange"
         }
         if (part == 2) problems += CharterShores.problems(::reach)
+        if (part == 3) problems += depositBoxProblems(context)
         val anchors = listOf(Zone.PRIFDDINAS, Zone.ZUL_ANDRA, Zone.CORSAIR_COVE, Zone.VER_SINHAZA, Zone.SLEPE)
         for (zone in share(anchors + AREAS.flatMap { it.anchors })) {
             if (routes.none { (start, _) -> zone.anchor in reach(start) }) problems += "the anchor of $zone cannot be reached"

@@ -8,13 +8,13 @@ import api.predef.agility
 import api.predef.world
 import game.skill.agility.shortcut.AgilityShortcut
 import game.skill.agility.shortcut.ShortcutMoves
+import game.skill.agility.shortcut.SteppingStones
 import game.skill.agility.AgilityApproach
 import io.luna.game.action.ActionType
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.collision.CollisionManager
 import io.luna.game.model.mob.bot.Bot
-import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.`object`.GameObject
 import io.luna.game.model.path.route.RoutePathfinder
 import io.luna.game.model.path.route.RouteStrategy
@@ -56,7 +56,7 @@ object NativeAgilityShortcutCrossing : CrossingHandler {
                 }
                 if (bot.health <= passage.fallDamage(bot.health)) return "Hitpoints are too low to survive a stepping-stone fall"
                 val stone = context.find(position, id) ?: return "stepping stone $id is missing at $position"
-                if (!world.collisionManager.reached(bot, stone, InteractionPolicy.STANDARD_SIZE) ||
+                if (!world.collisionManager.reached(bot, stone, SteppingStones.reach(stone)) ||
                     !bot.output.sendObjectInteraction(1, stone)) return "could not jump onto stepping stone $id"
                 if (!waitFor(20.seconds) {
                     bot.state != EntityState.ACTIVE || !bot.isAlive ||

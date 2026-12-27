@@ -6,6 +6,7 @@ import api.bot.action.BotCombatActionHandler
 import api.bot.bank.BankFetch
 import api.bot.script.BotScript
 import api.bot.script.BotScriptData
+import api.bot.script.OUTING_TRIP_TIMEOUT
 import api.bot.social.BotConversations
 import api.bot.social.SocialBotScript
 import api.bot.webwalk.plan.BankAccess
@@ -159,7 +160,7 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
         if (entered) return CastleWars.game.match.team(bot) == null
         if (!eligible(bot)) return true
         if (eventCanStart != null) {
-            if (!eventCanStart.invoke()) return true
+            if (eventCanStart?.invoke() == false) return true
             entered = CastleWars.game.enter(bot)
             waitingUntil = Long.MAX_VALUE
             return !entered
@@ -172,15 +173,15 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
         } ?: false
         if (!banked) return true
         // The walk from the bank can take longer than the banking steps, so it gets its own limit.
-        return withTimeoutOrNull(900_000) {
+        return withTimeoutOrNull(OUTING_TRIP_TIMEOUT) {
             if (!handler.webWalkTo(CastleWarsGame.LOBBY, radius = 3)) return@withTimeoutOrNull true
             val portal = world.locator.findObjects(CastleWarsGame.LOBBY, 16) { it.id == 4408 }.firstOrNull()
                 ?: return@withTimeoutOrNull true
             entered = true
-            if (!handler.interactions.interactUntil(1, portal) { CastleWars.game.match.team(bot) != null }) return@withTimeoutOrNull true
-            delay(2.seconds)
             waitingUntil = System.currentTimeMillis() + 480_000
-            CastleWars.game.match.team(bot) == null
+            if (!support.clickObject(portal) { isActionSafe() && System.currentTimeMillis() < deadline })
+                return@withTimeoutOrNull true
+            !waitFor(5.seconds) { CastleWars.game.match.team(bot) != null }
         } ?: true
     }
 
@@ -209,7 +210,7 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
         if (CastleWarsGame.inSpawnRoom(bot.position)) {
             val trapdoor = objects.filter { it.id == if (team == Team.SARADOMIN) 4471 else 4472 }
                 .minByOrNull { it.position.computeLongestDistance(bot.position) }
-            if (trapdoor != null && click(trapdoor, movesBot = true)) return false
+            if (trapdoor != null && click(trapdoor)) return false
         }
 
         val carried = match.carried(bot)
@@ -221,7 +222,7 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
         }
         val enemyFlag = match.flag(team.enemy)
         val roleDestination = support.destination(selectedRole, team)
-        val destination = when {
+        val actualDestination = when {
             carried != null -> team.home
             roleDestination != null -> roleDestination
             enemyFlag.position != null -> enemyFlag.position
@@ -241,25 +242,22 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
         }
         bot.combat.target = null
         bot.combat.autoRetaliateTarget = null
-        val stair = nextStair(bot.position, destination)
+        val stair = nextStair(bot.position, actualDestination)
         val target = if (stair != null) objects.firstOrNull { it.id == stair.first && it.position == stair.second }
-        else objects.firstOrNull { it.position == destination && it.id in setOf(4377, 4378, 4900, 4901, 4902, 4903) }
-        if (target != null && click(target, movesBot = stair != null)) {
+        else objects.firstOrNull { it.position == actualDestination && it.id in setOf(4377, 4378, 4900, 4901, 4902, 4903) }
+        if (target != null && click(target)) {
             failures = 0
         } else {
             // A closed castle gate can block the direct route. Work on the nearest door.
             if (clickNearestDoor(team, 12)) failures = 0
             else {
                 val before = bot.position
-                // The arena refuses recovery teleports, so a failed walk must not ask for one.
-                val walked = withTimeoutOrNull(12_000) {
-                    handler.webWalkTo(destination, radius = 2, bank = BankAccess.NONE, fallback = false)
-                } == true
+                val walked = withTimeoutOrNull(12_000) { walkToward(stair?.second ?: actualDestination) } == true
                 failures = when {
                     walked || bot.position != before -> 0
                     // The walk graph does not pass the castle doors, so deep inside a castle, or bound for a flag
                     // room, the way on is through a door further off: the one on the side of the destination.
-                    clickNearestDoor(team, CASTLE_DOOR_SEARCH, toward = destination) -> 0
+                    clickNearestDoor(team, CASTLE_DOOR_SEARCH, toward = actualDestination) -> 0
                     else -> failures + 1
                 }
             }
@@ -334,16 +332,39 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
     }
 
     /**
-     * Clicks [obj]. With [movesBot], such as for stairs, the click worked once the bot is somewhere else.
+     * Walks to [destination], or to the nearest tile beside it if something stands on it, such as a catapult or a table.
+     *
+     * On the bot's own floor it uses the local pathfinder. The web walker only plans trips to tiles that can be stood on,
+     * and doesn't know which castle doors are open.
+     *
+     * @return Whether the bot is there.
      */
-    private suspend fun click(obj: GameObject, option: Int = 1, movesBot: Boolean = false): Boolean {
-        val allowed = {
-            CastleWars.game.match.isPlaying(bot) && !bot.status.isImmobilized() &&
-                isActionSafe() && System.currentTimeMillis() < deadline
+    internal suspend fun walkToward(destination: Position): Boolean {
+        if (destination.z != bot.position.z) {
+            // The arena refuses recovery teleports, so a failed walk must not ask for one.
+            return handler.webWalkTo(destination, radius = 2, bank = BankAccess.NONE, fallback = false)
         }
+        if (bot.position != destination) {
+            val pending = bot.navigator.navigate(destination, true)
+            try {
+                waitFor(12.seconds) { pending.isDone }
+            } finally {
+                if (!pending.isDone && bot.navigator.currentPending === pending) {
+                    bot.navigator.cancel()
+                    bot.walking.clear()
+                }
+            }
+        }
+        return bot.position == destination || bot.position.isWithinDistance(destination, 2) &&
+            world.collisionManager.isBlocked(destination, false)
+    }
+
+    private suspend fun click(obj: GameObject, option: Int = 1): Boolean {
         val interacted = withTimeoutOrNull(12_000) {
-            if (movesBot) handler.interactions.interactUntil(option, obj, allowed = allowed) { bot.position != it }
-            else handler.interactions.interact(option, obj, allowed)
+            support.clickObject(obj, option) {
+                CastleWars.game.match.isPlaying(bot) && !bot.status.isImmobilized() &&
+                    isActionSafe() && System.currentTimeMillis() < deadline
+            }
         } == true
         if (interacted) delay(1.seconds)
         return interacted

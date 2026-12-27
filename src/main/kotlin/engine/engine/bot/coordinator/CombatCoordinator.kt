@@ -18,7 +18,6 @@ import engine.bot.gear.BotGearProgression
 import engine.bot.gear.BotCombatGearScore
 import engine.bot.gear.RangedEquipmentUpkeep
 import engine.bot.gear.BotGearPurpose
-import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import api.bot.action.CombatLoadout
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.food.BotFood
@@ -170,15 +169,14 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         ) + hillGiantCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HILL_GIANT), true) } +
             hobgoblinCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HOBGOBLIN), true) }
 
-        private val starterAimCamps = camps.filter { it.minimum == 3 }
-
         /**
-         * Checks an open low-risk worksite without selecting a target or changing the combat outfit.
+         * Checks ordinary training access for the selected style before planning supplies.
          */
-        internal fun hasStarterAimCamp(bot: Bot): Boolean = starterAimCamps.any {
-            it.zone.entryBlocker(bot) == null && bot.recentEscape?.avoids(it.zone) != true &&
-                !bot.findsDangerous(it.zone) && CampRules.suppliesOwned(bot, it.zone)
-        }
+        internal fun hasAimCamp(bot: Bot, purpose: BotGearPurpose): Boolean =
+            eligibleCamps(combatReadiness(bot, purpose), true, purpose, false).any {
+                it.zone.entryBlocker(bot) == null && bot.recentEscape?.avoids(it.zone) != true &&
+                    !bot.findsDangerous(it.zone) && CampRules.suppliesOwned(bot, it.zone)
+            }
 
         /**
          * A verified drop and bounded owned-stock goal for an ordinary profit combat outing.
@@ -261,14 +259,12 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             if (training && purpose == BotGearPurpose.RANGED) return preferred
             // Keep several adjacent tiers available so sessions distribute across camps instead of one top-level zone.
             // Optional boss outings and advanced camps retain the ordinary mid-game alternatives.
-            val bosses = setOf(SubZone.KBD_LAIR, SubZone.KALPHITE_QUEEN, SubZone.GIANT_MOLE_LAIR,
-                SubZone.CHAOS_ELEMENTAL_WILDERNESS, SubZone.SCURRIUS_LAIR)
-            val ordinary = preferred.filter { it.zone !in bosses }.ifEmpty { preferred }
+            val ordinary = preferred.filter { it.zone !in BossTarget.ZONES }.ifEmpty { preferred }
             // Advanced alternatives supplement the established mid-game camps rather than displacing them.
             val tierThreshold = minOf(75, ordinary.maxOfOrNull { it.minimum } ?: 3) - 25
             // Hill giants and other mid-level camps remain training alternatives as readiness increases.
             val threshold = if (training) minOf(35, tierThreshold) else tierThreshold
-            return preferred.filter { it.zone in bosses || it.minimum >= threshold ||
+            return preferred.filter { it.zone in BossTarget.ZONES || it.minimum >= threshold ||
                 (training && it.zone in RockCrabBotScript.CAMPS) }
         }
 
@@ -333,8 +329,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         internal fun profitDropGatheringScript(bot: Bot, duration: Duration, zone: SubZone? = null): NpcDropGatheringScript? {
             val loadout = CombatLoadout.find(bot, BotGearPurpose.MELEE) ?: return null
             val readiness = combatReadiness(bot, BotGearPurpose.MELEE)
-            val shieldReady = bot.itemTracker.contains(1540) &&
-                loadout.gear[io.luna.game.model.item.Equipment.WEAPON]?.let { !equipDef(it).isTwoHanded } == true
+            val shieldReady = CampRules.ownsDragonShield(bot, loadout)
             for (goal in dropGoals.shuffled()) {
                 if (goal.itemId == FEATHERS && !bot.isEarlyGame()) continue
                 val current = bot.totalItemAmount(goal.itemId)
@@ -356,16 +351,19 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         }
 
         /**
-         * Gathers worthwhile native bones in repeated bank loads. Adult and baby dragons share their real
-         * camp's shield, access and safety requirements; regular bones remain a low-combat fallback.
+         * Applies the combat cutoff even when weak melee stats or missing supplies rule out every giant camp.
          */
-        internal fun prayerBoneGatheringScript(bot: Bot, duration: Duration,
-                                               gatheringBudget: Duration? = null): NpcDropGatheringScript? {
+        internal fun canHuntPrayerBone(combatLevel: Int, itemId: Int): Boolean = when (itemId) {
+            Bone.DRAGON_BONES.id, Bone.BABYDRAGON_BONES.id, Bone.BIG_BONES.id -> true
+            Bone.BONES.id -> combatLevel < 30
+            else -> false
+        }
+
+        internal fun prayerHunt(bot: Bot): Pair<Bone, List<Camp>>? {
             if (bot.preferences.isSkiller) return null
             val loadout = CombatLoadout.find(bot, BotGearPurpose.MELEE) ?: return null
             val readiness = combatReadiness(bot, BotGearPurpose.MELEE)
-            val shieldReady = bot.itemTracker.contains(1540) &&
-                loadout.gear[io.luna.game.model.item.Equipment.WEAPON]?.let { !equipDef(it).isTwoHanded } == true
+            val shieldReady = CampRules.ownsDragonShield(bot, loadout)
 
             fun available(candidates: List<Camp>) = candidates.filter {
                 it.minimum <= readiness && it.zone.entryBlocker(bot) == null &&
@@ -383,9 +381,19 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                 SubZone.SOUTH_FALADOR_FARM_EAST_CHICKENS) }
             val choices = listOf(Bone.DRAGON_BONES to dragonCamps, Bone.BABYDRAGON_BONES to babyCamps,
                 Bone.BIG_BONES to giantCamps, Bone.BONES to starterCamps)
-            val (bone, options) = choices.firstNotNullOfOrNull { (bone, candidates) ->
-                available(candidates).takeIf { it.isNotEmpty() }?.let { bone to it }
-            } ?: return null
+            return choices.firstNotNullOfOrNull { (bone, candidates) ->
+                if (!canHuntPrayerBone(bot.combatLevel, bone.id)) null
+                else available(candidates).takeIf { it.isNotEmpty() }?.let { bone to it }
+            }
+        }
+
+        /**
+         * Gathers worthwhile native bones in repeated bank loads. Adult and baby dragons share their real
+         * camp's shield, access and safety requirements; regular bones remain a low-combat fallback.
+         */
+        internal fun prayerBoneGatheringScript(bot: Bot, duration: Duration,
+                                               gatheringBudget: Duration? = null): NpcDropGatheringScript? {
+            val (bone, options) = prayerHunt(bot) ?: return null
             val time = (gatheringBudget ?: maxOf(duration, 90.minutes)).coerceAtMost(240.minutes)
             val amount = prayerBoneTarget(bone, time)
             val current = bot.totalItemAmount(bone.id)
@@ -441,13 +449,13 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         private fun createScript(bot: Bot, training: Boolean, purpose: BotGearPurpose,
                                  loadout: CombatLoadout, duration: Duration, magicOnly: Boolean = false,
                                  aimSkill: Int? = null): BotScript? {
+            // A failed food errand postpones combat without changing camp eligibility.
+            if (BotFood.count(bot) < BotFood.MONSTER_TRIP) return null
             val mole = BossTarget.MOLE
             val moleReady = !training && (BossReadiness.ready(bot, mole, false, purpose) ||
                 BossReadiness.readyForMoleCombat(bot, false, purpose) && BossTripSupplies.canBuyMoleTools(bot))
-            val allowedCamps = if (aimSkill != null && BotFood.count(bot) < BotFood.MONSTER_TRIP) starterAimCamps
-            else eligibleCamps(combatReadiness(bot, purpose), training, purpose,
-                bot.itemTracker.contains(1540) &&
-                    loadout.gear[io.luna.game.model.item.Equipment.WEAPON]?.let { !equipDef(it).isTwoHanded } == true,
+            val allowedCamps = eligibleCamps(combatReadiness(bot, purpose), training, purpose,
+                CampRules.ownsDragonShield(bot, loadout),
                 queenReady = purpose == BotGearPurpose.MELEE && KalphiteQueenTrip.ready(bot, loadout),
                 moleReady = moleReady)
             val candidates = allowedCamps
@@ -488,10 +496,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                     zones = crabGroups.flatten().map { it.zone }.toMutableList(),
                     magicOnly = magicOnly).also { if (training) it.trainingGoal = trainingGoal }
             }
-            val dedicated = setOf(SubZone.KBD_LAIR, SubZone.KALPHITE_QUEEN, SubZone.GIANT_MOLE_LAIR,
-                SubZone.CHAOS_ELEMENTAL_WILDERNESS, SubZone.SCURRIUS_LAIR)
-            val selected = if (first in dedicated) groups.first()
-                else otherGroups.filter { it.first().zone !in dedicated }.take(4).flatten()
+            val selected = if (first in BossTarget.ZONES) groups.first()
+                else otherGroups.filter { it.first().zone !in BossTarget.ZONES }.take(4).flatten()
             if (selected.isEmpty()) return null
             val names = HashMultimap.create<SubZone, String>()
             selected.forEach { names.putAll(it.zone, it.names) }

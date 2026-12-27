@@ -14,7 +14,6 @@ import io.luna.game.model.mob.Spellbook;
 import io.luna.game.model.mob.block.Animation;
 import io.luna.game.model.mob.block.Graphic;
 import io.luna.game.model.mob.combat.CombatSpell;
-import io.luna.game.model.mob.combat.CombatStance;
 import io.luna.game.model.mob.combat.damage.CombatDamage;
 import io.luna.game.model.mob.combat.state.PlayerMagicCombat;
 
@@ -32,9 +31,7 @@ import java.util.function.BiFunction;
  * on arrival (see {@link CombatAttack#awardLaunchExperience(CombatDamage)}). Area targets are rolled on arrival, so
  * their damage experience, like a deferred primary hit's, is awarded after the hit is delivered and capped to the
  * victim's remaining health.
- * Defensive casts award 1.33 Magic and 1 Defence experience per damage instead of the ordinary 2 Magic experience.
- * The casting stance is retained for every hit from the spell, including secondary targets and equipment changes
- * during flight. Base spell experience and Hitpoints experience are unaffected by the stance.
+ * Each target awards 2 Magic experience per point of experience damage regardless of weapon stance.
  * Standard stat-draining curses reject already-drained targets and barricades before consuming runes or granting
  * cast experience. Rejected manual selections are cleared so the failed spell cannot leak into a later attack.
  * Bind, Snare, and Entangle also reject frozen targets, barricades, and no-movement duels before those costs.
@@ -55,11 +52,6 @@ public class PlayerMagicCombatAttack extends MagicCombatAttack<Player> {
     protected final PlayerMagicCombat magic;
 
     /**
-     * Whether defensive casting was selected when this spell was successfully cast.
-     */
-    private boolean defensiveCasting;
-
-    /**
      * The complete Barrows set captured when the spell is successfully cast.
      */
     private BarrowsEquipmentSet barrowsSet;
@@ -70,23 +62,10 @@ public class PlayerMagicCombatAttack extends MagicCombatAttack<Player> {
      * @param attacker The player performing the attack.
      * @param victim The mob receiving the attack.
      * @param spell The spell definition being cast.
-     * @param selectedSpell {@code true} if the spell was manually selected, or {@code false} if it is being auto-cast.
      */
-    public PlayerMagicCombatAttack(Player attacker, Mob victim, CombatSpellDefinition spell, boolean selectedSpell) {
+    public PlayerMagicCombatAttack(Player attacker, Mob victim, CombatSpellDefinition spell) {
         super(attacker, victim, spell, 5);
         magic = attacker.getCombat().getMagic();
-    }
-
-    /**
-     * Creates a new {@link PlayerMagicCombatAttack} from a {@link CombatSpell} wrapper.
-     *
-     * @param attacker The player performing the attack.
-     * @param victim The mob receiving the attack.
-     * @param spell The combat spell being cast.
-     * @param selectedSpell {@code true} if the spell was manually selected, or {@code false} if it is being auto-cast.
-     */
-    public PlayerMagicCombatAttack(Player attacker, Mob victim, CombatSpell spell, boolean selectedSpell) {
-        this(attacker, victim, spell.getDef(), selectedSpell);
     }
 
     /**
@@ -146,8 +125,6 @@ public class PlayerMagicCombatAttack extends MagicCombatAttack<Player> {
         if (ibanBlast) {
             IbanStaff.INSTANCE.consume(attacker, victim);
         }
-        defensiveCasting = attacker.getCombat().getStance() == CombatStance.DEFENSIVE;
-
         barrowsSet = BarrowsEquipmentSet.find(attacker);
         if (magic.getSelectedSpell() != CombatSpellDefinition.NONE) {
             // Remove target so we don't automatically keep attacking (how it functions on OSRS).
@@ -186,12 +163,7 @@ public class PlayerMagicCombatAttack extends MagicCombatAttack<Player> {
     @Override
     public void awardDamageExperience(CombatDamage damage) {
         double rawAmount = experienceDamage(damage);
-        if (defensiveCasting) {
-            attacker.skill(Skill.MAGIC).addExperience(rawAmount * 1.33);
-            attacker.skill(Skill.DEFENCE).addExperience(rawAmount);
-        } else {
-            attacker.skill(Skill.MAGIC).addExperience(rawAmount * 2);
-        }
+        attacker.skill(Skill.MAGIC).addExperience(rawAmount * 2);
         attacker.skill(Skill.HITPOINTS).addExperience(rawAmount * 1.33);
     }
 

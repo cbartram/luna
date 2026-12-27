@@ -102,7 +102,7 @@ JUnit 5, Mockito and kotlinx coroutines test, in `src/test/java` and `src/test/k
 * Name lookups (`Item.findId`, the shop DSL's `"Name" x n`) only match tradeable items. Use ids for untradeable items, or plugin loading fails at boot. CI only runs tests, so it never catches a boot failure; run the server after changing items or shops.
 * `CommandEvent.getInputFrom(index)` throws when there are no arguments at or after `index`; check `args.size` first.
 * Only one server can run per checkout (`data/net/ip-address-migration.lock`). Use a second clone or Docker for a second world.
-* Do not build several worktrees at once: they share one Kotlin daemon (`-Xmx4g`) and fail with `KotlinFrontEndException` from an out of memory error.
+* Do not build several worktrees at once: Kotlin compiles inside the Gradle daemon (`gradle.properties`), so every build that runs takes up to 7 GB of its own.
 * On Windows, Ctrl+C on `./gradlew run` kills the server without the final save. Use `::shutdown` or `::saveall` first.
 
 ## Git workflow

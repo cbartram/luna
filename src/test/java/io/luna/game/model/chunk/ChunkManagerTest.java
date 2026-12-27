@@ -73,14 +73,16 @@ class ChunkManagerTest {
         return captor.getAllValues();
     }
 
-    /**
-     * Checks that every chunk that came into view was cleared, and that only those with updates got them.
-     */
-    private void assertClearedAndUpdated(Player player, int cleared, int updated) {
-        List<GameMessageWriter> queued = queuedMessages(player, cleared + updated);
-        assertEquals(cleared, queued.stream().filter(ClearChunkMessageWriter.class::isInstance).count());
+    private void assertChunkReplay(Player player, int newlyVisible, int updated) {
+        List<GameMessageWriter> queued = queuedMessages(player, newlyVisible + updated);
+        assertEquals(newlyVisible, queued.stream().filter(ClearChunkMessageWriter.class::isInstance).count());
         assertEquals(updated, queued.stream().filter(GroupedEntityMessageWriter.class::isInstance).count());
-        assertInstanceOf(ClearChunkMessageWriter.class, queued.get(0));
+        for (int i = 0; i < queued.size(); i++) {
+            if (queued.get(i) instanceof GroupedEntityMessageWriter) {
+                assertTrue(i > 0);
+                assertInstanceOf(ClearChunkMessageWriter.class, queued.get(i - 1));
+            }
+        }
     }
 
     @Test
@@ -166,7 +168,7 @@ class ChunkManagerTest {
 
         manager.sendUpdates(player, local(16, 16), true);
 
-        assertClearedAndUpdated(player, manager.findViewableChunks(local(16, 16), REGION).size(), 1);
+        assertChunkReplay(player, 36, 1);
     }
 
     @Test
@@ -177,8 +179,7 @@ class ChunkManagerTest {
 
         manager.sendUpdates(player, local(44, 52), false);
 
-        // One column of seven chunks comes into view.
-        assertClearedAndUpdated(player, 7, 1);
+        assertChunkReplay(player, 7, 1);
     }
 
     @Test
@@ -191,6 +192,6 @@ class ChunkManagerTest {
 
         manager.sendUpdates(player, center, true);
 
-        assertClearedAndUpdated(player, 49, 2);
+        assertChunkReplay(player, 49, 2);
     }
 }
