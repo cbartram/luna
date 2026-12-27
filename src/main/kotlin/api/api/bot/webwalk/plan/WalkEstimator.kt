@@ -1,5 +1,7 @@
 package api.bot.webwalk.plan
 
+import api.bot.webwalk.walk.WebWalkExecutor
+
 import io.luna.game.model.Position
 import io.luna.game.model.collision.CollisionManager
 import io.luna.game.model.path.PathResultType
@@ -79,6 +81,9 @@ class PathfinderWalkEstimator(private val collision: CollisionManager,
         if (result.type != PathResultType.COMPLETE && result.type != PathResultType.EMPTY) {
             return null
         }
+        if (result.path.any { from.computeLongestDistance(it) > MAX_DETOUR }) {
+            return null
+        }
         return pathTicks(from, result.path)
     }
 
@@ -111,7 +116,15 @@ class PathfinderWalkEstimator(private val collision: CollisionManager,
         return ticksForTiles(tiles)
     }
 
-    private companion object {
-        val boundedRoutes = ThreadLocal.withInitial(::RouteFinder)
+    companion object {
+
+        /**
+         * How far from its start, in tiles, a route may lead. The pathfinder searches a square around the start, and a bot
+         * begins its next walk up to [WebWalkExecutor.WALK_SLACK] tiles short of where the last one led. A route that only
+         * just fits in the search from the planned start is out of reach from there.
+         */
+        const val MAX_DETOUR = RouteFinder.SEARCH_SIZE / 2 - 1 - WebWalkExecutor.WALK_SLACK
+
+        private val boundedRoutes = ThreadLocal.withInitial(::RouteFinder)
     }
 }

@@ -35,9 +35,11 @@ object EssenceMineCrossing : CrossingHandler {
             val wizard = EssenceMineWizard.forNpc(npcId) ?: return "unsupported essence wizard $npcId"
             if (!SubZone.ESSENCE_MINE.area.contains(bot)) {
                 context.walk(leg.from, 0)?.let { return it }
-                val npc = context.findNpc(leg.from, setOf(npcId), 16) ?: return "essence wizard $npcId is missing"
-                val clicked = context.handler.interactions.interactOnLeg(option(wizard), npc)
-                if (!clicked && !SubZone.ESSENCE_MINE.area.contains(bot)) return "could not reach essence wizard $npcId"
+                context.findNpc(leg.from, setOf(npcId), 16) ?: return "essence wizard $npcId is missing"
+                val clicked = context.clickStrolling(option(wizard), leg.from, npcId, 16) {
+                    SubZone.ESSENCE_MINE.area.contains(bot)
+                }
+                if (!clicked) return "could not reach essence wizard $npcId"
                 if (!waitFor(30.seconds) { SubZone.ESSENCE_MINE.area.contains(bot) && !bot.isLocked }) {
                     return "essence wizard $npcId did not teleport the bot"
                 }

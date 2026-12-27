@@ -89,7 +89,7 @@ class WebWalkExecutor(private val bot: Bot,
          * How close, in tiles, a bot has to be to the end of a walk for it to carry on with another walk, or through a door
          * that is open.
          */
-        private const val WALK_SLACK = 3
+        const val WALK_SLACK = 3
 
         /**
          * Determines if a climb goes up, according to where it starts and where it ends.

@@ -60,6 +60,11 @@ class LegContext(val bot: Bot, val handler: BotActionHandler, private val pathfi
          * How far, in tiles, a bot may land from where a climb says, because landings can be anywhere in an area.
          */
         const val LANDING_SLACK = 8
+
+        /**
+         * How often [clickStrolling] clicks before it gives up.
+         */
+        const val STROLLING_CLICKS = 5
     }
 
     /**
@@ -79,6 +84,25 @@ class LegContext(val bot: Bot, val handler: BotActionHandler, private val pathfi
      */
     fun findNpc(near: Position, ids: Set<Int>, radius: Int): Npc? =
         world.locator.findNpcs(near, radius, true) { it.id in ids }.firstOrNull()
+
+    /**
+     * Clicks an NPC that strolls around, such as a pilot or a wizard. It can walk off while the bot comes closer, so the bot
+     * looks for it again before each click.
+     *
+     * @param option The option to click.
+     * @param near The position to look around.
+     * @param id The id of the NPC.
+     * @param radius How far from [near] the NPC can be, in tiles.
+     * @param done Whether a click that was reported as failed worked after all.
+     * @return Whether a click worked.
+     */
+    suspend fun clickStrolling(option: Int, near: Position, id: Int, radius: Int, done: () -> Boolean): Boolean {
+        repeat(STROLLING_CLICKS) {
+            val npc = findNpc(near, setOf(id), radius) ?: return done()
+            if (handler.interactions.interactOnLeg(option, npc) || done()) return true
+        }
+        return false
+    }
 
     /**
      * Closes a window the bot left open, such as a spirit tree's destination menu when the walk that opened it was cut
