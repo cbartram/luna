@@ -130,6 +130,27 @@ When launching the client to test with always turn all the sound off both at the
 There may be many agents working on this project at the same time. Ensure you are coordinating your changes with them and working in separate worktrees to ensure no changes get overwritten
 and that changes get committed and pushed to master in an orderly fashion.
 
+When you finish work in a worktree and it is pushed to `master`, always bring Christian's main checkout, `C:/Users/cbart/IdeaProjects/rsps/luna`, up to date with it, so that the next run there has the new code:
+
+```bash
+git -C C:/Users/cbart/IdeaProjects/rsps/luna status -sb
+git -C C:/Users/cbart/IdeaProjects/rsps/luna pull --ff-only --autostash origin master
+```
+
+* `--autostash` keeps local edits that are not committed. Check with `git status` afterwards that they are still there. If they conflict with the pull, git keeps them in `git stash`: do not drop that entry, and tell Christian.
+* If the checkout is not on `master` or has commits of its own, leave it alone and tell Christian. Never reset or clean it.
+
+Once the work is on `master` and the main checkout has it, remove the worktree yourself, without asking:
+
+```bash
+git -C <worktree> status --short --ignored                              # only build output may be listed
+git -C <worktree> merge-base --is-ancestor HEAD origin/master && echo merged
+git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree remove <worktree>
+```
+
+* Remove only the worktree of your own task. The others in `git worktree list` belong to other agents, also when they look finished.
+* If something in it is not committed, or its last commit is not on `master`, keep it and tell Christian. Never use `--force`. Ignored files are deleted without a warning, so move out what is still needed first.
+
 ### Project board
 
 Issues for this repo and its sibling are tracked on the GitHub project "Luna" (https://github.com/users/cbartram/projects/3, columns Backlog, Ready, In progress, In review, Done). When reading and implementing issues from it, move each card across the board as the work goes:
