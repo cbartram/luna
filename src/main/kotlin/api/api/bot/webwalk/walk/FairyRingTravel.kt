@@ -7,7 +7,6 @@ import game.content.biohazard.Biohazard
 import game.content.fairyRings.FairyRingDialogues
 import game.content.fairyRings.FairyRingSite
 import game.content.fairyRings.FairyRings
-import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.dialogue.OptionDialogue
 import io.luna.game.model.`object`.GameObject
@@ -15,7 +14,8 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Takes a bot through a fairy ring by the clicks of a player: the ring's option, and for a new code the dialogues that
- * ask for its letters. A carried Dramen staff is wielded for the trip and the old weapon taken up again after it.
+ * ask for its letters. A carried Dramen staff is wielded for the trip and the old weapon taken up again after it (see
+ * [DramenStaff]).
  *
  * A ring cannot be walked onto, so the web has the tile beside each ring, where the bot clicks it. A trip ends on the ring
  * itself, which is one tile from the tile of the web, and can be walked off.
@@ -25,12 +25,17 @@ import kotlin.time.Duration.Companion.seconds
 object FairyRingTravel {
 
     /**
-     * Whether the bot can use the rings: it may, and it wields or carries the staff. Like the other teleports, the rings are
-     * left alone while it is teleblocked or carries the plague sample, which does not survive the trip.
+     * Whether the bot can use the rings: it may (see [permitted]), and it wields or carries the staff.
      */
-    fun ready(bot: Bot): Boolean = FairyRings.hasAccess(bot) && !bot.status.isTeleBlocked() &&
-        !bot.inventory.contains(Biohazard.SAMPLE) &&
+    fun ready(bot: Bot): Boolean = permitted(bot) &&
         (FairyRings.wieldsStaff(bot) || bot.inventory.contains(FairyRings.DRAMEN_STAFF))
+
+    /**
+     * Whether the bot may use the rings, leaving the staff aside. Like the other teleports, the rings are left alone while
+     * it is teleblocked or carries the plague sample, which does not survive the trip.
+     */
+    fun permitted(bot: Bot): Boolean = FairyRings.hasAccess(bot) && !bot.status.isTeleBlocked() &&
+        !bot.inventory.contains(Biohazard.SAMPLE)
 
     /**
      * Travels the fairy ring [leg].
@@ -46,15 +51,16 @@ object FairyRingTravel {
             ?: return "there is no fairy ring at ${leg.from}"
         if (!ready(bot)) return "the bot has no Dramen staff"
         if (!context.closeLeftoverWindows()) return "could not close a window before using the fairy ring"
-        val weapon = bot.equipment[Equipment.WEAPON]?.id
-        if (weapon != FairyRings.DRAMEN_STAFF && !context.handler.equipment.equip(FairyRings.DRAMEN_STAFF)) {
-            return "could not wield the carried Dramen staff"
+        try {
+            if (!DramenStaff.wield(bot, context.handler)) return "could not wield the carried Dramen staff"
+            val failure = dial(context, leg, ring, site)
+            if (!DramenStaff.putAway(bot, context.handler)) {
+                return failure ?: "could not take up the weapon after the fairy ring"
+            }
+            return failure
+        } finally {
+            DramenStaff.handBack(bot)
         }
-        val failure = dial(context, leg, ring, site)
-        if (weapon != null && weapon != FairyRings.DRAMEN_STAFF && !context.handler.equipment.equip(weapon)) {
-            return failure ?: "could not take up the weapon after the fairy ring"
-        }
-        return failure
     }
 
     /**

@@ -1,5 +1,6 @@
 package api.bot.script
 
+import game.content.fairyRings.FairyRings
 import api.predef.*
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import io.luna.game.model.mob.bot.Bot
@@ -16,7 +17,7 @@ fun Bot.standing(): Standing {
         experience += skill.experience.toLong()
         levels += skill.staticLevel
     }
-    val wealth = itemTracker.entrySet().sumOf {
+    val wealth = itemTracker.entrySet().filter { it.element != FairyRings.DRAMEN_STAFF }.sumOf {
         val price = world.economy.getRealPrice(it.element)
         if (price.isFinite() && price > 0.0) price * it.count else 0.0
     }

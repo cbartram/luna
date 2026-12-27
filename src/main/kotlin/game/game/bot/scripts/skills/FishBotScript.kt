@@ -1,5 +1,6 @@
 package game.bot.scripts.skills
 
+import api.bot.webwalk.walk.DramenStaff
 import api.bot.Suspendable.waitFor
 import api.bot.action.BotLightSources
 import api.bot.action.BotPotionSupport
@@ -440,7 +441,8 @@ class FishBotScript(
         if (caveFishing && (!BotLightSources.ensureLit(bot, sealed = true) ||
                 !bot.swampCavesRoped && 954 !in bot.inventory)) return false
         if (zone in setOf(SubZone.ENTRANA_SEA_FISHING, SubZone.ENTRANA_RIVER_SOUTH_FISHING,
-                SubZone.ENTRANA_RIVER_NORTH_FISHING) && Entrana.isCarryingForbidden(bot)) return false
+                SubZone.ENTRANA_RIVER_NORTH_FISHING) &&
+            (!DramenStaff.bank(bot, handler) || Entrana.isCarryingForbidden(bot))) return false
         return super.travelToWorkZone(zone, bank)
     }
 

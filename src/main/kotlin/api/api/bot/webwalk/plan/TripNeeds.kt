@@ -1,5 +1,9 @@
 package api.bot.webwalk.plan
 
+import api.bot.webwalk.walk.crossing.ZanarisCrossing
+import game.content.fairyRings.FairyRings
+import game.content.quests.QuestGates
+import game.obj.entrances.Zanaris
 import api.bot.webwalk.model.EdgeType
 import api.bot.webwalk.model.TeleportKind
 import api.bot.webwalk.walk.crossing.ShiloVillageTravelCrossing
@@ -19,10 +23,12 @@ import game.obj.webs.Web
  * takes once, and a charge of each jewellery.
  * @property blade Whether the trip crosses a web, or ends where one is expected, so that a bot that carries nothing
  * that cuts webs withdraws a knife (see [BotConditions.SLASH_WEB]). A knife isn't spent, so it's not in [spend].
+ * @property staff Whether the trip goes by fairy ring or into Zanaris, so that a bot that carries no Dramen staff
+ * withdraws one. It isn't spent either.
  *
  * @author Hydrozoa
  */
-data class TripNeeds(val spend: Spend, val buffer: Spend, val blade: Boolean = false) {
+data class TripNeeds(val spend: Spend, val buffer: Spend, val blade: Boolean = false, val staff: Boolean = false) {
 
     companion object {
 
@@ -67,7 +73,11 @@ data class TripNeeds(val spend: Spend, val buffer: Spend, val blade: Boolean = f
             }
             val blade = BotConditions.SLASH_WEB in expected ||
                     plan.legs.any { BotConditions.SLASH_WEB in it.requirements.flags }
-            return TripNeeds(Spend(items, charges), Spend(bufferItems, bufferCharges), blade)
+            val staff = plan.legs.any {
+                it.type == EdgeType.FAIRY_RING || QuestGates.enabled() && it.action?.handler == ZanarisCrossing.ID &&
+                    it.action.objectId == Zanaris.DOOR
+            }
+            return TripNeeds(Spend(items, charges), Spend(bufferItems, bufferCharges), blade, staff)
         }
 
         /**
@@ -88,7 +98,8 @@ data class TripNeeds(val spend: Spend, val buffer: Spend, val blade: Boolean = f
      * Works out what a bot would have to withdraw from its bank for the trip.
      *
      * For each item and jewellery, what is required is what the trip spends less what the bot carries, and what is wanted
-     * is that with the [buffer] added. A knife is required too if the trip needs a [blade] and the bot carries none.
+     * is that with the [buffer] added. A knife is required too if the trip needs a [blade] and the bot carries none,
+     * and a Dramen staff if it needs the [staff].
      * The buffer never makes a bot go to its bank: there is no withdrawal unless something is required.
      *
      * @param carried What the bot carries, as a snapshot that doesn't count its bank.
@@ -96,8 +107,11 @@ data class TripNeeds(val spend: Spend, val buffer: Spend, val blade: Boolean = f
      */
     fun withdrawal(carried: CapabilitySnapshot): Withdrawal? {
         val knife = if (blade && BotConditions.SLASH_WEB !in carried.flags) mapOf(Web.KNIFE to 1) else emptyMap()
+        val wand = if (staff && (carried.items[FairyRings.DRAMEN_STAFF] ?: 0) == 0) mapOf(FairyRings.DRAMEN_STAFF to 1)
+            else emptyMap()
+        val tools = knife + wand
         val requiredItems = spend.items.mapValues { (id, amount) -> short(amount.toLong(), carried.items[id]) }
-            .filterValues { it > 0 } + knife
+            .filterValues { it > 0 } + tools
         val requiredCharges = spend.charges.mapValues { (name, amount) -> short(amount.toLong(), carried.charges[name]) }
             .filterValues { it > 0 }
         if (requiredItems.isEmpty() && requiredCharges.isEmpty()) {
@@ -105,7 +119,7 @@ data class TripNeeds(val spend: Spend, val buffer: Spend, val blade: Boolean = f
         }
         val wantedItems = (spend.items.keys + buffer.items.keys).associateWith { id ->
             short((spend.items[id] ?: 0).toLong() + (buffer.items[id] ?: 0), carried.items[id])
-        }.filterValues { it > 0 } + knife
+        }.filterValues { it > 0 } + tools
         val wantedCharges = (spend.charges.keys + buffer.charges.keys).associateWith { name ->
             short((spend.charges[name] ?: 0).toLong() + (buffer.charges[name] ?: 0), carried.charges[name])
         }.filterValues { it > 0 }

@@ -1,5 +1,6 @@
 package engine.bot.dashboard
 
+import game.content.fairyRings.FairyRings
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import io.luna.game.model.World
 import io.luna.game.model.mob.bot.Bot
@@ -37,7 +38,8 @@ internal class BotWealth(private val world: World) {
         val now = world.currentTick
         priced[bot.username]?.let { if (now < it.expires) return it.wealth }
         // Both are priced now, so that what moves between the inventory and an offer counts once.
-        val wealth = bot.itemTracker.entrySet().sumOf { world.economy.peekPrice(it.element) * it.count } +
+        val wealth = bot.itemTracker.entrySet().filter { it.element != FairyRings.DRAMEN_STAFF }
+            .sumOf { world.economy.peekPrice(it.element) * it.count } +
             Holdings.of(world, bot.username).worth
         val lasts = LEAST_TICKS + Math.floorMod(bot.username.hashCode(), LEAST_TICKS)
         priced[bot.username] = Priced(wealth, now + lasts)

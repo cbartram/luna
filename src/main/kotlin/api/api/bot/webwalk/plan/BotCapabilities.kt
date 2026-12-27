@@ -1,5 +1,8 @@
 package api.bot.webwalk.plan
 
+import api.bot.webwalk.walk.FairyRingTravel
+import api.bot.webwalk.walk.crossing.ZanarisCrossing
+import game.content.fairyRings.FairyRings
 import api.bot.action.BotRoadDanger
 import api.bot.boss.BossOutings
 import api.bot.webwalk.model.TeleportDefinition
@@ -26,9 +29,10 @@ object BotCapabilities {
      * - [BankAccess.COINS]: the coins in the bank.
      * - [BankAccess.ALL]: the coins, the runes (and combination runes) that teleport spells would take from the bank after
      *   the inventory, and the charges of the teleport jewellery in the bank. A knife in the bank meets
-     *   [BotConditions.SLASH_WEB] too, for a bot that carries nothing that cuts webs, and [TripNeeds] withdraws it.
+     *   [BotConditions.SLASH_WEB] too, for a bot that carries nothing that cuts webs, and a Dramen staff in the bank meets
+     *   [CapabilitySnapshot.FAIRY_RINGS] and [ZanarisCrossing.ENTRY_READY]. [TripNeeds] withdraws both.
      *
-     * Keys, staves and other items in the bank never count, so the items that an edge asks for are still met by what is
+     * Keys, other staves and other items in the bank never count, so the items that an edge asks for are still met by what is
      * carried. Whether a withdrawal would fit in the inventory isn't looked at here, see
      * [api.bot.webwalk.walk.BankWithdrawal].
      *
@@ -73,8 +77,18 @@ object BotCapabilities {
             val bankKnife = fromBank != null && fromBank.amount(Web.KNIFE) > 0
             if (bankKnife && BotConditions.SLASH_WEB !in it) it + BotConditions.SLASH_WEB else it
         }
-        return CapabilitySnapshot(skills, items, flags + met, bot.wildernessLevel, usable,
+        val staffFlags = if (fromBank != null && fromBank.amount(FairyRings.DRAMEN_STAFF) > 0) bankStaffFlags(bot)
+            else emptySet()
+        return CapabilitySnapshot(skills, items, flags + met + staffFlags, bot.wildernessLevel, usable,
                                   TeleportAvailability.charges(bot, fromBank), spends, BotRoadDanger.avoidedGround(bot))
+    }
+
+    /**
+     * The flags that a bot meets once it has withdrawn its Dramen staff.
+     */
+    private fun bankStaffFlags(bot: Bot): Set<String> = buildSet {
+        add(ZanarisCrossing.ENTRY_READY)
+        if (FairyRingTravel.permitted(bot)) add(CapabilitySnapshot.FAIRY_RINGS)
     }
 
     /**

@@ -1,5 +1,6 @@
 package api.bot.webwalk.walk
 
+import game.content.fairyRings.FairyRings
 import api.bot.webwalk.model.SpecialTeleport
 
 import api.bot.Suspendable.waitFor
@@ -130,6 +131,8 @@ class WebWalkExecutor(private val bot: Bot,
     suspend fun execute(plan: WebWalkPlan): WebWalkResult {
         val lastDanger = if (danger.isEmpty) -1 else
             plan.legs.indexOfLast { it.type == EdgeType.WALK && danger.crosses(it.from, it.to) }
+        // A trip that was cut short at a fairy ring left the staff in the bot's hands.
+        if (FairyRings.wieldsStaff(bot) && context.closeLeftoverWindows()) DramenStaff.putAway(bot, handler)
         for ((index, leg) in plan.legs.withIndex()) {
             if (atDestination()) {
                 return done(plan, index, "Arrived early, before leg ${index + 1} of ${plan.legs.size}.")

@@ -1,5 +1,7 @@
 package game.player.login.starterPackage
 
+import api.bot.isRealBot
+import api.bot.webwalk.walk.DramenStaff
 import api.predef.*
 import game.player.login.firstLogin
 import io.luna.game.event.impl.LoginEvent
@@ -30,3 +32,12 @@ fun firstLogin(plr: Player) {
 on(LoginEvent::class)
     .filter { plr.firstLogin }
     .then { firstLogin(plr) }
+
+// Every bot owns a Dramen staff for the fairy rings, new ones and those saved without one.
+on(LoginEvent::class) {
+    val player = plr
+    if (player.isRealBot()) {
+        DramenStaff.give(player)
+        DramenStaff.handBack(player)
+    }
+}

@@ -15,6 +15,8 @@ import api.bot.webwalk.model.TeleportDefinition
 import api.bot.webwalk.model.WebWalkGraph
 import api.bot.webwalk.plan.BankAccess
 import api.bot.webwalk.plan.BankItems
+import game.content.fairyRings.FairyRings
+import api.bot.zone.Zone
 import api.bot.webwalk.plan.BotCapabilities
 import api.bot.webwalk.plan.CapabilitySnapshot
 import api.bot.webwalk.plan.DoorCrossings
@@ -374,7 +376,7 @@ object WebWalker {
         val trips = tripPlanner
         val start = bot.position
         // The bank is copied once, for the view and every snapshot.
-        val banked = if (bank == BankAccess.NONE) BankItems.EMPTY else BankItems.of(bot)
+        val banked = if (bank == BankAccess.NONE) BankItems.EMPTY else bankItems(bot, destination)
         val view = if (bank == BankAccess.NONE) BankView() else BankWithdrawal.view(bot, banked)
         val carried = BotCapabilities.snapshot(bot, graph.teleports)
         val tiers = LinkedHashMap<BankAccess, CapabilitySnapshot>()
@@ -392,6 +394,16 @@ object WebWalker {
         return enqueuePlan(bot, tripPlan, inputs, forWalk, random) {
             trips.plan(start, destination, carried, tiers, view, intelligence, random ?: Random(), expected, habits, banks)
         }
+    }
+
+    /**
+     * The items of the bank that a trip to [destination] may count. A Dramen staff is left there for a trip to Entrana,
+     * where the monks would turn it away.
+     */
+    private fun bankItems(bot: Bot, destination: Position): BankItems {
+        val banked = BankItems.of(bot)
+        return if (destination.regionId !in Zone.ENTRANA.regions) banked
+        else BankItems(banked.items.filter { it.id != FairyRings.DRAMEN_STAFF })
     }
 
     /**
@@ -435,7 +447,7 @@ object WebWalker {
         val trips = tripPlanner
         val stand = bot.position
         // The bank is copied again, as it is now, once for the view and the snapshot.
-        val banked = BankItems.of(bot)
+        val banked = bankItems(bot, destination)
         val view = BankWithdrawal.view(bot, banked)
         val carried = BotCapabilities.snapshot(bot, graph.teleports)
         val snapshot = BotCapabilities.snapshot(bot, graph.teleports, bank = access, banked = banked)

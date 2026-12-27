@@ -1,5 +1,6 @@
 package api.bot.webwalk.plan
 
+import game.content.fairyRings.FairyRings
 import game.item.degradable.jewellery.TeleportJewellery
 import api.bot.webwalk.model.SpecialTeleport
 import game.obj.webs.Web
@@ -38,6 +39,7 @@ class BankItems(val items: List<Item>) {
             SpecialTeleport.entries.forEach { addAll(it.pieces.keys) }
             TeleportSpell.entries.forEach { spell -> spell.requirements.filterIsInstance<ItemRequirement>().forEach { add(it.id) } }
             add(Web.KNIFE)
+            add(FairyRings.DRAMEN_STAFF)
         }
 
         /**

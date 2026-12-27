@@ -1,5 +1,6 @@
 package game.bot.scripts.skills
 
+import api.bot.webwalk.walk.DramenStaff
 import api.bot.Suspendable.naturalDecisionDelay
 import api.bot.script.BotHerbFarmer
 import api.bot.script.InventoryBotScript
@@ -330,7 +331,7 @@ class FarmingBotScript(
      * Healthy protected flowers and checked standing trees still do not create work merely to justify shopping.
      */
     private fun preparationForCurrent(): List<Item>? {
-        if (location == HopsPatchLocation.ENTRANA && Entrana.isCarryingForbidden(bot)) return null
+        if (location == HopsPatchLocation.ENTRANA && DramenStaff.carriesOtherForbidden(bot)) return null
         val patch = patch
         val crop = selectedCrop()
         val supplies = when {
@@ -587,7 +588,7 @@ class FarmingBotScript(
     /**
      * Requires useful work and owned mandatory supplies before selecting or resuming this visit.
      */
-    fun isEligible(): Boolean = (location != HopsPatchLocation.ENTRANA || !Entrana.isCarryingForbidden(bot)) &&
+    fun isEligible(): Boolean = (location != HopsPatchLocation.ENTRANA || !DramenStaff.carriesOtherForbidden(bot)) &&
         (!needsGloves() || bot.equipment[Equipment.HANDS] != null || harvestGloves() != null) &&
         nextWork()?.supplies?.all(::owns) == true
 
@@ -695,7 +696,8 @@ class FarmingBotScript(
     }
 
     override suspend fun travelToWorkZone(zone: SubZone, bank: BankAccess): Boolean =
-        (location != HopsPatchLocation.ENTRANA || !Entrana.isCarryingForbidden(bot)) && super.travelToWorkZone(zone, bank)
+        (location != HopsPatchLocation.ENTRANA ||
+            DramenStaff.bank(bot, handler) && !Entrana.isCarryingForbidden(bot)) && super.travelToWorkZone(zone, bank)
 
     override fun withdraw(): List<Item> = productionWithdraw(visitSupplies(), requestMissing = false)
     override fun bankWithdraw(): List<Item> = if (selectSuppliedVisit()) visitSupplies() else emptyList<Item>().also { stop() }

@@ -9,6 +9,7 @@ import com.google.common.collect.HashMultimap
 import engine.bot.gear.BotGearSelector.ALL_GEAR
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import game.combat.npcHooks.scurrius.RatBoneWeapons
+import game.content.fairyRings.FairyRings
 import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.WeaponDefinition
@@ -48,11 +49,12 @@ object BotGearSelector {
      * the union of their purposes and the highest declared priority, including the generic melee and PK fallback.
      *
      * The [RatBoneWeapons] are left out. They look like good weapons, but bots can neither buy them nor fight anything but
-     * rats with them, and older versions of the cache do not have them.
+     * rats with them, and older versions of the cache do not have them. So is the Dramen staff, which every bot owns for
+     * the fairy rings and never fights with.
      */
     val ALL_GEAR = lazyVal {
         val map = ArrayListMultimap.create<Int, BotGearItem>()
-        EquipmentDefinition.ALL.filter { it.id() !in RatBoneWeapons.WEAPONS }.forEach {
+        EquipmentDefinition.ALL.filter { it.id() !in RatBoneWeapons.WEAPONS && it.id() != FairyRings.DRAMEN_STAFF }.forEach {
             map.put(it.index, BotGearItem(it.index, it.id(), setOf(BotGearPurpose.MELEE, BotGearPurpose.PKING), 0))
         }
         for (set in BotGearSet.entries) {
