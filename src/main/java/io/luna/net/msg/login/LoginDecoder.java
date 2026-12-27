@@ -211,7 +211,10 @@ public final class LoginDecoder extends ProgressiveMessageDecoder<LoginDecoder.D
 
             int memoryVersion = in.readUnsignedByte();
 
-            for (int i = 0; i < 9; i++) {
+            // Nine numbers for checksums of the client's cache, which are not checked. luna-client puts the number of
+            // widgets of its cache into the first, and leaves the others 0.
+            int clientWidgets = in.readInt();
+            for (int i = 1; i < 9; i++) {
                 in.readInt();
             }
 
@@ -259,7 +262,8 @@ public final class LoginDecoder extends ProgressiveMessageDecoder<LoginDecoder.D
                 }
 
                 return new LoginRequestMessage(username,
-                        password, encryptor, decryptor, ctx.channel().pipeline(), memoryVersion == 1, reconnecting);
+                        password, encryptor, decryptor, ctx.channel().pipeline(), memoryVersion == 1, reconnecting,
+                        clientWidgets);
             } finally {
                 rsaBuffer.release();
             }

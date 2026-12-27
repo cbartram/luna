@@ -106,7 +106,7 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
      * Begins an offer in [slot]. A buy offer asks for its item at once.
      */
     fun setUp(slot: Int, type: OfferType) {
-        if (!session.isOpen) return
+        if (!session.isOpen || takesNone()) return
         begin(slot, type)
         if (type == OfferType.BUY) askItem()
     }
@@ -115,7 +115,7 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
      * Sets up an offer with everything filled in.
      */
     fun fill(slot: Int, type: OfferType, itemId: Int, price: Int, quantity: Int) {
-        if (!session.isOpen) return
+        if (!session.isOpen || takesNone()) return
         begin(slot, type)
         session.itemId = itemId
         session.quantity = quantity
@@ -157,6 +157,7 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
             else -> refusalOf(base)
         }
         if (refusal != null) return tell(refusal)
+        if (takesNone()) return
         val slot = session.slot?.takeIf { mode == Mode.SETUP } ?: screen.freeSlot()
             ?: return tell(ExchangeRefusal.NO_FREE_SLOT)
         begin(slot, OfferType.SELL)
@@ -562,6 +563,13 @@ class ExchangeOfferDetail(private val screen: ExchangeOffersInterface) {
 
     private fun tell(refusal: ExchangeRefusal) {
         player.sendMessage(refusal.message)
+    }
+
+    /** If no new offers are taken, in which case the player is told and nothing is set up. */
+    private fun takesNone(): Boolean {
+        if (session.takesOffers) return false
+        tell(ExchangeRefusal.CLOSED)
+        return true
     }
 
     private fun id(name: String) = ImportedWidgets.id("$SCREEN.$name")

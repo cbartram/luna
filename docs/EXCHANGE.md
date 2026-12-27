@@ -1,0 +1,183 @@
+# The Grand Exchange
+
+The Grand Exchange is the market north west of Varrock's centre. You say what you want to buy or sell and at what price,
+and the server trades it with somebody else's offer when the two meet. The other side can be offline by then, and it can
+be a player or a bot.
+
+This page is about how it works here and how to run it. The screens and sprites are part of the game cache, so both
+server and client need cache `243-4.3.0` or newer, see [CACHE.md](CACHE.md).
+
+## Rules for players
+
+**Where.** Click "Exchange" on a clerk or on the booth in front of one to make offers, and "History" on a clerk for what
+you have traded. "Collect" on a banker, bank booth or bank chest opens the collection box, so you can fetch your goods at
+almost any bank. A few banks have no "Collect" option, because another option has its place. Their bankers or keepers
+may still offer it when you talk to them.
+
+**Offers.**
+
+* You have 8 offer slots.
+* What you offer is taken from you when you place the offer. A sell offer takes the items from your inventory, notes
+  included. A buy offer takes the coins from your inventory first and then from your bank.
+* A buy offer and a sell offer trade when the buyer pays at least what the seller asks. The price is that of the offer
+  that was there first, so the newer offer gets the better deal. A buyer gets the difference back.
+* Your own offers never trade with each other.
+* An offer can trade a part at a time. It stays until you abort it or until it is done, and it keeps its slot until you
+  have collected everything.
+* Selling below a tenth of the guide price asks you once more.
+* A trade changes the guide price of the item over time. An offer alone does not.
+
+**Limits and tax.**
+
+* You can buy only so many of an item in 4 hours, counted from the first one that you bought. The four doses of a potion
+  share one limit. Selling has no limit.
+* The sales tax of Old School (2 percent, paid by the seller) is off unless the server turns it on.
+
+**Bank PIN.** An account with a PIN has to enter it for every buy offer and every time it collects. Selling and aborting
+do not ask.
+
+**Where you cannot use it.** In the Wilderness, in a duel, in a trade, in a minigame or any other special area, or while
+logging out.
+
+**Being away.** After 7 days logged out your offers stop trading. They keep their place and go on when you log in. When
+you log in you are told about offers that have finished.
+
+**Old client.** A client whose cache has no exchange screens is told to update. Nothing opens for it.
+
+Only tradeable items on the list can be offered. Charged weapons have to be uncharged first, and items that carry their
+own data cannot be offered.
+
+## Rules for bots
+
+Bots use the same desks and the same rules as players.
+
+* They sell what they have no use for, and they buy things that they are looking for. An open offer is only a hope: a
+  bot goes on buying the same thing in shops, and ends the offer once it has the goods.
+* Merchant bots buy stock of their trade on the exchange and sell it in the markets.
+* A bot prices around the guide price. An offer that does not trade for about an hour is moved closer to the other side,
+  within limits, and ended in the end.
+* Bots collect at every bank that they visit.
+* At least a tenth of its coins, and at least 1,000, never go into a buy offer of a bot. A bot also keeps what it needs
+  for its plans.
+
+## Settings
+
+All are in the `exchange` section of `data/luna.jsonc`, and a change counts from the next start. Each one can be set from
+outside with `LUNA_EXCHANGE_` and its name in upper case, such as `LUNA_EXCHANGE_ENABLED=false`.
+
+| Setting | Shipped | What it does | Good values |
+| --- | --- | --- | --- |
+| `enabled` | `true` | If new offers can be placed | `false` to close it, see below |
+| `slots` | 8 | Offers one account can have at once | 8, as in Old School |
+| `offline_pause_days` | 7 | Days logged out after which an account's offers wait. At least 1 | 7 to 30 |
+| `tax_enabled` | `false` | If sellers pay the sales tax. The coins leave the game | `true` if you want a coin sink |
+| `tax_percent` | 2 | The tax, 0 to 99, rounded down and at most 5,000,000 coins for each item | 2 |
+| `buy_limit_multiplier` | 1.0 | Multiplies every 4 hour buy limit | 1.0. Higher for a small world |
+| `bot_share` | 0.5 | 0 to 1. How much of the bots' market trips go to the exchange. 0 keeps bots away | 0.5 |
+| `bot_min_offer` | 100 | What a lot has to be worth for a bot to offer it. At least 1 | 100 |
+| `bot_min_bid` | 25 | What a buy offer of a bot has to be worth. At least 1 | 25 |
+| `bot_buy_share` | 0.5 | 0 to 1. The part of its coins a bot can have in buy offers. 0 means no bot buys | 0.5 |
+| `bot_price_step` | 5 | 1 to 20. About how many percent a bot moves a price that does not trade | 5 |
+| `bot_price_wait_minutes` | 60 | Minutes without a trade after which a bot moves the price. At least 1 | 60 |
+
+Without the whole `exchange` section, or without `enabled` in it, the exchange is closed.
+
+A wrong value stops the server with a message that names the setting. If the exchange is off and has nothing on the
+disk, the server starts without an exchange and logs the message instead.
+
+## Commands for developers
+
+Slots count from 1. These need developer rights.
+
+| Command | What it does |
+| --- | --- |
+| `::geplace <buy\|sell> <item id> <quantity> <price> [slot]` | Places an offer of your own |
+| `::geabort <slot>` | Aborts one |
+| `::gecollect <slot> [bank] [items]` | Collects from one, into the bank or as items instead of notes |
+| `::geoffers` | Lists your offers |
+| `::gebot <bot_name> <buy\|sell> <item id> <quantity> <price>` | Makes a bot do it now. Also `abort <slot>`, `collect` and `bank [x y]`. Underscores stand for spaces |
+
+## Files
+
+Everything is under `data/` (in Docker on the `/var/lib/luna` volume), so it stays when the image changes.
+
+| File | What it holds |
+| --- | --- |
+| `data/game/exchange/log.jsonl` | One line for every change to an offer, numbered |
+| `data/game/exchange/state.json` | All offers, buy limits and histories at one moment. It is written every 10,000 changes and at start and stop, and then the log begins anew |
+| `data/game/save_recovery.json` | Player saves and exchange changes that were written together and are not yet in their own files |
+| `data/game/def/items/exchange.jsonc` | The items that can be traded, with their buy limits. Part of the image |
+
+Items and coins that wait in offers are only in `data/game/exchange`, not in any player save. The files are missing until
+there is something to keep.
+
+## Backup and going back
+
+Stop the server, then copy the whole `data` folder, or the whole Docker volume. The exchange, the player saves, the bot
+saves and `save_recovery.json` belong to one moment. **Never restore one of them without the others**, or items and coins
+appear twice or are lost. A copy taken while the server runs can be out of step between the files.
+
+With `game.serializer` set to `SqlGameSerializer`, the player and bot saves are in the database and not under `data`, so
+a copy of `data` alone is not enough. Stop the server, then copy `data` and dump the database, both before the server
+runs again, and always restore both from that same moment. If only one side is restored:
+
+| What is older | What happens |
+| --- | --- |
+| The database, while `data/game/exchange` is newer | Items and coins that were put into offers since the backup are in the saves again and in the offers too. What was collected since then is gone from the saves and from the offers |
+| `data/game/exchange`, while the database is newer | Items and coins that were put into offers since the backup are in neither. What was collected since then is in the saves and waits in the offers again |
+
+`data/game/save_recovery.json` belongs to the `data` side. At start the server writes the saves in it over those in the
+database, so an old copy of the file takes those accounts back.
+
+Before you go back to an older server version:
+
+1. Start the newer version once and stop it cleanly. While `save_recovery.json` holds changes of the exchange, an older
+   server refuses to start instead of dropping them.
+2. Close the exchange rather than go back, if that solves your problem (see below).
+3. A version from before the exchange ignores `data/game/exchange`. What is in offers stays there, out of reach until a
+   newer version runs again. Nothing is deleted.
+4. A version that is older than the format of the files refuses to start.
+
+## After a crash
+
+Start the server again. It reads `state.json`, then the log, then the changes in `save_recovery.json`. A last line of the
+log that was cut off is dropped, and nothing that could already have been collected is lost. Bots go back to where they
+were saved last, together with what the exchange did since, as they do without the exchange.
+
+While the disk fails or is too slow, the exchange says that it is not available and changes nothing. It tries again by
+itself.
+
+If the server refuses to start with `Could not read ... of the Grand Exchange`, the files are damaged or do not belong
+together. Do not delete or edit lines. Put back the latest backup of the whole `data` folder, and keep a copy of the
+damaged one.
+
+## Add an item
+
+1. The item has to be tradeable in `data/game/def/items.jsonc` (and in `data/dumps/items.json`).
+2. Run `python -I data/tools/exchange/items.py`. It writes `exchange.jsonc` from the list of the Old School wiki, with
+   buy limits, so do not edit that file by hand. An item that the wiki does not list does not get in. Items from a newer
+   cache are found by their number in `data/tools/maps/items.txt`. The four doses of a potion go into `POTIONS`, and a
+   tax free item into `TAX_FREE` in the tool.
+3. Read what the tool prints and check the difference with `git diff`.
+4. The search of the client reads its list from the cache, so build and publish a new cache version, see
+   [CACHE.md](CACHE.md). Until then the server takes the item, but buyers cannot search for it.
+
+## Close it again
+
+Set `LUNA_EXCHANGE_ENABLED=false` on the server (or `"enabled": false` in `data/luna.jsonc`) and restart. No new image is
+needed for the variable.
+
+* Nobody can place a new offer, neither players nor bots. Choosing to buy or to sell only says so.
+* A player who still has offers can open the screens at the clerks, booths and banks as before, abort them and collect.
+  A player without offers is told that the exchange is not open.
+* Offers that are already there can still trade with each other, for example when an account that was away logs in.
+* Bots leave their offers alone and stay away. What is theirs stays in the offers until you open the exchange again.
+  Until then they do not count on it, and get what they need elsewhere.
+
+## Where to look
+
+The [dashboard](DASHBOARD.md) has to be on (`LUNA_DASHBOARD_ENABLED`). `#/economy` shows the last 24 hours or 7 days of
+the exchange and of trades by hand. `#/item?id=<id>` shows the offers, prices and traders of one item, and
+`#/bot/<username>` the offers and profit of one bot. It keeps these records for 7 days, in `data/dashboard/history`.
+
+The server log has the warnings and errors of the exchange. Search it for `Grand Exchange`.

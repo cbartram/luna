@@ -10,8 +10,11 @@ import io.luna.util.parser.impl.ImportedWidgets
  * front of one, and "Collect" on a banker, bank booth or bank chest. The screens open from here.
  *
  * The exchange is open while `exchange.enabled` is on and the cache has its screens. Otherwise every click says that it is
- * not. The collection box needs only its own screen. The history needs its screen as well as those of the offers, and
- * with a cache that lacks it says that it is not open.
+ * not. A player who still has offers keeps the screens while the setting is off, to abort them and to collect what is
+ * theirs, and the exchange refuses every new offer. The collection box needs only its own screen. The history needs its
+ * screen as well as those of the offers, and with a cache that lacks it says that it is not open.
+ *
+ * A player whose client has an older cache cannot draw the screens, so nothing is opened and they are told to update.
  *
  * A clerk says it in a dialogue. A booth has nobody to say it, so it goes to the chatbox.
  *
@@ -25,6 +28,11 @@ object ExchangeDesk {
     const val NOT_OPEN = "The Grand Exchange is not open yet."
 
     /**
+     * What a click answers a player whose client is too old to draw the screen.
+     */
+    const val OLD_CLIENT = "Please update your game client to use the Grand Exchange."
+
+    /**
      * What a banker is asked for the collection box.
      */
     const val COLLECT_OPTION = "I'd like to collect items from the Grand Exchange."
@@ -33,21 +41,23 @@ object ExchangeDesk {
      * If the offers can be opened for this player.
      */
     fun isAvailable(plr: Player): Boolean =
-        plr.world?.exchange?.isEnabled == true && ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) &&
+        serves(plr) && ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) &&
             ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS)
 
     /**
      * Opens the offers, asked from the [clerk] with this NPC number, or from a booth.
      */
     fun exchange(plr: Player, clerk: Int? = null) {
-        if (!open(plr)) answer(plr, clerk, NOT_OPEN)
+        if (!open(plr)) answer(plr, clerk, if (isAvailable(plr)) OLD_CLIENT else NOT_OPEN)
     }
 
     /**
      * Opens the eight offer slots in a new session, if the exchange is open.
      */
     fun open(plr: Player): Boolean {
-        if (!isAvailable(plr)) return false
+        if (!isAvailable(plr) || !canDraw(plr, ExchangeOffersInterface.SCREEN, ExchangeOffersInterface.ITEMS)) {
+            return false
+        }
         val session = plr.world.exchange!!.open(plr)
         plr.overlays.open(ExchangeOffersInterface(session))
         return true
@@ -59,8 +69,13 @@ object ExchangeDesk {
     fun history(plr: Player, clerk: Int? = null) {
         when {
             !isAvailable(plr) -> answer(plr, clerk, NOT_OPEN)
+            !canDraw(plr, ExchangeOffersInterface.SCREEN, ExchangeOffersInterface.ITEMS) ->
+                answer(plr, clerk, OLD_CLIENT)
+
             !ImportedWidgets.isInCache(ExchangeHistoryInterface.SCREEN) ->
                 answer(plr, clerk, ExchangeOfferScreen.NOT_READY)
+
+            !canDraw(plr, ExchangeHistoryInterface.SCREEN) -> answer(plr, clerk, OLD_CLIENT)
 
             else -> plr.overlays.open(ExchangeHistoryInterface(plr))
         }
@@ -70,7 +85,7 @@ object ExchangeDesk {
      * If the collection box can be opened for this player.
      */
     fun hasCollectionBox(plr: Player): Boolean =
-        plr.world?.exchange?.isEnabled == true && ImportedWidgets.isInCache(CollectionBoxInterface.SCREEN)
+        serves(plr) && ImportedWidgets.isInCache(CollectionBoxInterface.SCREEN)
 
     /**
      * Opens the collection box in a new session that only collects. An account with a Bank PIN that has not been entered
@@ -79,6 +94,10 @@ object ExchangeDesk {
     fun collect(plr: Player) {
         if (!hasCollectionBox(plr)) {
             plr.sendMessage(NOT_OPEN)
+            return
+        }
+        if (!canDraw(plr, CollectionBoxInterface.SCREEN)) {
+            plr.sendMessage(OLD_CLIENT)
             return
         }
         if (!plr.bank.passesOpenCheck()) {
@@ -107,6 +126,15 @@ object ExchangeDesk {
     fun afterPin(plr: Player, then: (Player) -> Unit) {
         plr.overlays.getOverlay(PinEntryInterface::class.java)?.then = then
     }
+
+    /** If there is an exchange for this player: one that takes new offers, or one that still holds offers of theirs. */
+    private fun serves(plr: Player): Boolean {
+        val service = plr.world?.exchange ?: return false
+        return service.isEnabled || service.offersOf(plr.username).isNotEmpty()
+    }
+
+    private fun canDraw(plr: Player, vararg screens: String) =
+        screens.none { plr.lacksWidgets(ImportedWidgets.countFor(it)) }
 
     private fun answer(plr: Player, clerk: Int?, text: String) {
         if (clerk == null) {

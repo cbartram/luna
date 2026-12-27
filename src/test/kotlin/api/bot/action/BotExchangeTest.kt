@@ -240,7 +240,7 @@ internal class BotExchangeTest {
     }
 
     @Test
-    fun offersStillCountWhileTheExchangeTakesNoNewOnes() = withScreens {
+    fun nothingIsOnItsWayWhileTheExchangeTakesNoNewOffers() = withScreens {
         val bot = bot()
         place(bot, OfferType.BUY, 100, 10)
         server.service.isEnabled = false
@@ -249,8 +249,15 @@ internal class BotExchangeTest {
 
         server.service.isEnabled = true
         fill(100)
+        assertEquals(100, bot.incomingAmount(LOGS))
         server.service.isEnabled = false
 
+        // The goods wait, and the bot restocks as if it had none coming. They are still its own.
+        assertEquals(0, bot.incomingAmount(LOGS))
+        assertEquals(150, BotExchangeStock.lower(bot, LOGS, 150))
+        assertEquals(100, bot.heldAmount(LOGS))
+
+        server.service.isEnabled = true
         assertEquals(100, bot.incomingAmount(LOGS))
     }
 

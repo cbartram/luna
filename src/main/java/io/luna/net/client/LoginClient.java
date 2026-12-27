@@ -78,6 +78,7 @@ public class LoginClient extends Client<LoginRequestMessage> {
             var player = new Player(context,
                     new PlayerCredentials(username, password));
             player.setLowMemory(msg.isLowMemory());
+            player.setClientWidgets(msg.getClientWidgets());
             loginService.submit(username, new LoginRequest(player, this, msg));
         }
     }
@@ -177,6 +178,8 @@ public class LoginClient extends Client<LoginRequestMessage> {
                 sendLoginResponse(player, LoginResponse.ACCOUNT_ONLINE);
                 return false;
             }
+            // The new connection may be of another client than the one that was lost.
+            player.setClientWidgets(message.getClientWidgets());
 
             var response = new LoginResponseMessage(LoginResponse.NORMAL, player.getRights(), false);
             channel.eventLoop().execute(() -> finishLoginTransition(gameClient, response, message, true));

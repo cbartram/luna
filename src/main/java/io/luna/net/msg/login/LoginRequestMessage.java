@@ -35,6 +35,11 @@ public final class LoginRequestMessage {
      */
     private final ChannelPipeline pipeline;
 
+    /**
+     * How many widgets the client's cache has.
+     */
+    private final int clientWidgets;
+
     private final boolean lowMemory;
     private final boolean reconnecting;
 
@@ -65,6 +70,15 @@ public final class LoginRequestMessage {
      */
     public LoginRequestMessage(String username, String password, IsaacCipher encryptor, IsaacCipher decryptor,
                                ChannelPipeline pipeline, boolean lowMemory, boolean reconnecting) {
+        this(username, password, encryptor, decryptor, pipeline, lowMemory, reconnecting, 0);
+    }
+
+    /**
+     * Creates a login request of a client that says how many widgets its cache has.
+     */
+    public LoginRequestMessage(String username, String password, IsaacCipher encryptor, IsaacCipher decryptor,
+                               ChannelPipeline pipeline, boolean lowMemory, boolean reconnecting, int clientWidgets) {
+        this.clientWidgets = clientWidgets;
         this.username = username;
         this.password = password;
         this.encryptor = encryptor;
@@ -72,6 +86,13 @@ public final class LoginRequestMessage {
         this.pipeline = pipeline;
         this.lowMemory = lowMemory;
         this.reconnecting = reconnecting;
+    }
+
+    /**
+     * @return How many widgets the client's cache has, 0 if it does not say.
+     */
+    public int getClientWidgets() {
+        return clientWidgets;
     }
 
     public boolean isLowMemory() {

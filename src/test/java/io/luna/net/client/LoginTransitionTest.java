@@ -1,10 +1,12 @@
 package io.luna.net.client;
 
 import io.luna.LunaContext;
+import io.luna.game.LoginService;
 import io.luna.game.LogoutService;
 import io.luna.game.model.World;
 import io.luna.game.model.mob.Player;
 import io.luna.game.model.mob.PlayerRights;
+import io.luna.game.model.mob.bot.Bot;
 import io.luna.game.persistence.PlayerData;
 import io.luna.net.codec.ByteMessage;
 import io.luna.net.codec.IsaacCipher;
@@ -37,6 +39,7 @@ import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.util.ReferenceCountUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.mockito.MockedConstruction;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -176,6 +179,71 @@ final class LoginTransitionTest {
             assertEquals("tester", request.getUsername());
             assertEquals("password", request.getPassword());
         }
+    }
+
+    @Test
+    void readsTheNumberOfWidgetsThatTheClientSaysItHas() throws Exception {
+        for (int widgets : new int[]{0, 19_667}) {
+            try (Fixture fixture = new Fixture()) {
+                fixture.clientWidgets = widgets;
+
+                assertEquals(widgets, fixture.authenticate(false).getClientWidgets());
+            }
+        }
+    }
+
+    @Test
+    void aFreshLoginGivesThePlayerTheWidgetsOfItsClient() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            when(fixture.world.getLoginService()).thenReturn(mock(LoginService.class));
+            fixture.clientWidgets = 19_667;
+            LoginRequestMessage request = fixture.authenticate(false);
+
+            try (MockedConstruction<Player> players = mockConstruction(Player.class,
+                    (player, context) -> keepsWidgets(player))) {
+                ((LoginClient) fixture.channel.attr(Client.KEY).get()).onMessageReceived(request);
+
+                Player player = players.constructed().get(0);
+                assertFalse(player.lacksWidgets(19_667));
+                assertTrue(player.lacksWidgets(19_668));
+            }
+        }
+    }
+
+    @Test
+    void onlyAnAttachedReconnectTakesTheWidgetsOfTheNewClient() throws Exception {
+        for (int round = 0; round < 4; round++) {
+            boolean attached = round % 2 == 1;
+            // An ordinary player, and a developer account, which is a Bot with a client.
+            boolean developer = round >= 2;
+            try (Fixture fixture = new Fixture()) {
+                Player player = fixture.player;
+                if (developer) {
+                    player = mock(Bot.class);
+                    when(((Bot) player).isConnectedPlayer()).thenReturn(true);
+                    when(player.getRights()).thenReturn(PlayerRights.DEVELOPER);
+                }
+                fixture.clientWidgets = 19_667;
+                LoginRequestMessage request = fixture.authenticate(false, "tester", "password", true);
+                keepsWidgets(player);
+                player.setClientWidgets(18_786);
+                when(fixture.logout.attachReconnect(any(), any())).thenReturn(attached);
+                LoginClient login = (LoginClient) fixture.channel.attr(Client.KEY).get();
+
+                assertEquals(attached, login.sendReconnectResponse(
+                        new LogoutService.ReconnectTarget(player, null, null, null, 0, null), request));
+                fixture.channel.runPendingTasks();
+
+                assertEquals(!attached, player.lacksWidgets(19_667));
+                assertFalse(player.lacksWidgets(18_786));
+            }
+        }
+    }
+
+    /** Lets a mocked player keep the number of widgets that it is given. */
+    private static void keepsWidgets(Player player) {
+        doCallRealMethod().when(player).setClientWidgets(anyInt());
+        doCallRealMethod().when(player).lacksWidgets(anyInt());
     }
 
     @Test
@@ -415,6 +483,7 @@ final class LoginTransitionTest {
      * @author lare96
      */
     private static final class Fixture implements AutoCloseable {
+        private int clientWidgets;
         private final LunaContext context = mock(LunaContext.class);
         private final World world = mock(World.class);
         private final LogoutService logout = mock(LogoutService.class);
@@ -501,6 +570,8 @@ final class LoginTransitionTest {
             serverCipher = new IsaacCipher(seed);
 
             ByteBuf request = loginPacket(serverHalf, username, password);
+            // The first of the nine numbers behind the header.
+            request.setInt(6, clientWidgets);
             if (reconnecting) {
                 request.setByte(0, 18);
             }

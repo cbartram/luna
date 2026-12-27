@@ -113,6 +113,7 @@ On Windows, `./gradlew` works in PowerShell and Git Bash. In the classic Command
 | --- | --- |
 | [Getting started](docs/GETTING_STARTED.md) | Every way to run the server and client, common settings, playing with friends, and troubleshooting |
 | [Development](docs/DEVELOPMENT.md) | IDE setup, everyday commands, project layout, your first plugin, and tests |
+| [Grand Exchange](docs/EXCHANGE.md) | The rules of the market, its settings and files, backups, and closing it again |
 | [Bot dashboard](docs/DASHBOARD.md) | Turning on the web page that shows what the bots are doing, signing in, and its routes |
 | [Game cache](docs/CACHE.md) | What the server and the client need the cache for, its versions, and publishing a new one |
 | [Docker](docker/README.md) | The image, its data volume, settings, and upgrades |

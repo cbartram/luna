@@ -14,7 +14,7 @@ import io.luna.game.model.mob.Player
  */
 enum class ExchangeRefusal(val message: String) {
     SESSION_ENDED("You are no longer using the Grand Exchange."),
-    CLOSED("The Grand Exchange is not open yet."),
+    CLOSED("The Grand Exchange takes no new offers at the moment."),
     UNAVAILABLE("The Grand Exchange is not available right now. Please try again in a moment."),
     ACCOUNT("You can't use the Grand Exchange."),
     LOGGING_OUT("You can't use the Grand Exchange while logging out."),
@@ -137,6 +137,10 @@ class ExchangeSession internal constructor(private val service: ExchangeService,
     /** If requests can still be made. */
     val isOpen: Boolean
         get() = !ended && player.state == EntityState.ACTIVE && player.health > 0 && player.position == position
+
+    /** If a new offer can be placed at all, which the settings decide. */
+    val takesOffers: Boolean
+        get() = service.isEnabled
 
     /**
      * Starts setting up an offer, without an item, quantity or price.

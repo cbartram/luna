@@ -77,6 +77,7 @@ class ExchangeClicksTest {
             `when`(npc.id).thenReturn(id)
             for (type in listOf(NpcFirstClickEvent::class, NpcSecondClickEvent::class, NpcThirdClickEvent::class)) {
                 val plr = mock(Player::class.java, RETURNS_DEEP_STUBS)
+                `when`(plr.username).thenReturn("alice")
                 val event = when (type) {
                     NpcFirstClickEvent::class -> NpcFirstClickEvent(plr, npc)
                     NpcSecondClickEvent::class -> NpcSecondClickEvent(plr, npc)

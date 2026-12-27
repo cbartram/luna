@@ -36,8 +36,8 @@ FIRST_ID = 18_786
 LAST_ID = 19_999
 # The ids from here on are for screens that fix their first number. The others are numbered below.
 FIXED_FROM = 19_900
-# The largest file that the client reads from its cache, `FileStore` in its client.java.
-MOST_BYTES = 600_000
+# The largest file that the client reads from its cache, `FileStore.MOST_BYTES` in luna-client.
+MOST_BYTES = 2_000_000
 CONFIG, INTERFACES, MEDIA = 2, 3, 4
 # The colour that partly see-through pixels are blended onto: the middle tone of the window background.
 BACKGROUND = 0x494034

@@ -324,9 +324,14 @@ class PackTest(unittest.TestCase):
     def test_an_archive_past_the_limit_stops(self):
         # Random bytes do not compress.
         cache = FakeCache()
-        cache.files[4] = write_archive({name_hash("index.dat"): b"", name_hash("big.dat"): os.urandom(600_000)})
+        cache.files[4] = write_archive({name_hash("index.dat"): b"", name_hash("big.dat"): os.urandom(2_000_000)})
         with self.assertRaisesRegex(SystemExit, "too large"):
             pack.pack(cache, FakeNewer(), {}, [])
+
+    def test_an_archive_that_the_client_reads_is_written(self):
+        cache = FakeCache()
+        cache.files[4] = write_archive({name_hash("index.dat"): b"", name_hash("big.dat"): os.urandom(700_000)})
+        self.assertGreater(pack.pack(cache, FakeNewer(), {}, [])[4], 700_000)
 
     def test_partly_see_through_pixels_are_blended(self):
         self.assertEqual(0x800000, sprites.blend(0xff0000, 128, 0x000000))

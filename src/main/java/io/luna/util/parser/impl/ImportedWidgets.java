@@ -8,6 +8,7 @@ import io.luna.util.GsonUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -75,6 +76,15 @@ public final class ImportedWidgets {
         Set<Integer> wanted = screenOf(name, NUMBERS);
         return isComplete(wanted, WidgetDefinition.ALL.lookupAll(definition -> wanted.contains(definition.id()))
                 .stream().map(WidgetDefinition::id).collect(Collectors.toSet()));
+    }
+
+    /**
+     * Returns how many widgets a cache needs to hold the whole screen that {@code name} belongs to. A client whose cache
+     * has fewer cannot draw it.
+     */
+    public static int countFor(String name) {
+        id(name);
+        return Collections.max(screenOf(name, NUMBERS)) + 1;
     }
 
     /**

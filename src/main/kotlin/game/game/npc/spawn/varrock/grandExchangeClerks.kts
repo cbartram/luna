@@ -15,8 +15,13 @@ fun talk(plr: Player, clerk: Int) {
             .random()).open()
         return
     }
+    val greeting = if (plr.world.exchange?.isEnabled == false) {
+        "We take no new offers at the moment, but you can still abort yours and collect what is yours."
+    } else {
+        "Welcome to the Grand Exchange. Would you like to set up an offer?"
+    }
     plr.newDialogue()
-        .npc(clerk, "Welcome to the Grand Exchange. Would you like to set up an offer?")
+        .npc(clerk, greeting)
         .options("How does the Grand Exchange work?", { explain(it, clerk) },
                  "I'd like to set up trade offers please.", {
                      it.overlays.closeWindows()

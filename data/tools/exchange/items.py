@@ -1,7 +1,8 @@
 """Writes the list of items that may be traded on the Grand Exchange, with their buy limits.
 
 The list is the one the Old School wiki publishes for the exchange, narrowed to the items that data/dumps/items.json
-knows. The download names no shared buy limits and no tax exempt goods, so both are written by hand below.
+knows. Items that Luna takes from a newer cache have other ids than on the wiki, which data/tools/maps/items.txt pairs
+up. The download names no shared buy limits and no tax exempt goods, so both are written by hand below.
 
     python -I data/tools/exchange/items.py
 
@@ -24,6 +25,10 @@ USER_AGENT = "exchange-item-list/1.0"
 ROOT = Path(__file__).resolve().parents[3]
 DUMP = ROOT / "data" / "dumps" / "items.json"
 OUTPUT = ROOT / "data" / "game" / "def" / "items" / "exchange.jsonc"
+# The items of the newer cache that Luna has, in the order of their ids.
+IMPORTED = ROOT / "data" / "tools" / "maps" / "items.txt"
+# The id of the first of them. Every id before it is the same in Luna and on the wiki.
+FIRST_IMPORTED = 7956
 
 # A download with fewer items than this is cut short or has another shape, and leaves the list as it is.
 MINIMUM_ITEMS = 1900
@@ -53,8 +58,10 @@ POTIONS = {
     "Restore potion": (2430, 127, 129, 131),
     "Saradomin brew": (6685, 6687, 6689, 6691),
     "Serum 207": (3408, 3410, 3412, 3414),
+    "Stamina potion": (7985, 7987, 7989, 7991),
     "Strength potion": (113, 115, 117, 119),
     "Super attack": (2436, 145, 147, 149),
+    "Super combat potion": (7993, 7995, 7997, 7999),
     "Super defence": (2442, 163, 165, 167),
     "Super energy": (3016, 3018, 3020, 3022),
     "Super restore": (3024, 3026, 3028, 3030),
@@ -98,6 +105,11 @@ TAX_FREE = {
     # Teleport items
     3853: "Games necklace(8)",
     2552: "Ring of dueling(8)",
+    7979: "Varrock teleport (tablet)",
+    7980: "Lumbridge teleport (tablet)",
+    7981: "Falador teleport (tablet)",
+    7982: "Camelot teleport (tablet)",
+    7983: "Ardougne teleport (tablet)",
     # Tools
     1755: "Chisel",
     5325: "Gardening trowel",
@@ -119,6 +131,19 @@ def download():
     request = urllib.request.Request(MAPPING_URL, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as response:
         return {int(item["id"]): item for item in json.load(response)}
+
+
+def imported_ids():
+    """Returns the id in the newer cache of every item that Luna takes from it, keyed by its id in Luna."""
+    lines = (line.split("#")[0].strip() for line in IMPORTED.read_text(encoding="utf-8").splitlines())
+    return {FIRST_IMPORTED + index: int(line) for index, line in enumerate(line for line in lines if line)}
+
+
+def by_luna_id(listed):
+    """Returns the wiki's items keyed by the id that Luna has for them."""
+    ours = {item_id: item for item_id, item in listed.items() if item_id < FIRST_IMPORTED}
+    ours.update({item_id: listed[newer] for item_id, newer in imported_ids().items() if newer in listed})
+    return ours
 
 
 def known_items():
@@ -166,7 +191,7 @@ def potion_groups(listed):
 
 
 def main():
-    listed = download()
+    listed = by_luna_id(download())
     known = known_items()
     groups = potion_groups(listed)
     for item_id, name in TAX_FREE.items():

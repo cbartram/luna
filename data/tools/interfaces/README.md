@@ -112,7 +112,7 @@ Screens are numbered from 18786 to 19899. A test screen fixes its `first` number
 none of theirs. The client's own drawn buttons begin at 20001.
 
 The packer stops when a name or a number is used twice, when a range is full, when the file does not fit the screens, and
-when the interface or the sprite archive grows past the 600,000 bytes that the client reads. While no released client has
+when the interface or the sprite archive grows past the 2,000,000 bytes that the client reads. While no released client has
 the screens, which is until 243-4.3.0 is published, `--renumber` numbers everything anew. `--known` reads another file.
 
 `imported_widgets.json` belongs to the screens: commit it with them. `test_pack.py` fails while it is behind them.
