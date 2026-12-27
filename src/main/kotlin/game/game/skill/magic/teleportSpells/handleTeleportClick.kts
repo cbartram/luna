@@ -14,11 +14,6 @@ import io.luna.util.StringUtils
 val generalEventSpells = setOf(TeleportSpell.VARROCK, TeleportSpell.LUMBRIDGE, TeleportSpell.FALADOR,
     TeleportSpell.CAMELOT, TeleportSpell.ARDOUGNE, TeleportSpell.WATCHTOWER)
 
-/**
- * How far from a spell's destination the player may land.
- */
-val LANDING_RADIUS = 2
-
 button(HomeTeleport.BUTTON) {
     if (plr.teleportDelay.ready(2)) {
         HomeTeleport.cast(plr)
@@ -36,7 +31,7 @@ for (spell in TeleportSpell.VALUES) {
             plr.submitAction(object : TeleportAction(plr,
                                                      spell.level,
                                                      spell.xp,
-                                                     findLandingTile(spell.destination, LANDING_RADIUS),
+                                                     findLandingTile(spell.destination, TeleportSpell.LANDING_RADIUS),
                                                      spell.style,
                                                      spell.requirements,
                                                      spellbook = spell.style.spellbook) {

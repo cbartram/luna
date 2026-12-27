@@ -190,6 +190,11 @@ enum class TeleportSpell(val level: Int,
     companion object {
 
         /**
+         * How far from a spell's destination the player may land.
+         */
+        const val LANDING_RADIUS = 2
+
+        /**
          * An immutable copy of [values].
          */
         val VALUES = ImmutableList.copyOf(values())
