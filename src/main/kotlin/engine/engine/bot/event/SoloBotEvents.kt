@@ -2,8 +2,6 @@ package engine.bot.event
 
 import api.bot.zone.SubZone
 import game.bot.scripts.BlastFurnaceBotScript
-import game.bot.scripts.BlastFurnaceCrew
-import game.bot.scripts.BlastFurnaceCrew.Role
 import game.bot.scripts.BrimhavenArenaBotScript
 import game.bot.scripts.FightCaveBotScript
 import game.bot.scripts.GnomeBallBotScript
@@ -12,7 +10,6 @@ import game.bot.scripts.RangingGuildBotScript
 import game.bot.scripts.skills.RoguesDenBotScript
 import game.bot.scripts.skills.SkullballBotScript
 import game.content.blastFurnace.BlastFurnace
-import game.content.blastFurnace.BlastFurnaceWorkAction
 import game.content.brimhavenArena.BrimhavenArena
 import game.content.fightCave.FightCave
 import game.content.fightCave.FightCaveController
@@ -35,7 +32,6 @@ import kotlin.time.Duration.Companion.minutes
  * @author lare96
  */
 internal object SoloBotEvents {
-    private val furnaceRoles = listOf(Role.SMELTER, Role.PEDALS, Role.PUMP, Role.STOVE, Role.REPAIR)
 
     val activities: List<BotEventActivity> = listOf(
         BotEventActivity(
@@ -91,15 +87,10 @@ internal object SoloBotEvents {
                     levels = mapOf(Skill.SMITHING to 70, Skill.STRENGTH to 60, Skill.FIREMAKING to 60,
                         Skill.AGILITY to 60, Skill.CRAFTING to 60, Skill.HITPOINTS to 70),
                     supplies = BlastFurnace.ingredients(BarType.STEEL).map { it.withAmount(it.amount * 8) } +
-                        listOf(Item(BlastFurnace.WATER), Item(BlastFurnace.SPADE), Item(BlastFurnace.HAMMER))
+                        listOf(Item(BlastFurnace.WATER))
                 )
             },
-            play = { bot, participant ->
-                val preferred = furnaceRoles.getOrElse(participant.index) { Role.SMELTER }
-                val role = if (preferred == Role.SMELTER || BlastFurnaceCrew.occupied(bot, preferred)) Role.SMELTER else preferred
-                BlastFurnaceBotScript(bot, BarType.STEEL, role = role)
-            },
-            leave = { bot -> bot.actions.first(BlastFurnaceWorkAction::class.java)?.interrupt() }
+            play = { bot, _ -> BlastFurnaceBotScript(bot, BarType.STEEL) }
         ),
         BotEventActivity(
             name = "Brimhaven Agility Arena",

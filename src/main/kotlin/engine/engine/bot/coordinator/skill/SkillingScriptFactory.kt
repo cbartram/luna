@@ -11,7 +11,6 @@ import api.bot.script.recentEscape
 import api.bot.zone.SubZone
 import api.predef.*
 
-import game.bot.scripts.BlastFurnaceBotScript
 import game.bot.scripts.skills.StarterLeatherBotScript
 
 import kotlin.time.Duration
@@ -102,9 +101,6 @@ abstract class SkillingScriptFactory(val skillId: Int) {
             val duration = getDuration(bot, skillId)
             return BotProductionPlanner.selectSmithing(bot, level, training, duration, allowBlastFurnace = true)
                 ?: VoidBotScript(bot)
-        }
-        if (skillId in setOf(SKILL_AGILITY, SKILL_FIREMAKING, SKILL_CRAFTING)) {
-            BlastFurnaceBotScript.select(bot, skillId, getDuration(bot, skillId).inWholeMilliseconds)?.let { return it }
         }
         if (skillId in setOf(SKILL_CRAFTING, SKILL_FLETCHING, SKILL_HERBLORE, SKILL_COOKING)) {
             if (skillId == SKILL_CRAFTING && training) {

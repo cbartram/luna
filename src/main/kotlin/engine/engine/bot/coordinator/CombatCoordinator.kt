@@ -31,7 +31,6 @@ import game.bot.scripts.NpcDropGatheringScript
 import game.bot.scripts.HerbloreSecondaryGathering
 import api.bot.boss.KalphiteQueenTrip
 import game.bot.scripts.BarrowsBotScript
-import game.bot.scripts.BlastFurnaceBotScript
 import game.bot.scripts.FightCaveBotScript
 import game.bot.scripts.PestControlBotScript
 import game.content.pestControl.PestControl
@@ -512,13 +511,6 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         BotGearProgression.activityErrand(bot)?.let {
             bot.scriptStack.push(it)
             return
-        }
-        if (training && BotCombatActionHandler.wantsToTrain(bot, SKILL_STRENGTH)) {
-            BlastFurnaceBotScript.select(bot, SKILL_STRENGTH, 45.minutes.inWholeMilliseconds)?.let {
-                it.trainingGoal = SKILL_STRENGTH
-                bot.scriptStack.push(it)
-                return
-            }
         }
         if (rand(0.25)) EquipmentDropJobs.ancientStaffCandidate(bot)?.let {
             bot.scriptStack.push(it)

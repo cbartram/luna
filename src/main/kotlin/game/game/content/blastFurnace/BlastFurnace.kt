@@ -25,12 +25,15 @@ import io.luna.game.model.`object`.ObjectType
 import java.util.WeakHashMap
 
 /**
- * Manual Blast Furnace with personal saved stock and shared player-operated machinery.
+ * Blast Furnace with personal saved stock, run by dwarf workers or by hand.
+ * A player with coins in their coffer pays [COFFER_PER_TICK] for each tick in the room: the dwarves then carry that
+ * player's ore up the belt and smelt it, whatever state the hand operated machinery is in. A player with an empty
+ * coffer runs the shared machinery, which the dwarves leave alone, so nobody smelts on another player's coins.
  * Cache identifiers and geometry come from Lost City's pinned 377 unpack and maps/m30_77.jm2.
  * No surviving gameplay script is present there: heat, fuel, wear, operating XP, and access timing below
- * are explicit reconstruction parameters. There are no later workers, coffer or basement bank chest.
- * The later OSRS Wiki manual-operation section corroborates level 30 Strength, Agility, Crafting and Firemaking,
- * and unboosted level 60 Smithing for free access; these checks are not established by cache assets alone.
+ * are explicit reconstruction parameters. The coffer rate, coal ratio and stock limits follow the Old School Wiki.
+ * Hand operation asks for level 30 Strength, Agility, Crafting and Firemaking, and unboosted level 60 Smithing
+ * gives free access to the furnace.
  * Jagex's 2006 manual ties the fee to putting ore on the belt and using the bar dispenser, so the sink, coke,
  * stove, pump, pedals and repairs are free. The same manual gives workers Smithing experience and says pedalling
  * slowly drains run energy; the helper XP follows the later wiki, while the helping window and the drain rate
@@ -47,6 +50,32 @@ object BlastFurnace {
      * Time left on paid access when the player is warned. A chosen value.
      */
     const val ACCESS_WARNING_MILLIS = 60_000L
+
+    /**
+     * Coins the dwarves take from a coffer for each tick its owner spends in the room, 72,000 an hour.
+     */
+    const val COFFER_PER_TICK = 12
+
+    /**
+     * Ticks the dwarves need to carry ore up the belt. A chosen value.
+     */
+    const val BELT_TICKS = 4
+
+    /**
+     * Most coal, and most tin, one player can have in the furnace.
+     */
+    const val SECONDARY_LIMIT = 254
+
+    /**
+     * Most primary ore in the furnace, counted together with the bars made from it that wait in the dispenser,
+     * and so also the most bars of one type that wait.
+     */
+    const val PRIMARY_LIMIT = 28
+
+    /**
+     * Temperature the gauge shows a player the dwarves work for.
+     */
+    private const val WORKER_HEAT = 58
 
     /**
      * Smithing XP each helper gains per bar made for another player, from the later wiki's manual-operation rate.
@@ -86,6 +115,14 @@ object BlastFurnace {
     val COKE = Position(1950, 4964)
     val DISPENSER = Position(1940, 4963)
     val SINK = Position(1942, 4956)
+    val BANK_CHEST = Position(1939, 4961)
+    val COFFER = Position(1939, 4959)
+
+    /**
+     * A bank chest and a plain chest of the 377 cache, which has no coffer of its own.
+     */
+    const val BANK_CHEST_OBJECT = 4483
+    const val COFFER_OBJECT = 3636
 
     private val oreFields = linkedMapOf(453 to BlastFurnaceVarbit.COAL, 438 to BlastFurnaceVarbit.TIN_ORE,
         440 to BlastFurnaceVarbit.IRON_ORE, 447 to BlastFurnaceVarbit.MITHRIL_ORE,
@@ -102,7 +139,7 @@ object BlastFurnace {
 
     /**
      * Deposited ores include the subset still on the belt. Moving the belt never creates a second copy.
-     * Counts are bounded by the eight-bit client fields; payment and hot bars survive logout.
+     * Counts are bounded by the eight-bit client fields; coffer, payment and hot bars survive logout.
      *
      * @author lare96
      */
@@ -112,6 +149,7 @@ object BlastFurnace {
         var bars = IntArray(BarType.entries.size)
         var hot = false
         var paidUntil = 0L
+        var coffer = 0
     }
 
     /**
@@ -141,6 +179,7 @@ object BlastFurnace {
         val players = linkedSetOf<Player>()
         val helped = linkedMapOf<Player, Int>()
         val warned = WeakHashMap<Player, Long>()
+        val loaded = WeakHashMap<Player, Int>()
         var started = false
         var stove = 9085
     }
@@ -160,39 +199,16 @@ object BlastFurnace {
     fun totalOre(player: Player): Int = stock(player).ores.sum()
     fun totalBars(player: Player): Int = stock(player).bars.sum()
     fun hot(player: Player): Boolean = stock(player).hot && totalBars(player) > 0
-    fun temperature(player: Player): Int = machine(player.world).temperature
+    fun coffer(player: Player): Int = stock(player).coffer
+
+    /**
+     * Whether the dwarves work for [player]. Bots of a bot event carry no money of their own and pay nothing.
+     */
+    fun staffed(player: Player): Boolean = stock(player).coffer > 0 || player is Bot && player.isEventBot
+
+    fun temperature(player: Player): Int = if (staffed(player)) WORKER_HEAT else machine(player.world).temperature
     fun fuel(player: Player): Int = machine(player.world).fuel
-    fun damage(player: Player): Damage? = machine(player.world).damage
-
-    /**
-     * Includes every present ore owner's belt, including human participants outside the bot crew.
-     */
-    fun hasBeltWork(player: Player): Boolean = machine(player.world).players.any {
-        present(it) && beltCount(it) > 0
-    }
-
-    /**
-     * Reports complete, eligible batches owned by anyone in the room, including ore still on the belt.
-     */
-    internal fun hasSmeltingWork(player: Player): Boolean = machine(player.world).players.any { owner ->
-        if (!present(owner) || !hasAccess(owner) || totalOre(owner) == 0) return@any false
-        val stock = stock(owner)
-        val level = owner.smithing.level
-        BarType.entries.any { bar ->
-            level >= bar.level && stock.bars[bar.ordinal] < 255 && hasOre(stock, ingredients(bar), includeBelt = true)
-        }
-    }
-
-    /**
-     * Reports an actual native station operator, including humans, after validating its current action.
-     */
-    fun operator(player: Player, role: BlastFurnaceWorkAction.Role): Player? {
-        val machine = machine(player.world)
-        val operator = if (role == BlastFurnaceWorkAction.Role.PUMP) machine.pump else machine.pedals
-        return operator?.takeIf { present(it) && operatorLevel(it, role) &&
-            it.position.isWithinDistance(role.position, 4) &&
-            it.actions.first(BlastFurnaceWorkAction::class.java)?.role == role }
-    }
+    fun damage(player: Player): Damage? = if (staffed(player)) null else machine(player.world).damage
 
     /**
      * Reuses Smithing recipes, halving only coal. Iron is guaranteed; no normal-furnace failure roll is used.
@@ -223,6 +239,53 @@ object BlastFurnace {
         stock(player).paidUntil = now + ACCESS_MILLIS
         player.sendMessage("You may use the furnace for ten minutes.")
         return true
+    }
+
+    /**
+     * Moves up to [amount] carried coins into the coffer and returns what was moved.
+     */
+    fun addCoins(player: Player, amount: Int): Int {
+        if (!allowed(player, COFFER)) return 0
+        val stock = stock(player)
+        val count = minOf(amount, player.inventory.computeAmountForId(995), Int.MAX_VALUE - stock.coffer)
+        if (count <= 0) return 0
+        player.actions.interruptWeak()
+        val coins = Item(995, count)
+        val removed = if (player.isBot) player.inventory.remove(coins) else player.inventory.removeExactly(coins)
+        if (!removed) return 0
+        stock.coffer += count
+        player.sendMessage("Your coffer now holds ${stock.coffer} coins.")
+        publish(player)
+        return count
+    }
+
+    /**
+     * Hands back up to [amount] coins from the coffer and returns what was taken out.
+     */
+    fun takeCoins(player: Player, amount: Int): Int {
+        if (!allowed(player, COFFER)) return 0
+        val stock = stock(player)
+        val count = minOf(amount, stock.coffer, Int.MAX_VALUE - player.inventory.computeAmountForId(995))
+        if (count <= 0) return 0
+        player.actions.interruptWeak()
+        if (!player.inventory.add(Item(995, count))) {
+            player.sendMessage("You need a free inventory space for your coins.")
+            return 0
+        }
+        stock.coffer -= count
+        player.sendMessage("Your coffer now holds ${stock.coffer} coins.")
+        publish(player)
+        return count
+    }
+
+    /**
+     * How much more of ore [id] the furnace takes into [stock].
+     */
+    private fun room(stock: Stock, id: Int): Int {
+        val held = stock.ores[oreIds.indexOf(id)]
+        if (id == 453 || id == 438) return (SECONDARY_LIMIT - held).coerceAtLeast(0)
+        val waiting = BarType.entries.filter { it.oreRequired.first.id == id }.sumOf { stock.bars[it.ordinal] }
+        return (PRIMARY_LIMIT - held - waiting).coerceAtLeast(0)
     }
 
     /**
@@ -258,18 +321,28 @@ object BlastFurnace {
         player.actions.interruptWeak()
         val stock = stock(player)
         var deposited = 0
+        var barsInTheWay = false
         for ((index, id) in oreIds.withIndex()) {
             if (id != 453 && BarType.entries.none { it.level <= player.smithing.level &&
                     it.oreList.any { ore -> ore.id == id } }) continue
-            val count = minOf(255 - stock.ores[index], player.inventory.computeAmountForId(id))
+            val carried = player.inventory.computeAmountForId(id)
+            val count = minOf(room(stock, id), carried)
+            if (carried > count && BarType.entries.any { it.oreRequired.first.id == id && stock.bars[it.ordinal] > 0 }) {
+                barsInTheWay = true
+            }
             if (count > 0 && player.inventory.remove(Item(id, count))) {
                 stock.ores[index] += count
                 stock.belt[index] += count
                 deposited += count
             }
         }
-        player.sendMessage(if (deposited == 0) "You have no suitable ore, or the furnace stock is full."
-            else "You put your ore on the conveyor belt.")
+        if (deposited > 0) machine(player.world).let { it.loaded[player] = it.ticks }
+        player.sendMessage(when {
+            barsInTheWay -> "You should collect your bars before making any more."
+            deposited == 0 -> "You have no suitable ore, or the furnace stock is full."
+            !staffed(player) -> "Your coffer is empty, so you have to run the furnace by hand."
+            else -> "You put your ore on the conveyor belt."
+        })
         publish(player)
         return deposited
     }
@@ -457,8 +530,9 @@ object BlastFurnace {
     }
 
     /**
-     * Fuel and heat are shared; saved ore and earned bars remain private to their depositor.
-     * One bar per player per two ticks is tuning, not a recovered historical production rate.
+     * Charges coffers, does the dwarves' work and runs the hand operated machinery. Fuel and heat are shared; saved
+     * ore and earned bars remain private to their depositor. The dwarves smelt everything that has arrived at once;
+     * by hand one bar per player per two ticks is tuning, not a recovered historical production rate.
      */
     fun step(world: World) {
         val machine = machine(world)
@@ -466,12 +540,13 @@ object BlastFurnace {
         machine.helped.keys.removeIf { !present(it) }
         machine.ticks++
         if (machine.ticks % 5 == 0 && machine.temperature > 0) machine.temperature--
-        if (machine.ticks % 2 == 0 && machine.fuel > 0 && machine.temperature in SMELTING_HEAT && machine.damage?.pipe != true) {
-            for (player in machine.players.toList()) {
-                if (hasAccess(player) && smelt(player)) {
-                    machine.fuel--
-                    if (machine.fuel == 0) break
-                }
+        val byHand = machine.ticks % 2 == 0 && machine.temperature in SMELTING_HEAT && machine.damage?.pipe != true
+        for (player in machine.players.toList()) {
+            if (staffed(player)) {
+                employ(machine, player)
+            } else if (byHand && machine.fuel > 0 && hasAccess(player) && smelt(player)) {
+                machine.fuel--
+                rewardHelpers(player)
             }
         }
         if (machine.ticks % 5 == 0) {
@@ -479,6 +554,22 @@ object BlastFurnace {
             checkAccess(machine)
         }
         updateStove(world)
+    }
+
+    /**
+     * Does the dwarves' work for [player] and takes one tick of pay from the coffer.
+     */
+    private fun employ(machine: Machine, player: Player) {
+        val stock = stock(player)
+        val loaded = machine.loaded[player]
+        if (loaded == null || machine.ticks - loaded >= BELT_TICKS) stock.belt.fill(0)
+        if (hasAccess(player)) while (smelt(player)) Unit
+        if (player is Bot && player.isEventBot) return
+        stock.coffer = (stock.coffer - COFFER_PER_TICK).coerceAtLeast(0)
+        if (stock.coffer == 0) {
+            player.sendMessage("Your coffer is empty. The dwarves stop working for you.")
+            publish(player)
+        }
     }
 
     /**
@@ -504,7 +595,7 @@ object BlastFurnace {
         val candidates = listOf(BarType.RUNE, BarType.ADAMANT, BarType.MITHRIL, BarType.STEEL,
             BarType.IRON, BarType.GOLD, BarType.SILVER, BarType.BRONZE)
         for (bar in candidates) {
-            if (player.smithing.level < bar.level || stock.bars[bar.ordinal] >= 255) continue
+            if (player.smithing.level < bar.level || stock.bars[bar.ordinal] >= PRIMARY_LIMIT) continue
             val recipe = ingredients(bar)
             if (!hasOre(stock, recipe, includeBelt = false)) continue
             for (ore in recipe) stock.ores[oreIds.indexOf(ore.id)] -= ore.amount
@@ -521,7 +612,6 @@ object BlastFurnace {
             stock.hot = true
             val goldsmith = bar == BarType.GOLD && player.equipment.computeIdForIndex(Equipment.HANDS) == 776
             player.smithing.addExperience(bar.smeltXp * if (goldsmith) 2.5 else 1.0)
-            rewardHelpers(player)
             publish(player)
             return true
         }
@@ -535,7 +625,8 @@ object BlastFurnace {
     }
 
     /**
-     * Gives [HELPER_XP] Smithing to every other present player who worked a station within [HELP_TICKS].
+     * Gives [HELPER_XP] Smithing to every other present player who worked a station within [HELP_TICKS], for a bar
+     * the hand operated machinery made.
      */
     private fun rewardHelpers(owner: Player) {
         val machine = machine(owner.world)
@@ -589,9 +680,9 @@ object BlastFurnace {
         for ((bar, field) in barFields) set(field, stock.bars[bar.ordinal])
         val gloves = player.equipment.computeIdForIndex(Equipment.HANDS) == ICE_GLOVES
         set(BlastFurnaceVarbit.HOT, if (totalBars(player) == 0) 0 else if (stock.hot && !gloves) 2 else 3)
-        set(BlastFurnaceVarbit.TEMPERATURE, machine.temperature)
-        set(BlastFurnaceVarbit.PIPE, if (machine.damage?.pipe == true) 1 else 0)
-        set(BlastFurnaceVarbit.FUEL, if (machine.fuel < 20) 1 else 0)
+        set(BlastFurnaceVarbit.TEMPERATURE, temperature(player))
+        set(BlastFurnaceVarbit.PIPE, if (damage(player)?.pipe == true) 1 else 0)
+        set(BlastFurnaceVarbit.FUEL, if (!staffed(player) && machine.fuel < 20) 1 else 0)
         val coalNeeded = listOf(BarType.STEEL, BarType.MITHRIL, BarType.ADAMANT, BarType.RUNE)
             .sumOf { oreCount(player, it.oreRequired.first.id) * (ingredients(it).firstOrNull { ore -> ore.id == 453 }?.amount ?: 0) }
         set(BlastFurnaceVarbit.COAL_REQUIRED, maxOf(0, coalNeeded - oreCount(player, 453)))

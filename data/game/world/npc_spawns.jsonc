@@ -4053,6 +4053,56 @@
       "frequency": "NORMAL"
     }
   },
+  // Blast Furnace dwarf worker (id 3294)
+  {
+    "id": 3294,
+    "position": {
+      "x": 1946,
+      "y": 4967,
+      "z": 0
+    },
+    "default_direction": "WEST"
+  },
+  // Blast Furnace dwarf worker (id 3295)
+  {
+    "id": 3295,
+    "position": {
+      "x": 1948,
+      "y": 4966,
+      "z": 0
+    },
+    "default_direction": "WEST"
+  },
+  // Blast Furnace dwarf worker (id 3294)
+  {
+    "id": 3294,
+    "position": {
+      "x": 1950,
+      "y": 4963,
+      "z": 0
+    },
+    "default_direction": "WEST"
+  },
+  // Blast Furnace dwarf worker (id 3295)
+  {
+    "id": 3295,
+    "position": {
+      "x": 1951,
+      "y": 4961,
+      "z": 0
+    },
+    "default_direction": "WEST"
+  },
+  // Blast Furnace dwarf worker (id 3294)
+  {
+    "id": 3294,
+    "position": {
+      "x": 1945,
+      "y": 4960,
+      "z": 0
+    },
+    "default_direction": "NORTH"
+  },
   // Leo (id 3508)
   {
     "id": 3508,

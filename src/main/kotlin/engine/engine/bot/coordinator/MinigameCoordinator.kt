@@ -21,7 +21,6 @@ import game.bot.scripts.FishingTrawlerBotScript
 import game.bot.scripts.TearsOfGuthixBotScript
 import game.bot.scripts.MageArenaBotScript
 import game.bot.scripts.MageTrainingArenaBotScript
-import game.bot.scripts.BlastFurnaceBotScript
 import game.bot.scripts.CastleWarsBotScript
 import game.bot.scripts.PestControlBotScript
 import game.content.pestControl.PestControl
@@ -113,7 +112,6 @@ object MinigameCoordinator : ProgressiveCoordinator() {
             return PestControlBotScript(bot)
         }
         TearsOfGuthixBotScript.select(bot)?.let { return it }
-        BlastFurnaceBotScript.select(bot)?.let { return it }
         if (FightCaveBotScript.canStart(bot) && rand(0.20)) return FightCaveBotScript(bot)
         BarrowsBotScript.select(bot)?.let { return it }
         if (FightPitBotScript.eligible(bot) && (FightPit.inside(bot.position) || rand(0.25))) return FightPitBotScript(bot)

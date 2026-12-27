@@ -16,7 +16,7 @@ import io.luna.game.model.mob.bot.Bot
 
 /**
  * Prices a finite multi-load ore basket before asking normal shops or traders to supply it.
- * Owned ore reduces the outside stock needed, while tools and the native access fee remain funded.
+ * Owned ore reduces the outside stock needed, while tools, the access fee and the coffer remain funded.
  * Training uses the existing GP-per-XP ceiling without assuming an executable sale for the bars.
  *
  * @author lare96
@@ -61,7 +61,9 @@ object BlastFurnaceSupplies {
             }) return null
         val toolIds = tools.mapTo(linkedSetOf()) { it.id }
         val fee = if (BlastFurnace.hasAccess(bot)) 0 else BlastFurnace.FEE
-        val reserve = if (bot.smithing.staticLevel >= 60) 0 else BlastFurnace.FEE
+        // Coins that stay out of the ore budget: the foreman's next fee and one minute of the dwarves' pay.
+        val reserve = (if (bot.smithing.staticLevel >= 60) 0 else BlastFurnace.FEE) +
+            100 * BlastFurnace.COFFER_PER_TICK
         val slots = bot.inventory.capacity() - toolIds.size - if (fee > 0) 1 else 0
         val budget = (owned(bot, 995) - maxOf(reserve.toLong(), accessReserve)).coerceAtLeast(0L) / 2
         if (slots < 1 || owned(bot, 995) < fee) return null

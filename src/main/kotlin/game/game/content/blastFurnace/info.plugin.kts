@@ -4,7 +4,7 @@ import api.plugin.dsl.plugin
 
 plugin {
     name = "Blast Furnace"
-    description = "Manual ore loading, shared machinery, repairs, cooling and saved personal bar stock."
+    description = "Dwarf workers paid from a coffer or hand operated machinery, with saved personal ore and bar stock."
     version = "1.0"
     authors += "lare96"
 }

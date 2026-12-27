@@ -22,7 +22,6 @@ import game.bot.scripts.CannonBotSupport;
 import game.bot.scripts.RecoverCannonBotScript;
 import game.bot.scripts.BankCleanupBotScript;
 import game.bot.scripts.BankRecoveryWaitBotScript;
-import game.bot.scripts.BlastFurnaceBotScript;
 import game.bot.scripts.skills.BrewAleBotScript;
 import game.bot.scripts.skills.FarmingReturnBotScript;
 import io.luna.game.model.mob.bot.Bot;
@@ -149,10 +148,6 @@ public class BotBrain {
         FarmingReturnBotScript farmingReturn = FarmingReturnBotScript.poll(bot);
         if (farmingReturn != null) {
             return owner -> owner.getScriptStack().pushTail(farmingReturn);
-        }
-        BotScript furnaceRepair = BlastFurnaceBotScript.repairCandidate(bot);
-        if (furnaceRepair != null) {
-            return owner -> owner.getScriptStack().push(furnaceRepair);
         }
         if (RuneRunningCoordinator.INSTANCE.canDispatch(bot)) {
             return RuneRunningCoordinator.INSTANCE;
