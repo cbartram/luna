@@ -137,7 +137,7 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                        (3134..3135).map { Lane(Position(it, 3640), Position(it, 3639)) } +
                        (3134..3135).map { Lane(Position(it, 3616), Position(it, 3617)) } +
                        (3634..3635).map { Lane(Position(3155, it), Position(3154, it)) },
-                   CrossingRule.FEROX_BARRIER);
+                   CrossingRule.FEROX_BARRIER, CrossingMove.BARRIER);
 
     /**
      * A way through, with the tiles a player stands on before and after.
