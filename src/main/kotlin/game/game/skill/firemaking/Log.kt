@@ -1,6 +1,5 @@
 package game.skill.firemaking
 
-import com.google.common.collect.ImmutableList
 
 /**
  * An enum representing logs that can be burned.
@@ -32,12 +31,4 @@ enum class Log(val id: Int, val level: Int, val exp: Double) {
     MAGIC(id = 1513,
           level = 75,
           exp = 303.8);
-
-    companion object {
-
-        /**
-         * Mappings of log item IDs to [Log] values.
-         */
-        val ID_TO_LOG = entries.associateBy { it.id }
-    }
 }

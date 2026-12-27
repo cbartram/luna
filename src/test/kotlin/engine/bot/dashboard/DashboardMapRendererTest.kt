@@ -63,7 +63,7 @@ class DashboardMapRendererTest {
     fun `an invisible floor is only drawn if it has a colour for maps`() {
         val world = SmallWorld(setOf(COURTYARD))
         fun imagesWith(mapRgb: Int): List<DashboardMapImage> {
-            val floor = WebWalkTerrain.Floor(0xff00ff, -1, 0, 0, 0, 1, 0, mapRgb)
+            val floor = WebWalkTerrain.Floor(0xff00ff, -1, 0, 0, 1, 0, mapRgb)
             return DashboardMapRenderer.write(world.table, listOf(floor), folder).images
         }
 

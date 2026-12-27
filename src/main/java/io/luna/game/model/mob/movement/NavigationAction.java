@@ -250,10 +250,10 @@ final class NavigationAction extends Action<Mob> {
                 List<Position> destinations = objectApproach ?
                         navigator.interactionApproachPositions((Entity) target, request.getOffsetDir()) : List.of(targetPos);
                 journey = new BoundedJourney(mob, route, destinations);
-            } else if (mob instanceof Player && target instanceof Mob targetMob && request.getOffsetDir().isEmpty() &&
-                    request.getPolicy().getType() == InteractionType.LINE_OF_SIGHT && sourcePos.isViewable(targetPos)) {
+            } else if (mobApproach && mob instanceof Player && target instanceof Mob targetMob &&
+                    sourcePos.isViewable(targetPos)) {
                 // Attack tiles are only searched within viewing distance. Farther targets are walked up to below.
-                current = navigator.walkIntoLineOfSight(targetMob, request.getPolicy().getDistance(), request.isAsync());
+                current = navigator.walkToMobInteraction(targetMob, request.getPolicy(), request.getPathfinder(), request.isAsync());
             } else if (objectApproach || mobApproach) {
                 current = navigator.walkToInteraction((Entity) target, request.getOffsetDir(), request.getPathfinder(), request.isAsync());
             } else {

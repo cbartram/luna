@@ -21,7 +21,6 @@ import io.luna.game.model.mob.Skill
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.*
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * A base [BotScript] for bot-controlled skilling activities.

@@ -70,7 +70,7 @@ data class BotStatsSnapshot(val combatLevel: Int,
                 maximumPrayerPoints = skills.getSkill(Skill.PRAYER).staticLevel,
                 runEnergy = data.runEnergy.toInt(),
                 specialEnergy = data.specialAttackEnergy,
-                poisoned = data.poisonSeverity > 0,
+                poisoned = false,
                 poisonDamage = 0,
                 skills = ImmutableList.copyOf(skills.mapIndexed { id, skill ->
                     SkillSnapshot(skill.name, skill.staticLevel, left(id), skill.experience.toInt())

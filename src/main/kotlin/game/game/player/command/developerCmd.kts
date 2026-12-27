@@ -134,9 +134,21 @@ cmd("botblastfurnace", RIGHTS_DEV) {
     }
 }
 
+cmd("botslayer", RIGHTS_DEV) {
+    for ((stage, count) in BotProductionMetrics.slayerCounts()) {
+        plr.sendMessage("Slayer ${stage.name.lowercase()} = $count")
+    }
+}
+
 cmd("botprayer", RIGHTS_DEV) {
-    for ((stage, count) in BotProductionMetrics.prayerCounts()) {
+    val totals = BotProductionMetrics.prayerCounts()
+    for ((stage, count) in totals) {
         plr.sendMessage("Prayer ${stage.name.lowercase()} = $count")
+    }
+    for (route in listOf("BURIAL", "WORSHIP")) {
+        val elapsed = totals.getValue(BotProductionMetrics.PrayerStage.valueOf("${route}_MILLIS"))
+        val xp = totals.getValue(BotProductionMetrics.PrayerStage.valueOf("${route}_XP_TENTHS"))
+        if (elapsed > 0) plr.sendMessage("${route.lowercase()} XP per script hour = ${(xp * 360_000.0 / elapsed).toLong()}")
     }
 }
 
@@ -183,9 +195,7 @@ cmd("goto", RIGHTS_DEV) {
         }
     }
 }
-cmd("rockcrabs", RIGHTS_DEV) {
 
-}
 cmd("zonebots", RIGHTS_DEV) {
     for (nextPlr in world.players) {
         if (nextPlr.isRealBot()) {
@@ -349,11 +359,7 @@ cmd("spawnbots", RIGHTS_DEV) {
         }).setUsername("test$it").setTemporary().build()
         bot.speechStack.setDisableAll(true)
         bot.logManager.setStreamType(BotLogManager.BotStreamType.ALL)
-        bot.login().thenRun {
-            world.scheduleOnce(rand(2, 10)) {
-                // FletchBotScript.testScript(bot)
-            }
-        }
+        bot.login()
     }
 }
 
@@ -367,30 +373,6 @@ cmd("testscript", RIGHTS_DEV) {
             world.scheduleOnce(5) {
                 bot.scriptStack.pushHead(LogoutBotScript(bot))
                 // todo test rune essence mine
-                /*if (rand(3) == 0) {
-                    bot.scriptStack.pushHead(MineBotScript(bot,
-                                                           setOf(Ore.TIN, Ore.COPPER),
-                                                           Duration.INFINITE,
-                                                           mutableListOf(SubZone.VARROCK_SE_MINE)))
-                } else if (randBoolean()) {
-                    bot.thieving.staticLevel = 60
-                    bot.scriptStack.pushHead(PickpocketBotScript(bot,
-                                                                 setOf(ThievingNpcType.GUARD,
-                                                                       ThievingNpcType.KNIGHT_OF_ARDOUGNE),
-                                                                 Duration.INFINITE,
-                                                                 mutableListOf(SubZone.ARDOUGNE_SQUARE_THIEVING)))
-                } else {
-                    bot.thieving.staticLevel = 75
-                    bot.scriptStack.pushHead(StealBotScript(bot,
-                                                            if (randBoolean()) setOf(ThievingStallType.GEM) else
-                                                                setOf(ThievingStallType.GEM,
-                                                                      ThievingStallType.SILVER,
-                                                                      ThievingStallType.SILK,
-                                                                      ThievingStallType.SPICE,
-                                                                      ThievingStallType.FUR),
-                                                            Duration.INFINITE,
-                                                            mutableListOf(SubZone.ARDOUGNE_SQUARE_THIEVING)))
-                }*/
             }
         }
     }

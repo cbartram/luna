@@ -9,7 +9,6 @@ import io.luna.game.model.Direction
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
-import io.luna.game.model.`object`.GameObject
 
 /**
  * Bending down to the floor.

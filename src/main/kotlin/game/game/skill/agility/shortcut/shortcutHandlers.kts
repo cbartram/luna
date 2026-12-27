@@ -11,7 +11,7 @@ for (id in AgilityShortcut.ROPE_IDS) {
 }
 
 for (id in SteppingStones.IDS) {
-    object1(id) { SteppingStones.jump(plr, gameObject) }
+    object1(id, { _, target -> SteppingStones.reach(target) }) { SteppingStones.jump(plr, gameObject) }
 }
 
 for (id in SpikyChains.IDS) {
