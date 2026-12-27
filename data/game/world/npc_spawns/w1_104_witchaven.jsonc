@@ -1,0 +1,23 @@
+// The people of Witchaven. The chickens, Caroline and Holgart are in npc_spawns.jsonc.
+[
+  // Witchaven villager
+  {"old_school_id": 6245, "position": {"x": 2715, "y": 3278, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Witchaven villager
+  {"old_school_id": 6245, "position": {"x": 2721, "y": 3292, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Witchaven villager
+  {"old_school_id": 6246, "position": {"x": 2716, "y": 3289, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Witchaven villager
+  {"old_school_id": 6246, "position": {"x": 2733, "y": 3284, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Witchaven villager
+  {"old_school_id": 6247, "position": {"x": 2728, "y": 3274, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Witchaven villager
+  {"old_school_id": 6247, "position": {"x": 2737, "y": 3300, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Ezekial Lovecraft
+  {"old_school_id": 4789, "position": {"x": 2732, "y": 3290, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Mayor Hobb
+  {"old_school_id": 6243, "position": {"x": 2711, "y": 3292, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Brother Maledict
+  {"old_school_id": 6244, "position": {"x": 2722, "y": 3283, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Jeb
+  {"old_school_id": 6252, "position": {"x": 2719, "y": 3304, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}}
+]

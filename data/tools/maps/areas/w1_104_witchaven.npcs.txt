@@ -1,0 +1,8 @@
+# The people of Witchaven (#104).
+6245  # Witchaven villager
+6246  # Witchaven villager
+6247  # Witchaven villager
+4789  # Ezekial Lovecraft
+6243  # Mayor Hobb
+6244  # Brother Maledict
+6252  # Jeb

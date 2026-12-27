@@ -421,6 +421,10 @@ enum class Entrance(val id: Int,
     TRAHAEARN_MINE_IN(id = ImportedObjects.number(36556), landing = tile(2278, 9702)),
     TRAHAEARN_MINE_OUT(id = ImportedObjects.number(36215), landing = tile(2247, 3299)),
 
+    // The old ruin near Witchaven, down into the Witchaven Dungeon.
+    WITCHAVEN_RUIN_IN(id = ImportedObjects.number(18270), landing = tile(2696, 9683),
+                      message = "You climb down into the old ruin."),
+
     // The platforms between Prifddinas and Zalcano's prison, and those of the lobby of the Gauntlet.
     // TODO Once Song of the Elves is added, only players who have finished it may use them.
     ZALCANO_PRISON_IN(id = ImportedObjects.number(36198), landing = tile(3033, 6068), delay = 1),

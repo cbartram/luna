@@ -1,5 +1,6 @@
 package game.obj.restorePrayer
 
+import game.obj.crossings.ImportedObjects
 import api.predef.*
 import api.predef.ext.*
 import game.player.Animations
@@ -22,6 +23,9 @@ fun restore(plr: Player) {
         plr.sendMessage("You already have full prayer points.")
     }
 }
+
+/* The altar of the church in Witchaven, whose option is "Pray".  */
+object1(ImportedObjects.number(18258)) { restore(plr) }
 
 /* Match all altar objects.  */
 on(ServerLaunchEvent::class) {
