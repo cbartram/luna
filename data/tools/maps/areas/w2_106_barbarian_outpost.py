@@ -16,7 +16,6 @@ STAND_INS = {23131: 2282, 20210: 2287, 20211: 2284, 23144: 2294, 23547: 2302, 20
 GATES = {1558: "LEFT", 1560: "RIGHT"}
 LEAVES = {1551: "LEFT", 1549: "RIGHT"}
 
-# Barbarian Assault and barbarian training are not part of Luna: the statues, the blackboard, the crates, the ladder
-# to the waiting rooms, the poll booth, the bush to build on, and Otto's anvil, bed, pyre sites and
-# whirlpool.
-SCENERY = {11600, 20134, 20164, 20165, 20166, 20167, 20168, 20226, 25268, 25274, 25286, 25349, 26813, 28992}
+# Barbarian Assault and barbarian training are not part of Luna: the bush to build on, the statues, the blackboard, the
+# ladder to the waiting rooms, the poll booth, and Otto's anvil, bed, pyre sites and whirlpool.
+SCENERY = {16018, 20134, 20164, 20165, 20166, 20167, 20168, 20226, 25268, 25274, 25286, 25349, 26813}
