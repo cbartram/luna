@@ -61,7 +61,8 @@ SCRIPTED = {12345}  # Only an example
 ```
 
 What the files say is joined. The importer stops if two of them give one square to two areas, or one object two different
-values, or one NPC two different lines. The same NPC line in two lists adds the NPC once.
+values, or one NPC two different lines. The same NPC line in two lists adds the NPC once. Each NPC line ends with two spaces, `#` and the NPC's name,
+which `ImportedNpcsTest` compares with the cache.
 
 Entries of the main data files that a replaced square breaks are changed or removed where they are. New ones go into the
 files of the area. `npcs.txt`, `graphics.txt` and `animations.txt` stay as they are. `items.txt` is one list for all areas,
