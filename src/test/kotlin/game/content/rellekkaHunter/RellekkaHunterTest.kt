@@ -2,10 +2,15 @@ package game.content.rellekkaHunter
 
 import api.bot.webwalk.TestCache
 import api.bot.zone.SubZone
+import com.google.common.collect.ImmutableList
 import engine.spawn.NewerMap
 import game.content.fairyRings.FairyRingSite
+import io.luna.game.cache.Cache
+import io.luna.game.cache.codec.MapDecoder
+import io.luna.game.cache.codec.ObjectDefinitionDecoder
 import io.luna.game.model.Direction
 import io.luna.game.model.Position
+import io.luna.game.model.def.GameObjectDefinition
 import io.luna.util.GsonUtils
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -55,6 +60,24 @@ class RellekkaHunterTest {
                 Position(2712, 3732) // The dig tile of a clue scroll
         assertEquals(emptyList<Position>(), places.filterNot { it in ground })
         assertEquals(emptyList<Position>(), ground.filter { map.isWater(it.x, it.y, it.z) })
+    }
+
+    @Test
+    fun nothingOffersTheHunterSkill() {
+        TestCache.require377()
+        val cache = Cache()
+        cache.open()
+        cache.runDecoders(null, MapDecoder())
+        cache.waitForDecoders()
+        val definitions = ImmutableList.builder<GameObjectDefinition>()
+            .also { ObjectDefinitionDecoder().decode(cache, it) }.build().associateBy { it.id() }
+        val placed = cache.mapIndexTable.objectSet
+            .filter { it.position.x / 64 == 42 && it.position.y / 64 in 58..59 }
+        cache.close()
+
+        val hunting = setOf("Trap", "Set-trap", "Inspect", "Search", "Use-Logs")
+        val offered = placed.filter { place -> definitions[place.objectId]?.actions?.any { it in hunting } == true }
+        assertEquals(emptyList<Position>(), offered.map { it.position })
     }
 
     @Test
