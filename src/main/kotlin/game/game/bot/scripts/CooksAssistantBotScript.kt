@@ -17,6 +17,7 @@ import game.content.cooksAssistant.CooksAssistantDialogue as Dialogue
 import game.content.flourMill.FlourMill
 import game.content.flourMill.FlourMill.flourInBin
 import game.content.flourMill.FlourMill.hopperFull
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.mob.bot.Bot
@@ -37,13 +38,13 @@ class CooksAssistantBotScript(bot: Bot, private val data: CooksAssistantData = C
     companion object {
         private const val ATTEMPT_MS = 15 * 60_000L
         private const val BUCKET = 1925
-        private const val DAIRY_COW = 8689
-        private const val WHEAT = 313
+        private val DAIRY_COWS = setOf(8689) + ImportedObjects.named(setOf("Dairy cow"), "Milk").map { it.id() }
+        private val WHEAT = setOf(313) + ImportedObjects.named(setOf("Wheat"), "Pick").map { it.id() }
         private val cookSpawn = Position(3209, 3215)
         private val potSpawn = Position(3209, 3214)
         private val bucketSpawn = Position(3225, 3294)
         private val eggSpawns = listOf(Position(3226, 3301), Position(3229, 3299))
-        private val dairyCows = listOf(Position(3252, 3275), Position(3254, 3272))
+        private val dairyCows = listOf(Position(3252, 3275), Position(3253, 3271))
         private val supplies = setOf(Quest.MILK, Quest.EGG, Quest.FLOUR, BUCKET, FlourMill.POT, FlourMill.GRAIN)
         private var Bot.cooksAssistantRetryAt by Attr.long().persist("cooks_assistant_bot_retry_at")
 
@@ -139,7 +140,7 @@ class CooksAssistantBotScript(bot: Bot, private val data: CooksAssistantData = C
 
     private suspend fun milkCow(): Boolean {
         if (!carry(BUCKET) { take(BUCKET, listOf(bucketSpawn)) }) return false
-        val cow = dairyCows.firstNotNullOfOrNull { objectAt(it, setOf(DAIRY_COW)) } ?: return false
+        val cow = dairyCows.firstNotNullOfOrNull { objectAt(it, DAIRY_COWS) } ?: return false
         if (!handler.inventory.useItem(BUCKET).onObject(cow, ::live)) return false
         if (!waitFor(6.seconds) { bot.overlays.getOverlay(MakeItemDialogue::class.java) != null }) return false
         handler.widgets.clickMakeItem(0, 1)
@@ -169,7 +170,7 @@ class CooksAssistantBotScript(bot: Bot, private val data: CooksAssistantData = C
     private suspend fun pickWheat(): Boolean {
         val field = SubZone.LUMBRIDGE_MILL_WHEAT.area
         fun crops() = bot.world.locator.findObjects(field.centerPosition, field.tileRadius) {
-            it.id == WHEAT && it.position in field && it.state == EntityState.ACTIVE
+            it.id in WHEAT && it.position in field && it.state == EntityState.ACTIVE
         }
         if (!waitFor(14.seconds) { !live() || crops().isNotEmpty() }) return false
         val wheat = crops().minByOrNull { it.position.computeLongestDistance(bot.position) } ?: return false

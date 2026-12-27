@@ -1,5 +1,6 @@
 package game.skill.fishing.fishingSpot
 
+import io.luna.util.parser.impl.ImportedNpcs
 import io.luna.game.model.Position
 
 /**
@@ -78,6 +79,9 @@ enum class FishingSpotArea(val npcs: Set<Int>, val tiles: List<Position>) {
                     tiles = listOf(Position(3239, 3241), Position(3239, 3242), Position(3239, 3243),
                                    Position(3239, 3244), Position(3238, 3251), Position(3238, 3252),
                                    Position(3238, 3254), Position(3238, 3255))),
+    LUMBRIDGE_SWAMP(npcs = setOf(ImportedNpcs.npc(1530)),
+                    tiles = listOf(Position(3240, 3146), Position(3240, 3147), Position(3244, 3150),
+                                   Position(3245, 3152), Position(3246, 3155))),
     AL_KHARID(npcs = setOf(330),
               tiles = listOf(Position(3267, 3148), Position(3268, 3147), Position(3275, 3140), Position(3276, 3140),
                              Position(3278, 3138))),

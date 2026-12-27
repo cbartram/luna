@@ -1,0 +1,32 @@
+[
+  // The frogs of Lumbridge Swamp, from the Old School RuneScape wiki (2026-12-27)
+  {
+    "old_school_ids": [
+      8702, // Frog
+      8701 // Big frog
+    ],
+    "drops": [
+      {
+        "id": 526, // Bones
+        "quantity": "1",
+        "noted": false,
+        "rarity": 1.0,
+        "table": 1
+      }
+    ]
+  },
+  {
+    "old_school_ids": [
+      8700 // Giant frog
+    ],
+    "drops": [
+      {
+        "id": 532, // Big bones
+        "quantity": "1",
+        "noted": false,
+        "rarity": 1.0,
+        "table": 1
+      }
+    ]
+  }
+]

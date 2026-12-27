@@ -1,5 +1,7 @@
 package game.skill.cooking.churn
 
+import game.obj.crossings.ImportedObjects
+
 /**
  * What a dairy churn makes, in churning order: each product can be churned on into the ones after it.
  */
@@ -22,7 +24,7 @@ enum class Dairy(val id: Int, val lvl: Int) {
          */
         const val STAGE_TICKS = 10
 
-        val CHURNS = setOf(10093, 10094)
+        val CHURNS = setOf(10093, 10094) + ImportedObjects.named(setOf("Dairy churn"), "Churn").map { it.id() }
 
         val INGREDIENTS = listOf(MILK, CREAM, BUTTER)
 
