@@ -1,5 +1,19 @@
 [
   {
+    "id": 4838,
+    "amount": 1,
+    "position": {
+      "x": 2593,
+      "y": 3103,
+      "z": 1
+    }
+  },
+  {
+    "id": 5008,
+    "amount": 1,
+    "position": { "x": 3230, "y": 9609, "z": 0 }
+  },
+  {
     "id": 90,
     "amount": 1,
     "position": { "x": 2570, "y": 9604, "z": 0 }
@@ -11218,5 +11232,14 @@
   {"id": 1482, "amount": 1, "position": {"x": 2386, "y": 9677, "z": 0}},
   {"id": 1483, "amount": 1, "position": {"x": 2385, "y": 9685, "z": 0}},
   {"id": 1484, "amount": 1, "position": {"x": 2416, "y": 9698, "z": 0}},
-  {"id": 1493, "amount": 1, "position": {"x": 2417, "y": 9673, "z": 0}}
+  {"id": 1493, "amount": 1, "position": {"x": 2417, "y": 9673, "z": 0}},
+  {"id": 4199, "amount": 1, "position": {"x": 3492, "y": 3474, "z": 0}},
+  {"id": 3187, "amount": 1, "position": {"x": 2709, "y": 9116, "z": 0}},
+  {"id": 3187, "amount": 1, "position": {"x": 2719, "y": 9097, "z": 0}},
+  {"id": 3187, "amount": 1, "position": {"x": 2719, "y": 9120, "z": 0}},
+  {"id": 3187, "amount": 1, "position": {"x": 2722, "y": 9110, "z": 0}},
+  {"id": 3187, "amount": 1, "position": {"x": 2729, "y": 9116, "z": 0}},
+  {"id": 3187, "amount": 1, "position": {"x": 2730, "y": 9106, "z": 0}},
+  {"id": 3187, "amount": 1, "position": {"x": 2732, "y": 9093, "z": 0}},
+  {"id": 3187, "amount": 1, "position": {"x": 2739, "y": 9097, "z": 0}}
 ]

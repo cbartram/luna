@@ -31,7 +31,7 @@ class SmallWorld(painted: Set<Position>, walls: Set<Position> = emptySet()) {
          */
         const val COLOUR = 0x40c080
 
-        val FLOORS = listOf(WebWalkTerrain.Floor(COLOUR, -1, 0, 0, 0, 1, 0))
+        val FLOORS = listOf(WebWalkTerrain.Floor(COLOUR, -1, 0, 0, 1, 0))
     }
 
     val table: MapIndexTable

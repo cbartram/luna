@@ -168,7 +168,6 @@ class TripPlanner(private val planner: WebWalkPlanner, private val banks: List<B
         val withdrawal = needs.withdrawal(carried)
             ?: (if (strands(needs, destination, carried)) needs.returnFare(carried) else null)
             ?: return BankStandPlan(plan, needs, null, null)
-        // Worn jewellery is taken off into the inventory to be rubbed, so a slot is kept for it.
         val keepFree = if (needs.spend.charges.keys.any { it in view.wornJewellery }) 1 else 0
         return BankStandPlan(plan, needs, withdrawal, BankWithdrawal.choose(view, withdrawal, keepFree))
     }

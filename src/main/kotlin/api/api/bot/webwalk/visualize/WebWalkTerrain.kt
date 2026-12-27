@@ -26,14 +26,13 @@ object WebWalkTerrain {
      *
      * @property rgb The colour, as `0xRRGGBB`.
      * @property texture The id of the texture, or `-1` if there is none.
-     * @property hue The hue, from 0 to 255.
      * @property saturation The saturation, from 0 to 255.
      * @property lightness The lightness, from 0 to 255.
      * @property luminance The weight that the floor has when colours are averaged.
      * @property chroma The hue, weighted by [luminance].
      * @property mapRgb The colour on the client's minimap, as `0xRRGGBB`, or `-1` if it is not a different one.
      */
-    class Floor(val rgb: Int, val texture: Int, val hue: Int, val saturation: Int, val lightness: Int, val luminance: Int,
+    class Floor(val rgb: Int, val texture: Int, val saturation: Int, val lightness: Int, val luminance: Int,
                 val chroma: Int, val mapRgb: Int = -1) {
 
         /**
@@ -188,7 +187,7 @@ object WebWalkTerrain {
         if (luminance < 1) {
             luminance = 1
         }
-        return Floor(rgb, texture, (h * 256.0).toInt(), saturation, lightness, luminance, (luminance * h).toInt(), mapRgb)
+        return Floor(rgb, texture, saturation, lightness, luminance, (luminance * h).toInt(), mapRgb)
     }
 
     /**

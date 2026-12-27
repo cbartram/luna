@@ -9,6 +9,7 @@ import api.bot.bank.BankFetch
 import api.bot.bank.BankFood
 import api.bot.script.BotScript
 import api.bot.script.BotScriptData
+import api.bot.script.OUTING_TRIP_TIMEOUT
 import api.predef.*
 import api.predef.ext.contains
 import com.google.gson.JsonObject
@@ -43,7 +44,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class DuelArenaBotScript(bot: Bot, private var attempted: Boolean = false,
                          private var started: Boolean = false,
-                         private val waitingUntil: Long = System.currentTimeMillis() + 300_000,
+                         private var waitingUntil: Long = System.currentTimeMillis() + 1_200_000,
                          private val deadline: Long = System.currentTimeMillis() + 1_200_000,
                          private var discipline: BotGearPurpose? = null,
                          private var stakeBudget: Int = -1,
@@ -130,7 +131,6 @@ class DuelArenaBotScript(bot: Bot, private var attempted: Boolean = false,
     private var acceptedConfirmation = false
     private var failures = 0
     private var cleaned = false
-    private var loadout: CombatLoadout? = null
     private val magicTactics = BotCombatMagic(bot, handler)
 
     override suspend fun init(resumed: Boolean): Boolean {
@@ -138,7 +138,6 @@ class DuelArenaBotScript(bot: Bot, private var attempted: Boolean = false,
         val duel = DuelArena.session(bot)
         if (attempted || started) {
             observed = duel
-            discipline?.let { loadout = DuelBotPolicy.loadout(bot, it, true) }
             return duel == null
         }
         if (System.currentTimeMillis() >= waitingUntil || !eligible(bot)) return true
@@ -146,11 +145,21 @@ class DuelArenaBotScript(bot: Bot, private var attempted: Boolean = false,
             if (!eventCanStart.invoke() || !DuelArena.inside(bot.position) || DuelArena.arena(bot.position)) return true
             discipline = BotGearPurpose.MELEE
             stakeBudget = 0
+            startWaiting()
             return !meleeReady(bot)
         }
-        return withTimeoutOrNull(180_000) {
-            !prepareOuting() || !DuelArena.inside(bot.position) && !handler.webWalkTo(DuelArena.LOBBY, radius = 3)
-        } ?: true
+        val arrived = withTimeoutOrNull(OUTING_TRIP_TIMEOUT) {
+            prepareOuting() && (DuelArena.inside(bot.position) || handler.webWalkTo(DuelArena.LOBBY, radius = 3))
+        } == true
+        if (arrived) startWaiting()
+        return !arrived
+    }
+
+    /**
+     * Gives the visit five minutes to find an opponent, counted from arrival instead of from setting out.
+     */
+    private fun startWaiting() {
+        waitingUntil = minOf(waitingUntil, System.currentTimeMillis() + 300_000)
     }
 
     override suspend fun run(): Boolean {
@@ -166,7 +175,6 @@ class DuelArenaBotScript(bot: Bot, private var attempted: Boolean = false,
                 val purpose = discipline ?: return true
                 val current = DuelBotPolicy.loadout(bot, purpose, true) ?: return true
                 if (!DuelBotPolicy.permitted(purpose, duel.rules)) return true
-                loadout = current
                 val other = duel.other(bot)
                 if (!duel.fighting(bot, other)) { delay(1.seconds); return false }
                 if (!DuelRules.NO_FOOD.enabled(duel.rules) && bot.emotions.isNervousAboutHp) {
@@ -270,8 +278,7 @@ class DuelArenaBotScript(bot: Bot, private var attempted: Boolean = false,
         }
         if (selected.runes.any { (id, amount) -> bot.inventory.computeAmountForId(id) < amount } ||
             bot.inventory.computeAmountForId(995) < stakeBudget) return false
-        loadout = DuelBotPolicy.loadout(bot, purpose, true) ?: return false
-        return true
+        return DuelBotPolicy.loadout(bot, purpose, true) != null
     }
 
     /**

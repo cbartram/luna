@@ -41,12 +41,13 @@ class HerblorePricesTest {
             FinishedPotion.WEAPON_POISON_EXTRA_STRONG, FinishedPotion.WEAPON_POISON_SUPER_STRONG)
 
         /**
-         * Blamish oil is made for a quest. It and its snail slime are untradeable and have no price.
+         * Potions made for a quest. Blamish oil and its snail slime are untradeable, and so are the jungle herbs of
+         * Relicym's balm, so none of these ingredients has a price.
          */
-        private val UNTRADEABLE = setOf(FinishedPotion.BLAMISH_OIL)
+        private val UNTRADEABLE = setOf(FinishedPotion.BLAMISH_OIL, FinishedPotion.RELICYMS_BALM)
 
         /**
-         * The jungle herbs of a quest, which are in no potion.
+         * The jungle herbs of a quest. They are untradeable and only go into a potion of another quest.
          */
         private val JUNGLE_HERBS = setOf(Herb.SNAKE_WEED, Herb.ARDRIGAL, Herb.SITO_FOIL, Herb.VOLENCIA_MOSS,
             Herb.ROGUES_PURSE)
@@ -76,7 +77,7 @@ class HerblorePricesTest {
 
     @Test
     fun unfinishedPotionsCoverTheirHerbAndWaterAndStillLeaveAMargin() {
-        for (potion in UnfPotion.entries - UnfPotion.ASHES_VIAL) {
+        for (potion in UnfPotion.entries - UnfPotion.ASHES_VIAL - UnfPotion.ROGUES_PURSE) {
             assertTrue(price(potion.id) >= price(potion.herb) + price(UnfPotion.VIAL_OF_WATER), "$potion")
         }
         for (potion in FinishedPotion.entries - NOT_MADE_BY_BOTS - UNTRADEABLE - FinishedPotion.SERUM_207_ASHES_FIRST) {

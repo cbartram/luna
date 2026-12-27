@@ -1,6 +1,8 @@
 package api.bot.action
 
 import api.bot.SuspendableCondition
+import game.item.degradable.jewellery.TeleportJewellery
+import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
 import api.predef.*
 import io.luna.game.model.def.EquipmentDefinition
@@ -14,9 +16,18 @@ import java.util.function.BooleanSupplier
  * changes as suspendable, result-based operations.
  *
  * @property bot The bot performing equipment actions.
- * @property handler The parent action handler.
  */
-class BotEquipmentActionHandler(private val bot: Bot, private val handler: BotActionHandler) {
+class BotEquipmentActionHandler(private val bot: Bot) {
+
+    /**
+     * Rubs a charged ring or amulet in place. The caller handles the destination dialogue.
+     */
+    internal fun rub(jewellery: TeleportJewellery): Boolean {
+        val slot = jewellery.chargedSlot(bot.equipment)
+        if (slot != Equipment.RING && slot != Equipment.AMULET) return false
+        val piece = bot.equipment[slot] ?: return false
+        return bot.output.sendItemAction(4, slot, bot.equipment.primaryWidget, piece.id)
+    }
 
     /**
      * Attempts to equip the inventory item with the specified [id].
@@ -119,27 +130,5 @@ class BotEquipmentActionHandler(private val bot: Bot, private val handler: BotAc
             }
         }
         return true
-    }
-
-    /**
-     * Attempts to equip every item id supplied.
-     *
-     * Each item is equipped in the order provided. Failed items are logged, but the method continues attempting the
-     * remaining items so a partial equipment setup can still be applied.
-     *
-     * @param ids The item ids to equip.
-     * @return `true` if every item was equipped successfully, otherwise `false`.
-     */
-    suspend fun equipAll(ids: List<Int>): Boolean {
-        bot.log("Trying to equip ${ids.size} items.")
-        // todo check level req on fly fishing for script
-        var success = true
-        for (next in ids) {
-            if (!equip(next)) {
-                bot.log("Could not equip ${itemName(next)}.")
-                success = false
-            }
-        }
-        return success
     }
 }

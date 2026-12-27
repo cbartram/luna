@@ -6,7 +6,6 @@ import api.attr.getValue
 import api.attr.setValue
 import api.predef.*
 import api.predef.ext.*
-import game.obj.entrances.EntranceLanding.Companion.near
 import io.luna.game.event.impl.EquipmentChangeEvent
 import io.luna.game.event.impl.LoginEvent
 import game.player.Sound
@@ -59,9 +58,6 @@ on(LoginEvent::class) {
 
     // Mourning's End Part II: the stairs back down into the Temple of Light.
     plr.sendVarbit(Varbit(1330, 1))
-
-    // Desert Treasure: the five ice trolls killed, which clears the ice from their cave.
-    plr.sendVarp(Varp(442, 5 shl 11))
 
     // The Golem: completed, which opens the door to Uzer's portal room and shows Uzer's rug merchant.
     plr.sendVarp(Varp(437, 10))
