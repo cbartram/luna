@@ -5,6 +5,8 @@ import api.bot.webwalk.areas.AreaRoutes
 import api.bot.webwalk.generate.*
 import api.bot.zone.SubZone
 import api.bot.zone.Zone
+import game.bot.scripts.TreasureTrailBotScript
+import game.content.treasureTrails.TrailClues
 import game.obj.resource.harvestable.FlaxResource
 import game.skill.crafting.textileCrafting.TextileType
 import game.skill.mining.Ore
@@ -18,6 +20,8 @@ import io.luna.game.cache.codec.MapDecoder
 import io.luna.game.cache.codec.ObjectDefinitionDecoder
 import io.luna.game.cache.codec.VarBitDefinitionDecoder
 import io.luna.game.cache.codec.VarpDefinitionDecoder
+import io.luna.game.model.Direction
+import io.luna.game.model.EntityType
 import io.luna.game.model.Position
 import io.luna.game.model.def.GameObjectDefinition
 import io.luna.game.model.mob.interact.InteractionPolicy
@@ -140,6 +144,27 @@ object NewAreaRoutes {
         Runtime.getRuntime().halt(0)
     }
 
+    /**
+     * The clues that name furniture which no longer stands on their tile, and the digging spots that nobody can stand
+     * on any more, such as after a square was replaced.
+     */
+    private fun clueProblems(context: LunaContext): List<String> {
+        val placed = context.world.objects.staticIterator().asSequence().groupBy { it.position }
+        return TrailClues.all.mapNotNull { clue ->
+            val tile = clue.position ?: return@mapNotNull null
+            if (clue.kind == null && clue.targetObjects.isEmpty()) {
+                val stuck = clue.npcId == -1 && STEPS.none { (dx, dy) ->
+                    context.world.collisionManager.traversable(tile, EntityType.PLAYER, Direction.between(tile, tile.translate(dx, dy)))
+                }
+                return@mapNotNull if (stuck) "clue ${clue.id} is dug up at $tile, which nobody can stand on" else null
+            }
+            val there = placed[tile].orEmpty() + placed[tile.translate(0, 0, 1)].orEmpty()
+                .filter { context.world.collisionManager.isLoweredOnto(it, tile.z) }
+            if (there.any { TreasureTrailBotScript.objectOption(clue, it.id) != null }) null
+            else "clue ${clue.id} finds nothing to search at $tile, where ${there.map { "${it.id} ${it.def().name}" }} stand"
+        }
+    }
+
     private fun problems(context: LunaContext): List<String> {
         val problems = ArrayList<String>()
         val table = context.cache.mapIndexTable
@@ -197,6 +222,7 @@ object NewAreaRoutes {
                 if (workable < needed) problems += "only $workable of $needed targets of $area are in reach"
             }
         }
+        problems += clueProblems(context)
         val floor = BotMarketplace.VARROCK.positions
         val cutOff = floor - reach(BotMarketplace.VARROCK.arrival)
         if (floor.size < 400) problems += "traders have only ${floor.size} tiles in the Grand Exchange"
