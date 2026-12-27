@@ -15,8 +15,11 @@ import game.skill.agility.shortcut.ShortcutMoves.keepsFooting
 import game.skill.agility.shortcut.ShortcutMoves.ready
 import io.luna.game.action.DeathInterruptible
 import io.luna.game.model.EntityState
+import io.luna.game.model.Entity
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.interact.InteractionPolicy
+import io.luna.game.model.mob.interact.InteractionType
 import io.luna.game.model.`object`.GameObject
 
 /**
@@ -45,6 +48,17 @@ object SteppingStones {
          * The row's tiles in order: a bank, each stone and the other bank.
          */
         val tiles = listOf(banks.first) + stones.map { it.second } + banks.second
+
+        /**
+         * Whether the row is one stone in the middle of the water. Nobody can walk off it, so a jump onto it goes on to the
+         * other bank.
+         */
+        val single = stones.size == 1
+
+        /**
+         * How far a player may be from a stone to jump onto it: the widest gap of the row.
+         */
+        val reach = tiles.zipWithNext { a, b -> a.computeLongestDistance(b) }.max()
     }
 
     /**
@@ -63,6 +77,14 @@ object SteppingStones {
     val IDS = ROWS.flatMap { row -> row.stones.map { it.first } }.toSet()
 
     /**
+     * Finds from how far [stone] can be clicked.
+     */
+    fun reach(stone: Entity): InteractionPolicy {
+        val gap = ROWS.firstOrNull { row -> row.stones.any { it.second == stone.position } }?.reach ?: 1
+        return if (gap == 1) InteractionPolicy.STANDARD_SIZE else InteractionPolicy(InteractionType.SIZE, gap)
+    }
+
+    /**
      * XP for each stone jumped onto, and for a fall.
      */
     private const val XP = 3.0
@@ -70,7 +92,7 @@ object SteppingStones {
 
     /**
      * Jumps onto [stone] from the tile next to it in its row: the player's own tile, or the bank beside the first or
-     * last stone, which a player close by walks onto first.
+     * last stone, which a player close by walks onto first. A [Row.single] stone takes the player to the other bank.
      */
     fun jump(plr: Player, stone: GameObject) {
         val row = ROWS.firstOrNull { row -> row.stones.any { it.first == stone.id && it.second == stone.position } }
@@ -80,6 +102,7 @@ object SteppingStones {
         val here = row.tiles.indexOf(plr.position)
         val from = when {
             here == at - 1 || here == at + 1 -> plr.position
+            row.single -> row.banks.toList().minBy { plr.position.computeLongestDistance(it) }
             at == 1 -> row.tiles.first()
             at == row.tiles.size - 2 -> row.tiles.last()
             else -> return
@@ -90,7 +113,8 @@ object SteppingStones {
             if (!Agility.checkLevel(plr, row.level)) return@begin
             val heading = if (row.tiles.indexOf(from) < at) row.tiles.last() else row.tiles.first()
             val fails = !keepsFooting(plr.agility.level, row.low, row.high)
-            plr.submitAction(if (fails) fall(plr, row, stone.position, heading) else land(plr, stone.position))
+            val jumps = if (row.single) listOf(stone.position, heading) else listOf(stone.position)
+            plr.submitAction(if (fails) fall(plr, row, stone.position, heading) else land(plr, jumps))
         }
         if (plr.position == from) begin() else plr.submitAction(AgilityApproach(plr, from) { begin() })
     }
@@ -104,10 +128,10 @@ object SteppingStones {
                                                         moveEnd = Agility.STONE_JUMP_END)
 
     /**
-     * Jumps onto [stone] and keeps balance.
+     * Jumps onto each of [tiles] in turn and keeps balance.
      */
-    private fun land(plr: Player, stone: Position) =
-        AgilityAction(plr, listOf(jumpOnto(stone)), "You attempt to balance on the stepping stone.",
+    private fun land(plr: Player, tiles: List<Position>) =
+        AgilityAction(plr, tiles.map { jumpOnto(it) }, "You attempt to balance on the stepping stone.",
                       endMessage = "You manage to make the jump.", valid = { active(plr) }).also {
             it.onSuccess = { plr.agility.addExperience(XP) }
         }

@@ -87,6 +87,12 @@ class NewerMap(squares: Set<Pair<Int, Int>>) {
     fun flags(x: Int, y: Int, z: Int): Int = manager.view(false).get(x, y, z)
 
     /**
+     * Whether the map has an object at a position.
+     */
+    fun isPlaced(id: Int, position: Position): Boolean =
+        table.objectSet.any { it.objectId == id && it.position == position }
+
+    /**
      * Whether the ground of a tile is water and no bridge leads over it.
      */
     fun isWater(x: Int, y: Int, z: Int): Boolean {
