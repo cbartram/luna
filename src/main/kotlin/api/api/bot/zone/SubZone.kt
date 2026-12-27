@@ -217,6 +217,14 @@ enum class SubZone(
         parent = { BURTHORPE }),
 
     /**
+     * The ground before the entrance of the Warriors' Guild, west of Burthorpe.
+     */
+    WARRIORS_GUILD(
+        inside = Position(2880, 3546),
+        area = SimpleBoxArea.of(2877, 3540, 2884, 3552),
+        parent = { BURTHORPE }),
+
+    /**
      * Fountain room below the Heroes' Guild, used to restore glory charges. Shared travel handles its entrance.
      */
     HEROES_GUILD_FOUNTAIN(

@@ -8,6 +8,7 @@ import api.predef.ext.*
 import game.npc.spawn.shantayPass.ShantayPass
 import io.luna.game.model.Position
 import io.luna.game.model.item.Item
+import io.luna.game.model.mob.Skill
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -76,6 +77,23 @@ class AreaCrossingTest {
         assertTrue(rule.allows(player, true))
         assertTrue(rule.allows(player, true))
         assertTrue(player.inventory.contains(ShantayPass.PASS))
+    }
+
+    @Test
+    fun theWarriorsGuildAsksForAttackAndStrengthOnTheWayIn() {
+        val player = InventoryProductionFixtures.bot()
+        val rule = AreaCrossing.WARRIORS_GUILD_DOORS.rule
+        fun allows(attack: Int, strength: Int): Boolean {
+            `when`(player.skill(Skill.ATTACK).staticLevel).thenReturn(attack)
+            `when`(player.skill(Skill.STRENGTH).staticLevel).thenReturn(strength)
+            return rule.allows(player, true)
+        }
+        assertFalse(allows(65, 64))
+        assertTrue(allows(65, 65))
+        assertFalse(allows(98, 1))
+        assertTrue(allows(99, 1))
+        assertTrue(allows(1, 99))
+        assertTrue(rule.allows(player, false))
     }
 
     @Test

@@ -43,6 +43,12 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                          (3326..3329).map { Lane(Position(2181, it), Position(2184, it)) } +
                          (3326..3329).map { Lane(Position(2298, it), Position(2295, it)) }),
 
+    // The entrance of the Warriors' Guild and the door at its back.
+    WARRIORS_GUILD_DOORS(setOf(24318),
+                         listOf(Lane(Position(2877, 3546), Position(2876, 3546)),
+                                Lane(Position(2837, 3549), Position(2838, 3549))),
+                         CrossingRule.WARRIORS_GUILD, distance = 1),
+
     // The two shortcuts of the Iorwerth Dungeon.
     IORWERTH_WEST_GAP(setOf(36692, 36693), listOf(Lane(Position(2198, 9689), Position(2192, 9689))),
                       CrossingRule.agility(78), CrossingMove.SQUEEZE),
