@@ -47,12 +47,12 @@ object FightingWomenOption : PartyRoomOption(50_000, "Fighting Women") {
     /**
      * The first position of the woman.
      */
-    val POSITION_1 = Position(2737, 3468)
+    val POSITION_1 = Position(3045, 3378)
 
     /**
      * The second position of the woman.
      */
-    val POSITION_2 = Position(2738, 3468)
+    val POSITION_2 = Position(3046, 3378)
 
     /**
      * The messages spoken before fighting.

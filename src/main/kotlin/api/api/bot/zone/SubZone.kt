@@ -355,8 +355,8 @@ enum class SubZone(
      * Native Party Room floor and balloon footprint, using Seers Village travel and banking fallback.
      */
     PARTY_ROOM(
-        inside = Position(2736, 3475),
-        area = SimpleBoxArea.of(2730, 3463, 2744, 3476), parent = { SEERS_VILLAGE }),
+        inside = Position(3045, 3374),
+        area = SimpleBoxArea.of(3036, 3371, 3055, 3385), parent = { FALADOR }),
 
     /**
      * Full Gnome course footprint, including the upper platforms used by native obstacles.
@@ -2638,7 +2638,7 @@ enum class SubZone(
      * Eastern Falador cooking room, containing one cooking range.
      */
     FALADOR_EAST_RANGE(
-        inside = Position(3037, 3342),
+        inside = Position(3038, 3344),
         area = SimpleBoxArea.of(3032, 3338, 3040, 3346),
         parent = { FALADOR }),
 

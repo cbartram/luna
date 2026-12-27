@@ -25,7 +25,7 @@ object DancingDrunksOption : PartyRoomOption(100_000, "Dancing Drunks") {
     /**
      * The base starting position.
      */
-    private val BASE_STARTING_POS = Position(2740, 3468)
+    private val BASE_STARTING_POS = Position(3048, 3378)
 
     /**
      * All the different dance animations that can occur.

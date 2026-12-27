@@ -18,6 +18,7 @@ import engine.bot.coordinator.skill.CraftingScriptFactory
 import engine.bot.coordinator.skill.FletchingScriptFactory
 import engine.bot.coordinator.skill.SkillingCoordinator.Companion.profitMode
 import engine.bot.gear.BotGearLocator
+import game.obj.crossings.ImportedObjects
 import game.skill.crafting.textileCrafting.Textile
 import game.skill.crafting.textileCrafting.TextileType
 import game.skill.crafting.textileCrafting.MakeTextileActionItem
@@ -223,7 +224,9 @@ class SpinTextileBotScript(
                     return false
                 }
             }
-            val ladder = world.locator.findObjectsOnTile(SEERS_LADDER.setZ(bot.z)) { it.id == 1746 || it.id == 1747 }
+            val ladder = world.locator.findObjectsOnTile(SEERS_LADDER.setZ(bot.z)) {
+                ImportedObjects.standsFor(it, 1746) || ImportedObjects.standsFor(it, 1747)
+            }
             bot.actionHandler.interactions.interact(1, ladder.firstOrNull())
             // The climb locks the bot for a tick after landing, which would cancel its next action.
             return waitFor { bot.z == plane && !bot.isLocked }

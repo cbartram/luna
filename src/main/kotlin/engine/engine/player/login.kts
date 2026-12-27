@@ -8,6 +8,7 @@ import api.predef.ext.*
 import engine.combat.prayer.CombatPrayer
 import engine.player.punishment.PunishmentHandler
 import engine.trade.claimTradeRefund
+import game.content.partyRoom.RebuiltPlaces
 import game.content.partyRoom.dropParty.DropPartyOption.depositItems
 import io.luna.Luna
 import io.luna.game.event.EventPriority
@@ -25,6 +26,9 @@ import io.luna.net.msg.out.UpdateRunEnergyMessageWriter
  * Final initialization of the player before gameplay.
  */
 on(LoginEvent::class, EventPriority.HIGH) {
+    // Before the zones are read, so that they see where the character ends up.
+    RebuiltPlaces.leave(plr)
+
     plr.tabs.resetAll()
 
     plr.contextMenu.show(OPTION_FOLLOW)
