@@ -56,12 +56,16 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
                                          Potion.ANTIPOISON_POTION)
 
         /**
-         * Combat potions by the skill they boost, super potions first.
+         * Combat potions by the skill they boost, super potions first. The super combat potion comes after the potion
+         * of its one skill, so that a bot uses that one up first.
          */
         private val BOOSTS = mapOf(
-            SKILL_ATTACK to listOf(Potion.SUPER_ATTACK to true, Potion.ATTACK_POTION to false),
-            SKILL_STRENGTH to listOf(Potion.SUPER_STRENGTH to true, Potion.STRENGTH_POTION to false),
-            SKILL_DEFENCE to listOf(Potion.SUPER_DEFENCE to true, Potion.DEFENCE_POTION to false),
+            SKILL_ATTACK to listOf(Potion.SUPER_ATTACK to true, Potion.SUPER_COMBAT to true,
+                                 Potion.ATTACK_POTION to false),
+            SKILL_STRENGTH to listOf(Potion.SUPER_STRENGTH to true, Potion.SUPER_COMBAT to true,
+                                 Potion.STRENGTH_POTION to false),
+            SKILL_DEFENCE to listOf(Potion.SUPER_DEFENCE to true, Potion.SUPER_COMBAT to true,
+                                 Potion.DEFENCE_POTION to false),
             SKILL_RANGED to listOf(Potion.RANGING_POTION to false),
             SKILL_MAGIC to listOf(Potion.MAGIC_POTION to false)
         )
@@ -186,6 +190,8 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
                 val skill = bot.skill(skillId)
                 val worn = potions.filter { (potion, superPotion) ->
                     (planned == null || potion in planned) &&
+                        // Two thirds of a super combat dose are wasted on a bot that does not fight in melee.
+                        (potion != Potion.SUPER_COMBAT || SKILL_ATTACK in usefulSkills) &&
                         boostWornDown(skill.level, skill.staticLevel, Potion.combatBoost(skill.staticLevel, superPotion),
                             share)
                 }
@@ -242,7 +248,7 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
         bot.walking.isEmpty && bot.actions.size() == 0 && canDrink() && drinkFor(Need.ENERGY, energyPotions())
 
     private fun energyPotions(): List<Potion> =
-        BotPotionDemand.energyFamilies(bot).asReversed().map { checkNotNull(it.potion) }
+        BotPotionDemand.energyFamilies(bot).asReversed().map { checkNotNull(it.potion) } + Potion.STAMINA_POTION
 
     private fun energyDose(): Boolean = bot.runEnergy <= 10 + bot.personality.intelligence * 30 &&
         drinkFor(Need.ENERGY, energyPotions())

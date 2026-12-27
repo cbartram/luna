@@ -115,7 +115,10 @@ internal class LocalVisitorRandomEvent(
     }
 
     private fun offerHerbTrade() {
-        val herb = HERB_TRADES.firstOrNull { player.inventory.contains(it.herbId) }
+        // Bots keep their torstol, which is worth far more to them than a stamina potion.
+        val herb = HERB_TRADES.firstOrNull {
+            player.inventory.contains(it.herbId) && !(player.isBot && it.herbId == TORSTOL)
+        }
         if (herb == null) {
             finish(emptyList(), "excused")
             player.sendMessage("Dr. Jekyll thanks you for stopping. He'll look for herbs elsewhere.")
@@ -206,15 +209,17 @@ internal class LocalVisitorRandomEvent(
             Triple("Which of these fish is usually caught with a lobster pot?", "Lobster", listOf("Trout", "Lobster", "Herring")),
             Triple("Which metal goes with copper to make bronze?", "Tin", listOf("Tin", "Silver", "Iron"))
         )
+        private const val TORSTOL = 269
         private val HERB_TRADES = listOf(
             HerbTrade("Guam leaf", 249, 121),
             HerbTrade("Marrentill", 251, 175),
             HerbTrade("Tarromin", 253, 115),
-            HerbTrade("Harralander", 255, 127)
+            HerbTrade("Harralander", 255, 127),
+            HerbTrade("Torstol", TORSTOL, 7985)
         )
 
         /**
-         * An identified herb exchanged for a three-dose potion.
+         * An identified herb exchanged for a potion.
          *
          * @author lare96
          */

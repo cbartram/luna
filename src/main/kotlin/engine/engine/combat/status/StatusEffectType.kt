@@ -62,6 +62,11 @@ enum class StatusEffectType(val loadFunction: (Player) -> StatusEffect<out Mob>?
     ANTIFIRE({ PotionStatusEffect(it, ANTIFIRE) }),
 
     /**
+     * Lowers the run energy that running drains.
+     */
+    STAMINA({ PotionStatusEffect(it, STAMINA) }),
+
+    /**
      * Prevents protection prayer activation after an accurate dragon scimitar special attack.
      */
     DRAGON_SCIMITAR({ DragonScimitar.DragonScimitarStatusEffect(it) }),

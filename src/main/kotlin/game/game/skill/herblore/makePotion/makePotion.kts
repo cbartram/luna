@@ -20,3 +20,24 @@ FinishedPotion.ALL.forEach {
         makePotion(plr, it)
     }
 }
+
+/**
+ * Opens a [MakeItemDialogueInterface] to mix potions of more than one ingredient.
+ */
+fun mixPotion(plr: Player, potion: MixedPotion) {
+    plr.overlays.open(object : MakeItemDialogue(potion.product) {
+        override fun make(plr: Player, id: Int, index: Int, forAmount: Int) =
+            plr.submitAction(MixedPotionActionItem(plr, potion, forAmount))
+    })
+}
+
+MixedPotion.STAMINA.forEach { (superEnergy, potion) ->
+    useItem(MixedPotion.AMYLASE_CRYSTAL).onItem(superEnergy) { mixPotion(plr, potion) }
+}
+
+// The torstol goes on any of the three super potions, the other two have to be carried.
+MixedPotion.SUPER_COMBATS.forEach { (torstol, potion) ->
+    MixedPotion.SUPER_POTIONS.forEach {
+        useItem(torstol).onItem(it) { mixPotion(plr, potion) }
+    }
+}

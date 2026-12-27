@@ -113,6 +113,24 @@ enum class Potion(val fourDose: Int,
             plr.onCombatPotion(SKILL_STRENGTH, true)
         }
     },
+    SUPER_COMBAT(fourDose = 7993,
+                 threeDose = 7995,
+                 twoDose = 7997,
+                 oneDose = 7999) {
+        override fun effect(plr: Player) {
+            plr.onCombatPotion(SKILL_ATTACK, true)
+            plr.onCombatPotion(SKILL_STRENGTH, true)
+            plr.onCombatPotion(SKILL_DEFENCE, true)
+        }
+    },
+    STAMINA_POTION(fourDose = 7985,
+                   threeDose = 7987,
+                   twoDose = 7989,
+                   oneDose = 7991) {
+        override fun effect(plr: Player) {
+            plr.onStaminaPotion(this)
+        }
+    },
     ENERGY_POTION(fourDose = 3008,
                   threeDose = 3010,
                   twoDose = 3012,
@@ -282,6 +300,15 @@ enum class Potion(val fourDose: Int,
         private fun Player.onEnergyPotion(superPotion: Boolean) {
             val amount = if (superPotion) 20.0 else 10.0
             increaseRunEnergy(amount)
+        }
+
+        /**
+         * Invoked when a stamina potion is sipped. Restores run energy and lowers the drain of running for two
+         * minutes, which another dose starts over.
+         */
+        private fun Player.onStaminaPotion(potion: Potion) {
+            increaseRunEnergy(20.0)
+            status.add(PotionStatusEffect(this, StatusEffectType.STAMINA, 2.minutes, potion))
         }
 
         /**

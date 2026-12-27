@@ -1,5 +1,6 @@
 package io.luna.game.model.mob.movement;
 
+import engine.combat.status.StatusEffectType;
 import io.luna.game.model.Direction;
 import io.luna.game.model.EntityType;
 import io.luna.game.model.Position;
@@ -42,6 +43,11 @@ public final class WalkingQueue {
      * them.
      */
     private static final int MAX_WALK_BACK = 8;
+
+    /**
+     * The share of the usual run energy drain that is left while a stamina potion works.
+     */
+    private static final double STAMINA_DRAIN_SHARE = 0.3;
 
     /**
      * A bounded route prepared without changing its queue, ready to install from its original position.
@@ -931,8 +937,11 @@ public final class WalkingQueue {
             invertRun = false;
             return false;
         }
-        double newValue = player.getRunEnergy() -
-                drainRate(player.getWeight(), player.skill(Skill.AGILITY).getLevel());
+        double drain = drainRate(player.getWeight(), player.skill(Skill.AGILITY).getLevel());
+        if (player.getStatus().contains(StatusEffectType.STAMINA)) {
+            drain *= STAMINA_DRAIN_SHARE;
+        }
+        double newValue = player.getRunEnergy() - drain;
         if (newValue <= 0.0) {
             player.setRunEnergy(0.0, true);
             player.setRunning(false);

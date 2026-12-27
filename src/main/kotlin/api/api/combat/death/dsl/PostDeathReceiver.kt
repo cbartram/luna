@@ -44,6 +44,7 @@ class PostDeathReceiver(val receiver: DeathHookReceiver<*>) {
             victim.runEnergy = 100.0
             victim.status.remove(StatusEffectType.SKULLED)
             victim.status.remove(StatusEffectType.IMMOBILIZED)
+            victim.status.remove(StatusEffectType.STAMINA)
             victim.skullIcon = SkullIcon.NONE
         } else if (victim is Npc) {
             if (victim.respawnTicks > 0) {

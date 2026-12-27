@@ -44,8 +44,10 @@ val herbloreGuide = skillGuide("Herblore") {
         row(69, 2454, "Antifire potion")
         row(72, 169, "Ranging potion")
         row(76, 3042, "Magic potion")
+        row(77, 7985, "Stamina potion")
         row(78, 189, "Zamorak brew")
         row(79, 5952, "Antidote++")
         row(81, 6687, "Saradomin brew")
+        row(90, 7993, "Super combat potion")
     }
 }

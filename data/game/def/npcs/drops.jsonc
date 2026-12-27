@@ -22187,6 +22187,13 @@
         "noted": false,
         "rarity": 0.1111111111111111,
         "table": 1
+      },
+      {
+        "id": 7997, // Super combat potion(2)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.1111111111111111,
+        "table": 2
       }
     ]
   },
@@ -27292,6 +27299,13 @@
         "noted": false,
         "rarity": 0.1,
         "table": 2
+      },
+      {
+        "id": 7999, // Super combat potion(1)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.2,
+        "table": 3
       }
     ]
   },
