@@ -58,10 +58,8 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     GLARIALS_TOMB_UP(ladder = Position(2556, 9844), destination = Position(2558, 3443)),
 
     // Observatory dungeon.
-    OBSERVATORY_DUNGEON_DOWN(ladder = Position(2444, 3191), destination = Position(2420, 9459)),
-    OBSERVATORY_DUNGEON_UP(ladder = Position(2420, 9460), destination = Position(2444, 3192)),
-    OBSERVATORY_DOME_UP(ladder = Position(2423, 9439), destination = Position(2440, 3165)),
-    OBSERVATORY_DOME_DOWN(ladder = Position(2440, 3164), destination = Position(2423, 9438)),
+    OBSERVATORY_DUNGEON_UP(ladder = Position(2420, 9460), destination = Position(2458, 3185)),
+    OBSERVATORY_DOME_UP(ladder = Position(2423, 9439), destination = Position(2439, 3164)),
 
     // Entrana dungeon (one way, the way out is a portal).
     ENTRANA_DUNGEON(ladder = Position(2820, 3374), destination = Position(2822, 9774)),
