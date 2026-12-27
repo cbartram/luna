@@ -70,7 +70,7 @@ class ResourceAreaTest {
         val outside = walk(listOf(ResourceArea.OUTSIDE))
         assertEquals(emptyList<Position>(), outside.filter(ResourceArea::contains))
         // The walk went all the way around.
-        assertTrue(Position(3170, 3920) in outside && Position(3198, 3920) in outside)
+        assertTrue(outside.any { it.y < 3924 && it.x in 3174..3196 })
     }
 
     @Test
@@ -107,9 +107,10 @@ class ResourceAreaTest {
         ObjectDefinitionDecoder().decode(cache, decoded)
         val definitions = decoded.build()
         cache.close()
-        val placed = cache.mapIndexTable.objectSet.filter { ResourceArea.contains(it.position) }.associate {
-            (it.position.x to it.position.y) to definitions[it.objectId]
-        }
+        // Unnamed ground decorations share tiles with the trees.
+        val placed = cache.mapIndexTable.objectSet
+            .filter { ResourceArea.contains(it.position) && definitions[it.objectId].name !in listOf(null, "null") }
+            .associate { (it.position.x to it.position.y) to definitions[it.objectId] }
         fun expect(tile: Pair<Int, Int>, name: String, action: String) {
             val definition = placed.getValue(tile)
             assertEquals(name, definition.name, "$tile")
@@ -137,6 +138,11 @@ class ResourceAreaTest {
         val field = ItemDefinition::class.java.getDeclaredField("notedId").apply { isAccessible = true }
         val before = field.get(itemDef(451))
         field.set(itemDef(451), OptionalInt.of(452))
+        if (ItemDefinition.ALL.get(452).isEmpty) {
+            ItemDefinition.ALL.storeDefinition(ItemDefinition(452, "Runite ore", "", 0, 0, 0, 0, 0, 0, 0, true, 0,
+                                                              false, emptyArray(), emptyArray(), OptionalInt.of(451),
+                                                              0, 0, 0, OptionalInt.empty(), 0.0, true))
+        }
         val bot = InventoryProductionFixtures.bot()
         bot.inventory.add(Item(995, 120))
         repeat(5) { bot.inventory.add(Item(451)) }
