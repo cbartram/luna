@@ -4,6 +4,7 @@ import api.attr.Attr
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.BotSupplyPurchase
 import api.bot.action.BotSupplySources
+import api.bot.action.trading.BotPotionDemand
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradePurpose
 import api.bot.bank.BankFetch
@@ -16,6 +17,7 @@ import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotGearSelector
 import game.bot.scripts.BarrowsBotScript
 import game.bot.scripts.food.BuyFoodNearbyScript
+import game.content.dragonSlayer.DragonSlayer
 import game.player.item.consume.food.Food
 import game.player.item.consume.potion.Potion
 import game.player.item.consume.potion.PotionFamily
@@ -41,7 +43,6 @@ import kotlin.time.Duration.Companion.minutes
 internal class BossTripSupplies(private val bot: Bot) {
     companion object {
         const val CANDLE_LANTERN = 4531
-        const val DRAGON_SHIELD = 1540
         private val RETRY = 20.minutes
         private val SHOPPING_TIME = 8.minutes
         private val meals = listOf(Food.PLAIN_PIZZA, Food.APPLE_PIE, Food.MEAT_PIZZA, Food.PINEAPPLE_PIZZA,
@@ -103,14 +104,14 @@ internal class BossTripSupplies(private val bot: Bot) {
         val supplyIds = when (target) {
             BossTarget.MOLE -> listOf(GiantMoleTrip.SPADE, Firemaking.TINDERBOX) +
                 LightSource.entries.flatMap { listOf(it.lit, it.unlit) }
-            BossTarget.KBD -> listOf(DRAGON_SHIELD) + BossReadiness.poisonCures
+            BossTarget.KBD -> listOf(DragonSlayer.ANTI_DRAGON_SHIELD) + BossReadiness.poisonCures
             else -> emptyList()
         }
         bankNotes(notes(meals + supplyIds))
         if (target == BossTarget.MOLE) {
             prepareMoleTools(::shopping)
         } else if (target == BossTarget.KBD) {
-            buyOne(listOf(DRAGON_SHIELD), ::shopping)
+            buyOne(listOf(DragonSlayer.ANTI_DRAGON_SHIELD), ::shopping)
             if (!bot.status.isAntiPoison() && BossReadiness.poisonCures.none { bot.totalItemAmount(it) > 0 }) {
                 buyOne(BossReadiness.poisonCures, ::shopping)
             }
@@ -164,7 +165,7 @@ internal class BossTripSupplies(private val bot: Bot) {
         if (bot.totalItemAmount(BarrowsBotScript.SPADE) == 0) {
             BotTradeIntentions.recordStockTarget(bot, BarrowsBotScript.SPADE, 1)
         }
-        if (prayerDoses() < doses) BotTradeIntentions.requestSupportPotion(bot, Potion.PRAYER_POTION)
+        if (prayerDoses() < doses) BotPotionDemand.request(bot, Potion.PRAYER_POTION)
     }
 
     private fun prayerDoses(): Int = prayerPotions.sumOf { family ->

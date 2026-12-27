@@ -95,6 +95,12 @@ class NewerMap(squares: Set<Pair<Int, Int>>) {
         manager.traversable(from, EntityType.PLAYER, direction)
 
     /**
+     * Whether the map has an object at a position.
+     */
+    fun isPlaced(id: Int, position: Position): Boolean =
+        table.objectSet.any { it.objectId == id && it.position == position }
+
+    /**
      * Whether the ground of a tile is water and no bridge leads over it.
      */
     fun isWater(x: Int, y: Int, z: Int): Boolean {
