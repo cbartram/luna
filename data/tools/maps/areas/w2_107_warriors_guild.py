@@ -17,7 +17,7 @@ SCRIPTED = {
 REPLACED = {(1535, 2837, 3549, 0): 24318}
 
 SCENERY = {
-    10529, 29028, 29047,  # Deposit box and the STASH units of treasure trails
+    29028, 29047,  # The STASH units of treasure trails
     24908, 24909,  # Scrolls with the rules of the minigames
     23955,  # Magical animators
     15664, 15665, 15669, 15670, 15671, 15672, 15673,  # Shots and kegs
