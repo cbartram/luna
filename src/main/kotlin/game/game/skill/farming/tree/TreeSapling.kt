@@ -8,11 +8,11 @@ import io.luna.game.model.item.Item
  * Data for the saplings planted in tree patches, and the trees they grow into. [seedId] is the sapling's item id, not
  * the tree seed (such as an acorn).
  *
- * The tree is drawn as its [configIndexOffset] plus its stage minus one, so the seedling is drawn as [configIndexOffset]
- * itself. [stages] is the fully grown stage, where the tree is waiting to have its health checked. [plantXp] is given
- * when the sapling is planted and [checkHealthXp] when the tree's health is checked. [produce] is the logs the tree gives
- * when chopped, which uses [tree] for the Woodcutting level and experience. A felled tree grows back after
- * [regrowTicks].
+ * The tree is drawn as its [configIndexOffset] plus its stage minus one, so the seedling is drawn as
+ * [configIndexOffset] itself. [stages] is the fully grown stage, where the tree is waiting to have its health checked.
+ * [checkHealthXp] is given when the tree's health is checked, and [plantXp] with it, or when the dead tree is cleared.
+ * [produce] is the logs the tree gives when chopped, which uses [tree] for the Woodcutting level and experience. A
+ * felled tree grows back after [regrowTicks].
  *
  * The [baseDiseaseChance] values of oak, willow and yew are unchecked placeholders, the wiki only gives maple and
  * magic.

@@ -23,7 +23,8 @@ fun treeOption(plr: Player, objectId: Int) {
     when {
         patch.canCheckHealth() -> {
             patch.checkHealth()
-            plr.farming.addExperience(crop.checkHealthXp)
+            val plantXp = if (patch.plantXpOnPlanting) 0.0 else patch.takePlantXp()
+            plr.farming.addExperience(crop.checkHealthXp + plantXp)
             plr.sendMessage("You examine the tree for signs of disease and find that it is in perfect health.")
             Farming.commit(plr)
         }

@@ -8,9 +8,9 @@ import io.luna.game.model.item.Item
  * item id, not the fruit tree seed, which is first grown into a sapling in a plant pot.
  *
  * Every fruit tree is drawn from a block of values starting at its [configIndexOffset], see
- * [game.skill.farming.patch.FruitTreePatch]. [plantXp] is given when the sapling is planted, [harvestXp] for every fruit
- * picked, and [checkHealthXp] when the tree's health is checked. The wiki only gives the total of all three for six
- * fruit, which every tree's values add up to.
+ * [game.skill.farming.patch.FruitTreePatch]. [harvestXp] is given for every fruit picked, and [checkHealthXp] when the
+ * tree's health is checked. [plantXp] is given with it, or when the dead tree is cleared. The wiki only gives the
+ * total of all three for six fruit, which every tree's values add up to.
  *
  * @author hydrozoa
  */

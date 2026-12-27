@@ -8,8 +8,8 @@ import io.luna.game.model.item.Item
  *
  * A bush is drawn as its [configIndexOffset] plus its stage minus one, so the seedling is drawn as [configIndexOffset]
  * itself, and a fully grown bush whose health has been checked as that plus its berries. [checkHealthValue] is drawn
- * while the fully grown bush waits to have its health checked. [plantXp] is given when the seed is planted,
- * [harvestXp] for every berry picked, and [checkHealthXp] when the bush's health is checked.
+ * while the fully grown bush waits to have its health checked. [harvestXp] is given for every berry picked, and
+ * [checkHealthXp] when the bush's health is checked. [plantXp] is given with it, or when the dead bush is cleared.
  *
  * The [baseDiseaseChance] of 20 is an unchecked placeholder, the wiki gives none for bushes. Poison ivy is immune to
  * disease (wiki), so its chance is 0.

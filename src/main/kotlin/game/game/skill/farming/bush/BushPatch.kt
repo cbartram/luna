@@ -28,7 +28,7 @@ class BushPatch(location: BushPatchLocation) : FarmingPatch(location), HealthChe
     override val crops: List<Crop> = BushSeed.values().toList()
     override val patchName = "bush patch"
     override val harvestAnimation = Farming.PICK_FRUIT_ANIMATION
-    override val plantXpOnPlanting = true
+    override val plantXpPaidIfUnrecorded = true
     override val checkedName = "bush"
 
     /**

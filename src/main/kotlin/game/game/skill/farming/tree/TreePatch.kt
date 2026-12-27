@@ -16,6 +16,8 @@ import game.skill.farming.patch.*
  */
 class TreePatch(location: TreePatchLocation) : AbstractTreePatch(location) {
 
+    override val plantXpOnPlanting = false
+    override val plantXpPaidIfUnrecorded = true
     override val cycleMinutes = 40
     override val crops: List<Crop> = TreeSapling.values().toList()
     override val patchName = "tree patch"

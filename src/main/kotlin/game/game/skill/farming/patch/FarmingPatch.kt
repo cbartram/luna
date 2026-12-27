@@ -158,10 +158,16 @@ abstract class FarmingPatch(val location: PatchLocation) {
     open val plantXpOnPlanting = false
 
     /**
-     * If the current crop's [Crop.plantXp] was given when it was planted, so a harvest does not give it again. Only
-     * patches that are [plantXpOnPlanting] set this.
+     * What [plantXpPaid] is for a saved crop that does not record it. True for the patches whose saves of such crops
+     * had their planting experience given when they were planted.
+     */
+    open val plantXpPaidIfUnrecorded = false
+
+    /**
+     * If the current crop's [Crop.plantXp] has been given. See [takePlantXp].
      */
     var plantXpPaid = false
+        private set
 
     /**
      * Determines if the crop can become diseased at [stage]. By default every stage can, except the seed and fully
@@ -357,6 +363,20 @@ abstract class FarmingPatch(val location: PatchLocation) {
     }
 
     /**
+     * Marks the planting experience of the current crop as given.
+     *
+     * @return The experience to give, which is 0 if it was given before or nothing is planted.
+     */
+    fun takePlantXp(): Double {
+        val planted = crop ?: return 0.0
+        if (plantXpPaid) {
+            return 0.0
+        }
+        plantXpPaid = true
+        return planted.plantXp
+    }
+
+    /**
      * @return True if the crop can be watered right now.
      */
     fun canWater(): Boolean = canBeWatered && isGrowing() && !watered
@@ -470,7 +490,7 @@ abstract class FarmingPatch(val location: PatchLocation) {
         obj.addProperty("compost", compost.name)
         obj.addProperty("harvest_lives", harvestLives)
         obj.addProperty("last_updated", lastUpdated)
-        if (plantXpPaid) obj.addProperty("plant_xp_paid", true)
+        if (crop != null && plantXpPaid != plantXpPaidIfUnrecorded) obj.addProperty("plant_xp_paid", plantXpPaid)
         saveExtra(obj)
         return obj
     }
@@ -490,7 +510,7 @@ abstract class FarmingPatch(val location: PatchLocation) {
         compost = CompostType.values().find { it.name == obj.get("compost")?.asString } ?: CompostType.NONE
         harvestLives = obj.get("harvest_lives")?.asInt ?: 0
         lastUpdated = obj.get("last_updated")?.asLong ?: 0L
-        plantXpPaid = crop != null && (obj.get("plant_xp_paid")?.asBoolean ?: false)
+        plantXpPaid = crop != null && (obj.get("plant_xp_paid")?.asBoolean ?: plantXpPaidIfUnrecorded)
         loadExtra(obj)
     }
 }

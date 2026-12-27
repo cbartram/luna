@@ -19,6 +19,13 @@ import game.skill.farming.patch.clearDead
 import game.skill.farming.patch.plant
 import game.skill.farming.special.SpecialPatchLocation
 import game.skill.farming.special.SpecialSeed
+import game.skill.farming.bush.BushPatchLocation
+import game.skill.farming.bush.BushSeed
+import game.skill.farming.fruitTree.FruitTreePatchLocation
+import game.skill.farming.fruitTree.FruitTreeSapling
+import game.skill.farming.tree.TreePatchLocation
+import game.skill.farming.tree.TreeSapling
+import game.skill.farming.tree.treeOption
 import io.luna.game.model.def.VarpDefinition
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
@@ -163,6 +170,54 @@ class PlantingExperienceTest {
         Farming.patches(farmer.plr).getValue(location).stage = FlowerSeed.MARIGOLD.stages
         assertEquals(FlowerSeed.MARIGOLD.plantXp + FlowerSeed.MARIGOLD.harvestXp,
                      farmer.gained { pickFlower(farmer.plr, location.objectId) }, 0.001)
+    }
+
+    @Test
+    fun treesAndBushesPayForPlantingWhenTheirHealthIsChecked() {
+        for ((location, crop) in healthChecked()) {
+            val farmer = Farmer()
+            assertEquals(0.0, farmer.plantNow(location, crop), 0.001)
+            val patch = Farming.patches(farmer.plr).getValue(location).apply { stage = crop.stages }
+            val loaded = location.createPatch().apply { load(patch.save()) }
+            assertEquals(false, loaded.plantXpPaid)
+            assertEquals(crop.plantXp + crop.checkHealthXp, farmer.gained { checkHealth(farmer.plr, location) }, 0.001)
+        }
+    }
+
+    @Test
+    fun treesAndBushesSavedWithoutARecordWereAlreadyPaid() {
+        for ((location, crop) in healthChecked()) {
+            val farmer = Farmer()
+            val patch = farmer.patch(location)
+            patch.plant(crop, System.currentTimeMillis())
+            val saved = patch.save().apply { remove("plant_xp_paid") }
+            patch.load(saved)
+            patch.stage = crop.stages
+            assertEquals(crop.checkHealthXp, farmer.gained { checkHealth(farmer.plr, location) }, 0.001)
+            patch.load(saved)
+            patch.dead = true
+            assertEquals(0.0, farmer.gained { clearDead(farmer.plr, patch) }, 0.001)
+        }
+    }
+
+    @Test
+    fun clearingADeadTreeOrBushPaysForItsPlanting() {
+        for ((location, crop) in healthChecked()) {
+            val farmer = Farmer()
+            farmer.plantNow(location, crop)
+            val patch = Farming.patches(farmer.plr).getValue(location).apply { dead = true }
+            assertEquals(crop.plantXp, farmer.gained { clearDead(farmer.plr, patch) }, 0.001)
+        }
+    }
+
+    private fun healthChecked() = listOf<Pair<PatchLocation, Crop>>(
+        TreePatchLocation.LUMBRIDGE to TreeSapling.OAK,
+        FruitTreePatchLocation.CATHERBY to FruitTreeSapling.APPLE,
+        BushPatchLocation.values().first() to BushSeed.REDBERRY)
+
+    private fun checkHealth(plr: Bot, location: PatchLocation) {
+        if (location is BushPatchLocation) checkHealthOrPick(plr, location.objectId)
+        else treeOption(plr, location.objectId)
     }
 
     @Test

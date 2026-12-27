@@ -30,6 +30,8 @@ class FruitTreePatch(location: FruitTreePatchLocation) : AbstractTreePatch(locat
         const val FRUIT_CYCLE_MINUTES = 40
     }
 
+    override val plantXpOnPlanting = false
+    override val plantXpPaidIfUnrecorded = true
     override val cycleMinutes = 160
     override val crops: List<Crop> = FruitTreeSapling.values().toList()
     override val patchName = "fruit tree patch"
