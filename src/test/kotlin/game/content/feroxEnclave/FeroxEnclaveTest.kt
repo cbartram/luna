@@ -120,12 +120,17 @@ class FeroxEnclaveTest {
         } + (3636..3637).flatMap { y ->
             listOf(Position(3137, y, 1), Position(3140, y), Position(3146, y, 1), Position(3143, y))
         } + (3141..3142).flatMap { listOf(Position(it, 3637, 2), Position(it, 3634, 1)) }
+        // The teleport and the clues of these squares, then the tiles that bot scripts and zones name in them.
         val scripted = listOf(
-            3158 to 3666, 3168 to 3677, 3174 to 3663, 3113 to 3602, 3164 to 3616, 3162 to 3668, 3102 to 3671,
-            3143 to 3677, 3143 to 3701, 3155 to 3706, 3145 to 3654, 3144 to 3668, 3154 to 3670, 3163 to 3670,
-            3077 to 3665, 3098 to 3684, 3100 to 3633, 3079 to 3620, 3072 to 3642, 3070 to 3618, 3136 to 3570,
-            3144 to 3594, 3151 to 3618, 3166 to 3642
-        ).map { (x, y) -> Position(x, y) }.filter { it.y >= 3584 }
+            3158 to 3666, 3168 to 3677, 3174 to 3663, 3113 to 3602, 3079 to 3620, 3100 to 3633, 3164 to 3616,
+            3198 to 3618, 3162 to 3668, 3102 to 3671, 3143 to 3677, 3140 to 3705, 3151 to 3697, 3160 to 3707,
+            3176 to 3695, 3189 to 3699, 3193 to 3676, 3192 to 3655, 3182 to 3651, 3145 to 3654, 3144 to 3668,
+            3154 to 3670, 3163 to 3670, 3178 to 3671, 3172 to 3678, 3185 to 3672, 3078 to 3707, 3100 to 3707,
+            3102 to 3698, 3120 to 3699, 3118 to 3685, 3132 to 3695, 3143 to 3701, 3155 to 3706, 3153 to 3699,
+            3170 to 3708, 3176 to 3696, 3188 to 3699, 3082 to 3681, 3073 to 3594, 3072 to 3642, 3077 to 3665,
+            3098 to 3684, 3107 to 3698, 3112 to 3710, 3144 to 3594, 3151 to 3618, 3166 to 3642, 3194 to 3662,
+            3141 to 3690
+        ).map { (x, y) -> Position(x, y) }
         assertEquals(emptyList<Position>(), (landings + scripted).filterNot(::free))
         assertEquals(emptyList<Position>(), scripted.filter(FeroxEnclave::contains))
     }
