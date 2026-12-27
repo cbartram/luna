@@ -46,7 +46,7 @@
   {"id": 154, "name": "Bone Dance", "button": 8968, "regions": [[13619, -1]], "unlock": [6, 23]},
   {"id": 266, "name": "Bone Dry", "button": 12844, "regions": [[12946, -1], [13202, -1]], "unlock": [7, 24]},
   {"id": 64, "name": "Book Of Spells", "button": 4310, "regions": [[12593, -1]], "unlock": [1, 23]},
-  {"id": 291, "name": "Borderland", "button": 10111, "regions": [[10809, -1], [10810, -1]], "unlock": [8, 9]},
+  {"id": 291, "name": "Borderland", "button": 10111, "regions": [[10809, -1], [10810, -1], [10811, -1]], "unlock": [8, 9]},
   {"id": 132, "name": "Breeze", "button": 8565, "regions": [[9010, -1]], "unlock": [7, 2]},
   {"id": 471, "name": "Brew Hoo Hoo!", "button": 14242, "regions": [[14747, -1]], "unlock": [11, 18]},
   {"id": 489, "name": "Bubble and Squeak", "button": 15494, "regions": [[7753, -1]], "unlock": [11, 27]},
