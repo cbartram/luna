@@ -88,6 +88,8 @@ class WildernessController(private val plr: Player) : PlayerController(plr) {
         // Retribution comes from a dead player and must not start a fresh skull after death-item selection.
         if (plr === victim || !plr.isAlive || !victim.isAlive ||
             plr.state != EntityState.ACTIVE || victim.state != EntityState.ACTIVE) return
+        FeroxEnclave.fought(plr)
+        FeroxEnclave.fought(victim)
         if (plr.pvpHistory.recordAttack(victim.pvpHistory)) {
             plr.status.remove(StatusEffectType.SKULLED)
             plr.status.add(SkullStatusEffect(plr, SKULL_TICKS.ticks))

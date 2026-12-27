@@ -111320,43 +111320,6 @@
       "frequency": "NORMAL"
     }
   },
-  // Rat (id 47) x3
-  {
-    "id": 47,
-    "position": {
-      "x": 3156,
-      "y": 3634,
-      "z": 0
-    },
-    "wander": {
-      "radius": 15,
-      "frequency": "NORMAL"
-    }
-  },
-  {
-    "id": 47,
-    "position": {
-      "x": 3159,
-      "y": 3635,
-      "z": 0
-    },
-    "wander": {
-      "radius": 15,
-      "frequency": "NORMAL"
-    }
-  },
-  {
-    "id": 47,
-    "position": {
-      "x": 3160,
-      "y": 3639,
-      "z": 0
-    },
-    "wander": {
-      "radius": 15,
-      "frequency": "NORMAL"
-    }
-  },
   // Green dragon (id 941) x4
   {
     "id": 941,

@@ -58,6 +58,8 @@ internal object AreaPassageSpec {
         AreaCrossing.values().flatMap { crossing ->
             crossing.lanes.flatMap { lane ->
                 listOf(true to (lane.outside to lane.inside), false to (lane.inside to lane.outside))
+                    // Ferox Enclave is no shortcut: bots only plan the way out of it.
+                    .filterNot { (entering, _) -> entering && crossing == AreaCrossing.FEROX_BARRIERS }
                     .map { (entering, ends) ->
                         Passage(crossing.ids, ends.first, ends.second, crossing.option, crossing.policy,
                                 requirements(crossing, entering))

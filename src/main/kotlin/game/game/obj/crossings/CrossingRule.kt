@@ -2,6 +2,7 @@ package game.obj.crossings
 
 import api.predef.*
 import api.predef.ext.*
+import engine.controllers.FeroxEnclave
 import game.content.quests.Quest
 import game.content.quests.QuestGates
 import game.npc.spawn.shantayPass.ShantayPass
@@ -84,6 +85,13 @@ internal abstract class CrossingRule {
          */
         val MEIYERDITCH: CrossingRule = Ask("You need an Agility level of 25 to do this.", always = true) {
             it.agility.staticLevel >= 25
+        }
+
+        /**
+         * The barriers of Ferox Enclave keep out who [FeroxEnclave.mayEnter] does not let in.
+         */
+        val FEROX_BARRIER: CrossingRule = Ask("You can't pass the barrier while you are fighting or teleblocked.") {
+            FeroxEnclave.mayEnter(it)
         }
 
         /**

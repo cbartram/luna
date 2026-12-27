@@ -716,6 +716,28 @@ object KnownStairs {
         up(3666, 3518, 0, offset(0, 5, 1)),
         down(3666, 3520, 1, offset(0, -5, -1)),
 
+        // Ferox Enclave: the two buildings of the Clan Wars, then the three floors of Last Man Standing.
+        either(3132, 3619, 0, tile(3132, 3618, 1)),
+        either(3132, 3619, 1, tile(3132, 3621, 0)),
+        either(3132, 3623, 0, tile(3132, 3625, 1)),
+        either(3132, 3623, 1, tile(3132, 3622, 0)),
+        either(3137, 3619, 0, tile(3137, 3618, 1)),
+        either(3137, 3619, 1, tile(3137, 3621, 0)),
+        either(3137, 3623, 0, tile(3137, 3625, 1)),
+        either(3137, 3623, 1, tile(3137, 3622, 0)),
+        either(3138, 3636, 0, tile(3137, 3636, 1)),
+        either(3138, 3636, 1, tile(3140, 3636, 0)),
+        either(3144, 3636, 0, tile(3146, 3636, 1)),
+        either(3144, 3636, 1, tile(3143, 3636, 0)),
+        either(3138, 3637, 0, tile(3137, 3637, 1)),
+        either(3138, 3637, 1, tile(3140, 3637, 0)),
+        either(3144, 3637, 0, tile(3146, 3637, 1)),
+        either(3144, 3637, 1, tile(3143, 3637, 0)),
+        either(3141, 3635, 1, tile(3141, 3637, 2)),
+        either(3141, 3635, 2, tile(3141, 3634, 1)),
+        either(3142, 3635, 1, tile(3142, 3637, 2)),
+        either(3142, 3635, 2, tile(3142, 3634, 1)),
+
         // Quest mansion with Ceril Carnillean and Ali Morrisane.
         up(2841, 5093, 0, tile(2841, 5096, 1)),
         up(2853, 5093, 0, tile(2853, 5096, 1)),

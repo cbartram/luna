@@ -1,0 +1,16 @@
+# The people of Ferox Enclave (#112). Nobody of them fights.
+10389  # Banker
+10377  # Ferox
+10378  # Sigismund
+6590  # Sister Scarophia
+10392  # Camarst
+10387  # Derse Venator
+10386  # Phabelle Bile
+10388  # Andros Mai
+10370 without=3  # Marten
+10379  # Zamorakian Acolyte
+10380  # Zamorakian Acolyte
+10381  # Zamorakian Acolyte
+10383  # Refugee
+10384  # Refugee
+10385  # Refugee

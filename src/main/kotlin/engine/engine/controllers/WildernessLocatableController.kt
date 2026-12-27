@@ -17,6 +17,21 @@ import io.luna.game.model.mob.controller.PlayerAreaListener
 import io.luna.game.model.mob.overlay.WalkableInterface
 
 /**
+ * The Wilderness on the surface, without the safe town of [FeroxEnclave].
+ */
+private val SURFACE = object : Locatable {
+    private val box = Area.of(2944, 3519, 3392, 3966)
+
+    override fun contains(position: Position) = box.contains(position) && !FeroxEnclave.contains(position)
+
+    override fun abs(): Position = box.abs()
+
+    override fun getX(): Int = box.x
+
+    override fun getY(): Int = box.y
+}
+
+/**
  * A [PlayerAreaListener] that manages wilderness-specific state while a player is inside the wilderness.
  *
  * @author lare96
@@ -65,7 +80,7 @@ object WildernessLocatableController : PlayerAreaListener() {
     }
 
     override fun computeLocatables(): ImmutableSet<Locatable> = ImmutableSet.of(
-        Area.of(2944, 3519, 3392, 3966),
+        SURFACE,
         // The Wilderness dungeons, which sit 6400 tiles north of the surface.
         Area.of(2944, 9920, 3391, 12799)
     )
