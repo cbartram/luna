@@ -1,0 +1,45 @@
+[
+  // The bankers stand behind the counter, on ground that nobody walks on.
+  {"id": 1036, "position": {"x": 3514, "y": 3479, "z": 0}, "on_furniture": true},
+  {"id": 1036, "position": {"x": 3514, "y": 3481, "z": 0}, "on_furniture": true},
+  // Boris
+  {"old_school_id": 2613, "position": {"x": 3489, "y": 3490, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Imre
+  {"old_school_id": 2614, "position": {"x": 3490, "y": 3474, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Yuri
+  {"old_school_id": 2615, "position": {"x": 3497, "y": 3497, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Joseph
+  {"old_school_id": 2616, "position": {"x": 3474, "y": 3474, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Nikolai
+  {"old_school_id": 2617, "position": {"x": 3495, "y": 3476, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Eduard
+  {"old_school_id": 2618, "position": {"x": 3511, "y": 3482, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Lev
+  {"old_school_id": 2619, "position": {"x": 3502, "y": 3487, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Georgy
+  {"old_school_id": 2620, "position": {"x": 3483, "y": 3478, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Svetlana
+  {"old_school_id": 2621, "position": {"x": 3501, "y": 3493, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Irina
+  {"old_school_id": 2622, "position": {"x": 3485, "y": 3489, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Alexis
+  {"old_school_id": 2623, "position": {"x": 3499, "y": 3474, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Milla
+  {"old_school_id": 2624, "position": {"x": 3497, "y": 3474, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Galina
+  {"old_school_id": 2625, "position": {"x": 3490, "y": 3472, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Sofiya
+  {"old_school_id": 2626, "position": {"x": 3483, "y": 3495, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Ksenia
+  {"old_school_id": 2627, "position": {"x": 3498, "y": 3472, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Yadviga
+  {"old_school_id": 2628, "position": {"x": 3479, "y": 3492, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Nikita
+  {"old_school_id": 2629, "position": {"x": 3479, "y": 3498, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Vera
+  {"old_school_id": 2630, "position": {"x": 3490, "y": 3473, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Zoja
+  {"old_school_id": 2631, "position": {"x": 3505, "y": 3491, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Liliya
+  {"old_school_id": 2632, "position": {"x": 3479, "y": 3498, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}}
+]
