@@ -1,0 +1,196 @@
+[
+  // Eagles' Peak and the Tree Gnome Stronghold (#108), at the positions of the Old School NPC list of mejrs/data_osrs.
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2305,
+      "y": 3516,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2309,
+      "y": 3515,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2311,
+      "y": 3506,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2311,
+      "y": 3519,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2313,
+      "y": 3510,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2316,
+      "y": 3500,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2316,
+      "y": 3511,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2317,
+      "y": 3505,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ferret
+  {
+    "old_school_id": 1505,
+    "position": {
+      "x": 2319,
+      "y": 3518,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Eagle
+  {
+    "old_school_id": 5317,
+    "position": {
+      "x": 2319,
+      "y": 3477,
+      "z": 0
+    },
+    "on_furniture": true
+  },
+  // Eagle
+  {
+    "old_school_id": 5317,
+    "position": {
+      "x": 2323,
+      "y": 3485,
+      "z": 0
+    },
+    "on_furniture": true
+  },
+  // Eagle
+  {
+    "old_school_id": 5317,
+    "position": {
+      "x": 2334,
+      "y": 3485,
+      "z": 0
+    },
+    "on_furniture": true
+  },
+  // Eagle
+  {
+    "old_school_id": 5317,
+    "position": {
+      "x": 2334,
+      "y": 3495,
+      "z": 0
+    },
+    "on_furniture": true
+  },
+  // Ducklings
+  {
+    "old_school_id": 2002,
+    "position": {
+      "x": 2393,
+      "y": 3412,
+      "z": 0
+    },
+    "on_furniture": true
+  },
+  // Meegle
+  {
+    "old_school_id": 2571,
+    "position": {
+      "x": 2378,
+      "y": 3433,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  // Eebel
+  {
+    "old_school_id": 2566,
+    "position": {
+      "x": 2416,
+      "y": 3414,
+      "z": 1
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  }
+]

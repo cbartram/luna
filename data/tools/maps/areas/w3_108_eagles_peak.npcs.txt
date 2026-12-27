@@ -1,0 +1,7 @@
+# Eagles' Peak and the Tree Gnome Stronghold (#108): the ferrets and eagles of the mountain, the ducklings of the river
+# and two gnomes. The ferrets and eagles are only there, because the Hunter skill and the quest are not part of Luna.
+1505  # Ferret
+5317  # Eagle
+2002  # Ducklings
+2571  # Meegle
+2566  # Eebel
