@@ -72,6 +72,10 @@ internal object DitchJump {
             return
         }
         val (from, to) = ends(obj, plr.position)
+        if (plr.world.collisionManager.isBlocked(to, false)) {
+            plr.sendMessage("Something is in the way on the other side.")
+            return
+        }
         val begin = {
             if (at(plr, obj, from)) {
                 if (!entering(from, to) || plr.isRealBot() || plr.ditchWarningOff) {

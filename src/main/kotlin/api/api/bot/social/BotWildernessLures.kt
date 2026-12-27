@@ -301,6 +301,7 @@ object BotWildernessLures {
         private val scripts = bots.map { it.scriptStack.current() }
         private val deadline = System.currentTimeMillis() + 10 * 60_000
         private val pendingWalks = mutableMapOf<Bot, CompletableFuture<NavigationResult>>()
+        private val jumping = mutableSetOf<Bot>()
         private var speech: BotConversations.Conversation? = null
         private var refusing = false
         private var walking = false
@@ -332,7 +333,7 @@ object BotWildernessLures {
                 !victim.ignores.contains(actor.usernameHash) && bots.indices.all { index ->
             val bot = bots[index]
             bot.state == EntityState.ACTIVE && bot.scriptStack.current() === scripts[index] &&
-                    scripts[index]?.isRunning() == true && BotScript.ActionSafety.NON_COMBAT.allows(bot) &&
+                    scripts[index]?.isRunning() == true && (bot in jumping || BotScript.ActionSafety.NON_COMBAT.allows(bot)) &&
                     bot.reflex.activeReflex == null && bot.combat.target == null
         } && (walking || canContinuePitch())
 
@@ -447,8 +448,14 @@ object BotWildernessLures {
             val ditch = bot.world.locator.findObjectsOnTile(Position(column, WildernessDitch.SOUTH + 1)) {
                 it.id in DitchJump.ids
             }.firstOrNull() ?: return false
-            return bot.output.sendObjectInteraction(1, ditch) &&
-                waitFor(WALK_LIMIT) { bot.position == landing || !valid() } && valid()
+            // The jump locks the bot, which must not end the journey.
+            jumping += bot
+            return try {
+                bot.output.sendObjectInteraction(1, ditch) &&
+                    waitFor(WALK_LIMIT) { bot.position == landing && !bot.isLocked || !valid() } && valid()
+            } finally {
+                jumping -= bot
+            }
         }
 
         private fun cancelWalk(bot: Bot, walk: CompletableFuture<NavigationResult>) {
