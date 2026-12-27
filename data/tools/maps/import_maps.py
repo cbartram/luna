@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from areas import (AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS, KEPT_NPC_OPTIONS,  # noqa: E402
-                   KEPT_OBJECT_OPTIONS, LEAVES, LEFT_OUT, LEFT_OUT_KINDS, LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS,
+                   KEPT_OBJECT_OPTIONS, LEAVES, LEFT_OUT, LEFT_OUT_ITEM_OPTIONS, LEFT_OUT_KINDS, LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS,
                    OPEN_FORMS, OPTIONS, REPLACED, SCENERY, SCRIPTED, SIZES, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
 from definitions import Animations, Floors, Graphics, Items, Npcs, Objects, add_collect  # noqa: E402
@@ -35,7 +35,7 @@ MOST_BYTES = 65000
 # * Cornelius (3569) and Shantay (836) have no "Collect" in Old School either.
 CLASSIC_BANKERS, NEWER_BANKERS = (2271, 2619, 902), (7994,)
 # The largest file that the client reads from its cache, `FileStore` in its client.java.
-MOST_CONFIG_BYTES = 600000
+MOST_CONFIG_BYTES = 2_000_000
 # The newer NPC that marks a death, whose look and options the grave of a player gets as an object.
 GRAVE_NPC = 9856
 GROUND_DECORATION = 22
@@ -271,7 +271,8 @@ def main():
                {} if arguments.without_grave else {GRAVE_NPC: objects.grave(GRAVE_NPC)})
     graphics = Graphics(config[name_hash("spotanim.dat")], newer, animations, objects.model)
     graphics.add(read_list(arguments.graphics))
-    items = Items(config, newer, objects.model, Items.CHARGE_OPTIONS if arguments.without_charge_options else ())
+    items = Items(config, newer, objects.model, Items.CHARGE_OPTIONS if arguments.without_charge_options else (),
+                  LEFT_OUT_ITEM_OPTIONS)
     if not arguments.without_items:
         items.own(read_list(arguments.items))
     for animation in read_list(arguments.animations):

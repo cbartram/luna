@@ -1118,18 +1118,29 @@ class Items:
     which the server gives to nobody.
     """
 
-    # The attributes that nothing needs, with their sizes: where an item is worn, trade, weight, category and placeholder.
-    LEFT_OUT = {13: 1, 14: 1, 15: 0, 75: 2, 94: 2, 95: 2, 148: 2, 160: 0}
+    # The attributes that nothing needs, with their sizes: where an item is worn, trade, weight, category, placeholder
+    # and the pictures that a stack of some amounts has.
+    LEFT_OUT = {13: 1, 14: 1, 15: 0, 27: 1, 65: 0, 75: 2, 94: 2, 95: 2, 148: 2, 160: 0, 251: 0,
+                **{attribute: 4 for attribute in range(100, 110)}}
+    # The newer numbers of the attributes that name a model, with the 377 ones: what is worn over the sleeves and what
+    # is worn third, for a man and a woman, and the heads that are shown when talking.
+    MODELS = {46: 24, 47: 78, 49: 26, 50: 79, 51: 90, 52: 92, 53: 91, 54: 93}
+    # The attributes that the 377 cache has in the same form, with their sizes: stretching, light and team.
+    COPIED = {110: 2, 111: 2, 112: 2, 113: 1, 114: 1, 115: 1}
     OPTIONS = range(30, 40)
     # The options of weapons that hold charges.
     CHARGE_OPTIONS = (b"Check", b"Uncharge")
 
-    def __init__(self, archive, newer, model, left_out=()):
-        """:param left_out: the options that items which players own do not get."""
+    def __init__(self, archive, newer, model, left_out=(), left_out_of=None):
+        """
+        :param left_out: the options that items which players own do not get.
+        :param left_out_of: more such options, by the newer number of the item.
+        """
         self.data, self.index = bytearray(archive[name_hash("obj.dat")]), bytearray(archive[name_hash("obj.idx")])
         self.newer = newer.files(2, 10)
         self.model = model
         self.left_out = left_out
+        self.left_out_of = left_out_of or {}
         self.numbers = {}
 
     def own(self, listed):
@@ -1147,9 +1158,14 @@ class Items:
 
     def _add(self, newer, owned=False):
         reader, out = Reader(self.newer[newer]), bytearray()
+        # A note names the item that it stands for and the paper that it looks like. Such an item names its note too,
+        # which the 377 cache has no place for.
+        link = paper = None
         while attribute := reader.take(1):
             if attribute == 44:
                 out += b"\x01" + self._shape(newer, reader)
+            elif attribute in self.MODELS:
+                out += bytes([self.MODELS[attribute]]) + self._shape(newer, reader)
             elif attribute in (45, 48):
                 # In the hand of a man or a woman, with how much higher it is held.
                 out += bytes([23 if attribute == 45 else 25]) + self._shape(newer, reader) + bytes([reader.take(1)])
@@ -1159,12 +1175,21 @@ class Items:
                 out += bytes([attribute]) + reader.text(0) + b"\n"
             elif attribute in self.OPTIONS:
                 option = reader.text(0)
-                if owned and option not in self.left_out:
+                if owned and option not in self.left_out and option not in self.left_out_of.get(newer, ()):
                     out += bytes([attribute]) + option + b"\n"
             elif attribute == 12:
                 value = reader.take(4)
                 if owned:
                     out += b"\x0c" + value.to_bytes(4, "big")
+            elif attribute == 11:
+                out += b"\x0b"
+            elif attribute == 97:
+                link = reader.take(2)
+            elif attribute == 98:
+                paper = reader.take(2)
+            elif attribute in self.COPIED:
+                size = self.COPIED[attribute]
+                out += bytes([attribute]) + reader.take(size).to_bytes(size, "big")
             elif attribute == 16:
                 # Only for members, which has no value of its own.
                 out += b"\x10" if owned else b""
@@ -1177,6 +1202,10 @@ class Items:
                 reader.take(self.LEFT_OUT[attribute])
             else:
                 raise SystemExit(f"item {newer} has the unknown attribute {attribute}")
+        if paper is not None:
+            if link not in self.numbers:
+                raise SystemExit(f"item {newer} is the note of {link}, which has to be listed before it")
+            out += b"\x61" + self.numbers[link].to_bytes(2, "big") + b"\x62" + paper.to_bytes(2, "big")
         out += b"\0"
         added = u16(self.index, 0)
         self.data += out

@@ -246,6 +246,14 @@ LEFT_OUT_OPTIONS = {
     "Pay (north)", "Pay (south)", "Statistics", "Pet", "Join", "Charter", "Take-net", "Deposit-all",
 }
 
+# Options of newer items that belong to something Luna does not have, by the newer number of the item. They are the other
+# places that the Varrock, Camelot and Watchtower teleport tablets lead to with an achievement diary.
+LEFT_OUT_ITEM_OPTIONS = {
+    8007: (b"Varrock", b"Grand Exchange", b"Toggle"),
+    8010: (b"Camelot", b"Seers' Village", b"Toggle"),
+    8012: (b"Watchtower", b"Yanille", b"Toggle"),
+}
+
 # Options of the lists of left out ones that the Grand Exchange has after all, by the newer number of who keeps them.
 # Bankers, bank booths and bank chests get "Collect" from `add_collect` in definitions.py.
 KEPT_OBJECT_OPTIONS = {10061: {"Exchange", "Collect"}}  # The booth in front of a clerk

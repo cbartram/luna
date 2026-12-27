@@ -98,7 +98,7 @@ that place is free (`add_collect` in `definitions.py`, which follows `Banking` o
   that stand still, and the others would be black.
 * **Animations** that move bones instead of vertex labels are left out, except those of NPCs and graphics, see below.
 * **Models** with more than 4,096 faces are left out.
-* **Definitions** have to fit into the 600,000 bytes that the client reads. The last line of the report but one says how
+* **Definitions** have to fit into the 2,000,000 bytes that the client reads. The last line of the report but one says how
   many are used: 591,900 with the dungeons of Prifddinas and Slepe and their NPCs, and about 400 more with the Grand
   Exchange.
 
@@ -177,7 +177,8 @@ into `data/game/world/imported_grave.json`. A server whose cache lacks it marks 
 
 `items.txt` lists the newer items to add that players can own, one number each. They get the numbers right behind the last
 377 item, 7956 and on, in the order of the list. Saves of players hold these numbers, so only append lines, and raise
-`ItemDefinition.SIZE` with every line. Cache versions before 2.1.0 do not have them, and the server keeps their drops and
+`ItemDefinition.SIZE` with every line. The note of an item is a newer item too, so list it right behind the item if players
+are to have it. Its number is one higher than that of the item in most cases. Cache versions before 2.1.0 do not have them, and the server keeps their drops and
 recipes switched off then.
 
 What an item does is up to the server: `items.jsonc`, the files in `data/game/def/equipment`, and scripts. The options of an
