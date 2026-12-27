@@ -35,8 +35,10 @@ object Firemaking {
 
     /**
      * The chance to light a log on each tick. It is the same for every kind of log and is certain from level 43.
+     * The wiki's Firemaking page gives 65/256 at level 1 and 513/256 at level 99, and the success rate formula adds
+     * one to each of these two bounds.
      */
-    val LIGHT_CHANCE = 65 to 513
+    val LIGHT_CHANCE = 64 to 512
 
     /**
      * Computes the amount of ticks required to light a log.

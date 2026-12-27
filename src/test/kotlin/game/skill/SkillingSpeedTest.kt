@@ -14,6 +14,11 @@ import game.skill.crafting.glassMaking.GlassBlowingActionItem
 import game.skill.crafting.glassMaking.GlassMaterial
 import game.skill.crafting.glassMaking.MakeMoltenGlassActionItem
 import game.skill.crafting.potteryCrafting.MakeSoftClayActionItem
+import game.skill.crafting.potteryCrafting.PotteryOvenActionItem
+import game.skill.crafting.potteryCrafting.PotteryWheelActionItem
+import game.skill.crafting.potteryCrafting.Unfired
+import game.skill.crafting.textileCrafting.MakeTextileActionItem
+import game.skill.crafting.textileCrafting.Textile
 import game.skill.firemaking.Firemaking
 import game.skill.firemaking.LightLogAction
 import game.skill.firemaking.Log
@@ -179,6 +184,51 @@ class SkillingSpeedTest {
         assertCadence(3, consumed(GlassBlowingActionItem(player, GlassMaterial.VIAL, 3), 1775))
     }
 
+    /** Records the tick of every animation the player is asked to play. */
+    private fun animations(): MutableList<Pair<Long, Int>> {
+        val played = mutableListOf<Pair<Long, Int>>()
+        doAnswer {
+            played += tick to it.getArgument<Animation>(0).id
+            null
+        }.`when`(player).animation(any())
+        return played
+    }
+
+    /** Each of the first three items starts [id], and it is stopped one tick before the next item. */
+    private fun assertEveryItemAnimates(id: Int, items: List<Long>, played: List<Pair<Long, Int>>) {
+        for ((item, next) in items.take(3).zipWithNext()) {
+            assertTrue(item to id in played, "No animation on tick $item: $played.")
+            assertTrue(next - 1 to Animation.CANCEL.id in played, "Not stopped on tick ${next - 1}: $played.")
+        }
+    }
+
+    @Test
+    fun spinningAndWeavingTakeThreeTicks() {
+        for (textile in Textile.entries) {
+            player.inventory.clear()
+            repeat(3) { repeat(textile.rawItem.amount) { carry(Item(textile.rawItem.id)) } }
+            val played = animations()
+            val items = consumed(MakeTextileActionItem(player, textile, 3), textile.rawItem.id)
+            assertCadence(3, items)
+            assertEveryItemAnimates(894, items, played)
+        }
+    }
+
+    @Test
+    fun shapingPotteryTakesThreeTicksAndFiringSeven() {
+        repeat(3) { carry(Item(1761)) }
+        val played = animations()
+        val shaped = consumed(PotteryWheelActionItem(player, Unfired.POT, 3), 1761)
+        assertCadence(3, shaped)
+        assertEveryItemAnimates(894, shaped, played)
+
+        player.inventory.clear()
+        played.clear()
+        repeat(3) { carry(Item(Unfired.POT.unfiredId)) }
+        assertCadence(7, consumed(PotteryOvenActionItem(player, Unfired.POT, 3), Unfired.POT.unfiredId, turns = 24))
+        assertTrue(played.none { it.second == Animation.CANCEL.id }, "The oven animation ends on its own: $played.")
+    }
+
     /** Clicks a spell on every tick, so that each cast happens as soon as its delay allows. */
     private fun casts(count: () -> Int, cast: () -> Action<Player>): List<Long> {
         val ticks = mutableListOf<Long>()
@@ -239,12 +289,18 @@ class SkillingSpeedTest {
         assertEquals(2.0, ticks("soft-clay:x"))
         assertEquals(3.0, ticks("glass:VIAL"))
         assertEquals(3.0, ticks("superheat:IRON"))
+        assertEquals(3.0, ticks("textile:BALL_OF_WOOL"))
+        assertEquals(3.0, ticks("textile:CLOTH"))
+        assertEquals(3.0, ticks("pottery:POT:SHAPE"))
+        assertEquals(7.0, ticks("pottery:POT:FIRE"))
+        assertEquals(2.0, ticks("string-bow:x"))
     }
 
     @Test
     fun oneChanceLightsEveryLogAndIsCertainFromLevelFortyThree() {
         fun rate(level: Int) = Skills.successRate(Firemaking.LIGHT_CHANCE.first, Firemaking.LIGHT_CHANCE.second, level)
-        assertEquals(66.0 / 256.0, rate(1))
+        assertEquals(65.0 / 256.0, rate(1))
+        assertEquals(252.0 / 256.0, rate(42))
         assertTrue((1..42).all { rate(it) < 1.0 })
         assertTrue((43..99).all { rate(it) >= 1.0 })
         assertTrue((2..99).all { rate(it) >= rate(it - 1) })

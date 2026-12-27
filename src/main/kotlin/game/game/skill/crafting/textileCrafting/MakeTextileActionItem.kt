@@ -14,7 +14,20 @@ import io.luna.game.model.mob.block.Animation
  *
  * @author lare96
  */
-class MakeTextileActionItem(val plr: Player, val textile: Textile, amount: Int) : InventoryAction(plr, true, 2, amount) {
+class MakeTextileActionItem(val plr: Player, val textile: Textile, amount: Int) : InventoryAction(plr, true, TICKS, amount) {
+
+    companion object {
+
+        /**
+         * The ticks between two items on a spinning wheel or a loom.
+         */
+        const val TICKS = 3
+    }
+
+    /**
+     * Ticks since the last item was made.
+     */
+    private var ticksSinceItem = 0
 
     override fun executeIf(start: Boolean): Boolean =
         when {
@@ -28,7 +41,18 @@ class MakeTextileActionItem(val plr: Player, val textile: Textile, amount: Int) 
             else -> true
         }
 
+    /**
+     * The animation outlasts one item, and the client ignores a request for an animation it is still playing.
+     * Stopping it one tick early lets every item show it.
+     */
+    override fun onProcess() {
+        if (++ticksSinceItem == TICKS - 1) {
+            mob.animation(Animation.CANCEL)
+        }
+    }
+
     override fun execute() {
+        ticksSinceItem = 0
         mob.animation(Animation(894))
         if (textile.type == TextileType.SPINNING_WHEEL) mob.playSound(Sound.SPINNING)
         mob.crafting.addExperience(textile.exp)

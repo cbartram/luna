@@ -13,7 +13,15 @@ import io.luna.game.model.mob.block.Animation
  * @author lare96
  */
 class PotteryOvenActionItem(val plr: Player, val unfired: Unfired, amount: Int) :
-    InventoryAction(plr, true, 3, amount) {
+    InventoryAction(plr, true, TICKS, amount) {
+
+    companion object {
+
+        /**
+         * The ticks between two items being fired.
+         */
+        const val TICKS = 7
+    }
 
     override fun executeIf(start: Boolean): Boolean =
         when {

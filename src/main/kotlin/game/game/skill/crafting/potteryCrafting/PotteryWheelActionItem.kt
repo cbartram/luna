@@ -12,7 +12,20 @@ import io.luna.game.model.mob.block.Animation
  *
  * @author lare96
  */
-class PotteryWheelActionItem(val plr: Player, val unfired: Unfired, amount: Int) : InventoryAction(plr, true, 2, amount) {
+class PotteryWheelActionItem(val plr: Player, val unfired: Unfired, amount: Int) : InventoryAction(plr, true, TICKS, amount) {
+
+    companion object {
+
+        /**
+         * The ticks between two items being shaped.
+         */
+        const val TICKS = 3
+    }
+
+    /**
+     * Ticks since the last item was shaped.
+     */
+    private var ticksSinceItem = 0
 
     override fun executeIf(start: Boolean): Boolean =
         when {
@@ -24,7 +37,18 @@ class PotteryWheelActionItem(val plr: Player, val unfired: Unfired, amount: Int)
             else -> true
         }
 
+    /**
+     * The animation outlasts one item, and the client ignores a request for an animation it is still playing.
+     * Stopping it one tick early lets every item show it.
+     */
+    override fun onProcess() {
+        if (++ticksSinceItem == TICKS - 1) {
+            mob.animation(Animation.CANCEL)
+        }
+    }
+
     override fun execute() {
+        ticksSinceItem = 0
         mob.animation(Animation(894))
         mob.playSound(Sound.POTTERY)
         mob.crafting.addExperience(unfired.shapingExp)

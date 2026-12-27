@@ -35,6 +35,9 @@ import io.luna.Luna
 import game.skill.herblore.makeUnfPotion.UnfPotion
 import game.skill.smithing.BarType
 import game.skill.crafting.armorCrafting.HideArmor
+import game.skill.crafting.potteryCrafting.PotteryOvenActionItem
+import game.skill.crafting.potteryCrafting.PotteryWheelActionItem
+import game.skill.crafting.textileCrafting.MakeTextileActionItem
 import game.skill.magic.superheatItem.SuperheatItemAction
 import game.item.degradable.jewellery.RingOfForging.ringOfForgingCharges
 import engine.bot.economy.BotProductionUses
@@ -1258,8 +1261,10 @@ object BotProductionPlanner {
         "hide" -> (HideArmor.entries.firstOrNull { it.name == recipe.key.substringAfter(':') }?.craftTicks ?: 3).toDouble()
         "cook" -> 4.0
         "smith" -> 5.0
-        "staff", "string-jewellery", "textile", "string-bow", "unfinished", "potion", "grind" -> 2.0
-        "pottery" -> if (recipe.key.endsWith(":FIRE")) 3.0 else 2.0
+        "staff", "string-jewellery", "string-bow", "unfinished", "potion", "grind" -> 2.0
+        "textile" -> MakeTextileActionItem.TICKS.toDouble()
+        "pottery" -> (if (recipe.key.endsWith(":FIRE")) PotteryOvenActionItem.TICKS
+            else PotteryWheelActionItem.TICKS).toDouble()
         "cut-log", "glass" -> 3.0
         "arrow" -> 3.0 / game.skill.fletching.attachArrow.Arrow.SET_AMOUNT
         "assemble", "dough", "cut-food", "identify", "runecraft", "bind-tiara" -> 1.0
