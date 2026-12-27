@@ -61,6 +61,19 @@ final class ItemExchangeDefinitionTest {
     }
 
     @Test
+    void tradeableItemsOfTheNewerCacheAreListed() {
+        // Black mask, dragon pickaxe, amylase crystal, the teleport tablets and both potions.
+        for (int id : new int[] {7960, 7963, 7972, 7979, 7980, 7981, 7982, 7983, 7984, 7985, 7987, 7989, 7991, 7993,
+                7995, 7997, 7999}) {
+            assertTrue(ItemExchangeDefinition.canTrade(id), "cannot be traded: " + id);
+        }
+        assertEquals(Optional.of("Stamina potion"), ItemExchangeDefinition.find(7985).orElseThrow().group());
+        assertEquals(Optional.of("Super combat potion"), ItemExchangeDefinition.find(7999).orElseThrow().group());
+        assertTrue(ItemExchangeDefinition.find(7979).orElseThrow().taxFree()); // Varrock teleport
+        assertFalse(ItemExchangeDefinition.find(7984).orElseThrow().taxFree()); // Watchtower teleport
+    }
+
+    @Test
     void bankNoteAnswersAsItsItem() {
         assertTrue(ItemExchangeDefinition.canTrade(4152));
         assertEquals(ItemExchangeDefinition.find(4151), ItemExchangeDefinition.find(4152));

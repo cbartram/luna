@@ -1986,5 +1986,22 @@
   {"id": 7936, "limit": 30000}, // Pure essence
   {"id": 7939, "limit": 7500}, // Tortoise shell
   {"id": 7944, "limit": 13000}, // Raw monkfish
-  {"id": 7946, "limit": 13000} // Monkfish
+  {"id": 7946, "limit": 13000}, // Monkfish
+  {"id": 7960, "limit": 70}, // Black mask
+  {"id": 7963, "limit": 40}, // Dragon pickaxe
+  {"id": 7972, "limit": 11000}, // Amylase crystal
+  {"id": 7979, "limit": 15000, "tax_free": true}, // Varrock teleport (tablet)
+  {"id": 7980, "limit": 10000, "tax_free": true}, // Lumbridge teleport (tablet)
+  {"id": 7981, "limit": 15000, "tax_free": true}, // Falador teleport (tablet)
+  {"id": 7982, "limit": 15000, "tax_free": true}, // Camelot teleport (tablet)
+  {"id": 7983, "limit": 10000, "tax_free": true}, // Ardougne teleport (tablet)
+  {"id": 7984, "limit": 10000}, // Watchtower teleport (tablet)
+  {"id": 7985, "limit": 2000, "group": "Stamina potion"}, // Stamina potion(4)
+  {"id": 7987, "limit": 2000, "group": "Stamina potion"}, // Stamina potion(3)
+  {"id": 7989, "limit": 2000, "group": "Stamina potion"}, // Stamina potion(2)
+  {"id": 7991, "limit": 2000, "group": "Stamina potion"}, // Stamina potion(1)
+  {"id": 7993, "limit": 2000, "group": "Super combat potion"}, // Super combat potion(4)
+  {"id": 7995, "limit": 2000, "group": "Super combat potion"}, // Super combat potion(3)
+  {"id": 7997, "limit": 2000, "group": "Super combat potion"}, // Super combat potion(2)
+  {"id": 7999, "limit": 2000, "group": "Super combat potion"} // Super combat potion(1)
 ]
