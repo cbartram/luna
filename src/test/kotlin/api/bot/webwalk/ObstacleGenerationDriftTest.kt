@@ -2,6 +2,7 @@ package api.bot.webwalk
 
 import api.bot.webwalk.generate.WebWalkDoorGenerator
 import api.bot.webwalk.generate.WebWalkWriter
+import game.obj.crossings.ImportedObjects
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.Test
@@ -13,7 +14,8 @@ import java.nio.file.Path
  *
  * The server regenerates `obstacles.jsonc` every time that it starts, and the file is not committed. This test pins the
  * body that the committed door files and the 377 cache generate, so a change to either, or to the generator, fails
- * until the snapshot is deliberately refreshed. The body is compared without the [WebWalkWriter.header].
+ * until the snapshot is deliberately refreshed. The body is compared without the [WebWalkWriter.header]. The snapshot
+ * says "imported" in place of the number of an imported door, because that number changes with the list of areas.
  *
  * CI requires the cache for this check. Local runs skip it when the cache is incomplete.
  *
@@ -46,13 +48,18 @@ class ObstacleGenerationDriftTest {
 
         if (!Files.isRegularFile(snapshot)) {
             Files.createDirectories(snapshot.parent)
-            Files.writeString(snapshot, generated)
+            Files.writeString(snapshot, withoutImportedNumbers(generated))
             fail<Unit>("Created a new obstacles snapshot at $snapshot. Review it, then run the test again.")
         }
         val expected = Files.readString(snapshot)
-        if (expected != generated) {
-            fail<Unit>(difference(expected, generated))
+        val stable = withoutImportedNumbers(generated)
+        if (expected != stable) {
+            fail<Unit>(difference(expected, stable))
         }
+    }
+
+    private fun withoutImportedNumbers(body: String) = body.replace(Regex("\"object\": (\\d+)")) {
+        if (it.groupValues[1].toInt() < ImportedObjects.FIRST) it.value else "\"object\": \"imported\""
     }
 
     /**

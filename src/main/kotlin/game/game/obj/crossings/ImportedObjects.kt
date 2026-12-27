@@ -19,7 +19,7 @@ object ImportedObjects {
     /**
      * The first number after the objects of the 377 cache.
      */
-    private const val FIRST = 14_974
+    const val FIRST = 14_974
 
     private val FILE = Path.of("data", "game", "world", "imported_objects.json")
 
@@ -36,7 +36,7 @@ object ImportedObjects {
      * Returns the number in the cache of the Old School object [id].
      */
     fun number(id: Int): Int = requireNotNull(all[id]) {
-        "Object $id is not in $FILE. Add it to SCRIPTED in data/tools/maps/areas.py and run the importer."
+        "Object $id is not in $FILE. Add it to SCRIPTED in the file of its area in data/tools/maps/areas and run the importer."
     }
 
     /**

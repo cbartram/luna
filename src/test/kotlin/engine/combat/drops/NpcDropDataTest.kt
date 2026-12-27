@@ -2,6 +2,7 @@ package engine.combat.drops
 
 import api.bot.script.InventoryProductionFixtures
 import io.luna.util.GsonUtils
+import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.ImportedNpcs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -18,7 +19,8 @@ class NpcDropDataTest {
     companion object {
 
         private val all: Array<StaticNpcDropTable> by lazy {
-            GsonUtils.readAsType(Path.of("data/game/def/npcs/drops.jsonc"), Array<StaticNpcDropTable>::class.java)
+            GsonUtils.GSON.fromJson(AreaFiles.read(Path.of("data/game/def/npcs/drops.jsonc")),
+                                    Array<StaticNpcDropTable>::class.java)
         }
 
         private fun table(npc: Int): StaticNpcDropTable = all.single { npc in it.ids }

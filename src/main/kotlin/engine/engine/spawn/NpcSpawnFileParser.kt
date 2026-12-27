@@ -2,6 +2,7 @@ package engine.spawn
 
 import api.predef.*
 import com.google.common.collect.ImmutableList
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import io.luna.game.model.Direction
 import io.luna.game.model.Position
@@ -10,8 +11,10 @@ import io.luna.game.model.def.NpcDefinition
 import io.luna.game.model.mob.movement.wandering.WanderingFrequency
 import io.luna.game.model.path.route.RouteStrategy
 import io.luna.util.GsonUtils
+import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.JsonFileParser
 import io.luna.util.parser.impl.ImportedNpcs
+import java.io.BufferedReader
 import java.nio.file.Paths
 import java.util.*
 
@@ -29,6 +32,8 @@ internal class NpcSpawnFileParser : JsonFileParser<PersistentNpc>(PATH) {
          */
         private val PATH = Paths.get("data", "game", "world", "npc_spawns.jsonc")
     }
+
+    override fun newParser(reader: BufferedReader): JsonArray = AreaFiles.addAreas(super.newParser(reader), filePath)
 
     override fun convert(token: JsonObject): PersistentNpc {
         val nameOrId = if (token.has("name")) token["name"].asString else ImportedNpcs.idOf(token)

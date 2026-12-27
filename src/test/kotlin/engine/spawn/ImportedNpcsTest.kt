@@ -1,13 +1,15 @@
 package engine.spawn
 
 import api.bot.webwalk.TestCache
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import game.content.charterShips.CharterPort
 import game.content.charterShips.CharterShips
 import game.npc.spawn.ferries.Ferryman
 import io.luna.game.model.Position
 import io.luna.game.model.collision.CollisionFlag
+import io.luna.util.GsonUtils
+import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.ImportedNpcs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -45,15 +47,24 @@ class ImportedNpcsTest {
          */
         private val CLASSIC_SQUARES = listOf(38 to 45, 51 to 42, 57 to 49, 58 to 50, 58 to 53)
 
-        private fun read(path: String) =
-            Files.newBufferedReader(Path.of(path)).use { JsonParser.parseReader(it) }.asJsonArray.map { it.asJsonObject }
+        private fun read(path: String) = AreaFiles.read(Path.of(path)).map { it.asJsonObject }
+
+        private fun spawn(it: JsonObject): Spawn {
+            val at = it.getAsJsonObject("position")
+            return Spawn(ImportedNpcs.idOf(it), at["x"].asInt, at["y"].asInt, at["z"].asInt, !it.has("wander"),
+                         it.has("route_strategy") && it["route_strategy"].asString == "BLOCKED")
+        }
+
+        /**
+         * The entries of the spawn files of the areas.
+         */
+        private val areaEntries: List<JsonObject> by lazy {
+            AreaFiles.of(Path.of("data/game/world/npc_spawns.jsonc"))
+                .flatMap { GsonUtils.readAsType(it, JsonArray::class.java) }.map { it.asJsonObject }
+        }
 
         private val spawns: List<Spawn> by lazy {
-            read("data/game/world/npc_spawns.jsonc").map {
-                val at = it.getAsJsonObject("position")
-                Spawn(ImportedNpcs.idOf(it), at["x"].asInt, at["y"].asInt, at["z"].asInt, !it.has("wander"),
-                      it.has("route_strategy") && it["route_strategy"].asString == "BLOCKED")
-            }
+            read("data/game/world/npc_spawns.jsonc").map(::spawn)
         }
 
         private val fights: List<JsonObject> by lazy {
@@ -61,12 +72,14 @@ class ImportedNpcsTest {
         }
 
         /**
-         * The new squares: those with imported NPCs, those of the ferry landings and [CLASSIC_SQUARES]. The crews of the
+         * The new squares: those with imported NPCs, those of the spawn files of the areas, those of the ferry landings and
+         * [CLASSIC_SQUARES]. The crews of the
          * charter ships do not count, because they stand on the 377 map too.
          */
         private val newSquares: Set<Pair<Int, Int>> by lazy {
             val imported = ImportedNpcs.all().values.toSet() - CharterShips.CREW
             spawns.filter { it.id in imported }.map { it.x / 64 to it.y / 64 }.toSet() + CLASSIC_SQUARES +
+                areaEntries.map(::spawn).map { it.x / 64 to it.y / 64 } +
                 Ferryman.values().map { it.landing.x / 64 to it.landing.y / 64 }
         }
 
@@ -81,7 +94,10 @@ class ImportedNpcsTest {
     @Test
     fun numbersBelongToTheNpcsOfTheList() {
         TestCache.require377()
-        val listed = Files.readAllLines(Path.of("data/tools/maps/npcs.txt")).filter { it.isNotBlank() && !it.startsWith("#") }
+        val folder = Path.of("data/tools/maps/areas")
+        val areaLists = Files.list(folder).use { files -> files.filter { it.toString().endsWith(".npcs.txt") }.sorted().toList() }
+        val listed = (listOf(Path.of("data/tools/maps/npcs.txt")) + areaLists).flatMap { Files.readAllLines(it) }
+            .filter { it.isNotBlank() && !it.startsWith("#") }.distinctBy { it.split(" ")[0] }
         assertEquals(listed.size, ImportedNpcs.all().size)
         for (line in listed) {
             val (words, name) = line.split("  # ")
@@ -111,7 +127,9 @@ class ImportedNpcsTest {
     @Test
     fun nobodyStandsInAWallOnWaterOrInSomebodyElse() {
         TestCache.require377()
-        val furniture = ON_FURNITURE.map { ImportedNpcs.npc(it) }.toSet()
+        // A spawn file of an area marks such a spawn with "on_furniture".
+        val marked = areaEntries.filter { it.has("on_furniture") }.map { ImportedNpcs.idOf(it) }
+        val furniture = (ON_FURNITURE.map { ImportedNpcs.npc(it) } + marked).toSet()
         val imported = ImportedNpcs.all().values.toSet()
         val problems = ArrayList<String>()
         val taken = HashMap<Triple<Int, Int, Int>, Spawn>()

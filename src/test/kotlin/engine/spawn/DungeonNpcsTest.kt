@@ -4,7 +4,6 @@ import api.bot.script.InventoryProductionFixtures
 import api.bot.webwalk.TestCache
 import com.google.common.collect.ImmutableList
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import engine.controllers.MultiCombatAreaListener
 import game.skill.mining.Ore
 import game.skill.slayer.SlayerTaskType
@@ -13,13 +12,13 @@ import io.luna.game.cache.codec.MapDecoder
 import io.luna.game.cache.codec.ObjectDefinitionDecoder
 import io.luna.game.model.Position
 import io.luna.game.model.def.GameObjectDefinition
+import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.ImportedNpcs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -38,8 +37,7 @@ class DungeonNpcsTest {
         @BeforeAll
         fun load() = InventoryProductionFixtures.initialize()
 
-        private fun read(path: String): List<JsonObject> =
-            Files.newBufferedReader(Path.of(path)).use { JsonParser.parseReader(it) }.asJsonArray.map { it.asJsonObject }
+        private fun read(path: String): List<JsonObject> = AreaFiles.read(Path.of(path)).map { it.asJsonObject }
 
         /**
          * How many of each NPC stand in the squares of [x] and [y] on [plane], by their number in the cache.

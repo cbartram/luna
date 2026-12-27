@@ -1,13 +1,12 @@
 package engine.spawn
 
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import io.luna.util.parser.AreaFiles
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -36,10 +35,8 @@ class NpcSpawnPlacementTest {
         }
 
         private val spawns: List<Spawn> by lazy {
-            Files.newBufferedReader(Path.of("data/game/world/npc_spawns.jsonc")).use { reader ->
-                JsonParser.parseReader(reader).asJsonArray.map { it.asJsonObject }.filter { it.has("id") }
-                    .map { it.spawn() }
-            }
+            AreaFiles.read(Path.of("data/game/world/npc_spawns.jsonc")).map { it.asJsonObject }.filter { it.has("id") }
+                .map { it.spawn() }
         }
 
         private fun count(ids: Set<Int>, x: IntRange, y: IntRange, z: Int = 0) =

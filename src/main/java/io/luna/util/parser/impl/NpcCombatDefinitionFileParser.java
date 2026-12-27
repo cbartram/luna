@@ -1,6 +1,7 @@
 package io.luna.util.parser.impl;
 
 import com.google.common.collect.ImmutableList;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.luna.game.model.def.NpcCombatDefinition;
@@ -8,10 +9,12 @@ import io.luna.game.model.def.NpcCombatMovement;
 import io.luna.game.model.mob.NpcAggressionProfile;
 import io.luna.game.model.mob.NpcAggressionProfile.NpcAggressionPolicy;
 import io.luna.util.GsonUtils;
+import io.luna.util.parser.AreaFiles;
 import io.luna.util.parser.JsonFileParser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.BufferedReader;
 import java.nio.file.Paths;
 
 import static org.apache.logging.log4j.util.Unbox.box;
@@ -33,6 +36,11 @@ public final class NpcCombatDefinitionFileParser extends JsonFileParser<NpcComba
      */
     public NpcCombatDefinitionFileParser() {
         super(Paths.get("data", "game", "def", "npcs", "npc_combat.jsonc"));
+    }
+
+    @Override
+    public JsonArray newParser(BufferedReader reader) {
+        return AreaFiles.addAreas(super.newParser(reader), getFilePath());
     }
 
     @Override
