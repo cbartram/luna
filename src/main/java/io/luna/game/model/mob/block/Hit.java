@@ -1,6 +1,7 @@
 package io.luna.game.model.mob.block;
 
 import io.luna.game.model.mob.Mob;
+import io.luna.game.model.mob.Npc;
 import io.luna.game.model.mob.Player;
 
 /**
@@ -86,6 +87,16 @@ public final class Hit {
     public static final int MAXIMUM = 7;
 
     /**
+     * The virtual button a client clicks after login to say that it reads {@link #EXACT_HEALTH} hits.
+     */
+    public static final int EXACT_HEALTH_CLIENT_BUTTON = 20091;
+
+    /**
+     * Added to the hitsplat number of a hit whose exact health follows it, as two shorts.
+     */
+    public static final int EXACT_HEALTH = 0x80;
+
+    /**
      * The most health that a hit can carry, because the protocol has one byte for it.
      */
     private static final int MAX_HEALTH = 255;
@@ -121,6 +132,11 @@ public final class Hit {
      * </p>
      */
     private final int totalHealth;
+
+    /**
+     * The mob's current and maximum health as they are, without the scaling of {@link #currentHealth}.
+     */
+    private final int exactCurrentHealth, exactTotalHealth;
 
     /**
      * The mob that dealt this hit, or {@code null} if nobody did.
@@ -170,6 +186,8 @@ public final class Hit {
         this.maximum = maximum;
         this.damage = damage;
         this.type = type;
+        exactCurrentHealth = currentHealth;
+        exactTotalHealth = totalHealth;
         if (totalHealth > MAX_HEALTH) {
             this.currentHealth = Math.min(MAX_HEALTH, Math.ceilDiv(currentHealth * MAX_HEALTH, totalHealth));
             this.totalHealth = MAX_HEALTH;
@@ -214,6 +232,38 @@ public final class Hit {
             }
         }
         return type.getOpcode();
+    }
+
+    /**
+     * Returns whether the viewer is sent the exact health of this hit. That is for monsters whose health fills the byte
+     * or had to be scaled into it, and only for viewers whose client reads it. Players never show theirs.
+     *
+     * @param viewer The player who is sent the hit.
+     * @return Whether {@link #EXACT_HEALTH} is added to the hitsplat number.
+     */
+    public boolean sendsExactHealth(Player viewer) {
+        return hasExactHealth() && viewer.readsExactHealth();
+    }
+
+    /**
+     * @return Whether there is an exact health that {@link #getTotalHealth()} does not tell for sure.
+     */
+    public boolean hasExactHealth() {
+        return victim instanceof Npc && exactTotalHealth >= MAX_HEALTH;
+    }
+
+    /**
+     * @return The mob's post-hit health without scaling, at most what a short holds.
+     */
+    public int getExactCurrentHealth() {
+        return Math.min(exactCurrentHealth, 0xffff);
+    }
+
+    /**
+     * @return The mob's maximum health without scaling, at most what a short holds.
+     */
+    public int getExactTotalHealth() {
+        return Math.min(exactTotalHealth, 0xffff);
     }
 
     /**

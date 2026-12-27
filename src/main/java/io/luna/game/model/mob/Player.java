@@ -229,6 +229,11 @@ public class Player extends Mob {
     private boolean fullGroundAmounts;
 
     /**
+     * Whether the client reads the exact health of hits. See {@link #setReadsExactHealth()}.
+     */
+    private boolean exactHealth;
+
+    /**
      * The current dialogue queue, or {@code null} if none is active.
      */
     private DialogueQueue dialogues;
@@ -724,6 +729,20 @@ public class Player extends Mob {
      */
     public boolean readsFullGroundAmounts() {
         return fullGroundAmounts;
+    }
+
+    /**
+     * Records that the player's client reads the exact health of monsters from their hits.
+     */
+    public void setReadsExactHealth() {
+        exactHealth = true;
+    }
+
+    /**
+     * @return Whether the player's client reads the exact health of hits.
+     */
+    public boolean readsExactHealth() {
+        return exactHealth;
     }
 
     /**

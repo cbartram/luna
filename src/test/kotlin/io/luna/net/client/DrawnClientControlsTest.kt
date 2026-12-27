@@ -17,6 +17,7 @@ import io.luna.game.model.item.Bank
 import io.luna.game.model.item.GroundItem
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Spellbook
+import io.luna.game.model.mob.block.Hit
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.overlay.GameTabSet.TabIndex
 import org.junit.jupiter.api.Assertions.*
@@ -119,6 +120,12 @@ class DrawnClientControlsTest {
     @Test fun theGroundAmountAnnouncementAfterLoginIsAlwaysRead() {
         assertTrue(ClientPacketValidator.allows(bot, ButtonClickEvent(bot, GroundItem.CLIENT_BUTTON),
             ClientInterfaceState()))
+    }
+
+    @Test fun theHitAnnouncementsAfterLoginAreAlwaysRead() {
+        for (button in listOf(Hit.CLIENT_BUTTON, Hit.EXACT_HEALTH_CLIENT_BUTTON)) {
+            assertTrue(ClientPacketValidator.allows(bot, ButtonClickEvent(bot, button), ClientInterfaceState()))
+        }
     }
 
     @Test fun equipmentButtonsNeedTheEquipmentTab() {

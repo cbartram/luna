@@ -94,7 +94,12 @@ public abstract class AbstractUpdateBlockSet<E extends Mob> {
             return false;
         }
         UpdateBlockData data = mob.getBlockData();
-        return (!primary || !data.hit1.concerns(viewer)) && (!secondary || !data.hit2.concerns(viewer));
+        return (!primary || shares(data.hit1, viewer)) && (!secondary || shares(data.hit2, viewer));
+    }
+
+    private static boolean shares(Hit hit, Player viewer) {
+        // A shared block holds the exact health, so whoever cannot read it gets a block of their own.
+        return !hit.concerns(viewer) && (!hit.hasExactHealth() || viewer.readsExactHealth());
     }
 
     /**

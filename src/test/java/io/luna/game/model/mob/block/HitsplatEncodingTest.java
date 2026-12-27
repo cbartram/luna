@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
@@ -19,7 +21,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests which hitsplat each viewer is sent for a hit on a player or an NPC.
+ * Tests which hitsplat each viewer is sent for a hit on a player or an NPC, and who is sent the exact health.
  *
  * @author cbartram
  */
@@ -85,6 +87,54 @@ final class HitsplatEncodingTest {
         assertEquals(Hit.MAXIMUM, playerType(set, victim, ATTACKER));
         assertEquals(1, playerType(set, victim, OLD_CLIENT));
         assertEquals(Hit.TINTED_NORMAL, playerType(set, victim, SECOND_ONLOOKER));
+    }
+
+    @Test
+    void onlyMonstersWhoseHealthFillsTheByteHaveAnExactHealth() {
+        Npc npc = npc();
+        Player reader = exactViewer();
+        assertFalse(new Hit(1, HitType.NORMAL, 50, 254, ATTACKER, npc, false).sendsExactHealth(reader));
+        assertTrue(new Hit(1, HitType.NORMAL, 50, 255, ATTACKER, npc, false).sendsExactHealth(reader));
+        assertTrue(new Hit(1, HitType.NORMAL, 50, 3000, ATTACKER, npc, false).sendsExactHealth(reader));
+        assertFalse(new Hit(1, HitType.NORMAL, 50, 3000, ATTACKER, npc, false).sendsExactHealth(ONLOOKER));
+        // Players never show theirs, and neither does a hit whose victim is not known.
+        assertFalse(new Hit(1, HitType.NORMAL, 50, 3000, ATTACKER, reader, false).sendsExactHealth(reader));
+        assertFalse(new Hit(1, HitType.NORMAL, 50, 3000).sendsExactHealth(reader));
+    }
+
+    @Test
+    void theExactHealthFollowsTheHitForViewersWhoReadIt() {
+        Npc npc = npc();
+        hitOn(npc, new Hit(20, HitType.NORMAL, 1200, 3000, ATTACKER, npc, false),
+                new Hit(0, HitType.BLOCKED, 1200, 3000, ATTACKER, npc, false));
+        NpcUpdateBlockSet set = new NpcUpdateBlockSet();
+        Player reader = exactViewer();
+        Player secondReader = exactViewer();
+
+        // Whoever does not read the exact health must get neither the bytes nor a block that another view left behind.
+        assertEquals(9, encode(set, npc, ONLOOKER).length);
+        for (Player viewer : new Player[] {reader, secondReader}) {
+            byte[] bytes = encode(set, npc, viewer);
+            assertEquals(17, bytes.length);
+            assertEquals(Hit.EXACT_HEALTH | Hit.TINTED_NORMAL, bytes[2] - 128 & 0xff);
+            assertShorts(bytes, 5, 1200, 3000);
+            assertEquals(Hit.EXACT_HEALTH | Hit.TINTED_BLOCKED, 128 - bytes[10] & 0xff);
+            assertShorts(bytes, 13, 1200, 3000);
+        }
+        assertEquals(9, encode(set, npc, SECOND_ONLOOKER).length);
+        assertEquals(9, encode(set, npc, OLD_CLIENT).length);
+        assertEquals(17, encode(set, npc, reader).length);
+    }
+
+    private static void assertShorts(byte[] bytes, int from, int current, int total) {
+        assertEquals(current, (bytes[from] & 0xff) << 8 | bytes[from + 1] & 0xff);
+        assertEquals(total, (bytes[from + 2] & 0xff) << 8 | bytes[from + 3] & 0xff);
+    }
+
+    private static Player exactViewer() {
+        Player player = viewer(true);
+        when(player.readsExactHealth()).thenReturn(true);
+        return player;
     }
 
     private static void assertNpcTypes(NpcUpdateBlockSet set, Npc npc, Player viewer, int first, int second) {

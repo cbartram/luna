@@ -43,7 +43,8 @@ final class DrawnClientControls {
      */
     static boolean allowsButton(Player player, int id, ClientInterfaceState state) {
         // The client sends these by itself after every login, to say what it draws and reads.
-        if (id == 20049 || id == Hit.CLIENT_BUTTON || id == GroundItem.CLIENT_BUTTON) return true;
+        if (id == 20049 || id == Hit.CLIENT_BUTTON || id == Hit.EXACT_HEALTH_CLIENT_BUTTON
+                || id == GroundItem.CLIENT_BUTTON) return true;
         if (state.isFullscreen()) return false;
 
         // The bank's amounts, quantities, deposit buttons, tabs, placeholders and fillers.

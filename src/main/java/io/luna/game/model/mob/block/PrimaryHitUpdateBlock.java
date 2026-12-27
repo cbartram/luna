@@ -30,9 +30,15 @@ public final class PrimaryHitUpdateBlock extends UpdateBlock {
     @Override
     public void encodeForNpc(ByteMessage msg, UpdateBlockData data, Player viewer) {
         msg.put(data.hit1.getDamage(), ValueType.ADD);
-        msg.put(data.hit1.getOpcode(viewer), ValueType.ADD);
+        boolean exact = data.hit1.sendsExactHealth(viewer);
+        int opcode = data.hit1.getOpcode(viewer);
+        msg.put(exact ? opcode | Hit.EXACT_HEALTH : opcode, ValueType.ADD);
         msg.put(data.hit1.getCurrentHealth());
         msg.put(data.hit1.getTotalHealth(), ValueType.SUBTRACT);
+        if (exact) {
+            msg.putShort(data.hit1.getExactCurrentHealth());
+            msg.putShort(data.hit1.getExactTotalHealth());
+        }
     }
 
     @Override
