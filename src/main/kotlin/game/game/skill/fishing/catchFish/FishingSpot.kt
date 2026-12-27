@@ -1,5 +1,6 @@
 package game.skill.fishing.catchFish
 
+import io.luna.util.parser.impl.ImportedNpcs
 import game.skill.fishing.catchFish.Tool.*
 
 /**
@@ -15,7 +16,7 @@ enum class FishingSpot(val npcs: Set<Int>,
                        val secondOption: Tool? = null,
                        val whirlpoolId: Int? = null) {
 
-    NET_BAIT(npcs = setOf(316, 319, 320, 323, 325, 326, 327, 330, 332, 1331),
+    NET_BAIT(npcs = setOf(316, 319, 320, 323, 325, 326, 327, 330, 332, 1331, ImportedNpcs.npc(1530)),
              firstOption = SMALL_NET,
              secondOption = FISHING_ROD, whirlpoolId = 404),
     LURE_BAIT(npcs = setOf(309, 310, 311, 314, 315, 317, 318, 328, 329, 331, 927, 1189, 1190, 3019),

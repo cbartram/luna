@@ -1,0 +1,5 @@
+# Lumbridge, its farms and the swamp (#103): the net and bait spots of the swamp coast and the frogs of the swamp
+1530  # Fishing spot
+8700 1793 1794 1795  # Giant frog
+8701 1793 1794 1795  # Big frog
+8702 1793 1794 1795  # Frog

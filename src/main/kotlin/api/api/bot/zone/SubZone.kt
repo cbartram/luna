@@ -1294,8 +1294,8 @@ enum class SubZone(
      * - 2 adamant rocks
      */
     SOUTH_LUMBRIDGE_MINE(
-        inside = Position(3241, 3165),
-        area = SimpleBoxArea.of(3231, 3155, 3245, 3169),
+        inside = Position(3147, 3150),
+        area = SimpleBoxArea.of(3141, 3142, 3152, 3155),
         parent = { LUMBRIDGE }),
 
     /**
@@ -1909,7 +1909,7 @@ enum class SubZone(
      */
     NORTH_LUMBRIDGE_COW_FIELD(
         inside = Position(3175, 3320),
-        entrance = { Position(3174, 3315) },
+        entrance = { Position(3176, 3315) },
         area = SimpleBoxArea.of(3153, 3316, 3200, 3352),
         parent = { DRAYNOR }),
 
@@ -2550,7 +2550,7 @@ enum class SubZone(
      * Lumbridge's furnace north of the castle, containing one furnace for smelting and furnace crafting.
      */
     LUMBRIDGE_FURNACE(
-        inside = Position(3226, 3255),
+        inside = Position(3227, 3255),
         area = SimpleBoxArea.of(3222, 3252, 3230, 3260),
         parent = { LUMBRIDGE }),
 
@@ -2888,7 +2888,7 @@ enum class SubZone(
      * Eastern Lumbridge cattle field, containing two milkable Dairy Cow objects.
      */
     EAST_LUMBRIDGE_DAIRY_COW(
-        inside = Position(3251, 3275),
+        inside = Position(3254, 3275),
         area = SimpleBoxArea.of(3248, 3271, 3256, 3279),
         parent = { LUMBRIDGE }),
 
