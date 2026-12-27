@@ -137,7 +137,13 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                              CrossingRule.MEIYERDITCH, CrossingMove.BALANCE),
     MEIYERDITCH_HIDDEN_DOOR(setOf(17980), listOf(Lane(Position(3640, 3253), Position(3640, 3252)))),
     MEIYERDITCH_CITY_WALL(setOf(39172, 39173), listOf(Lane(Position(3595, 3310, 1), Position(3595, 3312))),
-                          move = CrossingMove.CLIMB);
+                          move = CrossingMove.CLIMB),
+    FEROX_BARRIERS(setOf(39652, 39653),
+                   (3628..3629).map { Lane(Position(3122, it), Position(3123, it)) } +
+                       (3134..3135).map { Lane(Position(it, 3640), Position(it, 3639)) } +
+                       (3134..3135).map { Lane(Position(it, 3616), Position(it, 3617)) } +
+                       (3634..3635).map { Lane(Position(3155, it), Position(3154, it)) },
+                   CrossingRule.FEROX_BARRIER, CrossingMove.BARRIER);
 
     /**
      * A way through, with the tiles a player stands on before and after.

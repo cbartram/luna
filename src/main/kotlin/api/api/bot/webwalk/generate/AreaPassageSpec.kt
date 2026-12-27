@@ -4,9 +4,11 @@ import api.bot.webwalk.model.EdgeType
 import api.bot.webwalk.model.Requirements
 import api.bot.webwalk.walk.crossing.AreaPassageCrossing
 import api.predef.*
+import engine.controllers.WildernessDitch
 import engine.obj.LadderDestination
 import game.obj.crossings.AreaCrossing
 import game.obj.crossings.CrossingRule
+import game.obj.crossings.DitchJump
 import game.obj.crossings.ImportedObjects
 import game.obj.crossings.MeiyerditchBoat
 import game.obj.entrances.GwenithBoat
@@ -18,7 +20,8 @@ import io.luna.game.model.`object`.GameObject
 
 /**
  * The ways through the imported areas that are not doors, ladders or stairs: every [AreaCrossing], the boats of
- * Meiyerditch, Gwenith and Zul-Andra, and the lair of Scurrius. Each is one click that takes the bot from one tile to another.
+ * Meiyerditch, Gwenith and Zul-Andra, the lair of Scurrius and the Wilderness Ditch. Each is one click that takes the bot
+ * from one tile to another.
  *
  * @author cbartram
  */
@@ -52,12 +55,44 @@ internal object AreaPassageSpec {
     private const val CLICK_TICKS = 4
 
     /**
+     * How far apart, in columns, the places are where bots jump the Wilderness Ditch.
+     */
+    private const val DITCH_SPACING = 8
+
+    /**
+     * A column with a tree south of the ditch, whose neighbour bots take.
+     */
+    private const val BLOCKED_COLUMN = 2987
+
+    /**
+     * The columns in which bots jump the Wilderness Ditch. Players jump it anywhere; bots get one place every few tiles,
+     * so that the graph stays small and no way has to go far around.
+     */
+    private val DITCH_COLUMNS = WildernessDitch.RUNS.flatMap { run ->
+        (run.first + 1..run.last - 1 step DITCH_SPACING) + (run.last - 1)
+    }.map { if (it == BLOCKED_COLUMN) it - 1 else it }.distinct()
+
+    /**
+     * The jumps over the ditch, both ways.
+     */
+    private val ditch: List<Passage> by lazy {
+        val long = DITCH_COLUMNS.map { Position(it, WildernessDitch.SOUTH) to Position(it, WildernessDitch.NORTH) }
+        val row = WildernessDitch.SIDE_ROWS.first + 1
+        val side = Position(WildernessDitch.SIDE_WEST, row) to Position(WildernessDitch.SIDE_EAST, row)
+        (long + side).flatMap { (a, b) ->
+            listOf(a to b, b to a).map { (from, to) -> Passage(DitchJump.ids, from, to, policy = DitchJump.POLICY) }
+        }
+    }
+
+    /**
      * Every way through, in both directions where there is a way back.
      */
     val ALL: List<Passage> by lazy {
         AreaCrossing.values().flatMap { crossing ->
             crossing.lanes.flatMap { lane ->
                 listOf(true to (lane.outside to lane.inside), false to (lane.inside to lane.outside))
+                    // Ferox Enclave is no shortcut: bots only plan the way out of it.
+                    .filterNot { (entering, _) -> entering && crossing == AreaCrossing.FEROX_BARRIERS }
                     .map { (entering, ends) ->
                         Passage(crossing.ids, ends.first, ends.second, crossing.option, crossing.policy,
                                 requirements(crossing, entering))
@@ -72,7 +107,7 @@ internal object AreaPassageSpec {
             Passage(GwenithBoat.ids().toSet(), GwenithBoat.VILLAGE, GwenithBoat.MAPLES),
             Passage(GwenithBoat.ids().toSet(), GwenithBoat.MAPLES, GwenithBoat.VILLAGE),
             Passage(SacrificialBoat.ids().toSet(), SacrificialBoat.PIER, SacrificialBoat.SHRINE,
-                    requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY))))
+                    requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY)))) + ditch
     }
 
     /**

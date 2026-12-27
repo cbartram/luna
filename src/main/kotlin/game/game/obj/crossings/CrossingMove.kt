@@ -1,5 +1,6 @@
 package game.obj.crossings
 
+import engine.controllers.FeroxEnclave
 import game.skill.agility.AgilityAction
 import game.skill.agility.AgilityStep
 import game.skill.agility.AgilityWalk
@@ -18,6 +19,16 @@ internal enum class CrossingMove(val start: (Player, Position, Position) -> Agil
      * Walks straight through, whatever stands in the way.
      */
     WALK({ plr, from, to -> steps(plr, AgilityStep(to, from.computeLongestDistance(to), AgilityWalk.NORMAL)) }),
+
+    /**
+     * Steps through a barrier of Ferox Enclave. A step inwards is dropped if a fight or a Tele Block reaches the
+     * player between the click and the step.
+     */
+    BARRIER({ plr, _, to ->
+        AgilityAction(plr, listOf(AgilityStep(to, 1, AgilityWalk.NORMAL)), null, valid = {
+            ShortcutMoves.active(plr) && (!FeroxEnclave.contains(to) || FeroxEnclave.mayEnter(plr))
+        })
+    }),
 
     /**
      * Balances along a line.

@@ -10,6 +10,8 @@ import io.luna.game.cache.codec.ObjectDefinitionDecoder
 import io.luna.game.cache.map.MapIndexTable
 import io.luna.game.cache.map.MapObjectSet
 import io.luna.game.cache.map.MapTileGridSet
+import io.luna.game.model.Direction
+import io.luna.game.model.EntityType
 import io.luna.game.model.Position
 import io.luna.game.model.World
 import io.luna.game.model.chunk.ChunkManager
@@ -85,6 +87,12 @@ class NewerMap(squares: Set<Pair<Int, Int>>) {
      * The collision flags of a tile, on the plane that people walk on.
      */
     fun flags(x: Int, y: Int, z: Int): Int = manager.view(false).get(x, y, z)
+
+    /**
+     * Whether a player on [from] can take one step towards [direction].
+     */
+    fun canStep(from: Position, direction: Direction): Boolean =
+        manager.traversable(from, EntityType.PLAYER, direction)
 
     /**
      * Whether the ground of a tile is water and no bridge leads over it.
