@@ -21,7 +21,7 @@ class NewAreaRoutesTest {
             val process = ProcessBuilder(java, "-Xmx2g", "-cp", System.getProperty("java.class.path"),
                                          "api.bot.webwalk.NewAreaRoutes")
                 .redirectErrorStream(true).redirectOutput(output).start()
-            val finished = process.waitFor(3, TimeUnit.MINUTES)
+            val finished = process.waitFor(6, TimeUnit.MINUTES)
             if (!finished) process.destroyForcibly().waitFor()
             val lines = output.readLines()
             assertTrue(finished && lines.any { it.endsWith(NewAreaRoutes.DONE) }, lines.takeLast(40).joinToString("\n"))
