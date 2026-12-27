@@ -31,6 +31,28 @@ fun climb(plr: Player, stairs: GameObject, up: Boolean) {
 }
 
 /**
+ * Climbs [stairs] and every flight that goes on from them, to the top or bottom floor.
+ *
+ * @param plr The climbing player.
+ * @param stairs The stairs being used.
+ * @param up `true` to climb to the top, `false` to climb to the bottom.
+ */
+fun climbToEnd(plr: Player, stairs: GameObject, up: Boolean) {
+    var flight: GameObject? = stairs
+    while (flight != null) {
+        val from = plr.position
+        climb(plr, flight, up)
+        val floor = plr.position.z
+        if (floor == from.z) break
+        val next = flight.position.translate(0, 0, floor - from.z)
+        flight = world.locator.findObjects(next, 2) {
+            it.position.z == floor && it.def().name in StairDestination.NAMES &&
+                it.def().actions.any { action -> action == (if (up) "Climb-up" else "Climb-down") || action == "Climb" }
+        }.minByOrNull { it.position.computeLongestDistance(next) }
+    }
+}
+
+/**
  * Asks [plr] whether to climb up or down [stairs], unless they only lead one way.
  *
  * @param plr The climbing player.
@@ -69,6 +91,8 @@ fun handleAction(name: String): EventAction<ObjectClickEvent>? =
         "climb-down", "climb down", "walk-down", "descend" ->
             fun(event: ObjectClickEvent) { climb(event.plr, event.gameObject, false) }
 
+        "top-floor" -> fun(event: ObjectClickEvent) { climbToEnd(event.plr, event.gameObject, true) }
+        "bottom-floor" -> fun(event: ObjectClickEvent) { climbToEnd(event.plr, event.gameObject, false) }
         "climb" -> fun(event: ObjectClickEvent) { climbEither(event.plr, event.gameObject) }
         else -> null
     }
