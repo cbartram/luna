@@ -9,6 +9,7 @@ import io.luna.game.model.mob.Npc
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
@@ -53,6 +54,7 @@ class StrollingNpcClickTest {
         val interactions = mock(BotInteractionActionHandler::class.java) { call ->
             if (!call.method.name.startsWith("interactOnLeg")) null else {
                 clicked += call.getArgument<Npc>(1)
+                assertNotNull(call.getArgument<Any>(2), "the click has to know what it is for")
                 clicks.removeFirst()
             }
         }

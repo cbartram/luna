@@ -7,6 +7,7 @@ import api.bot.webwalk.walk.LegContext
 import game.content.gnomeGliders.GliderSite
 import game.content.gnomeGliders.GnomeGliders.GliderMap
 import io.luna.game.model.EntityState
+import io.luna.game.model.mob.dialogue.DialogueInterface
 import io.luna.game.model.mob.dialogue.OptionDialogue
 import kotlin.time.Duration.Companion.seconds
 
@@ -37,7 +38,7 @@ object GliderCrossing : CrossingHandler {
         context.findNpc(from.landing, setOf(id), PILOT_RADIUS) ?: return "no pilot at $from"
         val bot = context.bot
         if (!context.closeLeftoverWindows() || !context.clickStrolling(1, from.landing, id, PILOT_RADIUS) {
-                bot.overlays.getOverlay(OptionDialogue::class.java) != null
+                bot.overlays.getOverlay(DialogueInterface::class.java) != null
             }) return "could not request a flight from $from"
         if (!waitFor(10.seconds) { bot.overlays.getOverlay(OptionDialogue::class.java) != null })
             return "the pilot did not offer a flight"

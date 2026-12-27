@@ -17,6 +17,7 @@ import game.bot.scripts.combat.CombatBotScript
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.dialogue.DialogueInterface
 import io.luna.game.model.mob.dialogue.NpcDialogue
@@ -54,6 +55,17 @@ class RandomEventReflexScript @JvmOverloads constructor(
          * How far a bot goes back for a strange plant, in tiles. It can walk this far within one response.
          */
         internal const val PLANT_REACH = 4
+
+        /**
+         * How many clicks in a row may miss a visitor before the bot goes on with its work for [BREAK_TICKS].
+         */
+        internal const val MISSED_CLICKS = 3
+
+        /**
+         * How long a bot leaves a visitor alone that it can't get to, in ticks. Its work takes it somewhere else meanwhile.
+         * A visitor that comes right up to the bot ends the break.
+         */
+        internal const val BREAK_TICKS = 50L
     }
 
     /**
@@ -68,6 +80,16 @@ class RandomEventReflexScript @JvmOverloads constructor(
      * Earliest response tick, also used to space failed interaction retries without new decisions.
      */
     private var respondAt = 0L
+
+    /**
+     * How many clicks in a row missed the observed visitor.
+     */
+    private var missed = 0
+
+    /**
+     * The tick at which the bot tries again to answer a visitor that it can't get to.
+     */
+    private var breakUntil = 0L
 
     override fun shouldReact(): Boolean {
         val encounter = RandomEvents.encounter(bot)
@@ -84,6 +106,8 @@ class RandomEventReflexScript @JvmOverloads constructor(
         combatResponse = null
         if (observed !== encounter) {
             observed = encounter
+            missed = 0
+            breakUntil = 0L
             val intelligence = bot.personality.intelligence
             val dexterity = bot.personality.dexterity
             ignoring = encounter !is CandlelightRandomEvent && random.nextDouble() < ignoreChance(intelligence, dexterity)
@@ -94,7 +118,8 @@ class RandomEventReflexScript @JvmOverloads constructor(
             ignoring = false
             respondAt = world.currentTick
         }
-        return (encounter is CandlelightRandomEvent || !ignoring && world.currentTick >= respondAt) && canRespond(encounter)
+        return (encounter is CandlelightRandomEvent || !ignoring && world.currentTick >= respondAt && !onBreak(encounter)) &&
+            canRespond(encounter)
     }
 
     override suspend fun run(): Boolean {
@@ -122,8 +147,14 @@ class RandomEventReflexScript @JvmOverloads constructor(
                 waitFor(2.seconds) { !bot.overlays.hasWindow() || !canRespond(encounter) }
             }
             if (canRespond(encounter) && !bot.overlays.hasWindow()) {
-                handler.interactions.interactLocally(1, encounter.npc, 3.seconds) {
+                val clicked = handler.interactions.interactLocally(1, encounter.npc, 3.seconds) {
                     canRespond(encounter) && !bot.overlays.hasWindow()
+                }
+                if (clicked || !canRespond(encounter) || bot.overlays.hasWindow()) missed = 0
+                else if (++missed >= MISSED_CLICKS) {
+                    missed = 0
+                    breakUntil = world.currentTick + BREAK_TICKS
+                    bot.log("Leaving ${encounter.npc.id} alone for a while, because it is out of reach.")
                 }
             }
             if (visitor != null && visitor.kind != Kind.CAPN_HAND && visitor.kind != Kind.RICK_TURPENTINE) {
@@ -151,6 +182,12 @@ class RandomEventReflexScript @JvmOverloads constructor(
         val reach = if (encounter is StrangePlantRandomEvent) PLANT_REACH else Position.VIEWING_DISTANCE
         return encounter.npc.position.isWithinDistance(bot.position, reach)
     }
+
+    /**
+     * Whether the bot leaves the visitor alone, because it could not get to it and the visitor is not beside it now.
+     */
+    private fun onBreak(encounter: RandomEventEncounter): Boolean = world.currentTick < breakUntil &&
+        !world.collisionManager.reached(bot, encounter.npc, InteractionPolicy.STANDARD_SIZE)
 
     /**
      * Whether the encounter is currently trying to attack the bot.

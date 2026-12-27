@@ -93,13 +93,13 @@ class LegContext(val bot: Bot, val handler: BotActionHandler, private val pathfi
      * @param near The position to look around.
      * @param id The id of the NPC.
      * @param radius How far from [near] the NPC can be, in tiles.
-     * @param done Whether a click that was reported as failed worked after all.
+     * @param done Whether the click did what it is for, such as opening a dialogue or taking the bot away.
      * @return Whether a click worked.
      */
     suspend fun clickStrolling(option: Int, near: Position, id: Int, radius: Int, done: () -> Boolean): Boolean {
         repeat(STROLLING_CLICKS) {
             val npc = findNpc(near, setOf(id), radius) ?: return done()
-            if (handler.interactions.interactOnLeg(option, npc) || done()) return true
+            if (handler.interactions.interactOnLeg(option, npc) { done() } || done()) return true
         }
         return false
     }
