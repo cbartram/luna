@@ -6,7 +6,7 @@ plugin {
     name = "Starter package"
     description =
         """
-        Handles onboarding for new characters and gives a starter package to bots.
+        Handles onboarding for new characters: the starter kit of players and bots, and the first login help.
         """
     version = "1.0"
     authors += "lare96"
