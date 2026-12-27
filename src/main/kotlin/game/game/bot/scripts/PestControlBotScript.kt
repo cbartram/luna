@@ -258,7 +258,9 @@ class PestControlBotScript(bot: Bot, private var boarded: Boolean = false,
                 return@withTimeoutOrNull
             val knight = world.locator.findNpcs(bot.position, 16) { it.id in 3786..3789 }
                 .minByOrNull { it.position.computeLongestDistance(bot.position) } ?: return@withTimeoutOrNull
-            if (!handler.interactions.interact(1, knight) { PestControl.atOutpost(bot.position) && isActionSafe() } ||
+            // A local walk follows a wandering knight. A web walk only goes to where the knight was.
+            val atKnight = { PestControl.atOutpost(bot.position) && isActionSafe() }
+            if (!handler.interactions.interactLocally(1, knight, allowed = atKnight) ||
                 !waitFor(5.seconds) { OptionDialogue::class in bot.overlays } || !isActionSafe() ||
                 !handler.widgets.clickDialogueOption(PestControlRewards.TRAIN) ||
                 !waitFor(5.seconds) { PestControlTraining::class in bot.overlays }) return@withTimeoutOrNull
