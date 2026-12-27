@@ -3,8 +3,10 @@ package game.skill.slayer
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import api.bot.isRealBot
 import api.predef.*
 import engine.bot.coordinator.skill.SlayerScriptFactory
+import game.skill.slayer.SlayerRewards.slayerPoints
 import io.luna.game.model.def.NpcCombatDefinition
 import io.luna.game.model.item.shop.ShopInterface
 import io.luna.game.model.mob.Player
@@ -70,7 +72,7 @@ object Slayer {
         if (taskType != null && taskType.npcs.contains(npcId)) {
             addXp(plr, npcId)
             if (activeTask.decrement()) {
-                completeTask(plr)
+                completeTask(plr, activeTask.assignee)
             }
         }
     }
@@ -78,10 +80,17 @@ object Slayer {
     /**
      * Performs the process of completing a slayer task for [plr], and resets the current task.
      */
-    private fun completeTask(plr: Player) {
+    private fun completeTask(plr: Player, master: SlayerMaster) {
         val completed = ++plr.completedSlayerTasks
         val count = if (completed == 1) "1 task" else "$completed tasks"
-        plr.sendMessage("You've completed $count in a row; return to a Slayer master.")
+        val points = SlayerRewards.pointsFor(master, completed)
+        if (points > 0) {
+            plr.slayerPoints += points
+            plr.sendMessage("You've completed $count in a row and received $points points.")
+            plr.sendMessage("You now have ${numF(plr.slayerPoints)} points; return to a Slayer master.")
+        } else {
+            plr.sendMessage("You've completed $count in a row; return to a Slayer master.")
+        }
         plr.activeSlayerTask = null
     }
 
@@ -98,7 +107,7 @@ object Slayer {
     }
 
     /**
-     * Assigns an **eligible** task to [plr] from [master], possibly `null`.
+     * Assigns an **eligible** task to [plr] from [master], possibly `null`. Blocked tasks are never chosen.
      */
     fun assignTask(plr: Player, master: SlayerMaster): ActiveSlayerTask? = assignTask(plr, master) { true }
 
@@ -106,6 +115,7 @@ object Slayer {
                            accepts: (SlayerTaskType) -> Boolean): ActiveSlayerTask? {
         val taskList = master.tasks.filter {
             plr.slayer.level >= it.type.level && it.type.hasAccess(plr) &&
+                !SlayerRewards.isBlocked(plr, master, it.type) &&
                 (!plr.difficultyChecking || it.type.difficulty(plr)) && accepts(it.type)
         }
         if (taskList.isEmpty()) {
@@ -119,7 +129,7 @@ object Slayer {
         }
         val selected = rand().nextInt(totalWeight)
         val task = ranges.find { it.second.contains(selected) }?.first
-        return if (task == null) null else ActiveSlayerTask(task.type, master, task.amount.random())
+        return if (task == null) null else ActiveSlayerTask(task.type, master, SlayerRewards.amountFor(plr, task).random())
     }
 
     /**
@@ -150,6 +160,7 @@ object Slayer {
         plr.newDialogue().npc(master.id, Expression.DEFAULT, "'Ello, and what are you after then?")
             .options("I need another assignment.", { openAssignmentDialogue(it, master) },
                      "Have you anything to trade?", { openShopDialogue(it, master) },
+                     "About my Slayer reward points.", { SlayerRewardDialogues.open(it, master) },
                      "Let's talk about the difficulty of my assignments.", { openDifficultyDialogue(it, master) },
                      "Err... Nothing...", { it.newDialogue().player("Err... Nothing...").open() }).open()
     }
@@ -197,7 +208,7 @@ object Slayer {
         }
 
         fun assignTaskDialogue(last: DialogueQueueBuilder) {
-            val selectedTask = if (plr is Bot) {
+            val selectedTask = if (plr.isRealBot()) {
                 assignTask(plr, master) { type -> SlayerScriptFactory.hasReadyCamp(plr, type) }
                     ?: assignTask(plr, master) { type -> SlayerScriptFactory.canPrepareAssignment(plr, type) }
             } else assignTask(plr, master)
@@ -232,7 +243,7 @@ object Slayer {
             val activeTask = assignment.task
             val remaining = assignment.remaining
             val hasAccess = activeTask.hasAccess(plr)
-            if (master == SlayerMaster.TURAEL && plr is Bot &&
+            if (master == SlayerMaster.TURAEL && plr.isRealBot() &&
                 SlayerScriptFactory.shouldReplaceAtTurael(plr, assignment)) {
                 val consequence = if (hasAccess) "Replacing it will reset your task streak."
                                   else "You can keep your task streak."
@@ -245,7 +256,8 @@ object Slayer {
                         showAssignment(plr.newDialogue(), replacement)
                     }, "No, thanks.", { it.overlays.closeWindows() })
                     .open()
-            } else if (hasAccess && master == SlayerMaster.TURAEL && !master.types.contains(activeTask)) {
+            } else if (hasAccess && master == SlayerMaster.TURAEL &&
+                (!master.types.contains(activeTask) || SlayerRewards.isBlocked(plr, master, activeTask))) {
                 dialogue.npc(master.id,
                              Expression.DEFAULT,
                              "You're still hunting ${activeTask.plural}, with $remaining to go.")

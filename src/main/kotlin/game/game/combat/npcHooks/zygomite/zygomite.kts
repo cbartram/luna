@@ -3,10 +3,12 @@ package game.combat.npcHooks.zygomite
 import api.combat.npc.NpcCombatHandler.combat
 import api.predef.*
 import api.predef.ext.schedule
+import game.skill.slayer.SlayerRewards
 import io.luna.Luna
 import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
 import io.luna.game.model.EntityState
 import io.luna.game.model.item.Equipment.EquipmentBonus
+import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.interact.InteractionPolicy
 
 /**
@@ -41,6 +43,11 @@ for (form in Zygomites.FORMS.values) {
                 if (npc.health > Zygomites.FINISH_HEALTH &&
                     npc.health - (damage?.rawAmount ?: 0) <= Zygomites.FINISH_HEALTH) {
                     other.ifPlayer { it.sendMessage("The zygomite is on its last legs! Finish it quickly!") }
+                }
+                (other as? Player)?.let {
+                    if (npc.health - (damage?.rawAmount ?: 0) <= Zygomites.FINISH_HEALTH) {
+                        SlayerRewards.autoSpray(it, npc)
+                    }
                 }
                 damage = damage?.cappedAt(npc.health - 1)
             }
