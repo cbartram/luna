@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
  *
  * @author cbartram
  */
-class NewAreaRoutesTest {
+abstract class NewAreaRoutesPart(private val part: Int) {
 
     @Test
     fun everyNewAreaCanBeReachedAndLeft() {
@@ -19,9 +19,10 @@ class NewAreaRoutesTest {
         try {
             val java = File(System.getProperty("java.home"), "bin/java").path
             val process = ProcessBuilder(java, "-Xmx2g", "-cp", System.getProperty("java.class.path"),
-                                         "api.bot.webwalk.NewAreaRoutes")
+                                         "api.bot.webwalk.NewAreaRoutes",
+                                         part.toString())
                 .redirectErrorStream(true).redirectOutput(output).start()
-            val finished = process.waitFor(6, TimeUnit.MINUTES)
+            val finished = process.waitFor(3, TimeUnit.MINUTES)
             if (!finished) process.destroyForcibly().waitFor()
             val lines = output.readLines()
             assertTrue(finished && lines.any { it.endsWith(NewAreaRoutes.DONE) }, lines.takeLast(40).joinToString("\n"))
@@ -32,3 +33,11 @@ class NewAreaRoutesTest {
         }
     }
 }
+
+class NewAreaRoutes1Test : NewAreaRoutesPart(0)
+
+class NewAreaRoutes2Test : NewAreaRoutesPart(1)
+
+class NewAreaRoutes3Test : NewAreaRoutesPart(2)
+
+class NewAreaRoutes4Test : NewAreaRoutesPart(3)
