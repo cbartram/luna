@@ -138,7 +138,7 @@ class TreasureTrailBotScript(bot: Bot, private val data: TrailData = TrailData()
             Kind.EMPTY_CRATE -> if (id in EasyClues.emptyCrate) 1 else null
             Kind.EMPTY_CRATES -> if (id in EasyClues.emptyCrates) 1 else null
             Kind.EMPTY_BOXES -> if (id in EasyClues.emptyBoxes) 1 else null
-            Kind.FALADOR_CRATES -> if (id == 11745) 1 else null
+            Kind.FALADOR_CRATES -> if (id in EasyClues.faladorCrates) 1 else null
             Kind.DRAWER, Kind.EMPTY_DRAWER -> when (id) {
                 in EasyClues.drawer -> 1
                 in EasyClues.emptyDrawer -> 2
