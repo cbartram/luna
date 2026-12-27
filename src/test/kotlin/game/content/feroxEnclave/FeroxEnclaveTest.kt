@@ -8,7 +8,9 @@ import engine.controllers.FeroxEnclave
 import engine.controllers.WildernessLocatableController
 import engine.spawn.NewerMap
 import game.obj.crossings.AreaCrossing
+import game.obj.crossings.CrossingMove
 import io.luna.game.model.Direction
+import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.World
 import io.luna.game.model.collision.CollisionFlag
@@ -105,6 +107,27 @@ class FeroxEnclaveTest {
         `when`(status.isTeleBlocked()).thenReturn(true)
         assertFalse(rule.admit(fighter, true))
         assertTrue(rule.admit(fighter, false))
+    }
+
+    @Test
+    fun aFightBetweenTheClickAndTheStepKeepsAPlayerOut() {
+        val world = mock(World::class.java)
+        val fighter = mock(Player::class.java)
+        val status = mock(StatusAction::class.java)
+        `when`(world.currentTick).thenReturn(100L)
+        `when`(fighter.world).thenReturn(world)
+        `when`(fighter.status).thenReturn(status)
+        `when`(fighter.attributes()).thenReturn(AttributeMap())
+        `when`(fighter.state).thenReturn(EntityState.ACTIVE)
+        `when`(fighter.isAlive).thenReturn(true)
+
+        val lane = barriers.first()
+        val inwards = CrossingMove.BARRIER.start(fighter, lane.outside, lane.inside)
+        val outwards = CrossingMove.BARRIER.start(fighter, lane.inside, lane.outside)
+        assertTrue(inwards.beforeLock())
+        FeroxEnclave.fought(fighter)
+        assertFalse(inwards.beforeLock())
+        assertTrue(outwards.beforeLock())
     }
 
     @Test
