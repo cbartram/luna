@@ -1,6 +1,10 @@
 [
-  {"closed": 18287, "open": 19456, "side": "LEFT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
-  {"closed": 18288, "open": 19457, "side": "RIGHT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
-  {"closed": 18376, "open": 19458, "side": "LEFT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
-  {"closed": 18377, "open": 19459, "side": "RIGHT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"}
+  {"closed": 19616, "open": 19964, "side": "LEFT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 19617, "open": 19969, "side": "LEFT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 19618, "open": 19970, "side": "RIGHT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 18287, "open": 19978, "side": "LEFT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 18288, "open": 19979, "side": "RIGHT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 18376, "open": 19980, "side": "LEFT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 18377, "open": 19981, "side": "RIGHT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"},
+  {"closed": 19630, "open": 19990, "side": "RIGHT", "open_sound": "GATE_OPEN", "close_sound": "GATE_CLOSE"}
 ]
