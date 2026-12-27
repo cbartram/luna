@@ -3,6 +3,7 @@ package io.luna.game.model.chunk;
 import io.luna.game.model.Position;
 import io.luna.game.model.World;
 import io.luna.game.model.mob.Player;
+import io.luna.net.msg.out.AddGroundItemMessageWriter;
 import io.luna.net.msg.out.ClearChunkMessageWriter;
 import io.luna.net.msg.out.GroupedEntityMessageWriter;
 
@@ -333,6 +334,26 @@ public final class ChunkManager implements Iterable<ChunkRepository> {
             // Clear it even when there is nothing left to replay.
             player.queue(new ClearChunkMessageWriter(lastRegion, chunk));
             GroupedEntityMessageWriter.batches(lastRegion, chunk, updates).forEach(player::queue);
+        }
+    }
+
+    /**
+     * Sends {@code player} the amounts of the ground items in view that are too large for the two byte packets.
+     */
+    public void sendFullGroundAmounts(Player player) {
+        Position region = player.getLastRegion();
+        if (region == null) {
+            return;
+        }
+        for (ChunkRepository chunk : findViewableChunks(player.getPosition(), region)) {
+            List<ChunkUpdatableMessage> updates = new ArrayList<>();
+            for (ChunkUpdatableRequest request : chunk.getPersistentUpdates()) {
+                if (request.getMessage() instanceof AddGroundItemMessageWriter display
+                        && ChunkRepository.isViewableFor(request, player)) {
+                    display.fullAmountUpdate().ifPresent(updates::add);
+                }
+            }
+            GroupedEntityMessageWriter.batches(region, chunk, updates).forEach(player::queue);
         }
     }
 

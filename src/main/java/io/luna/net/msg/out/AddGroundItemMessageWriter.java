@@ -8,6 +8,8 @@ import io.luna.net.codec.ValueType;
 import io.luna.net.msg.GameMessageWriter;
 import io.netty.buffer.ByteBuf;
 
+import java.util.Optional;
+
 /**
  * A {@link GameMessageWriter} implementation that displays a {@link GroundItem}.
  *
@@ -43,12 +45,28 @@ public final class AddGroundItemMessageWriter extends GameMessageWriter implemen
         this.offset = offset;
     }
 
+    /**
+     * The update that gives a client that reads full amounts the amount of an item that it was shown in the two byte
+     * form, or nothing if that form held all of it.
+     */
+    public Optional<UpdateGroundItemMessageWriter> fullAmountUpdate() {
+        if (amount < GroundItem.SHORT_AMOUNT_LIMIT) {
+            return Optional.empty();
+        }
+        return Optional.of(new UpdateGroundItemMessageWriter(offset, id, GroundItem.SHORT_AMOUNT_LIMIT, amount));
+    }
+
     @Override
     public ByteMessage write(Player player, ByteBuf buffer) {
-        ByteMessage msg = ByteMessage.message(107, buffer);
+        boolean full = amount >= GroundItem.SHORT_AMOUNT_LIMIT && player.readsFullGroundAmounts();
+        ByteMessage msg = ByteMessage.message(full ? 11 : 107, buffer);
         msg.putShort(id);
         msg.put(offset, ValueType.NEGATE);
-        msg.putShort(Math.min(amount, 0xffff), ValueType.ADD);
+        if (full) {
+            msg.putInt(amount);
+        } else {
+            msg.putShort(Math.min(amount, GroundItem.SHORT_AMOUNT_LIMIT), ValueType.ADD);
+        }
         return msg;
     }
 }

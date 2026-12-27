@@ -1,6 +1,7 @@
 package io.luna.net.msg.out;
 
 import io.luna.game.model.chunk.ChunkUpdatableMessage;
+import io.luna.game.model.item.GroundItem;
 import io.luna.game.model.mob.Player;
 import io.luna.net.codec.ByteMessage;
 import io.luna.net.msg.GameMessageWriter;
@@ -57,11 +58,18 @@ public final class UpdateGroundItemMessageWriter extends GameMessageWriter imple
 
     @Override
     public ByteMessage write(Player player, ByteBuf buffer) {
-        ByteMessage msg = ByteMessage.message(121, buffer);
+        boolean full = Math.max(previousAmount, newAmount) >= GroundItem.SHORT_AMOUNT_LIMIT
+                && player.readsFullGroundAmounts();
+        ByteMessage msg = ByteMessage.message(full ? 12 : 121, buffer);
         msg.put(offset);
         msg.putShort(id);
-        msg.putShort(Math.min(previousAmount, 0xffff));
-        msg.putShort(Math.min(newAmount, 0xffff));
+        if (full) {
+            msg.putInt(previousAmount);
+            msg.putInt(newAmount);
+        } else {
+            msg.putShort(Math.min(previousAmount, GroundItem.SHORT_AMOUNT_LIMIT));
+            msg.putShort(Math.min(newAmount, GroundItem.SHORT_AMOUNT_LIMIT));
+        }
         return msg;
     }
 }

@@ -47,6 +47,18 @@ import static com.google.common.base.Preconditions.checkArgument;
 public class GroundItem extends StationaryEntity {
 
     /**
+     * The virtual button a client clicks after login to say that it reads ground item amounts in full. Other clients are
+     * never sent more than {@link #SHORT_AMOUNT_LIMIT}.
+     */
+    public static final int CLIENT_BUTTON = 20092;
+
+    /**
+     * The largest amount of the two byte forms of the ground item packets. A client that reads full amounts is sent
+     * amounts from this number up in the four byte forms.
+     */
+    public static final int SHORT_AMOUNT_LIMIT = 0xffff;
+
+    /**
      * The item identifier.
      */
     private final int id;

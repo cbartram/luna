@@ -224,6 +224,11 @@ public class Player extends Mob {
     private boolean viewerHitsplats;
 
     /**
+     * Whether this player's client reads ground item amounts in full.
+     */
+    private boolean fullGroundAmounts;
+
+    /**
      * The current dialogue queue, or {@code null} if none is active.
      */
     private DialogueQueue dialogues;
@@ -701,6 +706,24 @@ public class Player extends Mob {
      */
     public boolean drawsViewerHitsplats() {
         return viewerHitsplats;
+    }
+
+    /**
+     * Records that the player's client reads ground item amounts in full, and gives it the full amounts of the ground
+     * items that it was shown before it said so.
+     */
+    public void setReadsFullGroundAmounts() {
+        if (!fullGroundAmounts) {
+            fullGroundAmounts = true;
+            world.getChunks().sendFullGroundAmounts(this);
+        }
+    }
+
+    /**
+     * @return Whether the player's client reads ground item amounts in full.
+     */
+    public boolean readsFullGroundAmounts() {
+        return fullGroundAmounts;
     }
 
     /**

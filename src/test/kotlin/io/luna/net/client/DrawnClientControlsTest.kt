@@ -14,6 +14,7 @@ import io.luna.game.event.impl.WidgetItemClickEvent.WidgetItemFirstClickEvent
 import io.luna.game.model.def.WidgetDefinition
 import io.luna.game.model.def.WidgetDefinition.WidgetType
 import io.luna.game.model.item.Bank
+import io.luna.game.model.item.GroundItem
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
@@ -112,6 +113,11 @@ class DrawnClientControlsTest {
 
     @Test fun theBankTabAnnouncementAfterLoginIsAlwaysRead() {
         assertTrue(ClientPacketValidator.allows(bot, ButtonClickEvent(bot, Banking.BANK_LAYOUT_CLIENT_BUTTON),
+            ClientInterfaceState()))
+    }
+
+    @Test fun theGroundAmountAnnouncementAfterLoginIsAlwaysRead() {
+        assertTrue(ClientPacketValidator.allows(bot, ButtonClickEvent(bot, GroundItem.CLIENT_BUTTON),
             ClientInterfaceState()))
     }
 
