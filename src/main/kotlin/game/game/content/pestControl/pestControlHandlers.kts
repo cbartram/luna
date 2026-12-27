@@ -40,8 +40,8 @@ npc1(3781) {
         "I'll keep fighting.", { it.overlays.closeWindows() }).open()
 }
 for (id in 3786..3789) {
-    npc1(id) { PestControlTraining.show(plr) }
-    npc2(id) { PestControlTraining.show(plr) }
+    npc1(id) { PestControlRewards.talk(plr) }
+    npc2(id) { PestControlRewards.talk(plr) }
 }
 object1(14315) { PestControl.board(plr) }
 object1(14314) { if (PestControl.onLander(plr.position)) PestControl.leave(plr) }

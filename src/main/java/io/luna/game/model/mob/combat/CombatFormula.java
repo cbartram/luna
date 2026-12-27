@@ -334,9 +334,9 @@ public final class CombatFormula {
     private static int calculatePlayerAttackRoll(Player player, CombatDamageType type, CombatStance stance,
                                                  int equipmentAccuracy) {
         int level = player.getSkills().getSkill(attackSkill(type)).getLevel();
-        return (int) (Math.floor(level * getAttackRollPrayerMultiplier(player, type))
-                + (type == CombatDamageType.MAGIC ? 1 : getAttackRollStanceBonus(stance)) + 8)
-                * (equipmentAccuracy + 64);
+        int effectiveLevel = (int) Math.floor(level * getAttackRollPrayerMultiplier(player, type))
+                + (type == CombatDamageType.MAGIC ? 1 : getAttackRollStanceBonus(stance)) + 8;
+        return VoidKnightSet.accuracy(player, type, effectiveLevel) * (equipmentAccuracy + 64);
     }
 
     private static int attackSkill(CombatDamageType type) {
@@ -409,11 +409,12 @@ public final class CombatFormula {
      */
     private static double calculateEffectivePhysicalStrength(Player player, PhysicalType type, CombatStance stance,
                                                             int level) {
-        double prayerMultiplier = getPhysicalStrengthPrayerMultiplier(player, type == PhysicalType.RANGED ?
-                CombatDamageType.RANGED : CombatDamageType.MELEE);
+        CombatDamageType damageType = type == PhysicalType.RANGED ? CombatDamageType.RANGED : CombatDamageType.MELEE;
+        double prayerMultiplier = getPhysicalStrengthPrayerMultiplier(player, damageType);
         int stanceBonus = getPhysicalStrengthStanceBonus(stance, type);
 
-        return Math.floor(level * prayerMultiplier) + stanceBonus + 8;
+        int effectiveLevel = (int) Math.floor(level * prayerMultiplier) + stanceBonus + 8;
+        return VoidKnightSet.strength(player, damageType, effectiveLevel);
     }
 
     /**

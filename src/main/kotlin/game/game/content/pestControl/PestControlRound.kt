@@ -12,7 +12,9 @@ class PestControlRound<T> {
         const val MAX_PLAYERS = 25
         const val WAIT_TICKS = 500
         const val ROUND_TICKS = 2000
-        const val POINT_CAP = 15
+        const val POINT_CAP = 4000
+        /** Points for a win on the one lander, which is the novice one. */
+        const val WIN_POINTS = 3
         const val REQUIRED_DAMAGE = 50
     }
 

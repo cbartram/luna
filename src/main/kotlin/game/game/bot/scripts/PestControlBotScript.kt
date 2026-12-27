@@ -15,6 +15,7 @@ import game.content.pestControl.PestControl
 import game.content.pestControl.PestControl.commendations
 import game.content.pestControl.PestControl.unclaimedPestCoins
 import game.content.pestControl.PestControlController
+import game.content.pestControl.PestControlRewards
 import game.content.pestControl.PestControlTraining
 import game.player.item.consume.food.Food
 import io.luna.game.model.EntityState
@@ -258,7 +259,10 @@ class PestControlBotScript(bot: Bot, private var boarded: Boolean = false,
             val knight = world.locator.findNpcs(bot.position, 16) { it.id in 3786..3789 }
                 .minByOrNull { it.position.computeLongestDistance(bot.position) } ?: return@withTimeoutOrNull
             if (!handler.interactions.interact(1, knight) { PestControl.atOutpost(bot.position) && isActionSafe() } ||
+                !waitFor(5.seconds) { OptionDialogue::class in bot.overlays } || !isActionSafe() ||
+                !handler.widgets.clickDialogueOption(PestControlRewards.TRAIN) ||
                 !waitFor(5.seconds) { PestControlTraining::class in bot.overlays }) return@withTimeoutOrNull
+            // Bots spend everything on experience: the void armour is out of reach at their number of wins.
             repeat(bot.commendations.coerceIn(0, 15)) {
                 val skill = PestControlTraining.SKILLS.filter {
                     bot.skill(it).staticLevel >= 25 && BotCombatActionHandler.wantsToTrain(bot, it)

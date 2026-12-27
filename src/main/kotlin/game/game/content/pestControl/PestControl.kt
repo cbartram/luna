@@ -48,7 +48,10 @@ object PestControl {
     private var running = false
     private var clock = 0
     private var nextSpawn = 0
-    var Player.commendations by Attr.int().persist("pest_control_points")
+    var Player.commendations by Attr.int().persist("pest_control_commendations")
+
+    /** Points saved while a win gave one. Each of them is worth [PestControlRound.WIN_POINTS] at the next login. */
+    var Player.singlePoints by Attr.int().persist("pest_control_points")
     var Player.unclaimedPestCoins by Attr.int().persist("pest_control_coins")
 
     fun onIsland(pos: Position): Boolean = pos.z == 0 && pos.x in 2624..2687 && pos.y in 2560..2623
@@ -260,7 +263,8 @@ object PestControl {
         if (!cancelled) BotFriendships.teamed(settlement.keys)
         settlement.forEach { (player, eligible) ->
             if (eligible && !player.isEventBot) {
-                player.commendations = (player.commendations + 1).coerceIn(0, PestControlRound.POINT_CAP)
+                player.commendations = (player.commendations + PestControlRound.WIN_POINTS)
+                    .coerceIn(0, PestControlRound.POINT_CAP)
                 player.unclaimedPestCoins = (player.unclaimedPestCoins.toLong().coerceAtLeast(0) +
                     player.combatLevel * 10).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             }
@@ -268,7 +272,7 @@ object PestControl {
                 else if (!won) "The Void Knight was overwhelmed. The mission failed."
                 else if (player.isEventBot) "Victory! The Void Knight survived."
                 else if (!eligible) "Victory! You did not contribute enough to earn a reward."
-                else "Victory! You have ${player.commendations} commendations (maximum 15).")
+                else "Victory! You have ${player.commendations} commendation points.")
             leave(player)
             claimCoins(player)
         }
@@ -315,7 +319,10 @@ object PestControl {
             restore(player)
             player.move(DOCK)
         }
-        player.commendations = player.commendations.coerceIn(0, PestControlRound.POINT_CAP)
+        val carried = maxOf(0, player.singlePoints).toLong() * PestControlRound.WIN_POINTS
+        player.commendations = (maxOf(0, player.commendations) + carried)
+            .coerceAtMost(PestControlRound.POINT_CAP.toLong()).toInt()
+        player.singlePoints = 0
     }
 
     fun claimCoins(player: Player) {

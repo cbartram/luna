@@ -26,6 +26,7 @@ import io.luna.game.model.def.EquipmentDefinition;
 import io.luna.game.model.def.ItemDefinition;
 import io.luna.game.model.item.GroundItem;
 import io.luna.game.model.item.Item;
+import io.luna.game.model.mob.combat.VoidKnightSet;
 import io.luna.game.model.mob.Player;
 import io.luna.game.model.mob.PlayerCredentials;
 import io.luna.game.model.mob.PlayerRights;
@@ -913,6 +914,7 @@ public final class Bot extends Player {
             for (EquipmentDefinition def : defList) {
                 // Older versions of the cache lack the items that were added to it later.
                 if (ItemDefinition.ALL.get(def.id()).isPresent() && !EquipmentDefinition.WITHOUT_SOURCE.contains(def.id())
+                        && !VoidKnightSet.PIECES.contains(def.id())
                         && def.meetsAllRequirements(this) && filter.test(def)) {
                     eligible.add(def);
                 }

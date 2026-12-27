@@ -8,7 +8,8 @@ import io.luna.game.model.mob.overlay.StandardInterface
 import io.luna.game.model.mob.varp.Varp
 
 /**
- * The cache's original combat-training interface. Each confirmed transaction consumes one point.
+ * The cache's original combat-training interface. Each confirmed transaction consumes one point, and pays the
+ * experience of the Old School formula: the level squared over 600, rounded down, times a factor of the skill.
  *
  * @author lare96
  */
@@ -19,12 +20,16 @@ class PestControlTraining : StandardInterface(18691) {
 
         fun experience(level: Int, skill: Int): Int {
             if (level !in 25..99 || skill !in SKILLS) return 0
-            return level * level / if (skill == Skill.PRAYER) 12 else 6
+            val factor = when (skill) {
+                Skill.PRAYER -> 18
+                Skill.RANGED, Skill.MAGIC -> 32
+                else -> 35
+            }
+            return level * level / 600 * factor
         }
 
         fun show(player: Player) {
             if (!PestControl.atOutpost(player.position)) return
-            PestControl.claimCoins(player)
             player.overlays.open(PestControlTraining())
             player.sendVarp(Varp(261, 0))
             player.sendText("Points: ${player.commendations}", 18783)

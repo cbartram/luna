@@ -16,6 +16,7 @@ val defenceGuide = skillGuide("Defence") {
         row(30, 1161, "Adamant armour")
         row(40, 1163, "Rune armour")
         row(40, 1127, "Rune platebody")
+        row(42, 7973, "Void Knight equipment, with 42 combat stats and 22 Prayer")
         row(45, 3751, "Fremennik helms")
         row(50, 6809, "Granite armour")
         row(60, 1149, "Dragon armour")

@@ -10,6 +10,7 @@ import io.luna.game.cache.codec.ItemDefinitionDecoder
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.item.Equipment
+import io.luna.game.model.mob.combat.VoidKnightSet
 import io.luna.util.GsonUtils
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -103,7 +104,7 @@ class ImportedItemsTest {
     @Test
     fun `bots know none of the worn items that nobody can get`() {
         val worn = (BATCH until ItemDefinition.SIZE).filter { EquipmentDefinition.ALL.get(it).isPresent }
-        assertEquals(worn.toSet(), EquipmentDefinition.WITHOUT_SOURCE)
+        assertEquals(worn - VoidKnightSet.PIECES, EquipmentDefinition.WITHOUT_SOURCE.toList())
         assertEquals(emptyList<Int>(), BotGearSelector.ALL_GEAR_IDS.value.keys.filter { it >= BATCH })
     }
 }
