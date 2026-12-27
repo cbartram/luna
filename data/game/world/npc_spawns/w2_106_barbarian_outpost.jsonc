@@ -1,0 +1,43 @@
+[
+  // Fly fishing and bait spots of the lake below Otto's Grotto, where players can stand beside them
+  {
+    "id": 331,
+    "position": {
+      "x": 2500,
+      "y": 3506,
+      "z": 0
+    }
+  },
+  {
+    "id": 331,
+    "position": {
+      "x": 2500,
+      "y": 3512,
+      "z": 0
+    }
+  },
+  {
+    "id": 331,
+    "position": {
+      "x": 2504,
+      "y": 3497,
+      "z": 0
+    }
+  },
+  {
+    "id": 331,
+    "position": {
+      "x": 2506,
+      "y": 3493,
+      "z": 0
+    }
+  },
+  {
+    "id": 331,
+    "position": {
+      "x": 2520,
+      "y": 3518,
+      "z": 0
+    }
+  }
+]
