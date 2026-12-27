@@ -1,0 +1,11 @@
+[
+  // Mandrith, outside the gate of the Resource Area
+  {"old_school_id": 6599, "position": {"x": 3185, "y": 3945, "z": 0}},
+  // Piles
+  {"old_school_id": 13, "position": {"x": 3185, "y": 3933, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Runite Golems
+  {"old_school_id": 6600, "position": {"x": 3178, "y": 3938, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"old_school_id": 6600, "position": {"x": 3191, "y": 3934, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Hellhound
+  {"id": 49, "position": {"x": 3169, "y": 3956, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}
+]

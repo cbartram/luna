@@ -6,6 +6,7 @@ import api.bot.webwalk.plan.BotConditions
 import api.predef.agility
 import api.predef.ext.*
 import game.npc.spawn.shantayPass.ShantayPass
+import engine.controllers.ResourceArea
 import io.luna.game.model.Position
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Skill
@@ -125,7 +126,9 @@ class AreaCrossingTest {
             assertTrue(BotConditions.flags.containsAll(passage.requirements.flags), "${passage.requirements.flags}")
         }
         val toll = AreaPassageSpec.ALL.filter { it.requirements.coins > 0 }
-        assertEquals(AreaCrossing.UNKAH_PASSES.lanes.map { it.outside to it.inside }.toSet(),
+        // The guards of Unkah sell passes, and the gate of the Resource Area takes a fee.
+        val gate = ResourceArea.OUTSIDE to ResourceArea.INSIDE
+        assertEquals(AreaCrossing.UNKAH_PASSES.lanes.map { it.outside to it.inside }.toSet() + gate,
                      toll.map { it.from to it.to }.toSet())
     }
 }

@@ -7,6 +7,7 @@ import engine.combat.status.hooks.SkullStatusEffect
 import engine.controllers.WildernessLocatableController.wildernessLevel
 import game.skill.magic.teleportSpells.TeleportAction
 import io.luna.game.model.EntityState
+import io.luna.game.model.Position
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
@@ -83,6 +84,11 @@ class WildernessController(private val plr: Player) : PlayerController(plr) {
             return !retaliation
         }
     }
+
+    /**
+     * A save from inside the [ResourceArea] puts the player outside its gate.
+     */
+    override fun getPersistencePosition(): Position = ResourceArea.exitFor(super.getPersistencePosition())
 
     override fun pvpAttackCommitted(victim: Player) {
         // Retribution comes from a dead player and must not start a fresh skull after death-item selection.
