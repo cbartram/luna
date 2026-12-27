@@ -1785,6 +1785,17 @@ enum class SubZone(
             { ARDOUGNE }),
 
     /**
+     * The fishing village of Witchaven, east of Ardougne.
+     * - Lovecraft's Tackle
+     * - A spinning wheel and an altar
+     */
+    WITCHAVEN(
+        inside = Position(2721, 3288),
+        area = SimpleBoxArea.of(2704, 3269, 2737, 3308),
+        parent =
+            { ARDOUGNE }),
+
+    /**
      * The willow trees south of Yanille. Intended for mid-level woodcutters.
      * - 5 willow trees
      * - Normal trees
