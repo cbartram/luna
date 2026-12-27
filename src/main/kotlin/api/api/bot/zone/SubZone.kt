@@ -967,6 +967,16 @@ enum class SubZone(
         parent = { RELLEKKA }),
 
     /**
+     * The Rellekka Hunter area, the snow land north of the Keldagrim entrance.
+     * - Kebbits, kyatts, birds and butterflies, which there is no Hunter skill to catch
+     * - Dead trees
+     */
+    RELLEKKA_HUNTER(
+        inside = Position(2723, 3777),
+        area = SimpleBoxArea.of(2696, 3764, 2742, 3798),
+        parent = { RELLEKKA }),
+
+    /**
      * The walled mine south of the Rellekka rock crabs, entered through the gate at (2681, 3697). Intended for
      * low -> mid level miners.
      * - 4 clay rocks
