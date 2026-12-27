@@ -119,6 +119,9 @@ door files, so it is made again and committed together with the numbers.
 | Definitions | 2,000,000 bytes |
 | Each of the two files of a square | 65,000 bytes |
 
+The underlays of the newer map need five slots more than there are. `UNDERLAY_STAND_INS` in `definitions.py` names five
+colours that get the closest underlay of the 377 cache instead. Any other colour without a slot stops the import.
+
 ## Publish
 
 `release.py` does all of the above with one command and gives the result a version, see

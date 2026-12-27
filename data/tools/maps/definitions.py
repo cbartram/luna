@@ -313,6 +313,14 @@ class Floors:
     UNDERLAYS = 174
     LIMIT = 255
     WATER = 1
+    # There is no slot left for the underlays of these colours, so each of them gets the closest one of the 377 cache.
+    UNDERLAY_STAND_INS = {
+        0x282820: 0x2e2920,
+        0x828b9f: 0x888888,
+        0xe6e6eb: 0xeeeeee,
+        0x280505: 0x2d0000,
+        0x584828: 0x5e461c,
+    }
 
     def __init__(self, data, used, newer, texture_colours):
         self.texture_colours = texture_colours
@@ -368,6 +376,7 @@ class Floors:
         if newer == 0:
             return 0
         colour = self.underlays[newer - 1]
+        colour = self.UNDERLAY_STAND_INS.get(colour, colour)
         return self._number(("underlay", newer), dict(colour=colour, texture=-1, hides=True, map=None))
 
     def _number(self, key, floor):
