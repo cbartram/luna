@@ -90,14 +90,18 @@ final class LunaSettingsLoaderTest {
     }
 
     @Test
-    void exchangeShipsClosedAndKeepsItsDefaultsWithoutItsSection() throws IOException {
+    void exchangeShipsOpenAndIsClosedWithoutItsSection() throws IOException {
         var shipped = LunaSettingsLoader.load(SETTINGS_FILE, Map.of()).settings().exchange();
         var missing = GsonUtils.GSON.fromJson("{}", LunaSettings.class).exchange();
+        assertTrue(shipped.enabled());
+        assertFalse(missing.enabled());
         for (var exchange : List.of(shipped, missing)) {
-            assertFalse(exchange.enabled());
             assertEquals(8, exchange.slots());
             assertEquals(7, exchange.offlinePauseDays());
         }
+
+        assertFalse(LunaSettingsLoader.load(SETTINGS_FILE, Map.of("LUNA_EXCHANGE_ENABLED", "false"))
+                .settings().exchange().enabled());
 
         var set = LunaSettingsLoader.load(SETTINGS_FILE, Map.of(
                 "LUNA_EXCHANGE_ENABLED", "true",

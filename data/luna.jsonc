@@ -191,8 +191,9 @@
   },
   // The Grand Exchange, where buy and sell offers meet.
   "exchange": {
-    // If new offers can be placed.
-    "enabled": false,
+    // If new offers can be placed. At false, a player who still has offers can abort them and collect, and nothing new
+    // is taken. LUNA_EXCHANGE_ENABLED=false sets it on a server without a new image.
+    "enabled": true,
     // How many offers one account can have at once.
     "slots": 8,
     // After how many days logged out the offers of an account stop trading, until it logs in again.
