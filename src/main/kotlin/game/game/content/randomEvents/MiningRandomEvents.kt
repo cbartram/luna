@@ -9,6 +9,7 @@ import api.predef.ext.*
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import game.obj.crossings.ImportedObjects
 import game.player.Sound
 import game.skill.mining.Pickaxe
 import game.skill.mining.Ore
@@ -58,6 +59,16 @@ object MiningRandomEvents {
      * Exact original-rock to smoking-rock identities from the source macro_gas parameters.
      */
     val GAS_ROCKS = (2090..2111).associateWith { it + 29 }
+
+    /**
+     * The smoking rock that [rockId] turns into, or `null` for none. A rock of the imported areas turns into that of the
+     * first 377 rock with its ore that has one.
+     */
+    fun gasRockFor(rockId: Int): Int? {
+        if (rockId < ImportedObjects.FIRST) return GAS_ROCKS[rockId]
+        val ore = Ore.ROCK_MAP[rockId] ?: return null
+        return Ore.ORE_MAP[ore].firstNotNullOfOrNull { GAS_ROCKS[it] }
+    }
 
     /**
      * The source preserves progress between smoking rocks until an explosion resets the counter.
@@ -117,7 +128,7 @@ object MiningRandomEvents {
      * Private object views and already-replaced rocks do not create a second world-owned hazard.
      */
     fun startGas(player: Player, rock: GameObject): Boolean {
-        val id = GAS_ROCKS[rock.id] ?: return false
+        val id = gasRockFor(rock.id) ?: return false
         val world = player.world
         if (rock.state != EntityState.ACTIVE || !rock.view.isGlobal) return false
         val gas = GameObject.createDynamic(player.context, id, rock.position, rock.objectType, rock.direction, rock.view)
