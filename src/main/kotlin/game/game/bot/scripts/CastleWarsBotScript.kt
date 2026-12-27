@@ -252,10 +252,7 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
             if (clickNearestDoor(team, 12)) failures = 0
             else {
                 val before = bot.position
-                // The arena refuses recovery teleports, so a failed walk must not ask for one.
-                val walked = withTimeoutOrNull(12_000) {
-                    handler.webWalkTo(actualDestination, radius = 2, bank = BankAccess.NONE, fallback = false)
-                } == true
+                val walked = withTimeoutOrNull(12_000) { walkToward(stair?.second ?: actualDestination) } == true
                 failures = when {
                     walked || bot.position != before -> 0
                     // The walk graph does not pass the castle doors, so deep inside a castle, or bound for a flag
@@ -332,6 +329,34 @@ class CastleWarsBotScript(bot: Bot, private var entered: Boolean = false,
         return click(door, if (ownDoor) 1 else 2) && waitFor(2.seconds) {
             CastleWars.siege.doorInteractionProgressed(bot, door)
         }
+    }
+
+    /**
+     * Walks to [destination], or to the nearest tile beside it if something stands on it, such as a catapult or a table.
+     *
+     * On the bot's own floor it uses the local pathfinder. The web walker only plans trips to tiles that can be stood on,
+     * and doesn't know which castle doors are open.
+     *
+     * @return Whether the bot is there.
+     */
+    internal suspend fun walkToward(destination: Position): Boolean {
+        if (destination.z != bot.position.z) {
+            // The arena refuses recovery teleports, so a failed walk must not ask for one.
+            return handler.webWalkTo(destination, radius = 2, bank = BankAccess.NONE, fallback = false)
+        }
+        if (bot.position != destination) {
+            val pending = bot.navigator.navigate(destination, true)
+            try {
+                waitFor(12.seconds) { pending.isDone }
+            } finally {
+                if (!pending.isDone && bot.navigator.currentPending === pending) {
+                    bot.navigator.cancel()
+                    bot.walking.clear()
+                }
+            }
+        }
+        return bot.position == destination || bot.position.isWithinDistance(destination, 2) &&
+            world.collisionManager.isBlocked(destination, false)
     }
 
     private suspend fun click(obj: GameObject, option: Int = 1): Boolean {
