@@ -20,7 +20,6 @@ import game.skill.agility.roguesDen.RoguesDenMap.Trap
 import game.skill.agility.roguesDen.RoguesDenPuzzles.MOSAIC_DOOR
 import game.skill.agility.roguesDen.RoguesDenPuzzles.ROTATION_DOOR
 import io.luna.game.action.impl.LockedAction
-import io.luna.game.event.impl.ButtonClickEvent
 import io.luna.game.event.impl.LoginEvent
 import io.luna.game.event.impl.PlayerTickEvent
 import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
@@ -81,7 +80,7 @@ fun walkLegs(plr: Player, tiles: List<Position>, walk: Int = AgilityWalk.NORMAL,
 }
 
 /**
- * Takes the player through a wall from [from] to [to], refusing from any other tile.
+ * Takes the player through a wall object from [from] to [to], refusing from any other tile.
  */
 fun throughWall(plr: Player, from: Position, to: Position, open: () -> Boolean = { true },
                 done: () -> Unit = {}) {

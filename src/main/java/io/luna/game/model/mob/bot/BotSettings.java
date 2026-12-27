@@ -61,11 +61,6 @@ public final class BotSettings {
     private final double highIntelligenceChance;
 
     /**
-     * The chance that a newly created bot will enjoy trading with other players.
-     */
-    private final double merchantingChance;
-
-    /**
      * Optional maximum merchant sale stacks per batch. Omitted settings use seven stacks.
      */
     private Integer merchantSaleStackLimit;
@@ -192,13 +187,6 @@ public final class BotSettings {
     }
 
     /**
-     * Returns the chance that a newly created bot will enjoy trading with other players.
-     */
-    public double merchantingChance() {
-        return merchantingChance;
-    }
-
-    /**
      * Returns the merchant sale stack limit, bounded to 1-27 to reserve an inventory slot for payment.
      */
     public int merchantSaleStackLimit() {
@@ -224,7 +212,7 @@ public final class BotSettings {
     private BotSettings(int baseOnlineCount, double newAccountLoginChance, int baseLoginHours,
                         int baseLogoutHours, int minimumLoginHours, int maximumLoginHours, int minimumLogoutHours,
                         int maximumLogoutHours, double highIntelligenceChance, double lowIntelligenceChance,
-                        double merchantingChance, int baseLootValue) {
+                        int baseLootValue) {
         this.baseOnlineCount = baseOnlineCount;
         this.newAccountLoginChance = newAccountLoginChance;
         this.baseLoginHours = baseLoginHours;
@@ -235,7 +223,6 @@ public final class BotSettings {
         this.maximumLogoutHours = maximumLogoutHours;
         this.highIntelligenceChance = highIntelligenceChance;
         this.lowIntelligenceChance = lowIntelligenceChance;
-        this.merchantingChance = merchantingChance;
         this.baseLootValue = baseLootValue;
     }
 }

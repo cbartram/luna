@@ -176,7 +176,7 @@ class BotDetailSnapshotTest {
         bot.memory.goals.dropAim()
         bot.memory.goals.clearAmbition()
         bot.memory.supplies.forget(Skill.SMITHING)
-        bot.preferences.removeWantedItem(1333)
+        bot.preferences.raiseWantedItemTarget(1333, 2)
         bot.preferences.addWantedItem(314, 900)
         BotTradeIntentions.recordStockTarget(bot, 1511, 90)
         BotTradeIntentions.recordToolUpgrade(bot, setOf(1351, 1359), null)

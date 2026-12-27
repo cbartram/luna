@@ -7,7 +7,6 @@ import io.luna.game.model.Locatable;
 import io.luna.game.model.Position;
 import io.luna.game.model.collision.CollisionManager;
 import io.luna.game.model.mob.Mob;
-import io.luna.game.model.mob.Npc;
 import io.luna.game.model.mob.Player;
 import io.luna.game.model.mob.interact.InteractionPolicy;
 import io.luna.game.model.mob.interact.InteractionType;
@@ -31,7 +30,6 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
@@ -558,16 +556,23 @@ public class WalkingNavigator {
     }
 
     /**
-     * Queues an asynchronous local path to a moved NPC. The owning interaction still checks its live reach policy.
+     * Routes a click to the current footprint of a player or NPC. The interaction verifies live reach on arrival.
      */
-    public CompletableFuture<Void> walkToNpcInteraction(Npc target, InteractionPolicy policy) {
+    public CompletableFuture<Void> walkToMobInteraction(Mob target, InteractionPolicy policy) {
+        return walkToMobInteraction(target, policy, Pathfinders.localForPlayer(mob), true);
+    }
+
+    /**
+     * Shares approach rules with navigation requests that supply their own walking strategy.
+     */
+    CompletableFuture<Void> walkToMobInteraction(Mob target, InteractionPolicy policy,
+                                                  GamePathfinder<Position> pathfinder, boolean async) {
         if (policy.getType() == InteractionType.LINE_OF_SIGHT) {
-            return walkIntoLineOfSight(target, policy.getDistance(), true);
+            return walkIntoLineOfSight(target, policy.getDistance(), async);
         }
-        var pathfinder = Pathfinders.localForPlayer(mob);
         return policy.getDistance() == 0
-                ? walk(target.getPosition(), pathfinder, true)
-                : walkToInteraction(target, Optional.empty(), pathfinder, true);
+                ? walk(target.getPosition(), pathfinder, async)
+                : walkToInteraction(target, Optional.empty(), pathfinder, async);
     }
 
     /**
@@ -655,49 +660,6 @@ public class WalkingNavigator {
             }
         });
         return handleExceptions(target, result);
-    }
-
-    /**
-     * Checks for a complete walking route to a legal interaction tile without moving the mob.
-     * Partial paths are not proof of reachability. Targets and candidate tiles are captured on the game thread;
-     * searches run on the pathfinding pool and return false if no complete route is confirmed within five seconds.
-     * Each running search retains the pathfinder's existing node bound; timeout prevents further candidate searches.
-     */
-    public CompletableFuture<Boolean> canReachForInteraction(Entity target) {
-        Position start = mob.getPosition();
-        if (start.getZ() != target.getPosition().getZ()) {
-            return CompletableFuture.completedFuture(false);
-        }
-        if (collisionManager.reached(mob, target, InteractionPolicy.STANDARD_SIZE)) {
-            return CompletableFuture.completedFuture(true);
-        }
-        List<Position> candidates = interactionApproachPositions(target, Optional.empty());
-        GamePathfinder<Position> pathfinder = getDefaultPathfinder();
-        CompletableFuture<Boolean> result = new CompletableFuture<>();
-        result.completeAsync(() -> {
-            for (Position candidate : candidates) {
-                if (result.isDone()) {
-                    return false;
-                }
-                PathResult<Position> path = pathfinder.find(start, candidate);
-                if (path.getType() == PathResultType.COMPLETE ||
-                        (path.getType() == PathResultType.EMPTY && start.equals(candidate))) {
-                    return true;
-                }
-            }
-            return false;
-        }, pool);
-        CompletableFuture<Boolean> checked = result.completeOnTimeout(false, 5, TimeUnit.SECONDS)
-                .exceptionally(error -> {
-                    logger.debug("Could not confirm an interaction route from {}.", start, error);
-                    return false;
-                });
-        checked.whenComplete((reachable, error) -> {
-            if (checked.isCancelled()) {
-                result.cancel(false);
-            }
-        });
-        return checked;
     }
 
     /** Returns the full legal perimeter, including interior tiles along a multi-tile object's sides. */

@@ -31,4 +31,12 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
         KALPHITE_QUEEN -> "Kalphite Queen"
         SCURRIUS -> "Scurrius"
     }
+
+    companion object {
+
+        /**
+         * The lairs of every boss here.
+         */
+        val ZONES: Set<SubZone> = entries.mapTo(HashSet()) { it.zone }
+    }
 }

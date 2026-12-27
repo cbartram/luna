@@ -9,6 +9,7 @@ import api.drops.MergedDropTable
 import api.predef.*
 import api.predef.ext.*
 import engine.bot.speech.BotReactions
+import game.content.ragAndBoneMan.RagAndBoneMan
 import game.content.treasureTrails.TreasureTrails
 import game.content.treasureTrails.EasyClues
 import io.luna.game.model.chunk.ChunkUpdatableView
@@ -96,6 +97,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
         if (source is Player && source.isEventBot) return
         val victim = receiver.victim
         val loot = ArrayList<Item>()
+        if (source is Player) RagAndBoneMan.drop(source, victim)
         if (source is Player) loot += TreasureTrails.drop(source, victim)
         val table = getDropTable(victim)
         if (table != null) {

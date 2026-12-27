@@ -7,8 +7,7 @@ import com.google.common.collect.ImmutableMap
 import game.obj.crossings.ImportedObjects
 
 /**
- * Represents a stall that can be stolen from. The [globalRefresh] property determines if stalls become empty for all
- * players, or just the player stealing.
+ * Represents a stall that can be stolen from. A stolen stall becomes empty for all players.
  *
  * @param stalls The full stalls of the 377 cache with their empty stalls.
  * @param owners The names of the NPCs who stop a theft they can see.
@@ -25,7 +24,6 @@ enum class ThievingStallType(stalls: Set<Pair<Int, Int>>,
                              val owners: Set<String> = emptySet(),
                              val attempt: String? = null,
                              val stolen: Map<String, String> = emptyMap(),
-                             val globalRefresh: Boolean = true,
                              imported: String? = null) {
     VEGETABLE(stalls = setOf(4706 to 4276,
                              4708 to 4276),

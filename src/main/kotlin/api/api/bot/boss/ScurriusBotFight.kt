@@ -2,6 +2,7 @@ package api.bot.boss
 
 import api.bot.Suspendable.waitFor
 import api.bot.action.CombatLoadout
+import api.bot.zone.SubZone
 import api.predef.*
 import game.combat.npcHooks.scurrius.FoodPileMeal
 import game.combat.npcHooks.scurrius.Scurrius
@@ -71,7 +72,7 @@ internal class ScurriusBotFight(private val bot: Bot, private val group: Boolean
 
     override fun canContinue(): Boolean = BossFood.carriedHealing(bot, BossTarget.SCURRIUS, group) > 0
 
-    override fun canAttack(npc: Npc): Boolean = npc.id == Scurrius.ID
+    override fun canAttack(npc: Npc, zone: SubZone?): Boolean = npc.id == Scurrius.ID
 
     override suspend fun react(allowed: () -> Boolean): Boolean {
         if (!ScurriusLair.AREA.contains(bot.position)) return false

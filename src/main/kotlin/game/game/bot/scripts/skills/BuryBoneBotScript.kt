@@ -1,9 +1,10 @@
 package game.bot.scripts.skills
 
+import engine.bot.economy.BotProductionMetrics
+import engine.bot.economy.BotProductionMetrics.PrayerStage
 import api.bot.script.InventoryBotScript
 import api.bot.script.InventoryBotScript.Companion.InventoryScriptData
 import api.bot.script.StationaryInventoryBotScript
-import api.bot.script.ownsProductionSupplies
 import api.bot.script.productionBatch
 import api.bot.zone.SubZone
 import api.predef.*
@@ -89,9 +90,6 @@ class BuryBoneBotScript(
         restoreInventoryState(data)
     }
 
-    /** Every implemented bone recipe is level-independent and requires an owned bone. */
-    fun isEligible(): Boolean = bot.ownsProductionSupplies(materials)
-
     /** Returns up to twenty-eight banked bones, or a smaller final batch. */
     fun bankBatch(): List<Item> {
         if (!ownedOuting) return bot.productionBatch(materials)
@@ -101,6 +99,13 @@ class BuryBoneBotScript(
 
     private fun availableForBurial() = !ownedOuting ||
         PrayerBoneStock.owned(bot, bone.id) > 0
+
+    private var visitStarted = 0L
+
+    override suspend fun beforeInventoryInit(): Boolean {
+        if (visitStarted == 0L) visitStarted = System.nanoTime()
+        return true
+    }
 
     override fun withdraw(): List<Item> {
         if (!availableForBurial() || bankRelief && !BankResourceCoordinator.canProcess(bot, SKILL_PRAYER, materials)) {
@@ -127,6 +132,10 @@ class BuryBoneBotScript(
         return true
     }
     override suspend fun finish() {
+        if (visitStarted != 0L) {
+            BotProductionMetrics.recordPrayer(PrayerStage.BURIAL_MILLIS, (System.nanoTime() - visitStarted) / 1_000_000L)
+            visitStarted = 0L
+        }
         bot.actions.first(BuryBoneAction::class.java)?.interrupt()
     }
     override fun snapshot(): BoneData = BoneData().also {
