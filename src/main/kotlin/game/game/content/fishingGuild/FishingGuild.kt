@@ -3,12 +3,14 @@ package game.content.fishingGuild
 import api.predef.ext.*
 import game.obj.doors.DoorPassageAction
 import game.obj.doors.DoorType
+import io.luna.game.model.area.SimpleBoxArea
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.`object`.GameObject
 
 /**
- * Fishing Guild admission through its native door. Only entry checks the current Fishing level.
+ * Fishing Guild admission through its native door, and the hidden Fishing boost inside. Only entry checks the current
+ * Fishing level for admission.
  *
  * @author lare96
  */
@@ -17,12 +19,32 @@ object FishingGuild {
     const val DOOR = 2025
     const val MASTER_FISHER = 308
     const val REQUIRED_LEVEL = 68
+
+    /**
+     * The Fishing levels that catch rolls gain inside the guild.
+     */
+    private const val HIDDEN_BOOST = 7
+
+    /**
+     * The guild grounds and docks, north of the door.
+     */
+    private val GROUNDS = SimpleBoxArea.of(2586, 3394, 2622, 3426)
+
     private val doorType = DoorType(DOOR, 1535, null, null, null, 3)
 
     /**
      * Whether the current Fishing level, including boosts and drains, permits entry.
      */
     fun canEnter(plr: Player): Boolean = plr.skill(Skill.FISHING).level >= REQUIRED_LEVEL
+
+    /**
+     * The Fishing level that the catch rolls of [plr] use. Inside the guild it is 7 above the current level, of which at
+     * most 99 counts. The boost does not show and meets no requirement.
+     */
+    fun catchLevel(plr: Player): Int {
+        val level = plr.skill(Skill.FISHING).level
+        return if (plr.position in GROUNDS) minOf(level, 99) + HIDDEN_BOOST else level
+    }
 
     /**
      * Checks boosts and drains on entry, while allowing a drained player to leave.

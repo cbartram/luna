@@ -1,5 +1,6 @@
 package game.skill.fishing.catchFish
 
+import game.content.fishingGuild.FishingGuild
 import game.content.throneOfMiscellania.ThroneOfMiscellania
 
 import api.predef.*
@@ -190,11 +191,13 @@ class CatchFishAction(plr: Player,
             FishingSpotHandler.attemptWhirlpool(mob, tool)
             return
         }
+        // Requirements check the current level, and success chances the level with any hidden boost.
         val level = mob.fishing.level
+        val catchLevel = FishingGuild.catchLevel(mob)
         if (tool == Tool.KARAMBWAN_VESSEL) {
             mob.inventory.remove(Item(tool.id))
             mob.inventory.add(Item(Tool.EMPTY_KARAMBWAN_VESSEL))
-            if (Skills.success(KARAMBWAN.chance, level)) {
+            if (Skills.success(KARAMBWAN.chance, catchLevel)) {
                 catch(KARAMBWAN)
             } else {
                 mob.sendMessage("A Karambwan deftly snatches the Karambwanji from your vessel!")
@@ -203,14 +206,14 @@ class CatchFishAction(plr: Player,
         }
         if (tool == Tool.BIG_NET) {
             for ((fish, chance) in BIG_NET_ROLLS) {
-                if (level >= fish.level && Skills.success(chance, level)) {
+                if (level >= fish.level && Skills.success(chance, catchLevel)) {
                     catch(fish)
                 }
             }
             return
         }
         for (fish in tool.fish) {
-            if (level >= fish.level && Skills.success(fish.chance, level)) {
+            if (level >= fish.level && Skills.success(fish.chance, catchLevel)) {
                 catch(fish)
                 return
             }
