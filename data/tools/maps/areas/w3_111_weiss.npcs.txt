@@ -1,0 +1,16 @@
+# Larry, who sails to Weiss, and the trolls of the village (#111). The snowy knights are those of the hunter area.
+828  # Larry
+742  # My Arm
+5554 without=1  # Snowy knight
+8431  # Snowflake
+8438  # Don't Know What
+8442  # Boulder
+8444  # Root
+8446  # Icicle
+8448  # Driftwood
+8450  # Pebble
+8452  # Goat Poo
+8454  # Yellow Snow
+8456  # Butterfly
+8460  # Odd Stone
+8464  # Squirrel

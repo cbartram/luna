@@ -150,7 +150,24 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
     GOD_WARS_BOULDER(setOf(26415), (2898..2899).map { Lane(Position(it, 3715), Position(it, 3719)) },
                      CrossingRule.GOD_WARS_BOULDER, CrossingMove.CRAWL),
     GOD_WARS_CRACK(setOf(26382), listOf(Lane(Position(2899, 3713), Position(2904, 3720))),
-                   CrossingRule.agilityToEnter(60), CrossingMove.CRAWL);
+                   CrossingRule.agilityToEnter(60), CrossingMove.CRAWL),
+
+    // The way from the shore off Weiss up the cliff into the village, and the boulder before the herb patch. Each is
+    // its own entry, because one ends where the next begins.
+    // TODO Once Making Friends with My Arm is added, the way up needs the quest and its Agility level.
+    WEISS_SHORE_ROCKSLIDE(setOf(33184), listOf(Lane(Position(2852, 3966), Position(2852, 3964))),
+                          move = CrossingMove.ROCKS),
+    WEISS_ROCKSLIDE(setOf(33185), listOf(Lane(Position(2852, 3964), Position(2855, 3964))), move = CrossingMove.ROCKS),
+    WEISS_ROPE(setOf(33187, 33188), listOf(Lane(Position(2855, 3964), Position(2853, 3961))),
+               move = CrossingMove.CLIMB),
+    WEISS_LEDGE(setOf(33190), listOf(Lane(Position(2853, 3961), Position(2857, 3961))), move = CrossingMove.BALANCE),
+    WEISS_TOP_ROCKSLIDE(setOf(33191), listOf(Lane(Position(2859, 3962), Position(2859, 3960))),
+                        move = CrossingMove.ROCKS),
+    WEISS_FALLEN_TREE(setOf(33192), listOf(Lane(Position(2857, 3957), Position(2857, 3954))),
+                      move = CrossingMove.CRAWL),
+    WEISS_FENCE(setOf(33219), listOf(Lane(Position(2890, 3949), Position(2890, 3948))), move = CrossingMove.SQUEEZE),
+    WEISS_LITTLE_BOULDER(setOf(33312), listOf(Lane(Position(2850, 3936), Position(2852, 3936))),
+                         move = CrossingMove.ROCKS);
 
     /**
      * A way through, with the tiles a player stands on before and after.

@@ -133,7 +133,7 @@
   {"id": 436, "name": "Forgettable Melody", "button": 14167, "regions": [[7501, -1]], "unlock": [11, 6]},
   {"id": 378, "name": "Forgotten", "button": 12842, "regions": [[10828, 0]], "unlock": [10, 8]},
   {"id": 409, "name": "Frogland", "button": 14189, "regions": [[9802, -1]], "unlock": [11, 16]},
-  {"id": 294, "name": "Frostbite", "button": 12847, "regions": [[11323, -1]], "unlock": [8, 12]},
+  {"id": 294, "name": "Frostbite", "button": 12847, "regions": [[11323, -1], [11324, -1], [11325, -1], [11580, -1], [11581, -1]], "unlock": [8, 12]},
   {"id": 347, "name": "Fruits de Mer", "button": 11107, "regions": [[11059, -1]], "unlock": [9, 17]},
   {"id": 603, "name": "Funny Bunnies", "button": 18685, "regions": [], "unlock": [13, 22]},
   {"id": 159, "name": "Gaol", "button": 4335, "regions": [[10031, -1], [12090, -1], [10131, -1]], "unlock": [2, 17]},

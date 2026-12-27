@@ -11,6 +11,7 @@ import game.obj.crossings.CrossingRule
 import game.obj.crossings.DitchJump
 import game.obj.crossings.ImportedObjects
 import game.obj.crossings.MeiyerditchBoat
+import game.obj.crossings.WeissBoat
 import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
 import game.obj.entrances.ScurriusLair
@@ -99,6 +100,10 @@ internal object AreaPassageSpec {
                     }
             }
         } + listOf(
+            Passage(setOf(ImportedObjects.number(WeissBoat.BOAT)), WeissBoat.RELLEKKA_LANDING, WeissBoat.WEISS_LANDING,
+                    policy = WeissBoat.POLICY),
+            Passage(setOf(ImportedObjects.number(WeissBoat.BOAT)), WeissBoat.WEISS_LANDING, WeissBoat.RELLEKKA_LANDING,
+                    policy = WeissBoat.POLICY),
             Passage(setOf(MeiyerditchBoat.BURGH_BOAT), MeiyerditchBoat.BURGH_LANDING, MeiyerditchBoat.MEIYERDITCH_LANDING),
             Passage(setOf(17955, 17961).map(ImportedObjects::number).toSet(), MeiyerditchBoat.MEIYERDITCH_LANDING,
                     MeiyerditchBoat.BURGH_LANDING, policy = MeiyerditchBoat.POLICY),

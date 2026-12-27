@@ -33,3 +33,5 @@ val closed = "The God Wars Dungeon cannot be entered yet."
 
 object1(godWarsHole) { plr.sendMessage(closed) }
 useItem(954).onObject(godWarsHole) { plr.sendMessage(closed) }
+
+object1(ImportedObjects.number(WeissBoat.BOAT), { _, _ -> WeissBoat.POLICY }) { WeissBoat.travel(plr) }
