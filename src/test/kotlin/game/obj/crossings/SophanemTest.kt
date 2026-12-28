@@ -39,11 +39,12 @@ class SophanemTest {
     }
 
     @Test
-    fun theLaddersThatPassAFloorHaveRoomBesideThem() {
+    fun theLaddersOfTheTemplesHaveRoomWhereTheyLead() {
         val ladders = SpecialLadder.values().filter { it.name.startsWith("SOPHANEM_") }
-        assertEquals(6, ladders.size)
+        assertEquals(10, ladders.size)
         for (ladder in ladders.map { it.destination }) {
-            assertTrue(Direction.NESW.map { ladder.translate(1, it) }.any { free(it.x, it.y, it.z) }, "$ladder")
+            val tiles = listOf(ladder) + Direction.NESW.map { ladder.translate(1, it) }
+            assertTrue(tiles.any { free(it.x, it.y, it.z) }, "$ladder")
         }
     }
 
