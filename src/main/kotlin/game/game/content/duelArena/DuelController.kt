@@ -3,6 +3,7 @@
  */
 package game.content.duelArena
 
+import api.combat.specialAttack.SpecialAttackHandler
 import api.combat.specialAttack.SpecialAttackHandler.specialBarClicks
 import game.skill.magic.teleportSpells.TeleportAction
 import io.luna.game.event.impl.*
@@ -23,7 +24,6 @@ import engine.combat.prayer.CombatPrayer
 class DuelController(private val player: Player, val duel: DuelArena.Duel) : PlayerController(player) {
     private val walkingLocked = player.walking.isLocked
     private val potions = Potion.entries.flatMap { listOf(it.fourDose, it.threeDose, it.twoDose, it.oneDose) }.toSet()
-    private val specialButtons = setOf(7562, 7587, 7687, 7512, 7537, 7637, 7612, 7487, 8481, 7662, 7462, 7788, 12311)
     private fun rule(rule: DuelRules) = rule.enabled(duel.rules)
 
     override fun register() { process() }
@@ -64,7 +64,7 @@ class DuelController(private val player: Player, val duel: DuelArena.Duel) : Pla
         }
         if (event is ButtonClickEvent) {
             if (rule(DuelRules.NO_PRAYER) && CombatPrayer.turnsPrayersOn(event.id)) return false
-            if (rule(DuelRules.NO_SPECIAL) && event.id in specialButtons) return false
+            if (rule(DuelRules.NO_SPECIAL) && event.id in SpecialAttackHandler.BUTTONS) return false
         }
         if (rule(DuelRules.FLOWERS)) {
             if (event is EquipItemEvent && Item(event.itemId).equipDef?.index == Equipment.WEAPON && event.itemId !in 2460..2468) return false

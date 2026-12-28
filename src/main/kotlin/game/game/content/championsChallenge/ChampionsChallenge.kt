@@ -1,5 +1,6 @@
 package game.content.championsChallenge
 
+import api.combat.specialAttack.SpecialAttackHandler
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
@@ -57,7 +58,6 @@ object ChampionsChallenge {
     internal val ANTECHAMBER = Position(3182, 9758, 0)
     private val ARENA_ENTRY = Position(3180, 9758, 0)
     private val CHAMPION_SPAWN = Position(3171, 9758, 0)
-    private val SPECIAL_BUTTONS = setOf(7562, 7587, 7687, 7512, 7537, 7637, 7612, 7487, 8481, 7662, 7462, 7788, 12311)
 
     var Player.championsDefeated by Attr.int().persist("champions_defeated")
 
@@ -277,7 +277,7 @@ object ChampionsChallenge {
         override fun event(event: ControllableEvent): Boolean {
             if (event is ButtonClickEvent) {
                 if (rule == ChampionRule.NO_PRAYER && CombatPrayer.turnsPrayersOn(event.id)) return false
-                if (rule == ChampionRule.NO_SPECIAL && event.id in SPECIAL_BUTTONS) return false
+                if (rule == ChampionRule.NO_SPECIAL && event.id in SpecialAttackHandler.BUTTONS) return false
             }
             if (event is EquipItemEvent) {
                 if (rule == ChampionRule.UNARMED) return false
