@@ -52,11 +52,6 @@ object LadderDestination {
     }
 
     /**
-     * Returns where a climber heading for [target] lands. That's [target] itself (if it isn't a [special]
-     * destination), or failing that beside the ladder on [otherSide], beside a ladder within two tiles that leads back,
-     * or next to [otherSide].
-     */
-    /**
      * The directions in which [ladder] goes on, for a ladder that stands on a bridged tile on [level]. The ladder of the
      * next floor is stored one level up as well.
      */
@@ -78,6 +73,11 @@ object LadderDestination {
             .minByOrNull { it.computeLongestDistance(from) }
     }
 
+    /**
+     * Returns where a climber heading for [target] lands. That's [target] itself (if it isn't a [special]
+     * destination), or failing that beside the ladder on [otherSide], beside a ladder within two tiles that leads back,
+     * or next to [otherSide].
+     */
     private fun land(otherSide: Position, target: Position, up: Boolean, special: Boolean = false): Position? {
         if (!special && canLand(target)) {
             return target
