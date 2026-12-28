@@ -28,7 +28,8 @@ class ImportedNpcsTest {
     /**
      * A spawn of the data file in one of the squares that the importer added or replaced.
      */
-    private data class Spawn(val id: Int, val x: Int, val y: Int, val z: Int, val still: Boolean, val flies: Boolean)
+    private data class Spawn(val id: Int, val x: Int, val y: Int, val z: Int, val still: Boolean, val flies: Boolean,
+                             val onFurniture: Boolean)
 
     companion object {
 
@@ -52,7 +53,7 @@ class ImportedNpcsTest {
         private fun spawn(it: JsonObject): Spawn {
             val at = it.getAsJsonObject("position")
             return Spawn(ImportedNpcs.idOf(it), at["x"].asInt, at["y"].asInt, at["z"].asInt, !it.has("wander"),
-                         it.has("route_strategy") && it["route_strategy"].asString == "BLOCKED")
+                         it.has("route_strategy") && it["route_strategy"].asString == "BLOCKED", it.has("on_furniture"))
         }
 
         /**
@@ -127,9 +128,7 @@ class ImportedNpcsTest {
     @Test
     fun nobodyStandsInAWallOnWaterOrInSomebodyElse() {
         TestCache.require377()
-        // A spawn file of an area marks such a spawn with "on_furniture".
-        val marked = areaEntries.filter { it.has("on_furniture") }.map { ImportedNpcs.idOf(it) }
-        val furniture = (ON_FURNITURE.map { ImportedNpcs.npc(it) } + marked).toSet()
+        val furniture = ON_FURNITURE.map { ImportedNpcs.npc(it) }.toSet()
         val imported = ImportedNpcs.all().values.toSet()
         val problems = ArrayList<String>()
         val taken = HashMap<Triple<Int, Int, Int>, Spawn>()
@@ -146,7 +145,8 @@ class ImportedNpcsTest {
                 for (y in spawn.y until spawn.y + definition.size) {
                     val flags = map.flags(x, y, spawn.z)
                     val free = when {
-                        spawn.id in furniture -> spawn.still
+                        // A spawn file of an area marks such a spawn with "on_furniture".
+                        spawn.onFurniture || spawn.id in furniture -> spawn.still
                         spawn.flies -> flags and CollisionFlag.LOC == 0
                         else -> flags and SOLID == 0 && !map.isWater(x, y, spawn.z)
                     }
