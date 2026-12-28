@@ -4,6 +4,7 @@ import api.bot.webwalk.TestCache
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import java.nio.file.Files
 import java.nio.file.Path
@@ -50,6 +51,17 @@ class DungeonCheckTest {
             Files.delete(log)
             sections
         }
+    }
+
+    @Test
+    fun everyEntryIsFound() {
+        val files = Files.list(Path.of("src/test/kotlin/engine/dungeon/entries")).use { entries ->
+            entries.map { it.fileName.toString().removeSuffix(".kt") }.sorted().toList()
+        }
+        assertEquals(files, Dungeons.ALL.map { it.javaClass.simpleName }.sorted(),
+            "Each file of entries holds one dungeon object of the same name, in engine.dungeon.entries.")
+        assertTrue(files.containsAll(listOf("ScurriusLair", "IorwerthDungeon", "SlepeSanctuary", "TaverleyDungeon",
+            "VarrockSewers")))
     }
 
     @TestFactory

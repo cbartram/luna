@@ -30,9 +30,11 @@ object SlepeSanctuary : Dungeon("Sisterhood Sanctuary") {
     override val multiCombat = listOf(Area.of(3840, 9920, 3903, 9983))
 
     override val allowed = listOf(
-        Allowed(Check.NPC, Position(3806, 9757, 1),
-            "The Nightmare asleep in the pool, which nobody walks on"),
-        Allowed(Check.NPC, Area.of(3856, 9936, 3887, 9967),
-            "The totems on their stands at the corners of the arena")
+        Allowed(Check.NPC,
+            "The Nightmare asleep in the pool, which nobody walks on",
+            Position(3806, 9757)),
+        Allowed(Check.NPC,
+            "The totems on their stands at the corners of the arena",
+            Position(3863, 9942), Position(3863, 9958), Position(3879, 9942), Position(3879, 9958))
     )
 }

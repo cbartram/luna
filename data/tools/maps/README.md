@@ -276,13 +276,13 @@ no part.
 ### Check a dungeon
 
 `DungeonCheckTest` walks through every dungeon on the installed cache. A dungeon enters by one file of its own,
-`src/test/kotlin/engine/dungeon/entries/<Name>.kt`, which the check finds by itself:
+`src/test/kotlin/engine/dungeon/entries/<Name>.kt`, with an `object` of the same name, which the check finds by itself:
 
 ```kotlin
-object VarrockSewers : Dungeon("Varrock Sewers") {
-    override val areas = listOf(Area.of(3136, 9856, 3289, 9919))
-    override val waysIn = listOf(WayIn(at = Position(3237, 3458), landing = Position(3237, 9858)))
-    override val waysOut = listOf(Position(3237, 9858))
+object TrahaearnMine : Dungeon("Trahaearn mine") {
+    override val areas = listOf(Area.of(2240, 9664, 2303, 9727))
+    override val waysIn = listOf(WayIn(Position(2245, 3295), Position(2278, 9702)))
+    override val waysOut = listOf(Position(2277, 9703))
 }
 ```
 
@@ -292,7 +292,8 @@ object VarrockSewers : Dungeon("Varrock Sewers") {
   A way that a script of its own offers inside of the dungeon is a `Passage`, a door that says that it is not open yet
   a `Shut`.
 * `multiCombat` and `wilderness` hold the parts that are, and nothing for none.
-* `allowed` lists what the check may find, each with its reason. An exception that nothing needs fails.
+* `allowed` lists what the check may find, each with its reason. Name the tiles, not a box around them. An exception
+  that nothing needs fails.
 * Name objects by their tile. Never write the number of an imported object.
 
 The check floods the floor from every way in and fails on a way in that lands on a closed tile, a way out that cannot be
@@ -300,8 +301,21 @@ reached, floor without a floor texture, an NPC or item spawn off the floor, a ti
 option without a script, a square without music, and multi combat or Wilderness that the entry does not say. Each finding
 names its tile.
 
-Run it on the live cache with `./gradlew test --tests '*DungeonCheckTest'`. For a new dungeon give the same command the
-trial cache: `./gradlew installCache -PcacheZip=build/luna-cache-trial.zip test --tests '*DungeonCheckTest'`.
+Run it on the live cache. `--rerun` is needed, because Gradle does not see a change of the spawns or of the cache:
+
+```bash
+./gradlew test --rerun --tests '*DungeonCheckTest'
+```
+
+For a new dungeon, run it on the trial cache and restore the number files afterwards:
+
+```bash
+python -I data/tools/maps/trial.py
+./gradlew installCache -PcacheZip=build/luna-cache-trial.zip test --rerun --tests '*DungeonCheckTest'
+python -I data/tools/maps/trial.py --restore
+```
+
+The trial cache stays installed until you delete `data/game/cache`.
 
 ### Walk through it in a client
 

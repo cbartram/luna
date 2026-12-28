@@ -71,8 +71,13 @@ enum class Check {
 }
 
 /**
- * Findings of [check] on the tiles of [area] that are right, and why.
+ * Findings of [check] on [areas] that are right, and why. Name the tiles themselves, so that a new mistake beside them
+ * is still found. Each area of the list has to be needed.
  */
-data class Allowed(val check: Check, val area: Area, val reason: String) {
-    constructor(check: Check, tile: Position, reason: String) : this(check, Area.of(tile.x, tile.y, tile.x, tile.y), reason)
+data class Allowed(val check: Check, val areas: List<Area>, val reason: String) {
+    constructor(check: Check, area: Area, reason: String) : this(check, listOf(area), reason)
+    constructor(check: Check, tile: Position, reason: String) : this(check, listOf(tile.area()), reason)
+    constructor(check: Check, reason: String, vararg tiles: Position) : this(check, tiles.map { it.area() }, reason)
 }
+
+private fun Position.area(): Area = Area.of(x, y, x, y)

@@ -16,6 +16,7 @@ import io.luna.game.model.area.SimpleBoxArea
 import io.luna.game.model.def.NpcDefinition
 import io.luna.game.model.`object`.GameObject
 import io.luna.game.model.`object`.ObjectType
+import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.ImportedNpcs
 import java.nio.file.Files
@@ -149,6 +150,13 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
     private fun beside(tiles: List<Position>): List<Position> =
         (tiles + tiles.flatMap { tile -> SIDES.map { tile.translate(1, it) } }).filter { it in reached }
 
+    /** Whether a player on [tile] can use [obj], as the server judges it: not through a wall. */
+    private fun reaches(tile: Position, obj: GameObject) =
+        tile in footprint(obj) || world.collisionManager.reached(tile, obj, InteractionPolicy.STANDARD_SIZE)
+
+    /** The reached floor that [obj] can be used from. */
+    private fun usedFrom(obj: GameObject): List<Position> = beside(footprint(obj)).filter { reaches(it, obj) }
+
     /** The objects that lie on [at], a tile of an entry. */
     private fun objectsOn(at: Position) = objects[at].orEmpty().filter { options(it).isNotEmpty() }
 
@@ -224,6 +232,14 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
         return (lanes + shortcuts).filter { it.first == tile }.map { it.second }
     }
 
+    /** Whether [obj] is a ladder or stairs whose landing the server works out. */
+    private fun climbs(obj: GameObject): Boolean {
+        val name = obj.def().name.orEmpty()
+        val names = options(obj).map { it.second }
+        return Entrance.BY_ID[obj.id] == null && (name.equals("Ladder", true) && names.any { it in LADDER } ||
+                name.contains("stair", true) && names.any { it.startsWith("Climb") })
+    }
+
     private class Flood(val tiles: Set<Position>, val used: Set<GameObject>)
 
     private fun flood(start: Position): Flood {
@@ -259,15 +275,20 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
             }
             for (near in SIDES.map { tile.translate(1, it) } + tile) {
                 for (obj in objects[near].orEmpty()) {
-                    if (options(obj).isEmpty() || !used.add(obj)) {
+                    if (options(obj).isEmpty() || obj in used || !reaches(tile, obj)) {
                         continue
                     }
-                    for (to in destinations(obj, tile)) {
-                        if (!inside(to)) {
-                            continue
-                        }
+                    used.add(obj)
+                    val landings = destinations(obj, tile)
+                    if (landings.isEmpty() && climbs(obj)) {
+                        find(Check.PASSAGE, obj.position, "${obj.def().name} at ${tileName(obj.position)} leads " +
+                                "nowhere")
+                    }
+                    for (to in landings) {
                         if (open(to)) {
-                            add(to)
+                            if (inside(to)) {
+                                add(to)
+                            }
                         } else {
                             find(Check.PASSAGE, to, "${obj.def().name} at ${tileName(obj.position)} lands on " +
                                     "${tileName(to)}, which is not open")
@@ -319,7 +340,7 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
             when {
                 thing == null -> find(Check.WAY_OUT, out, "the way out at ${tileName(out)} has no object with an option")
                 !handled(thing) -> find(Check.WAY_OUT, out, "the way out at ${tileName(out)} has no script")
-                beside(footprint(thing)).isEmpty() ->
+                usedFrom(thing).isEmpty() ->
                     find(Check.WAY_OUT, out, "the way out at ${tileName(out)} is not reached")
             }
         }
@@ -331,7 +352,7 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
         }
         for (door in dungeon.shut) {
             val thing = objectsOn(door.at).firstOrNull()
-            if (thing == null || !handled(thing) || beside(footprint(thing)).isEmpty()) {
+            if (thing == null || !handled(thing) || usedFrom(thing).isEmpty()) {
                 find(Check.PASSAGE, door.at, "the shut door at ${tileName(door.at)} is not a door with a script " +
                         "that can be reached")
             }
@@ -379,7 +400,7 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
             }
             // A tile of the code may be the stored one of an object under a bridge.
             val shown = if (tile.z > 0 && stored(tile.translate(0, 0, -1)) == tile) tile.translate(0, 0, -1) else tile
-            val used = objects[shown].orEmpty().any { beside(footprint(it)).isNotEmpty() } ||
+            val used = objects[shown].orEmpty().any { usedFrom(it).isNotEmpty() } ||
                     npcs.any { it.position == tile && beside(listOf(tile)).isNotEmpty() }
             if (!used) {
                 find(Check.NAMED_TILE, tile, "${tileName(tile)}, named in $place, is not reached floor")
@@ -389,7 +410,7 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
 
     private fun scripts() {
         for (obj in objects.values.flatten().distinct()) {
-            if (beside(footprint(obj)).isEmpty()) {
+            if (usedFrom(obj).isEmpty()) {
                 continue
             }
             for ((index, name) in options(obj)) {
@@ -447,15 +468,20 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
         code()
         scripts()
         places()
-        val used = HashSet<Allowed>()
+        val used = HashSet<Pair<Allowed, Area>>()
         val wrong = findings.keys.filter { (check, tile, _) ->
-            val exceptions = dungeon.allowed.filter { it.check == check && it.area.covers(tile) }
+            val exceptions = dungeon.allowed.filter { it.check == check }
+                .flatMap { allowed -> allowed.areas.filter { it.covers(tile) }.map { allowed to it } }
             used += exceptions
             exceptions.isEmpty()
         }
         return wrong.groupBy { it.first }.map { (check, list) ->
             "$check (${list.size}): " + list.take(12).joinToString("; ") { it.third } +
                     if (list.size > 12) "; and ${list.size - 12} more" else ""
-        } + (dungeon.allowed - used).map { "the exception for ${it.check} (${it.reason}) is not needed: ${it.area}" }
+        } + dungeon.allowed.flatMap { allowed ->
+            allowed.areas.filter { allowed to it !in used }.map {
+                "the exception for ${allowed.check} (${allowed.reason}) is not needed: $it"
+            }
+        }
     }
 }

@@ -23,9 +23,8 @@ object ScurriusLair : Dungeon("lair of Scurrius") {
     override val multiCombat = listOf(Area.of(3290, 9858, 3307, 9877))
 
     override val allowed = listOf(
-        Allowed(Check.NAMED_TILE, Position(3298, 9877),
-            "The food that Scurrius looks at, inside of its pile"),
-        Allowed(Check.NAMED_TILE, Position(3298, 9858),
-            "The food that Scurrius looks at, inside of its pile")
+        Allowed(Check.NAMED_TILE,
+            "The food that Scurrius looks at, inside of its pile",
+            Position(3298, 9858), Position(3298, 9877))
     )
 }
