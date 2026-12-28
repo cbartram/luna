@@ -1,0 +1,70 @@
+[
+  // The Digsite (#117), at the positions of the Old School NPC list of mejrs/data_osrs.
+  // Dig Site workman
+  {
+    "old_school_id": 1933,
+    "position": {
+      "x": 3357,
+      "y": 3415,
+      "z": 0
+    }
+  },
+  // Barge workman
+  {
+    "old_school_id": 1937,
+    "position": {
+      "x": 3357,
+      "y": 3446,
+      "z": 0
+    }
+  },
+  // Barge foreman
+  {
+    "old_school_id": 1938,
+    "position": {
+      "x": 3364,
+      "y": 3445,
+      "z": 0
+    }
+  },
+  // Barge guard
+  {
+    "old_school_id": 7767,
+    "position": {
+      "x": 3361,
+      "y": 3446,
+      "z": 0
+    }
+  },
+  // Researcher
+  {
+    "old_school_id": 3638,
+    "position": {
+      "x": 3365,
+      "y": 3333,
+      "z": 0
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  },
+  // Nisha
+  {
+    "old_school_id": 3642,
+    "position": {
+      "x": 3376,
+      "y": 3373,
+      "z": 0
+    }
+  },
+  // Nick
+  {
+    "old_school_id": 3641,
+    "position": {
+      "x": 3381,
+      "y": 3379,
+      "z": 0
+    }
+  }
+]
