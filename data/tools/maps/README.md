@@ -273,18 +273,50 @@ imported, also where that area keeps the old ground with `KEPT`. An object belon
 `REPLACED`, `LEFT_OUT` and the other lists apply inside, `WALLS_WITH_FLOOR` does not. A square of the file's `AREAS` needs
 no part.
 
+### Check a dungeon
+
+`DungeonCheckTest` walks through every dungeon on the installed cache. A dungeon enters by one file of its own,
+`src/test/kotlin/engine/dungeon/entries/<Name>.kt`, which the check finds by itself:
+
+```kotlin
+object VarrockSewers : Dungeon("Varrock Sewers") {
+    override val areas = listOf(Area.of(3136, 9856, 3289, 9919))
+    override val waysIn = listOf(WayIn(at = Position(3237, 3458), landing = Position(3237, 9858)))
+    override val waysOut = listOf(Position(3237, 9858))
+}
+```
+
+* `areas` holds the floor, on every level. Floor that leads out of them is an edge that is open.
+* `waysIn` names the tile of the object that is used and the tile that a player arrives on, `waysOut` the tiles of the
+  objects that lead out. Ladders, stairs and the entrances of `Entrance.kt` are followed as the server moves a player.
+  A way that a script of its own offers inside of the dungeon is a `Passage`, a door that says that it is not open yet
+  a `Shut`.
+* `multiCombat` and `wilderness` hold the parts that are, and nothing for none.
+* `allowed` lists what the check may find, each with its reason. An exception that nothing needs fails.
+* Name objects by their tile. Never write the number of an imported object.
+
+The check floods the floor from every way in and fails on a way in that lands on a closed tile, a way out that cannot be
+reached, floor without a floor texture, an NPC or item spawn off the floor, a tile named in the code that is not open, an
+option without a script, a square without music, and multi combat or Wilderness that the entry does not say. Each finding
+names its tile.
+
+Run it on the live cache with `./gradlew test --tests '*DungeonCheckTest'`. For a new dungeon give the same command the
+trial cache: `./gradlew installCache -PcacheZip=build/luna-cache-trial.zip test --tests '*DungeonCheckTest'`.
+
 ### Walk through it in a client
 
 Give the client the trial cache and turn all sound off, at the login screen and in the game.
 
 * Go in by every way from the surface and out again.
-* Walk along the edges of the floor. Nobody gets onto black ground, through a wall or onto water or lava.
-* Use every object with an option: doors, gates, ladders, stairs, shortcuts, levers, rocks and altars. Each does something
-  or says why not.
+* Visit every room. Walk along the edges of the floor: nobody gets onto black ground, through a wall or onto water or
+  lava.
+* Take every ladder, stair and passage in both directions.
+* Use every object with an option: doors, gates, shortcuts, levers, rocks and altars. Each does something or says why not.
 * Look at the floors above 0 and at rooms stored one floor up.
-* Every NPC stands on the floor, and those that fight attack, die and drop.
+* Every NPC stands on the floor. Fight one of each new kind and pick up one drop of it.
 * The minimap, the music, the multi combat icon and the Wilderness level are right.
 * Log out and in again deep inside, die there, and teleport out.
+* Take pictures at fixed tiles and lay them beside the pictures of `render.py`.
 
 ## NPCs
 
