@@ -1,0 +1,12 @@
+# The people of Sophanem (#121), with their shapes of a city that has opened again.
+6167 shape=1  # Sophanem Guard
+6168 shape=1  # Sophanem Guard
+6169 shape=1  # Sophanem Guard
+6170 shape=1  # Sophanem Guard
+6176 shape=1 without=2  # Jamila
+6174 shape=1 without=2  # Nathifa
+4204  # Raetul
+6175 shape=1 without=2  # Urbi
+3875  # Jex
+6173 shape=1  # Stonemason
+1781  # Tarik

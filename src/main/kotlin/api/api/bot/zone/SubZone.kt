@@ -3701,6 +3701,14 @@ enum class SubZone(
         parent = { KHARIDIAN_DESERT }),
 
     /**
+     * The city of the dead with its temples and market, east of Menaphos.
+     */
+    SOPHANEM(
+        inside = Position(3300, 2787),
+        area = SimpleBoxArea.of(3264, 2752, 3321, 2808),
+        parent = { KHARIDIAN_DESERT }),
+
+    /**
      * The town of Unkah on the south western coast of the desert, with a bank chest.
      */
     UNKAH(

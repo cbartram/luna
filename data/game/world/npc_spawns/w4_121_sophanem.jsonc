@@ -1,0 +1,19 @@
+// The guards, traders and priests of Sophanem. The others of the city are in npc_spawns.jsonc.
+[
+  // Guards
+  {"old_school_id": 6170, "position": {"x": 3285, "y": 2785, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"old_school_id": 6168, "position": {"x": 3290, "y": 2760, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"old_school_id": 6170, "position": {"x": 3304, "y": 2798, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"old_school_id": 6169, "position": {"x": 3307, "y": 2769, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"old_school_id": 6167, "position": {"x": 3307, "y": 2779, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"old_school_id": 6168, "position": {"x": 3308, "y": 2765, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Traders
+  {"old_school_id": 6176, "position": {"x": 3311, "y": 2779, "z": 0}},
+  {"old_school_id": 6174, "position": {"x": 3305, "y": 2770, "z": 0}},
+  {"old_school_id": 4204, "position": {"x": 3311, "y": 2786, "z": 0}},
+  {"old_school_id": 6175, "position": {"x": 3296, "y": 2805, "z": 0}},
+  // Jex, the stonemason and Tarik at the pyramid
+  {"old_school_id": 3875, "position": {"x": 3306, "y": 2800, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"old_school_id": 6173, "position": {"x": 3314, "y": 2756, "z": 0}},
+  {"old_school_id": 1781, "position": {"x": 3289, "y": 2787, "z": 0}}
+]
