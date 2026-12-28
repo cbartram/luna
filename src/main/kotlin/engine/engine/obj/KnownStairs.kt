@@ -1,6 +1,7 @@
 package engine.obj
 
 import api.predef.*
+import game.obj.crossings.ImportedObjects
 import game.skill.firemaking.lightSource.LightSource
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Player
@@ -63,10 +64,16 @@ object KnownStairs {
     )
 
     /**
+     * Imported stairs that lead where 377 ones in [ROTATED] do: their Old School number with the 377 one.
+     */
+    private val IMPORTED_ROTATED = listOf(16675 to 1742, 16677 to 1744) // Tree Gnome Stronghold stairs.
+
+    /**
      * Returns where [stairs] lead if that depends only on which way they face, or `null` otherwise.
      */
     private fun rotated(stairs: GameObject): Stairs? {
-        val (dx, dy, dz) = ROTATED[stairs.id]?.get(stairs.direction.id) ?: return null
+        val id = IMPORTED_ROTATED.firstOrNull { ImportedObjects.all[it.first] == stairs.id }?.second ?: stairs.id
+        val (dx, dy, dz) = ROTATED[id]?.get(stairs.direction.id) ?: return null
         val landing = tile(stairs.position.x + dx, stairs.position.y + dy, stairs.position.z + dz)
         return if (dz > 0) Stairs(up = landing, down = null) else Stairs(up = null, down = landing)
     }

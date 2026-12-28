@@ -10,12 +10,12 @@ import io.luna.game.model.mob.dialogue.Expression
 val BRIMSTAIL = EssenceMineWizard.BRIMSTAIL.npcId
 
 /**
- * The hollowed rock east of the Stronghold bridge, which leads down into Brimstail's cave.
+ * The cave entrance east of the Stronghold bridge, which leads down into Brimstail's cave.
  */
-val HOLLOWED_ROCK = 194
+val CAVE_ENTRANCE = 194
 
 /**
- * Where the hollowed rock leads: beside the ladder back up.
+ * Where the cave entrance leads: beside the ladder back up.
  */
 val CAVE_LANDING = Position(2409, 9819)
 
@@ -44,6 +44,6 @@ npc2(BRIMSTAIL) {
     EssenceMine.teleport(targetNpc, plr)
 }
 
-object1(HOLLOWED_ROCK) {
+object1(CAVE_ENTRANCE) {
     plr.move(CAVE_LANDING)
 }

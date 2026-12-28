@@ -8,6 +8,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.predef.*
 import api.predef.ext.*
+import game.obj.crossings.ImportedObjects
 import game.player.Sound
 import game.skill.woodcutting.cutTree.Axe
 import game.skill.woodcutting.cutTree.TreeStump
@@ -64,7 +65,8 @@ object WoodcuttingRandomEvents {
     const val HANDLE = 492
 
     /**
-     * Tree object to Ent NPC mappings explicitly present in source tree configuration.
+     * Tree object to Ent NPC mappings explicitly present in source tree configuration. [entFor] also covers the trees
+     * of the imported areas.
      */
     internal val TREE_ENTS = mapOf(
         2023 to 1746, 1384 to 1745, 2289 to 1749, 4060 to 1750,
@@ -75,6 +77,16 @@ object WoodcuttingRandomEvents {
         3879 to 1747, 3883 to 1748, 1281 to 1739, 9036 to 2535,
         1308 to 1736, 5551 to 1737, 5553 to 1738, 1309 to 1740, 4818 to 1791
     )
+
+    /**
+     * The Ent that [treeId] turns into, or `null` for none. A tree of the imported areas turns into the Ent of the first
+     * 377 tree of its kind that has one.
+     */
+    internal fun entFor(treeId: Int): Int? {
+        if (treeId < ImportedObjects.FIRST) return TREE_ENTS[treeId]
+        val kind = TreeStump.TREE_ID_MAP[treeId]?.tree ?: return null
+        return TreeStump.ALIVE_TREE_MAP[kind].firstNotNullOfOrNull { TREE_ENTS[it] }
+    }
 
     /**
      * The source counter belongs to the player and carries between Ents until an axe is damaged.
@@ -102,7 +114,7 @@ object WoodcuttingRandomEvents {
      * cannot safely become public NPCs, so their Ent selection is consumed without transformation.
      */
     fun startEnt(player: Player, tree: GameObject): Boolean {
-        val npcId = TREE_ENTS[tree.id] ?: return false
+        val npcId = entFor(tree.id) ?: return false
         if (tree.state != EntityState.ACTIVE || !tree.view.isGlobal ||
             tree.id !in TreeStump.TREE_ID_MAP) return false
         val size = tree.def().sizeX

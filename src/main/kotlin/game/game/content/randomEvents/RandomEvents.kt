@@ -239,7 +239,7 @@ object RandomEvents {
      * Keeps the source's independent general roll after the contextual mining pool.
      */
     internal fun offerMining(player: Player, rock: GameObject, pickaxe: Pickaxe, random: (Int) -> Int): Boolean = offerOutcome(player) {
-        val gas = rock.id in MiningRandomEvents.GAS_ROCKS
+        val gas = MiningRandomEvents.gasRockFor(rock.id) != null
         val special = if (gas) 3 else 2
         val slot = random(6 + special)
         when {

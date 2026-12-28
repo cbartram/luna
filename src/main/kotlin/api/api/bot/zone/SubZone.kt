@@ -3004,10 +3004,10 @@ enum class SubZone(
         parent = { GNOME_STRONGHOLD }),
 
     /**
-     * North-central Gnome Stronghold flax field, containing four pickable plants.
+     * North-central Gnome Stronghold flax field, containing three pickable plants.
      */
     GNOME_STRONGHOLD_FLAX_7(
-        inside = Position(2428, 3425),
+        inside = Position(2427, 3425),
         area = SimpleBoxArea.of(2423, 3419, 2433, 3429),
         parent = { GNOME_STRONGHOLD }),
 

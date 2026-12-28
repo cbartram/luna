@@ -27,7 +27,7 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     DRAYNOR_MANOR_UP(ladder = Position(3117, 9754), destination = Position(3092, 3361)),
 
     // Brimstail's cave, Tree Gnome Stronghold.
-    BRIMSTAIL_CAVE(ladder = Position(2409, 9818), destination = Position(2410, 3421)),
+    BRIMSTAIL_CAVE(ladder = Position(2409, 9818), destination = Position(2402, 3419)),
     GRAND_TREE_FOUNDATIONS(ladder = Position(2463, 9897), destination = Position(2464, 3497)),
 
     // Varrock general store, through the empty floor below its roof.

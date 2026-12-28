@@ -2,6 +2,7 @@ package game.skill.agility.shortcut
 
 import api.predef.*
 import api.predef.ext.*
+import game.obj.crossings.ImportedObjects
 import game.skill.agility.Agility
 import game.skill.agility.AgilityAction
 import game.skill.agility.AgilityApproach
@@ -259,7 +260,15 @@ enum class AgilityShortcut(val level: Int,
     //  the low fence.
     BURGH_DE_ROTT_FENCE(25, 0.0, listOf(12776 to Position(3474, 3221)),
                         listOf(Position(3473, 3221), Position(3474, 3221)),
-                        crossing = { plr, _, to, _ -> ShortcutMoves.jumpFence(plr, to) });
+                        crossing = { plr, _, to, _ -> ShortcutMoves.jumpFence(plr, to) }),
+
+    // The climb on the north side of Eagles' Peak, straight up to the top of the path. The middle rock has no tile beside
+    // it to stand on, so the click reaches from either end.
+    EAGLES_PEAK_ROCKS(25, 1.0, listOf(Position(2322, 3501), Position(2323, 3497), Position(2324, 3498))
+        .map { ImportedObjects.number(19849) to it },
+                      listOf(Position(2322, 3502), Position(2323, 3496)),
+                      reach = InteractionPolicy(InteractionType.DISTANCE, 4),
+                      crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) });
 
     companion object {
 
