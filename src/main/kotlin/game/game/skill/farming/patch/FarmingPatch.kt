@@ -209,12 +209,14 @@ abstract class FarmingPatch(val location: PatchLocation) {
     open fun startingLives(): Int = BASE_HARVEST_LIVES + compost.extraLives
 
     /**
-     * The chance from 0 to 1 that a harvest at Farming [level] does not use up a harvest life (wiki).
+     * The chance from 0 to 1 that a harvest at Farming [level] does not use up a harvest life (wiki). At most level 99
+     * counts.
      */
     open fun chanceToSave(level: Int): Double {
         val planted = crop ?: return 0.0
-        val roll = floor(planted.chanceToSaveLow * (99 - level) / 98.0 +
-                             planted.chanceToSaveHigh * (level - 1) / 98.0 + 0.5)
+        val counted = minOf(level, 99)
+        val roll = floor(planted.chanceToSaveLow * (99 - counted) / 98.0 +
+                             planted.chanceToSaveHigh * (counted - 1) / 98.0 + 0.5)
         return (1 + roll) / 256.0
     }
 

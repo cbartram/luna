@@ -38,12 +38,13 @@ object FishingGuild {
     fun canEnter(plr: Player): Boolean = plr.skill(Skill.FISHING).level >= REQUIRED_LEVEL
 
     /**
-     * The Fishing level that the catch rolls of [plr] use. Inside the guild it is 7 above the current level, of which at
-     * most 99 counts. The boost does not show and meets no requirement.
+     * The Fishing level that the catch rolls of [plr] use: the current level, of which at most 99 counts. Inside the
+     * guild it is 7 above that. The guild boost does not show and meets no requirement.
      */
     fun catchLevel(plr: Player): Int {
         val level = plr.skill(Skill.FISHING).level
-        return if (plr.position in GROUNDS) minOf(level, 99) + HIDDEN_BOOST else level
+        val visible = minOf(level, 99)
+        return if (plr.position in GROUNDS) visible + HIDDEN_BOOST else visible
     }
 
     /**

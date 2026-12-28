@@ -54,7 +54,7 @@ object Waterskins {
         plr.animation(animation)
         plr.queue(SoundMessageWriter(Sound.HACKSWORD_SLASH.id, 1, 15))
         plr.playSound(Sound.LIQUID)
-        if (Skills.success(30, 253, plr.woodcutting.level)) {
+        if (Skills.success(30, 253, minOf(plr.woodcutting.level, 99))) {
             topUp(plr)
             plr.woodcutting.addExperience(10.0)
         } else {

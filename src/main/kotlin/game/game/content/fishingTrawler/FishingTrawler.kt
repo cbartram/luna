@@ -349,7 +349,7 @@ object FishingTrawler {
         val rolls = player.catchRolls.coerceAtLeast(0)
         player.catchRolls = 0
         repeat(rolls) {
-            val (item, experience) = reward(player.fishing.level)
+            val (item, experience) = reward(minOf(player.fishing.level, 99))
             player.unclaimedCatch.add(item)
             player.fishing.addExperience(experience)
         }

@@ -112,7 +112,7 @@ object MiningScriptFactory : SkillingScriptFactory(SKILL_MINING) {
             val gemChance = if (ore.rollsGems) (69.0 / 70.0) /
                 (if (Mining.hasChargedGlory(bot)) 86.0 else 256.0) else 0.0
             val probability = if (ore == RUNE_ESSENCE) 1.0 else
-                Skills.successRate(ore.chance.first, ore.chance.second, bot.mining.level)
+                Skills.successRate(ore.chance.first, ore.chance.second, minOf(bot.mining.level, 99))
                     .coerceIn(0.0, 1.0) * (1.0 - gemChance)
             if (probability <= 0.0) continue
             if (output == PURE_ESSENCE && !personal && GatheringLiquidity.available(bot)) {

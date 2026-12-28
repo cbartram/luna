@@ -35,7 +35,7 @@ class FishingGuildBoostTest {
         assertEquals(75, FishingGuild.catchLevel(angler(75, OUTSIDE)))
         assertEquals(17, FishingGuild.catchLevel(angler(10, DOCK)))
         assertEquals(106, FishingGuild.catchLevel(angler(102, DOCK)))
-        assertEquals(102, FishingGuild.catchLevel(angler(102, OUTSIDE)))
+        assertEquals(99, FishingGuild.catchLevel(angler(102, OUTSIDE)))
     }
 
     @Test fun everyGuildSpotIsInsideTheGroundsAndNoOtherSpotIs() {

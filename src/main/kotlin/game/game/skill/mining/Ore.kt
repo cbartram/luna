@@ -285,7 +285,7 @@ enum class Ore(rocks: List<Pair<Int, Int>>,
         override fun mine(plr: Player, rock: GameObject): Int? {
             val multiplier = if (Mining.hasChargedGlory(plr)) 3 else 1
             val (low, high) = chance
-            return if (Skills.success(low * multiplier, high * multiplier, plr.mining.level))
+            return if (Skills.success(low * multiplier, high * multiplier, minOf(plr.mining.level, 99)))
                 Mining.rollGemRockTable() else null
         }
 
@@ -357,8 +357,8 @@ enum class Ore(rocks: List<Pair<Int, Int>>,
      * @return The item mined, or `null` if the attempt failed.
      */
     open fun mine(plr: Player, rock: GameObject): Int? = when {
-        sizes.isNotEmpty() -> sizes.firstOrNull { Skills.success(it.chance, plr.mining.level) }?.item
-        Skills.success(chance, plr.mining.level) -> item
+        sizes.isNotEmpty() -> sizes.firstOrNull { Skills.success(it.chance, minOf(plr.mining.level, 99)) }?.item
+        Skills.success(chance, minOf(plr.mining.level, 99)) -> item
         else -> null
     }
 
