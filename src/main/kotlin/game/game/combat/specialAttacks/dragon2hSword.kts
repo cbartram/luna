@@ -3,6 +3,7 @@ package game.combat.specialAttacks
 import api.combat.specialAttack.SpecialAttackHandler.attack
 import api.predef.*
 import engine.controllers.Controllers.inMultiArea
+import game.skill.slayer.TaskOnlyAreas
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Graphic
@@ -43,7 +44,8 @@ fun findOtherTargets(attacker: Player, victim: Mob): List<Mob> {
     }
     return world.locator.findViewable<Mob>(victim.type, attacker) {
         it != attacker && it != victim && it.isWithinDistance(attacker, 1) &&
-                it.inMultiArea() && it.combat.isAttackable && attacker.controllers.checkCombat(it)
+                it.inMultiArea() && it.combat.isAttackable && attacker.controllers.checkCombat(it) &&
+                TaskOnlyAreas.permits(attacker, it)
     }.take(MAX_TARGETS - 1)
 }
 

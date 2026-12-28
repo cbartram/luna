@@ -11,6 +11,7 @@ import game.content.dwarfMulticannon.DwarfMulticannon.cannonPosition
 import game.content.dwarfMulticannon.DwarfMulticannon.cannonStage
 import game.player.Sound
 import game.skill.slayer.SlayerLevels
+import game.skill.slayer.TaskOnlyAreas
 import io.luna.game.model.Direction
 import io.luna.game.model.LocalGraphic
 import io.luna.game.model.LocalProjectile
@@ -216,6 +217,7 @@ class Cannon(val owner: String, val position: Position) : Task(false, 1) {
     private fun hunt(plr: Player, search: Position, radius: Int): Npc? {
         return world.locator.findNpcs(search, radius) {
             it.combat.isAttackable && it.id !in IMMUNE && SlayerLevels.failureMessage(plr, it) == null &&
+                TaskOnlyAreas.permits(plr, it) &&
                 world.collisionManager.raycast(search, it.position)
         }.minByOrNull {
             val dx = it.position.x - search.x
