@@ -2,6 +2,7 @@ package api.bot.action
 
 import api.combat.specialAttack.SpecialAttackHandler
 import game.skill.mining.Pickaxe
+import game.skill.woodcutting.cutTree.Axe
 import kotlin.random.Random
 
 /**
@@ -14,7 +15,7 @@ internal object PkFinisher {
     const val DRAGON_DAGGER_S = 5698
 
     fun canSpec(weapon: Int, energy: Int): Boolean =
-        weapon != Pickaxe.DRAGON.id && weapon in SpecialAttackHandler.getAllWeaponIds() && energy >= SpecialAttackHandler.getDrain(weapon)
+        weapon != Pickaxe.DRAGON.id && weapon != Axe.DRAGON.id && weapon in SpecialAttackHandler.getAllWeaponIds() && energy >= SpecialAttackHandler.getDrain(weapon)
 
     fun choose(whipAvailable: Boolean, daggerAvailable: Boolean, random: Random = Random.Default): Int? = when {
         whipAvailable && daggerAvailable -> if (random.nextBoolean()) DRAGON_DAGGER_S else WHIP

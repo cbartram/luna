@@ -1,6 +1,7 @@
 package game.player.command
 
 import api.bot.isRealBot
+import api.collectionlog.CollectionLog
 import api.event.Matcher
 import api.killcount.CountedBoss
 import api.killcount.KillCounts
@@ -83,4 +84,11 @@ cmd("kc") {
         }
         plr.overlays.open(questJournal)
     }
+}
+
+/**
+ * A command that shows the collection log, as an overview or one page such as `::log kbd`.
+ */
+cmd("log") {
+    CollectionLog.show(plr, args.joinToString(" "))
 }

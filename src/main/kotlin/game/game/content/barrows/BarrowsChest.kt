@@ -3,6 +3,7 @@ package game.content.barrows
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import api.collectionlog.CollectionLog
 import api.killcount.CountedBoss
 import api.killcount.KillCounts
 import game.player.Jingles
@@ -64,6 +65,7 @@ object BarrowsChest {
             }
             // Inventory and flags are updated on the game thread and share the player save.
             player.inventory.addAll(reward.items.asList())
+            reward.items.forEach { CollectionLog.received(player, CountedBoss.BARROWS, it) }
         }
         manager.setAndSendValue(PersistentVarp.BARROWS, BarrowsRun.state(player) or BarrowsRun.COLLAPSING_MASK)
         player.pendingBarrowsReward = null

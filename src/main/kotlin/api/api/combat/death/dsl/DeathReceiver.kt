@@ -1,6 +1,7 @@
 package api.combat.death.dsl
 
 import api.bot.isRealBot
+import api.collectionlog.CollectionLog
 
 import api.combat.death.PlayerDeathItems
 import api.drops.BossLootBroadcast
@@ -167,6 +168,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
             }
             world.addItem(DeathGroundItem(ctx, item.id, item.amount, victim.position, view, victim))
             placed += item
+            CollectionLog.looted(owner, victim, item)
         }
         return placed
     }

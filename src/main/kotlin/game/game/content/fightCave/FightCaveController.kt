@@ -1,5 +1,7 @@
 package game.content.fightCave
 
+import api.collectionlog.CollectionLog
+import api.killcount.CountedBoss
 import api.predef.*
 import api.predef.ext.*
 import game.content.fightCave.FightCave.fightCaveWave
@@ -9,6 +11,7 @@ import io.luna.game.model.Direction
 import io.luna.game.model.EntityType
 import io.luna.game.model.Position
 import io.luna.game.model.chunk.Chunk
+import io.luna.game.model.item.Item
 import io.luna.game.model.map.DynamicMap
 import io.luna.game.model.map.DynamicMapController
 import io.luna.game.model.map.builder.DynamicMapPalette
@@ -226,6 +229,7 @@ class FightCaveController(plr: Player, startWave: Int) : DynamicMapController(pl
                 FightCave.give(player, FightCave.TOKKUL, FightCave.REPEAT_WIN_TOKKUL)
             } else {
                 FightCave.give(player, FightCave.FIRE_CAPE, 1)
+                CollectionLog.received(player, CountedBoss.TZTOK_JAD, Item(FightCave.FIRE_CAPE))
                 FightCave.give(player, FightCave.TOKKUL, FightCave.WIN_TOKKUL)
             }
             player.newDialogue().npc(FightCave.MEJ_JAL, "You even defeated TzTok-Jad, I am most impressed!",

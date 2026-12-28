@@ -351,7 +351,7 @@ class CastleWarsSiege(private val game: CastleWarsGame) {
         } else {
             val pick = Pickaxe.computePickType(player) ?: return Pickaxe.sendNoPickaxeMessage(player)
             player.animation(pick.animation)
-            if (!Skills.success(15, 255, player.mining.level)) return
+            if (!Skills.success(15, 255, minOf(player.mining.level, 99))) return
         }
         if (obj.id == 4448) {
             val pos = tunnels.minBy { it.computeLongestDistance(obj.position) }

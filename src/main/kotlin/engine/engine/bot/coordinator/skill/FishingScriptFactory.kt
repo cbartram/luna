@@ -306,7 +306,8 @@ object FishingScriptFactory : SkillingScriptFactory(SKILL_FISHING) {
             val probabilities = linkedMapOf<Int, Double>()
             var remaining = 1.0
             for (fish in tool.fish.filter { it.level <= bot.fishing.level }) {
-                val native = Skills.successRate(fish.chance.first, fish.chance.second, bot.fishing.level)
+                val native = Skills.successRate(fish.chance.first, fish.chance.second,
+                    minOf(bot.fishing.level, 99))
                     .coerceIn(0.0, 1.0)
                 probabilities[fish.id] = native * remaining
                 remaining *= 1.0 - native

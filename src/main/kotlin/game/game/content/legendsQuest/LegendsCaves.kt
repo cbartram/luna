@@ -88,7 +88,7 @@ object LegendsCaves {
         }
         val fromSouth = player.position.y < obj.position.y
         player.animation(pickaxe.animation)
-        if (!Skills.success(90, 255, player.mining.level)) {
+        if (!Skills.success(90, 255, minOf(player.mining.level, 99))) {
             player.mining.level -= 1
             player.sendMessage("You only succeed in scratching the rock.")
             return

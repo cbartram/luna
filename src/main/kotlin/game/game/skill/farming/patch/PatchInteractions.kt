@@ -1,9 +1,11 @@
 package game.skill.farming.patch
 
+import api.bot.isRealBot
 import api.predef.*
 import game.skill.farming.*
 import game.skill.farming.action.*
 import game.skill.farming.bush.*
+import game.skill.farming.flower.*
 import game.skill.farming.tree.*
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
@@ -143,6 +145,55 @@ fun clearDead(plr: Player, patch: FarmingPatch) {
     }
     patch.clear()
     Farming.commit(plr)
+}
+
+/**
+ * Determines if a spade may dig up the healthy crop growing in [patch]. Patches that can only hold one type of plant,
+ * such as mushroom patches, do not allow it (wiki).
+ */
+fun canDigUpCrop(patch: FarmingPatch): Boolean = patch.isGrowing() && patch.crops.size > 1
+
+/**
+ * Asks before the healthy crop growing in the patch [objectId] is dug up. Bots are not asked and keep their crops.
+ */
+fun askDigUpCrop(plr: Player, objectId: Int, patch: FarmingPatch) {
+    if (plr.isRealBot()) {
+        return
+    }
+    val version = patch.plantingVersion
+    plr.newDialogue()
+        .options("Yes, dig up the crop.", { digUpCrop(it, objectId, version) }, "No, leave it.", {})
+        .open()
+}
+
+/**
+ * Digs up the crop that was asked about, if it is still growing healthily and the player still has a spade. The patch
+ * is left weeded and empty, and unpaid planting experience is lost.
+ */
+private fun digUpCrop(plr: Player, objectId: Int, version: Long) {
+    val patch = Farming.findPatch(objectId, plr) ?: return
+    if (patch.plantingVersion != version || !canDigUpCrop(patch) || !plr.inventory.contains(Farming.SPADE)) {
+        return
+    }
+    plr.animation(Farming.DIG_ANIMATION)
+    plr.sendMessage("You dig up the ${patch.patchName}.")
+    patch.clear()
+    Farming.commit(plr)
+}
+
+/**
+ * Uses a spade on the patch [objectId]: clears a dead crop, asks before digging up a healthy growing one, or digs up
+ * a tree, stump, scarecrow or bush.
+ */
+fun useSpade(plr: Player, objectId: Int) {
+    val patch = Farming.findPatch(objectId, plr) ?: return
+    when {
+        patch.dead -> clearDead(plr, patch)
+        canDigUpCrop(patch) -> askDigUpCrop(plr, objectId, patch)
+        patch is AbstractTreePatch -> digStump(plr, patch)
+        patch is FlowerPatch && patch.scarecrow -> digScarecrow(plr, patch)
+        patch is BushPatch -> digUpBush(plr, patch)
+    }
 }
 
 /**

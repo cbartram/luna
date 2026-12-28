@@ -428,4 +428,13 @@ public final class UpdateBlockData {
     public Animation getAnimation() {
         return animation;
     }
+
+    /**
+     * Returns the public chat in this immutable update snapshot.
+     *
+     * @return The chat sent with this update, or {@code null} when nothing was said.
+     */
+    public Chat getChat() {
+        return chat;
+    }
 }

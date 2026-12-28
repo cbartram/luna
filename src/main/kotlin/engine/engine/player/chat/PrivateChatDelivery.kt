@@ -1,5 +1,6 @@
 package engine.player.chat
 
+import api.bot.isRealBot
 import game.bot.scripts.PlayerRuneRunning
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerPrivacy.PrivacyMode
@@ -25,6 +26,7 @@ internal fun sendPrivateChat(sender: Player, recipient: Player, message: ByteArr
     }
 
     recipient.queue(PrivateChatMessageWriter(senderHash, message, sender.rights))
+    if (!recipient.isRealBot()) recipient.hearPrivateChat(senderHash, message)
     if (sender is Bot && sender.isBot) {
         sender.logManager.logCommunication(CommunicationType.PM, unpackedMessage, recipient)
     } else {

@@ -23,19 +23,8 @@ Farming.LOCATIONS.distinctBy { it.objectId }.forEach { location ->
         plr.submitAction(RakePatchAction(plr, gameObject))
     }
 
-    // Hook for clearing dead crops, digging up tree stumps, scarecrows and bushes
-    useItem(Farming.SPADE).onObject(objectId) {
-        val patch = Farming.findPatch(objectId, plr)
-        if (patch != null && patch.dead) {
-            clearDead(plr, patch)
-        } else if (patch is AbstractTreePatch) {
-            digStump(plr, patch)
-        } else if (patch is FlowerPatch && patch.scarecrow) {
-            digScarecrow(plr, patch)
-        } else if (patch is BushPatch) {
-            digUpBush(plr, patch)
-        }
-    }
+    // Hook for clearing dead crops, digging up growing crops, tree stumps, scarecrows and bushes
+    useItem(Farming.SPADE).onObject(objectId) { useSpade(plr, objectId) }
 
     // Hook for harvesting, picking flowers, or checking the health of and picking from trees, cacti and bushes
     object1(objectId) {

@@ -54,4 +54,11 @@ final class HitTest {
     void healthAboveTheMaximumFillsTheBar() {
         assertEquals(255, hit(1600, 1500).getCurrentHealth());
     }
+
+    @Test
+    void aNormalHitTakesTheCurrentHealthBeforeTheTotal() {
+        Hit hit = new Hit(1, 30, 99);
+        assertEquals(30, hit.getCurrentHealth());
+        assertEquals(99, hit.getTotalHealth());
+    }
 }

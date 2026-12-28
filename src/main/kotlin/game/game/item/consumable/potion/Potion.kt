@@ -307,7 +307,7 @@ enum class Potion(val fourDose: Int,
          * Invoked when a energy or super energy potion is sipped.
          */
         private fun Player.onEnergyPotion(superPotion: Boolean) {
-            val amount = if (superPotion) 20.0 else 10.0
+            val amount = if (superPotion) 20.0 else 15.0
             increaseRunEnergy(amount)
         }
 
