@@ -1,0 +1,4 @@
+// The gnome who studies in the Wizards' Guild. Everybody else of Yanille is in npc_spawns.jsonc.
+[
+  {"old_school_id": 2561, "position": {"x": 2590, "y": 3092, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}
+]
