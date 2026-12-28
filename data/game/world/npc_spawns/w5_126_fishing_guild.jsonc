@@ -1,0 +1,73 @@
+[
+  // The ducklings of the Fishing Guild (#126), at the positions of the Old School NPC list of mejrs/data_osrs.
+  // Ducklings
+  {
+    "old_school_id": 2002,
+    "position": {
+      "x": 2593,
+      "y": 3446,
+      "z": 0
+    },
+    "route_strategy": "BLOCKED",
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ducklings
+  {
+    "old_school_id": 2002,
+    "position": {
+      "x": 2601,
+      "y": 3437,
+      "z": 0
+    },
+    "route_strategy": "BLOCKED",
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ducklings
+  {
+    "old_school_id": 2002,
+    "position": {
+      "x": 2604,
+      "y": 3431,
+      "z": 0
+    },
+    "route_strategy": "BLOCKED",
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ducklings
+  {
+    "old_school_id": 2002,
+    "position": {
+      "x": 2613,
+      "y": 3423,
+      "z": 0
+    },
+    "route_strategy": "BLOCKED",
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ducklings
+  {
+    "old_school_id": 2002,
+    "position": {
+      "x": 2616,
+      "y": 3424,
+      "z": 0
+    },
+    "route_strategy": "BLOCKED",
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  }
+]
