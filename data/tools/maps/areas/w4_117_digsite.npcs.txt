@@ -1,0 +1,8 @@
+# The people of the Digsite (#117). Those of the barge to Fossil Island only stand there.
+1933  # Dig Site workman
+1937 without=1  # Barge workman
+1938 without=1  # Barge foreman
+7767 without=1  # Barge guard
+3638  # Researcher
+3641  # Nick
+3642  # Nisha
