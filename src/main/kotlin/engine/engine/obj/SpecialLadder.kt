@@ -134,6 +134,10 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     GOBLIN_VILLAGE_CELLAR_UP_1(ladder = Position(2981, 9916), destination = Position(2960, 3507)),
     GOBLIN_VILLAGE_CELLAR_UP_2(ladder = Position(2981, 9876), destination = Position(2960, 3507)),
 
+    // Goblin Village house, whose ladder goes straight to the second floor.
+    GOBLIN_VILLAGE_HOUSE_UP(ladder = Position(2954, 3497), destination = Position(2955, 3497, 2)),
+    GOBLIN_VILLAGE_HOUSE_DOWN(ladder = Position(2954, 3497, 2), destination = Position(2955, 3497)),
+
     // Entrana house, whose upper floor is only connected to the ladder's east side.
     ENTRANA_HOUSE_UP(ladder = Position(2816, 3352), destination = Position(2817, 3352, 1)),
 
