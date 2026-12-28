@@ -2619,5 +2619,6 @@
   7975, // Void knight gloves
   7976, // Void mage helm
   7977, // Void ranger helm
-  7978 // Void melee helm
+  7978, // Void melee helm
+  8001 // Witchwood icon
 ]

@@ -23220,5 +23220,10 @@
     "id": 7999, // Super combat potion(1)
     "weight": 0.03,
     "tradeable": true
+  },
+  {
+    "id": 8001, // Witchwood icon
+    "weight": 0.007,
+    "tradeable": false
   }
 ]
