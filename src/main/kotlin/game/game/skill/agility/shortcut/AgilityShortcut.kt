@@ -107,7 +107,7 @@ enum class AgilityShortcut(val level: Int,
                           listOf(Position(3120, 9964), Position(3120, 9969)),
                           crossing = { plr, from, to, _ -> ShortcutMoves.swingAcrossBars(plr, from, to) }),
 
-    WATCHTOWER_WALL(18, 31.0, listOf(2299 to Position(2548, 3119)),
+    WATCHTOWER_WALL(18, 31.0, listOf(ImportedObjects.number(20056) to Position(2548, 3119)),
                     listOf(Position(2548, 3119), Position(2548, 3118, 1)), oneWay = true,
                     crossing = { plr, from, to, _ -> ShortcutMoves.climbWall(plr, from, to) }),
 
