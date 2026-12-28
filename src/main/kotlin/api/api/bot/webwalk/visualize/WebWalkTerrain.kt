@@ -79,9 +79,15 @@ object WebWalkTerrain {
 
     /**
      * The ids of the overlays that are lava. The first is the lava floor, which is a texture, and the second is the invisible
-     * floor that the lava of the Wilderness is laid over with objects.
+     * floor that the lava of the Wilderness is laid over with objects. A colour for maps of the floor goes before the
+     * colour of lava.
      */
     private val LAVA_OVERLAYS = setOf(19, 152)
+
+    /**
+     * The flag of a tile whose floor the client also paints on the plane below.
+     */
+    private const val SHOWN_BELOW = 0x8
 
     /**
      * How much the colours are darkened by, so that what is drawn over them can be seen.
@@ -336,6 +342,9 @@ object WebWalkTerrain {
         val width = bounds.width + BLEND * 2
         val height = bounds.height + BLEND * 2
         val tiles = arrayOfNulls<MapTile>(width * height)
+        // The tiles of the plane above those, which hold the floors that show from this one, such as the banks of water.
+        val upper = arrayOfNulls<MapTile>(width * height)
+        val shown = BooleanArray(width * height)
         val regions = HashMap<Region, io.luna.game.cache.map.MapTileGrid>()
         for (region in table.allRegions) {
             val origin = region.absPosition
@@ -355,11 +364,30 @@ object WebWalkTerrain {
                     }
                     // The floor of a bridge is on the plane above it in the map data.
                     val bridged = plane < 3 && grid.getTile(dx, dy, plane + 1).isBridge
-                    tiles[y * width + x] = grid.getTile(dx, dy, if (bridged) plane + 1 else plane)
+                    val base = if (bridged) plane + 1 else plane
+                    tiles[y * width + x] = grid.getTile(dx, dy, base)
+                    if (base < 3) {
+                        upper[y * width + x] = grid.getTile(dx, dy, base + 1)
+                        shown[y * width + x] = plane < 3 && grid.getTile(dx, dy, plane + 1).attributes and SHOWN_BELOW != 0
+                    }
                 }
             }
         }
 
+        paintLayer(image, floors, tiles, width, height, scale) { true }
+        if (shown.any { it }) {
+            paintLayer(image, floors, upper, width, height, scale) { shown[it] }
+        }
+    }
+
+    /**
+     * Paints the floors of one layer of tiles.
+     *
+     * @param tiles The tiles row by row from the south, with room around the image to average the underlays.
+     * @param drawn Whether the tile at an index is painted. The others only take part in the average.
+     */
+    private fun paintLayer(image: BufferedImage, floors: List<Floor>, tiles: Array<MapTile?>, width: Int, height: Int,
+                           scale: Int, drawn: (Int) -> Boolean) {
         // Sums of the underlays over all the tiles above and to the left of each corner, to average any area quickly.
         val stride = width + 1
         val sums = Array(5) { LongArray(stride * (height + 1)) }
@@ -390,6 +418,9 @@ object WebWalkTerrain {
         val imageWidth = image.width
         for (ty in BLEND until height - BLEND) {
             for (tx in BLEND until width - BLEND) {
+                if (!drawn(ty * width + tx)) {
+                    continue
+                }
                 val tile = tiles[ty * width + tx] ?: continue
                 val underlay = tile.underlay
                 // The map data reads the id of an overlay as a signed byte, but the ids go up to 255.
@@ -422,8 +453,8 @@ object WebWalkTerrain {
                 }
                 val colour = dim(when {
                     overlay == WATER_OVERLAY -> WATER
-                    overlay in LAVA_OVERLAYS -> LAVA
                     floor != null && floor.isOnlyOnMaps -> floor.mapRgb
+                    overlay in LAVA_OVERLAYS -> LAVA
                     floor == null || (floor.texture >= 0 && floor.rgb == 0) -> UNKNOWN_FLOOR
                     else -> floor.rgb
                 })

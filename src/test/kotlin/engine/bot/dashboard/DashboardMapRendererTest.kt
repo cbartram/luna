@@ -74,6 +74,28 @@ class DashboardMapRendererTest {
     }
 
     @Test
+    fun `a floor that shows from below is drawn on the plane under it`() {
+        val above = Position(COURTYARD.x, COURTYARD.y, 1)
+        fun groundWith(flags: Map<Position, Int>) =
+            write(SmallWorld(setOf(above), flags = flags)).images.firstOrNull { it.plane == 0 }
+
+        val colour = groundWith(mapOf(above to 0x8))!!.tile(COURTYARD.x, COURTYARD.y).distinct().single()
+        assertTrue(colour and 0xffffff != 0)
+        assertEquals(null, groundWith(emptyMap()))
+    }
+
+    @Test
+    fun `lava that has a colour for maps is drawn in it`() {
+        // The invisible floor under the lava of the Wilderness.
+        val lava = 152
+        val floors = List(lava) { WebWalkTerrain.Floor(0xff00ff, -1, 0, 0, 1, 0, 0x646464) }
+        val image = DashboardMapRenderer.write(SmallWorld(setOf(COURTYARD), floor = lava).table, floors, folder)
+            .images.single()
+
+        assertEquals(listOf(0xff555555.toInt()), image.tile(COURTYARD.x, COURTYARD.y).distinct())
+    }
+
+    @Test
     fun `an image covers whole regions`() {
         val image = write(SmallWorld(setOf(Position(3200, 9600, 0), Position(3330, 9663, 0)))).images.single()
 

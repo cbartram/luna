@@ -20,9 +20,12 @@ import io.luna.game.model.`object`.ObjectType
  *
  * @param painted The tiles with a floor. Everything else in their regions is empty.
  * @param walls The tiles with a wall along their west side.
+ * @param flags The flags of the tiles that have any.
+ * @param floor The id of the floor on the painted tiles.
  * @author cbartram
  */
-class SmallWorld(painted: Set<Position>, walls: Set<Position> = emptySet()) {
+class SmallWorld @JvmOverloads constructor(painted: Set<Position>, walls: Set<Position> = emptySet(),
+                                           flags: Map<Position, Int> = emptyMap(), floor: Int = 1) {
 
     companion object {
 
@@ -44,8 +47,9 @@ class SmallWorld(painted: Set<Position>, walls: Set<Position> = emptySet()) {
             val tiles = Array(4) { plane ->
                 Array(64) { x ->
                     Array(64) { y ->
-                        val overlay = if (Position(corner.x + x, corner.y + y, plane) in painted) 1 else 0
-                        MapTile(x, y, plane, 0, overlay, 0, 0, 0, 0)
+                        val position = Position(corner.x + x, corner.y + y, plane)
+                        val overlay = if (position in painted) floor else 0
+                        MapTile(x, y, plane, 0, overlay, 0, 0, flags[position] ?: 0, 0)
                     }
                 }
             }
