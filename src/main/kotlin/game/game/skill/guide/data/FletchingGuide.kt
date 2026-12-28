@@ -4,7 +4,7 @@ import game.skill.guide.skillGuide
 
 /**
  * The Fletching guide. The levels match `Bow`, `Arrow`, `Dart`, `BoltTip`, `Bolt`, `AcheyProduct`, `BrutalArrow` and
- * `OgreFletching`.
+ * `OgreFletching`, and the arrow shaft levels match `Log`.
  */
 val fletchingGuide = skillGuide("Fletching") {
     category("Bows") {
@@ -22,13 +22,18 @@ val fletchingGuide = skillGuide("Fletching") {
         row(85, 859, "Magic longbow")
     }
     category("Arrows") {
-        row(1, 52, "15 arrow shafts per log")
+        row(1, 52, "15 arrow shafts from logs")
         row(1, 53, "Headless arrows")
         row(1, 882, "Bronze arrows")
+        row(15, 52, "30 arrow shafts from oak logs")
         row(15, 884, "Iron arrows")
+        row(30, 52, "45 arrow shafts from willow logs")
         row(30, 886, "Steel arrows")
+        row(45, 52, "60 arrow shafts from maple logs")
         row(45, 888, "Mithril arrows")
+        row(60, 52, "75 arrow shafts from yew logs")
         row(60, 890, "Adamant arrows")
+        row(75, 52, "90 arrow shafts from magic logs")
         row(75, 892, "Rune arrows")
     }
     category("Darts") {
