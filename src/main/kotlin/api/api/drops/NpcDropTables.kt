@@ -13,12 +13,15 @@ import io.luna.game.model.def.NpcDefinition
  * @property normal The tables as they were made, by the ids of their NPCs.
  * @property multipliers How many times as often the unique drops come.
  * @param chosen The unique drops that somebody chose, by the ids of their NPCs. They are not those of bank notes.
+ * @property fighters The tables for the players who share a kill without owning its loot, as they were made, by the ids of
+ * the NPCs that have one.
  * @param names Finds the name of an NPC by its id, or nothing if there is no such NPC.
  * @author cbartram
  */
 class NpcDropTables(val normal: Map<Int, MergedDropTable>,
                     val multipliers: DropMultipliers = DropMultipliers(),
                     private val chosen: Map<Int, Set<Int>> = emptyMap(),
+                    val fighters: Map<Int, MergedDropTable> = emptyMap(),
                     private val names: (Int) -> String? = {
                         NpcDefinition.ALL.get(it).map(NpcDefinition::getName).orElse(null)
                     }) {
@@ -32,10 +35,12 @@ class NpcDropTables(val normal: Map<Int, MergedDropTable>,
      * The tables that the server rolls on, by the ids of their NPCs. Where nothing comes more or less often than normal,
      * it is the table of [normal] itself.
      */
-    val current: Map<Int, MergedDropTable> = normal.mapValues { (npc, table) ->
-        val multiplier = multiplierOf(npc)
-        if (multiplier == 1.0) table else table.boosted(DropBoost(uniques.getValue(npc), multiplier))
-    }
+    val current: Map<Int, MergedDropTable> = normal.mapValues { (npc, table) -> boosted(npc, table) }
+
+    /**
+     * The tables of [fighters] that the server rolls on, with the same unique drops and multipliers as [current].
+     */
+    val currentForFighters: Map<Int, MergedDropTable> = fighters.mapValues { (npc, table) -> boosted(npc, table) }
 
     /**
      * How many times as often [npc] is set to give its unique drops. Those that nearly always drop can come less often than
@@ -55,6 +60,11 @@ class NpcDropTables(val normal: Map<Int, MergedDropTable>,
      */
     fun uniquesOf(name: String): Set<Int> =
         uniques.filterKeys { nameOf(it).equals(name.trim(), ignoreCase = true) }.values.flatten().toSet()
+
+    private fun boosted(npc: Int, table: MergedDropTable): MergedDropTable {
+        val multiplier = multiplierOf(npc)
+        return if (multiplier == 1.0) table else table.boosted(DropBoost(uniques[npc].orEmpty(), multiplier))
+    }
 
     private fun findUniques(): Map<Int, Set<Int>> {
         val own = normal.mapValues { (_, table) ->

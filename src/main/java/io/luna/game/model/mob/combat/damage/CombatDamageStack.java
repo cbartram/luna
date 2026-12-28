@@ -13,7 +13,8 @@ import java.util.stream.Collectors;
  * <p>
  * Only players are recorded, by username hash, so no other mob is kept alive by this record and a player who logs back
  * in keeps their progress towards the kill. Each hit counts up to the hitpoints the mob had left. The record is cleared
- * when the mob dies and whenever its hitpoints are back to full.
+ * when the mob dies and whenever its hitpoints are back to full. A mob that fights on in another form can keep it with
+ * {@link #copy()} and {@link #restore(Map)}.
  *
  * @author lare96
  */
@@ -77,6 +78,23 @@ public final class CombatDamageStack {
      */
     public void clear() {
         damageByPlayer = null;
+    }
+
+    /**
+     * Returns a copy of the damage dealt by each player, by username hash, for {@link #restore(Map)}.
+     */
+    public Map<Long, Integer> copy() {
+        return damageByPlayer == null ? Map.of() : new LinkedHashMap<>(damageByPlayer);
+    }
+
+    /**
+     * Replaces the record with {@code damage}. A mob that changes its form in the middle of a fight uses this, because
+     * the full hitpoints of the new form clear the record.
+     *
+     * @param damage The damage from {@link #copy()}.
+     */
+    public void restore(Map<Long, Integer> damage) {
+        damageByPlayer = damage.isEmpty() ? null : new LinkedHashMap<>(damage);
     }
 
     /**

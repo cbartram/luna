@@ -4,8 +4,10 @@ import api.bot.isRealBot
 
 import api.combat.death.PlayerDeathItems
 import api.drops.BossLootBroadcast
+import api.drops.DropTableHandler
 import api.drops.DropTableHandler.getDropTable
 import api.drops.MergedDropTable
+import api.killcount.KillCounts
 import api.predef.*
 import api.predef.ext.*
 import engine.bot.speech.BotReactions
@@ -89,41 +91,83 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
      * - Determines the appropriate visibility view (local if a player killed it, or global otherwise).
      * - Spawns all resulting [GroundItem] entities in the world at the NPC’s position.
      * - Tells nearby players what a boss dropped for the player who got the kill.
+     * - Gives the other fighters of a boss that shares its kill loot of their own.
      *
      * @receiver A [DeathReceiver] operating on an [Npc] entity.
      */
     fun DeathReceiver<Npc>.drop() {
         val source = receiver.source
-        if (source is Player && source.isEventBot) return
+        val loot = if (source is Player && source.isEventBot) emptyList() else dropForKiller()
+        dropForFighters(loot)
+    }
+
+    /**
+     * Drops what the player who got the kill receives, or everybody if there is no such player.
+     *
+     * @return What was dropped.
+     */
+    private fun DeathReceiver<Npc>.dropForKiller(): List<Item> {
+        val source = receiver.source
         val victim = receiver.victim
         val loot = ArrayList<Item>()
         if (source is Player) RagAndBoneMan.drop(source, victim)
         if (source is Player) loot += TreasureTrails.drop(source, victim)
         val table = getDropTable(victim)
-        if (table != null) {
-            val itemList = table.roll(victim, source)
-            val view = if (source is Player)
-                ChunkUpdatableView.localView(source)
-            else
-                ChunkUpdatableView.globalView()
+        if (table != null) loot += place(victim, source, table.roll(victim, source))
+        if (source is Player) BossLootBroadcast.announce(source, victim, loot)
+        return loot
+    }
 
-            var reacted = false
-            var clueDropped = false
-            for (rolledItem in itemList) {
-                val item = TreasureTrails.nativeDrop(source as? Player, victim.id, rolledItem) ?: continue
-                if (item.id in EasyClues.trailItems) {
-                    if (clueDropped) continue
-                    clueDropped = true
-                }
-                if (source.isRealBot() && !reacted && world.economy.getPrice(item.id) > 10_000) {
-                    // React to receiving a rare drop.
-                    BotReactions.reactToRareDrop(source, item)
-                    reacted = true
-                }
-                world.addItem(DeathGroundItem(ctx, item.id, item.amount, victim.position, view, victim))
-                loot += item
+    /**
+     * Rolls the table for fighters once for every player who shares the kill without owning its loot. All rolls of a kill
+     * together, with [killerLoot], give at most one unique drop. Nearby players are only told about that one.
+     *
+     * @param killerLoot What was dropped for the player who got the kill.
+     */
+    private fun DeathReceiver<Npc>.dropForFighters(killerLoot: List<Item>) {
+        val victim = receiver.victim
+        val table = DropTableHandler.getFighterTable(victim.id) ?: return
+        val uniques = DropTableHandler.getNpcDropTables().uniques[victim.id].orEmpty()
+        var uniqueDropped = killerLoot.any { it.id in uniques }
+        for (fighter in KillCounts.othersWhoFought(victim, receiver.source)) {
+            if (fighter.isEventBot) continue
+            val rolled = table.roll(victim, fighter).filterNot { uniqueDropped && it.id in uniques }
+            val loot = place(victim, fighter, rolled)
+            if (loot.any { it.id in uniques }) {
+                uniqueDropped = true
+                BossLootBroadcast.announce(fighter, victim, loot)
             }
         }
-        if (source is Player) BossLootBroadcast.announce(source, victim, loot)
+    }
+
+    /**
+     * Puts [rolled] on the ground where [victim] died. Only [owner] sees it at first, or everybody if that is no player.
+     *
+     * @return The items that were put there, which can be fewer than [rolled].
+     */
+    private fun place(victim: Npc, owner: Mob?, rolled: List<Item>): List<Item> {
+        val view = if (owner is Player)
+            ChunkUpdatableView.localView(owner)
+        else
+            ChunkUpdatableView.globalView()
+
+        val placed = ArrayList<Item>()
+        var reacted = false
+        var clueDropped = false
+        for (rolledItem in rolled) {
+            val item = TreasureTrails.nativeDrop(owner as? Player, victim.id, rolledItem) ?: continue
+            if (item.id in EasyClues.trailItems) {
+                if (clueDropped) continue
+                clueDropped = true
+            }
+            if (owner.isRealBot() && !reacted && world.economy.getPrice(item.id) > 10_000) {
+                // React to receiving a rare drop.
+                BotReactions.reactToRareDrop(owner, item)
+                reacted = true
+            }
+            world.addItem(DeathGroundItem(ctx, item.id, item.amount, victim.position, view, victim))
+            placed += item
+        }
+        return placed
     }
 }

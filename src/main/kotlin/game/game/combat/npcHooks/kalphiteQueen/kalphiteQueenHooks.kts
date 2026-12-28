@@ -30,7 +30,6 @@ for (id in listOf(1158, 1160)) {
 
 DeathHookHandler.addNpcHook(1158) {
     preDeath(reset = false) {
-        victim.combat.damageStack.clear()
         victim.animation(Animation(1187, AnimationPriority.IMMUTABLE))
         LocalSound.of(victim, Sound.KALPHITE_CRACK_OPEN).display()
     }

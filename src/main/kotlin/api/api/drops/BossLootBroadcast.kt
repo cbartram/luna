@@ -8,7 +8,7 @@ import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 
 /**
- * Tells the players around a dead boss what it dropped for the player who got the kill.
+ * Tells the players around a dead boss what it dropped for one of the players who fought it.
  *
  * Boss loot is only visible to its owner at first, so this lets everybody who shared the fight see what was received.
  *
@@ -25,18 +25,18 @@ object BossLootBroadcast {
     private const val COLOR = "@dre@"
 
     /**
-     * Sends the loot of [boss] to every player within [RADIUS] tiles of it, except [killer] and autonomous bots. Does
+     * Sends the loot of [boss] to every player within [RADIUS] tiles of it, except [owner] and autonomous bots. Does
      * nothing if [boss] is not a boss or dropped nothing.
      *
-     * @param killer The player who owns the loot, which can be a bot.
+     * @param owner The player who owns the loot, which can be a bot.
      * @param boss The dead NPC, still at the position where it died.
-     * @param loot Everything that was dropped for [killer].
+     * @param loot Everything that was dropped for [owner].
      */
-    fun announce(killer: Player, boss: Npc, loot: List<Item>) {
+    fun announce(owner: Player, boss: Npc, loot: List<Item>) {
         if (!boss.isBoss || loot.isEmpty()) return
-        val listeners = boss.world.locator.findPlayers(boss.position, RADIUS) { it != killer && !it.isRealBot() }
+        val listeners = boss.world.locator.findPlayers(boss.position, RADIUS) { it != owner && !it.isRealBot() }
         if (listeners.isEmpty()) return
-        val lines = lines(killer.username, boss.def().name, loot)
+        val lines = lines(owner.username, boss.def().name, loot)
         for (player in listeners) {
             lines.forEach { player.sendMessage(it) }
         }
@@ -45,12 +45,12 @@ object BossLootBroadcast {
     /**
      * Builds the chatbox lines that name [loot]. Drops of the same item are added up.
      */
-    internal fun lines(killer: String, boss: String, loot: List<Item>): List<String> {
+    internal fun lines(owner: String, boss: String, loot: List<Item>): List<String> {
         val amounts = LinkedHashMap<Int, Long>()
         for (item in loot) amounts.merge(item.id, item.amount.toLong(), Long::plus)
         val items = amounts.entries.joinToString(", ") { (id, amount) ->
             if (amount == 1L) itemName(id) else "${numF(amount)} x ${itemName(id)}"
         }
-        return BotNoticeLines.wrap("$killer received loot from $boss: $items.", firstPrefix = "").map { COLOR + it }
+        return BotNoticeLines.wrap("$owner received loot from $boss: $items.", firstPrefix = "").map { COLOR + it }
     }
 }

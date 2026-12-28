@@ -34,7 +34,7 @@ object KillCounts {
     private var Player.savedCounts by Attr.obj { Counts() }.persist("boss_kill_counts")
 
     /**
-     * The players who were fighting a boss that shares its count, from the start of its death to the count.
+     * The players who were fighting a boss that shares its count, from the start of its death to the end of it.
      */
     private var Npc.fighters by Attr.obj { emptyList<Player>() }
 
@@ -68,6 +68,20 @@ object KillCounts {
     }
 
     /**
+     * Returns the players who share the kill of [npc] with [owner], who owns the loot. Empty for a boss that does not
+     * share its count, and once its death is over.
+     */
+    fun othersWhoFought(npc: Npc, owner: Mob?): List<Player> =
+        npc.fighters.filter { it != owner && it.state == EntityState.ACTIVE }
+
+    /**
+     * Forgets who was fighting [npc], at the end of its death.
+     */
+    fun forgetFighters(npc: Npc) {
+        if (CountedBoss.of(npc.id)?.sharedByFighters == true) npc.fighters = emptyList()
+    }
+
+    /**
      * Counts the death of [npc] if it is a [CountedBoss]. The count goes to [source] if that is a player, who then
      * owns the loot. A shared boss counts for the players who were fighting it as well, also when the owner of the
      * loot is offline or an event bot.
@@ -76,9 +90,6 @@ object KillCounts {
         val boss = CountedBoss.of(npc.id) ?: return
         val owner = source as? Player
         if (owner != null) record(owner, boss)
-        if (boss.sharedByFighters) {
-            npc.fighters.filter { it != owner && it.state == EntityState.ACTIVE }.forEach { record(it, boss) }
-            npc.fighters = emptyList()
-        }
+        othersWhoFought(npc, owner).forEach { record(it, boss) }
     }
 }

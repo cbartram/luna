@@ -130,9 +130,11 @@ object DeathHookHandler {
      */
     fun onDeath(victim: Mob, source: Mob?, stage: DeathStage) {
         if (victim is Npc) {
-            if (stage == DeathStage.DEATH && source is Bot) {
-                source.scriptStack.findActive(NpcCombatScript::class.java).orElse(null)
-                    ?.creditedKill(victim)
+            if (stage == DeathStage.DEATH) {
+                // Everybody who gets loot of their own has to look for it.
+                (listOf(source) + KillCounts.othersWhoFought(victim, source)).filterIsInstance<Bot>().forEach {
+                    it.scriptStack.findActive(NpcCombatScript::class.java).orElse(null)?.creditedKill(victim)
+                }
             }
             if (stage == DeathStage.PRE_DEATH) {
                 val soundId = victim.combatDef()?.deathSound ?: -1
@@ -151,6 +153,7 @@ object DeathHookHandler {
             } else {
                 defaultNpcHook?.invoke(receiver)
             }
+            if (stage == DeathStage.POST_DEATH) KillCounts.forgetFighters(victim)
         } else if (victim is Player) {
             if (stage == DeathStage.DEATH) {
                 PlayerDeathItems.bankBotTeamCapes(victim)

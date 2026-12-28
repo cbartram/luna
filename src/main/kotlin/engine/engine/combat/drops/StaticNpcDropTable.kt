@@ -16,6 +16,8 @@ import io.luna.util.parser.impl.ImportedNpcs
  * @property gemChance The optional chance of a roll on the gem drop table.
  * @property rareChance The optional chance of a roll on the rare drop table.
  * @property drops The explicit drop entries for this NPC.
+ * @property fighterDrops The optional entries for each player who shares the kill without owning its loot. Only a boss that
+ * shares its kill count gives them.
  *
  * @author lare96
  */
@@ -26,7 +28,8 @@ class StaticNpcDropTable(
     val rare: String?,
     @SerializedName("gem_chance") val gemChance: Double? = null,
     @SerializedName("rare_chance") val rareChance: Double? = null,
-    val drops: List<StaticNpcDrop>
+    val drops: List<StaticNpcDrop>,
+    @SerializedName("fighter_drops") val fighterDrops: List<StaticNpcDrop>? = null
 ) {
 
     /**

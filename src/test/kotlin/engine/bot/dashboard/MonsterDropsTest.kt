@@ -115,6 +115,18 @@ class MonsterDropsTest {
     }
 
     @Test
+    fun whatTheOtherFightersGetIsListedApart() {
+        val normal = mapOf(DEMON to merged(table(item(BONES, 1.0)), table(item(WHIP, 0.1))), GOBLIN to merged(table(item(BONES, 1.0))))
+        val fighters = mapOf(DEMON to merged(table(item(FEATHER, 1.0)), table(item(WHIP, 0.01))))
+        val snapshot = drops().snapshot(NpcDropTables(normal, DropMultipliers(everywhere = 2.0), fighters = fighters) { npcs[it]?.name }, NOW)
+        val demon = snapshot.monster("Abyssal demon").forms.single()
+        assertEquals(listOf(BONES, WHIP), demon.drops.map { it.item })
+        assertEquals(listOf(DropSnapshot(FEATHER, 1, 1, 1.0, 0), DropSnapshot(WHIP, 1, 1, 0.02, 1, 0.01)), demon.fighters)
+        assertTrue(FEATHER in snapshot.items)
+        assertTrue(snapshot.monster("Goblin").forms.single().fighters.isEmpty())
+    }
+
+    @Test
     fun npcsOfOneNameAreTogetherAndSplitByWhatTheyDrop() {
         val snapshot = snapshot(GOBLIN to merged(table(item(BONES, 1.0))), STRONG_GOBLIN to merged(table(item(BONES, 1.0))),
             OTHER_GOBLIN to merged(table(item(COINS, 1.0))))
