@@ -65,7 +65,7 @@ enum class SlayerTaskType(val level: Int = 1,
               "have to fight them while they're airborne, which\n" +
               "won't be easy for melee."),
     COW(plural = "cows",
-        npcs = setOf(81, 397, 955, 1767, 3309, 1691),
+        npcs = setOf(81, 397, 955, 1766, 1767, 1768, 2310, 3309, 1691), // Cows, calves and the undead cow
         difficulty = { combatLevel >= 5 },
         tip = "Cows are bigger than you, so they'll often hit fairly\n" +
               "hard but are usually fairly slow to react."),
