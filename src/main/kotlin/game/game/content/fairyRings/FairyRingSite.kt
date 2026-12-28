@@ -7,7 +7,7 @@ import io.luna.game.model.Position
  * The fairy rings of the Old School game whose places exist in this map. A player travels onto the ring tile.
  *
  * Old School codes with no place here lead to squares or to open sea (AIR, AIS, AJP, AJQ, AKR, ALR, BIP, BJP, BKQ, BLQ,
- * BLS, CIR, CIS, CJQ, CKP, CKQ, DIP, DIR, DJR, DKS, DLP, DLR, DLS), or their ring tile is taken (ALP by a wall, CKR by a
+ * BLS, CIR, CIS, CJQ, CKP, CKQ, DIP, DIR, DJR, DLP, DLR, DLS), or their ring tile is taken (ALP by a wall, CKR by a
  * plant).
  *
  * @param title What the travel log calls the place.
@@ -50,6 +50,7 @@ enum class FairyRingSite(val title: String,
     DJP("Tower of Life", Position(2658, 3230)),
     DKP("Musa Point glider", Position(2900, 3111)),
     DKR("Edgeville", Position(3129, 3496)),
+    DKS("Rellekka Hunter area", Position(2744, 3719)),
     DLQ("North of Nardah", Position(3423, 3016));
 
     /**

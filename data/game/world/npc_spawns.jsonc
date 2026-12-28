@@ -60398,6 +60398,7 @@
       "y": 3752,
       "z": 0
     },
+    "route_strategy": "BLOCKED",
     "wander": {
       "radius": 5,
       "frequency": "NORMAL"
@@ -60410,6 +60411,7 @@
       "y": 3755,
       "z": 0
     },
+    "route_strategy": "BLOCKED",
     "wander": {
       "radius": 5,
       "frequency": "NORMAL"
@@ -60432,6 +60434,7 @@
       "y": 3758,
       "z": 0
     },
+    "route_strategy": "BLOCKED",
     "wander": {
       "radius": 5,
       "frequency": "NORMAL"
@@ -60481,6 +60484,7 @@
       "y": 3760,
       "z": 0
     },
+    "route_strategy": "BLOCKED",
     "wander": {
       "radius": 5,
       "frequency": "NORMAL"
@@ -60512,6 +60516,7 @@
       "y": 3760,
       "z": 0
     },
+    "route_strategy": "BLOCKED",
     "wander": {
       "radius": 5,
       "frequency": "NORMAL"
@@ -60552,6 +60557,7 @@
       "y": 3760,
       "z": 0
     },
+    "route_strategy": "BLOCKED",
     "wander": {
       "radius": 5,
       "frequency": "NORMAL"

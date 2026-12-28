@@ -1,0 +1,7 @@
+# NPCs of the Rellekka Hunter area, in the form of npcs.txt. The animals cannot be caught, teased or attacked.
+1503  # Hunting expert
+1347  # Sabre-toothed kebbit
+2907 without=1  # Sabre-toothed kyatt
+5550  # Cerulean twitch
+5554 without=1  # Snowy knight
+5555 without=1  # Sapphire glacialis

@@ -434,7 +434,7 @@ enum class Zone(val price: Int,
 
     RELLEKKA(price = 5000,
              anchor = Position(2666, 3657),
-             regions = setOf(10297, 10553, 10554, 10810, 10809, 10296, 10552, 10808),
+             regions = setOf(10297, 10553, 10554, 10810, 10809, 10296, 10552, 10808, 10811),
              bankAnchors = SEERS_VILLAGE.bankAnchors);
 
     companion object {
