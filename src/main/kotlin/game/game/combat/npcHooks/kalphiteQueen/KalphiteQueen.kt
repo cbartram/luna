@@ -18,22 +18,34 @@ object KalphiteQueen {
         .map { (x, y) -> Position(3456 + x, 9472 + y) }
 
     /**
-     * Changes form while retaining drained combat stats, healing only hitpoints and clearing phase-one credit.
+     * How long the second form waits for its first hit until the damage to the first form no longer counts, in ticks.
+     */
+    private const val ABANDONED_TICKS = 100
+
+    /**
+     * Changes form while retaining drained combat stats and the record of damage, healing only hitpoints. The damage to
+     * both forms decides who gets the kill, unless everybody leaves her alone after the first one.
      * The second-form timeout belongs to this spawn and cannot expire a later fight after respawn.
      */
     fun rise(npc: Npc) {
         val levels = npc.skills.map { it.level }
+        val damage = npc.combat.damageStack.copy()
         npc.transform(1160)
         npc.skills.forEach { if (it.id != Skill.HITPOINTS) it.level = levels[it.id] }
         npc.health = 255
-        npc.combat.damageStack.clear()
+        npc.combat.damageStack.restore(damage)
         npc.combat.target = null
         npc.combat.autoRetaliateTarget = null
         npc.animation(Animation(1181))
         val spawnCount = npc.spawnCount
+        fun isStillRisen() =
+            npc.spawnCount == spawnCount && npc.state == EntityState.ACTIVE && npc.id == 1160 && npc.isAlive
+        npc.world.scheduleOnce(ABANDONED_TICKS) {
+            if (isStillRisen() && npc.health >= 255) npc.combat.damageStack.clear()
+        }
         npc.world.scheduleOnce(2000) {
             // A removed/dead Queen must not replace the normal death respawn.
-            if (npc.spawnCount == spawnCount && npc.state == EntityState.ACTIVE && npc.id == 1160 && npc.isAlive) {
+            if (isStillRisen()) {
                 val replacement = Npc(npc.context, 1158, npc.basePosition)
                 replacement.respawnTicks = npc.respawnTicks
                 npc.world.npcs.remove(npc)
