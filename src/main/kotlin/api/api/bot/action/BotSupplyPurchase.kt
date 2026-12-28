@@ -1,6 +1,7 @@
 package api.bot.action
 
 import api.attr.Attr
+import api.bot.action.trading.BotExchangeBook
 import api.bot.action.trading.BotFoodDemand
 import game.bot.scripts.trading.TradeBotScript
 import engine.bot.coordinator.skill.OwnedRestock
@@ -10,6 +11,7 @@ import engine.controllers.Controllers.inWilderness
 import io.luna.game.model.EntityState
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -40,7 +42,12 @@ internal class BotSupplyPurchase(private val bot: Bot, private val handler: BotA
     fun directQuote(id: Int, amount: Int, offers: List<BotFoodDemand.Basket> =
         TradeBotScript.carriedSupply(bot, setOf(id))): Quote? {
         if ((bot.attributes()[directRetryAt.attr][id] ?: 0L) > System.currentTimeMillis()) return null
-        return offers.asSequence().filter { it.quantity >= amount && it.unitPrice in 1..Int.MAX_VALUE.toLong() }
+        val exchange = BotExchangeBook.supply(bot, id, amount)
+        // Several offers count as one there, since one purchase takes them all.
+        val together = if (exchange.size < 2) null else
+            BotFoodDemand.Basket(id, exchange.sumOf { it.quantity }, exchange.last().price.toLong())
+        return (offers + listOfNotNull(together)).asSequence()
+            .filter { it.quantity >= amount && it.unitPrice in 1..Int.MAX_VALUE.toLong() }
             .minByOrNull { it.unitPrice }?.let { Quote(Item(id, amount), it.unitPrice, it.unitPrice * amount, true) }
     }
 
@@ -53,7 +60,8 @@ internal class BotSupplyPurchase(private val bot: Bot, private val handler: BotA
         if (OwnedRestock.beforeBuy(bot, item.id, item.amount, quote.unitPrice)) return
         if (quote.direct) {
             val owner = bot.scriptStack.current() ?: return
-            val visit = 90.seconds
+            // What is on sale at the desks is still there after a longer walk.
+            val visit = if (BotExchangeBook.onSale(bot, item.id, quote.unitPrice, 1) != null) 4.minutes else 90.seconds
             val deadline = System.currentTimeMillis() + visit.inWholeMilliseconds
             val trade = TradeBotScript.buySpecific(bot, item.id, target,
                 deadline, quotedUnitPrice = quote.unitPrice,

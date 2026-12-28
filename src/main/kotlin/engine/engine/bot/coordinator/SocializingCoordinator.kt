@@ -27,7 +27,7 @@ object SocializingCoordinator : ProgressiveCoordinator() {
     override val activity get() = BotActivity.SOCIALIZING
     override fun firstScript(bot: Bot): BotScript? = PartyRoomDonations.select(bot) ?: PartyRoomEntertainment.select(bot)
     override fun nextScript(bot: Bot): BotScript {
-        val destination = if (randBoolean()) SubZone.HOME else BotMarketplace.select(bot).activityZone
+        val destination = if (randBoolean()) SubZone.HOME else BotMarketplace.anywhere(bot).activityZone
         val minutes = if (bot.preferences.likesActivity(BotActivity.SOCIALIZING)) rand(10, 30) else rand(5, 15)
         val deadline = System.currentTimeMillis() + minutes * 60_000L
         if (bot.preferences.isScammer && rand(0.30 + bot.personality.confidence * 0.5)) {

@@ -29,8 +29,9 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * A short visit to the Grand Exchange: walk there, end the offers that are over or move to another price, collect what
- * is ready, take the goods out of the bank as notes, place the offers to sell and then those to buy, and leave. An offer
- * that takes the place of another is placed only once that one has ended and what it held is collected.
+ * is ready, take the goods out of the bank as notes, place the offers to sell and then those to buy, collect what has
+ * traded at once, and leave. An offer that takes the place of another is placed only once that one has ended and what it
+ * held is collected.
  *
  * What it buys is checked again at the desks: a want can be met, or the coins spent, on the way there.
  *
@@ -45,7 +46,8 @@ import kotlin.time.Duration.Companion.seconds
  * @author cbartram
  */
 class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.minutes,
-                             buys: List<Bid> = emptyList(), endings: List<Ending> = emptyList()) :
+                             buys: List<Bid> = emptyList(), endings: List<Ending> = emptyList(),
+                             private val atOnce: Boolean = false) :
     DynamicBotScript(bot) {
 
     /** What takes the place of an offer is only placed once that one has ended. */
@@ -69,6 +71,16 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
 
     /** Why the visit ended, for the log. */
     private var outcome = "it took too long"
+
+    /** The item that the visit offers for sale first, or -1 if it sells nothing. */
+    val firstSale: Int = lots.firstOrNull()?.itemId ?: -1
+
+    /** If the visit is going to offer an item for sale, for at least [least] coins each. */
+    fun sells(itemId: Int, least: Long = 0L): Boolean =
+        (pending + ending.mapNotNull { it.sale }).any { it.itemId == itemId && it.price >= least }
+
+    /** If the visit is going to offer to buy an item. */
+    fun buys(itemId: Int): Boolean = (bids + ending.mapNotNull { it.bid }).any { it.itemId == itemId }
 
     override suspend fun init(resumed: Boolean): Boolean {
         if (started == 0L) {
@@ -154,7 +166,10 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 }
             }
         }
-        if (buy()) outcome = DONE
+        if (!buy()) return
+        outcome = DONE
+        // Whoever wanted the other side of an offer was there already, so its coins or goods come along.
+        collect()
     }
 
     /**
@@ -201,17 +216,20 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 else -> ending.removeAt(0)
             }
         }
-        // What was just ended is ready once it is on the disk.
+        collect()
+        return true
+    }
+
+    /** Takes what the offers have ready to the bank, as soon as what has just happened is on the disk. */
+    private suspend fun collect() {
         repeat(COLLECT_TRIES) {
-            val waiting = handler.exchange.offers().any { it.readyItems > 0 || it.readyCoins > 0 }
-            if (!waiting) return true
+            if (handler.exchange.offers().none { it.readyItems > 0 || it.readyCoins > 0 }) return
             if (handler.exchange.hasReady()) {
                 handler.exchange.collect()
-                return true
+                return
             }
             delay(TICK)
         }
-        return true
     }
 
     /** What follows from an offer that was ended: the offer that takes its place, or that the item is left alone. */
@@ -316,7 +334,7 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
     /** Takes what changed on the way off the lots: less to spare, a full slot or an offer of the same item. */
     private fun cutToSpare() {
         // All that can be spared, and not only as much as there are slots, so that no lot that was taken out is lost.
-        val now = BotExchangeSelling.lots(bot, most = Int.MAX_VALUE).associateBy { it.itemId }
+        val now = BotExchangeSelling.lots(bot, most = Int.MAX_VALUE, atOnce = atOnce).associateBy { it.itemId }
         val kept = pending.mapNotNull { lot ->
             val spare = now[lot.itemId]
             if (spare == null) {
@@ -324,7 +342,8 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 BotExchangePricing.forget(bot, OfferType.SELL, lot.itemId)
             }
             spare ?: return@mapNotNull null
-            lot.copy(quantity = minOf(lot.quantity, spare.quantity))
+            // For what has to sell at once, those who buy it now say how many and for how much.
+            if (atOnce) spare else lot.copy(quantity = minOf(lot.quantity, spare.quantity))
         }
         pending.clear()
         pending.addAll(kept.take(BotExchangeSelling.freeSlots(bot)))
@@ -394,7 +413,7 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
     private companion object {
         const val DONE = "all done"
 
-        /** How many ticks the visit waits for an ended offer to be ready. */
+        /** How many ticks the visit waits for what an offer has ready. */
         const val COLLECT_TRIES = 10
         val TICK = 600.milliseconds
     }

@@ -1,6 +1,7 @@
 package game.bot.scripts.trading
 
 import api.bot.action.BotExchangeStock
+import api.bot.action.incomingAmount
 import engine.bot.coordinator.skill.OwnedRestock
 import api.bot.isRealBot
 import engine.controllers.Controllers.inWilderness
@@ -149,10 +150,15 @@ class TradeBotScript(bot: Bot,
                     if (quantity <= 0) null else BotPotionDemand.Basket(quote.item.id, family.doses(quote.item.id),
                         quantity, quote.price)
                 }
-            }.toList()
+            }.toList() + family.ids.flatMap { id ->
+                BotExchangeBook.supply(buyer, id).map {
+                    BotPotionDemand.Basket(id, family.doses(id), it.quantity, it.price.toLong())
+                }
+            }
 
         /**
-         * Reads at most thirty-two prepared native sellers for the bounded personal food decision.
+         * Reads at most thirty-two prepared native sellers for the bounded personal food decision, and what is on sale
+         * on the Grand Exchange, whose desks are part of the Varrock market.
          * Quotes reserve nothing; native stock, payment and both acceptance screens still revalidate.
          */
         internal fun carriedSupply(buyer: Bot, ids: Set<Int>, markets: Collection<BotMarketplace> =
@@ -175,7 +181,9 @@ class TradeBotScript(bot: Bot,
                             BotTradeManager.saleableAmount(seller.bot, quote.item.id).toLong()).toInt()
                         if (quantity <= 0) null else BotFoodDemand.Basket(quote.item.id, quantity, quote.price)
                     }
-                }.toList()
+                }.toList() + if (BotMarketplace.VARROCK !in markets) emptyList() else ids.flatMap { id ->
+                    BotExchangeBook.supply(buyer, id).map { BotFoodDemand.Basket(id, it.quantity, it.price.toLong()) }
+                }
 
         /**
          * Previews one nearby player-sale visit using only coins already carried. The marketplace activates only
@@ -293,7 +301,7 @@ class TradeBotScript(bot: Bot,
         }
 
         /**
-         * Creates a single-item buying session only when a prepared seller has an affordable match.
+         * Creates a single-item buying session only when a prepared seller or the Grand Exchange has an affordable match.
          * The target is total owned stock, not an additional quantity. Normal negotiation revalidates
          * stock and payment after travel; no items or money are reserved by this scan.
          * An optional absolute deadline also bounds suspending negotiations for a temporary supply visit.
@@ -325,9 +333,18 @@ class TradeBotScript(bot: Bot,
                 BotTradeManager.computeBudgetedCoinOffer(bot, BotTradePurpose.BUY, id,
                     maximumCoins ?: Int.MAX_VALUE)?.item?.amount?.toLong() ?: 0L
             }
-            fun create(market: BotMarketplace) = TradeBotScript(bot, BotTradePurpose.BUY, market, 10.minutes,
-                purchaseTarget = Item(id, target), purchasePrice = price, purchaseDeadline = deadlineMillis,
+            fun create(market: BotMarketplace, most: Long = price) = TradeBotScript(bot, BotTradePurpose.BUY, market,
+                10.minutes, purchaseTarget = Item(id, target), purchasePrice = most, purchaseDeadline = deadlineMillis,
                 tripPurchase = tripPurchase, fundedRune = fundedRune, maximumPurchaseCoins = maximumCoins)
+            if (nearby == null || nearby == BotMarketplace.VARROCK) {
+                val asked = BotExchangeBook.supply(bot, id, (target - bot.totalItemAmount(id)).coerceAtLeast(1))
+                if (asked.isNotEmpty()) {
+                    // A price that a plan or a quote has set stays. Otherwise the bot pays what is asked there.
+                    val most = if (quoted != null || limit != null) price else maxOf(price, asked.last().price.toLong())
+                    val script = create(BotMarketplace.VARROCK, most)
+                    if (script.deskPurchase() != null) return script
+                }
+            }
             for (market in if (nearby == null) BotMarketplace.entries else listOf(nearby)) {
                 val traders = market.tradingSessions()
                 if (traders.isEmpty()) continue
@@ -407,6 +424,9 @@ class TradeBotScript(bot: Bot,
 
     internal var remainingPurchaseCoins = maximumPurchaseCoins
         private set
+
+    /** Whether a targeted purchase has bought what it could at the desks of the Grand Exchange. */
+    private var deskVisited = false
 
     /** Whether banking and marketplace travel have finished and requests may be processed. */
     private var prepared = false
@@ -701,6 +721,19 @@ class TradeBotScript(bot: Bot,
             endSession("Specific purchase deadline expired.")
             return false
         }
+        if (!deskVisited && deskPurchase() != null) {
+            BotSocialInteractions.cancel(bot)
+            BotConversations.cancel(bot)
+            buyAtDesk()
+            // What the desks did not have is bought by hand from those who stand around them. What was bought there and is
+            // not collected yet comes to the next bank.
+            val missing = specificDemand().singleOrNull()?.item ?: return false
+            if (bot.incomingAmount(missing.id) >= missing.amount) return false
+            if (purchaseExpired()) {
+                endSession("Specific purchase deadline expired.")
+                return false
+            }
+        }
         partnerSearch = null
         BotSocialInteractions.cancel(bot)
         BotConversations.cancel(bot)
@@ -734,6 +767,44 @@ class TradeBotScript(bot: Bot,
         // Zoned scripts skip initial banking on resume; explicitly prepare again in that case.
         if (resumed) bankToPrepare("setting up again after resuming") else cancelBankTrip()
         return true
+    }
+
+    /** How many a targeted purchase buys at the desks, for how much each at most and for how much in all. */
+    private class DeskPurchase(val quantity: Int, val limit: Long, val coins: Long)
+
+    /**
+     * What a targeted purchase would buy at the desks of the Grand Exchange now, or `null` when nothing there suits it or
+     * when it goes to another market.
+     */
+    private fun deskPurchase(): DeskPurchase? {
+        val target = purchaseTarget ?: return null
+        if (!buying || marketplace != BotMarketplace.VARROCK || reactivePlayer != null || fundedRune != null) return null
+        val wanted = specificDemand().singleOrNull() ?: return null
+        val coins = BotTradeManager.computeBudgetedCoinOffer(bot, purpose, target.id,
+            remainingPurchaseCoins ?: Int.MAX_VALUE)?.item?.amount?.toLong() ?: return null
+        val quantity = target.amount - bot.totalItemAmount(target.id)
+        val limit = minOf(wanted.price, coins)
+        return if (BotExchangeBook.onSale(bot, target.id, limit, quantity) == null ||
+            !BotExchangePurchase(bot, handler).canPlace()) null else DeskPurchase(quantity, limit, coins)
+    }
+
+    /**
+     * Buys what the desks have before looking for somebody who sells by hand, which costs a bot far more time.
+     */
+    private suspend fun buyAtDesk() {
+        val target = purchaseTarget ?: return
+        val purchase = deskPurchase() ?: return
+        val left = if (purchaseDeadline > 0L) purchaseDeadline - System.currentTimeMillis()
+            else duration.inWholeMilliseconds
+        if (left < 1L) return
+        val desk = BotExchangePurchase(bot, handler)
+        try {
+            withTimeoutOrNull(left) { desk.buy(target.id, purchase.quantity, purchase.limit, purchase.coins) }
+            deskVisited = true
+        } finally {
+            // Also when the bot was called away in the middle of it, since the coins are gone then too.
+            remainingPurchaseCoins = remainingPurchaseCoins?.let { (it - desk.paid).coerceAtLeast(0L).toInt() }
+        }
     }
 
     override suspend fun equipment(): BotGearLocator? = null

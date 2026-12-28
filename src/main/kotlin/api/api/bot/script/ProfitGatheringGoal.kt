@@ -2,15 +2,14 @@ package api.bot.script
 
 import api.bot.action.trading.ProfitGatheringDemand
 import api.bot.action.trading.BotMarketCooldown
-import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
 import api.bot.action.trading.BotTradePurpose
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.GatheringLiquidity
 import api.bot.action.trading.NativeOutputDemand
+import engine.bot.coordinator.MerchantingCoordinator
 import game.bot.scripts.trading.NativeProductionSaleScript
-import game.bot.scripts.trading.TradeBotScript
 import game.bot.scripts.skills.CraftRuneBotScript.Companion.PURE_ESSENCE
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -154,8 +153,7 @@ class ProfitGatheringGoal(val identity: String, val itemId: Int, val outputs: Se
         val quote = BotTradeManager.computeTargetedSaleItem(bot, BotTradePrice.computePriceStrategy(bot), itemId)
             ?: return
         if (quote.totalPrice().toLong() < BotTradeManager.MINIMUM_OFFER_VALUE) return
-        bot.scriptStack.softPushHead(TradeBotScript(bot, BotTradePurpose.SELL,
-            BotMarketplace.select(bot), saleTarget = itemId))
+        bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, itemId))
     }
 
     private fun gathered(bot: Bot): Int =

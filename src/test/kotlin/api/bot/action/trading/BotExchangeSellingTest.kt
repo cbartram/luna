@@ -196,9 +196,9 @@ internal class BotExchangeSellingTest {
         }
         val hurried = (1..40).map { BotExchangeSelling.askingPrice(bot(name = "poor$it", guide = 1_000L), LOGS) }
 
-        assertTrue(funded.all { it in 900..1_100 }, "$funded")
+        assertTrue(funded.all { it in 1_000..1_100 }, "$funded")
         assertTrue(funded.toSet().size > 5, "$funded")
-        assertTrue(hurried.all { it in 900..950 }, "$hurried")
+        assertTrue(hurried.all { it in 950..1_000 }, "$hurried")
     }
 
     @Test

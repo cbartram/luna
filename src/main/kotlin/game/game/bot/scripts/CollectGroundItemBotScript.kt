@@ -1,10 +1,10 @@
 package game.bot.scripts
 
+import engine.bot.coordinator.MerchantingCoordinator
 import io.luna.game.model.mob.bot.memory.BotPlacesMemory
 import api.bot.script.TargetingZonedBotScript
 import api.bot.script.ZonedBotScript.Companion.ZonedBotScriptData
 import api.bot.action.trading.BotMarketCooldown
-import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
 import api.bot.action.trading.BotTradePurpose
@@ -20,7 +20,6 @@ import io.luna.game.model.Position
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.item.GroundItem
 import io.luna.game.model.mob.bot.Bot
-import game.bot.scripts.trading.TradeBotScript
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -242,8 +241,7 @@ class CollectGroundItemBotScript(
         val itemId = stockTargets.keys.singleOrNull() ?: return
         val quote = BotTradeManager.computeTargetedSaleItem(bot, BotTradePrice.computePriceStrategy(bot), itemId)
         if (quote != null && quote.totalPrice().toLong() >= BotTradeManager.MINIMUM_OFFER_VALUE) {
-            bot.scriptStack.softPushHead(TradeBotScript(bot, BotTradePurpose.SELL,
-                BotMarketplace.select(bot), saleTarget = itemId))
+            bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, itemId))
         }
     }
 

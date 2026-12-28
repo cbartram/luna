@@ -2,7 +2,6 @@ package game.bot.scripts
 
 import api.bot.action.trading.BotMarketCooldown
 import api.bot.action.trading.BotMarketExperience
-import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
@@ -15,8 +14,8 @@ import api.bot.script.ProductionSaleGuard
 import api.predef.ext.get
 import api.predef.ext.totalItemAmount
 import com.google.gson.JsonObject
+import engine.bot.coordinator.MerchantingCoordinator
 import engine.controllers.Controllers.inWilderness
-import game.bot.scripts.trading.TradeBotScript
 import io.luna.game.model.EntityState
 import io.luna.game.model.item.shop.Currency
 import io.luna.game.model.item.shop.Shop
@@ -309,8 +308,7 @@ class VialWaterProfitBotScript private constructor(
         val quote = BotTradeManager.computeTargetedSaleItem(bot,
             BotTradePrice.computePriceStrategy(bot), WATER_VIAL) ?: return
         if (quote.price < minimumSalePrice || quote.totalPrice().toLong() < BotTradeManager.MINIMUM_OFFER_VALUE) return
-        bot.scriptStack.softPushHead(TradeBotScript(bot, BotTradePurpose.SELL,
-            BotMarketplace.select(bot), saleTarget = WATER_VIAL))
+        bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, WATER_VIAL, least = minimumSalePrice))
     }
 
     override fun snapshot() = VialProfitData().also {

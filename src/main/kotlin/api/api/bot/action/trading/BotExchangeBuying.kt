@@ -41,9 +41,11 @@ import kotlin.math.roundToLong
  *   offer.
  * * A bot does not offer less than the lowest price that the steps of a seller lead to, which is under what a shop asks
  *   where that is little, see [BotExchangePricing].
- * * A bot can not see what others offer. An offer that nothing was sold to for a while moves up a step at its next visit,
- *   up to the shop, making it or [BotExchangePricing.LIMIT] percent above the guide price. Nobody sells the item when it
- *   got nothing there either. The bot then ends the offer and leaves the item alone for [GIVEN_UP_MILLIS].
+ * * A bot pays what somebody asks who sells the item already, when that is not much more than it would bid, see
+ *   [BotExchangeBook]. What it needs right now it only offers for when it is on sale there.
+ * * An offer that nothing was sold to for a while moves up a step at its next visit, up to the shop, making it or
+ *   [BotExchangePricing.LIMIT] percent above the guide price. Nobody sells the item when it got nothing there either. The
+ *   bot then ends the offer and leaves the item alone for [GIVEN_UP_MILLIS].
  * * A bot wants many pieces of equipment that nobody sells. Those that nobody has traded lately take at most
  *   [QUIET_SLOTS] slots, so that the other slots and coins are left for supplies.
  * * At most the part `exchange.bot_buy_share` of the coins of a bot are in its buy offers. The reserve of
@@ -160,7 +162,8 @@ object BotExchangeBuying {
             if (id == COINS || id in except || !ItemExchangeDefinition.canTrade(id) ||
                 standing.any { it.itemId == id }) continue
             val want = kindOf(bot, id, now)
-            if (want.shortLived && wanted.priority == WantedItemPriority.URGENT) {
+            val neededNow = want.shortLived && wanted.priority == WantedItemPriority.URGENT
+            if (neededNow && BotExchangeBook.supply(bot, id, 1).isEmpty()) {
                 bot.log("Grand Exchange: ${name(id)} for ${want.label} is needed now, so it is not offered for.")
                 continue
             }
@@ -197,14 +200,19 @@ object BotExchangeBuying {
                     continue
                 }
             }
-            val price = biddingPrice(bot, id, guide, shop, making, urgent, lasting)
+            val first = biddingPrice(bot, id, guide, shop, making, urgent, lasting)
+            val price = BotExchangeBook.bidMeeting(bot, id, guide, first, ceiling(guide, shop, making, lasting),
+                minOf(wantedNow.toLong(), coins / first).toInt()) ?: first
             // No seller asks less than the steps of a sale lead to.
             if (price < minOf(BotExchangePricing.lowest(guide), shop?.let(BotExchangePricing::below) ?: Long.MAX_VALUE)) {
                 bot.log("Grand Exchange: not offering for ${name(id)}, a shop or making it costs too little for an " +
                     "offer of $price, and sellers do not go so low.")
                 continue
             }
-            val quantity = minOf(wantedNow.toLong(), coins / price).toInt()
+            val payable = minOf(wantedNow.toLong(), coins / price).toInt()
+            // An offer for the rest would come too late.
+            val quantity = if (!neededNow) payable else
+                BotExchangeBook.onSale(bot, id, price.toLong(), payable)?.quantity ?: 0
             if (quantity < 1 || quantity.toLong() * price < minimum) continue
             bids += Bid(id, quantity, price, want, key, target, owned, guide, shop, making)
             coins -= quantity.toLong() * price
@@ -216,14 +224,16 @@ object BotExchangeBuying {
 
     /**
      * What a bot offers for one of an item: a little off the guide price, see [BotExchangePricing.firstBidPercent], or
-     * where the last step of its offer led to, and never more than [ceiling]. Nothing of the order book is read.
+     * where the last step of its offer led to, and never more than [ceiling]. What others offer is not looked at here, see
+     * [BotExchangeBook] for that.
      */
     fun biddingPrice(bot: Bot, itemId: Int, guide: Long = bot.world.economy.peekPrice(itemId), shop: Long? = null,
                      making: Long? = null, urgent: Boolean = false, lasting: Boolean = true): Int {
         if (guide < 1) return 0
         val percent = BotExchangePricing.rememberedPercent(bot, OfferType.BUY, itemId)
             ?: BotExchangePricing.firstBidPercent(bot, itemId, urgent)
-        return minOf(BotExchangePricing.at(guide, percent), ceiling(guide, shop, making, lasting))
+        return minOf(BotExchangePricing.within(bot, itemId, guide, BotExchangePricing.at(guide, percent)),
+            ceiling(guide, shop, making, lasting))
             .coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
     }
 
@@ -334,25 +344,34 @@ object BotExchangeBuying {
                 if (gone != null) {
                     return@mapNotNull Ending(offer.id, offer.itemId, gone, record.want == Want.GEAR)
                 }
-                if (!BotExchangePricing.due(bot, offer, time)) return@mapNotNull null
-                raised(bot, offer, record, time)
+                val guide = bot.world.economy.peekPrice(offer.itemId)
+                if (guide < 1) return@mapNotNull null
+                val due = BotExchangePricing.due(bot, offer, time)
+                // Working out what the bot pays at most takes a while, so it is only done when there is a reason to.
+                val met = BotExchangeBook.bidMeeting(bot, offer.itemId, guide, offer.price, Long.MAX_VALUE,
+                    offer.remaining)
+                if (due || met != null) raised(bot, offer, record, time, guide, due) else null
             }
     }
 
-    /** The next step of a buy offer that is due for one: a higher price, or its end when it pays the most already. */
-    private fun raised(bot: Bot, offer: ExchangeOffer, record: Record, time: Long): Ending? {
+    /**
+     * The higher price of a buy offer: what somebody asks who sells the item now, or the next step of one that is [due].
+     * One that is due and pays the most already ends.
+     */
+    private fun raised(bot: Bot, offer: ExchangeOffer, record: Record, time: Long, guide: Long, due: Boolean): Ending? {
         val id = offer.itemId
-        val guide = bot.world.economy.peekPrice(id)
-        if (guide < 1) return null
         val minutes = (time - BotExchangePricing.movedAt(bot, offer, time)) / 60_000
         val shop = shopPrice(bot, id, offer.remaining)
         val most = if (record.want == Want.STOCK) BotExchangeMerchant.ceiling(bot, id, guide, shop)
-            else ceiling(guide, shop, makingCost(bot, id), !record.want.shortLived)
+            else minOf(ceiling(guide, shop, makingCost(bot, id), !record.want.shortLived),
+                BotExchangePricing.highest(bot, id, guide))
+        val met = BotExchangeBook.bidMeeting(bot, id, guide, offer.price, most, offer.remaining)
+        if (met == null && !due) return null
         if (offer.price >= most) {
             return Ending(offer.id, id, "nobody has sold it any for $minutes minutes, and $most coins is the most " +
                 "it pays (guide $guide)", true)
         }
-        val price = minOf(most, offer.price + BotExchangePricing.step(bot, id, guide))
+        val price = met ?: minOf(most, offer.price + BotExchangePricing.step(bot, id, guide))
             .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         // At a higher price a merchant may only afford to have fewer of them.
         val quantity = if (record.want != Want.STOCK) offer.remaining else
@@ -362,7 +381,9 @@ object BotExchangeBuying {
         }
         val owned = bot.totalItemAmount(id)
         val bid = Bid(id, quantity, price, record.want, record.key, record.target, owned, guide, null, null)
-        return Ending(offer.id, id, "nobody has sold it any for $minutes minutes (guide $guide)", false, bid = bid)
+        val why = if (met != null) "somebody sells it for $met coins now (guide $guide)"
+            else "nobody has sold it any for $minutes minutes (guide $guide)"
+        return Ending(offer.id, id, why, false, bid = bid)
     }
 
     /** Remembers the want of an offer, before it is asked for. */
