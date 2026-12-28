@@ -240,7 +240,8 @@ class CollectionLogTest {
     @Test fun theOverviewCountsEveryItemOnce() {
         val player = human()
         CollectionLog.received(player, CountedBoss.DAGANNOTH_REX, Item(6739))
-        val all = CollectionLog.PAGES.values.flatMap { it.items }.toSet()
+        val all = (CollectionLog.PAGES.values.flatMap { it.items } +
+                CollectionLog.TRAIL_PAGES.flatMap { it.items }).toSet()
         val lines = shown(player)
         assertTrue("Items found: @dre@1/${all.size}" in lines, lines.toString())
         // The dragon axe is found for all three kings.
