@@ -62,8 +62,9 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                            move = CrossingMove.CRAWL),
 
     // TODO Once Beneath Cursed Sands is added, Menaphos and the way to the Necropolis need it.
-    MENAPHOS_GATES(setOf(44049), (2784..2785).map { Lane(Position(3184, it), Position(3186, it)) } +
-        (3243..3244).map { Lane(Position(it, 2812), Position(it, 2810)) }),
+    MENAPHOS_GATES(setOf(44049, 20341), (2784..2785).map { Lane(Position(3184, it), Position(3186, it)) } +
+        (3243..3244).map { Lane(Position(it, 2812), Position(it, 2810)) } +
+        (2784..2785).map { Lane(Position(3264, it), Position(3266, it)) }),
     NECROPOLIS_RUBBLE(setOf(44003), listOf(Lane(Position(3347, 2759), Position(3349, 2759))),
                       move = CrossingMove.RUBBLE),
 

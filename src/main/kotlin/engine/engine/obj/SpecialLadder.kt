@@ -115,6 +115,20 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     HAUNTED_MINE_UP_7(ladder = Position(2789, 4486), destination = Position(2725, 4486)),
     HAUNTED_MINE_UP_8(ladder = Position(2796, 4529), destination = Position(2732, 4529)),
 
+    // The temple of Sophanem. The tiles west of one ladder and east of the other are walled off upstairs.
+    SOPHANEM_TEMPLE_WEST_STAIR_UP(ladder = Position(3278, 2768), destination = Position(3279, 2768, 1)),
+    SOPHANEM_TEMPLE_WEST_STAIR_DOWN(ladder = Position(3278, 2768, 1), destination = Position(3279, 2768)),
+    SOPHANEM_TEMPLE_EAST_STAIR_UP(ladder = Position(3284, 2768), destination = Position(3283, 2768, 1)),
+    SOPHANEM_TEMPLE_EAST_STAIR_DOWN(ladder = Position(3284, 2768, 1), destination = Position(3283, 2768)),
+
+    // The towers of Sophanem, whose ladders pass a floor without a ladder of its own.
+    SOPHANEM_TEMPLE_WEST_UP(ladder = Position(3279, 2771, 1), destination = Position(3279, 2771, 3)),
+    SOPHANEM_TEMPLE_WEST_DOWN(ladder = Position(3279, 2771, 3), destination = Position(3279, 2771, 1)),
+    SOPHANEM_TEMPLE_EAST_UP(ladder = Position(3283, 2771, 1), destination = Position(3283, 2771, 3)),
+    SOPHANEM_TEMPLE_EAST_DOWN(ladder = Position(3283, 2771, 3), destination = Position(3283, 2771, 1)),
+    SOPHANEM_TEMPLE_OF_LESSER_GODS_UP(ladder = Position(3308, 2803, 0), destination = Position(3308, 2803, 2)),
+    SOPHANEM_TEMPLE_OF_LESSER_GODS_DOWN(ladder = Position(3308, 2803, 2), destination = Position(3308, 2803, 0)),
+
     // Jaldraocht Pyramid (Desert Treasure), from the top down to the altar room.
     JALDRAOCHT_PYRAMID_DOWN_1(ladder = Position(3233, 2897), destination = Position(2913, 4953, 3)),
     JALDRAOCHT_PYRAMID_UP_1(ladder = Position(2913, 4953, 3), destination = Position(3233, 2897)),

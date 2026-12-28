@@ -176,8 +176,8 @@ object QuestDoors {
         6238 to 6238, 6240 to 6240,
         // TODO Forgettable Tale of a Drunken Dwarf: the metal gate.
         6451 to 6451, 6452 to 6452,
-        // TODO Icthlarin's Little Helper: Sophanem's gate and the pyramid doorway.
-        6615 to 6616, 6643 to 6643,
+        // TODO Icthlarin's Little Helper: the pyramid doorway.
+        6643 to 6643,
         // TODO Zogre Flesh Eaters: the ogre tomb.
         6871 to 6873, 6872 to 6874,
         // TODO Rum Deal: the brewery gate.
