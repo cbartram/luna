@@ -1,0 +1,12 @@
+/*
+  The drops of the guards of the desert mining camp (#120), from the Old School RuneScape wiki.
+ */
+[
+  {
+    "old_school_ids": [4660, 4661, 4662, 4664, 4665], // Guard
+    "name": "Guard",
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Bones
+    ]
+  }
+]

@@ -1,0 +1,185 @@
+[
+  // The desert mining camp (#120), at the positions of the Old School NPC list of mejrs/data_osrs.
+  // Guard
+  {
+    "old_school_id": 4661,
+    "position": {
+      "x": 3276,
+      "y": 3026,
+      "z": 0
+    },
+    "wander": {
+      "radius": 1,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4660,
+    "position": {
+      "x": 3277,
+      "y": 3030,
+      "z": 0
+    },
+    "wander": {
+      "radius": 1,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4660,
+    "position": {
+      "x": 3280,
+      "y": 3026,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4665,
+    "position": {
+      "x": 3287,
+      "y": 3030,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4661,
+    "position": {
+      "x": 3288,
+      "y": 3018,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4664,
+    "position": {
+      "x": 3291,
+      "y": 3035,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4661,
+    "position": {
+      "x": 3296,
+      "y": 3018,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4660,
+    "position": {
+      "x": 3296,
+      "y": 3026,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4662,
+    "position": {
+      "x": 3301,
+      "y": 3022,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4661,
+    "position": {
+      "x": 3302,
+      "y": 3032,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4660,
+    "position": {
+      "x": 3303,
+      "y": 3035,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Guard
+  {
+    "old_school_id": 4665,
+    "position": {
+      "x": 3286,
+      "y": 3036,
+      "z": 1
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Female slave (id 824)
+  {
+    "id": 824,
+    "position": {
+      "x": 3285,
+      "y": 3016,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Female slave (id 824)
+  {
+    "id": 824,
+    "position": {
+      "x": 3292,
+      "y": 3016,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  }
+]

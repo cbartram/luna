@@ -1,0 +1,111 @@
+/*
+  The guards of the desert mining camp (#120), with the levels, the maximum hit, the bonuses and the respawn time of the
+  Old School RuneScape wiki and the animations and sounds of the 377 Mercenary (828).
+ */
+[
+  {
+    "old_school_id": 4660, // Guard
+    "movement": {"max_range": 3, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 60,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 390,
+    "defence_animation": 388,
+    "death_animation": 836,
+    "attack_sound": 396,
+    "death_sound": 70,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [32, 32, 39, 1, 1],
+    "bonuses": [17, 15, 19, -3, 19, 14]
+  },
+  {
+    "old_school_id": 4661, // Guard
+    "movement": {"max_range": 3, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 60,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 390,
+    "defence_animation": 388,
+    "death_animation": 836,
+    "attack_sound": 396,
+    "death_sound": 70,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [32, 32, 39, 1, 1],
+    "bonuses": [17, 15, 19, -3, 19, 14]
+  },
+  {
+    "old_school_id": 4662, // Guard
+    "movement": {"max_range": 3, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 60,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 390,
+    "defence_animation": 388,
+    "death_animation": 836,
+    "attack_sound": 396,
+    "death_sound": 70,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [32, 32, 39, 1, 1],
+    "bonuses": [17, 15, 19, -3, 19, 14]
+  },
+  {
+    "old_school_id": 4664, // Guard
+    "movement": {"max_range": 3, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 60,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 390,
+    "defence_animation": 388,
+    "death_animation": 836,
+    "attack_sound": 396,
+    "death_sound": 70,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [32, 32, 39, 1, 1],
+    "bonuses": [17, 15, 19, -3, 19, 14]
+  },
+  {
+    "old_school_id": 4665, // Guard
+    "movement": {"max_range": 3, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 60,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 390,
+    "defence_animation": 388,
+    "death_animation": 836,
+    "attack_sound": 396,
+    "death_sound": 70,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [32, 32, 39, 1, 1],
+    "bonuses": [17, 15, 19, -3, 19, 14]
+  }
+]

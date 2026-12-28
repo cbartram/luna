@@ -123757,44 +123757,6 @@
       "frequency": "NORMAL"
     }
   },
-  // Mercenary (id 829) x2
-  {
-    "id": 829,
-    "position": {
-      "x": 3276,
-      "y": 3026,
-      "z": 0
-    },
-    "wander": {
-      "radius": 1,
-      "frequency": "NORMAL"
-    }
-  },
-  {
-    "id": 829,
-    "position": {
-      "x": 3277,
-      "y": 3030,
-      "z": 0
-    },
-    "wander": {
-      "radius": 1,
-      "frequency": "NORMAL"
-    }
-  },
-  // Rowdy Guard (id 842)
-  {
-    "id": 842,
-    "position": {
-      "x": 3280,
-      "y": 3026,
-      "z": 0
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
   // Ugthanki (id 840)
   {
     "id": 840,
@@ -123847,19 +123809,6 @@
       "frequency": "NORMAL"
     }
   },
-  // Rowdy Guard (id 842)
-  {
-    "id": 842,
-    "position": {
-      "x": 3287,
-      "y": 3030,
-      "z": 0
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
   // Desert Wolf (id 839) x2
   {
     "id": 839,
@@ -123885,63 +123834,12 @@
       "frequency": "NORMAL"
     }
   },
-  // Mercenary (id 828) x2
-  {
-    "id": 828,
-    "position": {
-      "x": 3288,
-      "y": 3018,
-      "z": 0
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
-  {
-    "id": 828,
-    "position": {
-      "x": 3291,
-      "y": 3035,
-      "z": 0
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
   // Male slave (id 825)
   {
     "id": 825,
     "position": {
-      "x": 3293,
+      "x": 3294,
       "y": 3016,
-      "z": 0
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
-  // Mercenary (id 828)
-  {
-    "id": 828,
-    "position": {
-      "x": 3296,
-      "y": 3018,
-      "z": 0
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
-  // Rowdy Guard (id 842)
-  {
-    "id": 842,
-    "position": {
-      "x": 3296,
-      "y": 3026,
       "z": 0
     },
     "wander": {
@@ -123962,24 +123860,11 @@
       "frequency": "NORMAL"
     }
   },
-  // Mercenary (id 828)
-  {
-    "id": 828,
-    "position": {
-      "x": 3301,
-      "y": 3022,
-      "z": 0
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
   // Male slave (id 825) x2
   {
     "id": 825,
     "position": {
-      "x": 3302,
+      "x": 3303,
       "y": 3016,
       "z": 0
     },
@@ -124004,8 +123889,8 @@
   {
     "id": 824,
     "position": {
-      "x": 3303,
-      "y": 3023,
+      "x": 3304,
+      "y": 3022,
       "z": 0
     },
     "wander": {
@@ -124013,25 +123898,12 @@
       "frequency": "NORMAL"
     }
   },
-  // Male slave (id 825)
+  // Escaping slave (id 826)
   {
-    "id": 825,
+    "id": 826,
     "position": {
       "x": 3303,
       "y": 3025,
-      "z": 0
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
-  // Mercenary (id 828)
-  {
-    "id": 828,
-    "position": {
-      "x": 3303,
-      "y": 3035,
       "z": 0
     },
     "wander": {
@@ -124223,24 +124095,11 @@
       "frequency": "NORMAL"
     }
   },
-  // Mercenary (id 828)
-  {
-    "id": 828,
-    "position": {
-      "x": 3286,
-      "y": 3036,
-      "z": 1
-    },
-    "wander": {
-      "radius": 3,
-      "frequency": "NORMAL"
-    }
-  },
   // Captain Siad (id 831)
   {
     "id": 831,
     "position": {
-      "x": 3291,
+      "x": 3290,
       "y": 3032,
       "z": 1
     },
