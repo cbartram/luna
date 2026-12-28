@@ -1,0 +1,8 @@
+// Broken Handz and his badgers on the island of fairy ring DLR, at the positions of the Old School NPC list of
+// mejrs/data_osrs.
+[
+  {"old_school_id": 2041, "position": {"x": 2221, "y": 3092, "z": 0}},
+  {"old_school_id": 2126, "position": {"x": 2210, "y": 3097, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"old_school_id": 2125, "position": {"x": 2214, "y": 3097, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"old_school_id": 2126, "position": {"x": 2215, "y": 3096, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}
+]
