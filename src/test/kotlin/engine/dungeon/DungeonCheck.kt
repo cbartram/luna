@@ -205,7 +205,7 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
                     }
                 }
             } else if (names.any { it.startsWith("Climb") || it.endsWith("-floor") } &&
-                name.contains("stair", true)) {
+                name in StairDestination.NAMES) {
                 if (names.any { !it.equals("Climb-down", true) }) {
                     found += StairDestination.destination(obj, from, true)
                 }
@@ -237,7 +237,7 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
         val name = obj.def().name.orEmpty()
         val names = options(obj).map { it.second }
         return Entrance.BY_ID[obj.id] == null && (name.equals("Ladder", true) && names.any { it in LADDER } ||
-                name.contains("stair", true) && names.any { it.startsWith("Climb") })
+                name in StairDestination.NAMES && names.any { it.startsWith("Climb") })
     }
 
     private class Flood(val tiles: Set<Position>, val used: Set<GameObject>)

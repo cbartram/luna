@@ -202,6 +202,17 @@ enum class AgilityShortcut(val level: Int,
                      freeFrom = setOf(Position(3426, 3478), Position(3424, 3476)),
                      crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) }),
 
+    TAVERLEY_ROCKS(70, 0.0, listOf(ImportedObjects.number(154) to Position(2887, 9823, 1),
+                                   ImportedObjects.number(14106) to Position(2887, 9823, 2)),
+                   listOf(Position(2886, 9823), Position(2888, 9823, 1)),
+                   crossing = { plr, from, to, _ ->
+        if (to.z > from.z) ShortcutMoves.jumpUpWall(plr, from, to) else ShortcutMoves.jumpDownWall(plr, from, to)
+    }),
+
+    TAVERLEY_RAILING(63, 0.0, listOf(ImportedObjects.number(28849) to Position(2935, 9810)),
+                     listOf(Position(2935, 9810), Position(2936, 9810)),
+                     crossing = { plr, _, to, _ -> ShortcutMoves.squeezeThroughFence(plr, to) }),
+
     PATERDOMUS_BRIDGE_RAILING(65, 0.0, listOf(9334 to Position(3424, 3476)),
                               listOf(Position(3424, 3476), Position(3423, 3476)),
                               freeFrom = setOf(Position(3424, 3476)),

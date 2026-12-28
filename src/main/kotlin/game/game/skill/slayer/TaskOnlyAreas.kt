@@ -40,6 +40,9 @@ object TaskOnlyAreas {
     val PLACES: List<Place> = listOf(
         // Stronghold Slayer Cave
         Place("Nieve", SimpleBoxArea.of(2368, 9728, 2495, 9855), FIRE_GIANT, HELLHOUND, BLOODVELD, ABERRANT_SPECTRE),
+        // Upper level of the Taverley Dungeon, its black dragons in the west and its blue dragons in the east
+        Place("Slieve", SimpleBoxArea.of(2752, 9792, 2880, 9855, 1), BLACK_DRAGON),
+        Place("Eve", SimpleBoxArea.of(2886, 9792, 2979, 9855, 1), BLUE_DRAGON),
     )
 
     /**
