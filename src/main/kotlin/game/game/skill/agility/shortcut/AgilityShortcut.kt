@@ -274,7 +274,13 @@ enum class AgilityShortcut(val level: Int,
     // plane above the ground that players walk on.
     LAVA_DRAGON_STONE(74, 0.0, listOf(ImportedObjects.number(14918) to Position(3201, 3808, 1)),
                       listOf(Position(3201, 3807), Position(3201, 3810)), reach = ShortcutMoves.ACROSS_WATER,
-                      crossing = { plr, _, to, stone -> ShortcutMoves.leapOverStone(plr, to, Position(3201, 3808)) });
+                      crossing = { plr, _, to, stone -> ShortcutMoves.leapOverStone(plr, to, Position(3201, 3808)) }),
+
+    // The rocks south of the hole down to Elvarg's lair, between the hole and the south west of Crandor.
+    CRANDOR_ROCKS(84, 0.0, listOf(ImportedObjects.number(53234) to Position(2832, 3248),
+                                  ImportedObjects.number(53236) to Position(2832, 3251)),
+                  listOf(Position(2832, 3247), Position(2832, 3252)),
+                  crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) });
 
     companion object {
 

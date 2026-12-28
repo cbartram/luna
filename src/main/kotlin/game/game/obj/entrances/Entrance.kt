@@ -54,7 +54,7 @@ enum class Entrance(val id: Int,
 
     // Crandor, the hole down into Elvarg's lair and the rope back up (Dragon Slayer).
     CRANDOR_DOWN(id = 2609, landing = tile(2833, 9658)),
-    CRANDOR_UP(id = 2610, landing = tile(2833, 3257)),
+    CRANDOR_UP(id = 2610, landing = tile(2833, 3254)),
 
     // Fremennik Slayer Dungeon.
     FREMENNIK_SLAYER_DUNGEON_IN(id = 4499, landing = tile(2808, 10002)),
