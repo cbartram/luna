@@ -6,6 +6,7 @@ import api.bot.social.BotWildernessLures
 import api.combat.CombatHandler.displayCombatOverlay
 import engine.controllers.Controllers.inMultiArea
 import game.bot.scripts.combat.PkBotScript
+import game.skill.slayer.TaskOnlyAreas
 import io.luna.game.model.area.Area
 import engine.combat.status.hooks.ImmobilizedStatusEffect
 import engine.combat.prayer.CombatPrayer
@@ -173,7 +174,7 @@ object CombatSpellHandler {
             it !== attacker && it !== victim && it.isAlive && area.contains(it) && it.inMultiArea() &&
                     it.combat.isAttackable && attacker.combat.checkMultiCombat(it) &&
                     CombatRestriction.permits(attacker, it) &&
-                    (attacker !is Player || attacker.controllers.checkCombat(it))
+                    (attacker !is Player || attacker.controllers.checkCombat(it) && TaskOnlyAreas.permits(attacker, it))
         }.filterNot {
             it is Player && (clanSession?.protectsClanSplash(it) == true ||
                 attacker.isRealBot() && (BotCombatActionHandler.isRuneRunner(it) ||
