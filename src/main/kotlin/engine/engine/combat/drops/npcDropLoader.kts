@@ -3,6 +3,7 @@ package engine.combat.drops
 import api.drops.DropMultipliers
 import api.drops.DropTableHandler
 import api.drops.GenericDropTables
+import api.drops.dsl.MergedDropTableReceiver
 import api.predef.*
 import api.predef.ext.*
 import com.google.common.collect.ArrayListMultimap
@@ -24,15 +25,27 @@ import java.util.concurrent.CompletableFuture
  */
 fun load(loadedDrops: Array<StaticNpcDropTable>) {
     for (table in loadedDrops) {
-        val subTables = ArrayListMultimap.create<Int, StaticNpcDrop>()
-        for (drop in table.drops) {
-            // Map all sub-tables by identifier.
-            subTables.put(drop.table, drop)
+        loadTable(table, subTablesOf(table.drops))
+        table.fighterDrops?.let { drops ->
+            val subTables = subTablesOf(drops)
+            for (id in table.ids) {
+                DropTableHandler.createNpcFighters(id) { addSubTables(subTables) }
+            }
         }
-        loadTable(table, subTables)
     }
     logger.debug("Loaded {} NPC drop tables!", loadedDrops.size)
     engine.bot.coordinator.EquipmentDropSources.installTables(loadedDrops)
+}
+
+/**
+ * Groups [drops] by the identifier of their sub-table.
+ */
+fun subTablesOf(drops: List<StaticNpcDrop>): ListMultimap<Int, StaticNpcDrop> {
+    val subTables = ArrayListMultimap.create<Int, StaticNpcDrop>()
+    for (drop in drops) {
+        subTables.put(drop.table, drop)
+    }
+    return subTables
 }
 
 /**
@@ -71,34 +84,39 @@ fun loadTable(table: StaticNpcDropTable, subTables: ListMultimap<Int, StaticNpcD
                 "GEM" -> tables += GenericDropTables.gemDropTable(chance = 2 of 128)
                 "RARE" -> tables += GenericDropTables.rareDropTable(chance = 5 of 128)
             }
+            addSubTables(subTables)
+        }
+    }
+}
 
-            for (entry in subTables.asMap().entries) {
-                if (entry.value.any { it.shared != null }) {
-                    tables += StaticNpcDropRoll(entry.value.toList())
+/**
+ * Adds one DSL table for every sub-table in [subTables].
+ */
+fun MergedDropTableReceiver.addSubTables(subTables: ListMultimap<Int, StaticNpcDrop>) {
+    for (entry in subTables.asMap().entries) {
+        if (entry.value.any { it.shared != null }) {
+            tables += StaticNpcDropRoll(entry.value.toList())
+            continue
+        }
+        table {
+            val noted = ArrayList<StaticNpcDrop>()
+
+            for (drop in entry.value) {
+                if (!drop.isInCache()) {
                     continue
                 }
-                // Create a new DSL table for each unique table ID.
-                table {
-                    val noted = ArrayList<StaticNpcDrop>()
+                if (drop.noted) {
+                    noted += drop
+                    continue
+                }
+                // Add regular, non-noted items to this sub-table.
+                drop.id.x(getAmountRange(drop.quantity)).chance(drop.rarity)
+            }
 
-                    for (drop in entry.value) {
-                        if (!drop.isInCache()) {
-                            continue
-                        }
-                        if (drop.noted) {
-                            noted += drop
-                            continue
-                        }
-                        // Add regular, non-noted items to this sub-table.
-                        drop.id.x(getAmountRange(drop.quantity)).chance(drop.rarity)
-                    }
-
-                    noted {
-                        for (drop in noted) {
-                            // The data names the item itself, so a noted drop has to look up its note.
-                            noteId(drop.id).x(getAmountRange(drop.quantity)).chance(drop.rarity)
-                        }
-                    }
+            noted {
+                for (drop in noted) {
+                    // The data names the item itself, so a noted drop has to look up its note.
+                    noteId(drop.id).x(getAmountRange(drop.quantity)).chance(drop.rarity)
                 }
             }
         }

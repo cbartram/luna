@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 
@@ -46,7 +47,7 @@ class NpcDropTablesTest {
         GOBLIN to merged(item(BONES, 1.0), item(FEATHER, 0.02)), STRONG_GOBLIN to merged(item(COINS, 0.1), item(FEATHER, 0.03)))
 
     private fun tables(multipliers: DropMultipliers, chosen: Map<Int, Set<Int>> = emptyMap()) =
-        NpcDropTables(normal, multipliers, chosen, names::get)
+        NpcDropTables(normal, multipliers, chosen, names = names::get)
 
     private fun NpcDropTables.chance(npc: Int, item: Int) = current.getValue(npc).single { it.id == item }.chance
 
@@ -54,6 +55,17 @@ class NpcDropTablesTest {
     fun resetHandler() {
         DropTableHandler.multipliers = DropMultipliers()
         DropTableHandler.chosenUniques = emptyMap()
+    }
+
+    @Test
+    fun theTableForFightersHasTheSameUniqueDropsAndMultiplier() {
+        val fighters = mapOf(DEMON to merged(item(COINS, 0.2), item(WHIP, 0.02)))
+        val tables = NpcDropTables(normal, DropMultipliers(everywhere = 3.0), fighters = fighters, names = names::get)
+        assertEquals(setOf(DEMON), tables.currentForFighters.keys)
+        val chances = tables.currentForFighters.getValue(DEMON).computePossibleItems().associate { it.id to it.chance }
+        assertEquals(0.06, chances.getValue(WHIP), DELTA)
+        assertEquals(0.2, chances.getValue(COINS), DELTA)
+        assertTrue(WHIP in tables.uniques.getValue(DEMON))
     }
 
     @Test

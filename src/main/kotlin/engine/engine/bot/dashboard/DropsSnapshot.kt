@@ -62,6 +62,7 @@ data class MonsterDropsSnapshot(val name: String, val boss: Boolean, val forms: 
  * @property listed Whether somebody chose those items. Otherwise they are the ones that no other monster drops.
  * @property multiplier How many times as often as normal those items are set to come. The chances of [drops] are the ones
  * that result. They can fall short of it, because no roll gives more than one item.
+ * @property fighters What each player gets who shares the kill without owning its loot, or empty if that is nothing.
  * @author cbartram
  */
 data class MonsterFormSnapshot(val npcs: List<Int>,
@@ -70,7 +71,8 @@ data class MonsterFormSnapshot(val npcs: List<Int>,
                                val listed: Boolean,
                                val multiplier: Double,
                                val drops: List<DropSnapshot>,
-                               val shared: List<SharedRollSnapshot>)
+                               val shared: List<SharedRollSnapshot>,
+                               val fighters: List<DropSnapshot> = emptyList())
 
 /**
  * One item in one amount.

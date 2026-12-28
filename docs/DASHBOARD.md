@@ -180,6 +180,10 @@ gem and rare drop tables, and the scrolls of Treasure Trails, which only drop fo
 page as soon as `DropTableHandler` has a table for it, and nothing else has to be done for new ones. Loot that is not
 in the table of an NPC is not there, such as that of the Barrows chest and the keys for some clues.
 
+Scurrius has a second table, for everybody who fought him without dealing the most damage. The page shows it below the first
+one. It is `fighter_drops` in `drops.jsonc`, and only works for a boss that shares its kill count (`CountedBoss`). All rolls of
+a kill together give at most one unique drop, so the odds of the spine there are those of one roll.
+
 **Unique drops** are the items that no other monster has in a table of its own. Bank notes, scrolls and what is on a shared
 table do not count. For some monsters that finds the wrong things, such as the supplies of the Kalphite Queen, so
 `data/game/def/npcs/uniques.jsonc` names theirs instead. Add a monster there only when its unique drops look wrong. The

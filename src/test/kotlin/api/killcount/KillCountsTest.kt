@@ -121,6 +121,22 @@ class KillCountsTest {
         assertEquals(0, KillCounts.get(gone, CountedBoss.SCURRIUS))
     }
 
+    @Test fun theOthersWhoFoughtAreKnownUntilTheDeathIsOver() {
+        val killer = human()
+        val helper = human()
+        val loggedOut = human()
+        val scurrius = npc(ImportedNpcs.npc(7221), listOf(helper, killer, loggedOut))
+        KillCounts.noteFighters(scurrius)
+        `when`(loggedOut.state).thenReturn(EntityState.INACTIVE)
+
+        KillCounts.killed(scurrius, killer)
+        assertEquals(listOf(helper), KillCounts.othersWhoFought(scurrius, killer))
+        assertEquals(listOf(helper, killer), KillCounts.othersWhoFought(scurrius, null))
+
+        KillCounts.forgetFighters(scurrius)
+        assertTrue(KillCounts.othersWhoFought(scurrius, killer).isEmpty())
+    }
+
     @Test fun fightersOfScurriusAreCountedWithoutAnOwnerOfTheLoot() {
         val helper = human()
         val scurrius = npc(ImportedNpcs.npc(7221), listOf(helper))

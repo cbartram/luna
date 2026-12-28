@@ -89,6 +89,8 @@ export class DropsPage extends InsightPage {
 
   #shared;
 
+  #fighters;
+
   /**
    * Chooses an item, or none if it is the chosen one.
    */
@@ -105,6 +107,8 @@ export class DropsPage extends InsightPage {
     this.find('#drops-head .portrait').append(this.#portrait.element);
     this.#own = new DropTable(this.#pick, () => this.refresh());
     this.find('#drops-own').append(this.#own.element);
+    this.#fighters = new DropTable(this.#pick, () => this.refresh());
+    this.find('#drops-fighters').append(this.#fighters.element);
     this.#shared = new LiveList(this.find('#drops-shared'), ({name}) => name, () => new SharedTable(this.#pick));
     this.#search.addEventListener('input', () => this.refresh());
     this.find('#drops-any-item').addEventListener('click', () => this.#choose(() => this.#item = undefined));
@@ -188,7 +192,7 @@ export class DropsPage extends InsightPage {
 
   #showMonster(index, {monster, form}) {
     const {name, boss, forms} = monster;
-    const {npcs, levels, uniques, listed, multiplier, drops, shared} = form;
+    const {npcs, levels, uniques, listed, multiplier, drops, shared, fighters} = form;
     [this.#shown] = npcs;
     this.#portrait.show(npcs[0]);
     setText(this.find('#drops-name'), name);
@@ -215,6 +219,8 @@ export class DropsPage extends InsightPage {
     setText(rate, `Rate ${timesOf(multiplier)}`);
     this.#uniques.show(unique);
     this.#showTables(own, tables.map(table => ({...table, drops: keyed(table.drops.map(describe))})));
+    this.find('#drops-fighters-panel').hidden = fighters.length === 0;
+    this.#fighters.show(keyed(fighters.map(describe)), this.#view === 'table');
   }
 
   /**

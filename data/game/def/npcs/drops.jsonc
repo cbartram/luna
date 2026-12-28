@@ -47510,6 +47510,107 @@
         "rarity": 0.0303,
         "table": 4
       }
+    ],
+    // For everybody else who fought him. A kill gives at most one spine.
+    "fighter_drops": [
+      {
+        "id": 532, // Big bones
+        "quantity": "1",
+        "noted": false,
+        "rarity": 1.0,
+        "table": 1
+      },
+      {
+        "id": 890, // Adamant arrow
+        "quantity": "20-35",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 892, // Rune arrow
+        "quantity": "20-35",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 562, // Chaos rune
+        "quantity": "40-70",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 560, // Death rune
+        "quantity": "30-50",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 563, // Law rune
+        "quantity": "5-15",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 333, // Trout
+        "quantity": "1-3",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 361, // Tuna
+        "quantity": "1-3",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 379, // Lobster
+        "quantity": "1-3",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 385, // Shark
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0303030303,
+        "table": 2
+      },
+      {
+        "id": 173, // Ranging potion(1)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 161, // Super strength(1)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0909090909,
+        "table": 2
+      },
+      {
+        "id": 1985, // Cheese
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0303030303,
+        "table": 2
+      },
+      {
+        "id": 7959, // Scurrius' spine
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0303,
+        "table": 3
+      }
     ]
   },
   // The dungeons below Prifddinas and Slepe. The tables are those of the Old School RuneScape wiki (2026-12-26) without the

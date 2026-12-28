@@ -34,6 +34,11 @@ object DropTableHandler {
     private val npcIdMap = hashMapOf<Int, MergedDropTable>()
 
     /**
+     * The tables of [getFighterTable] by the ids of their NPCs.
+     */
+    private val npcFighterMap = hashMapOf<Int, MergedDropTable>()
+
+    /**
      * Map of NPC types (classes) to their assigned [MergedDropTable] instances.
      */
     private val npcTypeMap = hashMapOf<Class<out Npc>, MergedDropTable>()
@@ -73,11 +78,18 @@ object DropTableHandler {
     fun getDropTable(npc: Int): MergedDropTable? = getNpcDropTables().current[npc]
 
     /**
+     * @return The drop table for each player who shares the kill of [npc] without owning its loot, or `null` if they get
+     * nothing.
+     */
+    fun getFighterTable(npc: Int): MergedDropTable? = getNpcDropTables().currentForFighters[npc]
+
+    /**
      * Tells which NPC has which drop table, without the tables that belong to a class of NPCs. The same object is returned
      * until something in it changes. Game thread only.
      */
     fun getNpcDropTables(): NpcDropTables =
-        npcTables ?: NpcDropTables(HashMap(npcIdMap), multipliers, chosenUniques).also { npcTables = it }
+        npcTables ?: NpcDropTables(HashMap(npcIdMap), multipliers, chosenUniques, HashMap(npcFighterMap))
+            .also { npcTables = it }
 
     /**
      * Constructs a generic drop table using a DSL-style builder.
@@ -152,6 +164,21 @@ object DropTableHandler {
         val table = createMerged(action)
         checkState(npcIdMap.putIfAbsent(npcId, table) == null,
                    "NPC ID $npcId already registered to a table.")
+        npcTables = null
+        return table
+    }
+
+    /**
+     * Registers the table that [getFighterTable] returns for a specific NPC ID.
+     *
+     * @param npcId The ID of the NPC to assign the drop table to.
+     * @param action The block defining the table structure.
+     * @return The constructed merged drop table.
+     */
+    fun createNpcFighters(npcId: Int, action: MergedDropTableReceiver.() -> Unit): MergedDropTable {
+        val table = createMerged(action)
+        checkState(npcFighterMap.putIfAbsent(npcId, table) == null,
+                   "NPC ID $npcId already registered to a table for its fighters.")
         npcTables = null
         return table
     }

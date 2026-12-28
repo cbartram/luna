@@ -1,6 +1,7 @@
 package engine.combat.drops
 
 import api.bot.script.InventoryProductionFixtures
+import api.killcount.CountedBoss
 import io.luna.util.GsonUtils
 import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.ImportedNpcs
@@ -40,6 +41,27 @@ class NpcDropDataTest {
         // The definitions of tests come without notes.
         val notes = setOf(360, 454)
         assertEquals(notes, drops.filterNot { it.isInCache() }.map { it.id }.toSet())
+    }
+
+    /**
+     * Nobody shares the kill of any other monster, so a table for its fighters would never be rolled.
+     */
+    @Test
+    fun onlyBossesThatShareTheirKillHaveATableForFighters() {
+        val shared = CountedBoss.entries.filter { it.sharedByFighters }.flatMap { it.npcs }.toSet()
+        assertEquals(shared, all.filter { it.fighterDrops != null }.flatMap { it.ids }.toSet())
+    }
+
+    @Test
+    fun fightersOfScurriusRollOnceOnASmallerTable() {
+        val drops = table(ImportedNpcs.npc(7221)).fighterDrops!!
+        InventoryProductionFixtures.initialize()
+        assertTrue(drops.all { it.isInCache() })
+        assertEquals(listOf(532), drops.filter { it.rarity == 1.0 }.map { it.id })
+        assertEquals(32.0 / 33, drops.filter { it.table == 2 }.sumOf { it.rarity }, 1e-6)
+        val spine = drops.single { it.id == 7959 }
+        assertEquals(1.0 / 33, spine.rarity, 1e-4)
+        assertEquals(listOf(spine), drops.filter { it.table == spine.table })
     }
 
     @Test
