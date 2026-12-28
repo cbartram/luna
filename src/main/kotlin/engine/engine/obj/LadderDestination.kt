@@ -41,6 +41,10 @@ object LadderDestination {
                                          destination.z - ladder.position.z)
             return if (canLand(destination)) destination else land(destination, target, up, special = true)
         }
+        if (world.collisionManager.isLoweredOnto(ladder, from.z)) {
+            val ends = bridgedEnds(ladder, from.z)
+            if (ends.isNotEmpty()) return landBridged(ladder, from, ends, if (up) 1 else -1)
+        }
         val type = LadderType.forObject(ladder)
         val destination = type.move(start, up) ?: return null
         val otherSide = type.move(ladder.position, up) ?: return null
@@ -52,6 +56,28 @@ object LadderDestination {
      * destination), or failing that beside the ladder on [otherSide], beside a ladder within two tiles that leads back,
      * or next to [otherSide].
      */
+    /**
+     * The directions in which [ladder] goes on, for a ladder that stands on a bridged tile on [level]. The ladder of the
+     * next floor is stored one level up as well.
+     */
+    private fun bridgedEnds(ladder: GameObject, level: Int) =
+        listOf(1, -1).filter { dz ->
+            val stored = level + 1 + dz
+            Position.HEIGHT_LEVELS.contains(stored) && level + dz >= 0 &&
+                world.objects.findAll(Position(ladder.position.x, ladder.position.y, stored))
+                    .anyMatch { it.def()?.name == "Ladder" }
+        }
+
+    /**
+     * The free tile beside a bridged ladder, one floor [dz] away from the player on [from].
+     */
+    private fun landBridged(ladder: GameObject, from: Position, ends: List<Int>, dz: Int): Position? {
+        if (dz !in ends) return null
+        val there = Position(ladder.position.x, ladder.position.y, from.z + dz)
+        return Direction.NESW.map { there.translate(1, it) }.filter { canLand(it) }
+            .minByOrNull { it.computeLongestDistance(from) }
+    }
+
     private fun land(otherSide: Position, target: Position, up: Boolean, special: Boolean = false): Position? {
         if (!special && canLand(target)) {
             return target
