@@ -283,6 +283,11 @@ public class Player extends Mob {
     private Instant unmuteInstant;
 
     /**
+     * The chat that recently reached this player, or {@code null} before the first line.
+     */
+    private HeardChat heardChat;
+
+    /**
      * SQL database primary key for this account, or {@code -1} if not yet assigned.
      */
     private int databaseId = -1;
@@ -1041,6 +1046,51 @@ public class Player extends Mob {
      */
     public boolean isMuted() {
         return unmuteInstant != null && !Instant.now().isAfter(unmuteInstant);
+    }
+
+    /**
+     * Returns the chat that recently reached this player.
+     *
+     * @return The lines, or {@code null} when none have.
+     */
+    public HeardChat getHeardChat() {
+        return heardChat;
+    }
+
+    /**
+     * Remembers a public line that was sent to this player's client, unless the client hides it.
+     *
+     * @param sender Who said it.
+     * @param packed The text as the client packs it.
+     */
+    public void hearPublicChat(Player sender, byte[] packed) {
+        long hash = sender.getUsernameHash();
+        var mode = getPrivacyOptions().getPublicChat();
+        if (sender == this || getIgnores().contains(hash) || mode == PlayerPrivacy.PrivacyMode.OFF ||
+                mode == PlayerPrivacy.PrivacyMode.FRIENDS && !getFriends().contains(hash)) {
+            return;
+        }
+        hear(hash, false, packed);
+    }
+
+    /**
+     * Remembers a private message that was sent to this player.
+     *
+     * @param sender The username hash of the sender.
+     * @param packed The text as the client packs it.
+     */
+    public void hearPrivateChat(long sender, byte[] packed) {
+        hear(sender, true, packed);
+    }
+
+    /**
+     * Adds a line to {@link #heardChat}.
+     */
+    private void hear(long sender, boolean privateLine, byte[] packed) {
+        if (heardChat == null) {
+            heardChat = new HeardChat();
+        }
+        heardChat.add(sender, privateLine, packed, System.currentTimeMillis());
     }
 
     /**

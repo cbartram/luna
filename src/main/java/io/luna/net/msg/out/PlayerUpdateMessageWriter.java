@@ -98,6 +98,7 @@ public final class PlayerUpdateMessageWriter extends GameMessageWriter {
                 if (other.isViewableFrom(player) && !other.isPendingPlacement()) {
                     handleMovement(other, msg, false);
                     blockSet.encode(other, blockMsg, UpdateState.UPDATE_LOCAL, player);
+                    hearChat(player, other);
                     return false;
                 } else {
                     // No longer viewable or being placed; remove from local view.
@@ -122,6 +123,7 @@ public final class PlayerUpdateMessageWriter extends GameMessageWriter {
                     added++;
                     addPlayer(msg, player, other);
                     blockSet.encode(other, blockMsg, UpdateState.ADD_LOCAL, player);
+                    hearChat(player, other);
                 }
             }
 
@@ -141,6 +143,15 @@ public final class PlayerUpdateMessageWriter extends GameMessageWriter {
             blockMsg.release();
         }
         return msg;
+    }
+
+    /**
+     * Lets {@code player} remember what {@code other} says in this update, for a report of them.
+     */
+    private void hearChat(Player player, Player other) {
+        if (other.getFlagData().contains(UpdateFlag.CHAT)) {
+            player.hearPublicChat(other, other.getBlockData().getChat().getMessage());
+        }
     }
 
     /**
