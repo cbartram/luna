@@ -1,0 +1,6 @@
+# The desert mining camp (#120): the guards, one for each of their five looks. The slaves are 377 NPCs.
+4660 390 388 836  # Guard
+4661 390 388 836  # Guard
+4662 390 388 836  # Guard
+4664 390 388 836  # Guard
+4665 390 388 836  # Guard

@@ -85,7 +85,7 @@ object LaterClues {
         Clue(7298, tier = TrailTier.MEDIUM, text = "Go to this building to be|illuminated, and check the|drawers while you are there.", position = Position(2512, 3641, 1), kind = Kind.DRAWER, key = 7299, keyNpcs = setOf(1317)), // medium_riddle012
         Clue(7300, tier = TrailTier.MEDIUM, text = "Try not to step on any aquatic|nasties while searching this|crate.", position = Position(2765, 3274, 0), targetObjects = setOf(354)), // medium_riddle013
         Clue(7301, tier = TrailTier.MEDIUM, text = "Probably filled with wizards|socks.", position = Position(3116, 9562, 0), kind = Kind.DRAWER, key = 7302, keyNpcs = setOf(13)), // medium_riddle014
-        Clue(7303, tier = TrailTier.MEDIUM, text = "This crate is mine, all mine,|even if it is in the middle of|the desert.", position = Position(3289, 3022, 0), targetObjects = setOf(356)), // medium_riddle015
+        Clue(7303, tier = TrailTier.MEDIUM, text = "This crate is mine, all mine,|even if it is in the middle of|the desert.", position = Position(3289, 3022, 0), targetObjects = setOf(356) + crates()), // medium_riddle015
         Clue(7304, tier = TrailTier.MEDIUM, text = "This crate holds a better|reward than a broken arrow.", position = Position(2671, 3437, 0), targetObjects = setOf(356)), // medium_riddle016
         Clue(7305, tier = TrailTier.MEDIUM, text = "22 degrees 30 minutes North|03 degrees 01 minutes East", position = Position(2537, 3881, 0), casket = 7306, coordinate = true), // medium_sextant021
         Clue(7307, tier = TrailTier.MEDIUM, text = "05 degrees 20 minutes South|04 degrees 28 minutes East", position = Position(2583, 2990, 0), casket = 7308, coordinate = true), // medium_sextant022

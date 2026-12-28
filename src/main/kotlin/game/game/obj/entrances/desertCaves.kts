@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.predef.*
 import api.predef.ext.*
+import game.content.miningCamp.MiningCampGuards
 import game.player.Sound
 import io.luna.game.event.impl.LoginEvent
 import io.luna.game.model.Direction
@@ -34,7 +35,7 @@ var Player.nardahCreviceRoped by Attr.boolean().persist("nardah_crevice_roped")
 val SLAVE_CLOTHES = mapOf(Equipment.CHEST to 1844, Equipment.LEGS to 1845, Equipment.BOOTS to 1846)
 
 /**
- * The mining camp's mercenaries.
+ * The mining camp's mercenaries, who speak up at the mine doors like its guards.
  */
 val MERCENARIES = setOf(828, 829)
 
@@ -66,7 +67,7 @@ fun dressedAsSlave(plr: Player) = SLAVE_CLOTHES.all { (slot, id) -> plr.equipmen
  * Has a mercenary near [plr] say [text], if there is one.
  */
 fun mercenarySays(plr: Player, text: String) {
-    world.locator.findNpcs(plr.position, 8) { it.id in MERCENARIES }.firstOrNull()?.speak(text)
+    world.locator.findNpcs(plr.position, 8) { it.id in MERCENARIES || it.id in MiningCampGuards.GUARDS }.firstOrNull()?.speak(text)
 }
 
 /**
