@@ -224,7 +224,7 @@ object BotPotionDemand {
     private fun energyPerBottle(basket: Basket): Int =
         basket.doses * energyPerDose(checkNotNull(PotionFamily.forId(basket.id)))
 
-    fun energyPerDose(family: PotionFamily): Int = if (family.potion == Potion.SUPER_ENERGY) 20 else 10
+    fun energyPerDose(family: PotionFamily): Int = if (family.potion == Potion.SUPER_ENERGY) 20 else 15
 
     /**
      * Revalidates stale concrete personal quotes against every current family variant and delivery.
