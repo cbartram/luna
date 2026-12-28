@@ -208,11 +208,20 @@ public final class BotSettings {
         return baseLootValue;
     }
 
+    /**
+     * The short breaks and misclicks of bots.
+     */
+    private final BotPauseSettings pauses;
+
+    public BotPauseSettings pauses() {
+        return pauses == null ? BotPauseSettings.DEFAULT : pauses;
+    }
+
     // Never called.
     private BotSettings(int baseOnlineCount, double newAccountLoginChance, int baseLoginHours,
                         int baseLogoutHours, int minimumLoginHours, int maximumLoginHours, int minimumLogoutHours,
                         int maximumLogoutHours, double highIntelligenceChance, double lowIntelligenceChance,
-                        int baseLootValue) {
+                        int baseLootValue, BotPauseSettings pauses) {
         this.baseOnlineCount = baseOnlineCount;
         this.newAccountLoginChance = newAccountLoginChance;
         this.baseLoginHours = baseLoginHours;
@@ -224,5 +233,6 @@ public final class BotSettings {
         this.highIntelligenceChance = highIntelligenceChance;
         this.lowIntelligenceChance = lowIntelligenceChance;
         this.baseLootValue = baseLootValue;
+        this.pauses = pauses;
     }
 }

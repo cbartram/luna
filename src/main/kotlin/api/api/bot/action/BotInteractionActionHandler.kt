@@ -1,6 +1,7 @@
 package api.bot.action
 
 import api.bot.SuspendableCondition
+import api.bot.pause.BotPauses
 import engine.bank.Banking
 import game.skill.runecrafting.enterAltar.Altar
 import game.obj.entrances.PortPhasmatysBarrier
@@ -323,6 +324,14 @@ class BotInteractionActionHandler(private val bot: Bot, private val handler: Bot
                 else -> ""
             }
         }")
+
+        // A plain click is now and then preceded by a wrong one.
+        if (!local && done == null && reachPolicy == null && beforeSubmit == null &&
+            BotPauses.misclick(bot, this, option, target) && (target as GameObject).state != EntityState.ACTIVE) {
+            // The tree or rock ran out in the meantime, which is nothing that went wrong.
+            bot.log("Misclicked, and the target is gone.")
+            return true
+        }
 
         val policy = reachPolicy ?: interactionPolicy(option, target)
         val seenAt = target.position

@@ -640,6 +640,9 @@ class TradeBotScript(bot: Bot,
         get() = purpose == BotTradePurpose.MERCHANT_SELL ||
             purpose == BotTradePurpose.SELL && saleTarget == null && bot.preferences.isMerchant
 
+    // Other bots and players wait for a trader, so it takes no breaks.
+    override val allowsBreaks = false
+
     override suspend fun onInit(resumed: Boolean): Boolean {
         marketOverflow = false
         if (duration <= Duration.ZERO) return false
