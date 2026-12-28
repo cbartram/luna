@@ -38,7 +38,7 @@ class DruidicRitualBotScript(bot: Bot, private val data: Data = Data()) : BotScr
         private val sources = mapOf(
             2132 to Source(81, Position(2917, 3289)),
             2134 to Source(2723, Position(2925, 3256)),
-            2136 to Source(106, Position(2966, 3466)),
+            2136 to Source(106, Position(2967, 3480)),
             2138 to Source(41, Position(2853, 3373))
         )
         private var Bot.druidicRetryAt by Attr.long().persist("druidic_ritual_bot_retry_at")

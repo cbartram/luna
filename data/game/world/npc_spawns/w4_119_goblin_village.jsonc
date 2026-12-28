@@ -1,0 +1,12 @@
+// The goblins that the newer Goblin Village has on top of those in npc_spawns.jsonc, with Grubfoot and the witch's cat
+// of the Black Knights' Fortress.
+[
+  {"id": 298, "position": {"x": 2965, "y": 3494, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"id": 299, "position": {"x": 2968, "y": 3489, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Upstairs
+  {"id": 298, "position": {"x": 2955, "y": 3496, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"id": 299, "position": {"x": 2958, "y": 3497, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Grubfoot and the cat
+  {"old_school_id": 1965, "position": {"x": 2955, "y": 3510, "z": 0}},
+  {"old_school_id": 4780, "position": {"x": 3029, "y": 3505, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}
+]
