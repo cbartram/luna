@@ -7,6 +7,7 @@ import api.bot.action.BotCombatActionHandler
 import api.bot.action.BotNpcDialogues
 import api.bot.bank.BankFetch
 import api.bot.script.BotScript
+import engine.obj.StairDestination
 import game.bot.scripts.quests.QuestAttemptData
 import game.content.murderMystery.MurderDialogue as Dialogue
 import game.content.murderMystery.MurderEvidence as Evidence
@@ -39,9 +40,7 @@ class MurderMysteryBotScript(bot: Bot, private val data: Data = Data()) : BotScr
         private const val RETRY_MS = 30 * 60_000L
         private val guardTile = Position(2741, 3562)
         private val salesmanTile = Position(2695, 3495)
-        private val ladderTile = Position(2737, 3582)
-        private const val LADDER_UP = 1747
-        private const val LADDER_DOWN = 1746
+        private val stairTile = Position(2736, 3581)
         private var Bot.murderMysteryRetryAt by Attr.long().persist("murder_mystery_bot_retry_at")
 
         fun eligible(bot: Bot): Boolean {
@@ -271,9 +270,11 @@ class MurderMysteryBotScript(bot: Bot, private val data: Data = Data()) : BotScr
     private suspend fun reachFloor(z: Int): Boolean {
         if (bot.z == z) return true
         if (bot.z !in 0..1 || z !in 0..1) return false
-        val at = Position(ladderTile.x, ladderTile.y, bot.z)
-        val ladder = objectAt(if (z == 1) LADDER_UP else LADDER_DOWN, at) ?: return false
-        return handler.interactions.interact(1, ladder, ::live) && await { bot.z == z && !bot.isLocked }
+        val at = Position(stairTile.x, stairTile.y, bot.z)
+        val stairs = bot.world.locator.findObjectsOnTile(at) {
+            it.def().name in StairDestination.NAMES && it.state == EntityState.ACTIVE
+        }.firstOrNull() ?: return false
+        return handler.interactions.interact(1, stairs, ::live) && await { bot.z == z && !bot.isLocked }
     }
 
     private fun objectAt(id: Int, at: Position) =

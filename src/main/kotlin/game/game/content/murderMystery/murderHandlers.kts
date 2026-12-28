@@ -24,11 +24,14 @@ for (witness in 806..811) {
 npc1(813) { MurderDialogue.gossip(plr) }
 
 object2(MurderEvidence.WINDOW) { MurderEvidence.searchWindow(plr) }
+object3(MurderEvidence.WINDOW) { plr.sendMessage("You have no reason to break the window.") }
 object2(MurderEvidence.SACKS) { MurderEvidence.searchSacks(plr) }
-object2(MurderEvidence.FLOUR_BARREL) { MurderEvidence.fillPot(plr) }
-useItem(MurderEvidence.EMPTY_POT).onObject(MurderEvidence.FLOUR_BARREL) { MurderEvidence.fillPot(plr) }
-useItem(MurderEvidence.POISON_POT).onObject(MurderEvidence.FLOUR_BARREL) {
-    plr.sendMessage("You shouldn't use evidence from the crime scene to keep flour in.")
+for (barrel in listOf(MurderEvidence.FLOUR_BARREL, MurderEvidence.OTHER_FLOUR_BARREL)) {
+    object2(barrel) { MurderEvidence.fillPot(plr) }
+    useItem(MurderEvidence.EMPTY_POT).onObject(barrel) { MurderEvidence.fillPot(plr) }
+    useItem(MurderEvidence.POISON_POT).onObject(barrel) {
+        plr.sendMessage("You shouldn't use evidence from the crime scene to keep flour in.")
+    }
 }
 object1(MurderEvidence.DOG_GATE_EAST) { MurderEvidence.investigateDog(plr) }
 object1(MurderEvidence.DOG_GATE_WEST) { MurderEvidence.investigateDog(plr) }
