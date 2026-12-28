@@ -148,9 +148,9 @@ public final class EquipmentDefinition implements Definition {
 
     /**
      * The worn items that players get, but that bots never choose as gear: the Dragon pickaxe, which bots only mine
-     * with.
+     * with, and the Witchwood icon, which is worn against cave horrors.
      */
-    public static final ImmutableSet<Integer> NOT_BOT_GEAR = ImmutableSet.of(7963);
+    public static final ImmutableSet<Integer> NOT_BOT_GEAR = ImmutableSet.of(7963, 8001);
 
     /**
      * Repository of all {@link EquipmentDefinition}s keyed by equip index.
