@@ -1,0 +1,63 @@
+/*
+  The drops of the ankous of the Stronghold Slayer Cave (#145), from the Old School RuneScape wiki (Ankou). Left out,
+  because Luna lacks them: the left skull half, the snape grass and potato cactus seeds and the elite clue scroll.
+ */
+[
+  {
+    "old_school_ids": [2517, 2518, 2519], // Ankou
+    "name": "Ankou",
+    "gem_chance": 0.02,
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Bones
+      {"id": 869, "quantity": "1", "noted": false, "rarity": 0.01, "table": 1}, // Black knife
+      {"id": 581, "quantity": "1", "noted": false, "rarity": 0.01, "table": 1}, // Black robe
+      {"id": 560, "quantity": "10", "noted": false, "rarity": 0.1, "table": 1}, // Death rune
+      {"id": 565, "quantity": "11", "noted": false, "rarity": 0.06, "table": 1}, // Blood rune
+      {"id": 890, "quantity": "5-14", "noted": false, "rarity": 0.04, "table": 1}, // Adamant arrow
+      {"id": 563, "quantity": "2", "noted": false, "rarity": 0.07, "table": 1}, // Law rune
+      {"id": 565, "quantity": "5", "noted": false, "rarity": 0.03, "table": 1}, // Blood rune
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0075, "table": 1}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.005625, "table": 1}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.004219, "table": 1}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.003281, "table": 1}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.002578, "table": 1}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.001875, "table": 1}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.001406, "table": 1}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.001172, "table": 1}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.000937, "table": 1}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.000703, "table": 1}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.000703, "table": 1}, // Grimy dwarf weed
+      {"id": 5100, "quantity": "1", "noted": false, "rarity": 0.001307, "table": 1}, // Limpwurt seed
+      {"id": 5323, "quantity": "1", "noted": false, "rarity": 0.00125, "table": 1}, // Strawberry seed
+      {"id": 5292, "quantity": "1", "noted": false, "rarity": 0.001193, "table": 1}, // Marrentill seed
+      {"id": 5104, "quantity": "1", "noted": false, "rarity": 0.000878, "table": 1}, // Jangerberry seed
+      {"id": 5293, "quantity": "1", "noted": false, "rarity": 0.000811, "table": 1}, // Tarromin seed
+      {"id": 5311, "quantity": "1", "noted": false, "rarity": 0.000792, "table": 1}, // Wildblood seed
+      {"id": 5321, "quantity": "1", "noted": false, "rarity": 0.000601, "table": 1}, // Watermelon seed
+      {"id": 5294, "quantity": "1", "noted": false, "rarity": 0.000534, "table": 1}, // Harralander seed
+      {"id": 5295, "quantity": "1", "noted": false, "rarity": 0.000372, "table": 1}, // Ranarr seed
+      {"id": 5105, "quantity": "1", "noted": false, "rarity": 0.000324, "table": 1}, // Whiteberry seed
+      {"id": 5282, "quantity": "1", "noted": false, "rarity": 0.000277, "table": 1}, // Mushroom spore
+      {"id": 5296, "quantity": "1", "noted": false, "rarity": 0.000258, "table": 1}, // Toadflax seed
+      {"id": 5281, "quantity": "1", "noted": false, "rarity": 0.000172, "table": 1}, // Belladonna seed
+      {"id": 5297, "quantity": "1", "noted": false, "rarity": 0.000172, "table": 1}, // Irit seed
+      {"id": 5106, "quantity": "1", "noted": false, "rarity": 0.000124, "table": 1}, // Poison ivy seed
+      {"id": 5298, "quantity": "1", "noted": false, "rarity": 0.000115, "table": 1}, // Avantoe seed
+      {"id": 5280, "quantity": "1", "noted": false, "rarity": 0.000115, "table": 1}, // Cactus seed
+      {"id": 5299, "quantity": "1", "noted": false, "rarity": 8.6e-05, "table": 1}, // Kwuarm seed
+      {"id": 5300, "quantity": "1", "noted": false, "rarity": 4.8e-05, "table": 1}, // Snapdragon seed
+      {"id": 5301, "quantity": "1", "noted": false, "rarity": 3.8e-05, "table": 1}, // Cadantine seed
+      {"id": 5302, "quantity": "1", "noted": false, "rarity": 2.9e-05, "table": 1}, // Lantadyme seed
+      {"id": 5303, "quantity": "1", "noted": false, "rarity": 1.9e-05, "table": 1}, // Dwarf weed seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 1e-05, "table": 1}, // Torstol seed
+      {"id": 7936, "quantity": "15", "noted": true, "rarity": 0.05, "table": 1}, // Pure essence
+      {"id": 447, "quantity": "3-7", "noted": true, "rarity": 0.02, "table": 1}, // Mithril ore
+      {"id": 995, "quantity": "8", "noted": false, "rarity": 0.33, "table": 1}, // Coins
+      {"id": 995, "quantity": "5-204", "noted": false, "rarity": 0.1, "table": 1}, // Coins
+      {"id": 365, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Bass
+      {"id": 187, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Weapon poison
+      {"id": 7082, "quantity": "1", "noted": false, "rarity": 0.01, "table": 1}, // Fried mushrooms
+      {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.001953, "table": 2} // Clue scroll (hard)
+    ]
+  }
+]

@@ -470,7 +470,13 @@ enum class SlayerTaskType(val level: Int = 1,
                npcs = setOf(2783),
                tip = "Dark Beasts are large, dog-like predators. Their\n" +
                      "massively muscled bodies protect them from\n" +
-                     "crushing weapons.");
+                     "crushing weapons."),
+    ANKOU(plural = "ankous",
+          npcs = setOf(ImportedNpcs.npc(2517), ImportedNpcs.npc(2518), ImportedNpcs.npc(2519)),
+          difficulty = { combatLevel >= 40 },
+          tip = "Ankou are undead and drop plenty of runes. You'll\n" +
+                "find them in the cave below the Tree Gnome\n" +
+                "Stronghold.");
 
     /**
      * Checks travel requirements independently of the master's optional difficulty checks.

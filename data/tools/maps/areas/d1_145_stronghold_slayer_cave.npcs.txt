@@ -1,0 +1,4 @@
+# The Stronghold Slayer Cave (#145). The other monsters of the cave are 377 NPCs.
+2517 422 424 836  # Ankou
+2518 422 424 836  # Ankou
+2519 422 424 836  # Ankou

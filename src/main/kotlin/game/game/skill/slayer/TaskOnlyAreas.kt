@@ -39,7 +39,7 @@ object TaskOnlyAreas {
      */
     val PLACES: List<Place> = listOf(
         // Stronghold Slayer Cave
-        Place("Nieve", SimpleBoxArea.of(2368, 9728, 2495, 9855), FIRE_GIANT, HELLHOUND, BLOODVELD, ABERRANT_SPECTRE),
+        Place("Nieve", SimpleBoxArea.of(2368, 9728, 2495, 9855), FIRE_GIANT, HELLHOUND, BLOODVELD, ABERRANT_SPECTRE, ANKOU),
     )
 
     /**
