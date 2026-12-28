@@ -41,6 +41,22 @@ class AreaCrossingTest {
     }
 
     @Test
+    fun theGatesOfPrifddinasLeadInAndOutOnEverySide() {
+        val gates = AreaCrossing.PRIFDDINAS_GATES
+        val sides = mapOf("south" to (Position(2240, 3268) to Position(2240, 3273)),
+            "north" to (Position(2240, 3387) to Position(2240, 3382)),
+            "west" to (Position(2180, 3328) to Position(2185, 3328)),
+            "east" to (Position(2299, 3328) to Position(2294, 3328)))
+        for ((side, ends) in sides) {
+            val (outside, inside) = ends
+            val (from, to) = requireNotNull(gates.nearest(outside)) { side }
+            assertEquals(1, from.computeLongestDistance(outside), side)
+            assertEquals(1, to.computeLongestDistance(inside), side)
+            assertEquals(to to from, gates.nearest(inside), side)
+        }
+    }
+
+    @Test
     fun endsOfEveryLaneAreWithinReachOfTheirObjects() {
         for (crossing in AreaCrossing.values()) {
             for (lane in crossing.lanes) {

@@ -28,7 +28,8 @@ import kotlin.time.Duration.Companion.minutes
  * budget. Others have no such budget and would be turned away.
  * A share of all trips from level 38 goes to the Master Farmers of Draynor Village, except those of bots that need coins.
  * Native crafting, magic and scimitar stalls join the same level/personality selection as other stalls.
- * The stalls of Prifddinas are left out, because three guards walk between them and catch nearly every thief.
+ * The stalls of Prifddinas are left out, because three guards of level 108 walk between them. Even thieves who steal out of
+ * sight are caught there now and then, and often die.
  * Eligible training bots also attempt Rogues' Den with its independent Agility and Thieving point budgets.
  *
  * @author lare96

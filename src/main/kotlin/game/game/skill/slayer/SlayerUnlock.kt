@@ -30,5 +30,6 @@ enum class SlayerUnlock(val cost: Int,
     WYVER_NOTHER_ONE(100, "Longer skeletal wyvern tasks", setOf(SlayerTaskType.SKELETAL_WYVERN), 50..75),
     GET_SMASHED(100, "Longer gargoyle tasks", setOf(SlayerTaskType.GARGOYLE), 200..250),
     NECHS_PLEASE(100, "Longer nechryael tasks", setOf(SlayerTaskType.NECHRYAEL), 200..250),
-    BASILONGER(100, "Longer basilisk tasks", setOf(SlayerTaskType.BASILISK), 200..250)
+    BASILONGER(100, "Longer basilisk tasks", setOf(SlayerTaskType.BASILISK), 200..250),
+    MORE_AT_STAKE(100, "Longer vampyre tasks", setOf(SlayerTaskType.VAMPYRE), 200..250)
 }
