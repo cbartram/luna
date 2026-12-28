@@ -12,7 +12,22 @@ import io.luna.game.event.impl.ObjectClickEvent.ObjectThirdClickEvent
 import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
 import io.luna.game.model.def.MusicDefinition
 import io.luna.game.plugin.PluginBootstrap
+import io.luna.util.parser.impl.AmmoDefinitionFileParser
+import io.luna.util.parser.impl.BossFileParser
+import io.luna.util.parser.impl.ChargedWeaponDefinitionFileParser
+import io.luna.util.parser.impl.CombatSpellDefinitionFileParser
+import io.luna.util.parser.impl.EquipmentDefinitionFileParser
+import io.luna.util.parser.impl.EquipmentPoisonDefinitionFileParser
+import io.luna.util.parser.impl.ItemEconomyDefinitionFileParser
+import io.luna.util.parser.impl.ItemExchangeDefinitionFileParser
+import io.luna.util.parser.impl.ItemNicknameDefinitionFileParser
 import io.luna.util.parser.impl.MusicDefinitionFileParser
+import io.luna.util.parser.impl.NpcCombatDefinitionFileParser
+import io.luna.util.parser.impl.WantedItemDefinitionFileParser
+import io.luna.util.parser.impl.WeaponAnimationDefinitionFileParser
+import io.luna.util.parser.impl.WeaponDefinitionFileParser
+import io.luna.util.parser.impl.WeaponSoundDefinitionFileParser
+import io.luna.util.parser.impl.WeaponTypeDefinitionFileParser
 import java.nio.file.Files
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -55,7 +70,20 @@ object DungeonWorld {
         ClassGraph().enableClassInfo().scan().use { classpath ->
             server.javaClass.getDeclaredField("classpath").apply { isAccessible = true }.set(server, classpath)
             server.call("initCache")
-            server.call("initLaunchTasks")
+            // The definitions of LunaServer.initLaunchTasks, without the bots, whose saves and files stay untouched.
+            listOf<Runnable>(
+                EquipmentDefinitionFileParser(), WeaponTypeDefinitionFileParser(),
+                WeaponDefinitionFileParser(), NpcCombatDefinitionFileParser(),
+                CombatSpellDefinitionFileParser(), AmmoDefinitionFileParser(), BossFileParser(),
+                EquipmentPoisonDefinitionFileParser(), WeaponAnimationDefinitionFileParser(),
+                WeaponSoundDefinitionFileParser(), ItemNicknameDefinitionFileParser(),
+                WantedItemDefinitionFileParser()
+            ).forEach { it.run() }
+            context.cache.waitForDecoders()
+            listOf<Runnable>(
+                MusicDefinitionFileParser(), ItemEconomyDefinitionFileParser(),
+                ItemExchangeDefinitionFileParser(), ChargedWeaponDefinitionFileParser()
+            ).forEach { it.run() }
             val plugins = PluginBootstrap(context)
             plugins.call("loadPlugins")
             // Ladders, stairs and trapdoors register their objects when the server launches.

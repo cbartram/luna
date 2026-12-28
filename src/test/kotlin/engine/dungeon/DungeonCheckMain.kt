@@ -39,10 +39,6 @@ fun main(args: Array<String>) {
             val check = DungeonCheck(dungeon, npcs, items, named)
             report.appendLine("## ${dungeon.name}")
             check.run().forEach { report.appendLine(it) }
-            if (args.size > 1) {
-                println("=== ${dungeon.name}")
-                check.explore()
-            }
         }
         Files.writeString(Path.of(args[0]), report)
         Broken.run(npcs, ::walk) { title, tile, dungeon, spawns, sabotage ->

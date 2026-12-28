@@ -431,46 +431,6 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
     /** A tile of black ground that is shut, beside the floor of the last run. */
     fun blackWall(): Position = walls().first { !hasFloor(it) }
 
-    /** Prints what is in the reached floor, to write an entry. */
-    fun explore() {
-        Files.writeString(Path.of("../scratch/reached-${dungeon.name}.txt"),
-            reached.joinToString("\n") { "${it.x} ${it.y} ${it.z}" })
-        for ((check, tile, message) in findings.keys) {
-            if (check != Check.NPC && check != Check.ITEM && check != Check.NAMED_TILE && check != Check.HANDLER) continue
-            if (check == Check.HANDLER) continue
-            val near = reached.filter { it.z == tile.z }.minOfOrNull { maxOf(kotlin.math.abs(it.x - tile.x), kotlin.math.abs(it.y - tile.y)) }
-            println("diag $check ${tileName(tile)} floor ${hasFloor(tile)} open ${open(tile)} near $near on " +
-                    objects[tile].orEmpty().joinToString { "${it.def().name} ${it.objectType} ${options(it).map { o -> o.second }}" } +
-                    " spawns " + npcs.filter { it.position == tile }.map { it.id })
-        }
-        for (way in dungeon.waysIn) {
-            val p = way.landing
-            println("landing ${tileName(p)} floor ${hasFloor(p)} stored ${tileName(stored(p))} flags " +
-                    world.collisionManager.view(false).get(p.x, p.y, p.z) + " steps " +
-                    SIDES.filter { canStep(p, it) } + " from " + SIDES.filter { canStep(p.translate(1, it), it.opposite()) } +
-                    " objects " + world.objects.filter { it.position.x == p.x && it.position.y == p.y }.map { "${it.position.z} ${it.id} ${it.def().name} ${it.objectType}" })
-        }
-        println("reached ${reached.size}")
-        reached.groupBy { it.z }.forEach { (z, t) ->
-            println("plane $z: ${t.size} tiles, x ${t.minOf { it.x }}..${t.maxOf { it.x }}, y ${t.minOf { it.y }}..${t.maxOf { it.y }}")
-        }
-        for (way in dungeon.waysIn) {
-            println("at ${tileName(way.at)}: " + world.objects.filter { it.position.isWithinDistance(way.at, 2) && it.position.z == way.at.z && options(it).isNotEmpty() }
-                .joinToString { "${tileName(it.position)} ${it.def().name} ${options(it)}" })
-        }
-        println("x>2943: " + reached.filter { it.x > 2943 }.let { t -> if (t.isEmpty()) "none" else "${t.size} to ${t.maxOf { it.x }},${t.minOf { it.y }}..${t.maxOf { it.y }}" })
-        val surface = world.objects.filter { o -> dungeon.waysIn.any { it.at.isWithinDistance(o.position, 4) && it.at.z == o.position.z } ||
-                dungeon.waysOut.any { it.isWithinDistance(o.position, 4) && it.z == o.position.z } }
-        for (obj in (surface + objects.values.flatten().filter { beside(footprint(it)).isNotEmpty() }).distinct()) {
-            val name = obj.def().name.orEmpty()
-            if (options(obj).isEmpty()) continue
-            val way = Regex("ladder|stair|rope|manhole|trapdoor|cave|entrance|exit|passage|steps|bars|gate|door|hole|pipe|stile|rock", RegexOption.IGNORE_CASE)
-            if (way.containsMatchIn(name)) {
-                println("  ${tileName(obj.position)} ${obj.id} $name ${options(obj).map { "${it.second}${if (obj.id in handlers[it.first]) "" else "(none)"}" }}")
-            }
-        }
-    }
-
     /**
      * Runs the check.
      *
