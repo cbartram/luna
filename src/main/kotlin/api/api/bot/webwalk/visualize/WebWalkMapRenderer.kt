@@ -328,6 +328,17 @@ object WebWalkMapRenderer {
     }
 
     /**
+     * Whether an object is drawn on the map of a plane: one that stands on it, and one of the plane above on a tile that
+     * the client also shows from below, such as the walls of a round tower.
+     */
+    private fun isDrawnOn(table: MapIndexTable, pos: Position, plane: Int): Boolean {
+        val level = levelOf(table, pos)
+        return level == plane ||
+                level == plane + 1 && plane < 3 &&
+                table.getTile(Position(pos.x, pos.y, plane + 1)).attributes and WebWalkTerrain.SHOWN_BELOW != 0
+    }
+
+    /**
      * Draws the trees of the map data as ellipses over the tiles that they stand on. Trees are the objects that are named
      * like one, which leaves out their stumps, patches and branches.
      *
@@ -351,7 +362,7 @@ object WebWalkMapRenderer {
             val sizeX = if (turned) definition.sizeY else definition.sizeX
             val sizeY = if (turned) definition.sizeX else definition.sizeY
             if (pos.x > bounds.maxX || pos.x + sizeX <= bounds.minX || pos.y > bounds.maxY || pos.y + sizeY <= bounds.minY ||
-                !table.indexTable.containsKey(pos.region) || levelOf(table, pos) != plane) {
+                !table.indexTable.containsKey(pos.region) || !isDrawnOn(table, pos, plane)) {
                 continue
             }
             val x = (pos.x - bounds.minX) * scale + inset
@@ -387,7 +398,7 @@ object WebWalkMapRenderer {
             if (!bounds.contains(pos) || !table.indexTable.containsKey(pos.region)) {
                 continue
             }
-            if (levelOf(table, pos) != plane) {
+            if (!isDrawnOn(table, pos, plane)) {
                 continue
             }
             val left = (pos.x - bounds.minX) * scale

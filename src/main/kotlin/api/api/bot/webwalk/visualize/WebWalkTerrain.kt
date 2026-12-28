@@ -85,9 +85,9 @@ object WebWalkTerrain {
     private val LAVA_OVERLAYS = setOf(19, 152)
 
     /**
-     * The flag of a tile whose floor the client also paints on the plane below.
+     * The flag of a tile that the client also shows on the plane below.
      */
-    private const val SHOWN_BELOW = 0x8
+    internal const val SHOWN_BELOW = 0x8
 
     /**
      * How much the colours are darkened by, so that what is drawn over them can be seen.

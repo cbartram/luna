@@ -85,6 +85,16 @@ class DashboardMapRendererTest {
     }
 
     @Test
+    fun `a wall that shows from below is drawn on the plane under it`() {
+        val above = Position(COURTYARD.x, COURTYARD.y, 1)
+        val world = SmallWorld(setOf(COURTYARD), walls = setOf(above), flags = mapOf(above to 0x8))
+        val ground = write(world).images.first { it.plane == 0 }
+
+        val tile = ground.tile(COURTYARD.x, COURTYARD.y)
+        assertNotEquals(tile.last(), tile.first())
+    }
+
+    @Test
     fun `lava that has a colour for maps is drawn in it`() {
         // The invisible floor under the lava of the Wilderness.
         val lava = 152
