@@ -59,18 +59,17 @@ object WildernessLocatableController : PlayerAreaListener() {
     var Player.wildernessLevel by Attr.int()
 
     /**
-     * Computes the wilderness level at a position. The dungeons sit 6400 tiles north of the surface, so they share its
-     * levels.
+     * Computes the wilderness level at a position. On the surface it rises every eight tiles north of the ditch's line,
+     * and below ground [WildernessDungeons] gives it for each dungeon.
      *
      * @param position The position.
      * @return The wilderness level, or `0` outside the wilderness.
      */
     fun levelAt(position: Position): Int {
-        if (!inside(position)) {
-            return 0
+        if (SURFACE.contains(position)) {
+            return ((position.y - 3520) / 8) + 1
         }
-        val y = if (position.y > 6400) position.y - 6400 else position.y
-        return ((y - 3520) / 8) + 1
+        return WildernessDungeons.levelAt(position)
     }
 
     override fun enter(plr: Player) {
@@ -94,7 +93,6 @@ object WildernessLocatableController : PlayerAreaListener() {
 
     override fun computeLocatables(): ImmutableSet<Locatable> = ImmutableSet.of(
         SURFACE,
-        // The Wilderness dungeons, which sit 6400 tiles north of the surface.
-        Area.of(2944, 9920, 3391, 12799)
+        WildernessDungeons
     )
 }
