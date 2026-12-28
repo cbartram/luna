@@ -1,5 +1,6 @@
 package game.bot.scripts.skills
 
+import api.bot.Suspendable.waitFor
 import api.bot.bank.plus
 import api.bot.bank.Supplies
 import api.bot.bank.Supply
@@ -18,6 +19,8 @@ import engine.bot.gear.BotGearSelector
 import engine.bot.gear.BotGearSet
 import engine.bot.coordinator.MerchantingCoordinator
 import engine.controllers.Controllers.inWilderness
+import game.skill.thieving.pickpocketNpc.PickpocketAction
+import game.skill.thieving.pickpocketNpc.PickpocketAction.Companion.lastPickpocketTick
 import game.skill.thieving.pickpocketNpc.ThievingNpcType
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Npc
@@ -62,6 +65,11 @@ class PickpocketBotScript(
     companion object {
 
         /**
+         * How many ticks a bot may stand still after its click before the click counts as lost.
+         */
+        internal const val LOST_CLICK_TICKS = 4
+
+        /**
          * Persistent script data for [PickpocketBotScript].
          *
          * This stores the normal zoned-script settings inherited from [ZonedBotScriptData], along with the set of
@@ -103,11 +111,35 @@ class PickpocketBotScript(
         data.sellOnCompletion)
 
     override suspend fun onExecuteSkilling(searching: Boolean) {
+        if (!waitFor(10.seconds) { !bot.status.isStunned() }) return
         if (bot.emotions.isNervousAboutHp && !handler.inventory.eatAnyFood()) {
             bot.log("No food in inventory, banking for more.")
             bankFor(Supplies.food())
         } else if (focus != null) {
-            handler.interactions.interact(2, focus)
+            focus?.let { steal(it) }
+        }
+    }
+
+    override suspend fun interactWithTarget(option: Int, target: Npc): Boolean = steal(target)
+
+    /**
+     * Clicks [target] and waits for the attempt instead of for a place beside it, because it can stroll off right after the
+     * theft. The bot clicks a tick before it may steal again, because the server handles the click a tick later.
+     *
+     * The wait ends without an attempt when the stun of a failed theft lands, because the server ignores the clicks of a
+     * stunned player, and when the bot stands still for [LOST_CLICK_TICKS], because the server forgets a click that came too
+     * early if the target walks away.
+     *
+     * @return Whether the click was dealt with, so that the bot can go on with the same target.
+     */
+    internal suspend fun steal(target: Npc): Boolean {
+        val last = bot.lastPickpocketTick
+        val rested = { last == -1L || world.currentTick - last >= PickpocketAction.DELAY - 1 }
+        if (!waitFor(10.seconds) { !bot.status.isStunned() && rested() }) return false
+        var idleSince = -1L
+        return handler.interactions.interactUntil(2, target, allowed = ::profitGatheringReady) {
+            if (idleSince == -1L || !bot.walking.isEmpty) idleSince = world.currentTick
+            bot.lastPickpocketTick != last || bot.status.isStunned() || world.currentTick - idleSince >= LOST_CLICK_TICKS
         }
     }
 

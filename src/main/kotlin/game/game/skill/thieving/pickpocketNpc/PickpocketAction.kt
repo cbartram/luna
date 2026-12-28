@@ -46,6 +46,12 @@ class PickpocketAction(val mob: Player,
         val Player.lastPickpocket by Attr.timeSource()
 
         /**
+         * The tick of this player's last pickpocket attempt, or -1 if they have made none.
+         */
+        val Player.lastPickpocketTick: Long
+            get() = lastPickpocket.let { if (it.isRunning) world.currentTick - it.durationTicks else -1 }
+
+        /**
          * Starts a pickpocket attempt from a click: on the tick the click is handled once [DELAY] ticks have passed
          * since the last attempt, otherwise as soon as they have. Only the latest click waits.
          */
