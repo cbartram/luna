@@ -1,16 +1,22 @@
 package game.content.poisonWaste
 
 import api.bot.webwalk.TestCache
+import com.google.common.collect.ImmutableList
 import engine.spawn.NewerMap
 import game.content.fairyRings.FairyRingSite
+import io.luna.game.cache.Cache
+import io.luna.game.cache.codec.MapDecoder
+import io.luna.game.cache.codec.ObjectDefinitionDecoder
 import io.luna.game.model.Direction
 import io.luna.game.model.Position
+import io.luna.game.model.def.GameObjectDefinition
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * The island of fairy ring DLR in the Poison Waste, as built into the installed cache.
+ * The Poison Waste, as built into the installed cache.
  *
  * @author cbartram
  */
@@ -34,5 +40,25 @@ class PoisonWasteTest {
         assertTrue(queue.isEmpty(), "the island is open to the rest of the map")
         // Broken Handz stands by his telescope.
         assertTrue(Position(2221, 3092) in seen)
+    }
+
+    @Test
+    fun theSewerAndTheSickSpiritTreeCannotBeUsed() {
+        TestCache.require377()
+        val cache = Cache()
+        cache.open()
+        cache.runDecoders(null, MapDecoder())
+        cache.waitForDecoders()
+        val decoded = ImmutableList.builder<GameObjectDefinition>()
+        ObjectDefinitionDecoder().decode(cache, decoded)
+        val definitions = decoded.build()
+        val placed = cache.mapIndexTable.objectSet
+            .filter { it.position.x / 64 in 34..36 && it.position.y / 64 == 48 }
+            .map { definitions[it.objectId] }
+        cache.close()
+
+        val quest = placed.filter { it.name == "Sewer entrance" || it.name == "Spirit Tree" }
+        assertTrue(quest.isNotEmpty())
+        assertEquals(emptyList<String>(), quest.flatMap { it.actions }.filter { it.isNotEmpty() })
     }
 }

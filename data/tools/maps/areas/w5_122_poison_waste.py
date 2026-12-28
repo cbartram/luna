@@ -10,7 +10,7 @@ KEPT = {(34, 48): [(0, 40, 11, 63)]}
 
 SCENERY = {
     49868,  # Sewer entrance to the dungeon of The Path of Glouphrie
-    49598,  # The sick spirit tree of The Path of Glouphrie
+    49592,  # The sick spirit tree of The Path of Glouphrie
 }
 
 SCRIPTED = {
