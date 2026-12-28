@@ -89,7 +89,7 @@ class HerbRunsTest {
         `when`(bot.position).thenReturn(BotMarketplace.FALADOR_PARK.arrival)
         `when`(bot.preferences.canChooseActivity(any())).thenReturn(true)
         InventoryProductionFixtures.bank(bot, *stock)
-        for (location in HerbPatchLocation.entries) patch(bot, location).weeds = 0
+        for (location in HerbRuns.PATCHES) patch(bot, location).weeds = 0
         return bot
     }
 
@@ -134,7 +134,7 @@ class HerbRunsTest {
     @Test
     fun oneDeadPatchWaitsForTheOthersAndASickOneDoesNot() {
         val bot = gardener(40, Item(RANARR.seedId, 10))
-        for (location in HerbPatchLocation.entries) sow(bot, location, GUAM, stage = 2)
+        for (location in HerbRuns.PATCHES) sow(bot, location, GUAM, stage = 2)
         patch(bot, FALADOR).dead = true
         assertNull(HerbRuns.plan(bot))
         patch(bot, CATHERBY).diseased = true
@@ -145,7 +145,7 @@ class HerbRunsTest {
     fun nothingToDoMeansNoTrip() {
         val bot = gardener(40)
         assertNull(HerbRuns.plan(bot), "Empty patches and no seeds.")
-        for (location in HerbPatchLocation.entries) sow(bot, location, GUAM, stage = 1)
+        for (location in HerbRuns.PATCHES) sow(bot, location, GUAM, stage = 1)
         InventoryProductionFixtures.bank(bot, Item(RANARR.seedId, 10))
         assertNull(HerbRuns.plan(bot), "Everything grows.")
         assertNull(HerbRuns.plan(gardener(8, Item(GUAM.seedId, 4))), "Guam needs level 9.")
@@ -194,7 +194,7 @@ class HerbRunsTest {
     @Test
     fun nobodyTravelsOnlyToClearADeadPatch() {
         val bot = gardener(40)
-        for (location in HerbPatchLocation.entries) sow(bot, location, GUAM, stage = 2, dead = true)
+        for (location in HerbRuns.PATCHES) sow(bot, location, GUAM, stage = 2, dead = true)
         assertNull(HerbRuns.plan(bot))
         sow(bot, CATHERBY, GUAM, GUAM.stages)
         assertEquals(mapOf("herb_catherby" to 0), visits(HerbRuns.plan(bot)!!), "A ripe herb is worth the way.")
@@ -215,7 +215,7 @@ class HerbRunsTest {
 
     @Test
     fun theWayLeadsFromOneFarmToTheNearest() {
-        val route = HerbRuns.route(BotMarketplace.FALADOR_PARK.arrival, HerbPatchLocation.entries)
+        val route = HerbRuns.route(BotMarketplace.FALADOR_PARK.arrival, HerbRuns.PATCHES)
         assertEquals(listOf(FALADOR, CATHERBY, ARDOUGNE, PORT_PHATASMYS), route)
     }
 

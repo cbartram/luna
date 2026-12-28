@@ -280,7 +280,14 @@ enum class AgilityShortcut(val level: Int,
     CRANDOR_ROCKS(84, 0.0, listOf(ImportedObjects.number(53234) to Position(2832, 3248),
                                   ImportedObjects.number(53236) to Position(2832, 3251)),
                   listOf(Position(2832, 3247), Position(2832, 3252)),
-                  crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) });
+                  crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) }),
+
+    // The rocks beside the entrance of the Troll Stronghold, up to the roof garden.
+    // TODO Once My Arm's Big Adventure is added, only players who have completed it can climb these rocks.
+    TROLL_STRONGHOLD_ROOF(73, 0.0, listOf(ImportedObjects.number(16464) to Position(2839, 3693),
+                                          ImportedObjects.number(16464) to Position(2843, 3693)),
+                          listOf(Position(2838, 3693), Position(2844, 3693)),
+                          crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) });
 
     companion object {
 
