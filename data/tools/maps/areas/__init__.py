@@ -1,6 +1,7 @@
 """
-What the importer takes from the newer map: the names of all files `w<wave>_<name>.py` in this folder, merged. The order of
-the files is that of their names, and it gives the numbers in the cache. README.md of the maps folder says what a file has.
+What the importer takes from the newer map: the names of all files `w<wave>_<name>.py` and `d<wave>_<name>.py` in this
+folder, merged. The files of the surface start with w, those of the dungeons with d and come behind them. Within each the
+order is that of the names, and it gives the numbers in the cache. README.md of the maps folder says what a file has.
 """
 import importlib
 import re
@@ -19,6 +20,10 @@ _SETS = ("KEPT_ICONS", "LEFT_OUT", "LEFT_OUT_KINDS", "SCENERY", "LEFT_OUT_OBJECT
          "LEFT_OUT_OPTIONS", "WALLS_WITH_FLOOR")
 
 
+def _is_dungeon(file):
+    return file.startswith("d")
+
+
 def _add(table, key, value, name, file):
     if table.setdefault(key, value) != value:
         raise SystemExit(f"{file}.py gives {name}[{key!r}] another value than an earlier file")
@@ -27,23 +32,25 @@ def _add(table, key, value, name, file):
 def _load():
     merged = {name: {} for name in ("AREAS",) + _TABLES + _NESTED}
     merged.update((name, set()) for name in _SETS)
-    files, squares = {}, {}
-    for path in sorted(FOLDER.glob("*.py")):
+    files, squares, parts = {}, {}, {}
+    for path in sorted(FOLDER.glob("*.py"), key=lambda path: (_is_dungeon(path.stem), path.stem)):
         file = path.stem
         if file == "__init__":
             continue
-        if not re.fullmatch(r"w\d_\w+", file):
-            raise SystemExit(f"{path.name} has to be called w<wave>_<name>.py, or it has no place in the order")
+        if not re.fullmatch(r"[wd]\d_\w+", file):
+            raise SystemExit(f"{path.name} has to be called w<wave>_<name>.py or d<wave>_<name>.py, "
+                             "or it has no place in the order")
         module = importlib.import_module(f"{__name__}.{file}")
         names = [name for name in vars(module) if re.fullmatch(r"[A-Z][A-Z_]+", name) and name != "OPEN_SEA"]
-        unknown = [name for name in names if name not in merged]
+        unknown = [name for name in names if name not in merged and name != "PARTS"]
         if unknown:
             raise SystemExit(f"{path.name} has unknown names: {', '.join(unknown)}")
         for area, placed in getattr(module, "AREAS", {}).items():
             for square in placed:
                 if squares.setdefault(square, area) != area:
                     raise SystemExit(f"square {square} is in the areas {squares[square]} and {area}")
-        for name in names:
+        parts[file] = getattr(module, "PARTS", {})
+        for name in [name for name in names if name != "PARTS"]:
             value = getattr(module, name)
             if name == "AREAS":
                 for area, placed in value.items():
@@ -63,10 +70,10 @@ def _load():
             else:
                 merged[name] |= set(value)
         files[file] = tuple(getattr(module, "AREAS", {}))
-    return merged, files
+    return merged, files, parts
 
 
-_MERGED, _FILES = _load()
+_MERGED, _FILES, _PARTS = _load()
 AREAS = _MERGED["AREAS"]
 COASTS, KEPT = _MERGED["COASTS"], _MERGED["KEPT"]
 CLOSEST_ICONS, KEPT_ICONS = _MERGED["CLOSEST_ICONS"], _MERGED["KEPT_ICONS"]
@@ -82,13 +89,30 @@ KEPT_OBJECT_OPTIONS, KEPT_NPC_OPTIONS = _MERGED["KEPT_OBJECT_OPTIONS"], _MERGED[
 BASE_AREAS = _FILES[BASE]
 
 
-def area_lists(kind, areas):
+def jobs(areas, dungeons):
     """
-    The files `<file of an area>.<kind>.txt` of the given areas, in the order of the areas. Those of a file that has no
+    What to import of the surface or of the dungeons, in the order of the files: the areas of each file, followed by the rectangles that it takes out of
+    single squares (`PARTS`). Gives the name of an area or file, its squares, and whether they are rectangles.
+    """
+    for file, own in _FILES.items():
+        if _is_dungeon(file) != dungeons:
+            continue
+        chosen = [area for area in own if area in areas]
+        for area in chosen:
+            yield area, AREAS[area], False
+        if _PARTS[file] and (chosen or not own):
+            yield file, _PARTS[file], True
+
+
+def area_lists(kind, areas, dungeons):
+    """
+    The files `<file of an area>.<kind>.txt` of the given areas of the surface or of the dungeons, in the order of the
+    areas. Those of a file that has no
     squares of its own always count.
     """
     for path in FOLDER.glob(f"*.{kind}.txt"):
         if path.name.split(".")[0] not in _FILES:
             raise SystemExit(f"{path.name} has no {path.name.split('.')[0]}.py beside it")
-    paths = [FOLDER / f"{file}.{kind}.txt" for file, own in _FILES.items() if not own or set(own) & set(areas)]
+    paths = [FOLDER / f"{file}.{kind}.txt" for file, own in _FILES.items()
+             if _is_dungeon(file) == dungeons and (not own or set(own) & set(areas))]
     return [path for path in paths if path.is_file()]

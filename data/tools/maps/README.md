@@ -34,9 +34,10 @@ start without the numbers of all areas.
 ## Add or change an area
 
 Every area has files of its own, so that several people can each add one in a branch of their own and merge them without
-conflicts. They share a name, `w<wave>_<name>`, such as `w1_102_canifis` for the story #102 of the first wave. The files are
-read in the order of their names, which gives the numbers in the cache, so a new area gets a higher wave than the
-published ones. Only the `.py` file is needed.
+conflicts. They share a name, `w<wave>_<name>`, such as `w1_102_canifis` for the story #102 of the first wave. Those of a
+[dungeon](#dungeons) start with `d` instead. The files are read in the order of their names, all of `w` before all of `d`,
+which gives the numbers in the cache, so a new area gets a higher wave than the published ones. Only the `.py` file is
+needed.
 
 | File | What it has |
 |---|---|
@@ -89,6 +90,18 @@ The installed trial cache stays until you delete `data/game/cache`. After `--res
 build again before the next test run. Give the client the same zip with `./gradlew run -PcacheZip=...`. After another
 change of the areas, run `trial.py` and `installCache` again.
 
+`render.py` draws one floor of a rectangle from the 377 cache and from the trial cache side by side, or from any built
+caches with `--cache`. A rectangle is a square, two squares or two tiles:
+
+```bash
+python -I data/tools/maps/render.py build/before-after.png 43,153
+python -I data/tools/maps/render.py build/before-after.png 3072,3392,3135,3455 --plane 1
+```
+
+It needs `build/cache-inputs/classic.zip`, which the first `trial.py` downloads. For a square that was imported before, give
+the published cache on the left: `--cache build/luna-cache-<revision>-<version>.zip build/luna-cache-trial.zip`, where
+`release.py --check` builds the first one.
+
 The report of the importer ends with the numbers that are used up and with what each area costs.
 
 ### Name an imported object or NPC
@@ -119,8 +132,11 @@ door files, so it is made again and committed together with the numbers.
 | Definitions | 2,000,000 bytes |
 | Each of the two files of a square | 65,000 bytes |
 
-The underlays of the newer map need five slots more than there are. `UNDERLAY_STAND_INS` in `definitions.py` names five
-colours that get the closest underlay of the 377 cache instead. Any other colour without a slot stops the import.
+The newer map has more floors than there are. `UNDERLAY_STAND_INS` in `definitions.py` names the underlay colours that have
+no slot, each with the closest underlay that exists, and `OVERLAY_STAND_INS` the overlays that become one that looks alike.
+They are by colour, so they do not depend on which areas are there. Another underlay without a slot stops the import, and so
+does another overlay once the list has 255 floors. With all dungeons 251 are used. A new stand-in is shown to the owner
+first, and it must not name a colour that a published area uses, which `release.py --check` shows.
 
 ## Publish
 
@@ -208,6 +224,65 @@ The scripts of the server know the old square by numbers and by tiles. After an 
 * Spawns in `npc_spawns.jsonc` and `item_spawns.json` that end up in a wall.
 * Entries in the door files whose closed form was only in that square.
 * `obstacles.jsonc` in the test resources. Compare it with the old one: only doors of the replaced squares may change.
+
+## Dungeons
+
+Squares below ground have a y of 64 and more, which is 4,096 tiles and up. A dungeon usually lies 6,400 tiles north of the
+surface above it, and both maps have it at the same tiles. Squares from x 100 on (6,400 tiles) belong to private instances,
+so the map has nothing there.
+
+### Work on one
+
+1. Make `areas/d<wave>_<issue>_<name>.py`, such as `d1_144_taverley.py`, with the squares in `AREAS` and the lists and data
+   files of the same name beside it, as for [any area](#add-or-change-an-area). All of them are read behind everything of
+   the surface: the objects and their open doors, the NPCs, graphics and animations of the dungeons get higher numbers, so
+   a new dungeon changes no number of the surface. Within the dungeons the order of the file names counts.
+2. `python -I data/tools/maps/trial.py` builds the cache and its numbers, which takes one to two minutes.
+3. `render.py` shows what changed. For a new square the left side is empty.
+4. `./gradlew installCache -PcacheZip=build/luna-cache-trial.zip test --tests ...`, then `trial.py --restore`.
+
+What to know about the ground:
+
+* **Floors above 0.** Many caves have rooms or ledges on floors 1 to 3. `render.py --plane` draws them.
+* **Rooms stored one floor up.** Where a tile of floor 1 has the bridge mark, players on floor 0 walk on what floor 1 holds,
+  as in the Fremennik Slayer Dungeon (square 42,155). Objects there, such as ladders and shortcuts, are one plane up in the
+  files and in tests (`NewerMap.isPlaced` with z 1). `render.py` draws them on floor 0.
+* **Black ground.** The 377 squares have ground without a floor that is not blocked. Where new floor borders on a square or
+  rectangle that stays old, check that nobody can walk out of the cave.
+* **Same floor plan.** A square that only looks different stays as it is, unless it borders on a new one.
+* **The Wilderness** below ground is a rectangle of its own in `WildernessLocatableController`, with the levels of the
+  surface 6,400 tiles to the south.
+* **Characters who log in** where the new ground has no way out are moved by `LoginRescue`, at most 5 steps. A room that
+  moves or closes needs care for those that it does not catch.
+
+### A way in on the surface
+
+A dungeon whose entrance is missing brings a small rectangle of the surface and leaves the rest of the square alone.
+`PARTS` in the file of the dungeon names the squares with their rectangles, as west, south, east and north within the square
+(a tile modulo 64), both ends included:
+
+```python
+PARTS = {(48, 53): [(20, 30, 31, 41)]}
+```
+
+The ground and the objects inside come from the newer map, and the quest icons of the 377 map stay. Everything outside
+stays as it is in the cache at that point, so this works for a square of the 377 map and for one that an area of the surface
+imported, also where that area keeps the old ground with `KEPT`. An object belongs to its south west tile. `SCRIPTED`,
+`REPLACED`, `LEFT_OUT` and the other lists apply inside, `WALLS_WITH_FLOOR` does not. A square of the file's `AREAS` needs
+no part.
+
+### Walk through it in a client
+
+Give the client the trial cache and turn all sound off, at the login screen and in the game.
+
+* Go in by every way from the surface and out again.
+* Walk along the edges of the floor. Nobody gets onto black ground, through a wall or onto water or lava.
+* Use every object with an option: doors, gates, ladders, stairs, shortcuts, levers, rocks and altars. Each does something
+  or says why not.
+* Look at the floors above 0 and at rooms stored one floor up.
+* Every NPC stands on the floor, and those that fight attack, die and drop.
+* The minimap, the music, the multi combat icon and the Wilderness level are right.
+* Log out and in again deep inside, die there, and teleport out.
 
 ## NPCs
 

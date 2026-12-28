@@ -31,29 +31,29 @@ class Tile:
 
 def read_ground(data, width):
     """The tiles by plane, x and y. The 377 cache has opcodes and overlays of one byte, newer ones of two."""
-    at = 0
-
-    def take():
-        nonlocal at
-        at += width
-        return data[at - 1] if width == 1 else u16(data, at - 2)
-
+    at, wide = 0, width == 2
     tiles = {}
+    # A full import reads millions of these values, which is why they are taken without a call.
     for plane in range(PLANES):
         for x in range(SIZE):
             for y in range(SIZE):
                 tile = tiles[plane, x, y] = Tile()
-                while opcode := take():
-                    if opcode == 1:
-                        tile.height = data[at]
-                        at += 1
-                        break
-                    if opcode <= 49:
-                        tile.overlay, tile.shape = take(), opcode - 2
-                    elif opcode <= 81:
-                        tile.flags = opcode - 49
-                    else:
+                while True:
+                    opcode = data[at] << 8 | data[at + 1] if wide else data[at]
+                    at += width
+                    if opcode > 81:
                         tile.underlay = opcode - 81
+                    elif opcode > 49:
+                        tile.flags = opcode - 49
+                    elif opcode > 1:
+                        tile.overlay = data[at] << 8 | data[at + 1] if wide else data[at]
+                        tile.shape = opcode - 2
+                        at += width
+                    else:
+                        if opcode == 1:
+                            tile.height = data[at]
+                            at += 1
+                        break
     return tiles
 
 

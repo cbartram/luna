@@ -313,13 +313,53 @@ class Floors:
     UNDERLAYS = 174
     LIMIT = 255
     WATER = 1
-    # There is no slot left for the underlays of these colours, so each of them gets the closest one of the 377 cache.
+    # There is no slot left for the underlays of these colours, so each of them gets the closest underlay that exists.
     UNDERLAY_STAND_INS = {
         0x282820: 0x2e2920,
         0x828b9f: 0x888888,
         0xe6e6eb: 0xeeeeee,
         0x280505: 0x2d0000,
         0x584828: 0x5e461c,
+        0x003838: 0x125841,
+        0x08242c: 0x111e1a,
+        0x083245: 0x282848,
+        0x0a1122: 0x111e1a,
+        0x1b1222: 0x191919,
+        0x1b2233: 0x282828,
+        0x2d4a53: 0x304040,
+        0x352a3d: 0x333333,
+        0x38422f: 0x383830,
+        0x484038: 0x464034,
+        0x4e2c2a: 0x4e2f2c,
+        0x54534d: 0x505050,
+        0x5f6a4a: 0x746949,
+        0x666547: 0x746949,
+        0x716f6a: 0x787060,
+        0x78875e: 0x788868,
+        0x7d7d57: 0x787060,
+        0x873968: 0x995566,
+        0x8f8e4d: 0x90754b,
+        0xb09058: 0xae9062,
+        0xb7d49a: 0xb8b098,
+        0xfe0000: 0x993333,
+    }
+    # The list of floors is full, so each of these overlays, without a texture, becomes one that looks alike. Both sides
+    # are the colour, whether the floor occludes, and the minimap colour.
+    OVERLAY_STAND_INS = {
+        (0x131111, True, None): (0x181818, True, None),
+        (0x1c1919, True, None): (0x191919, True, None),
+        (0x212a3e, True, None): (0x282848, True, None),
+        (0x241a19, False, None): (0x282018, True, None),
+        (0x282820, True, 0x000000): (0x282820, True, None),
+        (0x32363d, False, None): (0x383838, True, None),
+        (0x422402, True, None): (0x3d2b0b, True, None),
+        (0x4b4b34, True, None): (0x544d37, True, None),
+        (0x6d2b28, False, None): (0x752222, True, None),
+        (0x788868, False, None): (0x788868, True, None),
+        (0x7d7d57, True, None): (0x787060, True, None),
+        (0xa98632, False, None): (0xb19a3d, True, None),
+        (0xcaa13c, False, None): (0xc4ac4e, True, None),
+        (0xfdfefe, True, None): (0xfffff5, True, None),
     }
 
     def __init__(self, data, used, newer, texture_colours):
@@ -370,6 +410,10 @@ class Floors:
         floor = self.overlays[newer - 1]
         if floor["texture"] >= 0 and not has_texture(floor["texture"]):
             floor = dict(floor, colour=rgb(self.texture_colours[floor["texture"]]), texture=-1)
+        if floor["texture"] < 0:
+            look = floor["colour"], floor["hides"], floor["map"]
+            colour, hides, minimap = self.OVERLAY_STAND_INS.get(look, look)
+            floor = dict(floor, colour=colour, hides=hides, map=minimap)
         return self._number(("overlay", newer), floor)
 
     def underlay(self, newer):
