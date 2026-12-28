@@ -1,4 +1,4 @@
-// The guards, traders and priests of Sophanem. The others of the city are in npc_spawns.jsonc.
+// The guards and traders of Sophanem, Jex, the stonemason and Tarik. The others of the city are in npc_spawns.jsonc.
 [
   // Guards
   {"old_school_id": 6170, "position": {"x": 3285, "y": 2785, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
