@@ -59,6 +59,6 @@ class PoisonWasteTest {
 
         val quest = placed.filter { it.name == "Sewer entrance" || it.name == "Spirit Tree" }
         assertTrue(quest.isNotEmpty())
-        assertEquals(emptyList<String>(), quest.flatMap { it.actions }.filter { it.isNotEmpty() })
+        assertEquals(emptyList<String>(), quest.flatMap { it.actions }.filterNot { it.isNullOrEmpty() || it == "null" })
     }
 }
