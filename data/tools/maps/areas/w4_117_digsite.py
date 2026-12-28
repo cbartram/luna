@@ -4,8 +4,9 @@ from terrain import block
 
 AREAS = {"digsite": block((52, 52), (52, 54))}
 
-# The pottery oven of the Exam Centre stays. The newer map has a fireplace in its place.
-KEPT = {(52, 52): [(31, 4, 31, 4)]}
+# The pottery oven of the Exam Centre stays. The newer map has a fireplace in its place. The north edge east of the
+# Wilderness Ditch stays blocked: the newer map has open ground there that leads into the Wilderness without a jump.
+KEPT = {(52, 52): [(31, 4, 31, 4)], (52, 54): [(20, 59, 37, 63)]}
 
 # The pot-boiler of the Odd Old Man stays. The newer map has a plain fire in its place.
 REPLACED = {(26185, 3360, 3505, 0): 14004}
