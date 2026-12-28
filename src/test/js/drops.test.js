@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {addressOfDrop} from '../../main/resources/dashboard/address.js';
 import {LootIndex, byBand, levelText} from '../../main/resources/dashboard/loot.js';
-import {bandOf, chanceOf, fillOf, killsFor, oddsOf, percentOf, quantityOf, timesOf} from '../../main/resources/dashboard/rarity.js';
+import {KILLS, likelihoodOf, stacksOf, stepOf, summaryOf} from '../../main/resources/dashboard/sources.js';
+import {bandOf, chanceAfter, chanceOf, fillOf, killsFor, oddsOf, percentOf, quantityOf, timesOf} from '../../main/resources/dashboard/rarity.js';
 
 const drop = (item, chance, roll = 0, min = 1, max = min) => ({item, min, max, chance, roll});
 
@@ -109,4 +111,75 @@ test('drops are in bands with the likeliest first', () => {
   const bands = byBand([drop(1, 0.001), drop(2, 1), drop(3, 0.005), drop(4, 0)]);
   assert.deepEqual(bands.map(({band, drops}) => [band.name, drops.map(({item}) => item)]),
       [['always', [2]], ['rare', [3, 1]], ['off', [4]]]);
+});
+
+const sourcesOf = item => new LootIndex(answer).sourcesOf(item);
+
+test('the sources of an item are the likeliest forms that drop it', () => {
+  const [source, ...others] = sourcesOf(3);
+  assert.equal(others.length, 0);
+  assert.equal(source.monster.name, 'Guard');
+  assert.deepEqual(source.form.npcs, [31]);
+  assert.deepEqual([source.chance, source.min, source.max, source.noted, source.table], [0.5, 1, 1, true, undefined]);
+  assert.deepEqual(sourcesOf(4), sourcesOf(3));
+});
+
+test('what is turned off is no source, and neither is an item that nothing drops', () => {
+  assert.deepEqual(names(sourcesOf(2)), ['Dagannoth Rex']);
+  assert.deepEqual(sourcesOf(99), []);
+});
+
+test('a source names the shared table that an item only comes from', () => {
+  const [rex] = sourcesOf(5);
+  assert.equal(rex.chance, 0.125);
+  assert.equal(rex.table, 'Gem drop table');
+});
+
+test('a source knows the chance without a multiplier', () => {
+  const index = new LootIndex({items: {2: {name: 'Dragon axe'}}, shared: [],
+    monsters: [{name: 'Rex', boss: true, forms: [form(20, [{...drop(2, 5 / 128), normal: 1 / 128}])]}]});
+  const [{chance, normal}] = index.sourcesOf(2);
+  assert.ok(Math.abs(chance - 5 / 128) < 1e-12);
+  assert.ok(Math.abs(normal - 1 / 128) < 1e-12);
+});
+
+test('the chance after some kills is that of at least one drop', () => {
+  assert.equal(chanceAfter(1, 1), 1);
+  assert.ok(Math.abs(chanceAfter(0.5, 2) - 0.75) < 1e-12);
+  assert.ok(chanceAfter(1 / 128, killsFor(1 / 128)) >= 0.5);
+  assert.equal(chanceAfter(0, 1000), 0);
+});
+
+test('only what is certain is 100%', () => {
+  assert.deepEqual([1, 0.99999, 0.5, 0.00781].map(likelihoodOf), ['100%', 'over 99.9%', '50%', '0.781%']);
+});
+
+test('every step of the slider is a whole number of kills above the last', () => {
+  assert.deepEqual([KILLS[0], KILLS.at(-1)], [1, 10_000]);
+  assert.ok(KILLS.every((kills, step) => Number.isInteger(kills) && (step === 0 || kills > KILLS[step - 1])));
+  assert.deepEqual(KILLS.map(stepOf), KILLS.map((_, step) => step));
+});
+
+test('kills between two steps are at the closest one', () => {
+  assert.deepEqual([7, 137, 9999].map(kills => KILLS[stepOf(kills)]), [8, 150, 10_000]);
+});
+
+test('monsters at the same odds share a stack', () => {
+  const at = chance => ({chance});
+  const stacks = stacksOf([at(1), at(1), at(1 / 100), at(1 / 100_000), at(1e-9)], 10);
+  assert.deepEqual(stacks.map(({column, sources}) => [column, sources.length]), [[0, 2], [4, 1], [9, 2]]);
+});
+
+test('the summary names who drops an item most often', () => {
+  const from = (name, chance) => ({monster: {name}, chance});
+  assert.equal(summaryOf([]), 'No monster drops it.');
+  assert.equal(summaryOf([from('Rex', 1 / 128)]), 'Only Rex drops it, 1/128 a kill.');
+  assert.equal(summaryOf([from('Rex', 1 / 128), from('Imp', 1 / 500)]),
+      '2 monsters drop it. Rex gives it most often, 1/128 a kill.');
+  assert.equal(summaryOf([from('Cow', 1), from('Imp', 1), from('Rat', 1), from('Rex', 0.1)]),
+      '4 monsters drop it. Cow and 2 others give it with every kill.');
+});
+
+test('a source leads to the drops of its monster with the item chosen', () => {
+  assert.equal(addressOfDrop(20, 2), '#/drops?npc=20&item=2');
 });

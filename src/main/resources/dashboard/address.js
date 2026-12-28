@@ -50,6 +50,13 @@ export function addressOfItem(id) {
   return writeAddress('item', {id: String(id)});
 }
 
+/**
+ * Writes the address of what an NPC drops, with an item chosen there.
+ */
+export function addressOfDrop(npc, item) {
+  return writeAddress('drops', {npc: String(npc), item: String(item)});
+}
+
 function botIn(hash) {
   const name = /^#\/bot\/(.+)$/.exec(hash)?.[1];
   try {

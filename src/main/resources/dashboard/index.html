@@ -479,6 +479,24 @@
             <p id="item-players-note" class="soft" hidden>A real player shows only the price and the quantity left to trade.</p>
           </section>
         </div>
+        <section id="item-sources" class="panel" aria-labelledby="item-sources-title">
+          <h3 id="item-sources-title">Dropped by<span id="item-sources-count" class="figure"></span></h3>
+          <p id="item-sources-note" class="soft" role="status"></p>
+          <div id="item-sources-body" hidden>
+            <div class="source-line" aria-hidden="true">
+              <ul id="item-sources-stacks"></ul>
+              <div id="item-sources-bands"></div>
+              <ol id="item-sources-ticks"></ol>
+            </div>
+            <div class="source-controls">
+              <label for="item-sources-slider">Chance to have one after <output id="item-sources-kills" aria-live="off"></output>
+                <input id="item-sources-slider" type="range" autocomplete="off"></label>
+              <div id="item-sources-rarities" class="choices" role="group" aria-label="Rarity"></div>
+            </div>
+            <ol id="item-sources-list"></ol>
+            <button id="item-sources-all" type="button" hidden></button>
+          </div>
+        </section>
         <div id="item-columns" class="insight-columns">
           <section id="item-prices-panel" class="panel whole">
             <h3>Price</h3>

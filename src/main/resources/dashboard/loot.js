@@ -134,6 +134,36 @@ export class LootIndex {
     return [...byName, ...wanted.size === 0 ? [] : this.#dropping(rest, wanted)];
   }
 
+  /**
+   * Finds every monster that can give an item, with the most likely one at the top. Of NPCs with one name it takes those
+   * that give the item most often.
+   *
+   * @returns Each `monster` with its `form` and the `chance` that a kill gives the item, which is `normal` without any
+   *     multiplier. One drop gives `min` to `max` of the item, as bank notes if it is `noted`. `table` names the shared
+   *     table that it comes from, and is undefined if the monster has the item in a table of its own.
+   */
+  sourcesOf(item) {
+    const wanted = this.plain(item);
+    const gives = ({item, chance}) => chance > 0 && this.plain(item) === wanted;
+    return this.#dropping(this.monsters, new Set([wanted])).map(({monster, form, chance}) => {
+      const own = form.drops.filter(gives);
+      const tables = form.shared.map(({table}) => this.#shared[table]).filter(({drops}) => drops.some(gives));
+      const drops = [...own, ...tables.flatMap(({drops}) => drops.filter(gives))];
+      const before = {...form, drops: form.drops.map(drop => ({...drop, chance: drop.normal ?? drop.chance}))};
+      return {
+        monster,
+        form,
+        chance,
+        normal: own.some(({normal}) => normal !== undefined)
+            ? chanceOf(before, this.#shared, id => this.plain(id) === wanted) : chance,
+        min: Math.min(...drops.map(({min}) => min)),
+        max: Math.max(...drops.map(({max}) => max)),
+        noted: drops.every(({item}) => this.isNote(item)),
+        table: own.length === 0 ? tables[0].name : undefined,
+      };
+    });
+  }
+
   #dropping(monsters, wanted) {
     const isWanted = id => wanted.has(this.plain(id));
     return monsters.map(monster => monster.forms

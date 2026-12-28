@@ -334,6 +334,11 @@ Search for any item with a price by parts of its name, or click one anywhere on 
   price, or Enter on it, lists its offers. The arrow keys move between the prices,
 * **the open offers**, to sort by any column: who made each, buy or sell, price, quantity, how much has traded, how far the
   price is from the guide price, and age. A real player shows only as "a player" with a price and what is left,
+* **what drops it:** monsters on a line from Always to 1/100,000, and in a list with the likeliest first. Monsters at
+  about the same odds share a stack of up to three portraits with the number of the others above, and the list has eight
+  until it is asked for all. The slider sets a number of kills, and the bars show the chance to have the item at least
+  once by then. Choosing a rarity lists only its monsters and fades the others on the line. A click on a monster opens
+  [its drops](#the-drops). An item that no monster drops says so,
 * the guide price over time, with marks for what was paid on average in each hour: by hand, and on the exchange apart for
   trades in which the buyer came last and those in which the seller did. Only trades of nothing but this item for nothing
   but coins count for that,
@@ -343,7 +348,8 @@ Search for any item with a price by parts of its name, or click one anywhere on 
 
 An item that cannot be on the exchange, or has nothing there, shows one line instead of those parts. The numbers come from
 `/api/economy/items/{id}` and `/api/exchange/items/{id}`, which is asked for the offers of one price where it did not list
-all of them. The number of a bank note shows its item.
+all of them. The number of a bank note shows its item. What drops it comes from `/api/drops`, which the page keeps for 5
+minutes because it is the same for every item.
 
 Prices are written every 10 minutes, which is how often the game changes them, and trades as they happen, to the same folder
 as the history and for the same 7 days. Items that cost less than 20 coins are left out of the movers, because one coin more

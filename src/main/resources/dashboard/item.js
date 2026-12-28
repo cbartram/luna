@@ -7,6 +7,7 @@ import {Grid, botColumn} from './grid.js';
 import {ItemIcon} from './icons.js';
 import {InsightPage, ask} from './insight.js';
 import {ItemMarket, keyed, usedOnExchange} from './market.js';
+import {ItemSources} from './sources.js';
 import {SpanChoice} from './spans.js';
 
 const REFRESH_SECONDS = 60;
@@ -292,6 +293,8 @@ export class ItemPage extends InsightPage {
 
   #market = new ItemMarket(selector => this.find(selector), () => this.refresh(), () => this.load());
 
+  #sources = new ItemSources(selector => this.find(selector), () => this.refresh());
+
   constructor(signedOut) {
     super('item', REFRESH_SECONDS, signedOut);
     this.find('#item-icon').append(this.#icon.element);
@@ -299,6 +302,8 @@ export class ItemPage extends InsightPage {
 
   async ask() {
     const id = this.#id;
+    // The page does not wait for the drops, which are far more than all else here.
+    this.#sources.load();
     const result = await askItem({id, found: this.#found, hours: this.#span.hours, before: this.answer,
       missing: exchange => this.#market.missing(exchange), ask});
     if (id === this.#id) {
@@ -308,12 +313,13 @@ export class ItemPage extends InsightPage {
   }
 
   get state() {
-    return {id: this.#id, hours: this.#span.asked, sort: this.#market.order};
+    return {id: this.#id, hours: this.#span.asked, sort: this.#market.order, ...this.#sources.state};
   }
 
-  set state({id = '', hours, sort = ''}) {
+  set state({id = '', hours, sort = '', rarity, kills}) {
     const changed = id !== this.#id;
     this.#market.order = sort;
+    this.#sources.state = {rarity, kills};
     if (!changed && (hours === undefined ? this.#span.asked === undefined : hours === this.#span.hours)) {
       return;
     }
@@ -323,6 +329,7 @@ export class ItemPage extends InsightPage {
       this.#body.hidden = true;
       this.#icon.show(undefined);
       this.#market.clear();
+      this.#sources.clear();
       this.#found = undefined;
       this.#latest.show([]);
       for (const line of ['#item-exchange-state', '#item-exchange-since']) {
@@ -344,6 +351,7 @@ export class ItemPage extends InsightPage {
       this.find(part).hidden = !item;
     }
     this.#market.show(exchange, step);
+    this.#sources.show(id);
     this.#showState(exchange, unpriced, name);
     if (item) {
       const used = exchange !== undefined && usedOnExchange(exchange);
