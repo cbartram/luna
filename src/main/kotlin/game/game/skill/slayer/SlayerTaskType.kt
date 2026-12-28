@@ -3,6 +3,9 @@ package game.skill.slayer
 import api.predef.*
 import com.google.common.collect.ImmutableSet
 import game.combat.npcHooks.Werewolves
+import game.content.charterShips.CharterPort
+import game.content.charterShips.CharterShips
+import game.content.templeTrekking.Juvinates
 import game.content.tirannwn.LletyaTrees
 import game.item.teleport.TeleportCrystal
 import game.skill.agility.IsafdarForest
@@ -34,8 +37,18 @@ enum class SlayerTaskType(val level: Int = 1,
            npcs = setOf(132, 1456, 1459, 1465, 1467, 1466),
            tip = "Monkeys are tricky creatures, they are agile and\n" +
                  "fairly fast. Learn to anticipate their movements."),
-    ROCK_CRAB(plural = "rock crabs",
-              npcs = setOf(1265, 1267, 2452, 2885)),
+    ROCK_CRAB(plural = "crabs",
+              npcs = setOf(1265, 1267, 2452, 2885, 3421, 3424, ImportedNpcs.npc(8297)), // Crabs below the sea, swamp crab
+              tip = "Crabs hide as rocks or logs until you step\n" +
+                    "next to them. You'll find them along the coasts\n" +
+                    "and in the swamps of Morytania."),
+    VAMPYRE(plural = "vampyres",
+            npcs = Vampyres.ANY_WEAPON + Juvinates.SILVER_ONLY + Vampyres.OTHER_JUVINATES,
+            difficulty = { combatLevel >= 35 },
+            tip = "Only silver hurts most vampyres, so bring a silver\n" +
+                  "sickle or a blade like Wolfbane or Silverlight.\n" +
+                  "Without silver, hunt the feral ones in the Haunted\n" +
+                  "Woods or the juveniles. Any weapon hurts those."),
     SPIDER(plural = "spiders",
            npcs = setOf(58, 59, 60, 61, 62, 63, 64, 134, 1009, 1221, 1473, 1474, 2035, 2491, 2492, 2850, 3585, 997,
                         1004),
@@ -462,7 +475,11 @@ enum class SlayerTaskType(val level: Int = 1,
     /**
      * Checks travel requirements independently of the master's optional difficulty checks.
      */
-    fun hasAccess(plr: Player): Boolean = this != ELF || elfRoute(plr) != null
+    fun hasAccess(plr: Player): Boolean = when (this) {
+        ELF -> elfRoute(plr) != null
+        VAMPYRE -> CharterShips.isOpen(plr, CharterPort.PORT_PHASMATYS)
+        else -> true
+    }
 
     /**
      * Gives the master's advice for this player, including a route when the assignment is elves.
@@ -480,6 +497,10 @@ enum class SlayerTaskType(val level: Int = 1,
         TeleportCrystal.CHARGED.any { plr.inventory.contains(it) || plr.bank.contains(it) } ->
             listOf("Use your charged teleport crystal to reach Lletya.",
                    "You'll find elf warriors close to where you arrive.")
+        CharterShips.isOpen(plr, CharterPort.PRIFDDINAS) ->
+            listOf("Pay for a charter ship to Prifddinas, for example",
+                   "from Port Sarim. Enter the city by a gate.",
+                   "Its guards count as elves.")
         plr.agility.staticLevel >= IsafdarForest.REQUIRED_LEVEL ->
             listOf("Follow Arandar into Isafdar, then cross the logs",
                    "and dense woodland to reach the Elf Camp to the west.")

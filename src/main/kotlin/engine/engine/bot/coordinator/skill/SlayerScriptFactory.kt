@@ -35,6 +35,7 @@ import game.skill.slayer.ActiveSlayerTask
 import game.skill.slayer.Slayer.activeSlayerTask
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerTaskType
+import game.skill.slayer.Vampyres
 import io.luna.game.model.def.NpcDefinition
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
@@ -145,6 +146,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         taskCamp(SubZone.ELID_CROCODILES_EAST_BANK, 65, SlayerTaskType.CROCODILE),
         taskCamp(SubZone.TROLLHEIM_MOUNTAIN_TROLLS, 90, SlayerTaskType.TROLL),
         taskCamp(SubZone.PRIFDDINAS_CENTRE, 100, SlayerTaskType.ELF),
+        // Any weapon hurts the feral vampires. The others need silver, which bots don't own, so they have no camp.
+        Camp(SubZone.HAUNTED_WOODS_VAMPIRES, 65, namesOf(Vampyres.FERAL), tasks = setOf(SlayerTaskType.VAMPYRE)),
         taskCamp(SubZone.KARAMJA_HARPIE_SWARMS, 65, SlayerTaskType.HARPIE_BUG_SWARM),
         taskCamp(SubZone.ASGARNIAN_ICE, 45, SlayerTaskType.ICE_WARRIOR),
         taskCamp(SubZone.ASGARNIAN_ICE, 50, SlayerTaskType.ICE_GIANT),
@@ -174,9 +177,10 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      * Runtime selection still binds every deliberate attack to the assignment's exact NPC IDs.
      */
     private fun taskCamp(zone: SubZone, minimum: Int, vararg tasks: SlayerTaskType): Camp =
-        Camp(zone, minimum, tasks.flatMap { it.npcs }.mapNotNull {
-            NpcDefinition.ALL.get(it).orElse(null)?.name
-        }.toSet(), tasks = tasks.toSet())
+        Camp(zone, minimum, namesOf(tasks.flatMap { it.npcs }), tasks = tasks.toSet())
+
+    private fun namesOf(npcs: Collection<Int>): Set<String> =
+        npcs.mapNotNull { NpcDefinition.ALL.get(it).orElse(null)?.name }.toSet()
 
     /**
      * Applies every native master's combat and Slayer thresholds before considering travel or dialogue.
@@ -413,10 +417,10 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
                     mapOf(SubZone.SCURRIUS_LAIR to camps.getValue(SubZone.SCURRIUS_LAIR))
                 else -> camps - SubZone.SCURRIUS_LAIR
             }
-            // Rock crabs sit disguised as rocks, so they need a script that waits for them to wake. The ordinary
+            // Crabs sit disguised as rocks or logs, so they need a script that waits for them to wake. The ordinary
             // script trains at the task's other camps, if it has any.
             val crabCamps = selected.filter { (zone, targets) ->
-                zone in RockCrabBotScript.CAMPS && RockCrabBotScript.NAME in targets
+                zone in RockCrabBotScript.CAMPS && RockCrabBotScript.crabsOf(zone) in targets
             }
             if (crabCamps.isNotEmpty()) {
                 if (rand(selected.size - 1) < crabCamps.size) {

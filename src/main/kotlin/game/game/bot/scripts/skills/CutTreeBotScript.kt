@@ -21,6 +21,8 @@ import api.bot.skill.SkillingBotScript
 import api.bot.skill.SkillingTool
 import api.bot.zone.SubZone
 import api.predef.*
+import com.google.common.cache.Cache
+import com.google.common.cache.CacheBuilder
 import com.google.gson.JsonObject
 import engine.bot.coordinator.skill.BotProductionPlanner
 import engine.bot.coordinator.skill.FiremakingScriptFactory
@@ -36,8 +38,10 @@ import game.skill.woodcutting.searchNest.Nest
 import game.content.hardwoodGrove.HardwoodGrove
 import io.luna.game.model.item.shop.ShopInterface
 import io.luna.game.model.Position
+import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.`object`.GameObject
 import java.util.*
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -89,6 +93,14 @@ class CutTreeBotScript(bot: Bot, val trees: Set<Tree>, duration: Duration, zones
         private val GROVE_GEMS = listOf(1625, 1609, 1627, 1611, 1629, 1613)
         private const val GROVE_GEM_LIMIT = 12
         private const val GROVE_STOCK_TARGET = HardwoodGrove.FEE * 3
+
+        /**
+         * Whether a tree can be walked up to from where bots arrive in a zone. Rocks, fences and other trees close some
+         * off. The answer is the same for every bot, so they share it. It is only kept for an hour, because the way can
+         * also be blocked by something that goes away again.
+         */
+        private val reachableTrees: Cache<Pair<SubZone, Position>, Boolean> =
+            CacheBuilder.newBuilder().expireAfterWrite(1, TimeUnit.HOURS).build()
 
         /**
          * Requires owned currency or a bounded real gem trade. Merchant accounts retain the existing prohibition
@@ -294,6 +306,21 @@ class CutTreeBotScript(bot: Bot, val trees: Set<Tree>, duration: Duration, zones
         return world.locator.findObjects(searchBase, searchRadius) {
             it.id in treeIds && (mapleArea == null || mapleArea.contains(it.position))
         }
+    }
+
+    /**
+     * Skips trees that no way leads to, so that a bot does not walk and click for nothing. While that is not known, the
+     * bot tries the tree.
+     */
+    override suspend fun onAssignFocus(newFocus: GameObject): Boolean {
+        val zone = activeZone ?: return false
+        val tree = zone to newFocus.position
+        reachableTrees.getIfPresent(tree)?.let { return it }
+        val stands = handler.interactions.interactionStands(newFocus, InteractionPolicy.STANDARD_SIZE)
+        val reachable = handler.hasWay(zone.arrival, stands) ?: return true
+        reachableTrees.put(tree, reachable)
+        if (!reachable) bot.log("Skipping the tree at ${newFocus.position}, because no way leads to it in $zone.")
+        return reachable
     }
 
     override fun tools(): SortedSet<SkillingTool> =

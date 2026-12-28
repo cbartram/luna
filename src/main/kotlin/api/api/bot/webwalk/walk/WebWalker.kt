@@ -168,6 +168,7 @@ object WebWalker {
     private val nearestBankPlan = WebWalkPlanQueue.Kind<WebWalkPlan?>("nearest_bank")
     private val interactionPlan = WebWalkPlanQueue.Kind<WebWalkPlan?>("interaction")
     private val wayOutPlan = WebWalkPlanQueue.Kind<Boolean>("way_out")
+    private val placesPlan = WebWalkPlanQueue.Kind<Boolean>("places")
 
     /**
      * Current movement goals on the game thread, including walks between planning stages.
@@ -384,6 +385,33 @@ object WebWalker {
     } catch (e: Exception) {
         logger.error("Could not plan a trip for ${bot.username}!", e)
         true
+    }
+
+    /**
+     * Whether the web leads from one place to at least one of some tiles without skills, items or teleports, so that every
+     * bot can go that way. The answer does not depend on the bot, and can be shared. Must be called from a bot script, on
+     * the game thread.
+     *
+     * @param bot The bot that asks. Its own walk goes on.
+     * @param start Where the way starts.
+     * @param destinations The tiles to look for a way to.
+     * @return The answer, or `null` when no plan could be made at all, which says nothing about the way.
+     */
+    internal suspend fun hasWay(bot: Bot, start: Position, destinations: Collection<Position>): Boolean? {
+        val ends = destinations.distinct()
+        if (ends.isEmpty()) return false
+        if (missingData() != null) return null
+        val planner = planner
+        return try {
+            enqueuePlan(bot, placesPlan, listOf(start, ends), forWalk = false) {
+                planner.planToNearest(start, ends, CapabilitySnapshot(), refine = false) != null
+            }.await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.error("Could not look for a way from $start!", e)
+            null
+        }
     }
 
     /**

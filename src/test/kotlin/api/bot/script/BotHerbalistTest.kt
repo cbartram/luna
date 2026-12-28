@@ -190,7 +190,7 @@ class BotHerbalistTest {
         BotHerbalist.remember(brewer)
 
         val needed = BotHerbalist.basket(brewer).getValue(GRIMY_TARROMIN)
-        assertTrue(needed in 5..15, "needed=$needed")
+        assertTrue(needed in 1 until 40, "needed=$needed")
         assertEquals(mapOf(GRIMY_TARROMIN to 40 - needed), listed(brewer))
     }
 

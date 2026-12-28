@@ -22,6 +22,7 @@ import io.luna.game.model.`object`.GameObject
 import io.luna.game.model.`object`.GameObjectList
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
+import org.mockito.Mockito.withSettings
 
 /**
  * The collision of some squares of the map, built from the installed cache by the real [CollisionManager].
@@ -39,6 +40,16 @@ class NewerMap(squares: Set<Pair<Int, Int>>) {
      */
     val npcs: List<NpcDefinition>
 
+    /**
+     * A mocked world that has this collision. It does not record its calls, because a walk over the map makes millions.
+     */
+    val world: World = mock(World::class.java, withSettings().stubOnly())
+
+    /**
+     * The objects of the squares, with their definitions of this cache.
+     */
+    val placedObjects: List<GameObject>
+
     init {
         val cache = Cache()
         cache.open()
@@ -54,10 +65,9 @@ class NewerMap(squares: Set<Pair<Int, Int>>) {
         val placed = whole.objectSet.filter { wanted(it.position) }
         table = MapIndexTable(whole.indexTable, MapObjectSet(ImmutableList.copyOf(placed)), MapTileGridSet(ImmutableMap.copyOf(tiles)))
 
-        val world = mock(World::class.java)
-        val context = mock(LunaContext::class.java)
-        val decoded = mock(Cache::class.java)
-        val list = mock(GameObjectList::class.java)
+        val context = mock(LunaContext::class.java, withSettings().stubOnly())
+        val decoded = mock(Cache::class.java, withSettings().stubOnly())
+        val list = mock(GameObjectList::class.java, withSettings().stubOnly())
         `when`(decoded.mapIndexTable).thenReturn(table)
         `when`(context.cache).thenReturn(decoded)
         `when`(context.world).thenReturn(world)
@@ -74,13 +84,16 @@ class NewerMap(squares: Set<Pair<Int, Int>>) {
             GameObjectDefinition.ALL.storeDefinition(objects.last())
         }
         val definition = GameObject::class.java.getDeclaredField("definition").apply { isAccessible = true }
+        val registered = ArrayList<GameObject>()
         `when`(list.register(org.mockito.ArgumentMatchers.any())).thenAnswer {
             val added = it.getArgument<GameObject>(0)
             definition.set(added, objects[added.id])
             manager.updateEntity(added, false)
+            registered += added
             true
         }
         manager.build(false)
+        placedObjects = registered
     }
 
     /**

@@ -3909,6 +3909,14 @@ enum class SubZone(
         parent = { PORT_PHASMATYS }),
 
     /**
+     * Seventeen feral vampires in the Haunted Woods, east of Canifis. Leeches and bats live among them.
+     */
+    HAUNTED_WOODS_VAMPIRES(
+        inside = Position(3597, 3479),
+        area = SimpleBoxArea.of(3583, 3456, 3648, 3516),
+        parent = { CANIFIS }),
+
+    /**
      * The streets of Darkmeyer, where the vyres of the noble houses stroll.
      */
     DARKMEYER_STREETS(

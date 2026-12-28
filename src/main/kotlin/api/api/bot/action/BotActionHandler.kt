@@ -286,6 +286,13 @@ class BotActionHandler(val bot: Bot) {
         WebWalker.webWalkToAny(bot, destinations)
 
     /**
+     * Whether every bot can get from [start] to one of [destinations] on the web, or `null` when that could not be found
+     * out. Nobody walks there.
+     */
+    internal suspend fun hasWay(start: Position, destinations: Collection<Position>): Boolean? =
+        WebWalker.hasWay(bot, start, destinations)
+
+    /**
      * Walks this bot to the nearest bank with the web-walker, in one call from a script:
      * ```
      * val bank = handler.webWalkToNearestBank() ?: return true

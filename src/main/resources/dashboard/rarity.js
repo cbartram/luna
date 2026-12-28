@@ -66,6 +66,13 @@ export function killsFor(chance) {
 }
 
 /**
+ * The chance to have seen a drop at least once after some kills.
+ */
+export function chanceAfter(chance, kills) {
+  return chance >= 1 ? 1 : -Math.expm1(kills * Math.log1p(-chance));
+}
+
+/**
  * The part of its bar that a chance fills. Each step to odds ten times as long takes the same length off.
  */
 export function fillOf(chance) {
