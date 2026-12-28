@@ -22,6 +22,7 @@ import api.bot.Suspendable.waitFor
 import api.drops.DropTableHandler
 import api.drops.SimpleDropTable
 import game.skill.mining.Pickaxe
+import game.skill.woodcutting.cutTree.Axe
 import io.luna.game.model.mob.bot.Bot
 import api.bot.script.DynamicBotScript
 import api.bot.script.ZonedBotScript
@@ -160,6 +161,20 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     }
 
     companion object {
+
+        /**
+         * The weapons whose special attack is for gathering, and does nothing for a fight.
+         */
+        private val GATHERING_SPECIALS = setOf(Axe.DRAGON.id, Pickaxe.DRAGON.id)
+
+        /**
+         * The weapon a bot uses special attacks with against a player: the first such weapon it carries, or else the
+         * [worn] one. Dragon axes and pickaxes are never picked.
+         */
+        internal fun playerSpecialWeapon(worn: Int?, carried: List<Int>, specials: Set<Int>): Int? {
+            fun fights(id: Int) = id in specials && id !in GATHERING_SPECIALS
+            return carried.firstOrNull(::fights) ?: worn?.takeIf(::fights)
+        }
 
         /**
          * How long a fight may go on without any of the bot's attacks landing before the bot runs instead.
@@ -990,20 +1005,8 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         }
 
         if (specialWeapon == null) {
-            specialWeapon = -1
-
-            if (weaponId != Pickaxe.DRAGON.id && weaponId in SpecialAttackHandler.getAllWeaponIds()) {
-                specialWeapon = weaponId
-            }
-
-            for (item in bot.inventory) {
-                // The Dragon pickaxe's special raises Mining, which is no use in a fight.
-                if (item != null && item.id != Pickaxe.DRAGON.id &&
-                    item.id in SpecialAttackHandler.getAllWeaponIds()) {
-                    specialWeapon = item.id
-                    break
-                }
-            }
+            specialWeapon = playerSpecialWeapon(weaponId, bot.inventory.mapNotNull { it?.id },
+                                                SpecialAttackHandler.getAllWeaponIds()) ?: -1
         }
 
         if (specialWeapon == -1 || specialWeapon == null) {
