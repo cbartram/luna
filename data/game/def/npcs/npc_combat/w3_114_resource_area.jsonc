@@ -1,0 +1,28 @@
+/*
+  The Runite Golem of the Resource Area (#114), with the levels, the maximum hit and the respawn time of the Old School
+  RuneScape wiki and the animations and sounds of the 377 Rock Golem (413).
+ */
+[
+  {
+    "old_school_id": 6600, // Runite Golem
+    "movement": {"max_range": 5, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 500,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 120,
+    "maximum_hit": 16,
+    "attack_speed": 4,
+    "attack_animation": 153,
+    "defence_animation": 154,
+    "death_animation": 156,
+    "defend_sound": 66,
+    "attack_sound": 65,
+    "death_sound": 67,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [140, 150, 165, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0]
+  }
+]

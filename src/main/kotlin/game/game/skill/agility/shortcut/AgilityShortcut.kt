@@ -268,7 +268,13 @@ enum class AgilityShortcut(val level: Int,
         .map { ImportedObjects.number(19849) to it },
                       listOf(Position(2322, 3502), Position(2323, 3496)),
                       reach = InteractionPolicy(InteractionType.DISTANCE, 4),
-                      crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) });
+                      crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) }),
+
+    // The stone in the lava between the isle of the lava dragons and the land south of it. It lies on the bridge, a
+    // plane above the ground that players walk on.
+    LAVA_DRAGON_STONE(74, 0.0, listOf(ImportedObjects.number(14918) to Position(3201, 3808, 1)),
+                      listOf(Position(3201, 3807), Position(3201, 3810)), reach = ShortcutMoves.ACROSS_WATER,
+                      crossing = { plr, _, to, stone -> ShortcutMoves.leapOverStone(plr, to, Position(3201, 3808)) });
 
     companion object {
 

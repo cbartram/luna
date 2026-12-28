@@ -1,0 +1,51 @@
+/*
+  The lava dragons and Ents of the deep Wilderness (#115), with the levels, maximum hits and respawn times of the Old
+  School RuneScape wiki. Lava dragons fight with the animations and sounds of the 377 Green dragon (941). The Ents have
+  no sounds.
+ */
+[
+  {
+    "old_school_id": 6593, // Lava dragon
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 14,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 230,
+    "maximum_hit": 23,
+    "attack_speed": 4,
+    "attack_animation": 80,
+    "defence_animation": 89,
+    "death_animation": 92,
+    "defend_sound": 115,
+    "attack_sound": 116,
+    "death_sound": 114,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [240, 220, 220, 1, 1],
+    "bonuses": [20, 90, 90, 80, 70, 0]
+  },
+  {
+    "old_school_id": 6594, // Ent
+    "movement": {"max_range": 6, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 116,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 105,
+    "maximum_hit": 10,
+    "attack_speed": 4,
+    "attack_animation": 12506,
+    "defence_animation": 12504,
+    "death_animation": 12508,
+    "defend_sound": -1,
+    "attack_sound": -1,
+    "death_sound": -1,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [80, 95, 75, 1, 1],
+    "bonuses": [50, 70, 70, 40, 30, 0]
+  }
+]

@@ -4,6 +4,7 @@ import api.bot.webwalk.model.EdgeType
 import api.bot.webwalk.model.Requirements
 import api.bot.webwalk.walk.crossing.AreaPassageCrossing
 import api.predef.*
+import engine.controllers.ResourceArea
 import engine.controllers.WildernessDitch
 import engine.obj.LadderDestination
 import game.obj.crossings.AreaCrossing
@@ -11,6 +12,7 @@ import game.obj.crossings.CrossingRule
 import game.obj.crossings.DitchJump
 import game.obj.crossings.ImportedObjects
 import game.obj.crossings.MeiyerditchBoat
+import game.obj.crossings.ResourceAreaGate
 import game.obj.crossings.WeissBoat
 import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
@@ -21,7 +23,7 @@ import io.luna.game.model.`object`.GameObject
 
 /**
  * The ways through the imported areas that are not doors, ladders or stairs: every [AreaCrossing], the boats of
- * Meiyerditch, Gwenith and Zul-Andra, the lair of Scurrius and the Wilderness Ditch. Each is one click that takes the bot
+ * Meiyerditch, Gwenith and Zul-Andra, the lair of Scurrius, the gate of the Resource Area and the Wilderness Ditch. Each is one click that takes the bot
  * from one tile to another.
  *
  * @author cbartram
@@ -112,7 +114,10 @@ internal object AreaPassageSpec {
             Passage(GwenithBoat.ids().toSet(), GwenithBoat.VILLAGE, GwenithBoat.MAPLES),
             Passage(GwenithBoat.ids().toSet(), GwenithBoat.MAPLES, GwenithBoat.VILLAGE),
             Passage(SacrificialBoat.ids().toSet(), SacrificialBoat.PIER, SacrificialBoat.SHRINE,
-                    requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY)))) + ditch
+                    requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY))),
+            Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,
+                    requirements = Requirements(coins = ResourceAreaGate.FEE)),
+            Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE)) + ditch
     }
 
     /**

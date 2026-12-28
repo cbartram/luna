@@ -1,0 +1,50 @@
+/*
+  The drops of the lava dragons (#115), from the Old School RuneScape wiki. The 377 cache has no lava dragon bones, so
+  they leave dragon bones, and no lava scales.
+ */
+[
+  {
+    "old_school_ids": [6593], // Lava dragon
+    "name": "Lava dragon",
+    "gem_chance": 0.0390625,
+    "rare_chance": 0.0234375,
+    "drops": [
+      {"id": 536, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Dragon bones
+      {"id": 1747, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Black dragonhide
+      {"id": 811, "quantity": "12", "noted": false, "rarity": 0.046875, "table": 1}, // Rune dart
+      {"id": 868, "quantity": "8", "noted": false, "rarity": 0.03125, "table": 1}, // Rune knife
+      {"id": 1317, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Adamant 2h sword
+      {"id": 1123, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Adamant platebody
+      {"id": 1359, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune axe
+      {"id": 1201, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune kiteshield
+      {"id": 1303, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune longsword
+      {"id": 1147, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune med helm
+      {"id": 1163, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune full helm
+      {"id": 830, "quantity": "20", "noted": false, "rarity": 0.078125, "table": 1}, // Rune javelin
+      {"id": 554, "quantity": "75", "noted": false, "rarity": 0.0546875, "table": 1}, // Fire rune
+      {"id": 565, "quantity": "20", "noted": false, "rarity": 0.0546875, "table": 1}, // Blood rune
+      {"id": 560, "quantity": "20", "noted": false, "rarity": 0.0390625, "table": 1}, // Death rune
+      {"id": 563, "quantity": "20", "noted": false, "rarity": 0.0390625, "table": 1}, // Law rune
+      {"id": 4699, "quantity": "15", "noted": false, "rarity": 0.03125, "table": 1}, // Lava rune
+      {"id": 4699, "quantity": "30", "noted": false, "rarity": 0.03125, "table": 1}, // Lava rune
+      {"id": 199, "quantity": "2", "noted": false, "rarity": 0.009766, "table": 1}, // Grimy guam leaf
+      {"id": 201, "quantity": "2", "noted": false, "rarity": 0.007326, "table": 1}, // Grimy marrentill
+      {"id": 203, "quantity": "2", "noted": false, "rarity": 0.005495, "table": 1}, // Grimy tarromin
+      {"id": 205, "quantity": "2", "noted": false, "rarity": 0.004272, "table": 1}, // Grimy harralander
+      {"id": 207, "quantity": "2", "noted": false, "rarity": 0.003357, "table": 1}, // Grimy ranarr weed
+      {"id": 209, "quantity": "2", "noted": false, "rarity": 0.002441, "table": 1}, // Grimy irit leaf
+      {"id": 211, "quantity": "2", "noted": false, "rarity": 0.001831, "table": 1}, // Grimy avantoe
+      {"id": 213, "quantity": "2", "noted": false, "rarity": 0.001526, "table": 1}, // Grimy kwuarm
+      {"id": 215, "quantity": "2", "noted": false, "rarity": 0.001221, "table": 1}, // Grimy cadantine
+      {"id": 2485, "quantity": "2", "noted": false, "rarity": 0.000915, "table": 1}, // Grimy lantadyme
+      {"id": 217, "quantity": "2", "noted": false, "rarity": 0.000915, "table": 1}, // Grimy dwarf weed
+      {"id": 995, "quantity": "66", "noted": false, "rarity": 0.1171875, "table": 1}, // Coins
+      {"id": 995, "quantity": "2960", "noted": false, "rarity": 0.0546875, "table": 1}, // Coins
+      {"id": 995, "quantity": "690", "noted": false, "rarity": 0.0078125, "table": 1}, // Coins
+      {"id": 1442, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Fire talisman
+      {"id": 569, "quantity": "15", "noted": true, "rarity": 0.0390625, "table": 1}, // Fire orb
+      {"id": 1897, "quantity": "3", "noted": false, "rarity": 0.0234375, "table": 1}, // Chocolate cake
+      {"id": 2361, "quantity": "2", "noted": false, "rarity": 0.0390625, "table": 1} // Adamantite bar
+    ]
+  }
+]

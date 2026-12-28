@@ -14,6 +14,7 @@ import api.predef.*
 import game.player.Sound
 import io.luna.game.model.EntityState
 import io.luna.game.model.LocalGraphic
+import game.obj.crossings.ResourceAreaGate
 import io.luna.game.model.Position
 import io.luna.game.model.chunk.ChunkUpdatableView
 import io.luna.game.model.item.Item
@@ -363,7 +364,7 @@ class CandlelightRandomEvent(override val player: Player, private val priest: Np
             PILLARS.indices.any { state(it) == UNLIT }) return
         val values = player.candleReturn.split(',').mapNotNull { it.toIntOrNull() }
         if (values.size != 3) return
-        val destination = Position(values[0], values[1], values[2])
+        val destination = ResourceAreaGate.returnTo(player, Position(values[0], values[1], values[2]))
         finished = true
         RandomEvents.answered(this)
         RandomEvents.logOutcome(this, "completed")

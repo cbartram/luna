@@ -31,7 +31,9 @@ object Cooking {
         5632,
         5981,
         10433
-    ) + imported("Fire")
+    ) + imported("Fire") +
+        // The fire of the Resource Area, which has no option that names it.
+        setOfNotNull(ImportedObjects.all[26185])
 
     /**
      * Range object ids.

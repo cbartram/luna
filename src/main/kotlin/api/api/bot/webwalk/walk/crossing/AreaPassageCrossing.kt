@@ -11,6 +11,7 @@ import api.predef.*
 import api.predef.ext.*
 import game.npc.spawn.shantayPass.ShantayPass
 import game.npc.spawn.unkah.UnkahGuards
+import game.obj.crossings.CrossingRule
 import game.skill.agility.IsafdarForest
 import game.skill.agility.shortcut.ShortcutMoves
 import io.luna.game.model.mob.bot.Bot
@@ -62,7 +63,7 @@ object AreaPassageCrossing : CrossingHandler {
         val bot = context.bot
         if (context.arrived(leg, 0)) return null
         context.walk(leg.from, 0)?.let { return it }
-        if (passage.requirements.coins > 0 && !bot.inventory.contains(ShantayPass.PASS)) {
+        if (passage.requirements.coins == CrossingRule.PASS_PRICE && !bot.inventory.contains(ShantayPass.PASS)) {
             buyPass(context, leg)?.let { return it }
             context.walk(leg.from, 0)?.let { return it }
         }

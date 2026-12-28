@@ -1,0 +1,4 @@
+13  # Piles
+6599  # Mandrith
+6600 153 154 156  # Runite Golem
+6601  # Runite rocks

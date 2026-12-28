@@ -117,14 +117,15 @@ object DragonCombat {
      * Supplies one mixed native attack without selecting an outcome or changing the mode during cooldown/pursuit.
      */
     internal fun attack(receiver: NpcAttackCombatHookReceiver, metal: Boolean,
-                        random: Random = ThreadLocalRandom.current(), elvarg: Boolean = false): CombatAttack<out Npc> = with(receiver) {
+                        random: Random = ThreadLocalRandom.current(), elvarg: Boolean = false,
+                        sure: Boolean = false): CombatAttack<out Npc> = with(receiver) {
         val encounter = encounter(npc, other, metal)
         // A target touching only a corner is outside melee reach but can still be hit by close dragonfire.
         if (!metal && !elvarg && encounter.mode == Mode.MELEE && canBreatheAtCorner(npc, other)) {
-            return DragonFireCombatAttack(npc, other)
+            return DragonFireCombatAttack(npc, other, sure = sure)
         }
         val mode = if (elvarg && encounter.mode == Mode.MELEE && meleePursuitBlocked(npc, other)) Mode.FIRE else encounter.mode
-        Attack(npc, other, metal, encounter, mode, random, elvarg)
+        Attack(npc, other, metal, encounter, mode, random, elvarg, sure)
     }
 
     private fun canBreatheAtCorner(npc: Npc, target: Mob): Boolean {
@@ -160,9 +161,9 @@ object DragonCombat {
      */
     private class Attack(npc: Npc, victim: Mob, private val metal: Boolean,
                          private val encounter: Encounter, private val mode: Mode, private val random: Random,
-                         elvarg: Boolean) :
+                         elvarg: Boolean, sure: Boolean) :
         DragonFireCombatAttack(npc, victim, range = if (elvarg && mode == Mode.MELEE) 1 else 5,
-            elvarg = elvarg, distantElvargFire = elvarg && mode == Mode.FIRE) {
+            elvarg = elvarg, distantElvargFire = elvarg && mode == Mode.FIRE, sure = sure) {
 
         /**
          * The current attack is captured during damage preparation; its next mode is committed by onAttack.

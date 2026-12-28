@@ -31,6 +31,7 @@ import io.luna.game.model.mob.combat.damage.CombatDamageType
  * @param maxHit The unprotected maximum; ordinary dragons use fifty and a resisted maximum twenty lower.
  * @param range The permitted breath reach; metal fire mode uses its native five-tile range.
  * @param commit Optional native mode update, invoked only once the prepared attack launches.
+ * @param sure If the breath needs no accuracy roll, for a dragon without a Magic level.
  * @author lare96
  */
 open class DragonFireCombatAttack(
@@ -40,7 +41,8 @@ open class DragonFireCombatAttack(
     range: Int = 1,
     private val elvarg: Boolean = false,
     private val distantElvargFire: Boolean = false,
-    private val commit: () -> Unit = {}
+    private val commit: () -> Unit = {},
+    private val sure: Boolean = false
 ) : MagicCombatAttack<Npc>(
     attacker, victim, DRAGON_FIRE_CAST_ANIMATION, if (distantElvargFire) null else DRAGON_FIRE_START_GRAPHIC,
     if (distantElvargFire) CombatSpell.FIRE_BLAST.def.projectile else null,
@@ -96,8 +98,8 @@ open class DragonFireCombatAttack(
             val maximum = (if (shield) 10 else 70) - (if (prayer) protection else 0) - (if (antifire) protection else 0)
             return CombatDamageRequest.damageIgnoringPrayers(attacker, other, CombatDamageType.MAGIC, maximum).resolve()
         }
-        val accurate = !shield && !prayer && rand().nextDouble() <
-            CombatFormula.calculatePhysicalDefendedMagicHitChance(attacker, other, EquipmentBonus.SLASH_DEFENCE)
+        val accurate = !shield && !prayer && (sure || rand().nextDouble() <
+            CombatFormula.calculatePhysicalDefendedMagicHitChance(attacker, other, EquipmentBonus.SLASH_DEFENCE))
         message = when {
             shield -> "Your shield absorbs most of the dragon fire!"
             prayer -> null
