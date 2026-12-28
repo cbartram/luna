@@ -3,6 +3,7 @@ package game.content.goblinVillage
 import api.bot.webwalk.TestCache
 import engine.obj.SpecialLadder
 import engine.spawn.NewerMap
+import game.skill.runecrafting.enterAltar.Altar
 import io.luna.game.model.Direction
 import io.luna.game.model.Position
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -10,8 +11,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Checks that the house of Goblin Village is climbed to its second floor, and that the places which scripts name in the
- * village, at the Black Knights' Fortress and on Ice Mountain can be walked to.
+ * Checks that the house of Goblin Village is climbed to its second floor, that the ruins of the mind altar keep their
+ * number, and that the places which scripts name in the village, at the Black Knights' Fortress and on Ice Mountain
+ * can be walked to.
  *
  * @author cbartram
  */
@@ -55,5 +57,10 @@ class GoblinVillageTest {
                            Position(2966, 3456), Position(3013, 3501), Position(2980, 3514),
                            Position(3025, 3462), Position(3005, 3475))
         assertEquals(emptyList<Position>(), tiles.filterNot { it in walkable })
+    }
+
+    @Test
+    fun theRuinsOfTheMindAltarKeepTheirNumber() {
+        assertTrue(map.isPlaced(Altar.MIND.outsideId, Position(2981, 3513))) { "The ruins cannot be entered." }
     }
 }
