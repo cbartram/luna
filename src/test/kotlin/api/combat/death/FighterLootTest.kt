@@ -1,6 +1,7 @@
 package api.combat.death
 
 import api.bot.script.InventoryProductionFixtures
+import api.collectionlog.CollectionLog
 import api.combat.death.dsl.DeathHookReceiver
 import api.combat.death.dsl.DeathReceiver
 import api.drops.DropTable
@@ -123,6 +124,22 @@ class FighterLootTest {
         forKiller = listOf(COINS)
         val killer = fighter()
         assertEquals(listOf(killer to COINS), kill(killer, listOf(killer)))
+    }
+
+    @Test
+    fun eachFighterHasOnlyTheirOwnLootInTheLog() {
+        forKiller = listOf(COINS)
+        val (killer, first, second) = List(3) { fighter() }
+        kill(killer, listOf(killer, first, second))
+        assertEquals(listOf(0, 1, 0), listOf(killer, first, second).map { CollectionLog.count(it, SPINE) })
+    }
+
+    @Test
+    fun theSpineOfTheKillerIsNotInTheLogOfTheOthers() {
+        forKiller = listOf(COINS, SPINE)
+        val (killer, helper) = List(2) { fighter() }
+        kill(killer, listOf(killer, helper))
+        assertEquals(listOf(1, 0), listOf(killer, helper).map { CollectionLog.count(it, SPINE) })
     }
 
     @Test
