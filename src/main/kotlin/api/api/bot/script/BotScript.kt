@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.pause.BotPauses
 import api.bot.BotCoroutineContext
 import api.bot.GameCoroutineScope
 import api.bot.Suspendable.naturalMicroDelay
@@ -184,6 +185,9 @@ abstract class BotScript(bot: Bot) : AbstractBotScript(bot) {
      */
     open val allowsCombatResponse: Boolean = true
 
+    /** Whether a work script may stop for a short break between two passes. */
+    open val allowsBreaks: Boolean = true
+
     /**
      * The active skill for opportunistic carried potion use between native actions, or no skilling boost.
      */
@@ -322,6 +326,7 @@ abstract class BotScript(bot: Bot) : AbstractBotScript(bot) {
                                 if (bot.scriptStack.current() === this@BotScript) bot.actions.interruptWeak()
                                 break
                             }
+                        BotPauses.beforeAction(bot, this@BotScript)
                         if (bot.state != EntityState.ACTIVE || !awaitActionSafety()) break
                         if (actionSafety == ActionSafety.NON_COMBAT && handler.potions.drinkSupport(potionSkillId)) {
                             bot.naturalMicroDelay()

@@ -9,6 +9,10 @@ import api.killcount.KillCounts
 import api.predef.*
 import game.content.barrows.BarrowsRewardData
 import game.content.fightCave.FightCave
+import game.content.treasureTrails.EasyTrailRewards
+import game.content.treasureTrails.TrailCounts
+import game.content.treasureTrails.TrailRewards
+import game.content.treasureTrails.TrailTier
 import game.player.QuestJournalInterface
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Mob
@@ -16,10 +20,11 @@ import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 
 /**
- * The special drops of bosses and Barrows that each player has received, saved with their character. Only loot that the
- * game hands to its owner counts, so an item that was traded, bought or picked up from somebody else never does.
+ * The special drops of bosses and Barrows and the rewards of Treasure Trails that each player has received, saved with
+ * their character. Only loot that the game hands to its owner counts, so an item that was traded, bought or picked up
+ * from somebody else never does.
  *
- * As in Old School, the log follows the item: one that several bosses drop is found on the pages of all of them.
+ * As in Old School, the log follows the item: one that several bosses or trails give is found on all of their pages.
  *
  * @author cbartram
  */
@@ -34,12 +39,38 @@ object CollectionLog {
     class Page(val command: String, val items: List<Int>)
 
     /**
-     * The pages in the order of the overview.
+     * A page of Treasure Trail rewards.
+     *
+     * @property command What a player types behind `::log` to open the page.
+     * @property title The heading of the page.
+     * @property tier The level whose finished trails the page counts, or `null` for the rewards that all levels share.
+     * @property items The ids of the items of the page: what Old School lists, as far as Luna gives it.
+     */
+    class TrailPage(val command: String, val title: String, val tier: TrailTier?, val items: List<Int>)
+
+    /**
+     * The boss pages in the order of the overview.
      */
     val PAGES: Map<CountedBoss, Page> = CountedBoss.entries.associateWith { pageOf(it) }
 
+    private const val WIZARD_BOOTS = 2579
+
     /**
-     * The received amounts by [CountedBoss.key] and item id. A new object replaces it on every entry, so that a save
+     * The Treasure Trail pages, which follow the boss pages in the overview. Wizard boots are listed for medium trails
+     * only, though easy caskets give them too.
+     */
+    val TRAIL_PAGES: List<TrailPage> = listOf(
+        TrailPage("easy", "Easy Treasure Trails", TrailTier.EASY,
+                  EasyTrailRewards.rare.map { it.id } - WIZARD_BOOTS),
+        TrailPage("medium", "Medium Treasure Trails", TrailTier.MEDIUM, TrailRewards.mediumRare.map { it.id }),
+        TrailPage("hard", "Hard Treasure Trails", TrailTier.HARD, TrailRewards.hardRare.map { it.id }),
+        TrailPage("shared", "Shared Trail rewards", null,
+                  EasyTrailRewards.GOD_PAGES + EasyTrailRewards.FIRELIGHTERS))
+
+    private val TRAIL_ITEMS: Set<Int> = TRAIL_PAGES.flatMap { it.items }.toSet()
+
+    /**
+     * The received amounts by [CountedBoss.key], or the level of a trail, and item id. A new object replaces it on every entry, so that a save
      * which is being written never changes. Item ids stay the same in every newer cache.
      *
      * The name of this class is part of the save, as a saved attribute is keyed by `key@class name`. Renaming or moving
@@ -86,12 +117,26 @@ object CollectionLog {
      * about an item that is new to their log. Autonomous bots collect without a message, event bots not at all.
      */
     fun received(player: Player, boss: CountedBoss, item: Item) {
-        if (player.isEventBot || item.id !in PAGES.getValue(boss).items) return
+        if (item.id !in PAGES.getValue(boss).items) return
+        enter(player, boss.key, item)
+    }
+
+    /**
+     * Enters [item], which [player] has just received for finishing a trail of [tier], if it is on any Treasure Trail
+     * page. Who is told is the same as for the loot of a boss.
+     */
+    fun received(player: Player, tier: TrailTier, item: Item) {
+        if (item.id !in TRAIL_ITEMS) return
+        enter(player, "${tier.name.lowercase()}_trails", item)
+    }
+
+    private fun enter(player: Player, key: String, item: Item) {
+        if (player.isEventBot) return
         val isNew = count(player, item.id) == 0
         val bosses = player.savedLog.bosses
-        val page = bosses[boss.key].orEmpty()
+        val page = bosses[key].orEmpty()
         val total = minOf((page[item.id] ?: 0).toLong() + item.amount, Int.MAX_VALUE.toLong()).toInt()
-        player.savedLog = Log(bosses + (boss.key to (page + (item.id to total))))
+        player.savedLog = Log(bosses + (key to (page + (item.id to total))))
         if (isNew && !player.isRealBot()) {
             player.sendMessage("New item added to your collection log: @red@${itemName(item.id)}@bla@.")
         }
@@ -109,6 +154,13 @@ object CollectionLog {
         val boss = PAGES.entries.firstOrNull { (boss, page) ->
             listOf(page.command, boss.title, boss.key.replace('_', ' ')).any { it.equals(wanted, ignoreCase = true) }
         }?.key
+        val trail = TRAIL_PAGES.firstOrNull { page ->
+            listOf(page.command, page.title).any { it.equals(wanted, ignoreCase = true) }
+        }
+        if (trail != null) {
+            showTrailPage(player, trail)
+            return
+        }
         if (boss == null) {
             player.sendMessage("There is no collection log page called '$wanted'. Type ::log for the list.")
             return
@@ -117,23 +169,39 @@ object CollectionLog {
     }
 
     private fun showOverview(player: Player) {
-        val all = PAGES.values.flatMap { it.items }.distinct()
+        val all = (PAGES.values.flatMap { it.items } + TRAIL_ITEMS).distinct()
         val journal = QuestJournalInterface("@dbl@Collection log")
         journal.addLine("Items found: @dre@${all.count { count(player, it) > 0 }}/${all.size}")
         journal.addLine("Type ::log and a name for its page.")
         journal.newLine()
         for ((boss, page) in PAGES) {
-            val found = page.items.count { count(player, it) > 0 }
-            journal.addLine("${boss.title}: @dre@$found/${page.items.size}@bla@ (::log ${page.command})")
+            journal.addLine(overviewLine(player, boss.title, page.command, page.items))
+        }
+        for (page in TRAIL_PAGES) {
+            journal.addLine(overviewLine(player, page.title, page.command, page.items))
         }
         player.overlays.open(journal)
     }
 
+    private fun overviewLine(player: Player, title: String, command: String, items: List<Int>): String {
+        val found = items.count { count(player, it) > 0 }
+        return "$title: @dre@$found/${items.size}@bla@ (::log $command)"
+    }
+
     private fun showPage(player: Player, boss: CountedBoss) {
-        val items = PAGES.getValue(boss).items
-        val journal = QuestJournalInterface("@dbl@${boss.title}")
         val counter = if (boss == CountedBoss.BARROWS) "Chests opened" else "Kills"
-        journal.addLine("$counter: @dre@${numF(KillCounts.get(player, boss))}")
+        openPage(player, boss.title, "$counter: @dre@${numF(KillCounts.get(player, boss))}",
+                 PAGES.getValue(boss).items)
+    }
+
+    private fun showTrailPage(player: Player, page: TrailPage) {
+        val completed = page.tier?.let { "Clues completed: @dre@${numF(TrailCounts.get(player, it))}" }
+        openPage(player, page.title, completed, page.items)
+    }
+
+    private fun openPage(player: Player, title: String, counter: String?, items: List<Int>) {
+        val journal = QuestJournalInterface("@dbl@$title")
+        if (counter != null) journal.addLine(counter)
         journal.addLine("Items found: @dre@${items.count { count(player, it) > 0 }}/${items.size}")
         journal.newLine()
         for (id in items) {

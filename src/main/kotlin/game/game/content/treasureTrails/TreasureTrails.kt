@@ -3,6 +3,7 @@ package game.content.treasureTrails
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import api.collectionlog.CollectionLog
 import api.predef.*
 import api.predef.ext.*
 import game.content.treasureTrails.EasyClues.Kind
@@ -336,10 +337,13 @@ object TreasureTrails {
             rewards.forEach { reward ->
                 if (player.inventory.hasSpaceFor(reward)) player.inventory.add(reward)
                 else world.addItem(reward, player.position, player)
+                CollectionLog.received(player, clue.tier, reward)
             }
             player.overlays.open(StandardInterface(6960))
             player.queue(WidgetItemsMessageWriter(6963, rewards.toTypedArray()))
-            player.sendMessage("You've completed a ${clue.tier.name.lowercase()} Treasure Trail! Any items that didn't fit are at your feet.")
+            val article = if (clue.tier == TrailTier.EASY) "an" else "a"
+            player.sendMessage("You've completed $article ${clue.tier.name.lowercase()} Treasure Trail! Any items that didn't fit are at your feet.")
+            TrailCounts.record(player, clue.tier)
         }
         player.trailRevision++
         TrailPuzzle.clear(player)

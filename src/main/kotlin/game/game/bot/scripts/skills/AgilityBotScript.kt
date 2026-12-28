@@ -982,6 +982,9 @@ class SkullballBotScript(bot: Bot, duration: Duration, private val canStartLap: 
     override suspend fun onInit(resumed: Boolean): Boolean = eligible(bot) && failures < 3
     override suspend fun onBankRequested(initial: Boolean): Boolean = false
 
+    // A game of skullball runs against the clock.
+    override val allowsBreaks = false
+
     override suspend fun executeInZone(): Boolean {
         coursePerformance.start()
         if (!eligible(bot)) return false

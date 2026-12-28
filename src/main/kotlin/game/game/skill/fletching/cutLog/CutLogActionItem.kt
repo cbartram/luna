@@ -4,7 +4,6 @@ import api.predef.*
 import api.predef.ext.*
 import game.player.Animations
 import game.player.Sound
-import game.skill.fletching.attachArrow.Arrow
 import game.skill.fletching.stringBow.Bow
 import io.luna.game.action.ActionState
 import io.luna.game.action.impl.ItemContainerAction.InventoryAction
@@ -19,16 +18,19 @@ import io.luna.game.model.mob.block.Animation
  * @author lare96
  */
 class CutLogActionItem(plr: Player,
-                       val log: Int,
+                       val log: Log,
                        val bow: Bow,
                        makeTimes: Int) : InventoryAction(plr, false, 2, makeTimes) {
 
     companion object {
 
         /**
-         * The message shown when [bow] is above the player's Fletching level.
+         * The message shown when cutting [bow] from [log] is above the player's Fletching level.
          */
-        fun levelMessage(bow: Bow): String {
+        fun levelMessage(log: Log, bow: Bow): String {
+            if (bow == Bow.ARROW_SHAFT) {
+                return "You need a Fletching skill of ${log.level(bow)} or above to make arrow shafts from these logs."
+            }
             val name = bow.name.split('_').joinToString(" ") { it.lowercase().replaceFirstChar(Char::uppercase) }
             val article = if (name.first() in "AEIOU") "an" else "a"
             return "You need a Fletching skill of ${bow.level} or above to make $article $name."
@@ -49,22 +51,22 @@ class CutLogActionItem(plr: Player,
     override fun add(): List<Item> {
         val unstrungItem =
             when (bow) {
-                Bow.ARROW_SHAFT -> Item(bow.unstrung, Arrow.SET_AMOUNT)
+                Bow.ARROW_SHAFT -> Item(bow.unstrung, log.shaftAmount)
                 else -> Item(bow.unstrung)
             }
         return listOf(unstrungItem)
     }
 
-    override fun remove() = listOf(Item(log))
+    override fun remove() = listOf(Item(log.id))
 
     override fun executeIf(start: Boolean) =
         when {
-            mob.fletching.level < bow.level -> {
-                mob.sendMessage(levelMessage(bow))
+            mob.fletching.level < log.level(bow) -> {
+                mob.sendMessage(levelMessage(log, bow))
                 false
             }
-            !start && executions > 0 && !mob.inventory.contains(log) -> {
-                mob.sendMessage("You have run out of ${itemName(log).lowercase()}.")
+            !start && executions > 0 && !mob.inventory.contains(log.id) -> {
+                mob.sendMessage("You have run out of ${itemName(log.id).lowercase()}.")
                 false
             }
             else -> {
@@ -72,7 +74,7 @@ class CutLogActionItem(plr: Player,
                     mob.animation(Animations.CUT_LOG)
                     animating = true
                 } else {
-                    logSlot = mob.inventory.computeIndexForId(log)
+                    logSlot = mob.inventory.computeIndexForId(log.id)
                     emptySlot = mob.inventory.nextFreeIndex
                 }
                 true
@@ -82,7 +84,7 @@ class CutLogActionItem(plr: Player,
 
     override fun execute() {
         val product = when (bow) {
-            Bow.ARROW_SHAFT -> "${Arrow.SET_AMOUNT} arrow shafts"
+            Bow.ARROW_SHAFT -> "${log.shaftAmount} arrow shafts"
             Bow.SHORTBOW, Bow.OAK_SHORTBOW, Bow.WILLOW_SHORTBOW, Bow.MAPLE_SHORTBOW, Bow.YEW_SHORTBOW,
             Bow.MAGIC_SHORTBOW -> "a shortbow"
             else -> "a longbow"
@@ -96,7 +98,7 @@ class CutLogActionItem(plr: Player,
 
         mob.playSound(Sound.FLETCH)
         mob.animation(Animations.CUT_LOG)
-        mob.fletching.addExperience(bow.exp)
+        mob.fletching.addExperience(log.exp(bow))
         delay = 3
     }
 

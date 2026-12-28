@@ -10,11 +10,11 @@ import io.luna.game.model.mob.dialogue.MakeItemDialogue
 fun openInterface(plr: Player, log: Log) {
     plr.overlays.open(object : MakeItemDialogue(log.unstrungIds, log.labels) {
         override fun make(plr: Player, id: Int, index: Int, forAmount: Int) {
-            val bow = log.bows[index]
-            if (plr.fletching.level < bow.level) {
-                plr.newDialogue().text(CutLogActionItem.levelMessage(bow)).open()
+            val bow = log.menu[index]
+            if (plr.fletching.level < log.level(bow)) {
+                plr.newDialogue().text(CutLogActionItem.levelMessage(log, bow)).open()
             } else {
-                plr.submitAction(CutLogActionItem(plr, log.id, bow, forAmount))
+                plr.submitAction(CutLogActionItem(plr, log, bow, forAmount))
             }
         }
     })

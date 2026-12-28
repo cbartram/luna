@@ -35,7 +35,7 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @param bot The bot cutting logs.
  * @property log The log type consumed throughout the session.
- * @property index The existing player dialogue index within this log's recipes.
+ * @property index The position of the recipe within [Log.bows].
  * @param duration The production session duration.
  * @param zones Existing processing zones with banking and travel support.
  * @author lare96
@@ -167,7 +167,7 @@ class CutLogBotScript(
     private suspend fun startProduction(): Boolean {
         if (!handler.inventory.useItem(KNIFE).onItem(log.id)) return false
         if (!waitFor(3.seconds) { MakeItemDialogue::class in bot.overlays }) return false
-        handler.widgets.clickMakeItem(index, bot.inventory.computeAmountForId(log.id))
+        handler.widgets.clickMakeItem(log.menu.indexOf(bow), bot.inventory.computeAmountForId(log.id))
         return true
     }
 
