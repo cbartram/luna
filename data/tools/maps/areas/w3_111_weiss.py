@@ -3,10 +3,11 @@ Weiss and the ice fields north of the ice plateau (#111). Larry's boat from the 
 from the shore up to the village is the one of Old School RuneScape. Zemouregal's fort and Ghorrock only stand there, and
 so do the way into the salt mine and the herb patch.
 """
-from terrain import block
+from terrain import block, sea
 
 
-AREAS = {"weiss": block((44, 45), (60, 61))}
+# The two squares of open sea keep the shore of the village from ending in nothing, to the west and to the north.
+AREAS = {"weiss": block((44, 45), (60, 61)) | sea((43, 61), (44, 62))}
 
 # The tree and the rope that hang over the cliff stand roped, as they do for a player who has climbed it before.
 CHOSEN_SHAPES = {33327: 45, 33328: 45}

@@ -20,4 +20,5 @@ npc1(larry) {
         .open()
 }
 
-npc4(larry) { WeissBoat.travel(plr) }
+// "Travel" is Larry's fourth option, which the client sends as a third click.
+npc3(larry) { WeissBoat.travel(plr) }
