@@ -1,5 +1,6 @@
 package game.content.murderMystery
 
+import game.obj.crossings.ImportedObjects
 import engine.spawn.PersistentGroundItem
 import game.player.Messages
 import game.player.Sound
@@ -15,11 +16,16 @@ import io.luna.game.model.mob.Player
  * @author lare96
  */
 object MurderEvidence {
-    const val FLOUR_BARREL = 2662
     const val SACKS = 2663
     const val DOG_GATE_WEST = 2665
     const val DOG_GATE_EAST = 2664
     const val WINDOW = 2666
+
+    /** The barrel of flour in the kitchen of the mansion. */
+    val FLOUR_BARREL = ImportedObjects.number(26122)
+
+    /** The barrels of flour that stand elsewhere. */
+    const val OTHER_FLOUR_BARREL = 2662
 
     const val EMPTY_POT = 1931
     const val FLOUR = 1933
@@ -32,7 +38,7 @@ object MurderEvidence {
 
     const val TAKE_PAPER = "Yes, it might be useful."
 
-    val flourBarrelTile = Position(2735, 3582)
+    val flourBarrelTile = Position(2733, 3582)
     val sacksTile = Position(2732, 3582)
     val windowTile = Position(2748, 3577)
     val daggerTile = Position(2746, 3578)

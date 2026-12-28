@@ -1,6 +1,7 @@
 /* Adapted from LostCityRS/Content quest_murder at 44eab09081ef0f6c5f3eaabd1897a588ad7d9e50. */
 package game.content.murderMystery
 
+import game.obj.crossings.ImportedObjects
 import api.predef.ext.playJingle
 import api.quest.QuestProgress
 import game.player.Jingles
@@ -174,20 +175,20 @@ enum class Sinclair(val npcId: Int, val contact: Position, val displayName: Stri
         "Stanford let the compost heap fester. I bought poison to kill what was living in it.",
         "You catch a faint smell of poison underneath the smell of compost.",
         "The compost is teeming with maggots. Nobody used poison here."),
-    BOB(815, Position(2748, 3559), "Bob", 1808, 2657, Position(2733, 3578), 1798, 1817,
+    BOB(815, Position(2748, 3559), "Bob", 1808, 2657, Position(2735, 3579), 1798, 1817,
         2651, Position(2730, 3559), "beehive",
         "I was out walking in the grounds. There was nobody else with me.",
         "The bees were a nuisance. I bought poison to get rid of them.",
         "There are dead bees in the empty hive and a faint smell of poison.",
         "The hive is buzzing with activity. The bees were never poisoned."),
-    CAROL(816, Position(2734, 3581, 1), "Carol", 1808, 2658, Position(2733, 3581, 1), 1800, 1818,
+    CAROL(816, Position(2734, 3581, 1), "Carol", 1808, 2658, Position(2733, 3580, 1), 1800, 1818,
         2652, Position(2736, 3573), "kitchen drain",
         "I was in my room. I was by myself.",
         "The kitchen drain was blocked. I bought poison to clean it.",
         "The drain looks freshly cleaned and still smells faintly of poison.",
         "The drain is still blocked and smells awful. Nobody cleaned it recently."),
-    DAVID(817, Position(2739, 3581), "David", 1809, 2659, Position(2733, 3578, 1), 1802, 1819,
-        2653, Position(2740, 3574, 1), "spiders' nest",
+    DAVID(817, Position(2739, 3581), "David", 1809, 2659, Position(2733, 3577, 1), 1802, 1819,
+        ImportedObjects.number(26109), Position(2740, 3574, 1), "spiders' nest",
         "That's none of your business. Are we finished here?",
         "I bought poison to kill the spiders upstairs. I can't stand them.",
         "You find a few dead spiders and catch a faint smell of poison.",

@@ -27,9 +27,10 @@ import org.mockito.Mockito.`when`
  * The collision of some squares of the map, built from the installed cache by the real [CollisionManager].
  *
  * @param squares The squares to build, by their x and y in squares of 64 tiles.
+ * @param leftOut Objects to build the collision without, such as doors that are walked through once opened.
  * @author cbartram
  */
-class NewerMap(squares: Set<Pair<Int, Int>>) {
+class NewerMap(squares: Set<Pair<Int, Int>>, leftOut: Set<Int> = emptySet()) {
 
     private val table: MapIndexTable
     private val manager: CollisionManager
@@ -51,7 +52,7 @@ class NewerMap(squares: Set<Pair<Int, Int>>) {
         val whole = cache.mapIndexTable
         val wanted = { position: Position -> position.x / 64 to position.y / 64 in squares }
         val tiles = whole.tileSet.filter { wanted(it.key.region.absPosition) }.associate { it.key to it.value }
-        val placed = whole.objectSet.filter { wanted(it.position) }
+        val placed = whole.objectSet.filter { wanted(it.position) && it.objectId !in leftOut }
         table = MapIndexTable(whole.indexTable, MapObjectSet(ImmutableList.copyOf(placed)), MapTileGridSet(ImmutableMap.copyOf(tiles)))
 
         val world = mock(World::class.java)
