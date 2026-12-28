@@ -37012,5 +37012,32 @@
       0,
       0
     ]
+  },
+  {
+    "id": 8001, // Witchwood icon
+    "index": 2,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Slayer",
+        "level": 35
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
   }
 ]

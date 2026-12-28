@@ -62,3 +62,6 @@
 12700  # noted
 12701  # Super combat potion(1)
 12702  # noted
+
+# Slayer of cave horrors
+8923  # Witchwood icon
