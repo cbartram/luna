@@ -1,0 +1,12 @@
+[
+  // The roof garden of the Troll Stronghold (#125).
+  // Tool Leprechaun (id 3021)
+  {
+    "id": 3021,
+    "position": {
+      "x": 2825,
+      "y": 3684,
+      "z": 0
+    }
+  }
+]

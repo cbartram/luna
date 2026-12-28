@@ -5,6 +5,8 @@ import game.skill.farming.Farming.farmingPatchData
 import game.skill.farming.fruitTree.FruitTreePatch
 import game.skill.farming.fruitTree.FruitTreePatchLocation
 import game.skill.farming.fruitTree.FruitTreeSapling
+import game.skill.farming.herb.HerbPatchLocation
+import game.skill.farming.herb.HerbSeed
 import game.skill.farming.patch.PatchLocation
 import game.skill.farming.tree.TreePatch
 import game.skill.farming.tree.TreePatchLocation
@@ -39,7 +41,8 @@ class AddedPatchesTest {
 
         private val PAIRS = listOf<Pair<PatchLocation, PatchLocation>>(
             TreePatchLocation.LUMBRIDGE to TreePatchLocation.GNOME_STRONGHOLD,
-            FruitTreePatchLocation.BRIMHAVEN to FruitTreePatchLocation.LLETYA)
+            FruitTreePatchLocation.BRIMHAVEN to FruitTreePatchLocation.LLETYA,
+            HerbPatchLocation.PORT_PHATASMYS to HerbPatchLocation.TROLLHEIM)
     }
 
     private fun at(position: Position): Bot = InventoryProductionFixtures.bot().also {
@@ -69,7 +72,8 @@ class AddedPatchesTest {
             assertEquals(donor.createPatch().javaClass, added.createPatch().javaClass)
             assertTrue(donor.position!!.computeLongestDistance(added.position!!) > 208)
         }
-        assertEquals(PAIRS.map { it.second }, AddedPatches.SITES.map { it.location })
+        // The roof patch of the Troll Stronghold is on the map of its area, so nothing adds it
+        assertEquals(PAIRS.map { it.second } - HerbPatchLocation.TROLLHEIM, AddedPatches.SITES.map { it.location })
     }
 
     @Test
@@ -88,7 +92,11 @@ class AddedPatchesTest {
     fun eachOfTheTwoKeepsItsOwnStateAndIsShownByItself() {
         val plr = at(Position(3200, 3200))
         for ((donor, added) in PAIRS) {
-            val crop = if (donor is TreePatchLocation) TreeSapling.OAK else FruitTreeSapling.APPLE
+            val crop = when (donor) {
+                is TreePatchLocation -> TreeSapling.OAK
+                is HerbPatchLocation -> HerbSeed.GUAM
+                else -> FruitTreeSapling.APPLE
+            }
             standingAt(plr, added)
             val planted = Farming.findPatch(added.objectId, plr)!!
             planted.reset(false)
@@ -109,6 +117,16 @@ class AddedPatchesTest {
     }
 
     private fun Bot.savedKeys(): Set<String> = farmingPatchData.keySet()
+
+    @Test
+    fun theRoofPatchOfTheTrollStrongholdIsNeverDiseased() {
+        for (location in HerbPatchLocation.entries) {
+            val patch = location.createPatch()
+            patch.plant(HerbSeed.RANARR, System.currentTimeMillis())
+            val canBeDiseased = (1..HerbSeed.RANARR.stages).any(patch::canBeDiseased)
+            assertEquals(location != HerbPatchLocation.TROLLHEIM, canBeDiseased, location.name)
+        }
+    }
 
     @Test
     fun aSaveWithoutTheNewPatchesLoadsThemWeededOver() {

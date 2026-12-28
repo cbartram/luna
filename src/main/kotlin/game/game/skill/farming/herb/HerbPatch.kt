@@ -9,12 +9,14 @@ import game.skill.farming.patch.*
  *
  * @hydrozoa
  */
-class HerbPatch(location: HerbPatchLocation) : FarmingPatch(location) {
+class HerbPatch(private val herbLocation: HerbPatchLocation) : FarmingPatch(herbLocation) {
 
     override val cycleMinutes = 20
     override val crops: List<Crop> = HerbSeed.values().toList()
     override val patchName = "herb patch"
     override val harvestAnimation = Farming.PICK_ANIMATION
+
+    override fun canBeDiseased(stage: Int): Boolean = !herbLocation.diseaseFree && super.canBeDiseased(stage)
 
     /**
      * Weeds are 0 (full weeds) to 3 (raked). A herb is drawn as its [HerbSeed.configIndexOffset] plus its stage.

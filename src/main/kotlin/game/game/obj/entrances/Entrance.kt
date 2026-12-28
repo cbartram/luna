@@ -437,7 +437,12 @@ enum class Entrance(val id: Int,
     HUNTER_EAST_STEPS_UP(id = ImportedObjects.number(19690), landing = near(2726, 3805, 1),
                          position = Position(2726, 3802)),
     HUNTER_EAST_STEPS_DOWN(id = ImportedObjects.number(19691), landing = near(2726, 3801),
-                           position = Position(2726, 3803, 1));
+                           position = Position(2726, 3803, 1)),
+
+    // The ladder between the upper floor of the Troll Stronghold and the roof garden.
+    // TODO Once My Arm's Big Adventure is added, only players who have started it can use this ladder.
+    TROLL_LADDER_UP(id = ImportedObjects.number(18834), landing = tile(2831, 3676), animation = 828, delay = 1),
+    TROLL_LADDER_DOWN(id = ImportedObjects.number(18833), landing = tile(2831, 10076, 2), animation = 827, delay = 1);
 
     companion object {
 

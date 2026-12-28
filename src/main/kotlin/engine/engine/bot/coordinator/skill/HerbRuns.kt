@@ -35,6 +35,11 @@ internal object HerbRuns {
     val LONGEST = 30.minutes
 
     /**
+     * The herb patches that bots farm. The one on the roof of the Troll Stronghold is left to players.
+     */
+    val PATCHES: List<HerbPatchLocation> = HerbPatchLocation.entries.filter { it in FarmingBotScript.SITES }
+
+    /**
      * The herbs of the potions that brewers train on and sell, the most wanted first. Prayer potions come before all.
      */
     private val brewed: List<HerbSeed> by lazy {
@@ -72,7 +77,7 @@ internal object HerbRuns {
     fun due(bot: Bot): Map<HerbPatchLocation, FarmingPatch> {
         Farming.update(bot)
         val patches = Farming.patches(bot)
-        return due(HerbPatchLocation.entries.filter { reachable(bot, FarmingBotScript.SITES.getValue(it)) }
+        return due(PATCHES.filter { reachable(bot, FarmingBotScript.SITES.getValue(it)) }
             .associateWith(patches::getValue))
     }
 
