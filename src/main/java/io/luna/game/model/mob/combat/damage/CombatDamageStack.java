@@ -4,7 +4,9 @@ import io.luna.game.model.mob.Mob;
 import io.luna.game.model.mob.Player;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Records how much damage each player has dealt to a single {@link Mob}, to decide who killed it.
@@ -56,6 +58,18 @@ public final class CombatDamageStack {
             damageByPlayer = new LinkedHashMap<>(4);
         }
         damageByPlayer.merge(attacker.asPlr().getUsernameHash(), amount, Integer::sum);
+    }
+
+    /**
+     * Returns every online player who has damaged the mob.
+     */
+    public List<Player> getContributors() {
+        if (damageByPlayer == null) {
+            return List.of();
+        }
+        return damageByPlayer.keySet().stream()
+                .flatMap(hash -> mob.getWorld().getPlayer(hash).stream())
+                .collect(Collectors.toList());
     }
 
     /**

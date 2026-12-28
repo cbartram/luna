@@ -3,6 +3,7 @@ package api.combat.death
 import api.attr.Attr
 import api.bot.social.BotMoleLures
 import api.combat.death.dsl.DeathHookReceiver
+import api.killcount.KillCounts
 import api.predef.*
 import game.bot.scripts.NpcCombatScript
 import io.luna.game.model.item.GroundItem
@@ -141,6 +142,8 @@ object DeathHookHandler {
                     listener.queue(SoundMessageWriter(soundId, 1, 0))
                 }
             }
+            if (stage == DeathStage.PRE_DEATH) KillCounts.noteFighters(victim)
+            if (stage == DeathStage.DEATH) KillCounts.killed(victim, source)
             val receiver = DeathHookReceiver(victim, source, stage)
             val hook = npcHooks[victim.id]
             if (hook != null) {

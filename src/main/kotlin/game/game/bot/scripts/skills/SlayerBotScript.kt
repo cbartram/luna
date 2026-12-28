@@ -17,6 +17,7 @@ import game.bot.scripts.combat.npc.SlayerKit
 import game.skill.slayer.ActiveSlayerTask
 import game.skill.slayer.Slayer.TURAEL_BOT_REPLACEMENT
 import game.skill.slayer.Slayer.activeSlayerTask
+import game.skill.slayer.SlayerRewards
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.Position
@@ -95,6 +96,19 @@ class SlayerBotScript private constructor(
         return null
     }
 
+    /**
+     * Pays points to drop a task the bot cannot do, which keeps the streak that Turael's replacement would end.
+     * A task the bot has no access to is left to Turael, who replaces it without ending the streak. So is a task
+     * whose outings keep failing, because a master could hand it straight back and Turael never does.
+     */
+    private fun skipWithPoints() {
+        val task = bot.activeSlayerTask ?: return
+        if (SlayerScriptFactory.assignmentBlocked(bot, task.task) && task.task.hasAccess(bot) &&
+            SlayerScriptFactory.hasLoadout(bot, readyOnly) && SlayerRewards.cancel(bot, task)) {
+            bot.log("Paid Slayer points to skip ${task.task}.")
+        }
+    }
+
     private var visitFailure = SlayerStage.TRAVEL_FAILED
 
     private fun retry(reason: SlayerStage): Boolean {
@@ -119,6 +133,7 @@ class SlayerBotScript private constructor(
         if (dispatched || System.currentTimeMillis() >= deadline || !SlayerScriptFactory.canTrain(bot)) return true
         if (readyOnly && !SlayerScriptFactory.canStartGeneral(bot)) return true
         if (!isActionSafe() || SlayerScriptFactory.coolingDown(bot)) return true
+        skipWithPoints()
         if (bot.activeSlayerTask == null) {
             previousTask = null
             val master = SlayerScriptFactory.selectMaster(bot) ?: return retry(SlayerStage.NO_MASTER)
