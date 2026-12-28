@@ -5,6 +5,7 @@ import engine.combat.status.BasicStatusEffect
 import engine.combat.status.StatusEffectType
 import engine.combat.prayer.CombatPrayer
 import io.luna.game.model.mob.Player
+import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.block.Graphic
 import io.luna.game.model.mob.combat.SpecialAttackType.DRAGON_SCIMITAR
 import kotlin.time.Duration.Companion.seconds
@@ -18,6 +19,12 @@ val ANIMATION = 1872
  * The graphic displayed when the dragon scimitar special attack is performed.
  */
 val GRAPHIC = Graphic(347, 100, 0)
+
+/**
+ * Sever multiplies the offensive roll by 1.25 and compares it with the target's slash defence (wiki). The selected
+ * offensive style is kept.
+ */
+val ATTACK_ROLL_MULTIPLIER = 1.25
 
 /**
  * Dragon scimitar special attack status effect.
@@ -37,7 +44,9 @@ class DragonScimitarStatusEffect(player: Player) :
                               persistent = true)
 
 attack(type = DRAGON_SCIMITAR,
-       drain = 55) {
+       drain = 55,
+       meleeDefenceBonus = EquipmentBonus.SLASH_DEFENCE,
+       attackRollMultiplier = ATTACK_ROLL_MULTIPLIER) {
 
     attack { melee(ANIMATION) }
 
