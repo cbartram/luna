@@ -5,6 +5,7 @@ import engine.spawn.NewerMap
 import game.content.fairyRings.FairyRingSite
 import io.luna.game.model.Direction
 import io.luna.game.model.Position
+import io.luna.game.model.collision.CollisionFlag
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -18,6 +19,11 @@ import java.nio.file.Path
  * @author cbartram
  */
 class SinclairMansionTest {
+
+    private val walls = mapOf(Direction.NORTH to CollisionFlag.WALL_NORTH,
+                              Direction.EAST to CollisionFlag.WALL_EAST,
+                              Direction.SOUTH to CollisionFlag.WALL_SOUTH,
+                              Direction.WEST to CollisionFlag.WALL_WEST)
 
     private val doors: Set<Int> by lazy {
         listOf("doors", "double_doors", "gates", "imported_doors", "imported_double_doors", "imported_gates")
@@ -46,9 +52,13 @@ class SinclairMansionTest {
         return seen
     }
 
-    /** If someone can stand on [tile] or next to the footprint that starts there. */
-    private fun Set<Position>.reaches(tile: Position, size: Int = 1) =
-        any { it.z == tile.z && it.x in tile.x - 1..tile.x + size && it.y in tile.y - 1..tile.y + size }
+    /** If someone can stand on [tile], or beside it with no wall in between. */
+    private fun Set<Position>.reaches(tile: Position) = tile in this || walls.any { (side, wall) ->
+        val beside = tile.translate(1, side)
+        beside in this &&
+            map.flags(beside.x, beside.y, beside.z) and walls.getValue(side.opposite()) == 0 &&
+            map.flags(tile.x, tile.y, tile.z) and wall == 0
+    }
 
     private fun missing(objects: Map<Int, Position>) =
         objects.filterNot { (id, tile) -> map.isPlaced(id, tile) }.keys.toList()
