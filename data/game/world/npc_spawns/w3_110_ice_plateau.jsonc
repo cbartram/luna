@@ -1,0 +1,13 @@
+// The ice wolves and the knight at the hole of the God Wars Dungeon. Those on the ice path are in npc_spawns.jsonc.
+[
+  // Ice wolves
+  {"id": 1951, "position": {"x": 2909, "y": 3736, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"id": 1952, "position": {"x": 2922, "y": 3757, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"id": 1953, "position": {"x": 2913, "y": 3736, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"id": 1954, "position": {"x": 2930, "y": 3765, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"id": 1955, "position": {"x": 2905, "y": 3739, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"id": 1955, "position": {"x": 2928, "y": 3763, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"id": 1956, "position": {"x": 2928, "y": 3753, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Knight
+  {"old_school_id": 5929, "position": {"x": 2912, "y": 3749, "z": 0}}
+]

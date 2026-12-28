@@ -976,6 +976,16 @@ enum class SubZone(
         parent = { RELLEKKA }),
 
     /**
+     * Weiss, the village of the ice trolls on the north coast, reached by Larry's boat from the Rellekka shore.
+     * - Ice wolves
+     * - Trolls, mountain goats and squirrels
+     */
+    WEISS(
+        inside = Position(2870, 3939),
+        area = SimpleBoxArea.of(2846, 3918, 2893, 3949),
+        parent = { RELLEKKA }),
+
+    /**
      * The walled mine south of the Rellekka rock crabs, entered through the gate at (2681, 3697). Intended for
      * low -> mid level miners.
      * - 4 clay rocks

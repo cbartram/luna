@@ -1,0 +1,56 @@
+// Larry at both ends of his boat, and the trolls and animals of Weiss. The snowy knights cannot be caught, because Luna
+// has no Hunter skill.
+[
+  // Larry
+  {"old_school_id": 828, "position": {"x": 2707, "y": 3735, "z": 0}},
+  {"old_school_id": 828, "position": {"x": 2851, "y": 3967, "z": 0}},
+  // Trolls
+  {"old_school_id": 8442, "position": {"x": 2846, "y": 3934, "z": 0}},
+  {"old_school_id": 8438, "position": {"x": 2868, "y": 3945, "z": 0}},
+  {"old_school_id": 8448, "position": {"x": 2888, "y": 3922, "z": 0}},
+  {"old_school_id": 8452, "position": {"x": 2876, "y": 3927, "z": 0}},
+  {"old_school_id": 8446, "position": {"x": 2881, "y": 3931, "z": 0}},
+  {"old_school_id": 742, "position": {"x": 2874, "y": 3934, "z": 0}},
+  {"old_school_id": 8460, "position": {"x": 2872, "y": 3944, "z": 0}},
+  {"old_school_id": 8450, "position": {"x": 2858, "y": 3931, "z": 0}},
+  {"old_school_id": 8444, "position": {"x": 2884, "y": 3939, "z": 0}},
+  {"old_school_id": 8431, "position": {"x": 2872, "y": 3934, "z": 0}},
+  {"old_school_id": 8454, "position": {"x": 2851, "y": 3933, "z": 0}},
+  {"old_school_id": 8464, "position": {"x": 2858, "y": 3936, "z": 0}},
+  {"old_school_id": 8456, "position": {"x": 2859, "y": 3934, "z": 0}},
+  // Ice wolves
+  {"id": 1951, "position": {"x": 2848, "y": 3921, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"id": 1952, "position": {"x": 2848, "y": 3926, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"id": 1953, "position": {"x": 2850, "y": 3923, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"id": 1954, "position": {"x": 2852, "y": 3921, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  {"id": 1955, "position": {"x": 2852, "y": 3926, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Mountain goats
+  {"id": 1819, "position": {"x": 2885, "y": 3944, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1820, "position": {"x": 2886, "y": 3945, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1819, "position": {"x": 2838, "y": 3923, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1820, "position": {"x": 2840, "y": 3912, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1819, "position": {"x": 2843, "y": 3915, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1820, "position": {"x": 2844, "y": 3938, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1819, "position": {"x": 2851, "y": 3951, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1820, "position": {"x": 2848, "y": 3915, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1819, "position": {"x": 2851, "y": 3952, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1820, "position": {"x": 2861, "y": 3914, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1819, "position": {"x": 2869, "y": 3916, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1820, "position": {"x": 2871, "y": 3957, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1819, "position": {"x": 2878, "y": 3951, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Squirrels
+  {"id": 3283, "position": {"x": 2882, "y": 3917, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 3284, "position": {"x": 2884, "y": 3955, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 3285, "position": {"x": 2893, "y": 3949, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 3283, "position": {"x": 2917, "y": 3941, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 3284, "position": {"x": 2838, "y": 3912, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 3285, "position": {"x": 2845, "y": 3926, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 3283, "position": {"x": 2852, "y": 3951, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 3284, "position": {"x": 2857, "y": 3916, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 3285, "position": {"x": 2878, "y": 3954, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Snowy knights
+  {"old_school_id": 5554, "position": {"x": 2864, "y": 3957, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"old_school_id": 5554, "position": {"x": 2867, "y": 3954, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"old_school_id": 5554, "position": {"x": 2870, "y": 3955, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"old_school_id": 5554, "position": {"x": 2874, "y": 3952, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}
+]
