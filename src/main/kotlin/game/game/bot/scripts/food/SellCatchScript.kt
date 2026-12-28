@@ -12,6 +12,7 @@ import api.bot.script.BotScript
 import api.bot.script.DynamicBotScript
 import api.predef.ext.totalItemAmount
 import api.predef.itemName
+import engine.bot.coordinator.MerchantingCoordinator
 import game.bot.scripts.trading.TradeBotScript
 import game.skill.cooking.cookFood.CookingSuccess
 import game.skill.cooking.cookFood.Food as RawFood
@@ -158,15 +159,17 @@ class SellCatchScript(bot: Bot) : DynamicBotScript(bot) {
         val sale = (RAW + COOKED).filter { bot.totalItemAmount(it) > 0 }
             .mapNotNull { BotTradeManager.computeTargetedSaleItem(bot, strategy, it) }
             .filter { it.item.amount >= LEAST_SALE }.maxByOrNull { it.totalPrice() }
-        val market = BotMarketplace.entries.filter { it.hasAvailableTradingSpot(bot) }
+        val market = BotMarketplace.trading(bot).filter { it.hasAvailableTradingSpot(bot) }
             .minByOrNull { it.arrival.computeLongestDistance(bot.position) }
         if (sale == null || market == null) {
             bot.log("Food: no catch to sell.")
             return true
         }
-        bot.log("Food: selling ${sale.item.amount} ${itemName(sale.item.id)} at ${market.name.lowercase()}.")
+        val trip = MerchantingCoordinator.saleTrip(bot, sale.item.id, market = { market })
+        bot.log("Food: selling ${sale.item.amount} ${itemName(sale.item.id)} " +
+            if (trip is TradeBotScript) "at ${market.name.lowercase()}." else "on the Grand Exchange.")
         selling = true
-        return child(TradeBotScript(bot, BotTradePurpose.SELL, market, saleTarget = sale.item.id), ::allowed)
+        return child(trip, ::allowed)
     }
 
     /**

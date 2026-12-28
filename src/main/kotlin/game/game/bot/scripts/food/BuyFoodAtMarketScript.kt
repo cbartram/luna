@@ -79,7 +79,7 @@ class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick
          */
         fun mayTry(bot: Bot, quick: Boolean): Boolean {
             if (!BotSupplyPurchase(bot, bot.actionHandler).safe()) return false
-            val market = BotMarketplace.entries.sortedBy { it.arrival.computeLongestDistance(bot.position) }
+            val market = BotMarketplace.trading(bot).sortedBy { it.arrival.computeLongestDistance(bot.position) }
                 .firstOrNull { it.hasAvailableTradingSpot(bot) } ?: return false
             val ids = BotFood.countedIds(bot)
             val coins = allowance(bot)
@@ -139,18 +139,20 @@ class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick
     }
 
     /**
-     * @return The nearest market with room by the walker's trip cost, of the [NEAREST] nearest in a straight line,
-     * and that cost.
+     * @return The nearest market with room by the walker's trip cost, of the [NEAREST] nearest in a straight line that
+     * the bot trades at, and that cost.
      */
     private suspend fun nearest(): Pair<BotMarketplace, Double>? =
-        cheapest(BotMarketplace.entries.filter { it.hasAvailableTradingSpot(bot) }
+        cheapest(BotMarketplace.trading(bot).filter { it.hasAvailableTradingSpot(bot) }
             .sortedBy { it.arrival.computeLongestDistance(bot.position) }.take(NEAREST))
 
     /**
      * @return The nearer of Varrock and Falador park, if not visited and with room, and its trip cost.
      */
     private suspend fun onward(): Pair<BotMarketplace, Double>? =
-        cheapest(BUSIEST.filter { it !in visited && it.hasAvailableTradingSpot(bot) })
+        cheapest(BotMarketplace.trading(bot).filter {
+            it in BUSIEST && it !in visited && it.hasAvailableTradingSpot(bot)
+        })
 
     private suspend fun cheapest(markets: List<BotMarketplace>): Pair<BotMarketplace, Double>? =
         markets.map { it to WebWalker.planAsync(bot, it.arrival) }.mapNotNull { (market, plan) ->

@@ -54,6 +54,7 @@ internal object GoldAcquisitionCoordinator {
     }
 
     private fun sellSurplus(bot: Bot, failed: Set<Int>, deadline: Long): Pair<Int, BotScript>? {
+        MerchantingCoordinator.cashVisit(bot)?.let { return it.firstSale to it }
         val candidates = NativeOutputDemand.candidateIds(bot.world)
             .filterNot { it in failed }
             .map { it to BotTradeManager.saleableAmount(bot, it) }

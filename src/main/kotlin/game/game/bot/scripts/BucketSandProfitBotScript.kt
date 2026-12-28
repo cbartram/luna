@@ -4,7 +4,6 @@ import api.bot.action.sourcesForStock
 import api.bot.action.stockForms
 import api.bot.action.trading.BotMarketCooldown
 import api.bot.action.trading.BotMarketExperience
-import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
@@ -16,8 +15,8 @@ import api.predef.ext.get
 import api.predef.ext.totalItemAmount
 import api.predef.world
 import com.google.gson.JsonObject
+import engine.bot.coordinator.MerchantingCoordinator
 import engine.controllers.Controllers.inWilderness
-import game.bot.scripts.trading.TradeBotScript
 import io.luna.game.model.EntityState
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.shop.Currency
@@ -243,8 +242,7 @@ class BucketSandProfitBotScript private constructor(
         val quote = BotTradeManager.computeTargetedSaleItem(bot,
             BotTradePrice.computePriceStrategy(bot), SAND_BUCKET) ?: return
         if (quote.totalPrice().toLong() < BotTradeManager.MINIMUM_OFFER_VALUE) return
-        bot.scriptStack.softPushHead(TradeBotScript(bot, BotTradePurpose.SELL,
-            BotMarketplace.select(bot), saleTarget = SAND_BUCKET))
+        bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, SAND_BUCKET))
     }
 
     override fun snapshot() = SandProfitData().also {

@@ -22,10 +22,13 @@ import kotlin.math.roundToLong
  * new offer, and the reviews of the open offers for the next one.
  *
  * A bot only knows what a player could know: the guide price, shops, what making or alchemy brings, and its own offers.
- * Nothing here reads the order book or draws a random number.
+ * Nothing here looks at the offers of others, which is up to [BotExchangeBook], or draws a random number.
  *
- * * A first price is up to [SPREAD] percent off the guide price. A patient seller asks more than the guide and a patient
- *   buyer bids less, while a bot in a hurry goes the other way.
+ * * A first price is up to [SPREAD] percent off the guide price. A seller asks more than the guide and a buyer bids less,
+ *   the more so the more patient it is, while a bot in a hurry goes the other way. Whoever comes later takes the best
+ *   price that stands there, so if first prices lay on both sides of the guide, each trade would pull it one way.
+ * * No bot helps to move a guide price further that is less than half or more than double of what the item usually costs,
+ *   see [within].
  * * An offer that has not traded for about `exchange.bot_price_wait_minutes` is due for a step of about
  *   `exchange.bot_price_step` percent of the guide price. The wait and the step differ from bot to bot and item to item.
  * * No step goes further than [LIMIT] percent off the guide price, and no price below what else the goods would bring or
@@ -76,11 +79,11 @@ object BotExchangePricing {
 
     /**
      * How many percent off the guide price a bot first asks. One with less than [BotExchangeBuying.KEPT_COINS] coins
-     * wants its coins soon and asks less than the guide.
+     * wants its coins soon and asks a little less than the guide.
      */
     fun firstSalePercent(bot: Bot, itemId: Int, hurried: Boolean): Double {
         val patience = patience(bot, itemId)
-        return if (hurried) -SPREAD * (1.0 - patience / 2) else SPREAD * (2 * patience - 1)
+        return if (hurried) -SPREAD * (1.0 - patience) / 2 else SPREAD * patience
     }
 
     /**
@@ -89,7 +92,7 @@ object BotExchangePricing {
      */
     fun firstBidPercent(bot: Bot, itemId: Int, urgent: Boolean): Double {
         val patience = patience(bot, itemId)
-        return if (urgent) SPREAD * (1.0 - patience) else SPREAD * (1 - 2 * patience)
+        return if (urgent) SPREAD * (1.0 - patience) else -SPREAD * patience
     }
 
     /** The percent of [guide] as coins. */
@@ -99,6 +102,22 @@ object BotExchangePricing {
     fun lowest(guide: Long): Long = ceil(guide * (100 - LIMIT) / 100.0).toLong().coerceAtLeast(1L)
 
     fun highest(guide: Long): Long = floor(guide * (100 + LIMIT) / 100.0).toLong().coerceAtLeast(1L)
+
+    /** The same for one item, see [within]. */
+    fun lowest(bot: Bot, itemId: Int, guide: Long): Long = within(bot, itemId, guide, lowest(guide))
+
+    fun highest(bot: Bot, itemId: Int, guide: Long): Long = within(bot, itemId, guide, highest(guide))
+
+    /**
+     * A price for an item that does not lead its guide price away from what the item usually costs: from half to double of
+     * that. Bots price by the guide, and their trades make the guide, so nothing else would stop a price that slides.
+     * Where the guide is outside of that already, the price is no further outside than the guide.
+     */
+    fun within(bot: Bot, itemId: Int, guide: Long, price: Long): Long {
+        val usual = bot.world.economy.usualPrice(itemId)
+        if (usual < 1) return price
+        return price.coerceIn(minOf(guide, (usual + 1) / 2), maxOf(guide, usual * 2))
+    }
 
     /** A little less than a shop asks, which is what somebody who has to compete with it offers at most. */
     fun below(shop: Long): Long = (shop - maxOf(1L, shop * SHOP_MARGIN / 100)).coerceAtLeast(1L)

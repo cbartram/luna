@@ -1,5 +1,6 @@
 package game.bot.scripts
 
+import engine.bot.coordinator.MerchantingCoordinator
 import io.luna.game.model.mob.bot.memory.BotPlacesMemory
 import io.luna.game.model.mob.bot.Bot
 import api.bot.script.BotScriptData
@@ -9,7 +10,6 @@ import engine.bot.coordinator.skill.FlaxProduction
 import api.bot.script.TargetingZonedBotScript
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.trading.BotMarketCooldown
-import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
 import api.bot.action.trading.BotTradePurpose
@@ -21,7 +21,6 @@ import engine.bot.coordinator.skill.SkillingScriptFactory
 import engine.bot.coordinator.skill.SkillingCoordinator.Companion.profitMode
 import game.bot.scripts.skills.MillFlourBotScript
 import game.bot.scripts.skills.SpinTextileBotScript
-import game.bot.scripts.trading.TradeBotScript
 import game.obj.resource.harvestable.CabbageResource
 import game.obj.resource.harvestable.FlaxResource
 import game.obj.resource.harvestable.HarvestableResource
@@ -254,8 +253,7 @@ class HarvestBotScript(
                 val quote = BotTradeManager.computeTargetedSaleItem(bot,
                     BotTradePrice.computePriceStrategy(bot), SpinTextileBotScript.FLAX)
                 if (quote != null && quote.totalPrice().toLong() >= BotTradeManager.MINIMUM_OFFER_VALUE) {
-                    bot.scriptStack.softPushHead(TradeBotScript(bot, BotTradePurpose.SELL,
-                        BotMarketplace.select(bot), saleTarget = SpinTextileBotScript.FLAX))
+                    bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, SpinTextileBotScript.FLAX))
                 }
             }
             return

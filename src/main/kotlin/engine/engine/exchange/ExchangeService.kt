@@ -202,6 +202,12 @@ class ExchangeService internal constructor(
 
     fun book(itemId: Int, type: OfferType): List<ExchangeOffer> = grandExchange.book(itemId, type)
 
+    /**
+     * What an account could trade right now, see [GrandExchange.depth].
+     */
+    fun depth(itemId: Int, type: OfferType, account: String, limit: Long, most: Int = Int.MAX_VALUE): ExchangeDepth? =
+        grandExchange.depth(itemId, type, account, limit, most)
+
     fun isPaused(account: String): Boolean = grandExchange.isPaused(account)
 
     fun buyLimit(itemId: Int): Int? = grandExchange.buyLimit(itemId)

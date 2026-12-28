@@ -1,7 +1,6 @@
 package game.bot.scripts
 
 import api.bot.action.trading.BotMarketCooldown
-import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
 import api.bot.action.trading.BotTradePurpose
@@ -10,6 +9,7 @@ import api.bot.zone.SubZone
 import api.bot.script.EquipmentDropPlan
 import api.bot.script.BotAim
 import engine.bot.coordinator.CombatCoordinator
+import engine.bot.coordinator.MerchantingCoordinator
 import engine.bot.coordinator.skill.PrayerScriptFactory
 import game.skill.prayer.Bone
 import kotlin.time.Duration.Companion.milliseconds
@@ -23,7 +23,6 @@ import engine.bot.gear.BotGearPurpose
 import engine.bot.coordinator.EquipmentDropJobs
 import engine.bot.coordinator.EquipmentDropSources
 import game.bot.scripts.NpcCombatScript.Companion.NpcCombatData
-import game.bot.scripts.trading.TradeBotScript
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerTaskType
 import game.player.item.consume.food.Food
@@ -405,8 +404,7 @@ open class NpcDropGatheringScript(
         if (!sellOnCompletion || !BotMarketCooldown.ready(bot, BotTradePurpose.SELL)) return
         val quote = BotTradeManager.computeTargetedSaleItem(bot, BotTradePrice.computePriceStrategy(bot), itemId)
         if (quote != null && quote.totalPrice().toLong() >= BotTradeManager.MINIMUM_OFFER_VALUE) {
-            bot.scriptStack.softPushHead(TradeBotScript(bot, BotTradePurpose.SELL,
-                BotMarketplace.select(bot), saleTarget = itemId))
+            bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, itemId))
         }
     }
 

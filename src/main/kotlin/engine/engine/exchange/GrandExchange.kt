@@ -377,6 +377,34 @@ class GrandExchange(
         books[itemId]?.side(type)?.map { it.offer } ?: emptyList()
 
     /**
+     * What [account] could trade right now with the standing offers of one side of an item, or `null` if nothing. Its own
+     * offers do not count, and neither do those that are passed over for now.
+     *
+     * @param type The side that stands there: SELL for what [account] could buy.
+     * @param limit The most it pays for one, or the least it takes for one.
+     * @param most How many it is after.
+     */
+    fun depth(itemId: Int, type: OfferType, account: String, limit: Long, most: Int = Int.MAX_VALUE): ExchangeDepth? {
+        val side = books[itemId]?.side(type) ?: return null
+        val now = clock.asLong
+        val own = accounts[account]
+        val levels = ArrayList<ExchangeDepth.Level>()
+        var left = most
+        for (entry in side) {
+            val price = entry.offer.price
+            if (left < 1 || if (type == OfferType.SELL) price > limit else price < limit) break
+            if (own != null && entry.owner === own) continue
+            val taken = minOf(tradeable(entry, now), left)
+            if (taken < 1) continue
+            left -= taken
+            val level = levels.lastOrNull()
+            if (level?.price == price) levels[levels.lastIndex] = level.copy(quantity = level.quantity + taken)
+            else levels += ExchangeDepth.Level(price, taken)
+        }
+        return if (levels.isEmpty()) null else ExchangeDepth(levels)
+    }
+
+    /**
      * The last 40 offers of an account that finished, or were aborted after a part had traded, the newest first. An
      * offer is as it was at that moment, so what has been collected since is still counted as ready in it.
      */

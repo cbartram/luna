@@ -461,6 +461,17 @@ public final class WorldEconomy extends AbstractScheduledService {
     }
 
     /**
+     * Returns the price that an item begins with in a new economy. It never changes, however the item trades, so it says
+     * how far the guide price has moved.
+     *
+     * @param id The item id.
+     * @return The starting guide price.
+     */
+    public long usualPrice(int id) {
+        return id == 995 ? 1 : ItemPriceData.computeInitialPrice(id);
+    }
+
+    /**
      * Returns conservative recent sale evidence, or {@code null} without three consistent disjoint trader pairs.
      * Notes share their commodity's window. Reads are constant-time and do not create prices or consult world stock.
      * Evidence lasts at most twenty-four hours and must be earned again after a restart. The quoted lower quartile

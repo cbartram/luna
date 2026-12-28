@@ -13,7 +13,7 @@ class ExchangeSettings(
     private val taxEnabled: Boolean = false,
     private val taxPercent: Int = 2,
     private val buyLimitMultiplier: Double = 1.0,
-    private val botShare: Double = 0.5,
+    private val botShare: Double = 0.9,
     private val botMinOffer: Int = 100,
     private val botBuyShare: Double = 0.5,
     private val botMinBid: Int = 25,

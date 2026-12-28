@@ -1,6 +1,8 @@
 package api.bot.script
 
+import api.bot.action.BotExchangeStock
 import api.bot.action.BotSupplySources
+import api.bot.action.trading.BotExchangeBook
 import api.bot.action.trading.BotMarketCooldown
 import api.bot.action.trading.BotMarketExperience
 import api.bot.action.trading.BotMarketplace
@@ -14,7 +16,10 @@ import api.predef.ext.canUseWantedItem
 import api.predef.ext.totalItemAmount
 import api.predef.herblore
 import engine.bot.coordinator.HerbloreSecondaryActivities
+import engine.bot.coordinator.MerchantingCoordinator
 import engine.bot.coordinator.skill.BotAimJobs
+import engine.exchange.OfferState
+import engine.exchange.OfferType
 import game.bot.scripts.skills.HerbGatheringScript
 import game.bot.scripts.trading.TradeBotScript
 import game.skill.farming.herb.HerbSeed
@@ -291,8 +296,11 @@ object BotHerbalist {
     }
 
     /**
-     * Asks in a market for an ingredient that no shop has, herbs first. The bot has to be able to pay for a lot of it, and
-     * must not have been shopping there in the last few minutes.
+     * Asks for an ingredient that no shop has, herbs first. The bot has to be able to pay for a lot of it, and must not have
+     * been shopping by hand in the last few minutes.
+     *
+     * While the exchange is open the bot mostly asks there: its offer waits for a seller, and the bot goes on with something
+     * else. It does not stand in a market for what it has an offer for already.
      */
     internal fun askFor(bot: Bot, missing: List<Pair<Int, Int>>, deadline: Long): BotAimJobs.Supply? {
         if (!BotMarketCooldown.ready(bot, BotTradePurpose.BUY)) return null
@@ -304,6 +312,11 @@ object BotHerbalist {
             BotMarketExperience.buy(bot, id, BotTradePrice.computePriceStrategy(bot).applyBuy(guide)))
         val coins = BotTradeManager.computeBudgetedCoinOffer(bot, BotTradePurpose.BUY, id)?.item?.amount ?: 0
         if (coins < price * minOf(target - bot.totalItemAmount(id), BotSupplyLots.minimumLot(id))) return null
+        if (BotExchangeBook.open(bot) && Math.random() < Luna.settings().exchange().botShare()) {
+            if (BotExchangeStock.offers(bot).any {
+                it.itemId == id && it.type == OfferType.BUY && it.state == OfferState.OPEN }) return null
+            MerchantingCoordinator.buyingTrip(bot, id)?.let { return BotAimJobs.Supply(it, setOf(id)) }
+        }
         return BotAimJobs.Supply(TradeBotScript(bot, BotTradePurpose.BUY, BotMarketplace.select(bot), ASKING_TIME,
             purchaseTarget = Item(id, target), purchasePrice = price, purchaseDeadline = deadline, asking = true), setOf(id))
     }

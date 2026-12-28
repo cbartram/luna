@@ -92,10 +92,22 @@ enum class BotMarketplace(val parent: Zone, val activityZone: SubZone, val skill
         fun forZone(zone: SubZone): BotMarketplace? = entries.firstOrNull { it.activityZone == zone }
 
         /**
-         * Selects an available trading market, using proximity for dextrous bots and variety otherwise.
+         * The markets that a bot trades by hand at. While it can use the Grand Exchange that is only the one around the
+         * desks, so that buyers and sellers meet in one place, unless that one has no space left.
+         */
+        fun trading(bot: Bot): List<BotMarketplace> =
+            if (BotExchangeBook.open(bot) && VARROCK.hasAvailableTradingSpot(bot)) listOf(VARROCK) else entries
+
+        /**
+         * Selects the market for a trade by hand, see [trading].
+         */
+        fun select(bot: Bot): BotMarketplace = trading(bot).singleOrNull() ?: anywhere(bot)
+
+        /**
+         * Selects an available market of the whole world, using proximity for dextrous bots and variety otherwise.
          * An unavailable world falls back to Varrock, whose normal script startup rejects missing tiles.
          */
-        fun select(bot: Bot): BotMarketplace {
+        fun anywhere(bot: Bot): BotMarketplace {
             val available = entries.filter { it.hasAvailableTradingSpot(bot) }
             return if (bot.personality.isDextrous) {
                 available.minByOrNull { it.arrival.computeLongestDistance(bot.position) } ?: VARROCK
@@ -114,11 +126,12 @@ enum class BotMarketplace(val parent: Zone, val activityZone: SubZone, val skill
     private val tiles by lazy { anchors.flatMap { it.computePositions() }.distinct() }
 
     /**
-     * Maximum simultaneous trading sessions at this market. Production scripts still use the full work area.
+     * Maximum simultaneous trading sessions at this market. Production scripts still use the full work area. Varrock has
+     * room for all who trade by hand while the Grand Exchange is open, see [trading].
      */
     val tradingCapacity: Int
         get() = when (this) {
-            VARROCK -> 50
+            VARROCK -> 80
             EDGEVILLE, AL_KHARID -> 32
             SEERS_VILLAGE, GNOME_STRONGHOLD -> 24
             FALADOR_PARK, ARDOUGNE -> 32

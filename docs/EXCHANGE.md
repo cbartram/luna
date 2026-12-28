@@ -49,13 +49,21 @@ own data cannot be offered.
 
 ## Rules for bots
 
-Bots use the same desks and the same rules as players.
+Bots use the same desks and the same rules as players. The exchange is where they trade first, and trading by hand is for
+the rest.
 
 * They sell what they have no use for, and they buy things that they are looking for. An open offer is only a hope: a
   bot goes on buying the same thing in shops, and ends the offer once it has the goods.
-* Merchant bots buy stock of their trade on the exchange and sell it in the markets.
-* A bot prices around the guide price. An offer that does not trade for about an hour is moved closer to the other side,
-  within limits, and ended in the end.
+* Before a bot looks for food, potions, tools or other supplies among those who trade by hand, it buys what is on sale at
+  the desks. It takes that along at once and leaves no offer behind.
+* While the exchange is open, bots that trade by hand stand on the square around the desks and not in the markets of the
+  other towns. Those are only used when the square is full, or while the exchange is closed.
+* A bot that is short of coins sells to whoever has an offer to buy there, and does not wait for a buyer.
+* Merchant bots buy stock of their trade on the exchange and sell it by hand.
+* A bot prices around the guide price. When somebody already offers the other side for up to 10 percent off the guide
+  price, the bot takes that offer. An offer that does not trade for about an hour is moved closer to the other side,
+  within limits, and ended in the end. No bot pushes a price further that is under half or over double of what the item
+  costs in a new world.
 * Bots collect at every bank that they visit.
 * At least a tenth of its coins, and at least 1,000, never go into a buy offer of a bot. A bot also keeps what it needs
   for its plans.
@@ -73,7 +81,7 @@ outside with `LUNA_EXCHANGE_` and its name in upper case, such as `LUNA_EXCHANGE
 | `tax_enabled` | `false` | If sellers pay the sales tax. The coins leave the game | `true` if you want a coin sink |
 | `tax_percent` | 2 | The tax, 0 to 99, rounded down and at most 5,000,000 coins for each item | 2 |
 | `buy_limit_multiplier` | 1.0 | Multiplies every 4 hour buy limit | 1.0. Higher for a small world |
-| `bot_share` | 0.5 | 0 to 1. How much of the bots' market trips go to the exchange. 0 keeps bots away | 0.5 |
+| `bot_share` | 0.9 | 0 to 1. How much of the bots' trips to trade go to the desks. The others trade by hand beside them. 0 keeps bots away, and they trade by hand in all towns | 0.9 |
 | `bot_min_offer` | 100 | What a lot has to be worth for a bot to offer it. At least 1 | 100 |
 | `bot_min_bid` | 25 | What a buy offer of a bot has to be worth. At least 1 | 25 |
 | `bot_buy_share` | 0.5 | 0 to 1. The part of its coins a bot can have in buy offers. 0 means no bot buys | 0.5 |

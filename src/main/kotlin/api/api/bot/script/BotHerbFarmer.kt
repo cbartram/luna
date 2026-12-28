@@ -3,7 +3,6 @@ package api.bot.script
 import api.attr.Attr
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.trading.BotMarketCooldown
-import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotSupplyLots
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePurpose
@@ -15,6 +14,7 @@ import api.predef.ext.totalItemAmount
 import api.predef.farming
 import api.predef.herblore
 import api.predef.thieving
+import engine.bot.coordinator.MerchantingCoordinator
 import engine.bot.coordinator.skill.BotAimJobs
 import engine.bot.coordinator.skill.BotProductionPlanner
 import engine.bot.coordinator.skill.BotProductionPlanner.AimStock
@@ -261,7 +261,9 @@ object BotHerbFarmer {
         val herb = herbs.filter { BotTradeManager.saleableAmount(bot, it) >= BotSupplyLots.minimumLot(it) }
             .maxByOrNull { bot.world.economy.getPrice(it) * BotTradeManager.saleableAmount(bot, it) } ?: return
         bot.log("Taking the harvest to the market.")
-        bot.scriptStack.softPushHead(TradeBotScript(bot, BotTradePurpose.SELL,
-            HerbloreStock.market(bot) ?: BotMarketplace.select(bot), saleTarget = herb))
+        // A brewer who asks for herbs somewhere is waiting for somebody to walk up.
+        bot.scriptStack.softPushHead(HerbloreStock.market(bot)?.let {
+            TradeBotScript(bot, BotTradePurpose.SELL, it, saleTarget = herb)
+        } ?: MerchantingCoordinator.saleTrip(bot, herb))
     }
 }

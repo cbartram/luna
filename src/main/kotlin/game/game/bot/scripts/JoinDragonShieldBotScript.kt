@@ -2,7 +2,6 @@ package game.bot.scripts
 
 import api.bot.action.BotSupplySources
 import api.bot.action.trading.BotMarketCooldown
-import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
 import api.bot.action.trading.BotTradePurpose
@@ -17,7 +16,7 @@ import api.bot.zone.SubZone
 import api.predef.ext.canUseWantedItem
 import api.predef.smithing
 import com.google.gson.JsonObject
-import game.bot.scripts.trading.TradeBotScript
+import engine.bot.coordinator.MerchantingCoordinator
 import game.skill.smithing.Smithing
 import game.skill.smithing.Smithing.DRAGON_SHIELD_LEFT_HALF as LEFT_HALF
 import game.skill.smithing.Smithing.DRAGON_SHIELD_LEVEL as LEVEL
@@ -153,8 +152,7 @@ class JoinDragonShieldBotScript(
             ?: return
         if (!BotTradeManager.hasNativeSaleStock(bot, SHIELD, quote.item.amount) ||
             quote.totalPrice().toLong() < BotTradeManager.MINIMUM_OFFER_VALUE) return
-        bot.scriptStack.softPushHead(TradeBotScript(bot, BotTradePurpose.SELL, BotMarketplace.select(bot),
-            duration = 10.minutes, saleTarget = SHIELD))
+        bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, SHIELD, 10.minutes))
     }
 
     override fun snapshot(): DragonShieldData = DragonShieldData().also {
