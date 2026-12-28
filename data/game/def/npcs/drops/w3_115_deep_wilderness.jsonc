@@ -18,8 +18,8 @@
       {"id": 1359, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune axe
       {"id": 1201, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune kiteshield
       {"id": 1303, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune longsword
-      {"id": 1147, "quantity": "1", "noted": false, "rarity": 1, "table": 1}, // Rune med helm
-      {"id": 1163, "quantity": "1", "noted": false, "rarity": 1, "table": 1}, // Rune full helm
+      {"id": 1147, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune med helm
+      {"id": 1163, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune full helm
       {"id": 830, "quantity": "20", "noted": false, "rarity": 0.078125, "table": 1}, // Rune javelin
       {"id": 554, "quantity": "75", "noted": false, "rarity": 0.0546875, "table": 1}, // Fire rune
       {"id": 565, "quantity": "20", "noted": false, "rarity": 0.0546875, "table": 1}, // Blood rune

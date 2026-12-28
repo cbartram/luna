@@ -2,6 +2,7 @@ package game.obj.crossings
 
 import api.bot.webwalk.TestCache
 import engine.spawn.NewerMap
+import game.skill.agility.shortcut.AgilityShortcut
 import io.luna.game.model.Position
 import io.luna.game.model.collision.CollisionFlag
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -48,8 +49,8 @@ class DeepWildernessTest {
 
     @Test
     fun theSteppingStoneLiesBetweenTwoBanks() {
-        // The stone lies on the bridge, a plane above the ground.
-        assertTrue(map.isPlaced(ImportedObjects.number(14918), Position(3201, 3808, 1)))
+        val stones = AgilityShortcut.LAVA_DRAGON_STONE.objects
+        assertTrue(stones.all { (id, position) -> map.isPlaced(id, position) })
         assertTrue(free(Position(3201, 3807)) && free(Position(3201, 3810)))
     }
 }
