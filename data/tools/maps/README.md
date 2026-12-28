@@ -236,7 +236,9 @@ so the map has nothing there.
 1. Make `areas/d<wave>_<issue>_<name>.py`, such as `d1_144_taverley.py`, with the squares in `AREAS` and the lists and data
    files of the same name beside it, as for [any area](#add-or-change-an-area). All of them are read behind everything of
    the surface: the objects and their open doors, the NPCs, graphics and animations of the dungeons get higher numbers, so
-   a new dungeon changes no number of the surface. Within the dungeons the order of the file names counts.
+   the squares and lists of a new dungeon change no number of the surface. The other names, such as `LEFT_OUT_KINDS`,
+   `CHOSEN_SHAPES` or `STAND_INS`, count for the whole map, so an entry for an object that stands on the surface too changes
+   it there. Within the dungeons the order of the file names counts.
 2. `python -I data/tools/maps/trial.py` builds the cache and its numbers, which takes one to two minutes.
 3. `render.py` shows what changed. For a new square the left side is empty.
 4. `./gradlew installCache -PcacheZip=build/luna-cache-trial.zip test --tests ...`, then `trial.py --restore`.

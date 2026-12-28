@@ -273,7 +273,7 @@ def main():
     items = Items(config, newer, objects.model, Items.CHARGE_OPTIONS if arguments.without_charge_options else (),
                   LEFT_OUT_ITEM_OPTIONS)
     areas = arguments.only or AREAS
-    listed = {}
+    listed, held = {}, set()
     # The surface first and the dungeons behind it, each with everything that gets a number: objects with their open
     # doors, NPCs, graphics and animations. So a new dungeon changes none of the numbers of the surface.
     for dungeons in (False, True):
@@ -354,8 +354,11 @@ def main():
             if not arguments.without_items:
                 items.own(read_list(arguments.items))
             player_animations.insert(0, read_list(arguments.animations))
+        # A dungeon may list an animation that the surface has for players already.
         for animation in joined(player_animations):
-            animations.player(animation, items.number)
+            if animation not in held:
+                animations.player(animation, items.number)
+                held.add(animation)
         if not dungeons:
             graphics.add(late_graphics)
 

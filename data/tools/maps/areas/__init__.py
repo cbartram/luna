@@ -50,9 +50,19 @@ def _load():
                 if squares.setdefault(square, area) != area:
                     raise SystemExit(f"square {square} is in the areas {squares[square]} and {area}")
         parts[file] = getattr(module, "PARTS", {})
+        for square, rectangles in parts[file].items():
+            for rectangle in rectangles:
+                west, south, east, north = rectangle
+                if not (0 <= west <= east <= 63 and 0 <= south <= north <= 63):
+                    raise SystemExit(f"{path.name}: {rectangle} is no rectangle within square {square}, "
+                                     "give tiles modulo 64")
         for name in [name for name in names if name != "PARTS"]:
             value = getattr(module, name)
             if name == "AREAS":
+                for square in (square for placed in value.values() for square in placed):
+                    if any(square in rectangles for rectangles in parts.values() if rectangles is not parts[file]):
+                        raise SystemExit(f"{path.name} takes square {square} whole and would drop the part that an "
+                                         "earlier file takes of it")
                 for area, placed in value.items():
                     if area in merged[name]:
                         raise SystemExit(f"the area {area} is in two files")
