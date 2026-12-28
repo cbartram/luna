@@ -88,6 +88,37 @@ class BotNpcInteractionTest {
         verify(bot.getOutput(), never()).sendNpcInteraction(anyInt(), any());
     }
 
+    /** The NPC steps away during every walk and stops for whoever clicks it. */
+    private void strollDuringWalks() {
+        var at = new io.luna.game.model.Position[] {new io.luna.game.model.Position(3202, 3200)};
+        when(target.getPosition()).thenAnswer(invocation -> at[0]);
+        doAnswer(invocation -> {
+            at[0] = at[0].translate(1, 0);
+            return true;
+        }).when(actions).webWalkToAny(anyCollection(), null);
+        var output = bot.getOutput();
+        doAnswer(invocation -> { reached = true; return true; }).when(output).sendNpcInteraction(anyInt(), any());
+    }
+
+    @Test void anNpcThatStepsAwayFromEveryWalkIsClickedAnyway() {
+        strollDuringWalks();
+        assertEquals(true, handler.interact(2, target, continuation));
+        verify(bot.getOutput()).sendNpcInteraction(2, target);
+    }
+
+    @Test void anNpcThatStepsBehindAWallIsNotClicked() {
+        strollDuringWalks();
+        var walls = mock(io.luna.game.model.collision.CollisionView.class);
+        when(walls.get(anyInt(), anyInt(), anyInt())).thenReturn(io.luna.game.model.collision.CollisionFlag.LOC);
+        when(world.getCollisionManager().view(true)).thenReturn(walls);
+        try {
+            assertEquals(false, handler.interact(2, target, continuation));
+            verify(bot.getOutput(), never()).sendNpcInteraction(anyInt(), any());
+        } finally {
+            when(walls.get(anyInt(), anyInt(), anyInt())).thenReturn(0);
+        }
+    }
+
     @Test void reachingTargetWithoutAnAttackIsNotSuccess() {
         assertEquals(false, handler.interact(3, target, continuation));
         verify(bot.getOutput()).sendNpcInteraction(3, target);

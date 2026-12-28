@@ -21,6 +21,9 @@ import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.mob.movement.NavigationRequest
 import io.luna.game.model.mob.movement.NavigationResult
 import io.luna.game.model.`object`.GameObject
+import io.luna.game.model.path.PathResultType
+import io.luna.game.model.path.route.RoutePathfinder
+import io.luna.game.model.path.route.RouteStrategy
 import io.luna.net.msg.`in`.GroundItemClickMessageReader
 import io.luna.net.msg.`in`.NpcClickMessageReader
 import io.luna.net.msg.`in`.ObjectClickMessageReader
@@ -57,6 +60,11 @@ class BotInteractionActionHandler(private val bot: Bot, private val handler: Bot
          * How many times a local walk is started within one tick, when something cancels it before the bot moves.
          */
         private const val LOCAL_WALK_STARTS = 3
+
+        /**
+         * How far an NPC may have strolled off, in tiles, for the bot to click it from where it is.
+         */
+        private const val STROLL_DISTANCE = 8
     }
 
     /**
@@ -206,6 +214,22 @@ class BotInteractionActionHandler(private val bot: Bot, private val handler: Bot
         return false
     }
 
+    /**
+     * Whether the bot can click [npc] from where it is and leave the rest of the way to the server, which walks a player
+     * after an NPC that they clicked.
+     */
+    private fun canFollow(npc: Npc): Boolean {
+        if (bot.state != EntityState.ACTIVE || !bot.isAlive || bot.isLocked || bot.walking.isLocked ||
+            bot.navigator.currentPending != null) return false
+        if (npc.state != EntityState.ACTIVE || !npc.isAlive || !npc.isViewableFrom(bot)) return false
+        val from = bot.position
+        if (from.z != npc.position.z || !from.isWithinDistance(npc.position, STROLL_DISTANCE)) return false
+        val route = RoutePathfinder(world.collisionManager, 1, 0, RouteStrategy.NORMAL).findExact(from, npc.position)
+        if (route.type != PathResultType.COMPLETE) return route.type == PathResultType.EMPTY
+        val steps = (listOf(from) + route.path).zipWithNext { a, b -> a.computeLongestDistance(b) }.sum()
+        return steps <= 2 * STROLL_DISTANCE
+    }
+
     private suspend fun walkLocally(target: Entity, policy: InteractionPolicy): Boolean {
         val request = NavigationRequest.builder(bot).async(true).continuous(false).policy(policy).target(target)
         val pending = bot.navigator.submit(request.build())
@@ -301,8 +325,9 @@ class BotInteractionActionHandler(private val bot: Bot, private val handler: Bot
         }")
 
         val policy = reachPolicy ?: interactionPolicy(option, target)
+        val seenAt = target.position
         val reached = if (local) approachLocally(target, policy) else approach(target, policy, canContinue = allowed)
-        if (!reached) {
+        if (!reached && !(target is Npc && target.position != seenAt && canFollow(target))) {
             bot.log(if (local) "Interaction failed: local approach did not reach the target."
                 else "Interaction failed: web approach did not reach the target.")
             return false
