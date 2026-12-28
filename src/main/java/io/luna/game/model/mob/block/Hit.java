@@ -205,7 +205,7 @@ public final class Hit {
      * @param totalHealth The mob's maximum health.
      */
     public Hit(int damage, int currentHealth, int totalHealth) {
-        this(damage, HitType.NORMAL, totalHealth, currentHealth);
+        this(damage, HitType.NORMAL, currentHealth, totalHealth);
     }
 
     /**
