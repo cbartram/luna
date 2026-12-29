@@ -26,7 +26,7 @@ enum class YakHideArmor(val id: Int,
 
     override val armorItem = Item(id)
 
-    override val hidesItem = Item(CURED_HIDE, hides)
+    override val hidesItem get() = Item(CURED_HIDE, hides)
 
     override val craftTicks = 3
 
