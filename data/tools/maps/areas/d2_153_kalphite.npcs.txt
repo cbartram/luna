@@ -1,0 +1,2 @@
+# The Kalphite Cave (#153). The kalphites are 377 NPCs.
+491 without=1  # Entomologist

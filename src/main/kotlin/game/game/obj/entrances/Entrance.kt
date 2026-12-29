@@ -64,10 +64,14 @@ enum class Entrance(val id: Int,
     GIANT_MOLE_LAIR_ROPE(id = 12230, landing = tile(2985, 3316), delay = 2, animation = 828),
 
     // Kalphite Lair and the Kalphite Queen's chamber, once a rope is tied to the entrance.
-    KALPHITE_LAIR_IN(id = 3828, landing = tile(3483, 9510, 2)),
+    KALPHITE_LAIR_IN(id = 3828, landing = tile(3484, 9510, 2)),
     KALPHITE_LAIR_OUT(id = 3829, landing = tile(3226, 3108)),
     KALPHITE_QUEEN_IN(id = 3831, landing = tile(3508, 9493)),
     KALPHITE_QUEEN_OUT(id = 3832, landing = tile(3508, 9497, 2)),
+
+    // The Kalphite Cave south east of the Shantay Pass, and the crevice back out.
+    KALPHITE_CAVE_IN(id = ImportedObjects.number(30180), landing = tile(3305, 9497)),
+    KALPHITE_CAVE_OUT(id = ImportedObjects.number(26712), landing = tile(3321, 3122)),
 
     // Lumbridge Swamp Caves: the rope back up, and the tunnels to the Tears of Guthix cave.
     LUMBRIDGE_SWAMP_CAVES_UP(id = 5946, landing = shift(0, -6400), delay = 1, animation = 828),
