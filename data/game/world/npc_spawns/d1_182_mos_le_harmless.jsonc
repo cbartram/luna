@@ -40,7 +40,7 @@
   {"old_school_id": 1038, "position": {"x": 3758, "y": 3021, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
   {"old_school_id": 1038, "position": {"x": 3774, "y": 3039, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
   {"old_school_id": 1038, "position": {"x": 3789, "y": 3027, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
-  {"old_school_id": 1038, "position": {"x": 3832, "y": 3056, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 1038, "position": {"x": 3829, "y": 3060, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
   {"old_school_id": 1038, "position": {"x": 3834, "y": 3021, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
   // Crab
   {"old_school_id": 1040, "position": {"x": 3658, "y": 3054, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},

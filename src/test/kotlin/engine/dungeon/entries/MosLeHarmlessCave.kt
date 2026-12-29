@@ -1,5 +1,7 @@
 package engine.dungeon.entries
 
+import engine.dungeon.Allowed
+import engine.dungeon.Check
 import engine.dungeon.Dungeon
 import engine.dungeon.WayIn
 import io.luna.game.model.Position
@@ -18,4 +20,6 @@ object MosLeHarmlessCave : Dungeon("cave of Mos Le'Harmless") {
     override val waysIn = listOf(WayIn(Position(3748, 2973), Position(3748, 9373)))
 
     override val waysOut = listOf(Position(3749, 9373), Position(3749, 9374))
+
+    override val allowed = listOf(Allowed(Check.NAMED_TILE, Position(3810, 3055), "a stepping stone in the water"))
 }
