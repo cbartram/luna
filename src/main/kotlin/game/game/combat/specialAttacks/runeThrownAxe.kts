@@ -3,6 +3,7 @@ package game.combat.specialAttacks
 import api.combat.specialAttack.SpecialAttackHandler.attack
 import api.predef.*
 import game.content.waterbirth.Waterbirth
+import game.skill.slayer.TaskOnlyAreas
 import io.luna.game.model.LocalProjectile
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -266,6 +267,7 @@ attack(type = RUNE_THROWN_AXE,
         val origin = rangedSource.launchedTargetPosition
         val filter: (Mob) -> Boolean =
             { it != attacker && it != victim && it.combat.isAttackable && attacker.controllers.checkCombat(it) &&
+                    TaskOnlyAreas.permits(attacker, it) &&
                     canReboundTo(victim, origin, it) && attacker.combat.checkMultiCombat(it) }
         val targets = // Gather npc OR player targets.
             (if (victim is Npc) world.locator.findViewableNpcs(origin, filter)

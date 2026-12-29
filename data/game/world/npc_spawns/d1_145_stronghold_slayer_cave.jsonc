@@ -1,0 +1,757 @@
+[
+  // The Stronghold Slayer Cave (#145), at the positions of the Old School NPC list of mejrs/data_osrs.
+  // Aberrant spectre
+  {
+    "id": 1607,
+    "position": {
+      "x": 2441,
+      "y": 9775,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1607,
+    "position": {
+      "x": 2443,
+      "y": 9781,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1606,
+    "position": {
+      "x": 2443,
+      "y": 9785,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1606,
+    "position": {
+      "x": 2444,
+      "y": 9777,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1606,
+    "position": {
+      "x": 2452,
+      "y": 9794,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1606,
+    "position": {
+      "x": 2456,
+      "y": 9777,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1607,
+    "position": {
+      "x": 2456,
+      "y": 9790,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1607,
+    "position": {
+      "x": 2458,
+      "y": 9780,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1607,
+    "position": {
+      "x": 2459,
+      "y": 9774,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1606,
+    "position": {
+      "x": 2460,
+      "y": 9793,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1607,
+    "position": {
+      "x": 2468,
+      "y": 9778,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1606,
+    "position": {
+      "x": 2470,
+      "y": 9782,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Aberrant spectre
+  {
+    "id": 1606,
+    "position": {
+      "x": 2471,
+      "y": 9776,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ankou
+  {
+    "old_school_id": 2519,
+    "position": {
+      "x": 2468,
+      "y": 9802,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ankou
+  {
+    "old_school_id": 2518,
+    "position": {
+      "x": 2470,
+      "y": 9803,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ankou
+  {
+    "old_school_id": 2518,
+    "position": {
+      "x": 2472,
+      "y": 9797,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ankou
+  {
+    "old_school_id": 2517,
+    "position": {
+      "x": 2475,
+      "y": 9798,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ankou
+  {
+    "old_school_id": 2519,
+    "position": {
+      "x": 2475,
+      "y": 9808,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ankou
+  {
+    "old_school_id": 2517,
+    "position": {
+      "x": 2477,
+      "y": 9807,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ankou
+  {
+    "old_school_id": 2518,
+    "position": {
+      "x": 2481,
+      "y": 9799,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Ankou
+  {
+    "old_school_id": 2517,
+    "position": {
+      "x": 2483,
+      "y": 9801,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1618,
+    "position": {
+      "x": 2434,
+      "y": 9817,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1618,
+    "position": {
+      "x": 2434,
+      "y": 9824,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1619,
+    "position": {
+      "x": 2440,
+      "y": 9821,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1618,
+    "position": {
+      "x": 2447,
+      "y": 9822,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1618,
+    "position": {
+      "x": 2451,
+      "y": 9817,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1619,
+    "position": {
+      "x": 2453,
+      "y": 9822,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1618,
+    "position": {
+      "x": 2465,
+      "y": 9830,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1618,
+    "position": {
+      "x": 2470,
+      "y": 9834,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1619,
+    "position": {
+      "x": 2472,
+      "y": 9830,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1618,
+    "position": {
+      "x": 2485,
+      "y": 9822,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1619,
+    "position": {
+      "x": 2488,
+      "y": 9827,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Bloodveld
+  {
+    "id": 1618,
+    "position": {
+      "x": 2489,
+      "y": 9818,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1583,
+    "position": {
+      "x": 2391,
+      "y": 9781,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1582,
+    "position": {
+      "x": 2392,
+      "y": 9785,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1584,
+    "position": {
+      "x": 2394,
+      "y": 9778,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1582,
+    "position": {
+      "x": 2395,
+      "y": 9771,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1583,
+    "position": {
+      "x": 2399,
+      "y": 9770,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1582,
+    "position": {
+      "x": 2400,
+      "y": 9777,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1584,
+    "position": {
+      "x": 2401,
+      "y": 9784,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1583,
+    "position": {
+      "x": 2402,
+      "y": 9780,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1584,
+    "position": {
+      "x": 2403,
+      "y": 9769,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1582,
+    "position": {
+      "x": 2410,
+      "y": 9777,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1583,
+    "position": {
+      "x": 2412,
+      "y": 9774,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Fire giant
+  {
+    "id": 1584,
+    "position": {
+      "x": 2415,
+      "y": 9772,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2409,
+      "y": 9786,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2410,
+      "y": 9801,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2412,
+      "y": 9784,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2413,
+      "y": 9797,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2415,
+      "y": 9786,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2417,
+      "y": 9796,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2426,
+      "y": 9773,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2426,
+      "y": 9782,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2429,
+      "y": 9770,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2429,
+      "y": 9786,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2430,
+      "y": 9775,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2433,
+      "y": 9771,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  },
+  // Hellhound
+  {
+    "id": 49,
+    "position": {
+      "x": 2433,
+      "y": 9784,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  }
+]

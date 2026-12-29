@@ -10,8 +10,8 @@ STAND_INS = {17209: 194}
 # The stairs of the gnome houses and the climbing rocks of Eagles' Peak, which scripts name by their newer number.
 SCRIPTED = {16675, 16677, 19849}
 
-# Luna has nothing for these: the outcrop over the eyrie of the quest and the cave of the slayer dungeon.
-SCENERY = {19790, 26709}
+# Luna has nothing for this: the outcrop over the eyrie of the quest.
+SCENERY = {19790}
 
 # The newer flax changes with a varbit and has the number of a nameless 377 object, so every plant is named here.
 flax = [(2395, 3424), (2396, 3420), (2400, 3418), (2401, 3424), (2405, 3422), (2406, 3438), (2408, 3442), (2410, 3442),

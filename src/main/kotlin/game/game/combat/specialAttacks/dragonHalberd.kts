@@ -3,6 +3,7 @@ package game.combat.specialAttacks
 import api.combat.specialAttack.SpecialAttackHandler.attack
 import api.predef.*
 import engine.controllers.Controllers.inMultiArea
+import game.skill.slayer.TaskOnlyAreas
 import io.luna.game.model.Direction
 import io.luna.game.model.Locatable
 import io.luna.game.model.Position
@@ -87,6 +88,7 @@ attack(type = DRAGON_HALBERD,
                 // Only select attackable enemies on the correct tiles that the attacker's controllers permit.
                 it != attacker && it != victim &&
                         it.inMultiArea() && it.combat.isAttackable && attacker.controllers.checkCombat(it) &&
+                        TaskOnlyAreas.permits(attacker, it) &&
                         (it.position == tile1 || it.position == tile2)
             }
             val local = if (victim is Player) world.locator.findViewablePlayers(victim, cond) else
