@@ -8,6 +8,7 @@ import io.luna.game.model.mob.MobList
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.script.BotScriptStack
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -39,6 +40,9 @@ class MiningGuildSeatsTest {
         `when`(list.iterator()).thenAnswer { players.toMutableList().iterator() }
         `when`(world.players).thenReturn(list)
     }
+
+    @AfterEach
+    fun tearDown() = online()
 
     @Test
     fun oneBotHuntsRuniteAndTwoAdamantite() {
