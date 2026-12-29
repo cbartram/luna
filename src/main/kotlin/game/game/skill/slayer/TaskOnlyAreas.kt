@@ -57,6 +57,8 @@ object TaskOnlyAreas {
         // Upper level of the Taverley Dungeon, its black dragons in the west and its blue dragons in the east
         Place("Slieve", SimpleBoxArea.of(2752, 9792, 2880, 9855, 1), BLACK_DRAGON),
         Place("Eve", SimpleBoxArea.of(2881, 9792, 2979, 9855, 1), BLUE_DRAGON),
+        // The cave of the Fremennik Slayer Dungeon above the steps. The kurasks north of the steps are open to all.
+        Place("Jelly", SimpleBoxArea.of(2688, 9920, 2751, 9989, 0), KURASK),
     )
 
     /**

@@ -21,6 +21,7 @@ import game.player.item.consume.food.Food
 import game.player.item.consume.potion.Potion
 import game.skill.agility.TrollClimbingRocks
 import game.skill.mining.Pickaxe
+import game.skill.slayer.TaskOnlyAreas
 import game.skill.woodcutting.cutTree.Axe
 import io.luna.Luna
 import io.luna.game.model.area.SimpleBoxArea
@@ -44,6 +45,11 @@ internal object CampRules {
      * The level of the Kalphite Lair that its camps are on, at the bottom of the first rope.
      */
     private val KALPHITE_UPPER_LAIR = SimpleBoxArea.of(3456, 9472, 3519, 9535, 2)
+
+    /**
+     * The cave of the Fremennik Slayer Dungeon above the steps, which bots don't climb.
+     */
+    private val KURASK_CAVE_UPSTAIRS = TaskOnlyAreas.PLACES.first { it.guardian == "Jelly" }.area
 
     /**
      * Desert camps whose trips buy a Shantay pass on the way.
@@ -146,7 +152,8 @@ internal object CampRules {
     /**
      * Whether [npc] belongs to [zone]. A target that wandered off still does, and one that wandered in doesn't.
      */
-    fun isSpawn(zone: SubZone, npc: Npc): Boolean = npc.basePosition in zone.area
+    fun isSpawn(zone: SubZone, npc: Npc): Boolean =
+        npc.basePosition in zone.area && npc.basePosition !in KURASK_CAVE_UPSTAIRS
 
     /**
      * What the bot has to wear for [zones], by equipment slot.
