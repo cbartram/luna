@@ -831,7 +831,7 @@ object WebWalkLiveGenerator {
      * otherwise "Climb", which asks which way.
      */
     private fun optionFor(obj: GameObject, up: Boolean): String {
-        val names = if (up) setOf("climb-up", "walk-up", "ascend") else setOf("climb-down", "walk-down", "descend")
+        val names = if (up) setOf("climb-up", "climb up", "walk-up", "ascend") else setOf("climb-down", "climb down", "walk-down", "descend")
         return obj.def().actions.filterNotNull().firstOrNull { it.lowercase() in names } ?: "Climb"
     }
 

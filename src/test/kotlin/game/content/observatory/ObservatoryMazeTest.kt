@@ -41,6 +41,13 @@ class ObservatoryMazeTest {
     }
 
     @Test
+    fun theTilesBehindTheNewStairsLeadToTheirFoot() {
+        for (x in 2419..2420) {
+            assertEquals(Position(2356, 9396), ObservatoryMaze.movedFrom(Position(x, 9462)))
+        }
+    }
+
+    @Test
     fun aCharacterMovesAtTheFirstLoginOnly() {
         val (plr, position) = player(Position(2420, 9459))
         ObservatoryMaze.follow(plr)

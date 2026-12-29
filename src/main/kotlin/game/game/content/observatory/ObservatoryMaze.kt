@@ -23,11 +23,14 @@ object ObservatoryMaze {
     private var Player.mazeMoved by Attr.boolean().persist("observatory_maze_moved")
 
     /**
-     * Where [position] of a save from before the move lies now, or `null` if it is not in the maze.
+     * Where [position] of a save from before the move lies now, or `null` if it is not in the maze. The two tiles north of
+     * the old ladder are behind the stairs of the new maze, so they lead to the foot of those.
      */
-    fun movedFrom(position: Position): Position? =
-        if (position.x in 2368..2431 && position.y in 9408..9471) Position(position.x - 64, position.y - 64, position.z)
-        else null
+    fun movedFrom(position: Position): Position? = when {
+        position.x !in 2368..2431 || position.y !in 9408..9471 -> null
+        position.x in 2419..2420 && position.y == 9462 -> Position(2356, 9396, position.z)
+        else -> Position(position.x - 64, position.y - 64, position.z)
+    }
 
     /**
      * Moves [plr] and the tiles that their save holds into the maze, unless their save was moved before.
