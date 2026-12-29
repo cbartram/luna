@@ -7,6 +7,7 @@ import io.luna.game.cache.map.MapTile
 import io.luna.game.model.Region
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
+import kotlin.math.pow
 
 /**
  * Paints the terrain of the cache the way the client builds it, for [WebWalkMapRenderer].
@@ -15,7 +16,7 @@ import java.awt.image.DataBufferInt
  * around it (11 by 11 tiles), so that grounds blend into each other, and an overlay is only painted where the shape of its
  * tile says it is, so that a path or a shore takes the shape of a curve or a diagonal instead of a square. The shapes are
  * not in the cache but in the client, so they are in [SHAPE_POINTS] and [SHAPE_FACES], which are the ones of the client.
- * Lighting, shadows and textures are not painted.
+ * Lighting and shadows are not painted, and a texture is painted as its average colour, like on the client's minimap.
  *
  * @author Hydrozoa
  */
@@ -31,9 +32,10 @@ object WebWalkTerrain {
      * @property luminance The weight that the floor has when colours are averaged.
      * @property chroma The hue, weighted by [luminance].
      * @property mapRgb The colour on the client's minimap, as `0xRRGGBB`, or `-1` if it is not a different one.
+     * @property textureRgb The average colour of the texture, as `0xRRGGBB`, or `-1` if it is not known.
      */
     class Floor(val rgb: Int, val texture: Int, val saturation: Int, val lightness: Int, val luminance: Int,
-                val chroma: Int, val mapRgb: Int = -1) {
+                val chroma: Int, val mapRgb: Int = -1, val textureRgb: Int = -1) {
 
         /**
          * @return `true` if the floor is not painted at all, which the client marks with the colour magenta.
@@ -44,7 +46,12 @@ object WebWalkTerrain {
          * @return `true` if an [isInvisible] floor still has a colour on maps. It lies under objects that look like
          * ground, such as rocks, rubble and the planks of a pier.
          */
-        val isOnlyOnMaps: Boolean get() = isInvisible && mapRgb >= 0 && mapRgb != INVISIBLE
+        val isOnlyOnMaps: Boolean get() = isInvisible && hasMapColour
+
+        /**
+         * @return `true` if the floor has a colour of its own on maps.
+         */
+        val hasMapColour: Boolean get() = mapRgb >= 0 && mapRgb != INVISIBLE
     }
 
     /**
@@ -53,7 +60,7 @@ object WebWalkTerrain {
     private const val INVISIBLE = 0xff00ff
 
     /**
-     * The colour of a floor with no colour of its own, such as a floor that only has a texture.
+     * The colour of a floor with no colour of its own.
      */
     private const val UNKNOWN_FLOOR = 0x6b5b3a
 
@@ -89,11 +96,33 @@ object WebWalkTerrain {
     private const val LAVA = 0xc2410c
 
     /**
+     * The id of the invisible overlay that lies under most of the lava of the Wilderness.
+     */
+    private const val LAVA_FLOOR = 152
+
+    /**
      * The ids of the overlays that are lava. The first is the lava floor, which is a texture, and the second is the invisible
      * floor that the lava of the Wilderness is laid over with objects. A colour for maps of the floor goes before the
      * colour of lava.
      */
-    private val LAVA_OVERLAYS = setOf(19, 152)
+    private val LAVA_OVERLAYS = setOf(19, LAVA_FLOOR)
+
+    /**
+     * The ids of the objects that are lava and cover at least half of their tile. Those of the volcano in the Wilderness lie
+     * on floors that are black or invisible.
+     */
+    private val LAVA_OBJECTS = setOf(14419, 14420, 14421, 14422, 14423, 14425, 14426, 14427)
+
+    /**
+     * The colour of the planks of piers and bridges that are objects over an invisible floor.
+     */
+    private const val PLANKS = 0x4a3a12
+
+    /**
+     * The brightness that the client averages textures at, and the exponent that it darkens the average by.
+     */
+    private const val TEXTURE_BRIGHTNESS = 0.8
+    private const val TEXTURE_AVERAGE_EXPONENT = 1.4
 
     /**
      * The flag of a tile that the client also shows on the plane below.
@@ -109,6 +138,11 @@ object WebWalkTerrain {
      * The number of tiles that the underlay colours are averaged over on each side of a tile.
      */
     private const val BLEND = 5
+
+    /**
+     * The number of tiles that the underlay colours are averaged over.
+     */
+    private const val BLEND_AREA = (BLEND * 2 + 1) * (BLEND * 2 + 1)
 
     /**
      * The points that make up each shape, which are numbered like this, with a tile of 128 by 128 and the south-west corner
@@ -149,8 +183,8 @@ object WebWalkTerrain {
      */
     fun readFloors(cache: Cache): List<Floor> {
         val buf = Archive.decode(cache.getFile(0, 2)).getFileData("flo.dat")
+        val floors = ArrayList<Floor>()
         try {
-            val floors = ArrayList<Floor>()
             repeat(buf.readUnsignedShort()) {
                 var rgb = 0
                 var texture = -1
@@ -171,10 +205,29 @@ object WebWalkTerrain {
                 }
                 floors += floorOf(rgb, texture, mapRgb)
             }
-            return floors
         } finally {
             buf.release()
         }
+        val palettes = WebWalkSprites.readTexturePalettes(cache, floors.map { it.texture }.filter { it >= 0 }.toSet())
+        return floors.map { floor ->
+            val palette = palettes[floor.texture] ?: return@map floor
+            Floor(floor.rgb, floor.texture, floor.saturation, floor.lightness, floor.luminance, floor.chroma, floor.mapRgb,
+                  averageOf(palette))
+        }
+    }
+
+    /**
+     * Averages the palette of a texture the way the client does for its minimap.
+     *
+     * @param palette The colours, as `0xRRGGBB`.
+     * @return The average, as `0xRRGGBB`.
+     */
+    internal fun averageOf(palette: IntArray): Int {
+        fun channel(shift: Int): Int {
+            val sum = palette.sumOf { ((it shr shift and 0xff) / 256.0).pow(TEXTURE_BRIGHTNESS) * 256 }
+            return ((sum / palette.size / 256).pow(TEXTURE_AVERAGE_EXPONENT) * 256).toInt().coerceIn(0, 255)
+        }
+        return (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
     }
 
     /**
@@ -236,13 +289,13 @@ object WebWalkTerrain {
     }
 
     /**
-     * Darkens a colour.
+     * Darkens a colour. The result is never 0, which is a pixel that is not painted.
      */
     private fun dim(rgb: Int): Int {
         val r = ((rgb shr 16 and 0xff) * DIM).toInt()
         val g = ((rgb shr 8 and 0xff) * DIM).toInt()
         val b = ((rgb and 0xff) * DIM).toInt()
-        return (r shl 16) or (g shl 8) or b
+        return ((r shl 16) or (g shl 8) or b).coerceAtLeast(1)
     }
 
     /**
@@ -344,9 +397,11 @@ object WebWalkTerrain {
      * @param plane The plane to paint.
      * @param bounds The tiles to paint.
      * @param scale The number of pixels along the side of a tile.
+     * @param outdoors Whether the tiles of the ground floor that are not painted are filled in, as piers, bridges, or the
+     * ground or water around them. In dungeons they are the rock between rooms.
      */
     fun paint(image: BufferedImage, table: MapIndexTable, floors: List<Floor>, plane: Int,
-              bounds: WebWalkMapRenderer.Bounds, scale: Int) {
+              bounds: WebWalkMapRenderer.Bounds, scale: Int, outdoors: Boolean = false) {
         // The tiles, with room around them to average the underlays of the tiles on the edge.
         val minX = bounds.minX - BLEND
         val minY = bounds.minY - BLEND
@@ -385,30 +440,68 @@ object WebWalkTerrain {
             }
         }
 
-        paintLayer(image, floors, tiles, width, height, scale) { true }
-        if (shown.any { it }) {
-            paintLayer(image, floors, upper, width, height, scale) { shown[it] }
+        val lava = HashSet<Int>()
+        for (obj in table.objectSet) {
+            val x = obj.position.x - minX
+            val y = obj.position.y - minY
+            if (obj.objectId in LAVA_OBJECTS && obj.position.z == plane && x in 0 until width && y in 0 until height) {
+                lava += y * width + x
+            }
         }
+
+        // There is nothing under the ground floor that could show where it is not painted.
+        paintLayer(image, floors, tiles, width, height, scale, lava, plane == 0 && outdoors) { true }
+        if (shown.any { it }) {
+            paintLayer(image, floors, upper, width, height, scale, emptySet(), false) { shown[it] }
+        }
+    }
+
+    /**
+     * The colour of a floor that is painted.
+     */
+    private fun colourOf(overlay: Int, floor: Floor?): Int = when {
+        overlay == WATER_OVERLAY -> WATER
+        overlay == SWAMP_WATER_OVERLAY -> SWAMP_WATER
+        floor != null && floor.hasMapColour -> floor.mapRgb
+        overlay in LAVA_OVERLAYS -> LAVA
+        floor == null -> UNKNOWN_FLOOR
+        floor.texture >= 0 && floor.rgb == 0 -> if (floor.textureRgb >= 0) floor.textureRgb else UNKNOWN_FLOOR
+        else -> floor.rgb
     }
 
     /**
      * Paints the floors of one layer of tiles.
      *
      * @param tiles The tiles row by row from the south, with room around the image to average the underlays.
+     * @param lava The indices of the tiles that have an object on them that is lava.
+     * @param filled Whether tiles without ground are filled in. Those near water and lava that only have an invisible floor
+     * are piers and bridges, and the others get the colour of what is around them. Those without any floor only do where most
+     * of the tiles around them have one.
      * @param drawn Whether the tile at an index is painted. The others only take part in the average.
      */
     private fun paintLayer(image: BufferedImage, floors: List<Floor>, tiles: Array<MapTile?>, width: Int, height: Int,
-                           scale: Int, drawn: (Int) -> Boolean) {
-        // Sums of the underlays over all the tiles above and to the left of each corner, to average any area quickly.
+                           scale: Int, lava: Set<Int>, filled: Boolean, drawn: (Int) -> Boolean) {
+        // The map data reads the id of an overlay as a signed byte, but the ids go up to 255.
+        fun overlayAt(index: Int): Int {
+            val overlay = (tiles[index]?.overlay ?: 0) and 0xff
+            return if (index in lava && floors.getOrNull(overlay - 1)?.hasMapColour != true) LAVA_FLOOR else overlay
+        }
+
+        // Sums of the underlays over all the tiles above and to the left of each corner, to average any area quickly. The
+        // last three count the tiles of water, of lava or swamp water, and with any floor.
         val stride = width + 1
-        val sums = Array(5) { LongArray(stride * (height + 1)) }
+        val sums = Array(8) { LongArray(stride * (height + 1)) }
         for (y in 0 until height) {
             for (x in 0 until width) {
                 val floor = tiles[y * width + x]?.underlay?.takeIf { it > 0 }?.let { floors.getOrNull(it - 1) }
+                val overlay = overlayAt(y * width + x)
                 val values = longArrayOf(floor?.chroma?.toLong() ?: 0, floor?.saturation?.toLong() ?: 0,
                                          floor?.lightness?.toLong() ?: 0, floor?.luminance?.toLong() ?: 0,
-                                         if (floor == null) 0 else 1)
-                for (kind in 0 until 5) {
+                                         if (floor == null) 0 else 1,
+                                         if (overlay == WATER_OVERLAY) 1 else 0,
+                                         if (overlay in LAVA_OVERLAYS || overlay == SWAMP_WATER_OVERLAY) 1 else 0,
+                                         if (floor != null || overlay > 0) 1 else 0)
+                for (kind in sums.indices) {
                     val sum = sums[kind]
                     sum[(y + 1) * stride + x + 1] =
                         values[kind] + sum[y * stride + x + 1] + sum[(y + 1) * stride + x] - sum[y * stride + x]
@@ -424,9 +517,25 @@ object WebWalkTerrain {
             return sum[y1 * stride + x1] - sum[y0 * stride + x1] - sum[y1 * stride + x0] + sum[y0 * stride + x0]
         }
 
+        // The average colour of the ground around a tile, or `null` if there is none.
+        fun groundAround(x: Int, y: Int): Int? {
+            val luminance = areaSum(3, x, y)
+            val count = areaSum(4, x, y)
+            if (luminance <= 0 || count <= 0) {
+                return null
+            }
+            val hue = (areaSum(0, x, y) * 256 / luminance).toInt()
+            return hslToRgb(hue, (areaSum(1, x, y) / count).toInt(), (areaSum(2, x, y) / count).toInt())
+        }
+
         val masks = HashMap<Int, BooleanArray>()
         val pixels = (image.raster.dataBuffer as DataBufferInt).data
         val imageWidth = image.width
+        fun fillTile(left: Int, top: Int, colour: Int) {
+            for (row in top until top + scale) {
+                pixels.fill(colour, row * imageWidth + left, row * imageWidth + left + scale)
+            }
+        }
         for (ty in BLEND until height - BLEND) {
             for (tx in BLEND until width - BLEND) {
                 if (!drawn(ty * width + tx)) {
@@ -434,42 +543,31 @@ object WebWalkTerrain {
                 }
                 val tile = tiles[ty * width + tx] ?: continue
                 val underlay = tile.underlay
-                // The map data reads the id of an overlay as a signed byte, but the ids go up to 255.
-                val overlay = tile.overlay and 0xff
-                if (underlay <= 0 && overlay <= 0) {
-                    continue
-                }
+                val overlay = overlayAt(ty * width + tx)
                 val left = (tx - BLEND) * scale
                 val top = (height - BLEND - 1 - ty) * scale
-
-                if (underlay > 0) {
-                    val luminance = areaSum(3, tx, ty)
-                    val count = areaSum(4, tx, ty)
-                    if (luminance > 0 && count > 0) {
-                        val hue = (areaSum(0, tx, ty) * 256 / luminance).toInt()
-                        val underlayColour = dim(hslToRgb(hue, (areaSum(1, tx, ty) / count).toInt(),
-                                                          (areaSum(2, tx, ty) / count).toInt()))
-                        for (row in top until top + scale) {
-                            java.util.Arrays.fill(pixels, row * imageWidth + left, row * imageWidth + left + scale,
-                                                  underlayColour)
-                        }
+                if (underlay <= 0 && overlay <= 0) {
+                    if (filled && areaSum(7, tx, ty) * 2 > BLEND_AREA) {
+                        val around = if (areaSum(5, tx, ty) > 0) WATER else groundAround(tx, ty)
+                        around?.let { fillTile(left, top, dim(it)) }
                     }
+                    continue
+                }
+
+                if (underlay > 0 || filled) {
+                    groundAround(tx, ty)?.let { fillTile(left, top, dim(it)) }
                 }
                 if (overlay <= 0) {
                     continue
                 }
                 val floor = floors.getOrNull(overlay - 1)
                 if (floor != null && floor.isInvisible && !floor.isOnlyOnMaps && overlay !in LAVA_OVERLAYS) {
+                    if (filled && underlay <= 0 && areaSum(5, tx, ty) + areaSum(6, tx, ty) > 0) {
+                        fillTile(left, top, dim(PLANKS))
+                    }
                     continue
                 }
-                val colour = dim(when {
-                    overlay == WATER_OVERLAY -> WATER
-                    overlay == SWAMP_WATER_OVERLAY -> SWAMP_WATER
-                    floor != null && floor.isOnlyOnMaps -> floor.mapRgb
-                    overlay in LAVA_OVERLAYS -> LAVA
-                    floor == null || (floor.texture >= 0 && floor.rgb == 0) -> UNKNOWN_FLOOR
-                    else -> floor.rgb
-                })
+                val colour = dim(colourOf(overlay, floor))
                 val mask = masks.getOrPut(tile.overlayType * 4 + tile.overlayOrientation) {
                     overlayMask(tile.overlayType, tile.overlayOrientation, scale)
                 }

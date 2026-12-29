@@ -10,6 +10,7 @@ import io.luna.game.cache.Cache
 import io.luna.game.cache.codec.MapDecoder
 import io.luna.game.cache.codec.ObjectDefinitionDecoder
 import io.luna.game.cache.map.MapIndexTable
+import io.luna.game.cache.map.MapObject
 import io.luna.game.model.Position
 import io.luna.game.model.def.GameObjectDefinition
 import io.luna.game.model.`object`.ObjectDirection
@@ -18,6 +19,7 @@ import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Font
 import java.awt.RenderingHints
+import java.awt.geom.AffineTransform
 import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.nio.file.Path
@@ -136,11 +138,20 @@ object WebWalkMapRenderer {
     private val WALL = Color.WHITE
 
     /**
-     * The colour of trees, of dead trees and of the outline of both.
+     * The number of pixels along the side of a tile that the symbols of the cache are drawn for.
      */
-    private val TREE = Color(46, 125, 50)
-    private val DEAD_TREE = Color(121, 85, 72)
-    private val TREE_OUTLINE = Color(15, 60, 20)
+    private const val SYMBOL_SCALE = 4
+
+    /**
+     * The ids of the symbols for a tree and for a dead tree.
+     */
+    private const val TREE_SYMBOL = 0
+    private const val DEAD_TREE_SYMBOL = 6
+
+    /**
+     * The types of the objects that hang on a wall, whose symbols the client does not draw.
+     */
+    private val WITHOUT_SYMBOL = 4..8
 
     /**
      * The names of objects that are trees, which are the common trees, the ones named for their wood, and palms.
@@ -155,14 +166,21 @@ object WebWalkMapRenderer {
     /**
      * The names of trees that are dead.
      */
-    private val DEAD_TREE_NAME = Regex("dead|rotting")
+    private val DEAD_TREE_NAME = Regex("dead|rotting|dying")
 
     /**
-     * Opens the cache and reads its map data and floor colours.
+     * What a map is drawn from.
      *
-     * @return The map data, and the floors.
+     * @property table The map data.
+     * @property floors The floors of the terrain.
+     * @property symbols The symbols of objects, see [WebWalkSprites.readSymbols].
      */
-    fun loadTerrain(): Pair<MapIndexTable, List<WebWalkTerrain.Floor>> {
+    data class Terrain(val table: MapIndexTable, val floors: List<WebWalkTerrain.Floor>, val symbols: List<WebWalkSprites.Symbol>)
+
+    /**
+     * Opens the cache and reads its map data, floor colours and symbols.
+     */
+    fun loadTerrain(): Terrain {
         val cache = Cache()
         cache.open()
         val floors = try {
@@ -170,33 +188,33 @@ object WebWalkMapRenderer {
         } catch (e: Exception) {
             emptyList()
         }
+        val symbols = WebWalkSprites.readSymbols(cache)
         cache.runDecoders(null, ObjectDefinitionDecoder(), MapDecoder())
         cache.waitForDecoders()
         val table = cache.mapIndexTable
         cache.close()
-        return table to floors
+        return Terrain(table, floors, symbols)
     }
 
     /**
      * Draws the graph.
      *
-     * @param table The map data.
-     * @param floors The floors of the terrain.
+     * @param terrain The map data, floors and symbols.
      * @param graph The graph.
      * @param plane The plane to draw.
      * @param bounds The tiles to draw.
      * @param scale The number of pixels along the side of a tile.
      * @return The image, with north at the top.
      */
-    fun render(table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, graph: WebWalkGraph, plane: Int, bounds: Bounds, scale: Int):
-            BufferedImage {
+    fun render(terrain: Terrain, graph: WebWalkGraph, plane: Int, bounds: Bounds, scale: Int): BufferedImage {
+        val (table, floors, symbols) = terrain
         val image = BufferedImage(bounds.width * scale, bounds.height * scale, BufferedImage.TYPE_INT_RGB)
         WebWalkTerrain.paint(image, table, floors, plane, bounds, scale)
 
         val g = image.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        val trees = drawTrees(g, table, floors, plane, bounds, scale)
         val walls = drawWalls(g, table, plane, bounds, scale)
+        drawSymbols(g, table, floors, symbols, plane, bounds, scale)
         val centre = scale / 2.0
         fun px(p: Position) = (p.x - bounds.minX) * scale + centre
         fun py(p: Position) = (bounds.maxY - p.y) * scale + centre
@@ -313,7 +331,7 @@ object WebWalkMapRenderer {
             g.fillRect(x, y, side, side)
         }
 
-        legend(g, plane, counts, kinds, banks, walls, trees)
+        legend(g, plane, counts, kinds, banks, walls)
         g.dispose()
         return image
     }
@@ -351,42 +369,58 @@ object WebWalkMapRenderer {
     }
 
     /**
-     * Draws the trees of the map data as ellipses over the tiles that they stand on. Trees are the objects that are named
-     * like one, which leaves out their stumps, patches and branches. The crowns of tall trees are left out too.
-     *
-     * @return The number of trees drawn.
+     * The id of the symbol that an object is drawn with, or `-1` if it has none. That is the one that the client's minimap
+     * shows. A few trees do not have one, and get the symbol of a common tree or of a dead one by their name. The crowns of
+     * tall trees do not.
      */
-    internal fun drawTrees(g: java.awt.Graphics2D, table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, plane: Int,
-                           bounds: Bounds, scale: Int): Int {
+    private fun symbolOf(table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, obj: MapObject,
+                         definition: GameObjectDefinition): Int {
+        if (definition.mapSymbol >= 0) {
+            return definition.mapSymbol
+        }
+        val name = definition.name?.lowercase() ?: return -1
+        if (obj.type != ObjectType.DEFAULT && obj.type != ObjectType.DIAGONAL_DEFAULT ||
+            !TREE_NAME.containsMatchIn(name) || NOT_TREE_NAME.containsMatchIn(name) || !isOnFloor(table, floors, obj.position)) {
+            return -1
+        }
+        return if (DEAD_TREE_NAME.containsMatchIn(name)) DEAD_TREE_SYMBOL else TREE_SYMBOL
+    }
+
+    /**
+     * Draws the symbols of the objects of the map data, such as trees, rocks and ladders, over the middle of the tiles that
+     * they stand on.
+     *
+     * @param symbols The symbols, or nothing to draw none.
+     * @return The number of symbols drawn.
+     */
+    internal fun drawSymbols(g: java.awt.Graphics2D, table: MapIndexTable, floors: List<WebWalkTerrain.Floor>,
+                             symbols: List<WebWalkSprites.Symbol>, plane: Int, bounds: Bounds, scale: Int): Int {
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+        val size = scale / SYMBOL_SCALE.toDouble()
         var drawn = 0
-        val inset = max(1, scale / 8)
         for (obj in table.objectSet) {
-            if (obj.type != ObjectType.DEFAULT && obj.type != ObjectType.DIAGONAL_DEFAULT) {
-                continue
-            }
             val pos = obj.position
+            if (obj.type.id in WITHOUT_SYMBOL || !table.indexTable.containsKey(pos.region)) {
+                continue
+            }
             val definition = GameObjectDefinition.ALL.get(obj.objectId).orElse(null) ?: continue
-            val name = definition.name?.lowercase() ?: continue
-            if (!TREE_NAME.containsMatchIn(name) || NOT_TREE_NAME.containsMatchIn(name)) {
+            if (pos.x > bounds.maxX || pos.x + definition.sizeX <= bounds.minX ||
+                pos.y > bounds.maxY || pos.y + definition.sizeY <= bounds.minY) {
                 continue
             }
-            // The footprint is turned for objects that face north or south, like the collision of the object is.
-            val turned = obj.rotation == ObjectDirection.NORTH || obj.rotation == ObjectDirection.SOUTH
-            val sizeX = if (turned) definition.sizeY else definition.sizeX
-            val sizeY = if (turned) definition.sizeX else definition.sizeY
-            if (pos.x > bounds.maxX || pos.x + sizeX <= bounds.minX || pos.y > bounds.maxY || pos.y + sizeY <= bounds.minY ||
-                !table.indexTable.containsKey(pos.region) || !isDrawnOn(table, pos, plane) ||
-                !isOnFloor(table, floors, pos)) {
+            val symbol = symbols.getOrNull(symbolOf(table, floors, obj, definition)) ?: continue
+            if (!isDrawnOn(table, pos, plane)) {
                 continue
             }
-            val x = (pos.x - bounds.minX) * scale + inset
-            val y = (bounds.maxY - (pos.y + sizeY - 1)) * scale + inset
-            val width = sizeX * scale - inset * 2
-            val height = sizeY * scale - inset * 2
-            g.color = if (DEAD_TREE_NAME.containsMatchIn(name)) DEAD_TREE else TREE
-            g.fillOval(x, y, width, height)
-            g.color = TREE_OUTLINE
-            g.drawOval(x, y, width, height)
+            // The client puts a symbol in the middle of the object as it is before it is turned, in whole pixels.
+            val margin = WebWalkSprites.MARGIN
+            val left = (pos.x - bounds.minX) * SYMBOL_SCALE + symbol.left +
+                    (definition.sizeX * SYMBOL_SCALE - (symbol.image.width - margin * 2)) / 2
+            val top = (bounds.maxY - pos.y - definition.sizeY + 1) * SYMBOL_SCALE + symbol.top +
+                    (definition.sizeY * SYMBOL_SCALE - (symbol.image.height - margin * 2)) / 2
+            val transform = AffineTransform.getScaleInstance(size, size)
+            transform.translate((left - margin).toDouble(), (top - margin).toDouble())
+            g.drawImage(symbol.image, transform, null)
             drawn++
         }
         return drawn
@@ -395,7 +429,9 @@ object WebWalkMapRenderer {
     /**
      * Draws the walls of the map data along the edges of the tiles that they stand on. A straight wall is one edge, a wall
      * corner is two, and diagonal walls are drawn across the tile. The pieces that only block one corner of a tile
-     * (diagonal and rectangle corner walls) are left out, because they sit on joints that the other walls cover.
+     * (diagonal and rectangle corner walls) are left out, because they sit on joints that the other walls cover. Walls
+     * with a symbol are left out too, as [drawSymbols] draws them. For many of them that is an empty picture, because they
+     * cannot be seen in the game either.
      *
      * @return The number of walls drawn.
      */
@@ -413,6 +449,9 @@ object WebWalkMapRenderer {
                 continue
             }
             if (!isDrawnOn(table, pos, plane)) {
+                continue
+            }
+            if (GameObjectDefinition.ALL.get(obj.objectId).map { it.mapSymbol >= 0 }.orElse(false)) {
                 continue
             }
             val left = (pos.x - bounds.minX) * scale
@@ -507,11 +546,11 @@ object WebWalkMapRenderer {
      * Draws the legend, with what is drawn and how many of each, in the top-left corner.
      */
     private fun legend(g: java.awt.Graphics2D, plane: Int, edges: Map<EdgeType, Int>, nodes: Map<NodeKind, Int>,
-                       banks: Int, walls: Int, trees: Int) {
+                       banks: Int, walls: Int) {
         val rows = EdgeType.entries.filter { it in edges }.map { Triple(EDGE_COLORS.getValue(it), "${it.name} edges", edges.getValue(it)) } +
                 NodeKind.entries.filter { it in nodes }.map { Triple(NODE_COLORS.getValue(it), "${it.name} nodes", nodes.getValue(it)) } +
                 (if (banks > 0) listOf(Triple(BANK, "banks", banks)) else emptyList()) +
-                Triple(WALL, "walls", walls) + Triple(TREE, "trees", trees)
+                Triple(WALL, "walls", walls)
         val font = Font(Font.SANS_SERIF, Font.BOLD, 18)
         g.font = font
         val line = 26
@@ -572,9 +611,9 @@ object WebWalkMapRenderer {
         }
 
         println("Decoding the cache...")
-        val (table, floors) = loadTerrain()
+        val terrain = loadTerrain()
         println("Drawing plane $plane, x ${bounds.minX}-${bounds.maxX}, y ${bounds.minY}-${bounds.maxY} at $scale px per tile...")
-        val image = render(table, floors, graph, plane, bounds, scale)
+        val image = render(terrain, graph, plane, bounds, scale)
 
         Files.createDirectories(out.toAbsolutePath().parent)
         ImageIO.write(image, "png", out.toFile())

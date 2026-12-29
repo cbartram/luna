@@ -1,8 +1,12 @@
 package engine.bot.dashboard
 
+import api.bot.webwalk.visualize.WebWalkSprites
 import api.bot.webwalk.visualize.WebWalkTerrain
 import com.google.gson.Gson
+import io.luna.game.cache.map.MapObject
 import io.luna.game.model.Position
+import io.luna.game.model.`object`.ObjectDirection
+import io.luna.game.model.`object`.ObjectType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -30,7 +34,15 @@ class DashboardMapRendererTest {
     @TempDir
     lateinit var folder: Path
 
-    private fun write(world: SmallWorld) = DashboardMapRenderer.write(world.table, SmallWorld.FLOORS, folder)
+    private fun write(world: SmallWorld) =
+        DashboardMapRenderer.write(world.table, SmallWorld.FLOORS, folder, SmallWorld.SYMBOLS)
+
+    /**
+     * Draws a world and reads one of its tiles on the ground floor, which has to be of one colour.
+     */
+    private fun colourOn(world: SmallWorld, floors: List<WebWalkTerrain.Floor>, tile: Position = COURTYARD): Int =
+        DashboardMapRenderer.write(world.table, floors, folder).images.first { it.plane == 0 }
+            .tile(tile.x, tile.y).distinct().single()
 
     private fun files() = Files.list(folder).use { files -> files.map { it.fileName.toString() }.sorted().toList() }
 
@@ -116,7 +128,7 @@ class DashboardMapRendererTest {
         val above = Position(COURTYARD.x, COURTYARD.y, 1)
         fun groundWith(upper: WebWalkTerrain.Floor, trees: Set<Position>): List<Int> {
             val world = SmallWorld(setOf(COURTYARD), flags = mapOf(above to 0x8), trees = trees, floors = mapOf(above to 2))
-            return DashboardMapRenderer.write(world.table, SmallWorld.FLOORS + upper, folder)
+            return DashboardMapRenderer.write(world.table, SmallWorld.FLOORS + upper, folder, SmallWorld.SYMBOLS)
                 .images.first { it.plane == 0 }.tile(COURTYARD.x, COURTYARD.y)
         }
 
@@ -131,12 +143,103 @@ class DashboardMapRendererTest {
         // Its floor in the cache only has a texture.
         val swamp = 7
         val floors = List(swamp + 1) { WebWalkTerrain.Floor(0, 25, 0, 0, 1, 0) }
-        fun colourOf(floor: Int) =
-            DashboardMapRenderer.write(SmallWorld(setOf(COURTYARD), floor = floor).table, floors, folder)
-                .images.single().tile(COURTYARD.x, COURTYARD.y).distinct().single()
+        fun colourOf(floor: Int) = colourOn(SmallWorld(setOf(COURTYARD), floor = floor), floors)
 
         assertEquals(0xff2a5d49.toInt(), colourOf(swamp))
         assertNotEquals(colourOf(swamp), colourOf(swamp + 1))
+    }
+
+    @Test
+    fun `a floor has its colour for maps or that of its texture`() {
+        fun colourOf(floor: WebWalkTerrain.Floor) = colourOn(SmallWorld(setOf(COURTYARD)), listOf(floor))
+
+        assertEquals(0xff555555.toInt(), colourOf(WebWalkTerrain.Floor(0x404040, -1, 0, 0, 1, 0, mapRgb = 0x646464)))
+        assertEquals(0xff555555.toInt(), colourOf(WebWalkTerrain.Floor(0, 3, 0, 0, 1, 0, textureRgb = 0x646464)))
+        assertEquals(0xff555555.toInt(), colourOf(WebWalkTerrain.Floor(0x646464, 3, 0, 0, 1, 0, textureRgb = 0x404040)))
+    }
+
+    @Test
+    fun `a black floor is not see-through`() {
+        assertEquals(0xff, colourOn(SmallWorld(setOf(COURTYARD)), listOf(WebWalkTerrain.Floor(0, -1, 0, 0, 1, 0))) ushr 24)
+    }
+
+    @Test
+    fun `piers are drawn where an invisible floor is near water`() {
+        val floors = List(5) { WebWalkTerrain.Floor(0xff00ff, -1, 0, 0, 1, 0) } +
+                List(2) { WebWalkTerrain.Floor(0, 1, 0, 0, 1, 0) }
+        fun pierAt(pier: Position, water: Int, distance: Int): Int {
+            val shore = Position(pier.x + distance, pier.y, 0)
+            return colourOn(SmallWorld(setOf(pier, shore), floors = mapOf(shore to water)), floors, pier)
+        }
+
+        for (water in listOf(6, 7)) {
+            assertEquals(0xff3e310f.toInt(), pierAt(COURTYARD, water, 3))
+            assertEquals(EMPTY, pierAt(COURTYARD, water, 20))
+            // In a dungeon it is the rock between rooms.
+            assertEquals(EMPTY, pierAt(Position(3222, 9618, 0), water, 3))
+        }
+    }
+
+    @Test
+    fun `the surface has ground where a tile is not painted`() {
+        val floors = listOf(WebWalkTerrain.Floor(0xff00ff, -1, 0, 0, 1, 0), WebWalkTerrain.Floor(0x808080, -1, 0, 128, 1, 0))
+        fun gapAt(gap: Position, painted: Set<Position>): List<Int> {
+            val around = (-5..5).flatMap { x -> (-5..5).map { y -> Position(gap.x + x, gap.y + y, 0) } } - gap
+            val world = SmallWorld(painted + around, floors = around.associateWith { 0 }, ground = around.associateWith { 2 })
+            return listOf(colourOn(world, floors, gap), colourOn(world, floors, around.first()),
+                          colourOn(world, floors, Position(gap.x + 7, gap.y, 0)))
+        }
+
+        for (painted in listOf(setOf(COURTYARD), emptySet())) {
+            val (gap, ground, outside) = gapAt(COURTYARD, painted)
+            assertNotEquals(EMPTY, ground)
+            assertEquals(ground, gap)
+            assertEquals(EMPTY, outside)
+        }
+        // In a dungeon it is the rock between rooms.
+        val room = Position(3222, 9618, 0)
+        assertEquals(EMPTY, gapAt(room, setOf(room)).first())
+        assertEquals(EMPTY, gapAt(room, emptySet()).first())
+    }
+
+    @Test
+    fun `lava that is an object gives a floor without a colour that of lava`() {
+        val lavaFloor = 152
+        val floors = List(lavaFloor - 1) { WebWalkTerrain.Floor(0x040404, -1, 0, 0, 1, 0) } +
+                WebWalkTerrain.Floor(0xff00ff, -1, 0, 0, 1, 0, 0x646464)
+        val lava = MapObject(14427, COURTYARD, ObjectType.DEFAULT, ObjectDirection.WEST)
+
+        assertEquals(0xff555555.toInt(), colourOn(SmallWorld(setOf(COURTYARD), objects = listOf(lava)), floors))
+        assertEquals(0xff030303.toInt(), colourOn(SmallWorld(setOf(COURTYARD)), floors))
+    }
+
+    @Test
+    fun `an object is drawn with its symbol and not as a wall`() {
+        SmallWorld.defineRock()
+        fun tileWith(type: ObjectType, symbols: List<WebWalkSprites.Symbol>): List<Int> {
+            val rock = MapObject(SmallWorld.ROCK, COURTYARD, type, ObjectDirection.WEST)
+            val world = SmallWorld(setOf(COURTYARD), objects = listOf(rock))
+            return DashboardMapRenderer.write(world.table, SmallWorld.FLOORS, folder, symbols).images.single()
+                .tile(COURTYARD.x, COURTYARD.y)
+        }
+
+        val bare = write(SmallWorld(setOf(COURTYARD))).images.single().tile(COURTYARD.x, COURTYARD.y)
+        for (type in listOf(ObjectType.DEFAULT, ObjectType.GROUND_DECORATION, ObjectType.STRAIGHT_WALL)) {
+            assertEquals(listOf(SmallWorld.RED), tileWith(type, SmallWorld.SYMBOLS).distinct(), type.name)
+            assertEquals(bare, tileWith(type, emptyList()), type.name)
+        }
+    }
+
+    @Test
+    fun `the sea is under an object in a region without a floor`() {
+        SmallWorld.defineRock()
+        val upstairs = Position(3330, 3218, 1)
+        val rock = MapObject(SmallWorld.ROCK, Position(3330, 3218, 0), ObjectType.DEFAULT, ObjectDirection.WEST)
+        val ground = write(SmallWorld(setOf(COURTYARD, upstairs), objects = listOf(rock))).images.first { it.plane == 0 }
+
+        val water = 0xff shl 24 or WebWalkTerrain.PAINTED_WATER
+        assertEquals(listOf(water), ground.tile(3335, 3218).distinct())
+        assertEquals(listOf(SmallWorld.RED), ground.tile(3330, 3218).distinct())
     }
 
     @Test

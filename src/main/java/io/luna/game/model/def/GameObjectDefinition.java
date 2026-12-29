@@ -100,6 +100,11 @@ public final class GameObjectDefinition implements Definition {
     private final VarpChildDefinition varpDef;
 
     /**
+     * The symbol that the client's minimap shows for the object, or {@code -1} if it has none.
+     */
+    private final int mapSymbol;
+
+    /**
      * Creates a new {@link GameObjectDefinition}.
      *
      * @param id The object id.
@@ -119,6 +124,31 @@ public final class GameObjectDefinition implements Definition {
     public GameObjectDefinition(int id, String name, String description, int sizeX, int sizeY, int direction, boolean solid,
                                 boolean impenetrable, boolean interactive, OptionalInt animationId, ImmutableList<String> actions,
                                 boolean obstructive, VarpChildDefinition varpDef) {
+        this(id, name, description, sizeX, sizeY, direction, solid, impenetrable, interactive, animationId, actions,
+                obstructive, varpDef, -1);
+    }
+
+    /**
+     * Creates a new {@link GameObjectDefinition}.
+     *
+     * @param id The object id.
+     * @param name The object name.
+     * @param description The examine/description text.
+     * @param sizeX Width in tiles.
+     * @param sizeY Length in tiles.
+     * @param direction Interaction direction/orientation metadata.
+     * @param solid Whether the object blocks movement.
+     * @param impenetrable Whether the object blocks projectiles/LOS (depending on rules).
+     * @param interactive Whether the object is interactive.
+     * @param animationId Optional animation id.
+     * @param actions Context menu actions in client order.
+     * @param obstructive Whether the object is obstructive (clipping/pathfinding hint).
+     * @param varpDef Transformation metadata (nullable).
+     * @param mapSymbol The symbol that the client's minimap shows for the object, or {@code -1} if it has none.
+     */
+    public GameObjectDefinition(int id, String name, String description, int sizeX, int sizeY, int direction, boolean solid,
+                                boolean impenetrable, boolean interactive, OptionalInt animationId, ImmutableList<String> actions,
+                                boolean obstructive, VarpChildDefinition varpDef, int mapSymbol) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -132,6 +162,7 @@ public final class GameObjectDefinition implements Definition {
         this.actions = actions;
         this.obstructive = obstructive;
         this.varpDef = varpDef;
+        this.mapSymbol = mapSymbol;
     }
 
     @Override
@@ -149,6 +180,7 @@ public final class GameObjectDefinition implements Definition {
                 .add("actions", actions)
                 .add("obstructive", obstructive)
                 .add("varpDef", varpDef)
+                .add("mapSymbol", mapSymbol)
                 .toString();
     }
 
@@ -291,5 +323,14 @@ public final class GameObjectDefinition implements Definition {
      */
     public VarpChildDefinition getVarpDef() {
         return varpDef;
+    }
+
+    /**
+     * Returns the symbol that the client's minimap shows for the object, such as a tree, a rock or a ladder.
+     *
+     * @return The id of a picture in {@code mapscene.dat}, or {@code -1} if the object has none.
+     */
+    public int getMapSymbol() {
+        return mapSymbol;
     }
 }

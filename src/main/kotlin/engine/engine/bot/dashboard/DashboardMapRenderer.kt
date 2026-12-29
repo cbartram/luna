@@ -1,6 +1,7 @@
 package engine.bot.dashboard
 
 import api.bot.webwalk.visualize.WebWalkMapRenderer
+import api.bot.webwalk.visualize.WebWalkSprites
 import api.bot.webwalk.visualize.WebWalkTerrain
 import com.google.gson.Gson
 import io.luna.game.cache.map.MapIndexTable
@@ -14,7 +15,7 @@ import java.util.zip.CRC32
 import javax.imageio.ImageIO
 
 /**
- * Draws the world map for the dashboard: the terrain, trees and walls of the cache, one image for each
+ * Draws the world map for the dashboard: the terrain, symbols and walls of the cache, one image for each
  * [DashboardMapBand] and plane that has any. What the cache leaves empty is transparent, so that a plane can be shown
  * over the one below. The surface is a square in an open sea: where it has no region, its ground floor is water.
  *
@@ -49,9 +50,12 @@ object DashboardMapRenderer {
      * @param table The map data.
      * @param floors The floors of the terrain.
      * @param folder The folder, which is created if needed.
+     * @param symbols The symbols of objects, such as trees and rocks.
      * @return What was drawn, which is also in [LISTING].
      */
-    fun write(table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, folder: Path): DashboardMap {
+    @JvmOverloads
+    fun write(table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, folder: Path,
+              symbols: List<WebWalkSprites.Symbol> = emptyList()): DashboardMap {
         Files.createDirectories(folder)
         // The listing goes first and comes back last, so it never names an image that is not there.
         val listing = folder.resolve(LISTING)
@@ -62,10 +66,7 @@ object DashboardMapRenderer {
         for (band in DashboardMapBand.entries) {
             val bounds = boundsOf(table, band) ?: continue
             for (plane in 0..3) {
-                val image = render(table, floors, plane, bounds) ?: continue
-                if (band == DashboardMapBand.SURFACE && plane == 0) {
-                    floodEmptyRegions(image)
-                }
+                val image = render(table, floors, symbols, plane, bounds, band == DashboardMapBand.SURFACE) ?: continue
                 val png = encode(image)
                 // Browsers keep an image for good, so a new one needs a new name.
                 val version = CRC32().apply { update(png) }.value.toString(16).padStart(8, '0')
@@ -111,8 +112,8 @@ object DashboardMapRenderer {
     }
 
     /**
-     * Paints water over every region of an image that has nothing in it. Tiles that are empty in a region with others
-     * stay as they are.
+     * Paints water over every region of an image that has nothing in it. Tiles that are empty in a region with others are
+     * left to [WebWalkTerrain.paint].
      */
     private fun floodEmptyRegions(image: BufferedImage) {
         val pixels = (image.raster.dataBuffer as DataBufferInt).data
@@ -128,12 +129,13 @@ object DashboardMapRenderer {
     }
 
     /**
-     * Draws one plane, or returns `null` if it has no terrain.
+     * Draws one plane, or returns `null` if it has no terrain. The ground floor of the surface has water where there is no
+     * region.
      */
-    private fun render(table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, plane: Int,
-                       bounds: WebWalkMapRenderer.Bounds): BufferedImage? {
+    private fun render(table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, symbols: List<WebWalkSprites.Symbol>,
+                       plane: Int, bounds: WebWalkMapRenderer.Bounds, surface: Boolean): BufferedImage? {
         val image = BufferedImage(bounds.width * SCALE, bounds.height * SCALE, BufferedImage.TYPE_INT_ARGB)
-        WebWalkTerrain.paint(image, table, floors, plane, bounds, SCALE)
+        WebWalkTerrain.paint(image, table, floors, plane, bounds, SCALE, surface)
         // The terrain is painted without an alpha value, which tells it apart from what was left empty.
         val pixels = (image.raster.dataBuffer as DataBufferInt).data
         var painted = false
@@ -146,9 +148,13 @@ object DashboardMapRenderer {
         if (!painted) {
             return null
         }
+        if (surface && plane == 0) {
+            // Before the objects, as some stand in regions without a floor.
+            floodEmptyRegions(image)
+        }
         val graphics = image.createGraphics()
-        WebWalkMapRenderer.drawTrees(graphics, table, floors, plane, bounds, SCALE)
         WebWalkMapRenderer.drawWalls(graphics, table, plane, bounds, SCALE)
+        WebWalkMapRenderer.drawSymbols(graphics, table, floors, symbols, plane, bounds, SCALE)
         graphics.dispose()
         return image
     }
@@ -168,10 +174,10 @@ object DashboardMapRenderer {
     fun main(args: Array<String>) {
         val folder = args.firstOrNull()?.let { Path.of(it) } ?: FOLDER
         println("Decoding the cache...")
-        val (table, floors) = WebWalkMapRenderer.loadTerrain()
+        val (table, floors, symbols) = WebWalkMapRenderer.loadTerrain()
         check(floors.isNotEmpty()) { "The floors of the cache could not be read." }
         println("Drawing the map...")
-        for (image in write(table, floors, folder).images) {
+        for (image in write(table, floors, folder, symbols).images) {
             println("${image.file}: ${Files.size(folder.resolve(image.file)) / 1024} KB")
         }
         println("Wrote the map to ${folder.toAbsolutePath()}.")
