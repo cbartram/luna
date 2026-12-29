@@ -2620,5 +2620,7 @@
   7976, // Void mage helm
   7977, // Void ranger helm
   7978, // Void melee helm
-  8001 // Witchwood icon
+  8001, // Witchwood icon
+  8002, // Fancy boots
+  8003 // Fighting boots
 ]
