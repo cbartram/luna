@@ -29,7 +29,7 @@
   {"id": 1591, "position": {"x": 2674, "y": 9442, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
   {"id": 1591, "position": {"x": 2678, "y": 9457, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
   // Hieve, who guards that cave
-  {"old_school_id": 7667, "position": {"x": 2683, "y": 9434, "z": 0}},
+  {"old_school_id": 7667, "position": {"x": 2683, "y": 9434, "z": 0}, "on_furniture": true},
   // Red dragons of the passage in the east
   {"id": 53, "position": {"x": 2704, "y": 9539, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
   {"id": 53, "position": {"x": 2704, "y": 9546, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
