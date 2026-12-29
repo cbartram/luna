@@ -9,7 +9,6 @@ import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
-import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.dialogue.DialogueQueueBuilder
 import io.luna.util.parser.impl.ImportedNpcs
 import io.luna.game.model.`object`.GameObject
@@ -98,7 +97,7 @@ object StrongholdOfSecurity {
     fun open(plr: Player, floor: StrongholdFloor, door: GameObject) {
         val from = plr.position
         val (to, between) = passage(door, from)
-        if (between && plr !is Bot && !claimed(plr, floor) && rand().nextBoolean()) {
+        if (between && !plr.isBot && !claimed(plr, floor) && rand().nextBoolean()) {
             ask(plr, floor, from, to)
         } else {
             plr.move(to)
