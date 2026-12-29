@@ -710,12 +710,13 @@ enum class SubZone(
         parent = { FALADOR }),
 
     /**
-     * Original revision 377 Mining Guild chamber: 37 coal and 5 mithril rocks, requiring Mining 60.
-     * Bounds cover the guild ladder and chamber below Falador, south of the Dwarven Mine door at 3046,9756.
+     * The Mining Guild: 55 coal, 15 mithril, 12 iron, 10 adamantite and 2 runite rocks, requiring Mining 60.
+     * Bounds cover the guild ladder, the chamber below Falador south of the Dwarven Mine door at 3046,9756 and the
+     * rooms behind its southern doors.
      */
     MINING_GUILD(
         inside = Position(3053, 9743),
-        area = SimpleBoxArea.of(3016, 9732, 3055, 9756),
+        area = SimpleBoxArea.of(3008, 9696, 3063, 9756),
         parent = { FALADOR }),
 
     /**

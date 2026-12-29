@@ -1,0 +1,18 @@
+// The Mining Guild and the Dwarven Mine (#150).
+[
+  // Guild dwarves beside the ladder and the southern door.
+  { "id": 382, "position": { "x": 3020, "y": 9734, "z": 0 }, "wander": { "radius": 2, "frequency": "NORMAL" } },
+  { "id": 382, "position": { "x": 3044, "y": 9730, "z": 0 }, "wander": { "radius": 2, "frequency": "NORMAL" } },
+  // Hendor
+  { "old_school_id": 7717, "position": { "x": 3032, "y": 9748, "z": 0 }, "default_direction": "SOUTH" },
+  // Yarsul
+  { "old_school_id": 7718, "position": { "x": 3030, "y": 9746, "z": 0 }, "default_direction": "SOUTH" },
+  // Belona
+  { "old_school_id": 7719, "position": { "x": 3017, "y": 9724, "z": 0 }, "default_direction": "SOUTH" },
+  // Utrec
+  { "old_school_id": 7720, "position": { "x": 3021, "y": 9707, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Guard at the Motherlode Mine
+  { "old_school_id": 6561, "position": { "x": 3059, "y": 9768, "z": 0 }, "default_direction": "WEST" },
+  // Hura
+  { "old_school_id": 2785, "position": { "x": 3003, "y": 9799, "z": 0 }, "wander": { "radius": 2, "frequency": "NORMAL" } }
+]
