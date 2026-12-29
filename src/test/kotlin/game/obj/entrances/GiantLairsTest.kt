@@ -31,6 +31,11 @@ class GiantLairsTest {
         return found.single().def().actions.filter { it != null && it != "null" && it != "hidden" }
     }
 
+    private fun slots(name: String, position: Position): Pair<String?, String?> {
+        val actions = map.placedObjects.single { it.position == position && it.def().name == name }.def().actions
+        return actions[0] to actions[2]
+    }
+
     private fun free(tile: Position): Boolean {
         val solid = CollisionFlag.LOC or CollisionFlag.GROUND_DECOR or CollisionFlag.BLOCK_WALK
         return map.flags(tile.x, tile.y, tile.z) and solid == 0
@@ -41,6 +46,14 @@ class GiantLairsTest {
         for (tile in listOf(Position(3095, 9832), Position(3095, 9833), Position(3174, 9901))) {
             assertEquals(listOf("Open"), options("Gate", tile))
         }
+    }
+
+    @Test
+    fun theWaysOutOfTheLairsKeepTheOptionsThatTheScriptBinds() {
+        for (tile in listOf(Position(3091, 9815), Position(3092, 9815))) {
+            assertEquals("Open" to "Quick-exit", slots("Gate", tile))
+        }
+        assertEquals("Clamber" to "Quick-exit", slots("Rock Pile", Position(3212, 9937)))
     }
 
     @Test

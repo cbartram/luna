@@ -18,8 +18,8 @@ object1(ImportedObjects.number(32534)) { plr.sendMessage("The way to the lair of
 // The ways out of the lairs, for anyone who stands inside of one.
 for (id in listOf(29488, 29489)) {
     object1(ImportedObjects.number(id)) { plr.move(oborOutside) }
-    object2(ImportedObjects.number(id)) { plr.move(oborOutside) }
+    object3(ImportedObjects.number(id)) { plr.move(oborOutside) }
 }
 object1(ImportedObjects.number(29491)) { plr.sendMessage("Obor is not here yet.") }
 object1(ImportedObjects.number(32535)) { plr.move(bryophytaOutside) }
-object2(ImportedObjects.number(32535)) { plr.move(bryophytaOutside) }
+object3(ImportedObjects.number(32535)) { plr.move(bryophytaOutside) }
