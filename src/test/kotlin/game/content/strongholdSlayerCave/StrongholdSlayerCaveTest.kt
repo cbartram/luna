@@ -35,6 +35,9 @@ class StrongholdSlayerCaveTest {
         assertEquals(Entrance.STRONGHOLD_SLAYER_CAVE_IN, entrance)
         assertEquals(Entrance.STRONGHOLD_SLAYER_CAVE_OUT_SOUTH, south)
         assertEquals(Entrance.STRONGHOLD_SLAYER_CAVE_OUT_NORTH, north)
+        assertEquals(Position(2429, 9824), entrance.landing.from(Position(2430, 3424)))
+        assertEquals(Position(2430, 3424), south.landing.from(Position(2429, 9824)))
+        assertEquals(Position(2430, 3424), north.landing.from(Position(2429, 9825)))
     }
 
     @Test
