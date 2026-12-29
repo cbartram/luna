@@ -32,7 +32,8 @@ import kotlin.time.Duration.Companion.minutes
  * Training offers essence below level 40 alongside the usual ores. Profit progresses from essence and basic
  * ores to gold, coal, gems, and high-tier metals. Shilo gem rocks are available to casual trainers and profit
  * miners at level 40. Crafting Guild rocks also require current Crafting 40 and an owned brown apron.
- * The Mining Guild retains its existing preference once accessible.
+ * The Mining Guild retains its existing preference once accessible, and only a few bots at once hunt its adamantite
+ * and runite.
  * Power-mining training selects iron outside the guild; collecting sessions continue to bank their ores.
  * The selected method stays first, with other eligible mines that contain a preferred ore retained for reactive
  * retries. A bot discovers competition after arrival; no occupancy or live-rock estimate changes its first choice.
@@ -62,7 +63,7 @@ object MiningScriptFactory : SkillingScriptFactory(SKILL_MINING) {
         SubZone.DESERT_QUARRY to setOf(SANDSTONE, GRANITE),
         SubZone.DWARVEN_MINE to setOf(CLAY, COPPER, TIN, IRON, COAL, GOLD, MITHRIL, ADAMANT),
         SubZone.CRAFTING_GUILD_MINE to setOf(CLAY, SILVER, GOLD),
-        SubZone.MINING_GUILD to setOf(COAL, MITHRIL),
+        SubZone.MINING_GUILD to setOf(COAL, MITHRIL, IRON, ADAMANT, RUNE),
         SubZone.LEGENDS_GUILD_MINE to setOf(IRON, COAL),
         SubZone.SOUTH_EAST_ARDOUGNE_MINE to setOf(IRON, COAL),
         SubZone.AL_KHARID_MINE to setOf(COPPER, TIN, IRON, SILVER, COAL, GOLD, MITHRIL, ADAMANT),
@@ -78,6 +79,23 @@ object MiningScriptFactory : SkillingScriptFactory(SKILL_MINING) {
         SubZone.NECROPOLIS_QUARRY to setOf(SANDSTONE, GRANITE),
         SubZone.DEEP_WILDERNESS_RUNITE_ROCKS to setOf(RUNE)
     )
+
+    /**
+     * The most bots that hunt each of the high ores in the Mining Guild at once. It has ten adamantite and two runite
+     * rocks, which are slow to come back.
+     */
+    private val GUILD_SEATS = mapOf(ADAMANT to 2, RUNE to 1)
+
+    /**
+     * If as many other bots as the guild has room for are already mining [ore] there.
+     */
+    internal fun guildFull(bot: Bot, ore: Ore): Boolean {
+        val seats = GUILD_SEATS[ore] ?: return false
+        return world.players.asSequence().filterIsInstance<Bot>().filter { other ->
+            other !== bot && other.scriptStack.findActive(MineBotScript::class.java)
+                .filter { ore in it.ores && SubZone.MINING_GUILD in it.originalZones }.isPresent
+        }.take(seats).count() == seats
+    }
 
     override fun getTrainingScript(bot: Bot, level: Int, zones: MutableList<SubZone>): BotScript =
         createScript(bot, level, zones)
@@ -228,7 +246,8 @@ object MiningScriptFactory : SkillingScriptFactory(SKILL_MINING) {
                 else -> desired
             }
             for (ore in mineOres) {
-                if (ore in supported && ore.level <= level) {
+                if (ore in supported && ore.level <= level &&
+                    !(zone == SubZone.MINING_GUILD && (powerTraining && ore == IRON || guildFull(bot, ore)))) {
                     tokens.add(ore)
                 }
             }

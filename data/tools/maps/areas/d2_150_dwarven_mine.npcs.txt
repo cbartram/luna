@@ -1,0 +1,7 @@
+# The Mining Guild and the Dwarven Mine (#150).
+6561  # Guard
+2785 without=3  # Hura
+7717 without=3  # Hendor
+7718 without=3  # Yarsul
+7719 without=3  # Belona
+7720  # Utrec
