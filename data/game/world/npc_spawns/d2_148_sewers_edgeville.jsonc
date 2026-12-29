@@ -1,0 +1,9 @@
+[
+  // The Varrock Sewers (#148): the moss giants that bring the sewers to the ten of the Old School Wiki.
+  { "id": 112, "position": { "x": 3155, "y": 9903, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 112, "position": { "x": 3158, "y": 9902, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 112, "position": { "x": 3158, "y": 9898, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 112, "position": { "x": 3158, "y": 9895, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 112, "position": { "x": 3164, "y": 9880, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 112, "position": { "x": 3166, "y": 9883, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } }
+]
