@@ -402,6 +402,12 @@ open class NpcCombatScript(bot: Bot,
             }
         }
 
+        /**
+         * The raw yak meat and the hair that every yak drops. Bots leave them, because both sell for next to nothing and
+         * would fill the pack twice as fast as the hides alone.
+         */
+        private val YAK_LEFTOVERS = setOf(8014, 8016)
+
         val ALL_LOOT_ITEMS = lazyVal { // and if cache value > 10_000
             val items =
                 HashSet<Int>() // todo optional filter if high level and intelligent and only want higher resources
@@ -1645,7 +1651,7 @@ open class NpcCombatScript(bot: Bot,
             (slayerTask == SlayerTaskType.SHADE && item.id in ShadeRewards.remains) ||
             TreasureTrailBotScript.wantsClue(bot, item.id) || ChampionsChallengeBotScript.wantsScroll(bot, item.id) ||
             ((item.npcLootRecipient === bot || handler.loot.isNearbyPublicNpcDrop(item)) &&
-                (!item.def().isStackable || item.id in ALL_LOOT_ITEMS.value))
+                (!item.def().isStackable && item.id !in YAK_LEFTOVERS || item.id in ALL_LOOT_ITEMS.value))
     }
 
     /**
