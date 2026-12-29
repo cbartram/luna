@@ -209,6 +209,9 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         // Castle Wars tunnels
         Area.of(2368, 9472, 2431, 9535, 0),
 
+        // Smoke Devil Dungeon
+        Area.of(2368, 9408, 2431, 9471, 0),
+
         // Piscatoris Fishing Colony
         Area.of(2304, 3648, 2367, 3711, 0),
 

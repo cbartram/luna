@@ -9,6 +9,7 @@ import engine.combat.prayer.CombatPrayer
 import engine.player.LoginRescue
 import engine.player.punishment.PunishmentHandler
 import engine.trade.claimTradeRefund
+import game.content.observatory.ObservatoryMaze
 import game.content.partyRoom.RebuiltPlaces
 import game.content.partyRoom.dropParty.DropPartyOption.depositItems
 import io.luna.Luna
@@ -29,6 +30,7 @@ import io.luna.net.msg.out.UpdateRunEnergyMessageWriter
 on(LoginEvent::class, EventPriority.HIGH) {
     // Before the zones are read, so that they see where the character ends up.
     RebuiltPlaces.leave(plr)
+    ObservatoryMaze.follow(plr)
 
     plr.tabs.resetAll()
 

@@ -77,6 +77,16 @@ class CandlelightRandomEvent(override val player: Player, private val priest: Np
         private var Player.candlePhase by Attr.int().persist("candlelight_phase")
 
         /**
+         * Changes the saved return point of [player] with [move], which gives `null` for a point that stays.
+         */
+        fun moveReturn(player: Player, move: (Position) -> Position?) {
+            val values = player.candleReturn.split(',').mapNotNull { it.toIntOrNull() }
+            if (values.size != 3) return
+            val to = move(Position(values[0], values[1], values[2])) ?: return
+            player.candleReturn = "${to.x},${to.y},${to.z}"
+        }
+
+        /**
          * Source mapzone boundary; ordinary logout retains its permanent puzzle state.
          */
         fun inRoom(position: Position): Boolean = position.z == 0 && position.x in 1920..1983 && position.y in 4992..5055

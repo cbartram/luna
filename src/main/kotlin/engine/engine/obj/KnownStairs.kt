@@ -425,10 +425,12 @@ object KnownStairs {
         up(2669, 3243, 0, tile(2669, 3246, 1)),
         down(2669, 3244, 1, tile(2669, 3242, 0)),
 
-        // Observatory: the stairs of the goblin house and of the dome down into the dungeon, whose ladders lead back up,
-        // and the stairs to the telescope.
-        down(2458, 3186, 0, tile(2420, 9459, 0)),
-        down(2438, 3164, 0, tile(2423, 9438, 0)),
+        // Observatory: the stairs of the goblin house and of the dome down into the maze and back, and the stairs to the
+        // telescope.
+        down(2458, 3186, 0, tile(2356, 9396, 0)),
+        down(2438, 3164, 0, tile(2336, 9352, 0)),
+        up(2355, 9395, 0, tile(2458, 3185, 0)),
+        up(2335, 9351, 0, tile(2439, 3164, 0)),
         up(2444, 3159, 0, tile(2442, 3159, 1)),
         down(2443, 3159, 1, tile(2444, 3162, 0)),
 

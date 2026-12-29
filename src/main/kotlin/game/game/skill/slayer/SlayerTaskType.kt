@@ -487,7 +487,14 @@ enum class SlayerTaskType(val level: Int = 1,
           difficulty = { combatLevel >= 40 },
           tip = "Ankou are undead and drop plenty of runes. You'll\n" +
                 "find them in the cave below the Tree Gnome\n" +
-                "Stronghold.");
+                "Stronghold."),
+    SMOKE_DEVIL(level = 93,
+                plural = "smoke devils",
+                npcs = setOf(ImportedNpcs.npc(498)),
+                difficulty = { combatLevel >= 85 },
+                tip = "Smoke Devils live in the cave south of Castle\n" +
+                      "Wars. Wear a face mask or a Slayer helmet, or\n" +
+                      "their smoke will choke you.");
 
     /**
      * Checks travel requirements independently of the master's optional difficulty checks.
