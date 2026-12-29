@@ -287,7 +287,16 @@ enum class AgilityShortcut(val level: Int,
     TROLL_STRONGHOLD_ROOF(73, 0.0, listOf(ImportedObjects.number(16464) to Position(2839, 3693),
                                           ImportedObjects.number(16464) to Position(2843, 3693)),
                           listOf(Position(2838, 3693), Position(2844, 3693)),
-                          crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) });
+                          crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) }),
+
+    // The tunnel of the Stronghold Slayer Cave. Its east side can be left without the level, at the cost of a graze.
+    STRONGHOLD_SLAYER_TUNNEL(72, 0.0, listOf(ImportedObjects.number(30174) to Position(2430, 9806),
+                                             ImportedObjects.number(30175) to Position(2430, 9807),
+                                             ImportedObjects.number(30174) to Position(2434, 9807),
+                                             ImportedObjects.number(30175) to Position(2434, 9806)),
+                             listOf(Position(2429, 9806), Position(2435, 9806)),
+                             freeFrom = setOf(Position(2435, 9806)),
+                             crossing = { plr, from, to, _ -> ShortcutMoves.grazingTunnel(plr, from, to, 72, 12) });
 
     companion object {
 
