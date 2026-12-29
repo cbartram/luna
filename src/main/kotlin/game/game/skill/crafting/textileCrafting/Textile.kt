@@ -24,6 +24,11 @@ enum class Textile(val rawItem: Item, val processedItem: Item, val level: Int, v
                  level = 19,
                  exp = 30.0,
                  type = TextileType.SPINNING_WHEEL),
+    ROPE(rawItem = Item(8016),
+         processedItem = Item(954),
+         level = 30,
+         exp = 25.0,
+         type = TextileType.SPINNING_WHEEL),
 
     // Loom
     CLOTH(rawItem = Item(1759, 4),

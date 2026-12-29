@@ -7,9 +7,12 @@ import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.dialogue.MakeItemDialogue
 
 /**
- * Retrieve all objects named "Furnace" with the "Smelt" option, including furnaces the client swaps in by varbit.
+ * Retrieve all furnaces and clay forges with the "Smelt" option, including furnaces the client swaps in by varbit.
  */
-val furnaces = GameObjectDefinition.ALL.stream().filter { Smithing.smeltsAt(it, "Furnace") }.map { it.id() }.toList()
+val furnaces = GameObjectDefinition.ALL.stream()
+    .filter { Smithing.smeltsAt(it, "Furnace") || Smithing.smeltsAt(it, "Clay forge") }
+    .map { it.id() }
+    .toList()
 
 /**
  * Opens the molten glass interface.

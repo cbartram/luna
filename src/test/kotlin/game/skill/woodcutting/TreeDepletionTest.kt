@@ -177,7 +177,8 @@ class TreeDepletionTest {
         val expected = mapOf(Tree.NORMAL to (0 to 60..100), Tree.ACHEY to (0 to 59..98), Tree.OAK to (45 to 14..14),
                              Tree.WILLOW to (50 to 14..14), Tree.TEAK to (50 to 15..15),
                              Tree.MAPLE to (100 to 59..59), Tree.HOLLOW to (60 to 43..43),
-                             Tree.MAHOGANY to (100 to 14..14), Tree.YEW to (190 to 99..99),
+                             Tree.MAHOGANY to (100 to 14..14), Tree.ARCTIC_PINE to (140 to 14..14),
+                             Tree.YEW to (190 to 99..99),
                              Tree.MAGIC to (390 to 199..199))
 
         assertEquals(expected, Tree.entries.associateWith { it.despawnTicks to it.respawnTicks })
