@@ -10,7 +10,7 @@
  * unlock = [musicmulti word 1..14, bit 0..31]; omitted means freely available.
  */
 [
-  {"id": 363, "name": "7th Realm", "button": 11941, "regions": [[10644, -1], [10645, -1]], "unlock": [9, 29]},
+  {"id": 363, "name": "7th Realm", "button": 11941, "regions": [[10643, -1], [10644, -1], [10645, -1]], "unlock": [9, 29]},
   {"id": 177, "name": "Adventure", "button": 4287, "regions": [[12854, -1]], "unlock": [1, 0]},
   {"id": 50, "name": "Al Kharid", "button": 4288, "regions": [[13105, -1], [13361, -1]], "unlock": [1, 1]},
   {"id": 102, "name": "Alone", "button": 4289, "regions": [[12086, -1], [10390, -1]], "unlock": [1, 2]},

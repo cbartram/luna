@@ -1,0 +1,66 @@
+/*
+  The baby green dragons of the Brimhaven Dungeon (#147), with the levels, maximum hit and respawn time of the Old School
+  RuneScape wiki. They fight with the animations and sounds of the 377 baby dragons.
+ */
+[
+  {
+    "old_school_id": 5194, // Baby green dragon
+    "respawn_ticks": 30,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 50,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 25,
+    "defence_animation": 26,
+    "death_animation": 28,
+    "attack_sound": 117,
+    "death_sound": 118,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 40, 40, 1, 1],
+    "bonuses": [0, 50, 50, 40, 30, 0]
+  },
+  {
+    "old_school_id": 5872, // Baby green dragon
+    "respawn_ticks": 30,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 50,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 25,
+    "defence_animation": 26,
+    "death_animation": 28,
+    "attack_sound": 117,
+    "death_sound": 118,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 40, 40, 1, 1],
+    "bonuses": [0, 50, 50, 40, 30, 0]
+  },
+  {
+    "old_school_id": 5873, // Baby green dragon
+    "respawn_ticks": 30,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 50,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 25,
+    "defence_animation": 26,
+    "death_animation": 28,
+    "attack_sound": 117,
+    "death_sound": 118,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 40, 40, 1, 1],
+    "bonuses": [0, 50, 50, 40, 30, 0]
+  }
+]

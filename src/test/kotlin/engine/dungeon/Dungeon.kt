@@ -54,9 +54,10 @@ abstract class Dungeon(val name: String) {
 data class WayIn(val at: Position, val landing: Position)
 
 /**
- * A way that a script of its own offers: using the object on [at] moves a player to [to].
+ * A way that a script of its own offers: using the object on [at] moves a player to [to]. A player uses it from beside
+ * the object, or from [from] for an object that is used from further away, such as a stepping stone.
  */
-data class Passage(val at: Position, val to: Position)
+data class Passage(val at: Position, val to: Position, val from: Position? = null)
 
 /**
  * A door on [at] that stays closed, and why.
