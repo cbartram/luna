@@ -16,6 +16,6 @@ OPTIONS = {30176: {31: None}, 535: {31: None}}
 # The keep gate of the maze, which QuestDoors names.
 STAND_INS = {2199: 2199, 2200: 2200}
 
-# The chests, crates and the goblin stove of the Observatory Quest, which Luna lacks. The stove follows a varbit, so the
-# number is that of the shape a new player sees.
-SCENERY = {18506, 18507, 25385, 25387, 25389, 25391, 25440}
+# The chests and the goblin stove of the Observatory Quest, which Luna lacks. The stove follows a varbit, so the number is
+# that of the shape a new player sees. The crates of the maze keep their search, because a clue names one of their kind.
+SCENERY = {25385, 25387, 25389, 25391, 25440}

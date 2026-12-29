@@ -1,9 +1,8 @@
 /*
-  The smoke devils of the Smoke Devil Dungeon (#152), on the tiles of the Old School RuneScape wiki (Smoke devil).
+  The smoke devils of the Smoke Devil Dungeon (#152), on the tiles of the Old School RuneScape wiki (Smoke devil). Those in the
+  room of the thermonuclear smoke devil are left out.
  */
 [
-  {"old_school_id": 498, "position": {"x": 2368, "y": 9442, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
-  {"old_school_id": 498, "position": {"x": 2370, "y": 9449, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
   {"old_school_id": 498, "position": {"x": 2380, "y": 9429, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
   {"old_school_id": 498, "position": {"x": 2382, "y": 9458, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
   {"old_school_id": 498, "position": {"x": 2382, "y": 9465, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
