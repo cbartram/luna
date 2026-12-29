@@ -2003,5 +2003,15 @@
   {"id": 7993, "limit": 2000, "group": "Super combat potion"}, // Super combat potion(4)
   {"id": 7995, "limit": 2000, "group": "Super combat potion"}, // Super combat potion(3)
   {"id": 7997, "limit": 2000, "group": "Super combat potion"}, // Super combat potion(2)
-  {"id": 7999, "limit": 2000, "group": "Super combat potion"} // Super combat potion(1)
+  {"id": 7999, "limit": 2000, "group": "Super combat potion"}, // Super combat potion(1)
+  {"id": 8004, "limit": 70}, // Helm of Neitiznot
+  {"id": 8006, "limit": 13000}, // Yak-hide
+  {"id": 8008, "limit": 13000}, // Cured yak-hide
+  {"id": 8010, "limit": 70}, // Yak-hide armour (top)
+  {"id": 8012, "limit": 70}, // Yak-hide armour (legs)
+  {"id": 8014, "limit": 11000}, // Raw yak meat
+  {"id": 8016, "limit": 13000}, // Hair
+  {"id": 8018, "limit": 70}, // Neitiznot shield
+  {"id": 8020, "limit": 11000}, // Split log
+  {"id": 8022, "limit": 11000} // Arctic pine logs
 ]
