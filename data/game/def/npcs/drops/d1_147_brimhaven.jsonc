@@ -1,0 +1,15 @@
+/*
+  The drops of the baby green dragons of the Brimhaven Dungeon (#147), from the Old School RuneScape wiki: babydragon
+  bones and nothing else.
+ */
+[
+  {
+    "old_school_ids": [5194, 5872, 5873],
+    "name": "Baby green dragon",
+    "gem_chance": 0.0,
+    "rare_chance": 0.0,
+    "drops": [
+      {"id": 534, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Babydragon bones
+    ]
+  }
+]

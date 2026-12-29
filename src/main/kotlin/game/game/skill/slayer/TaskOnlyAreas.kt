@@ -21,12 +21,23 @@ object TaskOnlyAreas {
     /**
      * One task only place: the [guardian] who watches it, its [area] and the [types] of monster held back there.
      */
-    class Place(val guardian: String, val area: SimpleBoxArea, vararg types: SlayerTaskType) {
+    class Place(val guardian: String, val area: SimpleBoxArea, vararg types: SlayerTaskType,
+                private val alsoOnTask: Set<Int> = emptySet()) {
 
         /**
          * The NPC ids held back in this place.
          */
-        val npcs: Set<Int> = types.flatMapTo(HashSet()) { it.npcs }
+        val npcs: Set<Int> = types.flatMapTo(HashSet()) { it.npcs } + alsoOnTask
+
+        /**
+         * The held back ids of the listed types, a task for any of which also opens those in [alsoOnTask].
+         */
+        private val tasked: Set<Int> = npcs - alsoOnTask
+
+        /**
+         * Whether a task whose monsters are [task] lets a player attack the NPC with [id] here.
+         */
+        fun opens(id: Int, task: Set<Int>): Boolean = id in task || id in alsoOnTask && task.any { it in tasked }
 
         /**
          * Whether this place holds back the NPC with [id] at [position].
@@ -40,6 +51,9 @@ object TaskOnlyAreas {
     val PLACES: List<Place> = listOf(
         // Stronghold Slayer Cave
         Place("Nieve", SimpleBoxArea.of(2368, 9728, 2495, 9855), FIRE_GIANT, HELLHOUND, BLOODVELD, ABERRANT_SPECTRE, ANKOU),
+        // The cave of the metal dragons in the Brimhaven Dungeon. Luna has no bronze dragon task, so those open with
+        // a task for the other two.
+        Place("Hieve", SimpleBoxArea.of(2624, 9408, 2687, 9471, 0), IRON_DRAGON, STEEL_DRAGON, alsoOnTask = setOf(1590)),
     )
 
     /**
@@ -47,7 +61,8 @@ object TaskOnlyAreas {
      */
     fun failureMessage(player: Player, npc: Npc): String? {
         val place = PLACES.firstOrNull { it.holds(npc.id, npc.position) } ?: return null
-        if (player.activeSlayerTask?.task?.npcs?.contains(npc.id) == true) return null
+        val task = player.activeSlayerTask?.task?.npcs
+        if (task != null && place.opens(npc.id, task)) return null
         return "${place.guardian} only lets you attack the monsters of your Slayer task here."
     }
 

@@ -252,6 +252,14 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
             }
         }
         add(start)
+        fun follow(passage: Passage) {
+            if (inside(passage.to) && open(passage.to)) {
+                add(passage.to)
+            } else if (inside(passage.to)) {
+                find(Check.PASSAGE, passage.to, "the passage at ${tileName(passage.at)} lands on " +
+                        "${tileName(passage.to)}, which is not open")
+            }
+        }
         while (queue.isNotEmpty()) {
             val tile = queue.removeFirst()
             for (to in crossings(tile)) {
@@ -273,6 +281,7 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
                     }
                 }
             }
+            dungeon.passages.filter { it.from == tile }.forEach { follow(it) }
             for (near in SIDES.map { tile.translate(1, it) } + tile) {
                 for (obj in objects[near].orEmpty()) {
                     if (options(obj).isEmpty() || obj in used || !reaches(tile, obj)) {
@@ -294,14 +303,7 @@ class DungeonCheck(private val dungeon: Dungeon, private val npcs: List<Spawn>, 
                                     "${tileName(to)}, which is not open")
                         }
                     }
-                    for (passage in dungeon.passages.filter { it.at in footprint(obj) }) {
-                        if (inside(passage.to) && open(passage.to)) {
-                            add(passage.to)
-                        } else if (inside(passage.to)) {
-                            find(Check.PASSAGE, passage.to, "the passage at ${tileName(passage.at)} lands on " +
-                                    "${tileName(passage.to)}, which is not open")
-                        }
-                    }
+                    dungeon.passages.filter { it.from == null && it.at in footprint(obj) }.forEach { follow(it) }
                 }
             }
         }
