@@ -31,7 +31,7 @@ class MusicCoverageTest {
          */
         private val UNPLAYED: Set<Pair<Int, Int>> = setOf(
             28 to 70, 31 to 70, 32 to 49, 32 to 50, 32 to 70, 32 to 77, 36 to 72, 36 to 73, 36 to 74, 37 to 74,
-            37 to 152, 38 to 73, 38 to 82, 38 to 149, 38 to 153, 38 to 155, 39 to 82, 40 to 72, 40 to 73,
+            38 to 73, 38 to 82, 38 to 149, 38 to 155, 39 to 82, 40 to 72, 40 to 73,
             41 to 72, 41 to 74, 42 to 72, 42 to 73, 42 to 74, 42 to 150, 43 to 72, 43 to 74, 43 to 148,
             43 to 150, 43 to 154, 44 to 145, 52 to 154
         )

@@ -202,6 +202,17 @@ enum class AgilityShortcut(val level: Int,
                      freeFrom = setOf(Position(3426, 3478), Position(3424, 3476)),
                      crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) }),
 
+    TAVERLEY_ROCKS(70, 0.0, listOf(ImportedObjects.number(154) to Position(2887, 9823, 1),
+                                   ImportedObjects.number(14106) to Position(2887, 9823, 2)),
+                   listOf(Position(2886, 9823), Position(2888, 9823, 1)),
+                   crossing = { plr, from, to, _ ->
+        if (to.z > from.z) ShortcutMoves.jumpUpWall(plr, from, to) else ShortcutMoves.jumpDownWall(plr, from, to)
+    }),
+
+    TAVERLEY_RAILING(63, 0.0, listOf(ImportedObjects.number(28849) to Position(2935, 9810)),
+                     listOf(Position(2935, 9810), Position(2936, 9810)),
+                     crossing = { plr, _, to, _ -> ShortcutMoves.squeezeThroughFence(plr, to) }),
+
     PATERDOMUS_BRIDGE_RAILING(65, 0.0, listOf(9334 to Position(3424, 3476)),
                               listOf(Position(3424, 3476), Position(3423, 3476)),
                               freeFrom = setOf(Position(3424, 3476)),
@@ -287,7 +298,31 @@ enum class AgilityShortcut(val level: Int,
     TROLL_STRONGHOLD_ROOF(73, 0.0, listOf(ImportedObjects.number(16464) to Position(2839, 3693),
                                           ImportedObjects.number(16464) to Position(2843, 3693)),
                           listOf(Position(2838, 3693), Position(2844, 3693)),
-                          crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) });
+                          crossing = { plr, from, to, _ -> ShortcutMoves.climbRocks(plr, from, to) }),
+
+    // The tunnel of the Stronghold Slayer Cave. Its east side can be left without the level, at the cost of a graze.
+    STRONGHOLD_SLAYER_TUNNEL(72, 0.0, listOf(ImportedObjects.number(30174) to Position(2430, 9806),
+                                             ImportedObjects.number(30175) to Position(2430, 9807),
+                                             ImportedObjects.number(30174) to Position(2434, 9807),
+                                             ImportedObjects.number(30175) to Position(2434, 9806)),
+                             listOf(Position(2429, 9806), Position(2435, 9806)),
+                             freeFrom = setOf(Position(2435, 9806)),
+                             crossing = { plr, from, to, _ -> ShortcutMoves.grazingTunnel(plr, from, to, 72, 12) }),
+
+    // The stone in the estuary of Mos Le'Harmless, between the town and the jungle on the way to the cave.
+    MOS_LE_HARMLESS_ESTUARY(60, 0.0, listOf(ImportedObjects.number(19042) to Position(3711, 2969)),
+                            listOf(Position(3708, 2969), Position(3715, 2969)),
+                            reach = InteractionPolicy(InteractionType.DISTANCE, 4),
+                            crossing = { plr, _, to, stone -> ShortcutMoves.leapOverStone(plr, to, stone.position) }),
+
+    // The two stones between the north of Mos Le'Harmless and the small island with the trees.
+    MOS_LE_HARMLESS_ISLAND(82, 0.0, listOf(ImportedObjects.number(62410) to Position(3810, 3050),
+                                           ImportedObjects.number(62411) to Position(3810, 3055)),
+                           listOf(Position(3810, 3048), Position(3810, 3057)), reach = ShortcutMoves.ACROSS_WATER,
+                           crossing = { plr, from, to, _ ->
+                               ShortcutMoves.leapOverStones(plr, to, listOf(Position(3810, 3050),
+                                   Position(3810, 3055)).let { if (from.y < to.y) it else it.reversed() })
+                           });
 
     companion object {
 

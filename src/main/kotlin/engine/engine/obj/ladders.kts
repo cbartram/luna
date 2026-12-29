@@ -8,6 +8,7 @@ import game.content.ernestTheChicken.ManorLeverPuzzle
 import game.content.fremennikTrials.SwensenMaze
 import game.content.fremennikTrials.WarriorTrial
 import game.content.miningGuild.MiningGuild
+import game.obj.crossings.ImportedObjects
 import game.content.myreque.MyrequeQuest
 import io.luna.game.action.impl.ClimbAction
 import io.luna.game.event.impl.ObjectClickEvent
@@ -32,6 +33,11 @@ val MINING_GUILD_LADDER = 2113
  * The Barbarian Outpost agility course ladders, which barbarian_outpost.kts climbs instead.
  */
 val AGILITY_COURSE_LADDERS = setOf(Position(2532, 3545), Position(2532, 3545, 1))
+
+/**
+ * The ladders of the Stronghold of Security, by their numbers in the installed cache.
+ */
+val STRONGHOLD_LADDERS = listOf(20784, 20785, 19003, 19004).map { ImportedObjects.number(it) }.toSet()
 
 /**
  * Starts a ladder climb for [plr].
@@ -135,6 +141,8 @@ on(ServerLaunchEvent::class) {
     for (def in GameObjectDefinition.ALL) {
         // The cave monk, Castle Wars and Rogues' Den plugins own their ladder admission and travel.
         if (def.id() in setOf(2408, 4911, 4912, 6280, 6281, 7221)) continue
+        // The Stronghold of Security plugin climbs its own ladders.
+        if (def.id() in STRONGHOLD_LADDERS) continue
         // The Port Phasmatys brewery and Lletya ladders are named "ladder".
         if (def.name.equals("Ladder", ignoreCase = true) || LadderType.isBamboo(def.id())) {
             def.actions.forEachIndexed { index, name -> handleIndex(def.id(), index, name) }

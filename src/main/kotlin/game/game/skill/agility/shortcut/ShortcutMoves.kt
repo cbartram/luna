@@ -190,6 +190,21 @@ internal object ShortcutMoves {
         AgilityStep(to, 2, animation = EXIT_HOLE, jump = true)), null, valid = { active(plr) })
 
     /**
+     * Crawls through a tunnel onto [to]. A player below [level] is hurt for up to [maxDamage] on the way out.
+     */
+    fun grazingTunnel(plr: Player, from: Position, to: Position, level: Int, maxDamage: Int) =
+        underWall(plr, from, to).also { action ->
+            val then = action.onSuccess
+            action.onSuccess = {
+                then()
+                if (plr.agility.level < level) {
+                    plr.damage(rand(1, maxDamage))
+                    plr.sendMessage("You scrape yourself on the sharp rocks.")
+                }
+            }
+        }
+
+    /**
      * Squeezes through a gap in a fence onto [to], the tile across it, with [message] at the start.
      */
     fun squeezeThroughFence(plr: Player, to: Position, message: String? = null) =
@@ -380,6 +395,14 @@ internal object ShortcutMoves {
                                   AgilityStep(to, 3, animation = STONE_LEAP, moveStart = STONE_LEAP_TAKEOFF,
                                               moveEnd = STONE_LEAP_LANDING)),
                       "You leap across with a mighty leap!", valid = { active(plr) })
+
+    /**
+     * Leaps from the bank onto each of [stones] in turn and on to the far bank, [to].
+     */
+    fun leapOverStones(plr: Player, to: Position, stones: List<Position>): AgilityAction =
+        AgilityAction(plr, (stones + to).map {
+            AgilityStep(it, 3, animation = STONE_LEAP, moveStart = STONE_LEAP_TAKEOFF, moveEnd = STONE_LEAP_LANDING)
+        }, "You leap across with a mighty leap!", valid = { active(plr) })
 
     /**
      * Leaps from the bank onto [stone], stands two ticks on it and leaps on to the far bank, [to]. A player who slips

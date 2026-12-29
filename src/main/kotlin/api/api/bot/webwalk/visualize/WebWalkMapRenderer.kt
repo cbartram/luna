@@ -150,7 +150,7 @@ object WebWalkMapRenderer {
     /**
      * The names that look like a tree but are not one that is standing.
      */
-    private val NOT_TREE_NAME = Regex("stump|door|patch|branch|fallen|hollow")
+    private val NOT_TREE_NAME = Regex("stump|door|patch|branch|fallen|hollow|chair")
 
     /**
      * The names of trees that are dead.
@@ -195,7 +195,7 @@ object WebWalkMapRenderer {
 
         val g = image.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        val trees = drawTrees(g, table, plane, bounds, scale)
+        val trees = drawTrees(g, table, floors, plane, bounds, scale)
         val walls = drawWalls(g, table, plane, bounds, scale)
         val centre = scale / 2.0
         fun px(p: Position) = (p.x - bounds.minX) * scale + centre
@@ -339,12 +339,25 @@ object WebWalkMapRenderer {
     }
 
     /**
+     * Whether an object has a floor under it that is painted. The crown of a tall tree is an object of its own with the
+     * name of the tree, on a plane above the trunk. It hangs in the air, often some tiles beside the trunk and over water.
+     */
+    private fun isOnFloor(table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, pos: Position): Boolean {
+        val tile = table.getTile(pos)
+        // The map data reads the id of an overlay as a signed byte, but the ids go up to 255.
+        val overlay = tile.overlay and 0xff
+        val floor = floors.getOrNull(overlay - 1)
+        return tile.underlay > 0 || overlay > 0 && (floor == null || !floor.isInvisible || floor.isOnlyOnMaps)
+    }
+
+    /**
      * Draws the trees of the map data as ellipses over the tiles that they stand on. Trees are the objects that are named
-     * like one, which leaves out their stumps, patches and branches.
+     * like one, which leaves out their stumps, patches and branches. The crowns of tall trees are left out too.
      *
      * @return The number of trees drawn.
      */
-    internal fun drawTrees(g: java.awt.Graphics2D, table: MapIndexTable, plane: Int, bounds: Bounds, scale: Int): Int {
+    internal fun drawTrees(g: java.awt.Graphics2D, table: MapIndexTable, floors: List<WebWalkTerrain.Floor>, plane: Int,
+                           bounds: Bounds, scale: Int): Int {
         var drawn = 0
         val inset = max(1, scale / 8)
         for (obj in table.objectSet) {
@@ -362,7 +375,8 @@ object WebWalkMapRenderer {
             val sizeX = if (turned) definition.sizeY else definition.sizeX
             val sizeY = if (turned) definition.sizeX else definition.sizeY
             if (pos.x > bounds.maxX || pos.x + sizeX <= bounds.minX || pos.y > bounds.maxY || pos.y + sizeY <= bounds.minY ||
-                !table.indexTable.containsKey(pos.region) || !isDrawnOn(table, pos, plane)) {
+                !table.indexTable.containsKey(pos.region) || !isDrawnOn(table, pos, plane) ||
+                !isOnFloor(table, floors, pos)) {
                 continue
             }
             val x = (pos.x - bounds.minX) * scale + inset

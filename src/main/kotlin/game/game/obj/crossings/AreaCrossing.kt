@@ -80,12 +80,10 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
     // TODO Once Dragon Slayer II is added, only players who have finished it may enter the guild.
     MYTHS_GUILD_BARRIER(setOf(31616), (2456..2458).map { Lane(Position(it, 2862), Position(it, 2860)) }),
 
-    // The ground between the barrier and the town is closed to walking on the 377 map.
     // TODO Once Ghosts Ahoy is added, players who have not finished it pay two ecto-tokens to enter, here and at the two
     //  barriers of PortPhasmatysBarrier.
     PORT_PHASMATYS_SOUTH_BARRIER(setOf(57723),
-                                 (3669..3670).map { Lane(Position(it, 3452), Position(it, 3460)) },
-                                 distance = 7, option = 4),
+                                 (3669..3670).map { Lane(Position(it, 3452), Position(it, 3454)) }, option = 4),
 
     CORSAIR_COVE_ROCKS(setOf(31757), listOf(Lane(Position(2546, 2873), Position(2546, 2871))),
                        CrossingRule.agilityToEnter(10), CrossingMove.ROCKS, 1.0),

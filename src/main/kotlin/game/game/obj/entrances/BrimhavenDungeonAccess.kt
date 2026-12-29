@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.predef.*
 import game.skill.woodcutting.cutTree.Axe
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Player
 
@@ -29,6 +30,21 @@ object BrimhavenDungeonAccess {
     val OUTSIDE = Position(2745, 3152)
     val ENTRANCE_POSITION = Position(2743, 3153)
     val EXIT_POSITION = Position(2714, 9564)
+
+    /**
+     * The crevices between the cave of the iron dragons and the cave of the metal dragons for a Slayer task, the
+     * stepping stones towards the red dragons, and the two ends of the vine to the baby green dragons.
+     */
+    val CREVICE = ImportedObjects.number(30198)
+    val STEPPING_STONE = ImportedObjects.number(19040)
+    val VINE_BOTTOM = ImportedObjects.number(26880)
+    val VINE_TOP = ImportedObjects.number(26882)
+
+    /**
+     * The Agility levels that the stepping stones need towards their island, and the vine needs both ways.
+     */
+    const val ISLAND_LEVEL = 56
+    const val VINE_LEVEL = 87
 
     private var Player.admissionCredit by Attr.boolean().persist("paid_saniboch")
 
@@ -75,6 +91,18 @@ object BrimhavenDungeonAccess {
         listOf(Passage("vine_${vine.name.lowercase()}_forward", vine.id, vine.position, vine.start, vine.end, vine = vine),
             Passage("vine_${vine.name.lowercase()}_return", vine.id, vine.position, vine.end, vine.start))
     } + listOf(
+        Passage("crevice_west", CREVICE, Position(2696, 9436), Position(2697, 9436), Position(2684, 9436)),
+        Passage("crevice_east", CREVICE, Position(2685, 9436), Position(2684, 9436), Position(2697, 9436)),
+        Passage("west_island_in", STEPPING_STONE, Position(2684, 9548), Position(2682, 9548), Position(2690, 9547),
+            agility = ISLAND_LEVEL),
+        Passage("west_island_out", STEPPING_STONE, Position(2688, 9547), Position(2690, 9547), Position(2682, 9548)),
+        Passage("south_island_in", STEPPING_STONE, Position(2696, 9527), Position(2697, 9525), Position(2695, 9533),
+            agility = ISLAND_LEVEL),
+        Passage("south_island_out", STEPPING_STONE, Position(2695, 9531), Position(2695, 9533), Position(2697, 9525)),
+        Passage("vine_up", VINE_BOTTOM, Position(2672, 9583), Position(2673, 9583), Position(2670, 9583, 2),
+            agility = VINE_LEVEL),
+        Passage("vine_down", VINE_TOP, Position(2671, 9583, 2), Position(2670, 9583, 2), Position(2673, 9583),
+            agility = VINE_LEVEL),
         Passage("log_east", 5088, Position(2683, 9506, 1), Position(2682, 9506), Position(2687, 9506), agility = 30),
         Passage("log_west", 5090, Position(2686, 9506, 1), Position(2687, 9506), Position(2682, 9506)),
         Passage("stones_south", 5110, Position(2649, 9561), Position(2649, 9562), Position(2647, 9557), agility = 12),

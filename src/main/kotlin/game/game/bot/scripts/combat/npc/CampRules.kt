@@ -58,7 +58,12 @@ internal object CampRules {
      */
     private val WALL_BEASTS = setOf(SubZone.LUMBRIDGE_SWAMP_CAVE_GOBLINS, SubZone.LUMBRIDGE_SWAMP_CAVE_ROCKSLUGS)
 
-    private val DARK = WALL_BEASTS + SubZone.LUMBRIDGE_SWAMP_CAVES
+    /**
+     * Camps in the Lumbridge Swamp Caves, which a bot climbs down to on a rope.
+     */
+    private val SWAMP_CAVES = WALL_BEASTS + SubZone.LUMBRIDGE_SWAMP_CAVES
+
+    private val DARK = SWAMP_CAVES + SubZone.MOS_LE_HARMLESS_CAVE
 
     private val DRAGONS = setOf(
         SubZone.GREEN_DRAGONS,
@@ -188,7 +193,7 @@ internal object CampRules {
         val entering = zones.filter { it !in bot.subZones }
         val tools = mutableListOf<Item>()
         if (entering.any { it in WATERFALL } && bot.subZones.none { it in WATERFALL } ||
-            entering.any(::isDark) && !bot.swampCavesRoped) tools += Item(SwampCaveEntrance.ROPE)
+            entering.any { it in SWAMP_CAVES } && !bot.swampCavesRoped) tools += Item(SwampCaveEntrance.ROPE)
         if (SubZone.EVIL_CHICKEN_ADULT_DRAGONS in entering) {
             tools += Item(EvilChickenLair.RAW_CHICKEN)
             if (QuestGates.enabled() && bot.position !in SubZone.ZANARIS_MAIN.area &&

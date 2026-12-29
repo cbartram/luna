@@ -92,6 +92,9 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(3064, 3440, 3135, 3447, 0),
         Area.of(3072, 3448, 3135, 3455, 0),
 
+        // Stronghold of Security, the Vault of War
+        Area.of(1856, 5184, 1919, 5247, 0),
+
         // Draynor Village jail
         Area.of(3104, 3232, 3135, 3255, 0),
         Area.of(3112, 3256, 3135, 3263, 0),

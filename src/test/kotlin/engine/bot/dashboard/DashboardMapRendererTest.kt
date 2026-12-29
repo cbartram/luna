@@ -95,6 +95,51 @@ class DashboardMapRendererTest {
     }
 
     @Test
+    fun `the crown of a tree is not drawn`() {
+        SmallWorld.defineTree()
+        val above = Position(COURTYARD.x, COURTYARD.y, 1)
+        val shown = mapOf(above to 0x8)
+        fun groundWith(painted: Set<Position>, trees: Set<Position>) =
+            write(SmallWorld(painted, flags = shown, trees = trees)).images.first { it.plane == 0 }
+                .tile(COURTYARD.x, COURTYARD.y)
+
+        val bare = groundWith(setOf(COURTYARD), emptySet())
+        assertEquals(bare, groundWith(setOf(COURTYARD), setOf(above)))
+        assertNotEquals(bare, groundWith(setOf(COURTYARD), setOf(COURTYARD)))
+        // A tree on a floor that shows from below is not a crown.
+        assertNotEquals(bare, groundWith(setOf(COURTYARD, above), setOf(above)))
+    }
+
+    @Test
+    fun `a tree on a floor that is not painted is not drawn`() {
+        SmallWorld.defineTree()
+        val above = Position(COURTYARD.x, COURTYARD.y, 1)
+        fun groundWith(upper: WebWalkTerrain.Floor, trees: Set<Position>): List<Int> {
+            val world = SmallWorld(setOf(COURTYARD), flags = mapOf(above to 0x8), trees = trees, floors = mapOf(above to 2))
+            return DashboardMapRenderer.write(world.table, SmallWorld.FLOORS + upper, folder)
+                .images.first { it.plane == 0 }.tile(COURTYARD.x, COURTYARD.y)
+        }
+
+        val invisible = WebWalkTerrain.Floor(0xff00ff, -1, 0, 0, 1, 0)
+        assertEquals(groundWith(invisible, emptySet()), groundWith(invisible, setOf(above)))
+        val onlyOnMaps = WebWalkTerrain.Floor(0xff00ff, -1, 0, 0, 1, 0, 0x646464)
+        assertNotEquals(groundWith(onlyOnMaps, emptySet()), groundWith(onlyOnMaps, setOf(above)))
+    }
+
+    @Test
+    fun `the water of swamps has a colour of its own`() {
+        // Its floor in the cache only has a texture.
+        val swamp = 7
+        val floors = List(swamp + 1) { WebWalkTerrain.Floor(0, 25, 0, 0, 1, 0) }
+        fun colourOf(floor: Int) =
+            DashboardMapRenderer.write(SmallWorld(setOf(COURTYARD), floor = floor).table, floors, folder)
+                .images.single().tile(COURTYARD.x, COURTYARD.y).distinct().single()
+
+        assertEquals(0xff2a5d49.toInt(), colourOf(swamp))
+        assertNotEquals(colourOf(swamp), colourOf(swamp + 1))
+    }
+
+    @Test
     fun `lava that has a colour for maps is drawn in it`() {
         // The invisible floor under the lava of the Wilderness.
         val lava = 152

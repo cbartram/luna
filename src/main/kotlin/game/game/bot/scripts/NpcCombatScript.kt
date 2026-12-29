@@ -45,6 +45,7 @@ import api.bot.action.BotPotionSupport
 import api.bot.action.BotPotionTrip
 import api.bot.action.BotWeaponPoison
 import api.bot.action.NpcPotionPolicy
+import game.skill.slayer.TaskOnlyAreas
 import io.luna.game.model.def.NpcCombatDefinition
 import api.bot.Suspendable.delay
 import api.bot.Suspendable.naturalDelay
@@ -805,6 +806,7 @@ open class NpcCombatScript(bot: Bot,
         }
         val options = world.locator.findNpcs(searchBase, searchRadius, true) {
             (activeZone?.let { zone -> CampRules.isSpawn(zone, it) } != false) && canAttack(it) &&
+                TaskOnlyAreas.permits(bot, it) &&
                 (slayerHunt?.canWake(it) == true || it.combat.isAttackable)
                     && bot.combat.checkMultiCombat(it)
                      // Bridged ground, such as the south of the Mole's lair, can be walked on but is flagged as blocked.

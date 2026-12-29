@@ -1,0 +1,56 @@
+# The monsters of the Stronghold of Security (#146), with their attack, block and death animations.
+2484 6188 6189 6190  # Goblin
+2485 6188 6189 6190  # Goblin
+2486 6188 6189 6190  # Goblin
+2487 6188 6189 6190  # Goblin
+2488 6188 6189 6190  # Goblin
+2489 6188 6189 6190  # Goblin
+2481 4266 4267 4265  # Minotaur
+2483 4266 4267 4265  # Minotaur
+2490 6559 6557 6558  # Wolf
+2491 6559 6557 6558  # Wolf
+2492 2705 2706 2707  # Rat
+2513 2705 2706 2707  # Rat
+2498 1184 1186 1190  # Flesh Crawler
+2499 1184 1186 1190  # Flesh Crawler
+2500 1184 1186 1190  # Flesh Crawler
+2501 5568 5567 5569  # Zombie
+2502 5568 5567 5569  # Zombie
+2503 5568 5567 5569  # Zombie
+2504 5571 5574 5575  # Zombie
+2505 5571 5574 5575  # Zombie
+2506 5571 5574 5575  # Zombie
+2509 5571 5574 5575  # Zombie
+6741 5571 5574 5575  # Zombie
+2507 5578 5579 5580  # Zombie
+2508 5578 5579 5580  # Zombie
+2510 4933 4934 4935  # Giant rat
+2511 4933 4934 4935  # Giant rat
+2512 4933 4934 4935  # Giant rat
+2474 4271 4273 4270  # Catablepon
+2475 4271 4273 4270  # Catablepon
+2476 4271 4273 4270  # Catablepon
+2477 5327 5328 5329  # Giant spider
+2478 6249 6250 6251  # Spider
+2479 6254 6255 6256  # Scorpion
+2480 6254 6255 6256  # Scorpion
+2514 422 424 836  # Ankou
+2515 422 424 836  # Ankou
+2516 422 424 836  # Ankou
+2520 5485 5489 5491  # Skeleton
+2521 5485 5489 5491  # Skeleton
+2522 5485 5489 5491  # Skeleton
+2523 5485 5489 5491  # Skeleton
+2524 5485 5489 5491  # Skeleton
+2525 5485 5489 5491  # Skeleton
+2526 5485 5489 5491  # Skeleton
+2527 5540 5541 5542  # Ghost
+2528 5532 5533 5534  # Ghost
+2529 5532 5533 5534  # Ghost
+2530 5532 5533 5534  # Ghost
+2531 5532 5533 5534  # Ghost
+6740 422 424 836  # Shade
+2494 without=1  # Gate of War
+2495 without=1  # Ricketty door
+2496 without=1  # Oozing barrier
+2497 without=1  # Portal of Death

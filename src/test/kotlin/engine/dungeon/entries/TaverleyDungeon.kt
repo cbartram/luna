@@ -14,7 +14,7 @@ import io.luna.game.model.area.Area
  */
 object TaverleyDungeon : Dungeon("Taverley Dungeon") {
 
-    override val areas = listOf(Area.of(2816, 9664, 2975, 9855))
+    override val areas = listOf(Area.of(2752, 9664, 2983, 9855))
 
     override val waysIn = listOf(
         WayIn(Position(2884, 3397), Position(2884, 9798)),

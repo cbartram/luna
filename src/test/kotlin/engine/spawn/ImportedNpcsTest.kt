@@ -56,6 +56,9 @@ class ImportedNpcsTest {
                          it.has("route_strategy") && it["route_strategy"].asString == "BLOCKED", it.has("on_furniture"))
         }
 
+        /** The fishing spot of lava eels, which lies in lava. */
+        private const val LAVA_EEL_SPOT = 800
+
         /**
          * The entries of the spawn files of the areas.
          */
@@ -143,7 +146,7 @@ class ImportedNpcsTest {
             val name = "${definition.name} ${spawn.id} at ${spawn.x}, ${spawn.y}, ${spawn.z}"
             val judged = spawn.id in imported || spawn.x / 64 to spawn.y / 64 in newSquares
             if (definition.name == "Fishing spot") {
-                if (judged && !map.isWater(spawn.x, spawn.y, spawn.z)) problems += "$name is not in the water"
+                if (judged && spawn.id != LAVA_EEL_SPOT && !map.isWater(spawn.x, spawn.y, spawn.z)) problems += "$name is not in the water"
                 continue
             }
             for (x in spawn.x until spawn.x + definition.size) {

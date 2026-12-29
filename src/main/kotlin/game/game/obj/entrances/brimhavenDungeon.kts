@@ -4,6 +4,9 @@ import api.predef.*
 import api.predef.ext.*
 import game.player.Sound
 import game.skill.Skills
+import game.skill.agility.shortcut.ShortcutMoves
+import game.skill.slayer.Slayer.activeSlayerTask
+import game.skill.slayer.TaskOnlyAreas
 import game.skill.woodcutting.Woodcutting
 import game.skill.woodcutting.cutTree.Axe
 import game.skill.woodcutting.cutTree.Tree
@@ -17,6 +20,9 @@ import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.dialogue.Expression
+import io.luna.game.model.mob.interact.InteractionPolicy
+import io.luna.game.model.mob.interact.InteractionType
+import io.luna.util.parser.impl.ImportedNpcs
 import io.luna.game.model.`object`.GameObject
 
 /**
@@ -57,6 +63,11 @@ val OUTSIDE = BrimhavenDungeonAccess.OUTSIDE
  * Reaching into the entrance, and chopping vines without an axe.
  */
 val REACH = Animation(832)
+
+/**
+ * Climbing up or down.
+ */
+val CLIMB = Animation(828)
 
 /**
  * Whether the player has paid Saniboch and not gone in since.
@@ -391,4 +402,88 @@ object1(5100) {
     } else {
         squeezeThrough(plr, Position(2655, 9573), north = false, gap = 1, xp = 8.5)
     }
+}
+
+/**
+ * The passage that starts at [stone].
+ */
+fun passageAt(stone: GameObject) = BrimhavenDungeonAccess.passages.first { it.id == stone.id && it.position == stone.position }
+
+/**
+ * Jumps [plr] from stone to stone to the far bank. Stepping towards the island needs the level of the passage.
+ */
+fun hopStones(plr: Player, stone: GameObject) {
+    val passage = passageAt(stone)
+    if (plr.agility.level < passage.agility) {
+        plr.newDialogue().text("You need an Agility level of ${passage.agility} to cross the stepping stones.").open()
+        return
+    }
+    // Each crossing lands on both of its stones, the one that was clicked first.
+    val other = BrimhavenDungeonAccess.passages.first { it.from == passage.to && it.to == passage.from }.position
+    val hops = listOf(passage.position, other, passage.to)
+    val steps = ArrayList<(() -> Unit)?>()
+    hops.forEach { hop ->
+        steps += {
+            plr.playSound(Sound.JUMP_NO_LAND)
+            Entrances.slide(plr, hop, 15, 30, JUMP)
+        }
+        steps += null
+    }
+    Entrances.sequence(plr, *steps.toTypedArray())
+}
+
+object1(BrimhavenDungeonAccess.STEPPING_STONE, { _, _ -> ShortcutMoves.ACROSS_WATER }) { hopStones(plr, gameObject) }
+
+/**
+ * Squeezes [plr] through the rock between the two caves of the metal dragons.
+ */
+object1(BrimhavenDungeonAccess.CREVICE) {
+    val passage = passageAt(gameObject)
+    plr.playSound(Sound.SQUEEZE_IN)
+    Entrances.sequence(plr, { plr.animation(Animation(SQUEEZE)) }, null, { plr.move(passage.to) })
+}
+
+/**
+ * Climbs the vine between the giants and the baby green dragons, which needs 87 Agility both ways.
+ */
+fun climbVine(plr: Player, vine: GameObject) {
+    val passage = passageAt(vine)
+    if (plr.agility.level < passage.agility) {
+        plr.newDialogue().text("You need an Agility level of ${passage.agility} to climb the vine.").open()
+        return
+    }
+    Entrances.sequence(plr, { plr.animation(CLIMB) }, null, { plr.move(passage.to) })
+}
+
+object1(BrimhavenDungeonAccess.VINE_BOTTOM) { climbVine(plr, gameObject) }
+object1(BrimhavenDungeonAccess.VINE_TOP) { climbVine(plr, gameObject) }
+
+/**
+ * Hieve, who watches the cave of the metal dragons for a Slayer task.
+ */
+val HIEVE = ImportedNpcs.npc(7667)
+
+// Hieve stands on a ledge above the floor, so a player talks to him from below.
+npc1(HIEVE, { _, _ -> InteractionPolicy(InteractionType.DISTANCE, 3) }) {
+    plr.newDialogue()
+        .npc(HIEVE, "Hey, down there! What is it?")
+        .options("Why are you here?", {
+            plr.newDialogue()
+                .player("Why are you here?")
+                .npc(HIEVE, "For the dragons, of course! I've always wanted to slay",
+                     "dragons. I've found they're a bit tough, though, even",
+                     "with all this kit I've got, but I'll slay them one day.")
+                .open()
+        }, "Can I kill the dragons in here?", {
+            val allowed = TaskOnlyAreas.PLACES.first { it.guardian == "Hieve" }
+            val task = plr.activeSlayerTask?.task?.npcs
+            val dialogue = plr.newDialogue().player("Can I kill the dragons in here?")
+            if (task != null && allowed.npcs.any { allowed.opens(it, task) }) {
+                dialogue.npc(HIEVE, "Yes, certainly, since you've been assigned to do so.").open()
+            } else {
+                dialogue.npc(HIEVE, "No, you haven't got an assignment to slay these dragons.",
+                             "Go and train somewhere else.").open()
+            }
+        }, "I'll be off.", { plr.newDialogue().player("I'll be off.").open() })
+        .open()
 }
