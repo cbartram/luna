@@ -70,7 +70,7 @@
   {
     "old_school_id": 5823, // Frenzied ice troll runt
     "movement": {"max_range": 10, "attack_range": 0, "retreat_hitpoints": -1},
-    "respawn_ticks": 50,
+    "respawn_ticks": 10,
     "aggression": {"policy": "ALWAYS", "tolerance_minutes": 10},
     "poisonous": false,
     "immune_poison": false,
@@ -136,7 +136,7 @@
   {
     "old_school_id": 5824, // Frenzied ice troll male
     "movement": {"max_range": 10, "attack_range": 0, "retreat_hitpoints": -1},
-    "respawn_ticks": 50,
+    "respawn_ticks": 10,
     "aggression": {"policy": "ALWAYS", "tolerance_minutes": 10},
     "poisonous": false,
     "immune_poison": false,
@@ -204,12 +204,12 @@
   {
     "old_school_id": 5825, // Frenzied ice troll female
     "movement": {"max_range": 10, "attack_range": 8, "retreat_hitpoints": -1},
-    "respawn_ticks": 50,
+    "respawn_ticks": 10,
     "aggression": {"policy": "ALWAYS", "tolerance_minutes": 10},
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 80,
-    "maximum_hit": 6,
+    "maximum_hit": 17,
     "attack_speed": 4,
     "attack_animation": 1142,
     "defence_animation": 285,
@@ -249,7 +249,7 @@
   {
     "old_school_id": 5826, // Frenzied ice troll grunt
     "movement": {"max_range": 10, "attack_range": 0, "retreat_hitpoints": -1},
-    "respawn_ticks": 50,
+    "respawn_ticks": 10,
     "aggression": {"policy": "ALWAYS", "tolerance_minutes": 10},
     "poisonous": false,
     "immune_poison": false,

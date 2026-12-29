@@ -63,19 +63,27 @@ fun maybeThrowerSpeech(npc: Npc, victim: Mob, random: Random = ThreadLocalRandom
 }
 
 /**
- * An always-accurate Thrower Troll rock, mitigated by Protect from Missiles. Its projectile is displayed at launch
+ * The Neitiznot shield, and the most that a rock hits for against somebody who holds it.
+ */
+val NEITIZNOT_SHIELD = 8018
+val SHIELDED_MAX_HIT = 2
+
+/**
+ * An always-accurate rock of a Thrower Troll or a female ice troll, mitigated by Protect from Missiles and by the
+ * Neitiznot shield. Its projectile is displayed at launch
  * and damage arrives after floor(end cycle / 30), matching the source's playerhit_n_ranged queue without an extra tick.
  * The victim owns that pending hit, so killing or removing the troll does not erase an already thrown rock.
  *
- * @param maxHit The most that a rock hits for, or `null` for what the troll's definition says.
  * @author lare96
  */
-class ThrowerTrollAttack(npc: Npc, victim: Mob, private val maxHit: Int? = null) : CombatAttack<Npc>(npc, victim,
+class ThrowerTrollAttack(npc: Npc, victim: Mob) : CombatAttack<Npc>(npc, victim,
     InteractionPolicy(InteractionType.LINE_OF_SIGHT, 8), npc.combatDef().attackSpeed) {
 
     override fun calculateDamage(other: Mob): CombatDamage =
         CombatDamageRequest.Builder(attacker, other, CombatDamageType.RANGED)
-            .setBaseAccuracy(1.0).also { if (maxHit != null) it.setBaseMaxHit(maxHit) }.build().resolve()
+            .setBaseAccuracy(1.0)
+            .also { if (other is Player && NEITIZNOT_SHIELD in other.equipment) it.setBaseMaxHit(SHIELDED_MAX_HIT) }
+            .build().resolve()
 
     override fun getNpcAttackSound(): Int = attacker.combatDef().rangedAttackSound
 
@@ -110,15 +118,6 @@ combat(1101, 1102, 1103, 1104, 1105, 1130, 1131, 1132, 1133, 1134) {
  */
 val ICE_TROLL_FEMALES = listOf(1876, 5825, 5830)
 
-/**
- * The shield that takes most of the force out of their rocks, and what is left of it.
- */
-val NEITIZNOT_SHIELD = 8018
-val SHIELDED_MAX_HIT = 2
-
 combat(*ICE_TROLL_FEMALES.map { ImportedNpcs.npc(it) }.toIntArray()) {
-    attack {
-        val shielded = other is Player && NEITIZNOT_SHIELD in other.equipment
-        ThrowerTrollAttack(npc, other, if (shielded) SHIELDED_MAX_HIT else null)
-    }
+    attack { ThrowerTrollAttack(npc, other) }
 }
