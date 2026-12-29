@@ -73,6 +73,17 @@ object WebWalkTerrain {
     private const val WATER_OVERLAY = 6
 
     /**
+     * The colour of the water of swamps, which is a texture in the client. It is lighter than the green ground of
+     * Morytania and has nothing of the brown of its paths.
+     */
+    private const val SWAMP_WATER = 0x326e57
+
+    /**
+     * The id of the overlay that is the water of swamps.
+     */
+    private const val SWAMP_WATER_OVERLAY = 7
+
+    /**
      * The colour of lava, which is a texture in the client.
      */
     private const val LAVA = 0xc2410c
@@ -453,6 +464,7 @@ object WebWalkTerrain {
                 }
                 val colour = dim(when {
                     overlay == WATER_OVERLAY -> WATER
+                    overlay == SWAMP_WATER_OVERLAY -> SWAMP_WATER
                     floor != null && floor.isOnlyOnMaps -> floor.mapRgb
                     overlay in LAVA_OVERLAYS -> LAVA
                     floor == null || (floor.texture >= 0 && floor.rgb == 0) -> UNKNOWN_FLOOR

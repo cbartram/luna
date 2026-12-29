@@ -147,7 +147,7 @@ object DashboardMapRenderer {
             return null
         }
         val graphics = image.createGraphics()
-        WebWalkMapRenderer.drawTrees(graphics, table, plane, bounds, SCALE)
+        WebWalkMapRenderer.drawTrees(graphics, table, floors, plane, bounds, SCALE)
         WebWalkMapRenderer.drawWalls(graphics, table, plane, bounds, SCALE)
         graphics.dispose()
         return image
