@@ -50,6 +50,7 @@ internal object SlayerKit {
         SlayerTaskType.WALL_BEAST to mapOf(Equipment.HEAD to WallBeasts.HELMET),
         SlayerTaskType.FEVER_SPIDER to mapOf(Equipment.HANDS to 6720),
         SlayerTaskType.DUST_DEVIL to mapOf(Equipment.HEAD to 4164),
+        SlayerTaskType.SMOKE_DEVIL to mapOf(Equipment.HEAD to 4164),
         SlayerTaskType.KILLERWATT to mapOf(Equipment.BOOTS to 7159),
         SlayerTaskType.SKELETAL_WYVERN to mapOf(Equipment.SHIELD to 2890),
         SlayerTaskType.HARPIE_BUG_SWARM to mapOf(Equipment.SHIELD to LightSource.BUG_LANTERN.lit)

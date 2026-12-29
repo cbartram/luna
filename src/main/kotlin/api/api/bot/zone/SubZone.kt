@@ -3294,6 +3294,14 @@ enum class SubZone(
         parent = { KHARIDIAN_DESERT }, bankZone = { AL_KHARID }),
 
     /**
+     * The Smoke Devil Dungeon south of Castle Wars. Assignment trips require a worn face mask or Slayer helmet.
+     */
+    SMOKE_DEVIL_DUNGEON(
+        inside = Position(2404, 9416),
+        area = SimpleBoxArea.of(2368, 9408, 2431, 9471),
+        parent = { YANILLE }),
+
+    /**
      * The skeletal-wyvern cavern beneath the Asgarnian ice dungeon, containing eight skeletal wyverns. Trips
      * require an elemental shield and strong food.
      */

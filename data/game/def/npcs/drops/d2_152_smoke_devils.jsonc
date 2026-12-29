@@ -1,0 +1,65 @@
+/*
+  The drops of the smoke devils of the Smoke Devil Dungeon (#152), from the Old School RuneScape wiki (Smoke devil). Left
+  out, because Luna lacks them: the occult necklace, runite bolts, the crossbow string, the elite clue scroll and the
+  brimstone key.
+ */
+[
+  {
+    "old_school_ids": [498], // Smoke devil
+    "name": "Smoke devil",
+    "gem_chance": 0.03125,
+    "rare_chance": 0.03125,
+    "drops": [
+      {"id": 592, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Ashes
+      {"id": 1371, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Adamant battleaxe
+      {"id": 1213, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Rune dagger
+      {"id": 1397, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Air battlestaff
+      {"id": 2491, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Black d'hide vambraces
+      {"id": 1393, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Fire battlestaff
+      {"id": 1085, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Mithril plateskirt
+      {"id": 1163, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune full helm
+      {"id": 1113, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune chainbody
+      {"id": 2501, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Red d'hide body
+      {"id": 3140, "quantity": "1", "noted": false, "rarity": 3.0518e-05, "table": 1}, // Dragon chainbody
+      {"id": 4697, "quantity": "15", "noted": false, "rarity": 0.0859375, "table": 1}, // Smoke rune
+      {"id": 4697, "quantity": "40", "noted": false, "rarity": 0.0390625, "table": 1}, // Smoke rune
+      {"id": 554, "quantity": "37", "noted": false, "rarity": 0.03125, "table": 1}, // Fire rune
+      {"id": 556, "quantity": "37", "noted": false, "rarity": 0.03125, "table": 1}, // Air rune
+      {"id": 566, "quantity": "10", "noted": false, "rarity": 0.03125, "table": 1}, // Soul rune
+      {"id": 554, "quantity": "150", "noted": false, "rarity": 0.015625, "table": 1}, // Fire rune
+      {"id": 892, "quantity": "24", "noted": false, "rarity": 0.015625, "table": 1}, // Rune arrow
+      {"id": 995, "quantity": "750", "noted": false, "rarity": 0.09375, "table": 1}, // Coins
+      {"id": 995, "quantity": "80", "noted": false, "rarity": 0.0546875, "table": 1}, // Coins
+      {"id": 995, "quantity": "300", "noted": false, "rarity": 0.0234375, "table": 1}, // Coins
+      {"id": 385, "quantity": "1", "noted": false, "rarity": 0.046875, "table": 1}, // Shark
+      {"id": 2353, "quantity": "2", "noted": false, "rarity": 0.0234375, "table": 1}, // Steel bar
+      {"id": 1513, "quantity": "5", "noted": true, "rarity": 0.0234375, "table": 1}, // Magic logs
+      {"id": 453, "quantity": "15", "noted": true, "rarity": 0.0234375, "table": 1}, // Coal
+      {"id": 2361, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Adamantite bar
+      {"id": 1883, "quantity": "3", "noted": false, "rarity": 0.015625, "table": 1}, // Ugthanki kebab
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0351562, "table": 2}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.0263672, "table": 2}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.0197754, "table": 2}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.0153809, "table": 2}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.012085, "table": 2}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.0087891, "table": 2}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.0065918, "table": 2}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.0054932, "table": 2}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0043945, "table": 2}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.0032959, "table": 2}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.0032959, "table": 2}, // Grimy dwarf weed
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0117188, "table": 3}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.0087891, "table": 3}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.0065918, "table": 3}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.005127, "table": 3}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.0040283, "table": 3}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.0029297, "table": 3}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.0021973, "table": 3}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.0018311, "table": 3}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0014648, "table": 3}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.0010986, "table": 3}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.0010986, "table": 3}, // Grimy dwarf weed
+      {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 4} // Clue scroll (hard)
+    ]
+  }
+]

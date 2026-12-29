@@ -1,0 +1,37 @@
+/*
+  The smoke devils of the Smoke Devil Dungeon (#152), on the tiles of the Old School RuneScape wiki (Smoke devil).
+ */
+[
+  {"old_school_id": 498, "position": {"x": 2368, "y": 9442, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2370, "y": 9449, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2380, "y": 9429, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2382, "y": 9458, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2382, "y": 9465, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2383, "y": 9444, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2384, "y": 9434, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2384, "y": 9452, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2390, "y": 9459, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2391, "y": 9422, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2391, "y": 9443, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2393, "y": 9437, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2395, "y": 9450, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2396, "y": 9430, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2398, "y": 9442, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2399, "y": 9459, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2401, "y": 9421, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2402, "y": 9448, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2404, "y": 9454, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2405, "y": 9438, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2406, "y": 9433, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2409, "y": 9461, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2410, "y": 9452, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2412, "y": 9421, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2412, "y": 9427, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2413, "y": 9433, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2413, "y": 9444, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2417, "y": 9455, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2419, "y": 9424, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2419, "y": 9435, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2421, "y": 9460, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 498, "position": {"x": 2422, "y": 9448, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}}
+]

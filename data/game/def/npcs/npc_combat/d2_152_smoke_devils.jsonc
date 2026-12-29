@@ -1,0 +1,28 @@
+/*
+  The smoke devils of the Smoke Devil Dungeon (#152), with the levels, the defence bonuses, the maximum hit, the attack
+  speed and the respawn time of the Old School RuneScape wiki (Smoke devil) and their own animations. They attack from a
+  distance, see smokeDevil.kts, and do not attack on their own.
+ */
+[
+  {
+    "old_school_id": 498, // Smoke devil
+    "movement": {"max_range": 8, "attack_range": 7, "retreat_hitpoints": -1},
+    "respawn_ticks": 7,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": true,
+    "hitpoints": 185,
+    "maximum_hit": 20,
+    "attack_speed": 4,
+    "attack_animation": 3847,
+    "defence_animation": 3848,
+    "death_animation": 3849,
+    "attack_sound": 859,
+    "death_sound": 861,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [140, 130, 275, 195, 1],
+    "bonuses": [0, 0, 0, 600, 44, 0]
+  }
+]

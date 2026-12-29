@@ -61,10 +61,6 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     WARRIORS_GUILD_DOWN(ladder = Position(2833, 3542), destination = Position(2906, 9968)),
     WARRIORS_GUILD_UP(ladder = Position(2906, 9968), destination = Position(2833, 3542)),
 
-    // Observatory dungeon.
-    OBSERVATORY_DUNGEON_UP(ladder = Position(2420, 9460), destination = Position(2458, 3185)),
-    OBSERVATORY_DOME_UP(ladder = Position(2423, 9439), destination = Position(2439, 3164)),
-
     // Entrana dungeon (one way, the way out is a portal).
     ENTRANA_DUNGEON(ladder = Position(2820, 3374), destination = Position(2822, 9774)),
 
