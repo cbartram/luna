@@ -269,6 +269,9 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(3456, 9472, 3519, 9535, 0),
         Area.of(3456, 9472, 3519, 9535, 2),
 
+        // Kalphite Cave
+        Area.of(3264, 9472, 3343, 9551, 0),
+
         // Burgh de Rott general store
         Area.of(3512, 3232, 3519, 3247, 0),
         Area.of(3512, 3232, 3519, 3247, 2),

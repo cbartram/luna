@@ -62,6 +62,8 @@ object TaskOnlyAreas {
         // Upper area of the skeletal wyverns in the Asgarnian Ice Dungeon, which goes round the lower cave
         Place("Pieve", SimpleBoxArea.of(3038, 9557, 3093, 9599, 0), SKELETAL_WYVERN),
         Place("Pieve", SimpleBoxArea.of(3067, 9550, 3093, 9556, 0), SKELETAL_WYVERN),
+        // Kalphite Cave, with the larvae in its middle
+        Place("Buggie", SimpleBoxArea.of(3264, 9472, 3343, 9551), KALPHITE, alsoOnTask = setOf(1161)),
     )
 
     /**
