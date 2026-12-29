@@ -65,3 +65,7 @@
 
 # Slayer of cave horrors
 8923  # Witchwood icon
+
+# The boots of the Stronghold of Security
+9005  # Fancy boots
+9006  # Fighting boots
