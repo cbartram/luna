@@ -59,6 +59,9 @@ object TaskOnlyAreas {
         Place("Eve", SimpleBoxArea.of(2881, 9792, 2979, 9855, 1), BLUE_DRAGON),
         // Smoke Devil Dungeon
         Place("Breive", SimpleBoxArea.of(2304, 9408, 2431, 9471), SMOKE_DEVIL),
+        // Upper area of the skeletal wyverns in the Asgarnian Ice Dungeon, which goes round the lower cave
+        Place("Pieve", SimpleBoxArea.of(3038, 9557, 3093, 9599, 0), SKELETAL_WYVERN),
+        Place("Pieve", SimpleBoxArea.of(3067, 9550, 3093, 9556, 0), SKELETAL_WYVERN),
     )
 
     /**

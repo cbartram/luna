@@ -243,8 +243,15 @@ class KnightsSwordBotScript(bot: Bot, private val data: Data = Data()) : QuestBo
 
     private suspend fun crossCave(entering: Boolean): Boolean {
         val tile = if (entering) caveEntrance else caveExit
-        val id = if (entering) Trapdoor.PORT_SARIM.open else 1755
-        val passage = bot.world.locator.findObjectsOnTile(tile) { it.id == id }.firstOrNull() ?: return false
+        // The exit ladder stands on a bridged tile, which stores it a plane above the floor.
+        val passage = if (entering) {
+            bot.world.locator.findObjectsOnTile(tile) { it.id == Trapdoor.PORT_SARIM.open }.firstOrNull()
+        } else {
+            (0..1).firstNotNullOfOrNull { plane ->
+                bot.world.locator.findObjectsOnTile(Position(tile.x, tile.y, plane)) { it.def().name == "Ladder" }
+                    .firstOrNull()
+            }
+        } ?: return false
         return handler.interactions.approach(passage, timeout = 60.seconds, allowOutOfView = true, canContinue = ::live) &&
             bot.output.sendObjectInteraction(1, passage) && waitFor(10.seconds) { inCave() == entering && !bot.isLocked }
     }

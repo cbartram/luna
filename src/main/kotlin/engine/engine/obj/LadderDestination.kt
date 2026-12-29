@@ -41,9 +41,17 @@ object LadderDestination {
                                          destination.z - ladder.position.z)
             return if (canLand(destination)) destination else land(destination, target, up, special = true)
         }
-        if (world.collisionManager.isLoweredOnto(ladder, from.z)) {
+        val lowered = world.collisionManager.isLoweredOnto(ladder, from.z)
+        if (lowered) {
             val ends = bridgedEnds(ladder, from.z)
             if (ends.isNotEmpty()) return landBridged(ladder, from, ends, if (up) 1 else -1)
+        }
+        // A ladder out of a dungeon can lie on a bridged tile, stored a floor above the ground floor it is used on.
+        if (lowered && up && LadderType.forObject(ladder, from.z) == LadderType.OUT_OF_CELLAR) {
+            val surface = LadderType.OUT_OF_CELLAR
+            val target = surface.move(from, up) ?: return null
+            val above = surface.move(Position(ladder.position.x, ladder.position.y, from.z), up) ?: return null
+            return land(above, target, up)
         }
         val type = LadderType.forObject(ladder)
         val destination = type.move(start, up) ?: return null

@@ -298,7 +298,7 @@
   {"id": 11, "name": "Spooky 2", "button": 11482, "regions": [[13718, -1], [13974, -1]], "unlock": [7, 26]},
   {"id": 129, "name": "Spooky Jungle", "button": 4401, "regions": [[11053, -1], [10055, -1], [11668, -1]], "unlock": [4, 19]},
   {"id": 241, "name": "Stagnant", "button": 8141, "regions": [[13876, -1], [8014, -1], [8782, -1], [9038, -1], [9294, -1], [14388, -1]], "unlock": [7, 1]},
-  {"id": 108, "name": "Starlight", "button": 4402, "regions": [[11925, -1], [12180, -1], [12181, -1]], "unlock": [4, 20]},
+  {"id": 108, "name": "Starlight", "button": 4402, "regions": [[11669, -1], [11925, -1], [12180, -1], [12181, -1]], "unlock": [4, 20]},
   {"id": 151, "name": "Start", "button": 4434, "regions": [[12339, -1]], "unlock": [4, 21]},
   {"id": 111, "name": "Still Night", "button": 4403, "regions": [[13108, -1]], "unlock": [4, 22]},
   {"id": 319, "name": "Stillness", "button": 11906, "regions": [[13977, -1]], "unlock": [8, 26]},

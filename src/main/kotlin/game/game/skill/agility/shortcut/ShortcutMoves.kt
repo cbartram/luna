@@ -190,6 +190,13 @@ internal object ShortcutMoves {
         AgilityStep(to, 2, animation = EXIT_HOLE, jump = true)), null, valid = { active(plr) })
 
     /**
+     * Crawls into a tunnel too long to walk on screen and out of its far end on [to].
+     */
+    fun throughTunnel(plr: Player, from: Position, to: Position) = AgilityAction(plr, listOf(
+        AgilityStep(from, 2, walkingAnimation = TUNNEL_WALK, animation = ENTER_HOLE, jump = true),
+        AgilityStep(to, 2, animation = EXIT_HOLE, jump = true)), null, valid = { active(plr) })
+
+    /**
      * Crawls through a tunnel onto [to]. A player below [level] is hurt for up to [maxDamage] on the way out.
      */
     fun grazingTunnel(plr: Player, from: Position, to: Position, level: Int, maxDamage: Int) =

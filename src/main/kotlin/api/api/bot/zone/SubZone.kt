@@ -3308,7 +3308,7 @@ enum class SubZone(
      */
     ASGARNIAN_WYVERNS(
         inside = Position(3046, 9547),
-        area = SimpleBoxArea.of(3020, 9534, 3073, 9561),
+        area = SimpleBoxArea.of(3020, 9534, 3066, 9558),
         parent = { PORT_SARIM }, bankZone = { DRAYNOR }),
 
     /**

@@ -91,6 +91,10 @@ enum class Entrance(val id: Int,
     WYVERN_CAVE_IN(id = 10596, landing = row(9555)),
     WYVERN_CAVE_OUT(id = 10595, landing = row(9562)),
 
+    // The icy steps between the skeletal wyverns of the Asgarnian Ice Dungeon and their upper area.
+    ICE_DUNGEON_STEPS(id = ImportedObjects.number(8729), landing = acrossNorth(9555, 9557), delay = 1,
+                      animation = 828),
+
     // Waterbirth Island Dungeon, and the cave back down from Askeladden's hill.
     WATERBIRTH_DUNGEON_IN(id = 8929, landing = tile(2442, 10146)),
     WATERBIRTH_HILL_CAVE(id = 8930, landing = tile(2545, 10143)),

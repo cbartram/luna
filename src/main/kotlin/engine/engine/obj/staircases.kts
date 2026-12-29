@@ -1,6 +1,7 @@
 package engine.obj
 
 import api.predef.*
+import game.obj.crossings.ImportedObjects
 import game.content.elementalWorkshop.ElementalWorkshop
 import io.luna.game.event.impl.ObjectClickEvent
 import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
@@ -103,6 +104,8 @@ on(ServerLaunchEvent::class) {
         if (def.id() in setOf(4415, 4417, 4418, 4419, 4420)) continue
         // Barrows' four tunnel ladders return to the run's chosen crypt, not a fixed upstairs tile.
         if (def.id() in 6709..6712) continue
+        // The icy steps of the Asgarnian Ice Dungeon are an Entrance.
+        if (def.id() == ImportedObjects.number(8729)) continue
         if (def.name !in StairDestination.NAMES) {
             continue
         }
