@@ -442,7 +442,17 @@ enum class Entrance(val id: Int,
     // The ladder between the upper floor of the Troll Stronghold and the roof garden.
     // TODO Once My Arm's Big Adventure is added, only players who have started it can use this ladder.
     TROLL_LADDER_UP(id = ImportedObjects.number(18834), landing = tile(2831, 3676), animation = 828, delay = 1),
-    TROLL_LADDER_DOWN(id = ImportedObjects.number(18833), landing = tile(2831, 10076, 2), animation = 827, delay = 1);
+    TROLL_LADDER_DOWN(id = ImportedObjects.number(18833), landing = tile(2831, 10076, 2), animation = 827, delay = 1),
+
+    // The cave of the ice trolls. The western mouth is the way in, and the openings in the north lead out to the north
+    // eastern mouth.
+    // TODO Once The Fremennik Isles is added, the north eastern mouth is the way in until the quest is done.
+    ICE_TROLL_CAVE_IN(id = ImportedObjects.number(21585), landing = tile(2420, 10279, 1), delay = 1),
+    ICE_TROLL_CAVE_LADDER(id = ImportedObjects.number(21592), landing = tile(2319, 3892), animation = 828, delay = 1),
+    ICE_TROLL_CAVE_EXIT(id = ImportedObjects.number(21560), landing = tile(2401, 3888), delay = 1),
+    ICE_TROLL_CAVE_WEST_OPENING(id = ImportedObjects.number(21597), landing = tile(2401, 3888), delay = 1),
+    ICE_TROLL_CAVE_OPENING(id = ImportedObjects.number(21598), landing = tile(2401, 3888), delay = 1),
+    ICE_TROLL_CAVE_EAST_OPENING(id = ImportedObjects.number(21599), landing = tile(2401, 3888), delay = 1);
 
     companion object {
 

@@ -68,7 +68,13 @@ internal enum class AreaStrength(private val combatLevel: Int, private vararg va
     /**
      * Slepe, where Vyrewatch of level 105 attack nearly everybody.
      */
-    SLEPE(100, box(3712, 3264, 3775, 3400));
+    SLEPE(100, box(3712, 3264, 3775, 3400)),
+
+    /**
+     * The islands between Neitiznot and Jatizso with the mine and the cave, where ice trolls of level 74 to 102 attack
+     * everybody.
+     */
+    ICE_TROLL_ISLANDS(100, box(2304, 3824, 2431, 3903), box(2368, 10176, 2431, 10303));
 
     private operator fun contains(position: Position) = areas.any { it.contains(position) }
 

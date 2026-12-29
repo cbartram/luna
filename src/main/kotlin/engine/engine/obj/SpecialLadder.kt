@@ -182,7 +182,21 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
 
     // Slepe, up from the cellar west of the church and from the laboratory of the sanctuary into Crombwick Manor.
     SLEPE_CELLAR_UP(ladder = Position(3733, 9683, 1), destination = Position(3720, 3307)),
-    CROMBWICK_MANOR_UP(ladder = Position(3726, 9756, 1), destination = Position(3725, 3356));
+    CROMBWICK_MANOR_UP(ladder = Position(3726, 9756, 1), destination = Position(3725, 3356)),
+
+    // The watchtowers of Neitiznot and Jatizso, whose ladders reach past the floor between.
+    NEITIZNOT_WATCHTOWER_UP(ladder = Position(2363, 3799), destination = Position(2363, 3799, 2)),
+    NEITIZNOT_WATCHTOWER_DOWN(ladder = Position(2363, 3799, 2), destination = Position(2363, 3799)),
+    JATIZSO_WATCHTOWER_UP(ladder = Position(2373, 3800), destination = Position(2373, 3800, 2)),
+    JATIZSO_WATCHTOWER_DOWN(ladder = Position(2373, 3800, 2), destination = Position(2373, 3800)),
+    JATIZSO_SOUTH_WEST_TOWER_UP(ladder = Position(2388, 3793), destination = Position(2388, 3793, 2)),
+    JATIZSO_SOUTH_WEST_TOWER_DOWN(ladder = Position(2388, 3793, 2), destination = Position(2388, 3793)),
+    JATIZSO_WEST_TOWER_UP(ladder = Position(2388, 3804), destination = Position(2388, 3804, 2)),
+    JATIZSO_WEST_TOWER_DOWN(ladder = Position(2388, 3804, 2), destination = Position(2388, 3804)),
+    JATIZSO_NORTH_WEST_TOWER_UP(ladder = Position(2410, 3823), destination = Position(2410, 3823, 2)),
+    JATIZSO_NORTH_WEST_TOWER_DOWN(ladder = Position(2410, 3823, 2), destination = Position(2410, 3823)),
+    JATIZSO_NORTH_EAST_TOWER_UP(ladder = Position(2421, 3823), destination = Position(2421, 3823, 2)),
+    JATIZSO_NORTH_EAST_TOWER_DOWN(ladder = Position(2421, 3823, 2), destination = Position(2421, 3823));
 
     companion object {
 

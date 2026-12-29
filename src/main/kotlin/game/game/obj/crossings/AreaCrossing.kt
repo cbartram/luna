@@ -168,7 +168,21 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                       move = CrossingMove.CRAWL),
     WEISS_FENCE(setOf(33219), listOf(Lane(Position(2890, 3949), Position(2890, 3948))), move = CrossingMove.SQUEEZE),
     WEISS_LITTLE_BOULDER(setOf(33312), listOf(Lane(Position(2850, 3936), Position(2852, 3936))),
-                         move = CrossingMove.ROCKS);
+                         move = CrossingMove.ROCKS),
+
+    // The rope bridges from Neitiznot to the snowy strip north of it, and from there to the islands of the ice trolls.
+    NEITIZNOT_WEST_BRIDGE(setOf(21306, 21307), listOf(Lane(Position(2317, 3823), Position(2317, 3832)))),
+    NEITIZNOT_EAST_BRIDGE(setOf(21308, 21309), listOf(Lane(Position(2343, 3820), Position(2343, 3829)))),
+    ICE_TROLL_WEST_BRIDGE(setOf(21310, 21311), listOf(Lane(Position(2314, 3839), Position(2314, 3848)))),
+    ICE_TROLL_EAST_BRIDGE(setOf(21312, 21313), listOf(Lane(Position(2355, 3839), Position(2355, 3848)))),
+
+    // The frayed rope bridge to the island with the runite rock. Its ends are solid, so nobody walks past the rule.
+    RUNITE_BRIDGE(setOf(21314, 21315), listOf(Lane(Position(2378, 3839), Position(2378, 3848))),
+                  CrossingRule.agilityToEnter(40)),
+
+    // The rope bridges in the cave of the ice trolls.
+    ICE_TROLL_CAVE_EAST_BRIDGE(setOf(21318, 21319), listOf(Lane(Position(2398, 10258, 1), Position(2393, 10258, 1)))),
+    ICE_TROLL_CAVE_WEST_BRIDGE(setOf(21316, 21317), listOf(Lane(Position(2385, 10264, 1), Position(2385, 10259, 1))));
 
     /**
      * A way through, with the tiles a player stands on before and after.

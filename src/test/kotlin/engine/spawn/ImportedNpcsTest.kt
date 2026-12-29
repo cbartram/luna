@@ -106,7 +106,7 @@ class ImportedNpcsTest {
             assertEquals(name, definition.name, line)
             assertTrue("Enchant" !in definition.actions, line)
             // Only bankers collect from the Grand Exchange, and only in a cache that has its options.
-            assertTrue("Collect" !in definition.actions || name == "Banker" || name == "Yusuf", line)
+            assertTrue("Collect" !in definition.actions || name in setOf("Banker", "Yusuf", "Magnus Gram"), line)
         }
     }
 

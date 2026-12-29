@@ -52,7 +52,7 @@ object NativeVoyageCrossing : CrossingHandler {
                         val options = bot.overlays.getOverlay(OptionDialogue::class.java)
                         if (options != null) {
                             if (continuedPage == null || ownedQueue == null || bot.dialogues !== ownedQueue ||
-                                options.options != listOf(NativeVoyages.AGREE, NativeVoyages.DECLINE)) {
+                                !offersVoyage(options)) {
                                 return@withTimeoutOrNull false
                             }
                             ownedPage = options
@@ -85,7 +85,7 @@ object NativeVoyageCrossing : CrossingHandler {
                 val current = bot.overlays.getOverlay(DialogueInterface::class.java)
                 val sameQueue = ownedQueue != null && bot.dialogues === ownedQueue
                 val ownOptions = current is OptionDialogue &&
-                    current.options == listOf(NativeVoyages.AGREE, NativeVoyages.DECLINE)
+                    offersVoyage(current)
                 if (current != null && (current === ownedPage || sameQueue && ownOptions)) {
                     // Clear synchronously: an already queued Agree must not outlive a failed/cancelled leg.
                     bot.overlays.closeWindows()
@@ -94,4 +94,11 @@ object NativeVoyageCrossing : CrossingHandler {
         }
         return if (arrived) null else "the native voyage did not finish at ${route.destination}"
     }
+
+    /**
+     * Whether [dialogue] asks the crew's question. Its first answer agrees, and a crew that also sails elsewhere has more
+     * answers than the two of the others.
+     */
+    private fun offersVoyage(dialogue: OptionDialogue): Boolean =
+        dialogue.options.first() == NativeVoyages.AGREE && NativeVoyages.DECLINE in dialogue.options
 }

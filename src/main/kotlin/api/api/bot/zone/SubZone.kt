@@ -986,6 +986,14 @@ enum class SubZone(
         parent = { RELLEKKA }),
 
     /**
+     * The yaks west of the town of Neitiznot, reached by the boat of Maria Gunnars from Rellekka.
+     */
+    NEITIZNOT_YAKS(
+        inside = Position(2321, 3795),
+        area = SimpleBoxArea.of(2313, 3785, 2329, 3800),
+        parent = { FREMENNIK_ISLES }),
+
+    /**
      * The walled mine south of the Rellekka rock crabs, entered through the gate at (2681, 3697). Intended for
      * low -> mid level miners.
      * - 4 clay rocks

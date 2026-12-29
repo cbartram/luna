@@ -1,0 +1,241 @@
+// The people, yaks and ice trolls of Neitiznot and Jatizso (#187), at the positions of the Old School NPC list of
+// mejrs/data_osrs. Those of an event, of Sailing and of the quest are left out. Magnus Gram stands behind the counter,
+// because bots look for a banker on his tile.
+[
+  // Maria Gunnars
+  {"old_school_id": 1883, "position": {"x": 2644, "y": 3710, "z": 0}, "default_direction": "EAST"},
+  // Mord Gunnars
+  {"old_school_id": 1900, "position": {"x": 2644, "y": 3709, "z": 0}, "default_direction": "EAST"},
+  // Ice troll runt
+  {"old_school_id": 1874, "position": {"x": 2325, "y": 3836, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1874, "position": {"x": 2329, "y": 3828, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1874, "position": {"x": 2336, "y": 3835, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1874, "position": {"x": 2387, "y": 3869, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1874, "position": {"x": 2396, "y": 3856, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Ice troll male
+  {"old_school_id": 1875, "position": {"x": 2400, "y": 3857, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1875, "position": {"x": 2418, "y": 3866, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Ice troll female
+  {"old_school_id": 1876, "position": {"x": 2408, "y": 3859, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Mawnis Burowgar
+  {"old_school_id": 1879, "position": {"x": 2335, "y": 3799, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Fridleif Shieldson
+  {"old_school_id": 1880, "position": {"x": 2334, "y": 3800, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Thakkrad Sigmundson
+  {"old_school_id": 1881, "position": {"x": 2334, "y": 3798, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Maria Gunnars
+  {"old_school_id": 1882, "position": {"x": 2311, "y": 3781, "z": 0}, "default_direction": "NORTH"},
+  // Jofridr Mordstatter
+  {"old_school_id": 1884, "position": {"x": 2335, "y": 3806, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Morten Holdstrom
+  {"old_school_id": 1885, "position": {"x": 2332, "y": 3803, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Gunnar Holdstrom
+  {"old_school_id": 1886, "position": {"x": 2325, "y": 3794, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Anne Isaakson
+  {"old_school_id": 1887, "position": {"x": 2320, "y": 3798, "z": 0}, "wander": {"radius": 6, "frequency": "NORMAL"}},
+  // Lisse Isaakson
+  {"old_school_id": 1888, "position": {"x": 2350, "y": 3802, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Honour guard
+  {"old_school_id": 1889, "position": {"x": 2330, "y": 3803, "z": 0}, "default_direction": "WEST"},
+  {"old_school_id": 1889, "position": {"x": 2330, "y": 3806, "z": 0}, "default_direction": "WEST"},
+  {"old_school_id": 1890, "position": {"x": 2316, "y": 3815, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 1890, "position": {"x": 2325, "y": 3813, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 1890, "position": {"x": 2340, "y": 3819, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 1891, "position": {"x": 2316, "y": 3833, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 1891, "position": {"x": 2318, "y": 3833, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 1891, "position": {"x": 2320, "y": 3834, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 1891, "position": {"x": 2330, "y": 3799, "z": 1}, "default_direction": "NORTH"},
+  {"old_school_id": 1891, "position": {"x": 2335, "y": 3811, "z": 1}, "default_direction": "NORTH"},
+  // Kjedelig Uppsen
+  {"old_school_id": 1893, "position": {"x": 2338, "y": 3798, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Trogen Konungarde
+  {"old_school_id": 1894, "position": {"x": 2338, "y": 3800, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Slug Hemligssen
+  {"old_school_id": 1895, "position": {"x": 2336, "y": 3811, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // King Gjuki Sorvott IV
+  {"old_school_id": 1897, "position": {"x": 2407, "y": 3802, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // HRH Hrafn
+  {"old_school_id": 1898, "position": {"x": 2408, "y": 3802, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Thorkel Silkbeard
+  {"old_school_id": 1899, "position": {"x": 2409, "y": 3804, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Mord Gunnars
+  {"old_school_id": 1940, "position": {"x": 2421, "y": 3781, "z": 0}, "default_direction": "WEST"},
+  // Hring Hring
+  {"old_school_id": 1941, "position": {"x": 2398, "y": 3798, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Flosi Dalksson
+  {"old_school_id": 1942, "position": {"x": 2418, "y": 3813, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Raum Urda-Stein
+  {"old_school_id": 1943, "position": {"x": 2396, "y": 3798, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skuli Myrka
+  {"old_school_id": 1944, "position": {"x": 2394, "y": 3805, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Keepa Kettilon
+  {"old_school_id": 1945, "position": {"x": 2417, "y": 3817, "z": 0}, "wander": {"radius": 1, "frequency": "NORMAL"}},
+  // Guard
+  {"old_school_id": 1947, "position": {"x": 2372, "y": 3801, "z": 2}, "default_direction": "WEST"},
+  {"old_school_id": 1948, "position": {"x": 2364, "y": 3800, "z": 2}, "default_direction": "EAST"},
+  {"old_school_id": 1949, "position": {"x": 2408, "y": 3806, "z": 0}, "default_direction": "SOUTH"},
+  {"old_school_id": 1950, "position": {"x": 2387, "y": 3797, "z": 0}, "default_direction": "WEST"},
+  {"old_school_id": 1950, "position": {"x": 2387, "y": 3800, "z": 0}, "default_direction": "WEST"},
+  {"old_school_id": 1950, "position": {"x": 2411, "y": 3795, "z": 0}, "default_direction": "SOUTH"},
+  {"old_school_id": 1950, "position": {"x": 2414, "y": 3795, "z": 0}, "default_direction": "SOUTH"},
+  {"old_school_id": 1950, "position": {"x": 2414, "y": 3824, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 1950, "position": {"x": 2417, "y": 3824, "z": 0}, "default_direction": "NORTH"},
+  // Freygerd
+  {"old_school_id": 1951, "position": {"x": 2390, "y": 3801, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Lensa
+  {"old_school_id": 1952, "position": {"x": 2412, "y": 3808, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Vanligga Gastfrihet
+  {"old_school_id": 1990, "position": {"x": 2404, "y": 3813, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Sassilik
+  {"old_school_id": 1991, "position": {"x": 2402, "y": 3802, "z": 0}, "wander": {"radius": 6, "frequency": "NORMAL"}},
+  // Miner
+  {"old_school_id": 1993, "position": {"x": 2392, "y": 3800, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1993, "position": {"x": 2409, "y": 3820, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1993, "position": {"x": 2412, "y": 3801, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Eric
+  {"old_school_id": 1997, "position": {"x": 2403, "y": 3809, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Gruva Patrull
+  {"old_school_id": 1998, "position": {"x": 2398, "y": 3814, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Brendt
+  {"old_school_id": 1999, "position": {"x": 2408, "y": 3815, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Grundt
+  {"old_school_id": 2000, "position": {"x": 2406, "y": 3816, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Yak
+  {"old_school_id": 5816, "position": {"x": 2318, "y": 3794, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5816, "position": {"x": 2321, "y": 3793, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5816, "position": {"x": 2321, "y": 3797, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5816, "position": {"x": 2322, "y": 3789, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5816, "position": {"x": 2325, "y": 3791, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5816, "position": {"x": 2325, "y": 3796, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Fishing spot
+  {"id": 333, "position": {"x": 2401, "y": 3781, "z": 0}},
+  {"id": 333, "position": {"x": 2414, "y": 3780, "z": 0}},
+  {"id": 333, "position": {"x": 2414, "y": 3783, "z": 0}},
+  {"id": 333, "position": {"x": 2419, "y": 3789, "z": 0}},
+  {"id": 333, "position": {"x": 2424, "y": 3782, "z": 0}},
+  {"id": 334, "position": {"x": 2403, "y": 3778, "z": 0}},
+  {"id": 334, "position": {"x": 2409, "y": 3780, "z": 0}},
+  {"id": 334, "position": {"x": 2409, "y": 3783, "z": 0}},
+  {"id": 334, "position": {"x": 2419, "y": 3783, "z": 0}},
+  {"id": 334, "position": {"x": 2422, "y": 3789, "z": 0}},
+  // Ice troll runt
+  {"old_school_id": 5828, "position": {"x": 2321, "y": 3891, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2325, "y": 3862, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2329, "y": 3832, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2340, "y": 3892, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2341, "y": 3862, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2354, "y": 3863, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2356, "y": 3831, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2362, "y": 3892, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2365, "y": 3832, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2370, "y": 3833, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2374, "y": 3888, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2377, "y": 3894, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2394, "y": 3862, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2406, "y": 3865, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Ice troll male
+  {"old_school_id": 5829, "position": {"x": 2320, "y": 3889, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2324, "y": 3860, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2343, "y": 3861, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2344, "y": 3893, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2351, "y": 3865, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2359, "y": 3892, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2362, "y": 3834, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2376, "y": 3892, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2394, "y": 3866, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2398, "y": 3853, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2408, "y": 3863, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Ice troll female
+  {"old_school_id": 5830, "position": {"x": 2318, "y": 3891, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2321, "y": 3894, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2327, "y": 3858, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2342, "y": 3894, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2343, "y": 3890, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2346, "y": 3863, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2355, "y": 3865, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2361, "y": 3894, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2362, "y": 3890, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2364, "y": 3829, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2372, "y": 3833, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2374, "y": 3895, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2377, "y": 3890, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2403, "y": 3856, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Ice troll grunt
+  {"old_school_id": 5831, "position": {"x": 2323, "y": 3892, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5831, "position": {"x": 2341, "y": 3890, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5831, "position": {"x": 2364, "y": 3891, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5831, "position": {"x": 2379, "y": 3893, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Magnus Gram
+  {"old_school_id": 6512, "position": {"x": 2416, "y": 3799, "z": 0}, "default_direction": "WEST"},
+  // Guard
+  {"old_school_id": 7437, "position": {"x": 2406, "y": 3850, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 7437, "position": {"x": 2408, "y": 3852, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 7437, "position": {"x": 2410, "y": 3854, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 7438, "position": {"x": 2407, "y": 3851, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 7438, "position": {"x": 2409, "y": 3853, "z": 0}, "default_direction": "NORTH"},
+  {"old_school_id": 7438, "position": {"x": 2411, "y": 3855, "z": 0}, "default_direction": "NORTH"},
+  // Ice troll runt
+  {"old_school_id": 1874, "position": {"x": 2404, "y": 10215, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Honour guard
+  {"old_school_id": 1892, "position": {"x": 2389, "y": 10290, "z": 1}, "default_direction": "SOUTH"},
+  {"old_school_id": 1892, "position": {"x": 2391, "y": 10290, "z": 1}, "default_direction": "SOUTH"},
+  {"old_school_id": 1892, "position": {"x": 2393, "y": 10290, "z": 1}, "default_direction": "SOUTH"},
+  {"old_school_id": 1892, "position": {"x": 2395, "y": 10290, "z": 1}, "default_direction": "SOUTH"},
+  {"old_school_id": 1892, "position": {"x": 2396, "y": 10295, "z": 1}, "default_direction": "SOUTH"},
+  {"old_school_id": 1892, "position": {"x": 2397, "y": 10289, "z": 1}, "default_direction": "SOUTH"},
+  // Miner
+  {"old_school_id": 1992, "position": {"x": 2376, "y": 10198, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1992, "position": {"x": 2386, "y": 10185, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1992, "position": {"x": 2386, "y": 10197, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1992, "position": {"x": 2389, "y": 10209, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1992, "position": {"x": 2401, "y": 10189, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1992, "position": {"x": 2407, "y": 10214, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1992, "position": {"x": 2411, "y": 10192, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 1992, "position": {"x": 2420, "y": 10199, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Frenzied ice troll runt
+  {"old_school_id": 5823, "position": {"x": 2390, "y": 10286, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5823, "position": {"x": 2393, "y": 10286, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5823, "position": {"x": 2396, "y": 10286, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Frenzied ice troll male
+  {"old_school_id": 5824, "position": {"x": 2376, "y": 10280, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5824, "position": {"x": 2378, "y": 10271, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5824, "position": {"x": 2386, "y": 10268, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5824, "position": {"x": 2397, "y": 10271, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5824, "position": {"x": 2401, "y": 10285, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Frenzied ice troll female
+  {"old_school_id": 5825, "position": {"x": 2381, "y": 10285, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5825, "position": {"x": 2382, "y": 10275, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5825, "position": {"x": 2388, "y": 10272, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5825, "position": {"x": 2388, "y": 10283, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5825, "position": {"x": 2393, "y": 10280, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5825, "position": {"x": 2398, "y": 10278, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5825, "position": {"x": 2420, "y": 10274, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Frenzied ice troll grunt
+  {"old_school_id": 5826, "position": {"x": 2383, "y": 10281, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5826, "position": {"x": 2388, "y": 10277, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5826, "position": {"x": 2394, "y": 10274, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Bork Sigmundson
+  {"old_school_id": 5827, "position": {"x": 2397, "y": 10294, "z": 1}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  // Ice troll runt
+  {"old_school_id": 5828, "position": {"x": 2378, "y": 10216, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2402, "y": 10225, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2406, "y": 10259, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2408, "y": 10227, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2414, "y": 10257, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5828, "position": {"x": 2420, "y": 10215, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Ice troll male
+  {"old_school_id": 5829, "position": {"x": 2401, "y": 10220, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2411, "y": 10220, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2415, "y": 10284, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5829, "position": {"x": 2421, "y": 10266, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Ice troll female
+  {"old_school_id": 5830, "position": {"x": 2401, "y": 10217, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2403, "y": 10223, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2409, "y": 10223, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2416, "y": 10272, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5830, "position": {"x": 2419, "y": 10282, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Ice troll grunt
+  {"old_school_id": 5831, "position": {"x": 2413, "y": 10265, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5831, "position": {"x": 2414, "y": 10277, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5831, "position": {"x": 2420, "y": 10270, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}}
+]

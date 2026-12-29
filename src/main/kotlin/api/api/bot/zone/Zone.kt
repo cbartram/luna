@@ -435,7 +435,17 @@ enum class Zone(val price: Int,
     RELLEKKA(price = 5000,
              anchor = Position(2666, 3657),
              regions = setOf(10297, 10553, 10554, 10810, 10809, 10296, 10552, 10808, 10811),
-             bankAnchors = SEERS_VILLAGE.bankAnchors);
+             bankAnchors = SEERS_VILLAGE.bankAnchors),
+
+    /**
+     * Neitiznot and Jatizso with the ice troll islands between them, the mine and the cave of the ice trolls. The anchors
+     * are the bank chests of Neitiznot and Magnus Gram, the banker of Jatizso.
+     */
+    FREMENNIK_ISLES(price = 5000,
+                    anchor = Position(2322, 3802),
+                    regions = setOf(9275, 9276, 9531, 9532, 9631, 9632),
+                    bankAnchors = listOf(Position(2334, 3808), Position(2335, 3808), Position(2338, 3808),
+                                         Position(2339, 3808), Position(2416, 3799)));
 
     companion object {
 
