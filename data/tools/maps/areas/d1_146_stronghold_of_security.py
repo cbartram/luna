@@ -19,4 +19,4 @@ SCRIPTED = {
 }
 
 # The ropes and ladders that reach up into the floors above, where nobody walks.
-LEFT_OUT_OBJECT_OPTIONS = {20783, 19002, 23704, 23920}
+SCENERY = {20783, 19002, 23704, 23920}
