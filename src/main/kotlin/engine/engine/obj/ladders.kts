@@ -35,7 +35,7 @@ val MINING_GUILD_LADDER = 2113
 val AGILITY_COURSE_LADDERS = setOf(Position(2532, 3545), Position(2532, 3545, 1))
 
 /**
- * The ladders of the Stronghold of Security, where its cache is installed.
+ * The ladders of the Stronghold of Security, by their numbers in the installed cache.
  */
 val STRONGHOLD_LADDERS = listOf(20784, 20785, 19003, 19004).map { ImportedObjects.number(it) }.toSet()
 
