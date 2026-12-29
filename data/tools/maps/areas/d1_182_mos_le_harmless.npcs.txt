@@ -1,0 +1,18 @@
+# The NPCs of the jungle and the cave of Mos Le'Harmless (#182). The cave horrors also play their kick and their
+# scream. The monkeys lose "Talk-to".
+1037 275 276 278  # Snake
+1038 220 221 223 without=1  # Monkey
+1039 4915 4916 4917  # Albino bat
+1040  # Crab
+1041 2397 2399 2398  # Giant mosquito
+1042 4234 4232 4233  # Jungle horror
+1043 4234 4232 4233  # Jungle horror
+1044 4234 4232 4233  # Jungle horror
+1045 4234 4232 4233  # Jungle horror
+1046 4234 4232 4233  # Jungle horror
+1047 4234 4232 4233 4235 4237  # Cave horror
+1048 4234 4232 4233 4235 4237  # Cave horror
+1049 4234 4232 4233 4235 4237  # Cave horror
+1050 4234 4232 4233 4235 4237  # Cave horror
+1051 4234 4232 4233 4235 4237  # Cave horror
+1052  # Cavey Davey

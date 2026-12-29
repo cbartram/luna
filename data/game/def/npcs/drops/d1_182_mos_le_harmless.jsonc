@@ -1,0 +1,122 @@
+/*
+  The drops of the jungle and the cave of Mos Le'Harmless (#182), from the Old School RuneScape wiki. Luna has no snape
+  grass or potato cactus seeds, no ensouled heads, no long or curved bones and no giant bat wing.
+ */
+[
+  {
+    "old_school_ids": [1047, 1048, 1049, 1050, 1051], // Cave horror
+    "name": "Cave horror",
+    "gem_chance": 0.0390625,
+    "drops": [
+      {"id": 532, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Big bones
+      {"id": 1355, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 2}, // Mithril axe
+      {"id": 1213, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Rune dagger
+      {"id": 1161, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Adamant full helm
+      {"id": 1197, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Mithril kiteshield
+      {"id": 7960, "quantity": "1", "noted": false, "rarity": 0.0019531, "table": 2}, // Black mask
+      {"id": 561, "quantity": "6", "noted": false, "rarity": 0.046875, "table": 2}, // Nature rune
+      {"id": 561, "quantity": "4", "noted": false, "rarity": 0.0390625, "table": 2}, // Nature rune
+      {"id": 561, "quantity": "3", "noted": false, "rarity": 0.0078125, "table": 2}, // Nature rune
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0253906, "table": 2}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.019043, "table": 2}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.0142822, "table": 2}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.0111084, "table": 2}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.008728, "table": 2}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.0063477, "table": 2}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.0047607, "table": 2}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.0039673, "table": 2}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0031738, "table": 2}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.0023804, "table": 2}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.0023804, "table": 2}, // Grimy dwarf weed
+      {"id": 5296, "quantity": "1", "noted": false, "rarity": 0.0278552, "table": 2}, // Toadflax seed
+      {"id": 5297, "quantity": "1", "noted": false, "rarity": 0.019084, "table": 2}, // Irit seed
+      {"id": 5281, "quantity": "1", "noted": false, "rarity": 0.0184502, "table": 2}, // Belladonna seed
+      {"id": 5106, "quantity": "1", "noted": false, "rarity": 0.0132802, "table": 2}, // Poison ivy seed
+      {"id": 5298, "quantity": "1", "noted": false, "rarity": 0.0130378, "table": 2}, // Avantoe seed
+      {"id": 5280, "quantity": "1", "noted": false, "rarity": 0.0123916, "table": 2}, // Cactus seed
+      {"id": 5299, "quantity": "1", "noted": false, "rarity": 0.0089047, "table": 2}, // Kwuarm seed
+      {"id": 5300, "quantity": "1", "noted": false, "rarity": 0.0059347, "table": 2}, // Snapdragon seed
+      {"id": 5301, "quantity": "1", "noted": false, "rarity": 0.0041288, "table": 2}, // Cadantine seed
+      {"id": 5302, "quantity": "1", "noted": false, "rarity": 0.0029674, "table": 2}, // Lantadyme seed
+      {"id": 5303, "quantity": "1", "noted": false, "rarity": 0.001806, "table": 2}, // Dwarf weed seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 0.0011612, "table": 2}, // Torstol seed
+      {"id": 5318, "quantity": "1-4", "noted": false, "rarity": 0.0585938, "table": 2}, // Potato seed
+      {"id": 5319, "quantity": "1-3", "noted": false, "rarity": 0.0292969, "table": 2}, // Onion seed
+      {"id": 5324, "quantity": "1-3", "noted": false, "rarity": 0.0146484, "table": 2}, // Cabbage seed
+      {"id": 5322, "quantity": "1-2", "noted": false, "rarity": 0.0073242, "table": 2}, // Tomato seed
+      {"id": 5320, "quantity": "1-2", "noted": false, "rarity": 0.0036621, "table": 2}, // Sweetcorn seed
+      {"id": 5323, "quantity": "1", "noted": false, "rarity": 0.0018311, "table": 2}, // Strawberry seed
+      {"id": 5321, "quantity": "1", "noted": false, "rarity": 0.0009155, "table": 2}, // Watermelon seed
+      {"id": 995, "quantity": "44", "noted": false, "rarity": 0.21875, "table": 2}, // Coins
+      {"id": 995, "quantity": "132", "noted": false, "rarity": 0.09375, "table": 2}, // Coins
+      {"id": 995, "quantity": "440", "noted": false, "rarity": 0.0078125, "table": 2}, // Coins
+      {"id": 225, "quantity": "1", "noted": false, "rarity": 0.0546875, "table": 2}, // Limpwurt root
+      {"id": 6333, "quantity": "4", "noted": true, "rarity": 0.0546875, "table": 2}, // Teak logs
+      {"id": 6332, "quantity": "2", "noted": false, "rarity": 0.0234375, "table": 2}, // Mahogany logs
+      {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 3} // Clue scroll
+    ]
+  },
+  {
+    "old_school_ids": [1042, 1043, 1044, 1045, 1046], // Jungle horror
+    "name": "Jungle horror",
+    "gem_chance": 0.0077519,
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Bones
+      {"id": 1335, "quantity": "1", "noted": false, "rarity": 0.1395349, "table": 2}, // Iron warhammer
+      {"id": 1191, "quantity": "1", "noted": false, "rarity": 0.0387597, "table": 2}, // Iron kiteshield
+      {"id": 1239, "quantity": "1", "noted": false, "rarity": 0.0310078, "table": 2}, // Iron spear
+      {"id": 826, "quantity": "5", "noted": false, "rarity": 0.0155039, "table": 2}, // Iron javelin
+      {"id": 561, "quantity": "2", "noted": false, "rarity": 0.0542636, "table": 2}, // Nature rune
+      {"id": 561, "quantity": "3", "noted": false, "rarity": 0.0155039, "table": 2}, // Nature rune
+      {"id": 561, "quantity": "4", "noted": false, "rarity": 0.0775194, "table": 2}, // Nature rune
+      {"id": 560, "quantity": "1", "noted": false, "rarity": 0.0387597, "table": 2}, // Death rune
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0116279, "table": 2}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.0087209, "table": 2}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.0065407, "table": 2}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.0050872, "table": 2}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.0039971, "table": 2}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.002907, "table": 2}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.0021802, "table": 2}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.0018169, "table": 2}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0014535, "table": 2}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.0010901, "table": 2}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.0010901, "table": 2}, // Grimy dwarf weed
+      {"id": 5318, "quantity": "1-4", "noted": false, "rarity": 0.0581395, "table": 2}, // Potato seed
+      {"id": 5319, "quantity": "1-3", "noted": false, "rarity": 0.0290698, "table": 2}, // Onion seed
+      {"id": 5324, "quantity": "1-3", "noted": false, "rarity": 0.0145349, "table": 2}, // Cabbage seed
+      {"id": 5322, "quantity": "1-2", "noted": false, "rarity": 0.0072674, "table": 2}, // Tomato seed
+      {"id": 5320, "quantity": "1-2", "noted": false, "rarity": 0.0036337, "table": 2}, // Sweetcorn seed
+      {"id": 5323, "quantity": "1", "noted": false, "rarity": 0.0018169, "table": 2}, // Strawberry seed
+      {"id": 5321, "quantity": "1", "noted": false, "rarity": 0.0009084, "table": 2}, // Watermelon seed
+      {"id": 440, "quantity": "1", "noted": false, "rarity": 0.2093023, "table": 2}, // Iron ore
+      {"id": 6333, "quantity": "3", "noted": true, "rarity": 0.0697674, "table": 2}, // Teak logs
+      {"id": 6332, "quantity": "1", "noted": false, "rarity": 0.0232558, "table": 2}, // Mahogany logs
+      {"id": 2114, "quantity": "2", "noted": false, "rarity": 0.0620155, "table": 2}, // Pineapple
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 0.0387597, "table": 2}, // Bones
+      {"id": 532, "quantity": "1", "noted": false, "rarity": 0.0232558, "table": 2}, // Big bones
+      {"id": 532, "quantity": "3", "noted": false, "rarity": 0.0155039, "table": 2}, // Big bones
+      {"id": 2801, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 3} // Clue scroll
+    ]
+  },
+  {
+    "old_school_ids": [1039], // Albino bat
+    "name": "Albino bat",
+    "drops": [
+      {"id": 530, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Bat bones
+    ]
+  },
+  {
+    "old_school_ids": [1038], // Monkey
+    "name": "Monkey",
+    "drops": [
+      {"id": 3179, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Monkey bones
+    ]
+  },
+  {
+    "old_school_ids": [1037], // Snake
+    "name": "Snake",
+    "drops": [
+      {"id": 6287, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Snake hide
+    ]
+  }
+]

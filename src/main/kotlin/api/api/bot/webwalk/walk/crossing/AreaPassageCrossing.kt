@@ -1,7 +1,12 @@
 package api.bot.webwalk.walk.crossing
 
 import api.bot.Suspendable.waitFor
+import api.bot.action.BotLightSources
 import api.bot.webwalk.generate.AreaPassageSpec
+import engine.bot.gear.BotItemTracker.Companion.itemTracker
+import game.content.mosLeHarmless.MosLeHarmlessCave
+import game.skill.slayer.Slayer.activeSlayerTask
+import game.skill.slayer.SlayerTaskType
 import api.bot.webwalk.model.TeleportKind
 import api.bot.webwalk.plan.PlanLeg
 import api.bot.webwalk.plan.TeleportAvailability
@@ -32,6 +37,11 @@ object AreaPassageCrossing : CrossingHandler {
     const val SHRINE_READY = "zulrah_shrine_ready"
 
     /**
+     * The flag of a bot that may enter the cave of Mos Le'Harmless, see [canEnterMosCave].
+     */
+    const val MOS_CAVE_READY = "mos_le_harmless_cave_ready"
+
+    /**
      * The longest way through is a tunnel, which takes about ten seconds.
      */
     private val TIMEOUT = 20.seconds
@@ -53,6 +63,14 @@ object AreaPassageCrossing : CrossingHandler {
      */
     internal fun canLeaveShrine(bot: Bot): Boolean = bot.agility.level >= IsafdarForest.REQUIRED_LEVEL &&
         TeleportAvailability.usable(bot, WebWalker.teleports().filter { it.kind != TeleportKind.HOME }).isNotEmpty()
+
+    /**
+     * Whether [bot] goes into the cave of Mos Le'Harmless: only for its Slayer task, with a light source and a
+     * witchwood icon that it owns.
+     */
+    internal fun canEnterMosCave(bot: Bot): Boolean = bot.activeSlayerTask?.task == SlayerTaskType.CAVE_HORROR &&
+        BotLightSources.owned(bot, sealed = true) != null &&
+        bot.itemTracker.contains(MosLeHarmlessCave.WITCHWOOD_ICON)
 
     override suspend fun cross(context: LegContext, leg: PlanLeg): String? {
         val action = leg.action ?: return "the area passage has no object"

@@ -3329,6 +3329,15 @@ enum class SubZone(
         parent = { LUMBRIDGE }),
 
     /**
+     * The cave of Mos Le'Harmless with its cave horrors, reached by Bill Teach's ship from Port Phasmatys. Arrival is
+     * beside the way out.
+     */
+    MOS_LE_HARMLESS_CAVE(
+        inside = Position(3748, 9373),
+        area = SimpleBoxArea.of(3712, 9344, 3839, 9471),
+        parent = { PORT_PHASMATYS }),
+
+    /**
      * The Lighthouse basement, containing 22 dagannoths. Arrival uses the walkable landing south of the ladder
      * object.
      */

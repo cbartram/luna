@@ -11,6 +11,7 @@ import game.item.teleport.TeleportCrystal
 import game.skill.agility.IsafdarForest
 import game.skill.agility.IsafdarLogs
 import io.luna.game.model.mob.Player
+import game.content.mosLeHarmless.BillTeach
 import io.luna.util.parser.impl.ImportedNpcs
 
 /**
@@ -34,7 +35,7 @@ enum class SlayerTaskType(val level: Int = 1,
                           val difficulty: Player.() -> Boolean = { true },
                           val tip: String = "Err... Well..? Have fun!") {
     MONKEY(plural = "monkeys",
-           npcs = setOf(132, 1456, 1459, 1465, 1467, 1466),
+           npcs = setOf(132, 1456, 1459, 1465, 1467, 1466, ImportedNpcs.npc(1038)), // Mos Le'Harmless
            tip = "Monkeys are tricky creatures, they are agile and\n" +
                  "fairly fast. Learn to anticipate their movements."),
     ROCK_CRAB(plural = "crabs",
@@ -72,7 +73,7 @@ enum class SlayerTaskType(val level: Int = 1,
                  "vicious. Watch out for the spears they sometimes\n" +
                  "carry."),
     BAT(plural = "bats",
-        npcs = setOf(78, 412),
+        npcs = setOf(78, 412, ImportedNpcs.npc(1039)), // Albino bat
         difficulty = { combatLevel >= 5 },
         tip = "Bats are rarely found on the ground, so you'll\n" +
               "have to fight them while they're airborne, which\n" +
@@ -420,6 +421,13 @@ enum class SlayerTaskType(val level: Int = 1,
              tip = "Mutated Zygomites are hard to destroy. They\n" +
                    "regenerate quickly so you will need to finish them\n" +
                    "with fungicide."),
+    CAVE_HORROR(level = 58,
+                plural = "cave horrors",
+                npcs = (1047..1051).map { ImportedNpcs.npc(it) }.toSet(),
+                difficulty = { combatLevel >= 85 },
+                tip = "Cave Horrors live below Mos Le'Harmless. Bring a\n" +
+                      "light, and wear a Witchwood icon or their scream\n" +
+                      "will hurt you badly."),
     ABERRANT_SPECTRE(level = 60,
                      plural = "aberrant spectres",
                      npcs = setOf(1604, 1605, 1606, 1607),
@@ -478,6 +486,7 @@ enum class SlayerTaskType(val level: Int = 1,
     fun hasAccess(plr: Player): Boolean = when (this) {
         ELF -> elfRoute(plr) != null
         VAMPYRE -> CharterShips.isOpen(plr, CharterPort.PORT_PHASMATYS)
+        CAVE_HORROR -> BillTeach.canSail(plr)
         else -> true
     }
 

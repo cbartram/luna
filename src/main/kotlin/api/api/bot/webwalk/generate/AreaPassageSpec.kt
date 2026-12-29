@@ -16,6 +16,7 @@ import game.obj.crossings.ResourceAreaGate
 import game.obj.crossings.WeissBoat
 import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
+import game.content.mosLeHarmless.MosLeHarmlessCave
 import game.obj.entrances.ScurriusLair
 import io.luna.game.model.Position
 import io.luna.game.model.mob.interact.InteractionPolicy
@@ -113,6 +114,10 @@ internal object AreaPassageSpec {
             Passage(ScurriusLair.water().toSet(), ScurriusLair.INSIDE, ScurriusLair.OUTSIDE, option = 2),
             Passage(GwenithBoat.ids().toSet(), GwenithBoat.VILLAGE, GwenithBoat.MAPLES),
             Passage(GwenithBoat.ids().toSet(), GwenithBoat.MAPLES, GwenithBoat.VILLAGE),
+            Passage(setOfNotNull(ImportedObjects.all[MosLeHarmlessCave.ENTRANCE]), MosLeHarmlessCave.OUTSIDE,
+                    MosLeHarmlessCave.INSIDE,
+                    requirements = Requirements(flags = setOf(AreaPassageCrossing.MOS_CAVE_READY))),
+            Passage(MosLeHarmlessCave.exits().toSet(), MosLeHarmlessCave.INSIDE, MosLeHarmlessCave.OUTSIDE),
             Passage(SacrificialBoat.ids().toSet(), SacrificialBoat.PIER, SacrificialBoat.SHRINE,
                     requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY))),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,

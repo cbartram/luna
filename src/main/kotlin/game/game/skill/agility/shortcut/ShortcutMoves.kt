@@ -382,6 +382,14 @@ internal object ShortcutMoves {
                       "You leap across with a mighty leap!", valid = { active(plr) })
 
     /**
+     * Leaps from the bank onto each of [stones] in turn and on to the far bank, [to].
+     */
+    fun leapOverStones(plr: Player, to: Position, stones: List<Position>): AgilityAction =
+        AgilityAction(plr, (stones + to).map {
+            AgilityStep(it, 3, animation = STONE_LEAP, moveStart = STONE_LEAP_TAKEOFF, moveEnd = STONE_LEAP_LANDING)
+        }, "You leap across with a mighty leap!", valid = { active(plr) })
+
+    /**
      * Leaps from the bank onto [stone], stands two ticks on it and leaps on to the far bank, [to]. A player who slips
      * falls into the water between the stone and the far bank and scrambles out onto the far bank, unhurt, for 1 XP:
      * the slip four ticks after the first leap, out of the water five ticks after the slip.

@@ -30,6 +30,7 @@ ShopHandler.create("Slayer Equipment") {
         "Facemask" x 50
         "Earmuffs" x 50
         "Nose peg" x 50
+        8001 x 50 // Witchwood icon
         "Slayer's staff" x 50
         "Spiny helmet" x 50
         6664 x 5000 // Fishing explosive
