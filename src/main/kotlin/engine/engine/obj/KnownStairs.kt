@@ -638,6 +638,13 @@ object KnownStairs {
         down(3537, 3552, 1, tile(3537, 3549, 0)),
         down(3559, 3552, 1, tile(3559, 3549, 0)),
 
+        // The staircases between the cave of Mos Le'Harmless and the two small islands. A mahogany tree cuts off the
+        // tiles north of the western one.
+        up(3814, 9462, 0, tile(3813, 3062, 0)),
+        down(3814, 3062, 0, tile(3813, 9462, 0)),
+        up(3829, 9462, 0, tile(3828, 3062, 0)),
+        down(3829, 3062, 0, tile(3828, 9462, 0)),
+
         // Jiggig, down to the ogre tombs, and the stairs inside them.
         down(2485, 3042, 0, tile(2477, 9437, 2)),
         up(2478, 9437, 2, tile(2485, 3045, 0)),

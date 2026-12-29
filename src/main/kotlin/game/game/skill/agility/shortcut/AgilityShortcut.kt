@@ -296,7 +296,22 @@ enum class AgilityShortcut(val level: Int,
                                              ImportedObjects.number(30175) to Position(2434, 9806)),
                              listOf(Position(2429, 9806), Position(2435, 9806)),
                              freeFrom = setOf(Position(2435, 9806)),
-                             crossing = { plr, from, to, _ -> ShortcutMoves.grazingTunnel(plr, from, to, 72, 12) });
+                             crossing = { plr, from, to, _ -> ShortcutMoves.grazingTunnel(plr, from, to, 72, 12) }),
+
+    // The stone in the estuary of Mos Le'Harmless, between the town and the jungle on the way to the cave.
+    MOS_LE_HARMLESS_ESTUARY(60, 0.0, listOf(ImportedObjects.number(19042) to Position(3711, 2969)),
+                            listOf(Position(3708, 2969), Position(3715, 2969)),
+                            reach = InteractionPolicy(InteractionType.DISTANCE, 4),
+                            crossing = { plr, _, to, stone -> ShortcutMoves.leapOverStone(plr, to, stone.position) }),
+
+    // The two stones between the north of Mos Le'Harmless and the small island with the trees.
+    MOS_LE_HARMLESS_ISLAND(82, 0.0, listOf(ImportedObjects.number(62410) to Position(3810, 3050),
+                                           ImportedObjects.number(62411) to Position(3810, 3055)),
+                           listOf(Position(3810, 3048), Position(3810, 3057)), reach = ShortcutMoves.ACROSS_WATER,
+                           crossing = { plr, from, to, _ ->
+                               ShortcutMoves.leapOverStones(plr, to, listOf(Position(3810, 3050),
+                                   Position(3810, 3055)).let { if (from.y < to.y) it else it.reversed() })
+                           });
 
     companion object {
 

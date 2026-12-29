@@ -169,7 +169,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         taskCamp(SubZone.LUMBRIDGE_SWAMP_CAVES, 65, SlayerTaskType.WALL_BEAST),
         taskCamp(SubZone.LIGHTHOUSE_DAGANNOTHS, 100, SlayerTaskType.DAGANNOTH),
         taskCamp(SubZone.CANIFIS_NORTH_GHOULS, 30, SlayerTaskType.GHOUL),
-        taskCamp(SubZone.CANIFIS_SOUTH_GHOULS, 30, SlayerTaskType.GHOUL)
+        taskCamp(SubZone.CANIFIS_SOUTH_GHOULS, 30, SlayerTaskType.GHOUL),
+        taskCamp(SubZone.MOS_LE_HARMLESS_CAVE, 90, SlayerTaskType.CAVE_HORROR)
     ) }
 
     /**

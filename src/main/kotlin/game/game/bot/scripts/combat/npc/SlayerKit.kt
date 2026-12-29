@@ -13,6 +13,7 @@ import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import game.combat.npcHooks.mogre.Mogres
 import game.combat.npcHooks.wallBeast.WallBeasts
 import game.combat.npcHooks.zygomite.Zygomites
+import game.content.mosLeHarmless.MosLeHarmlessCave
 import game.skill.firemaking.Firemaking
 import game.skill.firemaking.lightSource.LightSource
 import game.skill.magic.Magic
@@ -43,6 +44,7 @@ internal object SlayerKit {
     private val GEAR = mapOf(
         SlayerTaskType.BANSHEE to mapOf(Equipment.HEAD to 4166),
         SlayerTaskType.ABERRANT_SPECTRE to mapOf(Equipment.HEAD to 4168),
+        SlayerTaskType.CAVE_HORROR to mapOf(Equipment.AMULET to MosLeHarmlessCave.WITCHWOOD_ICON),
         SlayerTaskType.COCKATRICE to mapOf(Equipment.SHIELD to 4156),
         SlayerTaskType.BASILISK to mapOf(Equipment.SHIELD to 4156),
         SlayerTaskType.WALL_BEAST to mapOf(Equipment.HEAD to WallBeasts.HELMET),
@@ -72,9 +74,10 @@ internal object SlayerKit {
     private val POISONOUS = setOf(SlayerTaskType.CAVE_CRAWLER, SlayerTaskType.CAVE_SLIME)
 
     /**
-     * Tasks in the Lumbridge Swamp Caves, which are too dark to fight in without a sealed light.
+     * Tasks in caves that are too dark to fight in without a light. Bots bring a sealed one, which is safe in every cave.
      */
-    private val DARK = setOf(SlayerTaskType.CAVE_BUG, SlayerTaskType.CAVE_SLIME, SlayerTaskType.WALL_BEAST)
+    private val DARK = setOf(SlayerTaskType.CAVE_BUG, SlayerTaskType.CAVE_SLIME, SlayerTaskType.WALL_BEAST,
+        SlayerTaskType.CAVE_HORROR)
 
     /**
      * Tasks in the Fremennik Slayer Dungeon, whose loadout must hold a weapon that the bot owns and can use.
@@ -105,7 +108,7 @@ internal object SlayerKit {
     fun isPoisonous(task: SlayerTaskType?): Boolean = task in POISONOUS
 
     /**
-     * Whether [task] is in caves that need a sealed light.
+     * Whether [task] is in caves that need a light.
      */
     fun isDark(task: SlayerTaskType?): Boolean = task in DARK
 
