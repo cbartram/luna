@@ -20,7 +20,7 @@ class AsgarnianIceDungeonTest {
                                3076 to 9578, 3078 to 9585).map { Position(it.first, it.second) }
 
     private val lower = listOf(3025 to 9543, 3025 to 9553, 3033 to 9554, 3039 to 9541, 3045 to 9553, 3057 to 9539,
-                               3062 to 9554, 3066 to 9545).map { Position(it.first, it.second) }
+                               3062 to 9553, 3066 to 9545).map { Position(it.first, it.second) }
 
     private val wyverns = SlayerTaskType.SKELETAL_WYVERN.npcs
 
