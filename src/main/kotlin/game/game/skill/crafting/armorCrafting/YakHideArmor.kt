@@ -11,7 +11,7 @@ import io.luna.game.model.item.Item
 enum class YakHideArmor(val id: Int,
                         override val level: Int,
                         override val exp: Double,
-                        hides: Int,
+                        private val hides: Int,
                         val label: String) : SewnArmor {
     BODY(id = 8010,
          level = 46,
