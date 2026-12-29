@@ -439,13 +439,14 @@ enum class Zone(val price: Int,
 
     /**
      * Neitiznot and Jatizso with the ice troll islands between them, the mine and the cave of the ice trolls. The anchors
-     * are the bank chests of Neitiznot and Magnus Gram, the banker of Jatizso.
+     * are the bank chests of Neitiznot. The banker of Jatizso is none, because bots work on Neitiznot only, and would sail
+     * to him first.
      */
     FREMENNIK_ISLES(price = 5000,
                     anchor = Position(2322, 3802),
                     regions = setOf(9275, 9276, 9531, 9532, 9631, 9632),
                     bankAnchors = listOf(Position(2334, 3808), Position(2335, 3808), Position(2338, 3808),
-                                         Position(2339, 3808), Position(2416, 3799)));
+                                         Position(2339, 3808)));
 
     companion object {
 

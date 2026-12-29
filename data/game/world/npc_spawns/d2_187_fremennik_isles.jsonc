@@ -1,6 +1,6 @@
 // The people, yaks and ice trolls of Neitiznot and Jatizso (#187), at the positions of the Old School NPC list of
-// mejrs/data_osrs. Those of an event, of Sailing and of the quest are left out. Magnus Gram stands behind the counter,
-// because bots look for a banker on his tile.
+// mejrs/data_osrs. Those of an event, of Sailing and of the quest are left out. Magnus Gram stands still behind
+// his counter.
 [
   // Maria Gunnars
   {"old_school_id": 1883, "position": {"x": 2644, "y": 3710, "z": 0}, "default_direction": "EAST"},
