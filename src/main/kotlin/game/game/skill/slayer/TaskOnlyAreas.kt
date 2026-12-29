@@ -57,6 +57,9 @@ object TaskOnlyAreas {
         // Upper level of the Taverley Dungeon, its black dragons in the west and its blue dragons in the east
         Place("Slieve", SimpleBoxArea.of(2752, 9792, 2880, 9855, 1), BLACK_DRAGON),
         Place("Eve", SimpleBoxArea.of(2881, 9792, 2979, 9855, 1), BLUE_DRAGON),
+        // Upper area of the skeletal wyverns in the Asgarnian Ice Dungeon, which goes round the lower cave
+        Place("Pieve", SimpleBoxArea.of(3038, 9557, 3093, 9599, 0), SKELETAL_WYVERN),
+        Place("Pieve", SimpleBoxArea.of(3067, 9550, 3093, 9556, 0), SKELETAL_WYVERN),
     )
 
     /**

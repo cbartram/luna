@@ -104,6 +104,9 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(3094, 3144, 3127, 3175, 1),
         Area.of(3094, 3144, 3127, 3175, 2),
 
+        // The western cave of the Asgarnian Ice Dungeon
+        Area.of(2944, 9536, 2980, 9599, 0),
+
         // Dorgesh-Kaan mine
         Area.of(3312, 9600, 3327, 9663, 0),
         Area.of(3304, 9640, 3311, 9663, 0),

@@ -213,6 +213,23 @@ enum class AgilityShortcut(val level: Int,
                      listOf(Position(2935, 9810), Position(2936, 9810)),
                      crossing = { plr, _, to, _ -> ShortcutMoves.squeezeThroughFence(plr, to) }),
 
+    // The three tunnels of the Asgarnian Ice Dungeon: from beside the ladder to the western cave, from the hobgoblins
+    // to the wyverns and from the ladder to the wyverns.
+    ICE_DUNGEON_WEST_TUNNEL(60, 0.0, listOf(ImportedObjects.number(55989) to Position(2968, 9549),
+                                            ImportedObjects.number(55988) to Position(2990, 9546, 1)),
+                            listOf(Position(2969, 9550), Position(2991, 9547)),
+                            crossing = { plr, from, to, _ -> ShortcutMoves.underWall(plr, from, to) }),
+
+    ICE_DUNGEON_HOBGOBLIN_TUNNEL(72, 0.0, listOf(ImportedObjects.number(42506) to Position(3025, 9570),
+                                                 ImportedObjects.number(42507) to Position(3034, 9559)),
+                                 listOf(Position(3026, 9571), Position(3035, 9558)),
+                                 crossing = { plr, from, to, _ -> ShortcutMoves.underWall(plr, from, to) }),
+
+    ICE_DUNGEON_WYVERN_TUNNEL(82, 0.0, listOf(ImportedObjects.number(53250) to Position(3014, 9549, 1),
+                                              ImportedObjects.number(53251) to Position(3023, 9553)),
+                              listOf(Position(3013, 9550), Position(3024, 9554)),
+                              crossing = { plr, from, to, _ -> ShortcutMoves.underWall(plr, from, to) }),
+
     PATERDOMUS_BRIDGE_RAILING(65, 0.0, listOf(9334 to Position(3424, 3476)),
                               listOf(Position(3424, 3476), Position(3423, 3476)),
                               freeFrom = setOf(Position(3424, 3476)),
