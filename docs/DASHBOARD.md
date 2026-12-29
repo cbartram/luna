@@ -127,7 +127,7 @@ running server should not spend on it. The Docker image comes with them. Anywher
 ./gradlew renderDashboardMap
 ```
 
-It writes 4 MB to `data/dashboard/map`. The server does not need a restart, only open the map again. Without the images
+It writes 6 MB to `data/dashboard/map`. The server does not need a restart, only open the map again. Without the images
 it is a plain grid, and everything else on it works. Draw them again after switching to another cache.
 
 ### The bosses

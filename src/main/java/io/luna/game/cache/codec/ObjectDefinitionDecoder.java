@@ -76,6 +76,7 @@ public final class ObjectDefinitionDecoder extends CacheDecoder<GameObjectDefini
         boolean hollow = false;
         String[] actions = new String[10];
         boolean obstructive = false;
+        int mapSymbol = -1;
         VarpChildDefinition varpDef = new VarpChildDefinition(-1, -1, ImmutableList.of());
 
         Arrays.fill(actions, "null");
@@ -99,7 +100,7 @@ public final class ObjectDefinitionDecoder extends CacheDecoder<GameObjectDefini
                     }
                 }
                 return new GameObjectDefinition(id, name, description, width, length, direction, solid, impenetrable,
-                        interactive, animationId, ImmutableList.copyOf(actions), obstructive, varpDef);
+                        interactive, animationId, ImmutableList.copyOf(actions), obstructive, varpDef, mapSymbol);
             } else if (opcode == 1) {
                 int amount = data.readUnsignedByte();
                 for (int i = 0; i < amount; i++) {
@@ -152,8 +153,10 @@ public final class ObjectDefinitionDecoder extends CacheDecoder<GameObjectDefini
                     data.readShort();
                     data.readShort();
                 }
-            } else if (opcode == 60 || opcode >= 65 && opcode <= 68) {
+            } else if (opcode == 60 || opcode >= 65 && opcode <= 67) {
                 data.readShort();
+            } else if (opcode == 68) {
+                mapSymbol = data.readShort();
             } else if (opcode == 69) {
                 direction = data.readByte();
             } else if (opcode >= 70 && opcode <= 72) {
