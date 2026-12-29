@@ -278720,5 +278720,107 @@
     "model_scale_z": -1,
     "weight": 0.0,
     "tradeable": true
+  },
+  {
+    "id": 8001,
+    "name": "Witchwood icon",
+    "description": "A stick on a string... pure style.",
+    "model_id": 21740,
+    "model_zoom": 490,
+    "model_rotation_x": 423,
+    "model_rotation_y": 1901,
+    "model_rotation_z": -1,
+    "model_offset_x": -1,
+    "model_offset_y": 2,
+    "stackable": false,
+    "value": 900,
+    "members": true,
+    "inventory_actions": [
+      "null",
+      "Wear",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 0.007,
+    "tradeable": false
+  },
+  {
+    "id": 8002,
+    "name": "Fancy boots",
+    "description": "Very nice boots from the Stronghold of Security.",
+    "model_id": 21743,
+    "model_zoom": 784,
+    "model_rotation_x": 162,
+    "model_rotation_y": 1829,
+    "model_rotation_z": -1,
+    "model_offset_x": 65534,
+    "model_offset_y": 65532,
+    "stackable": false,
+    "value": -1,
+    "members": false,
+    "inventory_actions": [
+      "null",
+      "Wear",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 0.01,
+    "tradeable": false
+  },
+  {
+    "id": 8003,
+    "name": "Fighting boots",
+    "description": "Very nice boots from the Stronghold of Security.",
+    "model_id": 21746,
+    "model_zoom": 784,
+    "model_rotation_x": 147,
+    "model_rotation_y": 1841,
+    "model_rotation_z": -1,
+    "model_offset_x": -1,
+    "model_offset_y": 65532,
+    "stackable": false,
+    "value": -1,
+    "members": false,
+    "inventory_actions": [
+      "null",
+      "Wear",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 0.01,
+    "tradeable": false
   }
 ]
