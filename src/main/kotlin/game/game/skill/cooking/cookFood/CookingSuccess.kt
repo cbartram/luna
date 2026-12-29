@@ -38,6 +38,7 @@ object CookingSuccess {
             burnLevel = when (food) {
                 Food.BREAD -> 34
                 Food.BEEF -> 31
+                Food.YAK_MEAT -> 31
                 Food.BEAR_MEAT -> 31
                 Food.CHICKEN -> 31
                 Food.RAT_MEAT -> 31

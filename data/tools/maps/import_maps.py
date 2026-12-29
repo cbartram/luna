@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from areas import (AREAS, BASE_AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS,  # noqa: E402
                    KEPT_NPC_OPTIONS, KEPT_OBJECT_OPTIONS, LEAVES, LEFT_OUT, LEFT_OUT_ITEM_OPTIONS, LEFT_OUT_KINDS,
                    LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS, OPEN_FORMS, OPTIONS, REPLACED, SCENERY, SCRIPTED, SIZES,
-                   STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR, area_lists, jobs)
+                   SOLID, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR, area_lists, jobs)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
 from definitions import Animations, Floors, Graphics, Items, Npcs, Objects, add_collect  # noqa: E402
 from models import convert  # noqa: E402
@@ -29,13 +29,13 @@ from terrain import (BLOCKED, BRIDGE, OPEN_SEA, open_sea, read_ground, read_obje
 # The client unpacks a file into a buffer of this many bytes.
 MOST_BYTES = 65000
 # The NPCs that keep a bank without being called a banker: Emerald Benedict, TzHaar-Ket-Zuh, Gundai of the Mage Arena, and
-# Yusuf of Corsair Cove, who is a newer one.
+# Yusuf of Corsair Cove and Magnus Gram of Jatizso, who are newer ones.
 #
 # Others whose scripts open the bank get no "Collect":
 # * Fadli (958), the open chest of the Duel Arena (3194), the Culinaromancer's chest (12309) and Arnold Lydspor (3824)
 #   have "Buy", "Shut", "Buy-items" and "Bank" in its place.
 # * Cornelius (3569) and Shantay (836) have no "Collect" in Old School either.
-CLASSIC_BANKERS, NEWER_BANKERS = (2271, 2619, 902), (7994,)
+CLASSIC_BANKERS, NEWER_BANKERS = (2271, 2619, 902), (7994, 6512)
 # The largest file that the client reads from its cache, `FileStore` in its client.java.
 MOST_CONFIG_BYTES = 2_000_000
 # The newer NPC that marks a death, whose look and options the grave of a player gets as an object.
@@ -204,7 +204,7 @@ def main():
     animations = Animations(config[name_hash("seq.dat")], newer, versions)
     objects = Objects(config, newer, animations, versions, convert, colours, CLOSEST_ICONS, SIZES, OPTIONS, STAND_INS,
                       SCENERY, LEFT_OUT_OBJECT_OPTIONS, OPEN_FORMS,
-                      {} if arguments.without_exchange else KEPT_OBJECT_OPTIONS)
+                      {} if arguments.without_exchange else KEPT_OBJECT_OPTIONS, SOLID)
 
     placed, doors, scripted = 0, {}, {}
     # The 377 objects on the map that keep their look, on the parts that stay as they are and on the new ones.

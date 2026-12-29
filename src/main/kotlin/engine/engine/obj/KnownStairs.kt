@@ -760,6 +760,10 @@ object KnownStairs {
         // Waterbirth Island dungeon, up to the island.
         either(2440, 10146, 0, tile(2523, 3740, 0)),
 
+        // The mine below Jatizso.
+        down(2397, 3812, 0, tile(2405, 10188, 0)),
+        up(2406, 10188, 0, tile(2399, 3812, 0)),
+
         // Wise Old Man's house, copy.
         up(2130, 4915, 0, tile(2133, 4915, 1)),
         down(2131, 4915, 1, tile(2129, 4915, 0))

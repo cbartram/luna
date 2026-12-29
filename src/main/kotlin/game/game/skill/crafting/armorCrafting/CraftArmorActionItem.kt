@@ -8,12 +8,12 @@ import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
 
 /**
- * An [InventoryAction] used for crafting armor from tanned hides.
+ * An [InventoryAction] used for sewing armor from tanned or cured hides.
  *
  * @author lare96
  */
 class CraftArmorActionItem(private val plr: Player,
-                           private val armor: HideArmor,
+                           private val armor: SewnArmor,
                            amount: Int) : InventoryAction(plr, true, armor.craftTicks, amount) {
 
     companion object {

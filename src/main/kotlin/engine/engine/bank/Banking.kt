@@ -186,6 +186,7 @@ object Banking {
         loadBankingNpcs += 2271 // Emerald benedict.
         loadBankingNpcs += ImportedNpcs.npc(7994) // Yusuf of Corsair Cove.
         loadBankingNpcs += ImportedNpcs.npc(2472) // Jade of the Warriors' Guild.
+        loadBankingNpcs += ImportedNpcs.npc(6512) // Magnus Gram of Jatizso.
         loadBankingNpcs += scriptedBankers
     }
 }

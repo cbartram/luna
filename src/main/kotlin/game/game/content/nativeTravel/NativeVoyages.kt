@@ -27,6 +27,7 @@ import io.luna.game.model.mob.overlay.WalkableInterface
 import io.luna.game.model.mob.varp.Varp
 import io.luna.net.msg.out.WidgetAnimationMessageWriter
 import io.luna.net.msg.out.WidgetItemModelMessageWriter
+import io.luna.util.parser.impl.ImportedNpcs
 import java.util.OptionalInt
 
 /**
@@ -95,8 +96,28 @@ object NativeVoyages {
         TO_KELDAGRIM(2205, Position(2842, 10129), Position(2887, 10227), 6,
             "Would you like to travel to Keldagrim?", presentation = Presentation.ROWBOAT, quickTravel = false),
         FROM_KELDAGRIM(2206, Position(2888, 10227), Position(2841, 10129), 6,
-            "Would you like to return to the entrance cavern?", presentation = Presentation.ROWBOAT, quickTravel = false)
+            "Would you like to return to the entrance cavern?", presentation = Presentation.ROWBOAT, quickTravel = false),
+        TO_NEITIZNOT(ImportedNpcs.npc(1883), Position(2644, 3710), Position(2311, 3781), 14,
+            "Would you like to sail to Neitiznot? There's no charge.", presentation = Presentation.ROWBOAT),
+        FROM_NEITIZNOT(ImportedNpcs.npc(1882), Position(2311, 3781), Position(2644, 3710), 14,
+            "Would you like to sail back to Rellekka?", presentation = Presentation.ROWBOAT),
+        TO_JATIZSO(ImportedNpcs.npc(1900), Position(2644, 3709), Position(2421, 3781), 10,
+            "Would you like to sail to Jatizso? There's no charge.", presentation = Presentation.ROWBOAT),
+        FROM_JATIZSO(ImportedNpcs.npc(1940), Position(2421, 3781), Position(2644, 3709), 10,
+            "Would you like to sail back to Rellekka?", presentation = Presentation.ROWBOAT)
     }
+
+    /**
+     * What Maria and Mord Gunnars offer in Rellekka beside their own journey, with the words that ask for it.
+     */
+    private val OTHER_ISLAND = mapOf(Route.TO_NEITIZNOT to ("Take me to Jatizso instead." to Route.TO_JATIZSO),
+                                     Route.TO_JATIZSO to ("Take me to Neitiznot instead." to Route.TO_NEITIZNOT))
+
+    /**
+     * Whether [npc] sails [route], as its own journey or as the one to the other island.
+     */
+    private fun sails(npc: Npc, route: Route): Boolean =
+        route(npc).let { it != null && (it == route || OTHER_ISLAND[it]?.second == route) }
 
     fun route(npc: Npc): Route? = Route.entries.firstOrNull {
         npc.id == it.npcId && npc.position.z == it.departure.z && npc.position.isWithinDistance(it.departure, 8)
@@ -109,20 +130,23 @@ object NativeVoyages {
         val route = route(npc) ?: return
         if (!canBoard(player, npc, route)) return
         var answered = false
-        player.newDialogue().npc(npc.id, route.question).options(MerchantTrial.menu(player, npc.id, DialogueOption(AGREE) {
+        fun journey(words: String, destination: Route) = DialogueOption(words) {
             if (!answered) {
                 answered = true
                 it.overlays.closeWindows()
-                travel(it, npc)
+                travel(it, npc, destination)
             }
-        }, DialogueOption(DECLINE) { it.overlays.closeWindows() })).open()
+        }
+        val journeys = listOfNotNull(journey(AGREE, route), OTHER_ISLAND[route]?.let { journey(it.first, it.second) })
+        player.newDialogue().npc(npc.id, route.question).options(MerchantTrial.menu(player, npc.id,
+            *journeys.toTypedArray(), DialogueOption(DECLINE) { it.overlays.closeWindows() })).open()
     }
 
     /**
      * Starts exactly the same journey for Talk-to acceptance and the client Travel option.
      */
-    fun travel(player: Player, npc: Npc): Boolean {
-        val route = route(npc) ?: return false
+    fun travel(player: Player, npc: Npc, route: Route? = route(npc)): Boolean {
+        if (route == null) return false
         if (!canBoard(player, npc, route) || !LadderDestination.canLand(route.destination)) return false
         // TODO: Check Rum Deal progress and its quest-derived Slayer admission when implemented.
         // The temporary Rum Deal waiver does not change Fever Spider combat requirements.
@@ -137,7 +161,7 @@ object NativeVoyages {
         !player.isLocked && !player.walking.isLocked && !player.status.isImmobilized() &&
         player.actions.getAll(MobDeathAction::class.java).none { !it.isFinished }
 
-    private fun canBoard(player: Player, npc: Npc, route: Route): Boolean = ready(player) && route(npc) == route &&
+    private fun canBoard(player: Player, npc: Npc, route: Route): Boolean = ready(player) && sails(npc, route) &&
         MmFlight.canBoard(player, route) &&
         npc.state == EntityState.ACTIVE && npc.isAlive &&
         player.position.z == npc.position.z && player.position.isWithinDistance(npc.position, 3) &&

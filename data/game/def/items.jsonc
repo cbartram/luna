@@ -23235,5 +23235,55 @@
     "id": 8003, // Fighting boots
     "weight": 0.01,
     "tradeable": false
+  },
+  {
+    "id": 8004, // Helm of Neitiznot
+    "weight": 2.267,
+    "tradeable": true
+  },
+  {
+    "id": 8006, // Yak-hide
+    "weight": 0.453,
+    "tradeable": true
+  },
+  {
+    "id": 8008, // Cured yak-hide
+    "weight": 0.453,
+    "tradeable": true
+  },
+  {
+    "id": 8010, // Yak-hide armour (top)
+    "weight": 2.721,
+    "tradeable": true
+  },
+  {
+    "id": 8012, // Yak-hide armour (legs)
+    "weight": 2.721,
+    "tradeable": true
+  },
+  {
+    "id": 8014, // Raw yak meat
+    "weight": 0.34,
+    "tradeable": true
+  },
+  {
+    "id": 8016, // Hair
+    "weight": 0.001,
+    "tradeable": true
+  },
+  {
+    "id": 8018, // Neitiznot shield
+    "weight": 3.628,
+    "tradeable": true
+  },
+  {
+    "id": 8020, // Split log
+    "weight": 1.814,
+    "tradeable": true
+  },
+  {
+    "id": 8022, // Arctic pine logs
+    "weight": 1.36,
+    "tradeable": true
   }
 ]

@@ -119,6 +119,10 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(2944, 3304, 3007, 3455, 2),
         Area.of(2944, 3304, 3007, 3455, 3),
 
+        // Ice troll islands between Neitiznot and Jatizso, and their cave
+        Area.of(2304, 3840, 2431, 3903, 0),
+        Area.of(2368, 10240, 2431, 10303, 1),
+
         // Falador Mole Lair
         Area.of(1732, 5144, 1787, 5239, 0),
 

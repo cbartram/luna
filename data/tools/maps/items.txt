@@ -69,3 +69,25 @@
 # The boots of the Stronghold of Security
 9005  # Fancy boots
 9006  # Fighting boots
+
+# Neitiznot and Jatizso
+10828  # Helm of Neitiznot
+10843  # noted
+10818  # Yak-hide
+10819  # noted
+10820  # Cured yak-hide
+10821  # noted
+10822  # Yak-hide armour
+10823  # noted
+10824  # Yak-hide armour
+10825  # noted
+10816  # Raw yak meat
+10817  # noted
+10814  # Hair
+10815  # noted
+10826  # Neitiznot shield
+10827  # noted
+10812  # Split log
+10813  # noted
+10810  # Arctic pine logs
+10811  # noted

@@ -11,7 +11,10 @@ import io.luna.game.model.item.Item
  *
  * @author lare96
  */
-enum class HideArmor(val id: Int, val level: Int, val exp: Double, val hides: Pair<Hide, Int>? = null) {
+enum class HideArmor(val id: Int,
+                     override val level: Int,
+                     override val exp: Double,
+                     val hides: Pair<Hide, Int>? = null) : SewnArmor {
     LEATHER_GLOVES(id = 1059,
                    level = 1,
                    exp = 13.8,
@@ -146,12 +149,12 @@ enum class HideArmor(val id: Int, val level: Int, val exp: Double, val hides: Pa
     /**
      * The armor item.
      */
-    val armorItem = Item(id)
+    override val armorItem = Item(id)
 
     /**
      * The hides item.
      */
-    val hidesItem =
+    override val hidesItem =
         when (hides) {
             null -> null
             else -> Item(hides.first.tan, hides.second)
@@ -160,6 +163,6 @@ enum class HideArmor(val id: Int, val level: Int, val exp: Double, val hides: Pa
     /**
      * The ticks between two of this armor being made.
      */
-    val craftTicks
+    override val craftTicks
         get() = if (name == "HARD_LEATHER_BODY") 2 else 3
 }

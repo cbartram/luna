@@ -149,9 +149,11 @@ public final class EquipmentDefinition implements Definition {
     /**
      * The worn items that players get, but that bots never choose as gear: the Dragon pickaxe, which bots only mine
      * with, the Black mask, which gives them nothing that other helms do not, the Witchwood icon, which is worn
-     * against cave horrors, and the boots of the Stronghold of Security.
+     * against cave horrors, the boots of the Stronghold of Security, and the Helm of Neitiznot, the yak-hide armour and
+     * the Neitiznot shield, which no bot makes or fetches for others to buy.
      */
-    public static final ImmutableSet<Integer> NOT_BOT_GEAR = ImmutableSet.of(7960, 7963, 8001, 8002, 8003);
+    public static final ImmutableSet<Integer> NOT_BOT_GEAR = ImmutableSet.of(7960, 7963, 8001, 8002, 8003, 8004, 8010,
+            8012, 8018);
 
     /**
      * Repository of all {@link EquipmentDefinition}s keyed by equip index.

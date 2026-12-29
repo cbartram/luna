@@ -45,8 +45,14 @@ class TreeStump(val tree: Tree, val treeId: Int, val stumpId: Int) {
      *
      * @param all The trees of the 377 cache with their stumps.
      * @param imported The names of these trees in the imported areas.
+     * @param action The option that chops the imported trees.
+     * @param stumps The 377 stumps that an imported tree can leave.
      */
-    enum class Stump(val tree: Tree, all: Map<Int, Int>, imported: Set<String> = emptySet()) {
+    enum class Stump(val tree: Tree,
+                     all: Map<Int, Int>,
+                     imported: Set<String> = emptySet(),
+                     action: String = "Chop down",
+                     stumps: Collection<Int> = all.values) {
         // Alive tree ID -> Dead tree ID.
         NORMAL(tree = Tree.NORMAL,
                imported = setOf("Tree", "Evergreen tree", "Dying tree"),
@@ -117,6 +123,11 @@ class TreeStump(val tree: Tree, val treeId: Int, val stumpId: Int) {
         MAHOGANY(tree = Tree.MAHOGANY,
                  imported = setOf("Mahogany tree"),
                  all = mapOf(9034 to 9035)),
+        ARCTIC_PINE(tree = Tree.ARCTIC_PINE,
+                    imported = setOf("Arctic pine tree"),
+                    action = "Cut down",
+                    all = emptyMap(),
+                    stumps = listOf(1342, 7399, 1356)),
         YEW(tree = Tree.YEW,
             imported = setOf("Yew tree"),
             all = mapOf(1309 to 7402,
@@ -128,12 +139,12 @@ class TreeStump(val tree: Tree, val treeId: Int, val stumpId: Int) {
 
         /**
          * Alive tree ID -> dead tree ID, with the trees of the imported areas. Those come without stumps, so each leaves
-         * a 377 stump of the same tree that covers as many tiles.
+         * a 377 stump that covers as many tiles.
          */
-        val all: Map<Int, Int> = all + ImportedObjects.named(imported, "Chop down").associate { tree ->
-            tree.id() to (all.values.firstOrNull { stump ->
+        val all: Map<Int, Int> = all + ImportedObjects.named(imported, action).associate { tree ->
+            tree.id() to (stumps.firstOrNull { stump ->
                 GameObjectDefinition.ALL.get(stump).filter { it.sizeX == tree.sizeX && it.sizeY == tree.sizeY }.isPresent
-            } ?: all.values.first())
+            } ?: stumps.first())
         }
     }
 }

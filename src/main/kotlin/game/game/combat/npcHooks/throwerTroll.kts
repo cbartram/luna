@@ -19,6 +19,7 @@ import io.luna.game.model.mob.combat.damage.CombatDamageRequest
 import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.mob.interact.InteractionType
+import io.luna.util.parser.impl.ImportedNpcs
 import java.util.Random
 import java.util.concurrent.ThreadLocalRandom
 
@@ -62,7 +63,14 @@ fun maybeThrowerSpeech(npc: Npc, victim: Mob, random: Random = ThreadLocalRandom
 }
 
 /**
- * An always-accurate Thrower Troll rock, mitigated by Protect from Missiles. Its projectile is displayed at launch
+ * The Neitiznot shield, and the most that a rock hits for against somebody who holds it.
+ */
+val NEITIZNOT_SHIELD = 8018
+val SHIELDED_MAX_HIT = 2
+
+/**
+ * An always-accurate rock of a Thrower Troll or a female ice troll, mitigated by Protect from Missiles and by the
+ * Neitiznot shield. Its projectile is displayed at launch
  * and damage arrives after floor(end cycle / 30), matching the source's playerhit_n_ranged queue without an extra tick.
  * The victim owns that pending hit, so killing or removing the troll does not erase an already thrown rock.
  *
@@ -73,7 +81,9 @@ class ThrowerTrollAttack(npc: Npc, victim: Mob) : CombatAttack<Npc>(npc, victim,
 
     override fun calculateDamage(other: Mob): CombatDamage =
         CombatDamageRequest.Builder(attacker, other, CombatDamageType.RANGED)
-            .setBaseAccuracy(1.0).build().resolve()
+            .setBaseAccuracy(1.0)
+            .also { if (other is Player && NEITIZNOT_SHIELD in other.equipment) it.setBaseMaxHit(SHIELDED_MAX_HIT) }
+            .build().resolve()
 
     override fun getNpcAttackSound(): Int = attacker.combatDef().rangedAttackSound
 
@@ -101,4 +111,13 @@ combat(1101, 1102, 1103, 1104, 1105, 1130, 1131, 1132, 1133, 1134) {
         maybeThrowerSpeech(npc, other)
         ThrowerTrollAttack(npc, other)
     }
+}
+
+/**
+ * The female ice trolls of the Fremennik Isles, by their Old School numbers.
+ */
+val ICE_TROLL_FEMALES = listOf(1876, 5825, 5830)
+
+combat(*ICE_TROLL_FEMALES.map { ImportedNpcs.npc(it) }.toIntArray()) {
+    attack { ThrowerTrollAttack(npc, other) }
 }

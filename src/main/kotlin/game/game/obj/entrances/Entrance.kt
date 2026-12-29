@@ -447,7 +447,17 @@ enum class Entrance(val id: Int,
     // The Stronghold Slayer Cave, below the Tree Gnome Stronghold, and the two halves of the tunnel back up.
     STRONGHOLD_SLAYER_CAVE_IN(id = ImportedObjects.number(26709), landing = tile(2429, 9824)),
     STRONGHOLD_SLAYER_CAVE_OUT_SOUTH(id = ImportedObjects.number(27257), landing = tile(2430, 3424)),
-    STRONGHOLD_SLAYER_CAVE_OUT_NORTH(id = ImportedObjects.number(27258), landing = tile(2430, 3424));
+    STRONGHOLD_SLAYER_CAVE_OUT_NORTH(id = ImportedObjects.number(27258), landing = tile(2430, 3424)),
+
+    // The cave of the ice trolls. The western mouth is the way in, and the openings in the north lead out to the north
+    // eastern mouth.
+    // TODO Once The Fremennik Isles is added, the north eastern mouth is the way in until the quest is done.
+    ICE_TROLL_CAVE_IN(id = ImportedObjects.number(21585), landing = tile(2420, 10279, 1), delay = 1),
+    ICE_TROLL_CAVE_LADDER(id = ImportedObjects.number(21592), landing = tile(2319, 3892), animation = 828, delay = 1),
+    ICE_TROLL_CAVE_EXIT(id = ImportedObjects.number(21560), landing = tile(2401, 3888), delay = 1),
+    ICE_TROLL_CAVE_WEST_OPENING(id = ImportedObjects.number(21597), landing = tile(2401, 3888), delay = 1),
+    ICE_TROLL_CAVE_OPENING(id = ImportedObjects.number(21598), landing = tile(2401, 3888), delay = 1),
+    ICE_TROLL_CAVE_EAST_OPENING(id = ImportedObjects.number(21599), landing = tile(2401, 3888), delay = 1);
 
     companion object {
 
