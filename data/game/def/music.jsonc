@@ -266,7 +266,7 @@
   {"id": 53, "name": "Royale", "button": 4385, "regions": [[11671, -1]], "unlock": [4, 3]},
   {"id": 57, "name": "Rune Essence", "button": 4386, "regions": [[11595, -1]], "unlock": [4, 4]},
   {"id": 5, "name": "Sad Meadow", "button": 4387, "regions": [[10035, -1]], "unlock": [4, 5]},
-  {"id": 290, "name": "Saga", "button": 7451, "regions": [[10296, -1], [10552, -1], [9275, -1], [9276, -1]], "unlock": [8, 8]},
+  {"id": 290, "name": "Saga", "button": 7451, "regions": [[10296, -1], [10552, -1], [9274, -1], [9275, -1], [9276, -1]], "unlock": [8, 8]},
   {"id": 359, "name": "Sarcophagus", "button": 12846, "regions": [[11085, -1], [11341, -1], [11597, -1], [12945, -1]], "unlock": [9, 27]},
   {"id": 490, "name": "Sarim's Vermin", "button": 15498, "regions": [[11926, -1]], "unlock": [11, 28]},
   {"id": 144, "name": "Scape Cave", "button": 4388, "regions": [[10138, -1], [12436, -1], [12698, -1], [12954, -1], [13210, -1]], "unlock": [4, 6]},

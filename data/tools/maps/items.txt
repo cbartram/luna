@@ -72,7 +72,7 @@
 
 # Neitiznot and Jatizso
 10828  # Helm of Neitiznot
-10829  # noted
+10843  # noted
 10818  # Yak-hide
 10819  # noted
 10820  # Cured yak-hide

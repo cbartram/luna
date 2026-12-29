@@ -81,8 +81,13 @@ class ImportedNpcsTest {
             val imported = ImportedNpcs.all().values.toSet() - CharterShips.CREW
             spawns.filter { it.id in imported }.map { it.x / 64 to it.y / 64 }.toSet() + CLASSIC_SQUARES +
                 areaEntries.map(::spawn).map { it.x / 64 to it.y / 64 } +
-                Ferryman.values().map { it.landing.x / 64 to it.landing.y / 64 }
+                Ferryman.values().map { it.landing.x / 64 to it.landing.y / 64 } - PARTLY_NEW_SQUARES
         }
+
+        /**
+         * The square of the Rellekka docks, of which only the end of a pier is new. Its gulls sit on the 377 sea.
+         */
+        private val PARTLY_NEW_SQUARES = setOf(41 to 57)
 
         private val squares: Set<Pair<Int, Int>> by lazy {
             newSquares + CharterPort.entries.map { it.dock.x / 64 to it.dock.y / 64 } +
