@@ -3,6 +3,8 @@ package game.skill.mining
 import api.bot.webwalk.TestCache
 import api.bot.zone.SubZone
 import engine.spawn.NewerMap
+import game.content.dwarfMulticannon.DwarfMulticannon
+import io.luna.game.model.Position
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -36,5 +38,12 @@ class MiningGuildRocksTest {
         val amethyst = rocks.filter { (_, def) -> def.name == "Amethyst crystals" }
         assertEquals(62, amethyst.size)
         assertEquals(emptyList<Any>(), amethyst.filter { (_, def) -> "Mine" in def.actions })
+    }
+
+    @Test
+    fun noCannonStandsInTheSouthernRooms() {
+        val refusal = "The dwarves won't be happy if you set up a cannon here."
+        assertEquals(refusal, DwarfMulticannon.checkSetUp(Position(3030, 9715)))
+        assertEquals(refusal, DwarfMulticannon.checkSetUp(Position(3001, 9705)))
     }
 }

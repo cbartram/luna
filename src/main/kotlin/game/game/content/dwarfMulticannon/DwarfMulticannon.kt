@@ -137,7 +137,9 @@ object DwarfMulticannon {
         Zone(3008, 3456, 3071, 3519),
         Zone(2944, 9804, 3071, 9855),
         Zone(2999, 9792, 3071, 9804),
-        Zone(3008, 9728, 3071, 9855)
+        Zone(3008, 9728, 3071, 9855),
+        // The southern rooms of the Mining Guild.
+        Zone(2999, 9696, 3063, 9727)
     )
 
     /**
