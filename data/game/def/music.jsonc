@@ -208,7 +208,7 @@
   {"id": 328, "name": "March", "button": 8975, "regions": [[10036, -1]], "unlock": [3, 17]},
   {"id": 304, "name": "Marooned", "button": 11137, "regions": [[11562, -1], [12117, -1]], "unlock": [8, 17]},
   {"id": 261, "name": "Marzipan", "button": 190, "regions": [[11166, -1], [11167, -1], [11421, -1]], "unlock": [7, 19]},
-  {"id": 340, "name": "Masquerade", "button": 12047, "regions": [[10908, -1]], "unlock": [9, 12]},
+  {"id": 340, "name": "Masquerade", "button": 12047, "regions": [[10907, -1], [10908, -1]], "unlock": [9, 12]},
   {"id": 577, "name": "Mastermindless", "button": 18304, "regions": [], "unlock": [13, 13]},
   {"id": 156, "name": "Mausoleum", "button": 8116, "regions": [[13722, -1]], "unlock": [6, 24]},
   {"id": 157, "name": "Medieval", "button": 4368, "regions": [[13109, -1]], "unlock": [3, 18]},
