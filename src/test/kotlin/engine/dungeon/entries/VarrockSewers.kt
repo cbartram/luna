@@ -3,6 +3,7 @@ package engine.dungeon.entries
 import engine.dungeon.Allowed
 import engine.dungeon.Check
 import engine.dungeon.Dungeon
+import engine.dungeon.Shut
 import engine.dungeon.WayIn
 import io.luna.game.model.Position
 import io.luna.game.model.area.Area
@@ -15,8 +16,8 @@ import io.luna.game.model.area.Area
 object VarrockSewers : Dungeon("Varrock Sewers") {
 
     override val areas = listOf(Area.of(3072, 9856, 3289, 10007),
-        // The south end of the Edgeville Dungeon.
-        Area.of(3072, 9820, 3135, 9855))
+        // The south end of the Edgeville Dungeon, with the lair of Obor.
+        Area.of(3072, 9792, 3135, 9855))
 
     override val waysIn = listOf(
         WayIn(Position(3237, 3458), Position(3237, 9859)),
@@ -27,6 +28,12 @@ object VarrockSewers : Dungeon("Varrock Sewers") {
     override val waysOut = listOf(
         Position(3237, 9858),
         Position(3097, 9867)
+    )
+
+    override val shut = listOf(
+        Shut(Position(3095, 9832), "The lair of Obor is not open yet"),
+        Shut(Position(3095, 9833), "The lair of Obor is not open yet"),
+        Shut(Position(3174, 9901), "The lair of Bryophyta is not open yet")
     )
 
     override val multiCombat = listOf(Area.of(3152, 9856, 3289, 9919))

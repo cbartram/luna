@@ -20,4 +20,7 @@ SCRIPTED = {
 }
 
 # The chests of the two bosses and the axe in the lair of Bryophyta, which have no use without their fights.
-LEFT_OUT_OBJECT_OPTIONS = {56378, 56380, 32536}
+SCENERY = {56378, 56380, 32536}
+
+# The count of the kills of Bryophyta.
+LEFT_OUT_OBJECT_OPTIONS = {"Check-Count"}
