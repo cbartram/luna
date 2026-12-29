@@ -74,7 +74,7 @@ object MosLeHarmlessCave {
     fun enter(plr: Player) {
         val lit = LightSource.brightness(plr) > 0
         val guarded = plr.equipment[Equipment.AMULET]?.id == WITCHWOOD_ICON
-        if (plr is Bot || plr.skipMosCaveWarning || lit && guarded) {
+        if (scripted(plr) || plr.skipMosCaveWarning || lit && guarded) {
             descend(plr)
             return
         }
@@ -89,6 +89,12 @@ object MosLeHarmlessCave {
                      "No, I'll come back better prepared.", { it.overlays.closeWindows() })
             .open()
     }
+
+    /**
+     * Whether a script moves [plr], who then reads no warning. A person who plays may be a [Bot] as well, so the class
+     * alone says nothing.
+     */
+    fun scripted(plr: Player): Boolean = plr is Bot && (plr.isBot || plr.isAutomationActive)
 
     /**
      * Turns the warning of the entrance off for [plr], or on again.

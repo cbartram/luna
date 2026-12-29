@@ -11,6 +11,8 @@ import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.Position
 import io.luna.game.model.collision.CollisionFlag
 import io.luna.game.model.def.EquipmentDefinition
+import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.bot.Bot
 import io.luna.util.parser.AreaFiles
 import io.luna.util.parser.impl.ImportedNpcs
 import java.nio.file.Path
@@ -19,6 +21,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 
 /**
  * The jungle and the cave of Mos Le'Harmless: what the scripts name by tile, the ways in and out, the Slayer task and
@@ -59,6 +63,18 @@ class MosLeHarmlessTest {
         val tiles = listOf(MosLeHarmlessCave.INSIDE, MosLeHarmlessCave.OUTSIDE) +
             AgilityShortcut.MOS_LE_HARMLESS_ESTUARY.ends + AgilityShortcut.MOS_LE_HARMLESS_ISLAND.ends
         assertEquals(emptyList<Position>(), tiles.filter { map.flags(it.x, it.y, it.z) and solid != 0 })
+    }
+
+    @Test
+    fun `a person is warned, although their account may be a Bot, and a script is not`() {
+        fun account(bot: Boolean, automated: Boolean) = mock(Bot::class.java).also {
+            `when`(it.isBot).thenReturn(bot)
+            `when`(it.isAutomationActive).thenReturn(automated)
+        }
+        assertTrue(!MosLeHarmlessCave.scripted(account(bot = false, automated = false)))
+        assertTrue(!MosLeHarmlessCave.scripted(mock(Player::class.java)))
+        assertTrue(MosLeHarmlessCave.scripted(account(bot = true, automated = false)))
+        assertTrue(MosLeHarmlessCave.scripted(account(bot = false, automated = true)))
     }
 
     @Test
