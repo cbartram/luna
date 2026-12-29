@@ -77,9 +77,9 @@
 10819  # noted
 10820  # Cured yak-hide
 10821  # noted
-10822  # Yak-hide armour (top)
+10822  # Yak-hide armour
 10823  # noted
-10824  # Yak-hide armour (legs)
+10824  # Yak-hide armour
 10825  # noted
 10816  # Raw yak meat
 10817  # noted
