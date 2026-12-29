@@ -1,0 +1,63 @@
+[
+  // The Taverley Dungeon (#144), at the positions of the Old School Wiki.
+  // Black demons of the western cave
+  { "id": 84, "position": { "x": 2826, "y": 9791, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2831, "y": 9790, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2837, "y": 9787, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2842, "y": 9786, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2847, "y": 9784, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2849, "y": 9779, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2849, "y": 9791, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2853, "y": 9786, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2833, "y": 9795, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2837, "y": 9797, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2840, "y": 9792, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2842, "y": 9801, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  { "id": 84, "position": { "x": 2845, "y": 9795, "z": 0 }, "wander": { "radius": 7, "frequency": "NORMAL" } },
+  // Blue dragons of the middle cave
+  { "id": 55, "position": { "x": 2903, "y": 9780, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2903, "y": 9786, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2906, "y": 9774, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2911, "y": 9787, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2912, "y": 9779, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2920, "y": 9784, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  // Baby blue dragons of the middle cave
+  { "id": 52, "position": { "x": 2918, "y": 9792, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 52, "position": { "x": 2923, "y": 9793, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 52, "position": { "x": 2925, "y": 9788, "z": 0 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  // Black dragons of the upper level
+  { "id": 54, "position": { "x": 2774, "y": 9812, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2775, "y": 9803, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2775, "y": 9834, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2777, "y": 9826, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2783, "y": 9838, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2785, "y": 9808, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2785, "y": 9823, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2796, "y": 9841, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2798, "y": 9809, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2798, "y": 9828, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2799, "y": 9818, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 2807, "y": 9814, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  // Baby black dragons of the upper level
+  { "id": 3376, "position": { "x": 2817, "y": 9818, "z": 1 }, "respawn_ticks": 15, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 3376, "position": { "x": 2820, "y": 9819, "z": 1 }, "respawn_ticks": 15, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 3376, "position": { "x": 2824, "y": 9818, "z": 1 }, "respawn_ticks": 15, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 3376, "position": { "x": 2858, "y": 9828, "z": 1 }, "respawn_ticks": 15, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 3376, "position": { "x": 2862, "y": 9826, "z": 1 }, "respawn_ticks": 15, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  // Blue dragons of the upper level
+  { "id": 55, "position": { "x": 2889, "y": 9804, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2891, "y": 9810, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2896, "y": 9813, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2917, "y": 9812, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2922, "y": 9809, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2926, "y": 9812, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2942, "y": 9818, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2944, "y": 9809, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2946, "y": 9824, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2951, "y": 9814, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2953, "y": 9827, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 2955, "y": 9821, "z": 1 }, "wander": { "radius": 4, "frequency": "NORMAL" } },
+  // The slayer guardians
+  { "old_school_id": 7653, "position": { "x": 2874, "y": 9828, "z": 1 }, "default_direction": "EAST" },
+  { "old_school_id": 7672, "position": { "x": 2906, "y": 9815, "z": 1 }, "default_direction": "WEST" }
+]

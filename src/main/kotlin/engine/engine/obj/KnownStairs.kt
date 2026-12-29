@@ -183,6 +183,12 @@ object KnownStairs {
         down(3010, 3516, 3, tile(3010, 3515, 2)),
         down(3029, 3507, 3, tile(3028, 3507, 2)),
 
+        // Taverley Dungeon, the two flights to the upper level.
+        up(2881, 9825, 0, tile(2880, 9825, 1)),
+        down(2881, 9825, 1, tile(2883, 9825, 0)),
+        up(2904, 9813, 0, tile(2903, 9813, 1)),
+        down(2904, 9813, 1, tile(2906, 9813, 0)),
+
         // Blue Moon Inn, Varrock.
         up(3227, 3393, 0, tile(3230, 3393, 1)),
         down(3228, 3393, 1, tile(3226, 3393, 0)),

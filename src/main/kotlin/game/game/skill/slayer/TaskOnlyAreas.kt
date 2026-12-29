@@ -54,6 +54,9 @@ object TaskOnlyAreas {
         // The cave of the metal dragons in the Brimhaven Dungeon. Luna has no bronze dragon task, so those open with
         // a task for the other two.
         Place("Hieve", SimpleBoxArea.of(2624, 9408, 2687, 9471, 0), IRON_DRAGON, STEEL_DRAGON, alsoOnTask = setOf(1590)),
+        // Upper level of the Taverley Dungeon, its black dragons in the west and its blue dragons in the east
+        Place("Slieve", SimpleBoxArea.of(2752, 9792, 2880, 9855, 1), BLACK_DRAGON),
+        Place("Eve", SimpleBoxArea.of(2881, 9792, 2979, 9855, 1), BLUE_DRAGON),
     )
 
     /**
