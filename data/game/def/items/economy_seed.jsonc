@@ -10532,5 +10532,55 @@
   {
     "id": 7999, // Super combat potion(1)
     "initial_price": 540
+  },
+  {
+    "id": 8004, // Helm of Neitiznot
+    "initial_price": 50000,
+    "initial_popularity": 30
+  },
+  {
+    "id": 8006, // Yak-hide
+    "initial_price": 100,
+    "initial_popularity": 5
+  },
+  {
+    "id": 8008, // Cured yak-hide
+    "initial_price": 150,
+    "initial_popularity": 5
+  },
+  {
+    "id": 8010, // Yak-hide armour (top)
+    "initial_price": 600,
+    "initial_popularity": 2
+  },
+  {
+    "id": 8012, // Yak-hide armour (legs)
+    "initial_price": 550,
+    "initial_popularity": 2
+  },
+  {
+    "id": 8014, // Raw yak meat
+    "initial_price": 40,
+    "initial_popularity": 2
+  },
+  {
+    "id": 8016, // Hair
+    "initial_price": 60,
+    "initial_popularity": 2
+  },
+  {
+    "id": 8018, // Neitiznot shield
+    "initial_price": 900,
+    "initial_popularity": 2
+  },
+  {
+    "id": 8020, // Split log
+    "initial_price": 150,
+    "initial_popularity": 1
+  },
+  {
+    "id": 8022, // Arctic pine logs
+    "initial_price": 120,
+    "initial_popularity": 5
   }
 ]
