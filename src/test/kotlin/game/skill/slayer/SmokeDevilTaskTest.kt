@@ -1,6 +1,8 @@
 package game.skill.slayer
 
 import api.bot.script.InventoryProductionFixtures
+import api.predef.slayer
+import engine.bot.coordinator.skill.SlayerScriptFactory
 import io.luna.game.model.Position
 import io.luna.util.parser.impl.ImportedNpcs
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.`when`
 
 /**
  * Checks the smoke devil assignment and that only it opens the smoke devils to attacks.
@@ -40,9 +43,14 @@ class SmokeDevilTaskTest {
     }
 
     @Test
-    fun botsWithoutSlayerLevelAreNeverLeftWithIt() {
+    fun botsOfAnyLevelDoNotDrawSmokeDevilsAndTradeThemIn() {
         val bot = InventoryProductionFixtures.bot()
-        assertTrue(engine.bot.coordinator.skill.SlayerScriptFactory.shouldReplaceAtTurael(bot,
+        `when`(bot.slayer.level).thenReturn(99)
+        `when`(bot.slayer.staticLevel).thenReturn(99)
+        `when`(bot.combatLevel).thenReturn(126)
+        assertFalse(SlayerScriptFactory.hasReadyCamp(bot, SlayerTaskType.SMOKE_DEVIL))
+        assertFalse(SlayerScriptFactory.canPrepareAssignment(bot, SlayerTaskType.SMOKE_DEVIL))
+        assertTrue(SlayerScriptFactory.shouldReplaceAtTurael(bot,
             ActiveSlayerTask(SlayerTaskType.SMOKE_DEVIL, SlayerMaster.DURADEL, 4)))
     }
 }

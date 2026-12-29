@@ -161,7 +161,6 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         taskCamp(SubZone.KILLERWATT_REALM, 85, SlayerTaskType.KILLERWATT),
         taskCamp(SubZone.BRAINDEATH_FEVER, 80, SlayerTaskType.FEVER_SPIDER),
         taskCamp(SubZone.SMOKE_DUNGEON, 100, SlayerTaskType.DUST_DEVIL),
-        taskCamp(SubZone.SMOKE_DEVIL_DUNGEON, 100, SlayerTaskType.SMOKE_DEVIL),
         taskCamp(SubZone.ASGARNIAN_WYVERNS, 115, SlayerTaskType.SKELETAL_WYVERN),
         taskCamp(SubZone.DARK_BEAST_CAVE, 120, SlayerTaskType.DARK_BEAST),
         taskCamp(SubZone.MUDSKIPPER_MOGRES, 65, SlayerTaskType.MOGRE),
