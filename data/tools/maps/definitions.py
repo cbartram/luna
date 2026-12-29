@@ -726,10 +726,11 @@ class Objects:
     MOST_BYTES = 65000
 
     def __init__(self, archive, newer, animations, versions, convert_model, texture_colours, closest_icons, sizes,
-                 options, stand_ins, scenery, left_out, open_forms, kept_options):
+                 options, stand_ins, scenery, left_out, open_forms, kept_options, solid=()):
         """
         :param stand_ins: the 377 number that a newer object takes over, for some.
         :param scenery: the newer objects that lose their options.
+        :param solid: the newer objects that block their tile, although the client may walk over them there.
         :param left_out: the options that Luna has nothing for.
         :param open_forms: the newer number of the open form, for some closed doors.
         :param kept_options: the options of left_out that some newer objects keep, by their number.
@@ -754,7 +755,7 @@ class Objects:
         self.too_large = set()
         self.sizes, self.options = sizes, options
         self.stand_ins, self.scenery, self.left_out, self.open_forms = stand_ins, scenery, left_out, open_forms
-        self.kept_options = kept_options
+        self.kept_options, self.solid = kept_options, solid
         # The new definitions of 377 numbers that were taken over.
         self.taken_over = {}
         self.icons = Icons(newer, [self.classic_shape(i) for i in range(self.classic_count)],
@@ -770,6 +771,9 @@ class Objects:
             shape = self.shapes[newer] = read_newer_object(self.newer[newer])
             shape.width, shape.length = self.sizes.get(newer, (shape.width, shape.length))
             shape.options.update(self.options.get(newer, {}))
+            if newer in self.solid:
+                shape.marks -= {17, 74}
+                shape.blocks_as_decoration = True
             kept = self.kept_options.get(newer, ())
             shape.options = {attribute: text for attribute, text in shape.options.items()
                              if text and newer not in self.scenery

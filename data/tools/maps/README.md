@@ -189,6 +189,8 @@ that place is free (`add_collect` in `definitions.py`, which follows `Banking` o
   `data/game/world/imported_objects.json` turns into the one in the cache. The scripts are in
   `src/main/kotlin/game/game/obj/crossings`. A door in `SCRIPTED` gets no open form and stays out of the door files.
 * **`LEFT_OUT`** has single objects that would shut a place off for good.
+* **`SOLID`** names objects on the ground that block their tile, for a way that only a script leads across, such as the
+  frayed rope bridge to the runite rock of the Fremennik Isles. The newer client never plans a path over them by itself.
 * **`REPLACED`** puts another object in the place of a single one, or nothing. The portal to the clan hall in the Grand
   Exchange is a piece of the wall, so ordinary wall fills its gap, and what hung around it is gone.
 * **The sea** is blocked. The newer map leaves it open for boats. Banks that are open on the 377 map too stay open.

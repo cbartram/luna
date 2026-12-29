@@ -1,0 +1,58 @@
+# The people of Neitiznot and Jatizso with Maria and Mord Gunnars, the yaks and the ice trolls (#187).
+1874 284 285 287  # Ice troll runt
+1875 284 285 287  # Ice troll male
+1876 1142 285 287  # Ice troll female
+1879  # Mawnis Burowgar
+1880  # Fridleif Shieldson
+1881  # Thakkrad Sigmundson
+1882  # Maria Gunnars
+1883  # Maria Gunnars
+1884  # Jofridr Mordstatter
+1885  # Morten Holdstrom
+1886  # Gunnar Holdstrom
+1887  # Anne Isaakson
+1888  # Lisse Isaakson
+1889  # Honour guard
+1890  # Honour guard
+1891  # Honour guard
+1892  # Honour guard
+1893  # Kjedelig Uppsen
+1894  # Trogen Konungarde
+1895  # Slug Hemligssen
+1897  # King Gjuki Sorvott IV
+1898  # HRH Hrafn
+1899  # Thorkel Silkbeard
+1900  # Mord Gunnars
+1940  # Mord Gunnars
+1941  # Hring Hring
+1942  # Flosi Dalksson
+1943  # Raum Urda-Stein
+1944  # Skuli Myrka
+1945  # Keepa Kettilon
+1947  # Guard
+1948  # Guard
+1949  # Guard
+1950  # Guard
+1951  # Freygerd
+1952  # Lensa
+1990  # Vanligga Gastfrihet
+1991  # Sassilik
+1992  # Miner
+1993  # Miner
+1997  # Eric
+1998  # Gruva Patrull
+1999  # Brendt
+2000  # Grundt
+5816 5782 5783 5784  # Yak
+5823 284 285 287  # Frenzied ice troll runt
+5824 284 285 287  # Frenzied ice troll male
+5825 1142 285 287  # Frenzied ice troll female
+5826 284 285 287  # Frenzied ice troll grunt
+5827  # Bork Sigmundson
+5828 284 285 287  # Ice troll runt
+5829 284 285 287  # Ice troll male
+5830 1142 285 287  # Ice troll female
+5831 284 285 287  # Ice troll grunt
+6512  # Magnus Gram
+7437  # Guard
+7438  # Guard
