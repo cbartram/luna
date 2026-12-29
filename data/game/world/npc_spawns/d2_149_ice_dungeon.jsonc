@@ -18,7 +18,7 @@
   {"id": 3072, "position": {"x": 2962, "y": 9570, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
   {"id": 3072, "position": {"x": 2965, "y": 9568, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
   {"id": 3072, "position": {"x": 2966, "y": 9565, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
-  {"id": 3072, "position": {"x": 2963, "y": 9563, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
+  {"id": 3072, "position": {"x": 2963, "y": 9564, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
   {"id": 3072, "position": {"x": 2960, "y": 9565, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
   {"id": 3072, "position": {"x": 2960, "y": 9568, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}},
   // Pieve, who watches the upper area

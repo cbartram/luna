@@ -129,15 +129,16 @@ enum class LadderType(val refusal: String? = null) {
          * [TYPES] covers the ladders where it doesn't.
          *
          * @param ladder The ladder.
+         * @param floor The floor it is used on, which is not the one it is stored on for a ladder on a bridged tile.
          * @return The ladder type.
          */
-        fun forObject(ladder: GameObject): LadderType {
+        fun forObject(ladder: GameObject, floor: Int = ladder.position.z): LadderType {
             val type = TYPES[ladder.id]
             if (type != null) {
                 return type
             }
             val actions = ladder.def().actions.filterNotNull().map { it.lowercase() }
-            val groundFloor = ladder.position.z == 0
+            val groundFloor = floor == 0
             val underground = ladder.position.y >= CELLAR_OFFSET
             return when {
                 "climb" in actions || ("climb-up" in actions && "climb-down" in actions) -> UP_OR_DOWN
