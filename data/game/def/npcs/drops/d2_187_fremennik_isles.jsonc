@@ -73,7 +73,7 @@
     ]
   },
   {
-    "old_school_ids": [1874, 1875, 1876], // Ice trolls near the towns
+    "old_school_ids": [1874, 1875], // Ice trolls near the towns
     "name": "Ice troll",
     "gem_chance": 0.0390625,
     "drops": [
@@ -133,7 +133,7 @@
     ]
   },
   {
-    "old_school_ids": [5823, 5824, 5825, 5826], // Frenzied ice trolls
+    "old_school_ids": [5823, 5824, 5825, 5826, 1876], // Frenzied ice trolls, and a female near the towns
     "name": "Ice troll",
     "drops": [
       {"id": 532, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Big bones

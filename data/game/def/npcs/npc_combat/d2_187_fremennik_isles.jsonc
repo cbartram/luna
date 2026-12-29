@@ -27,7 +27,7 @@
     "old_school_id": 1874, // Ice troll runt
     "movement": {"max_range": 10, "attack_range": 0, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
-    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 10},
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 10, "hunt_range": 1},
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 60,
