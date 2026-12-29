@@ -37,6 +37,9 @@ class ImportedItemsTest {
         /** The number of the first item of the second import, the Black mask. */
         const val BATCH = 7960
 
+        /** The last item that every published cache with the second import holds. */
+        const val PUBLISHED = 7999
+
         /** The newer numbers of the list, in its order, with what stands behind them. */
         fun listed(): List<Pair<Int, String>> = Files.readAllLines(Path.of("data", "tools", "maps", "items.txt"))
             .filter { it.isNotBlank() && it[0] != '#' }
@@ -57,6 +60,15 @@ class ImportedItemsTest {
             return builder.build().associateBy { it.id() }
         }
 
+        /**
+         * Whether the installed cache is old enough to lack {@code id}. A cache holds the numbers of the list up to
+         * the length that the list had when the cache was built.
+         */
+        fun newerThanCache(id: Int, items: Map<Int, ItemDefinition>): Boolean {
+            assertTrue(items.keys.max() >= PUBLISHED, "the installed cache lacks published items")
+            return id > items.keys.max()
+        }
+
         fun dataEntries(): Map<Int, JsonObject> =
             GsonUtils.readAsType(Path.of("data", "game", "def", "items.jsonc"), Array<JsonObject>::class.java)
                 .associateBy { it["id"].asInt }
@@ -73,6 +85,9 @@ class ImportedItemsTest {
         val items = items()
         listed().forEachIndexed { index, (_, name) ->
             val id = FIRST + index
+            if (newerThanCache(id, items)) {
+                return@forEachIndexed
+            }
             if (id in notes()) {
                 assertTrue(id !in items, "item $id is a note")
             } else {
@@ -88,6 +103,9 @@ class ImportedItemsTest {
         val data = dataEntries()
         for (id in (BATCH until ItemDefinition.SIZE) - notes()) {
             assertTrue(id in data, "items.jsonc has no entry for $id")
+            if (newerThanCache(id, items)) {
+                continue
+            }
             val menu = items.getValue(id).inventoryActions
             val worn = "Wear" in menu || "Wield" in menu
             assertEquals(worn, EquipmentDefinition.ALL.get(id).isPresent, "equipment of $id")

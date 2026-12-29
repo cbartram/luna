@@ -37012,5 +37012,76 @@
       0,
       0
     ]
+  },
+  {
+    "id": 8001, // Witchwood icon
+    "index": 2,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Slayer",
+        "level": 35
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "id": 8002, // Fancy boots
+    "index": 10,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      -3,
+      -1,
+      1,
+      2,
+      3,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8003, // Fighting boots
+    "index": 10,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      -3,
+      -1,
+      1,
+      2,
+      3,
+      0,
+      0,
+      0,
+      0
+    ]
   }
 ]
