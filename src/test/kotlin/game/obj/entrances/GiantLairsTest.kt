@@ -26,9 +26,9 @@ class GiantLairsTest {
     private val map by lazy { NewerMap(setOf(48 to 153, 49 to 154, 50 to 155)) }
 
     private fun options(name: String, position: Position): List<String> {
-        val found = map.placedObjects.filter { it.position == position && it.definition.name == name }
+        val found = map.placedObjects.filter { it.position == position && it.def().name == name }
         assertEquals(1, found.size, "one $name on $position")
-        return found.single().definition.actions.filterNotNull().filter { it != "hidden" }
+        return found.single().def().actions.filter { it != null && it != "null" && it != "hidden" }
     }
 
     private fun free(tile: Position): Boolean {
