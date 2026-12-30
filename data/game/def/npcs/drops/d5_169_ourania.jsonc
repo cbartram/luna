@@ -1,0 +1,74 @@
+/*
+  The drops of the Ourania Cave (#169), from the Old School RuneScape wiki.
+ */
+[
+  {
+    "old_school_ids": [7418, 7419], // Zamorak warrior
+    "name": "Zamorak warrior",
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Bones
+      {"id": 1213, "quantity": "1", "noted": false, "rarity": 0.04, "table": 1}, // Rune dagger
+      {"id": 1301, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Adamant longsword
+      {"id": 1325, "quantity": "1", "noted": false, "rarity": 0.04, "table": 1}, // Steel scimitar
+      {"id": 1207, "quantity": "1", "noted": false, "rarity": 0.04, "table": 1}, // Steel dagger
+      {"id": 1333, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Rune scimitar
+      {"id": 995, "quantity": "100", "noted": false, "rarity": 0.8, "table": 1}, // Coins
+      {"id": 379, "quantity": "3", "noted": false, "rarity": 0.04, "table": 1} // Lobster
+    ]
+  },
+  {
+    "old_school_ids": [7420, 7421], // Zamorak ranger
+    "name": "Zamorak ranger",
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Bones
+      {"id": 849, "quantity": "1", "noted": false, "rarity": 0.04, "table": 1}, // Willow shortbow
+      {"id": 847, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Willow longbow
+      {"id": 886, "quantity": "10", "noted": false, "rarity": 0.04, "table": 1}, // Steel arrow
+      {"id": 888, "quantity": "10", "noted": false, "rarity": 0.04, "table": 1}, // Mithril arrow
+      {"id": 888, "quantity": "20", "noted": false, "rarity": 0.02, "table": 1}, // Mithril arrow
+      {"id": 995, "quantity": "100", "noted": false, "rarity": 0.8, "table": 1}, // Coins
+      {"id": 1778, "quantity": "10", "noted": true, "rarity": 0.04, "table": 1} // Bow string
+    ]
+  },
+  {
+    "old_school_ids": [7422, 7423], // Zamorak mage
+    "name": "Zamorak mage",
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Bones
+      {"id": 554, "quantity": "7", "noted": false, "rarity": 0.04, "table": 1}, // Fire rune
+      {"id": 555, "quantity": "6", "noted": false, "rarity": 0.04, "table": 1}, // Water rune
+      {"id": 556, "quantity": "5", "noted": false, "rarity": 0.04, "table": 1}, // Air rune
+      {"id": 561, "quantity": "2", "noted": false, "rarity": 0.04, "table": 1}, // Nature rune
+      {"id": 563, "quantity": "2", "noted": false, "rarity": 0.02, "table": 1}, // Law rune
+      {"id": 565, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Blood rune
+      {"id": 995, "quantity": "100", "noted": false, "rarity": 0.8, "table": 1} // Coins
+    ]
+  },
+  {
+    "old_school_ids": [7424], // Cave lizard
+    "name": "Cave lizard",
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Bones
+    ]
+  },
+  {
+    "old_school_ids": [7426, 7427], // Zamorak crafter
+    "name": "Zamorak crafter",
+    "drops": [
+      {"id": 556, "quantity": "5", "noted": false, "rarity": 0.1428571, "table": 1}, // Air rune
+      {"id": 559, "quantity": "3", "noted": false, "rarity": 0.0714286, "table": 1}, // Body rune
+      {"id": 565, "quantity": "4", "noted": false, "rarity": 0.0285714, "table": 1}, // Blood rune
+      {"id": 562, "quantity": "4", "noted": false, "rarity": 0.0714286, "table": 1}, // Chaos rune
+      {"id": 560, "quantity": "3", "noted": false, "rarity": 0.0285714, "table": 1}, // Death rune
+      {"id": 557, "quantity": "6", "noted": false, "rarity": 0.0714286, "table": 1}, // Earth rune
+      {"id": 555, "quantity": "5", "noted": false, "rarity": 0.1428571, "table": 1}, // Water rune
+      {"id": 566, "quantity": "3", "noted": false, "rarity": 0.0285714, "table": 1}, // Soul rune
+      {"id": 554, "quantity": "2", "noted": false, "rarity": 0.1428571, "table": 1}, // Fire rune
+      {"id": 563, "quantity": "3", "noted": false, "rarity": 0.0142857, "table": 1}, // Law rune
+      {"id": 561, "quantity": "2", "noted": false, "rarity": 0.0285714, "table": 1}, // Nature rune
+      {"id": 7936, "quantity": "3", "noted": false, "rarity": 0.0714286, "table": 1}, // Pure essence
+      {"id": 7936, "quantity": "10", "noted": false, "rarity": 0.0142857, "table": 1}, // Pure essence
+      {"id": 995, "quantity": "50", "noted": false, "rarity": 0.1428571, "table": 1} // Coins
+    ]
+  }
+]

@@ -17,6 +17,10 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     // Dorgesh Kaan, up the long ladder out of the caves south of the city.
     DORGESH_KAAN_CAVES_UP(ladder = Position(2716, 5241), destination = Position(2720, 5241, 3)),
 
+    // Ourania Cave.
+    OURANIA_CAVE_DOWN(ladder = Position(2452, 3231), destination = Position(3015, 5629)),
+    OURANIA_CAVE_UP(ladder = Position(3015, 5630), destination = Position(2452, 3232)),
+
     // Temple of Ikov trap pit.
     IKOV_TRAP(ladder = Position(2682, 9849), destination = Position(2665, 9849)),
 

@@ -1,0 +1,11 @@
+# The Ourania Cave (#169): the Zamorak Magical Institute, the cave lizards and Eniola the banker.
+7418 390 424 836  # Zamorak warrior
+7419 390 424 836  # Zamorak warrior
+7420 426 424 836  # Zamorak ranger
+7421 426 424 836  # Zamorak ranger
+7422 1162 424 836  # Zamorak mage
+7423 1162 424 836  # Zamorak mage
+7424 3855 13492 3856  # Cave lizard
+7426 422 424 836  # Zamorak crafter
+7427 422 424 836  # Zamorak crafter
+8132  # Eniola

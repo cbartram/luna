@@ -1,0 +1,30 @@
+[
+  // The Ourania Cave (#169), at the positions of the Old School wiki.
+  // Eniola
+  { "old_school_id": 8132, "position": { "x": 3013, "y": 5625, "z": 0 } },
+  // Zamorak crafters
+  { "old_school_id": 7426, "position": { "x": 3014, "y": 5624, "z": 0 }, "wander": { "radius": 1, "frequency": "NORMAL" } },
+  { "old_school_id": 7427, "position": { "x": 3058, "y": 5579, "z": 0 }, "wander": { "radius": 1, "frequency": "NORMAL" } },
+  // Zamorak warriors
+  { "old_school_id": 7418, "position": { "x": 3015, "y": 5583, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7419, "position": { "x": 3015, "y": 5606, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7418, "position": { "x": 3028, "y": 5574, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Zamorak rangers
+  { "old_school_id": 7420, "position": { "x": 3011, "y": 5596, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7421, "position": { "x": 3031, "y": 5574, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7420, "position": { "x": 3045, "y": 5576, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Zamorak mages
+  { "old_school_id": 7422, "position": { "x": 3012, "y": 5578, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7423, "position": { "x": 3017, "y": 5577, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7422, "position": { "x": 3035, "y": 5581, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Cave lizards
+  { "old_school_id": 7424, "position": { "x": 3010, "y": 5574, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7424, "position": { "x": 3010, "y": 5604, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7424, "position": { "x": 3013, "y": 5574, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7424, "position": { "x": 3014, "y": 5592, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7424, "position": { "x": 3015, "y": 5572, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7424, "position": { "x": 3028, "y": 5571, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7424, "position": { "x": 3032, "y": 5570, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7424, "position": { "x": 3033, "y": 5573, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7424, "position": { "x": 3045, "y": 5579, "z": 0 }, "wander": { "radius": 3, "frequency": "NORMAL" } }
+]
