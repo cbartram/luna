@@ -1,0 +1,63 @@
+/*
+  The large cave bug and the guards of Dorgesh Kaan (#163), with the levels, the maximum hit, the bonuses and the respawn
+  time of the Old School RuneScape wiki. The animations are newer ones of the
+  Dorgeshuun.
+ */
+[
+  {
+    "old_school_id": 483, // Cave bug
+    "respawn_ticks": 15,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 93,
+    "maximum_hit": 9,
+    "attack_speed": 4,
+    "attack_animation": 6079,
+    "defence_animation": 6080,
+    "death_animation": 6081,
+    "attack_sound": 1143,
+    "death_sound": 1145,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [82, 80, 84, 1, 1],
+    "bonuses": [72, 59, 35, 25, 95, 0]
+  },
+  {
+    "old_school_id": 2316, // Guard
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 26,
+    "maximum_hit": 3,
+    "attack_speed": 6,
+    "attack_animation": 6001,
+    "defence_animation": 6002,
+    "death_animation": 6003,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [25, 18, 25, 1, 1],
+    "bonuses": [1, 16, 19, -3, 12, 0]
+  },
+  {
+    "old_school_id": 2317, // Guard
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 26,
+    "maximum_hit": 3,
+    "attack_speed": 6,
+    "attack_animation": 6001,
+    "defence_animation": 6002,
+    "death_animation": 6003,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [22, 16, 22, 1, 1],
+    "bonuses": [0, 15, 19, -3, 12, 0]
+  }
+]

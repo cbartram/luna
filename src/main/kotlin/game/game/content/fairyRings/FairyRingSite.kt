@@ -6,7 +6,7 @@ import io.luna.game.model.Position
 /**
  * The fairy rings of the Old School game whose places exist in this map. A player travels onto the ring tile.
  *
- * Old School codes with no place here lead to squares or to open sea (AIR, AIS, AJP, AJQ, AKR, BIP, BJP, BKQ, BLQ,
+ * Old School codes with no place here lead to squares or to open sea (AIR, AIS, AJP, AKR, BIP, BJP, BKQ, BLQ,
  * BLS, CIR, CIS, CJQ, CKP, CKQ, DIP, DIR, DJR, DLP, DLS), or their ring tile is taken (ALP by a wall, CKR by a
  * plant).
  *
@@ -23,6 +23,7 @@ enum class FairyRingSite(val title: String,
                          val quest: Quest? = null) {
 
     AIQ("Mudskipper Point", Position(2996, 3114)),
+    AJQ("Caves south of Dorgesh Kaan", Position(2735, 5221), quest = Quest.LOST_TRIBE),
     AJR("Slayer cave by Rellekka", Position(2780, 3613)),
     AJS("Penguin island", Position(2500, 3896), ringOnly = true),
     AKP("Necropolis", Position(3284, 2706), ringOnly = true),

@@ -22,6 +22,7 @@ enum class Quest(private val completion: ((Player) -> Boolean)?) {
     CREATURE_OF_FENKENSTRAIN({ game.content.fenkenstrain.Fenkenstrain.stage(it) == game.content.fenkenstrain.Fenkenstrain.COMPLETE }),
     DRAGON_SLAYER({ DragonSlayer.stage(it) == DragonSlayer.COMPLETE }),
     LOST_CITY({ LostCity.stage(it) == LostCity.COMPLETE }),
+    LOST_TRIBE({ game.content.lostTribe.LostTribe.stage(it) == game.content.lostTribe.LostTribe.COMPLETE }),
     THE_HAND_IN_THE_SAND({ HandInTheSand.stage(it) == HandInTheSand.COMPLETE }),
     DRUIDIC_RITUAL({ DruidicRitual.stage(it) == DruidicRitual.COMPLETE }),
 

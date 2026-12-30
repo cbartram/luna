@@ -1,0 +1,61 @@
+# The people of Dorgesh Kaan and the large cave bug of the caves south of it (#163).
+483 6079 6080 6081  # Cave bug
+2268 without=3  # Cave goblin
+2269 without=3  # Cave goblin
+2271 without=3  # Cave goblin
+2272 without=3  # Cave goblin
+2273 without=3  # Cave goblin
+2274 without=3  # Cave goblin
+2275 without=3  # Cave goblin
+2277 without=3  # Cave goblin
+2280 without=3  # Cave goblin
+2281 without=3  # Cave goblin
+2282 without=3  # Cave goblin
+2283 without=3  # Cave goblin
+2284 without=3  # Cave goblin
+2286  # Ur-zek
+2287  # Ur-vass
+2288  # Ur-taal
+2289  # Ur-meg
+2290  # Ur-lun
+2291  # Ur-pel
+2292 without=4  # Banker
+2293 without=4  # Banker
+2294  # Bartak
+2295  # Turgall
+2296 without=3  # Reldak
+2297  # Miltog
+2298  # Mernik
+2299  # Cave goblin
+2300  # Crate goblin
+2301  # Cave goblin
+2302  # Goblin scribe
+2304  # Gourmet
+2305  # Gourmet
+2306  # Gourmet
+2307  # Gourmet
+2308  # Turgok
+2309  # Markog
+2310  # Durgok
+2311  # Tindar
+2312  # Gundik
+2313  # Zenkog
+2314  # Lurgon
+2315  # Ur-tag
+2316 6001 6002 6003  # Guard
+2317 6001 6002 6003  # Guard
+2319  # Young 'un
+2320  # Tyke
+2321  # Nipper
+2322  # Nipper
+2324  # Cave goblin child
+2325  # Cave goblin child
+2327  # Cave goblin child
+2329  # Cave goblin child
+2331  # Cave goblin child
+2333  # Cave goblin child
+2335  # Cave goblin child
+2337  # Cave goblin child
+2339  # Spit goblin
+2343  # Moths
+2344  # Barlak

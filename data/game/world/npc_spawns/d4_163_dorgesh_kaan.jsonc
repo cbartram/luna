@@ -1,0 +1,765 @@
+[
+  // Dorgesh Kaan and the caves south of it (#163), at the positions of the Old School NPC list of mejrs/data_osrs.
+  // Banker
+  {
+    "old_school_id": 2292,
+    "position": {"x": 2699, "y": 5349, "z": 0}
+  },
+  {
+    "old_school_id": 2293,
+    "position": {"x": 2699, "y": 5348, "z": 0}
+  },
+  // Barlak
+  {
+    "old_school_id": 2344,
+    "position": {"x": 2697, "y": 5316, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Bartak
+  {
+    "old_school_id": 2294,
+    "position": {"x": 2708, "y": 5275, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Big frog
+  {
+    "id": 1829,
+    "position": {"x": 2729, "y": 5189, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2741, "y": 5194, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2729, "y": 5196, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2745, "y": 5198, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2743, "y": 5199, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2727, "y": 5200, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2729, "y": 5202, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2744, "y": 5203, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2741, "y": 5205, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2701, "y": 5217, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2698, "y": 5219, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2697, "y": 5223, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1829,
+    "position": {"x": 2696, "y": 5227, "z": 0},
+    "wander": {"radius": 3}
+  },
+  // Cave bug
+  {
+    "id": 1832,
+    "position": {"x": 2747, "y": 5217, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1832,
+    "position": {"x": 2745, "y": 5220, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1832,
+    "position": {"x": 2717, "y": 5222, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1832,
+    "position": {"x": 2716, "y": 5227, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1832,
+    "position": {"x": 2712, "y": 5233, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1832,
+    "position": {"x": 2716, "y": 5235, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1832,
+    "position": {"x": 2713, "y": 5237, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1832,
+    "position": {"x": 2715, "y": 5240, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1832,
+    "position": {"x": 2715, "y": 5241, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "old_school_id": 483,
+    "position": {"x": 2738, "y": 5206, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "old_school_id": 483,
+    "position": {"x": 2697, "y": 5221, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "old_school_id": 483,
+    "position": {"x": 2744, "y": 5221, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "old_school_id": 483,
+    "position": {"x": 2715, "y": 5224, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "old_school_id": 483,
+    "position": {"x": 2711, "y": 5231, "z": 0},
+    "wander": {"radius": 3}
+  },
+  // Cave bug larva
+  {
+    "id": 1833,
+    "position": {"x": 2724, "y": 5188, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2713, "y": 5194, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2727, "y": 5198, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2716, "y": 5201, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2737, "y": 5206, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2712, "y": 5208, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2745, "y": 5215, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2702, "y": 5216, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2745, "y": 5218, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2745, "y": 5223, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2698, "y": 5229, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2711, "y": 5230, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2741, "y": 5231, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2714, "y": 5233, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2729, "y": 5234, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2735, "y": 5234, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2720, "y": 5235, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1833,
+    "position": {"x": 2713, "y": 5239, "z": 0},
+    "wander": {"radius": 3}
+  },
+  // Cave crawler
+  {
+    "id": 1600,
+    "position": {"x": 2712, "y": 5215, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1601,
+    "position": {"x": 2710, "y": 5211, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1601,
+    "position": {"x": 2712, "y": 5224, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1602,
+    "position": {"x": 2711, "y": 5203, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1603,
+    "position": {"x": 2708, "y": 5214, "z": 0},
+    "wander": {"radius": 3}
+  },
+  // Cave goblin
+  {
+    "old_school_id": 2268,
+    "position": {"x": 2717, "y": 5294, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2268,
+    "position": {"x": 2711, "y": 5331, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2269,
+    "position": {"x": 2697, "y": 5332, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2271,
+    "position": {"x": 2743, "y": 5284, "z": 2},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2271,
+    "position": {"x": 2723, "y": 5336, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2272,
+    "position": {"x": 2707, "y": 5286, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2272,
+    "position": {"x": 2702, "y": 5352, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2273,
+    "position": {"x": 2732, "y": 5275, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2273,
+    "position": {"x": 2743, "y": 5358, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2274,
+    "position": {"x": 2729, "y": 5329, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2274,
+    "position": {"x": 2693, "y": 5332, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2275,
+    "position": {"x": 2740, "y": 5285, "z": 2},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2277,
+    "position": {"x": 2698, "y": 5264, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2277,
+    "position": {"x": 2725, "y": 5349, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2280,
+    "position": {"x": 2735, "y": 5275, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2280,
+    "position": {"x": 2712, "y": 5342, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2281,
+    "position": {"x": 2734, "y": 5275, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2281,
+    "position": {"x": 2694, "y": 5333, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2282,
+    "position": {"x": 2721, "y": 5294, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2282,
+    "position": {"x": 2701, "y": 5352, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2283,
+    "position": {"x": 2695, "y": 5331, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2283,
+    "position": {"x": 2719, "y": 5331, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2284,
+    "position": {"x": 2713, "y": 5293, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2299,
+    "position": {"x": 2701, "y": 5348, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2301,
+    "position": {"x": 2726, "y": 5372, "z": 1},
+    "wander": {"radius": 2}
+  },
+  // Cave goblin child
+  {
+    "old_school_id": 2324,
+    "position": {"x": 2741, "y": 5334, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2325,
+    "position": {"x": 2741, "y": 5341, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2327,
+    "position": {"x": 2744, "y": 5342, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2329,
+    "position": {"x": 2742, "y": 5338, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2331,
+    "position": {"x": 2743, "y": 5341, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2333,
+    "position": {"x": 2744, "y": 5338, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2335,
+    "position": {"x": 2744, "y": 5336, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2337,
+    "position": {"x": 2740, "y": 5334, "z": 1},
+    "wander": {"radius": 2}
+  },
+  // Cave slime
+  {
+    "id": 1831,
+    "position": {"x": 2696, "y": 5232, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1831,
+    "position": {"x": 2699, "y": 5233, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1831,
+    "position": {"x": 2697, "y": 5234, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1831,
+    "position": {"x": 2700, "y": 5235, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1831,
+    "position": {"x": 2726, "y": 5235, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1831,
+    "position": {"x": 2731, "y": 5235, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1831,
+    "position": {"x": 2698, "y": 5236, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1831,
+    "position": {"x": 2728, "y": 5236, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1831,
+    "position": {"x": 2700, "y": 5238, "z": 0},
+    "wander": {"radius": 3}
+  },
+  // Crate goblin
+  {
+    "old_school_id": 2300,
+    "position": {"x": 2733, "y": 5274, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Durgok
+  {
+    "old_school_id": 2310,
+    "position": {"x": 2712, "y": 5321, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Giant frog
+  {
+    "id": 1828,
+    "position": {"x": 2731, "y": 5192, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1828,
+    "position": {"x": 2731, "y": 5205, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1828,
+    "position": {"x": 2745, "y": 5206, "z": 0},
+    "wander": {"radius": 3}
+  },
+  // Goblin scribe
+  {
+    "old_school_id": 2302,
+    "position": {"x": 2712, "y": 5369, "z": 1},
+    "wander": {"radius": 2}
+  },
+  // Gourmet
+  {
+    "old_school_id": 2304,
+    "position": {"x": 2720, "y": 5309, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2305,
+    "position": {"x": 2718, "y": 5313, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2306,
+    "position": {"x": 2715, "y": 5313, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2307,
+    "position": {"x": 2716, "y": 5310, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Guard
+  {
+    "old_school_id": 2316,
+    "position": {"x": 2719, "y": 5335, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "old_school_id": 2316,
+    "position": {"x": 2747, "y": 5373, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "old_school_id": 2317,
+    "position": {"x": 2722, "y": 5260, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "old_school_id": 2317,
+    "position": {"x": 2730, "y": 5333, "z": 0},
+    "wander": {"radius": 3}
+  },
+  // Gundik
+  {
+    "old_school_id": 2312,
+    "position": {"x": 2711, "y": 5314, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Lurgon
+  {
+    "old_school_id": 2314,
+    "position": {"x": 2717, "y": 5315, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Markog
+  {
+    "old_school_id": 2309,
+    "position": {"x": 2723, "y": 5303, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Mernik
+  {
+    "old_school_id": 2298,
+    "position": {"x": 2742, "y": 5339, "z": 1},
+    "wander": {"radius": 2}
+  },
+  // Miltog
+  {
+    "old_school_id": 2297,
+    "position": {"x": 2723, "y": 5321, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Moths
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2715, "y": 5259, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2730, "y": 5259, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2732, "y": 5270, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2735, "y": 5270, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2712, "y": 5297, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2722, "y": 5297, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2699, "y": 5329, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2699, "y": 5335, "z": 0},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2343,
+    "position": {"x": 2747, "y": 5342, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Nipper
+  {
+    "old_school_id": 2321,
+    "position": {"x": 2743, "y": 5345, "z": 1},
+    "wander": {"radius": 2}
+  },
+  {
+    "old_school_id": 2322,
+    "position": {"x": 2746, "y": 5333, "z": 1},
+    "wander": {"radius": 2}
+  },
+  // Reldak
+  {
+    "old_school_id": 2296,
+    "position": {"x": 2722, "y": 5313, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Rockslug
+  {
+    "id": 1622,
+    "position": {"x": 2734, "y": 5221, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1622,
+    "position": {"x": 2737, "y": 5221, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1622,
+    "position": {"x": 2733, "y": 5222, "z": 0},
+    "wander": {"radius": 3}
+  },
+  {
+    "id": 1623,
+    "position": {"x": 2729, "y": 5223, "z": 0},
+    "wander": {"radius": 3}
+  },
+  // Spit goblin
+  {
+    "old_school_id": 2339,
+    "position": {"x": 2729, "y": 5269, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Tindar
+  {
+    "old_school_id": 2311,
+    "position": {"x": 2712, "y": 5309, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Turgall
+  {
+    "old_school_id": 2295,
+    "position": {"x": 2741, "y": 5241, "z": 2},
+    "wander": {"radius": 2}
+  },
+  // Turgok
+  {
+    "old_school_id": 2308,
+    "position": {"x": 2712, "y": 5303, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Tyke
+  {
+    "old_school_id": 2320,
+    "position": {"x": 2744, "y": 5333, "z": 1},
+    "wander": {"radius": 2}
+  },
+  // Ur-lun
+  {
+    "old_school_id": 2290,
+    "position": {"x": 2747, "y": 5263, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Ur-meg
+  {
+    "old_school_id": 2289,
+    "position": {"x": 2691, "y": 5303, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Ur-pel
+  {
+    "old_school_id": 2291,
+    "position": {"x": 2748, "y": 5263, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Ur-taal
+  {
+    "old_school_id": 2288,
+    "position": {"x": 2716, "y": 5359, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Ur-tag
+  {
+    "old_school_id": 2315,
+    "position": {"x": 2730, "y": 5365, "z": 1},
+    "wander": {"radius": 2}
+  },
+  // Ur-vass
+  {
+    "old_school_id": 2287,
+    "position": {"x": 2722, "y": 5333, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Ur-zek
+  {
+    "old_school_id": 2286,
+    "position": {"x": 2717, "y": 5359, "z": 0},
+    "wander": {"radius": 2}
+  },
+  // Young 'un
+  {
+    "old_school_id": 2319,
+    "position": {"x": 2741, "y": 5344, "z": 1},
+    "wander": {"radius": 2}
+  },
+  // Zenkog
+  {
+    "old_school_id": 2313,
+    "position": {"x": 2723, "y": 5307, "z": 0},
+    "wander": {"radius": 2}
+  }
+]
