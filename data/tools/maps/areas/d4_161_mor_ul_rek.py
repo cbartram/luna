@@ -15,4 +15,4 @@ STAND_INS = {11833: 9356, 11836: 9359, 11978: 9390}
 
 # The poll booth, the hole for a construction site, the scoreboard of TzHaar-Ket-Rak's challenges and the shop counters,
 # which nothing in Luna uses.
-SCENERY = {26820, 29004, 41013, 30279, 30280}
+SCENERY = {26811, 16020, 41013, 30279, 30280}

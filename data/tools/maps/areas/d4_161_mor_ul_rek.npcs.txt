@@ -1,5 +1,5 @@
 7678  # TzHaar-Ket-Yil
-7679  # TzHaar-Ket
+7679 2610 2605 2607  # TzHaar-Ket
 7680  # TzHaar-Mej-Dir
 7681  # TzHaar-Mej-Bal
 7688  # TzHaar-Hur-Zal

@@ -1,6 +1,8 @@
 package game.content.morUlRek
 
 import api.attr.Attr
+import api.attr.getValue
+import api.attr.setValue
 import game.content.fightCave.FightCave
 import io.luna.game.model.mob.Player
 
