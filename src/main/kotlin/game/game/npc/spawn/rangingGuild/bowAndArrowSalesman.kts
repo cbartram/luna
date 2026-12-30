@@ -28,6 +28,8 @@ ShopHandler.create("Archery shop") {
         "Mithril arrow" x 500
         "Adamant arrow" x 450
         "Rune arrow" x 400
+        "Mithril bolts" x 200 every 100
+        "Adamant bolts" x 100 every 200
         "Bronze brutal" x 0
         "Iron brutal" x 0
         "Steel brutal" x 0

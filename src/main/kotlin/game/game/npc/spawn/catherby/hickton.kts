@@ -27,6 +27,8 @@ ShopHandler.create(SHOP_NAME) {
 
     sell {
         "Bolts" x 300
+        "Iron bolts" x 100 every 50
+        "Steel bolts" x 50 every 50
         "Bronze arrow" x 1000
         "Iron arrow" x 100
         "Steel arrow" x 0

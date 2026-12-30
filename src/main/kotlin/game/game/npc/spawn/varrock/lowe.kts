@@ -20,6 +20,8 @@ ShopHandler.create("Lowe's Archery Emporium") {
         "Mithril arrow" x 800
         "Adamant arrow" x 600
         "Bolts" x 1500
+        "Iron bolts" x 300 every 50
+        "Steel bolts" x 200 every 50
         "Shortbow" x 4
         "Longbow" x 4
         "Oak shortbow" x 3
