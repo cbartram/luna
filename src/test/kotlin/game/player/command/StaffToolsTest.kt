@@ -2,7 +2,9 @@ package game.player.command
 
 import api.bot.script.InventoryProductionFixtures
 import io.luna.LunaContext
+import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.def.VarpDefinition
+import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.combat.state.PlayerWeaponSpecialBar
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerCredentials
@@ -11,6 +13,7 @@ import io.luna.game.model.mob.PlayerRights.DEVELOPER
 import io.luna.game.model.mob.PlayerRights.MODERATOR
 import io.luna.game.model.mob.PlayerRights.PLAYER
 import io.luna.game.model.mob.Skill
+import io.luna.game.model.mob.Spellbook
 import io.luna.net.client.GameClient
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -34,8 +37,11 @@ class StaffToolsTest {
         @BeforeAll
         fun initialize() {
             InventoryProductionFixtures.initializeCombat()
-            if (VarpDefinition.ALL.get(PlayerWeaponSpecialBar.SPECIAL_ENERGY_VARP).isEmpty) {
-                VarpDefinition.ALL.storeDefinition(VarpDefinition(PlayerWeaponSpecialBar.SPECIAL_ENERGY_VARP, 0))
+            // the special bar, the attack style, the autocast spell and the special attack button of the combat tab
+            for (varp in listOf(PlayerWeaponSpecialBar.SPECIAL_ENERGY_VARP, 43, 108, 301)) {
+                if (VarpDefinition.ALL.get(varp).isEmpty) {
+                    VarpDefinition.ALL.storeDefinition(VarpDefinition(varp, 0))
+                }
             }
         }
     }
@@ -111,5 +117,34 @@ class StaffToolsTest {
         StaffTools.heal(plr)
 
         assertEquals(55, plr.skill(Skill.STRENGTH).level)
+    }
+
+    @Test
+    fun readsSpellbookNames() {
+        assertEquals(Spellbook.REGULAR, StaffTools.spellbook("standard"))
+        assertEquals(Spellbook.ANCIENT, StaffTools.spellbook("ancient"))
+        assertEquals(Spellbook.ANCIENT, StaffTools.spellbook("Ancients"))
+        assertNull(StaffTools.spellbook("lunars"))
+        assertNull(StaffTools.spellbook(""))
+    }
+
+    @Test
+    fun switchingSpellbooksClearsTheChosenSpells() {
+        val plr = player()
+        val spell = CombatSpell.WIND_STRIKE.def
+        plr.combat.magic.isAutocasting = true
+        plr.combat.magic.setAutocastSpell(spell, false)
+        plr.combat.magic.setSelectedSpell(spell)
+
+        StaffTools.switchSpellbook(plr, Spellbook.ANCIENT)
+
+        assertEquals(Spellbook.ANCIENT, plr.spellbook)
+        assertFalse(plr.combat.magic.isAutocasting)
+        assertEquals(CombatSpellDefinition.NONE, plr.combat.magic.autocastSpell)
+        assertEquals(CombatSpellDefinition.NONE, plr.combat.magic.selectedSpell)
+
+        StaffTools.switchSpellbook(plr, Spellbook.REGULAR)
+
+        assertEquals(Spellbook.REGULAR, plr.spellbook)
     }
 }

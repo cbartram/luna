@@ -1,11 +1,14 @@
 package game.player.command
 
+import api.combat.magic.CombatSpellHandler.resetAutocast
 import engine.combat.status.StatusEffectType
+import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerRights
+import io.luna.game.model.mob.Spellbook
 
 /**
- * Rank rules and healing for the staff commands.
+ * Rank rules, healing and spellbooks for the staff commands.
  *
  * @author cbartram
  */
@@ -49,5 +52,23 @@ object StaffTools {
         plr.runEnergy = 100.0
         plr.combat.specialBar.energy = 100
         plr.combat.specialBar.update()
+    }
+
+    /**
+     * Returns the spellbook named by [input], such as `ancients` or `standard`, or `null` when there is none.
+     */
+    fun spellbook(input: String): Spellbook? = when (input.trim().lowercase()) {
+        "standard", "regular" -> Spellbook.REGULAR
+        "ancient", "ancients" -> Spellbook.ANCIENT
+        else -> null
+    }
+
+    /**
+     * Switches [plr] to [spellbook] and clears the selected and autocast spells, which belong to the other book.
+     */
+    fun switchSpellbook(plr: Player, spellbook: Spellbook) {
+        plr.spellbook = spellbook
+        plr.combat.magic.selectedSpell = CombatSpellDefinition.NONE
+        plr.combat.magic.resetAutocast()
     }
 }
