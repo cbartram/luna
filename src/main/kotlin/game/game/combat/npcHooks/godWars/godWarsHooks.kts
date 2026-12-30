@@ -3,7 +3,8 @@ package game.combat.npcHooks.godWars
 import api.combat.npc.NpcCombatHandler.combat
 import api.combat.player.PlayerCombatHandler.playerStopAttack
 import api.predef.*
-import io.luna.game.event.impl.ServerLaunchEvent
+import api.predef.ext.*
+import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
 import io.luna.game.model.mob.Npc
 
 playerStopAttack { attack ->

@@ -1,7 +1,8 @@
 package game.content.godWars
 
 import api.predef.*
-import io.luna.game.event.impl.ServerLaunchEvent
+import api.predef.ext.*
+import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
 import game.obj.crossings.ImportedObjects
 
 // The hole on the surface. Players use a rope on it, or click it, to tie one.
