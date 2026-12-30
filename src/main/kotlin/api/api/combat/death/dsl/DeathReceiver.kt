@@ -12,6 +12,7 @@ import api.killcount.KillCounts
 import api.predef.*
 import api.predef.ext.*
 import engine.bot.speech.BotReactions
+import game.content.wildernessGodWars.WildernessGodWars
 import game.content.ragAndBoneMan.RagAndBoneMan
 import game.content.treasureTrails.TreasureTrails
 import game.content.treasureTrails.EasyClues
@@ -155,7 +156,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
         val placed = ArrayList<Item>()
         var reacted = false
         var clueDropped = false
-        for (rolledItem in rolled) {
+        for (rolledItem in rolled.map { WildernessGodWars.dropped(victim, it) }) {
             val item = TreasureTrails.nativeDrop(owner as? Player, victim.id, rolledItem) ?: continue
             if (item.id in EasyClues.trailItems) {
                 if (clueDropped) continue

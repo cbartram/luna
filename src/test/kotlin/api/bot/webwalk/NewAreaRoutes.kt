@@ -242,6 +242,13 @@ object NewAreaRoutes {
                 if (workable < needed) problems += "only $workable of $needed targets of $area are in reach"
             }
         }
+        for ((start, ends) in share(AREAS.flatMap { it.tiles.toList() })) {
+            val out = reach(start)
+            for (end in ends) {
+                if (end !in out) problems += "$end cannot be reached from $start"
+                else if (start !in reach(end)) problems += "there is no way from $end back to $start"
+            }
+        }
         if (part == 0) problems += clueProblems(context)
         if (part == 1) {
             val floor = BotMarketplace.VARROCK.positions

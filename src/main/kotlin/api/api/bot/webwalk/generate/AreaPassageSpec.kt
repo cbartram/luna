@@ -17,8 +17,10 @@ import game.obj.crossings.WeissBoat
 import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
 import game.content.mosLeHarmless.MosLeHarmlessCave
+import game.content.wildernessGodWars.WildernessGodWars
 import game.obj.entrances.ScurriusLair
 import io.luna.game.model.Position
+import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.`object`.GameObject
 
@@ -89,6 +91,11 @@ internal object AreaPassageSpec {
     }
 
     /**
+     * What the jutting wall of the Wilderness God Wars Dungeon asks of a bot.
+     */
+    private val juttingWall = Requirements(skills = mapOf(Skill.AGILITY to WildernessGodWars.AGILITY_LEVEL))
+
+    /**
      * Every way through, in both directions where there is a way back.
      */
     val ALL: List<Passage> by lazy {
@@ -122,6 +129,10 @@ internal object AreaPassageSpec {
                     requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY))),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,
                     requirements = Requirements(coins = ResourceAreaGate.FEE)),
+            Passage(setOf(WildernessGodWars.juttingWall()), WildernessGodWars.WALL_NORTH, WildernessGodWars.WALL_SOUTH,
+                    requirements = juttingWall),
+            Passage(setOf(WildernessGodWars.juttingWall()), WildernessGodWars.WALL_SOUTH, WildernessGodWars.WALL_NORTH,
+                    requirements = juttingWall),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE)) + ditch
     }
 
