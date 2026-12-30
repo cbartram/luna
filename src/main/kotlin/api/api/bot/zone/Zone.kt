@@ -299,7 +299,7 @@ enum class Zone(val price: Int,
      */
     TZHAAR_CITY(price = 2500,
                 anchor = Position(2445, 5176),
-                regions = setOf(9552, 9808),
+                regions = setOf(9552, 9808, 9807, 10063, 10064),
                 bankAnchors = listOf(Position(2445, 5180))),
     /**
      * Lumbridge castle, swamp and northern mill/farm approaches. Draynor remains its configured bank fallback.

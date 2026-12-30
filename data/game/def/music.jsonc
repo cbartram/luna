@@ -167,7 +167,7 @@
   {"id": 530, "name": "In the Brine", "button": 17509, "regions": [[14638, -1], [14639, -1], [14894, -1], [14895, -1], [15150, -1], [15151, -1], [14637, -1], [15149, -1], [15405, -1], [15406, -1], [15407, -1]], "unlock": [12, 18]},
   {"id": 511, "name": "In the Clink", "button": 16146, "regions": [[8261, -1]], "unlock": [12, 8]},
   {"id": 188, "name": "In the Manor", "button": 4348, "regions": [[10287, -1]], "unlock": [2, 30]},
-  {"id": 469, "name": "In the Pits", "button": 2803, "regions": [[9808, -1]], "unlock": [11, 15]},
+  {"id": 469, "name": "In the Pits", "button": 2803, "regions": [[9808, -1], [9807, -1], [10063, -1], [10064, -1]], "unlock": [11, 15]},
   {"id": 519, "name": "Incantation", "button": 15355, "regions": [], "unlock": [12, 11]},
   {"id": 260, "name": "Insect Queen", "button": 1739, "regions": [[13204, -1], [13205, -1], [13460, -1], [13972, -1]], "unlock": [7, 20]},
   {"id": 96, "name": "Inspiration", "button": 4349, "regions": [[12087, -1]], "unlock": [2, 31]},

@@ -1,5 +1,7 @@
 package game.obj.crossings
 
+import game.content.morUlRek.MorUlRek
+import game.content.morUlRek.MorUlRek.morUlRekShown
 import api.predef.*
 import api.predef.ext.*
 import engine.controllers.FeroxEnclave
@@ -109,6 +111,22 @@ internal abstract class CrossingRule {
         /**
          * Both ways take [level] Agility, for shortcuts that nobody needs to get out.
          */
+        val MOR_UL_REK: CrossingRule = object : CrossingRule() {
+            override fun allows(plr: Player, entering: Boolean) = !entering || MorUlRek.mayEnter(plr)
+
+            override fun admit(plr: Player, entering: Boolean): Boolean = when {
+                !entering -> true
+                MorUlRek.mayEnter(plr) -> {
+                    plr.morUlRekShown = true
+                    true
+                }
+                else -> {
+                    plr.sendMessage("The TzHaar only let those who can show a fire cape into the inner city.")
+                    false
+                }
+            }
+        }
+
         fun agility(level: Int): CrossingRule = object : CrossingRule() {
             override fun allows(plr: Player, entering: Boolean) = plr.agility.level >= level
             override fun admit(plr: Player, entering: Boolean) = Agility.checkLevel(plr, level)
