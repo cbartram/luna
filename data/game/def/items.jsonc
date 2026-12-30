@@ -23391,5 +23391,15 @@
   {
     "id": 8057, // Dragon arrow
     "tradeable": true
+  },
+  {
+    "id": 8058, // Ava's attractor
+    "weight": 4.535,
+    "tradeable": false
+  },
+  {
+    "id": 8059, // Ava's accumulator
+    "weight": 4.535,
+    "tradeable": false
   }
 ]

@@ -135,3 +135,7 @@
 11990  # Fedora
 11991  # noted
 11212  # Dragon arrow
+
+# Ava's capes
+10498  # Ava's attractor
+10499  # Ava's accumulator

@@ -11,7 +11,8 @@ import io.luna.util.RandomUtils;
  * Owns one consumed projectile that survived the one-in-five ammunition breakage roll.
  * Recovery is independent of hit accuracy and recipient life: a paid projectile can land after either combatant
  * dies. The item is captured before equipment changes, and one recovery can produce at most one ground item.
- * Controllers may retain surviving ammunition at launch instead, as the Duel Arena does until settlement.
+ * Controllers may retain surviving ammunition at launch instead, as the Duel Arena does until settlement. After them, an
+ * {@link AvasDevice} may return it to the slot it was fired from.
  *
  * @author lare96
  */
@@ -41,7 +42,7 @@ public final class RangedAmmoRecovery {
     }
 
     /**
-     * Rolls once for a committed shot and gives controllers first refusal of the surviving item.
+     * Rolls once for a committed shot and gives controllers, then the worn cape, first refusal of the surviving item.
      *
      * @param owner The firing player.
      * @param item The consumed single item, or null for nonrecoverable ammunition and charge-based weapons.
@@ -52,7 +53,7 @@ public final class RangedAmmoRecovery {
             return owner.isEventBot() ? null : new RangedAmmoRecovery(owner, new Item(733, 1));
         }
         if (item == null || owner.isEventBot() || RandomUtils.inclusive(4) == 0 ||
-                owner.getControllers().getPrimary().recoverAmmo(item)) {
+                owner.getControllers().getPrimary().recoverAmmo(item) || AvasDevice.collect(owner, item)) {
             return null;
         }
         return new RangedAmmoRecovery(owner, item);

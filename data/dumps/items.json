@@ -280718,5 +280718,73 @@
     "model_scale_z": -1,
     "weight": 0.0,
     "tradeable": true
+  },
+  {
+    "id": 8058,
+    "name": "Ava's attractor",
+    "description": "A bagged chicken ready to serve you, magnet in claw.",
+    "model_id": 21785,
+    "model_zoom": 976,
+    "model_rotation_x": 567,
+    "model_rotation_y": 1120,
+    "model_rotation_z": -1,
+    "model_offset_x": 65532,
+    "model_offset_y": 65535,
+    "stackable": false,
+    "value": 769,
+    "members": true,
+    "inventory_actions": [
+      "null",
+      "Wear",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 4.535,
+    "tradeable": false
+  },
+  {
+    "id": 8059,
+    "name": "Ava's accumulator",
+    "description": "A superior bagged chicken ready to serve you, magnet in claw.",
+    "model_id": 21788,
+    "model_zoom": 976,
+    "model_rotation_x": 567,
+    "model_rotation_y": 1120,
+    "model_rotation_z": -1,
+    "model_offset_x": 65532,
+    "model_offset_y": 65535,
+    "stackable": false,
+    "value": 1000,
+    "members": true,
+    "inventory_actions": [
+      "null",
+      "Wear",
+      "null",
+      "null",
+      "null"
+    ],
+    "ground_actions": [
+      "null",
+      "null",
+      "null",
+      "null",
+      "null"
+    ],
+    "model_scale_x": -1,
+    "model_scale_y": -1,
+    "model_scale_z": -1,
+    "weight": 4.535,
+    "tradeable": false
   }
 ]

@@ -84,8 +84,14 @@ class ImportedNpcsTest {
             val imported = ImportedNpcs.all().values.toSet() - CharterShips.CREW
             spawns.filter { it.id in imported }.map { it.x / 64 to it.y / 64 }.toSet() + CLASSIC_SQUARES +
                 areaEntries.map(::spawn).map { it.x / 64 to it.y / 64 } +
-                Ferryman.values().map { it.landing.x / 64 to it.landing.y / 64 } - PARTLY_NEW_SQUARES
+                Ferryman.values().map { it.landing.x / 64 to it.landing.y / 64 } - PARTLY_NEW_SQUARES -
+                AVAS_SQUARE
         }
+
+        /**
+         * The square of Draynor Manor, where only Ava is new. The undead trees around it stand on the trees of the 377 map.
+         */
+        private val AVAS_SQUARE = 48 to 52
 
         /**
          * The square of the Rellekka docks, of which only the end of a pier is new. Its gulls sit on the 377 sea.
@@ -93,7 +99,7 @@ class ImportedNpcsTest {
         private val PARTLY_NEW_SQUARES = setOf(41 to 57)
 
         private val squares: Set<Pair<Int, Int>> by lazy {
-            newSquares + CharterPort.entries.map { it.dock.x / 64 to it.dock.y / 64 } +
+            newSquares + AVAS_SQUARE + CharterPort.entries.map { it.dock.x / 64 to it.dock.y / 64 } +
                 spawns.filter { it.id in CharterShips.CREW }.map { it.x / 64 to it.y / 64 }
         }
 

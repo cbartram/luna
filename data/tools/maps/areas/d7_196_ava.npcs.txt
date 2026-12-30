@@ -1,0 +1,2 @@
+# Her option "Trade" opens a shop of feathers and arrows in Old School, which Luna does not have.
+4407 without=3  # Ava

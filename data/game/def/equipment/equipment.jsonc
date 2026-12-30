@@ -37403,5 +37403,59 @@
       0,
       0
     ]
+  },
+  {
+    "id": 8058, // Ava's attractor
+    "index": 1,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 30
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8059, // Ava's accumulator
+    "index": 1,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 50
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      1,
+      0,
+      4,
+      0,
+      0,
+      0
+    ]
   }
 ]
