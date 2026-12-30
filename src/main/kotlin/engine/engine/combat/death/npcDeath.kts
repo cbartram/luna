@@ -5,6 +5,7 @@ import api.bot.isRealBot
 import api.combat.death.DeathHookHandler
 import api.predef.*
 import engine.bot.speech.BotReactions
+import game.combat.npcHooks.godWars.GodWarsArmies
 import game.skill.slayer.Slayer
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Npc
@@ -26,7 +27,8 @@ DeathHookHandler.setDefaultHook(Npc::class) {
             Slayer.record(source, victim.id)
         }
         if (source.isRealBot()) BotReactions.reactToKill(source, victim)
-        drop()
+        // Soldiers that die in the war between the gods, without help of a player, leave nothing behind.
+        if (source != null || GodWarsArmies.godOf(victim.id) == null) drop()
         if (source is Bot) engine.bot.coordinator.EquipmentDropJobs.creditedKill(source, victim)
         victim.move(Position(1, 1))
     }

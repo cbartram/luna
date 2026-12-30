@@ -171,6 +171,10 @@ public class NpcAggression {
                 return !player.getEquipment().hasGodEquipment(GodAlignment.ZAMORAK);
             case WEARING_SARADOMIN:
                 return !player.getEquipment().hasGodEquipment(GodAlignment.SARADOMIN);
+            case WEARING_ARMADYL:
+                return !player.getEquipment().hasGodEquipment(GodAlignment.ARMADYL);
+            case WEARING_BANDOS:
+                return !player.getEquipment().hasGodEquipment(GodAlignment.BANDOS);
             case CARRYING_SARADOMIN_OR_ZAMORAK:
                 int carriedAlignments = player.getEquipment().getGodAlignmentMask() |
                         player.getInventory().getGodAlignmentMask();
