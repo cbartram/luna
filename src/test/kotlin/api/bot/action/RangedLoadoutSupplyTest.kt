@@ -52,6 +52,27 @@ class RangedLoadoutSupplyTest {
         assertEquals(bolts, CombatLoadout.find(bot, BotGearPurpose.RANGED)!!.rangedAmmunition)
     }
 
+    @Test fun runeCrossbowRequestsItsOwnBoltsInsteadOfPlainOnes() {
+        val bot = bot(Item(8024))
+        assertEquals(8026, CombatLoadout.missingAmmunition(bot, Skill.RANGED))
+        assertEquals(8028, CombatLoadout.missingAmmunition(bot, Skill.RANGED) { it !in setOf(8026, 8027) })
+    }
+
+    @Test fun runeCrossbowFiresItsStrongestOwnedBolts() {
+        val supplied = CombatLoadout.find(bot(Item(8024), Item(877, 100), Item(8026, 100), Item(8029, 100)),
+            BotGearPurpose.RANGED)!!
+        assertEquals(8024, supplied.gear[Equipment.WEAPON])
+        assertEquals(8029, supplied.rangedAmmunition)
+    }
+
+    @Test fun otherRangedWeaponsNeverTakeTheBoltsOfTheRuneCrossbow() {
+        for (weapon in listOf(837, 861)) {
+            val bot = bot(Item(weapon), Item(8026, 100), Item(8030, 100))
+            assertNull(CombatLoadout.find(bot, BotGearPurpose.RANGED))
+            assertFalse(CombatLoadout.missingAmmunition(bot, Skill.RANGED)!! in 8026..8030)
+        }
+    }
+
     @Test fun thrownStackAndCrystalBowNeedNoSeparateAmmunition() {
         val thrown = CombatLoadout.find(bot(Item(864, 100)), BotGearPurpose.RANGED)!!
         assertEquals(864, thrown.rangedAmmunition)

@@ -22,8 +22,8 @@ enum class FeatheredBolt(val level: Int,
     companion object {
 
         /**
-         * The identifiers of all unfinished bolts. Bots do not smith them, because they neither finish nor fire them.
+         * The identifiers of all finished bolts.
          */
-        val UNFINISHED: Set<Int> = entries.map { it.unfinished }.toSet()
+        val FINISHED: Set<Int> = entries.map { it.id }.toSet()
     }
 }

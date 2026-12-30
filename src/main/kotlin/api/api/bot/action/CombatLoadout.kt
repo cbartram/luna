@@ -8,6 +8,7 @@ import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotGearSelector
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
+import game.skill.fletching.bolts.FeatheredBolt
 import game.skill.magic.RuneRequirement
 import game.skill.magic.EquipmentRequirement
 import game.skill.magic.Staff
@@ -81,6 +82,16 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
 
         private fun compatibleAmmo(weapon: Int) = AmmoDefinition.ALL.values.filter { weapon in it.weapons }
 
+        /**
+         * The ammunition that is worth requesting for a weapon. The Rune crossbow also fires the bolts of the wooden
+         * crossbows, but those are far too weak for it.
+         */
+        fun requestedAmmo(weapon: Int): List<AmmoDefinition> {
+            val compatible = compatibleAmmo(weapon)
+            return compatible.filter { definition -> definition.ammo.any { it in FeatheredBolt.FINISHED } }
+                .ifEmpty { compatible }
+        }
+
         /** Finds a working supply to request for an owned, equippable ranged weapon. */
         fun missingAmmunition(bot: Bot, trainingSkill: Int? = null,
                               acceptable: (Int) -> Boolean = { true }): Int? {
@@ -90,7 +101,7 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
                 val weapon = WeaponDefinition.ALL.get(item.id).orElse(null) ?: return@reject true
                 if (weapon.type !in bows || item.id in AmmoDefinition.NO_AMMO_WEAPONS ||
                     !hasAllowedStyle(bot, weapon, trainingSkill)) return@reject true
-                val ammo = compatibleAmmo(item.id).sortedBy { it.strength }.flatMap { it.ammo.sorted() }
+                val ammo = requestedAmmo(item.id).sortedBy { it.strength }.flatMap { it.ammo.sorted() }
                     .firstOrNull { id ->
                         ItemDefinition.ALL.get(id).orElse(null)?.isTradeable == true &&
                             EquipmentDefinition.ALL.get(id).orElse(null)?.meetsAllRequirements(bot) == true &&

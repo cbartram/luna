@@ -12,13 +12,14 @@ import api.predef.ext.*
 import com.google.gson.JsonObject
 import game.skill.fletching.bolts.Bolt
 import game.skill.fletching.bolts.BoltTip
+import game.skill.fletching.bolts.FeatheredBolt
 import game.skill.fletching.darts.Dart
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import kotlin.time.Duration
 
 /**
- * Makes darts, tipped bolts or bolt tips through their native item-on-item interactions.
+ * Makes darts, feathered bolts, tipped bolts or bolt tips through their native item-on-item interactions.
  * These recipes produce one immediate batch per use without opening a make-item dialogue. Native recipe
  * definitions supply the levels, inputs, outputs and batch sizes; this script shares their banking and execution.
  *
@@ -60,6 +61,9 @@ class FletchAmmunitionBotScript(
         val RECIPES: Map<String, Recipe> = (
             Dart.entries.map { Recipe("DART:${it.name}", it.level, Dart.FEATHER, it.tip, it.id, Dart.BATCH_AMOUNT) } +
                 Bolt.entries.map { Recipe("BOLT:${it.name}", it.level, Bolt.BOLTS, it.tip, it.id, Bolt.SET_AMOUNT) } +
+                FeatheredBolt.entries.map {
+                    Recipe("FEATHERED:${it.name}", it.level, Dart.FEATHER, it.unfinished, it.id, Dart.BATCH_AMOUNT)
+                } +
                 BoltTip.entries.map {
                     Recipe("TIP:${it.name}", it.level, BoltTip.CHISEL, it.source, it.tip, 1, it.amount, tool = true)
                 }

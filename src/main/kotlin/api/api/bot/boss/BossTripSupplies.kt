@@ -4,6 +4,7 @@ import api.attr.Attr
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.BotSupplyPurchase
 import api.bot.action.BotSupplySources
+import api.bot.action.CombatLoadout
 import api.bot.action.trading.BotPotionDemand
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradePurpose
@@ -23,7 +24,6 @@ import game.player.item.consume.potion.Potion
 import game.player.item.consume.potion.PotionFamily
 import game.skill.firemaking.Firemaking
 import game.skill.firemaking.lightSource.LightSource
-import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.WeaponDefinition
@@ -273,7 +273,7 @@ internal class BossTripSupplies(private val bot: Bot) {
         val weapons = BotGearSelector.ALL_GEAR.value[Equipment.WEAPON].filter {
             bot.totalItemAmount(it.id) > 0 && it.def.value.meetsAllRequirements(bot) && usableWeapon(it.id, target, purpose)
         }.mapTo(hashSetOf()) { it.id }
-        val ammo = AmmoDefinition.ALL.values.asSequence().filter { definition -> definition.weapons.any { it in weapons } }
+        val ammo = weapons.asSequence().flatMap { CombatLoadout.requestedAmmo(it) }
             .flatMap { it.ammo.asSequence() }.filter {
                 EquipmentDefinition.ALL.get(it).map { def -> def.meetsAllRequirements(bot) }.orElse(false) &&
                     weapons.any { weapon -> BossReadiness.weaponPower(bot, weapon, purpose, it) >=

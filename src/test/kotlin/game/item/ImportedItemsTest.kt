@@ -5,6 +5,7 @@ import api.bot.webwalk.TestCache
 import com.google.common.collect.ImmutableList
 import com.google.gson.JsonObject
 import engine.bot.gear.BotGearSelector
+import game.skill.fletching.bolts.FeatheredBolt
 import io.luna.game.cache.Cache
 import io.luna.game.cache.codec.ItemDefinitionDecoder
 import io.luna.game.model.def.EquipmentDefinition
@@ -36,6 +37,8 @@ class ImportedItemsTest {
 
         /** The number of the first item of the second import, the Black mask. */
         const val BATCH = 7960
+
+        const val RUNE_CROSSBOW = 8024
 
         /** The last item that every published cache with the second import holds. */
         const val PUBLISHED = 7999
@@ -120,10 +123,11 @@ class ImportedItemsTest {
     }
 
     @Test
-    fun `bots know none of the worn items that nobody can get or that they do not wear`() {
+    fun `bots only know the worn items that they can get and use`() {
+        val botGear = FeatheredBolt.FINISHED + RUNE_CROSSBOW
         val worn = (BATCH until ItemDefinition.SIZE).filter { EquipmentDefinition.ALL.get(it).isPresent }
-        assertEquals(worn.toSet(),
-            EquipmentDefinition.WITHOUT_SOURCE + EquipmentDefinition.NOT_BOT_GEAR + VoidKnightSet.PIECES)
-        assertEquals(emptyList<Int>(), BotGearSelector.ALL_GEAR_IDS.value.keys.filter { it >= BATCH })
+        assertEquals(worn.toSet(), EquipmentDefinition.WITHOUT_SOURCE + EquipmentDefinition.NOT_BOT_GEAR +
+            VoidKnightSet.PIECES + botGear)
+        assertEquals(botGear, BotGearSelector.ALL_GEAR_IDS.value.keys.filter { it >= BATCH }.toSet())
     }
 }

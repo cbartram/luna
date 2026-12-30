@@ -9,6 +9,7 @@ import game.bot.scripts.BlastFurnaceBotScript
 import game.bot.scripts.skills.MakeCannonballBotScript
 import game.bot.scripts.skills.SmeltOreBotScript
 import game.bot.scripts.skills.SmithBarBotScript
+import game.skill.fletching.bolts.FeatheredBolt
 import game.skill.smithing.BarType
 import game.skill.smithing.makeCannonball.MakeCannonballAction.Companion.LEVEL
 import game.skill.smithing.smithBar.SmithingTable
@@ -49,6 +50,13 @@ object SmithingScriptFactory : SkillingScriptFactory(SKILL_SMITHING) {
     }
 
     /**
+     * The unfinished bolts, which share their table with the bronze wire.
+     */
+    private val BOLTS = SmithingTable.OTHER.items.filter { smithed ->
+        FeatheredBolt.entries.any { it.unfinished == smithed.item.id }
+    }
+
+    /**
      * Smithable item types prioritized for profit-oriented smithing.
      *
      * These are generally the larger, more useful, or more valuable item categories available from smithing tables. The
@@ -67,7 +75,7 @@ object SmithingScriptFactory : SkillingScriptFactory(SKILL_SMITHING) {
         SmithingTable.LANTERN_FRAME,
         SmithingTable.KITESHIELD,
         SmithingTable.AXE
-    ).flatMap { it.items }
+    ).flatMap { it.items } + BOLTS
 
     /**
      * Smithable item types used for general smithing training.
@@ -102,7 +110,7 @@ object SmithingScriptFactory : SkillingScriptFactory(SKILL_SMITHING) {
         SmithingTable.PLATELEGS,
         SmithingTable.PLATESKIRT,
         SmithingTable.PLATEBODY
-    ).flatMap { it.items }
+    ).flatMap { it.items } + BOLTS
 
     override fun getTrainingScript(
         bot: Bot,

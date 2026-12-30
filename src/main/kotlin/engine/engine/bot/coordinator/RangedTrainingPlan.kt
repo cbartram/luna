@@ -114,7 +114,7 @@ internal object RangedTrainingPlan {
                     Kit(gear.id, null, duration, charges, backup)
                 }
             }
-            AmmoDefinition.ALL.values.asSequence().filter { gear.id in it.weapons }.flatMap { it.ammo.asSequence() }
+            CombatLoadout.requestedAmmo(gear.id).asSequence().flatMap { it.ammo.asSequence() }
                 .filter { EquipmentDefinition.ALL.get(it).orElse(null)?.meetsAllRequirements(bot) == true }
                 .map { Kit(gear.id, it, duration, quantity) }
         }.filter { kit ->

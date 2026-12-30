@@ -209,6 +209,8 @@ internal object ProductionCatalogue {
                 val xp = when {
                     ammunition.key.startsWith("DART:") -> Dart.valueOf(ammunition.key.substringAfter(':')).exp
                     ammunition.key.startsWith("BOLT:") -> Bolt.valueOf(ammunition.key.substringAfter(':')).exp
+                    ammunition.key.startsWith("FEATHERED:") ->
+                        FeatheredBolt.valueOf(ammunition.key.substringAfter(':')).exp
                     else -> BoltTip.valueOf(ammunition.key.substringAfter(':')).exp
                 }
                 add(fixed(recipe("ammunition:${ammunition.key}", SKILL_FLETCHING, ammunition.level,
@@ -263,8 +265,7 @@ internal object ProductionCatalogue {
                     { bot, duration -> GrindIngredientBotScript(bot, ingredient, duration) }))
             }
 
-            SmithingTable.entries.flatMap { it.items }.distinctBy { it.item.id }
-                .filter { it.item.id !in FeatheredBolt.UNFINISHED }.forEach { item ->
+            SmithingTable.entries.flatMap { it.items }.distinctBy { it.item.id }.forEach { item ->
                 val bars = SmithingTable.ID_TO_TABLE.getValue(item.item.id).bars
                 add(fixed(recipe("smith:${item.item.id}", SKILL_SMITHING, item.level,
                     listOf(Item(item.barType.id, bars)), item.item.id, item.barType.xp * bars,

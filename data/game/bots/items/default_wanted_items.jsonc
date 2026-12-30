@@ -14563,6 +14563,126 @@
     ]
   },
   {
+    // Iron bolts
+    "id": 8026,
+    "min": 100,
+    "target": 500,
+    "skill": 4,
+    "max_level": 35,
+    "priority": "STANDARD",
+    "tags": [
+      "COMBAT_CONSUMABLE"
+    ]
+  },
+  {
+    // Steel bolts
+    "id": 8027,
+    "min": 100,
+    "target": 500,
+    "skill": 4,
+    "max_level": 45,
+    "priority": "STANDARD",
+    "tags": [
+      "COMBAT_CONSUMABLE"
+    ]
+  },
+  {
+    // Mithril bolts
+    "id": 8028,
+    "min": 100,
+    "target": 500,
+    "skill": 4,
+    "max_level": 60,
+    "priority": "STANDARD",
+    "tags": [
+      "COMBAT_CONSUMABLE"
+    ]
+  },
+  {
+    // Adamant bolts
+    "id": 8029,
+    "min": 100,
+    "target": 500,
+    "skill": 4,
+    "max_level": 75,
+    "priority": "STANDARD",
+    "tags": [
+      "COMBAT_CONSUMABLE"
+    ]
+  },
+  {
+    // Runite bolts
+    "id": 8030,
+    "min": 50,
+    "target": 300,
+    "skill": 4,
+    "max_level": -1,
+    "priority": "STANDARD",
+    "tags": [
+      "COMBAT_CONSUMABLE"
+    ]
+  },
+  {
+    // Iron bolts (unf)
+    "id": 8031,
+    "min": 50,
+    "target": 300,
+    "skill": -1,
+    "max_level": -1,
+    "priority": "STANDARD",
+    "tags": [
+      "SKILLING_CONSUMABLE"
+    ]
+  },
+  {
+    // Steel bolts (unf)
+    "id": 8032,
+    "min": 50,
+    "target": 300,
+    "skill": -1,
+    "max_level": -1,
+    "priority": "STANDARD",
+    "tags": [
+      "SKILLING_CONSUMABLE"
+    ]
+  },
+  {
+    // Mithril bolts (unf)
+    "id": 8033,
+    "min": 50,
+    "target": 300,
+    "skill": -1,
+    "max_level": -1,
+    "priority": "STANDARD",
+    "tags": [
+      "SKILLING_CONSUMABLE"
+    ]
+  },
+  {
+    // Adamant bolts(unf)
+    "id": 8034,
+    "min": 50,
+    "target": 300,
+    "skill": -1,
+    "max_level": -1,
+    "priority": "STANDARD",
+    "tags": [
+      "SKILLING_CONSUMABLE"
+    ]
+  },
+  {
+    // Runite bolts (unf)
+    "id": 8035,
+    "min": 20,
+    "target": 100,
+    "skill": -1,
+    "max_level": -1,
+    "priority": "STANDARD",
+    "tags": [
+      "SKILLING_CONSUMABLE"
+    ]
+  },
+  {
     // Bolts(p)
     "id": 878,
     "min": 250,

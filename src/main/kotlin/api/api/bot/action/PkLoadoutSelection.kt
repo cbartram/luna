@@ -128,7 +128,8 @@ internal class PkLoadoutSelection(private val bot: Bot) {
                 }
             }.thenByDescending { it.maxHit }.thenByDescending { it.level }) else choices.firstOrNull()
         }
-        fun ammunition(weapon: Int): Int? = AmmoDefinition.ALL.values.filter { weapon in it.weapons }
+        fun ammunition(weapon: Int): Int? = (if (carriedOnly) AmmoDefinition.ALL.values.filter { weapon in it.weapons }
+            else CombatLoadout.requestedAmmo(weapon))
             .sortedByDescending { it.strength }.flatMap { it.ammo.sorted() }
             .let { ids -> if (preferCheapest) ids.sortedBy(::price) else ids }
             .sortedByDescending { if (preferOwned && (stock[it] ?: 0) >= MIN_AMMUNITION) 1 else 0 }.firstOrNull {
