@@ -1,0 +1,56 @@
+/*
+  The drops of the large cave bug and of the guards of Dorgesh Kaan (#163), from the Old School RuneScape wiki. The 377
+  cache has no swamp weed, so the cave bug leaves none.
+ */
+[
+  {
+    "old_school_ids": [483], // Cave bug
+    "name": "Cave bug",
+    "gem_chance": 0.0390625,
+    "drops": [
+      {"id": 1395, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Water battlestaff
+      {"id": 557, "quantity": "1-10", "noted": false, "rarity": 0.1171875, "table": 1}, // Earth rune
+      {"id": 557, "quantity": "1-170", "noted": false, "rarity": 0.015625, "table": 1}, // Earth rune
+      {"id": 555, "quantity": "1-15", "noted": false, "rarity": 0.109375, "table": 1}, // Water rune
+      {"id": 555, "quantity": "1-170", "noted": false, "rarity": 0.015625, "table": 1}, // Water rune
+      {"id": 554, "quantity": "1-20", "noted": false, "rarity": 0.1015625, "table": 1}, // Fire rune
+      {"id": 554, "quantity": "1-170", "noted": false, "rarity": 0.015625, "table": 1}, // Fire rune
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.037044258, "table": 1}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.027814376, "table": 1}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.020860782, "table": 1}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.016229606, "table": 1}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.012748256, "table": 1}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.009281876, "table": 1}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.006959452, "table": 1}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.005797101, "table": 1}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.004638332, "table": 1}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.003479726, "table": 1}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.003479726, "table": 1}, // Grimy dwarf weed
+      {"id": 995, "quantity": "1-40", "noted": false, "rarity": 0.109375, "table": 1} // Coins
+    ]
+  },
+  {
+    "old_school_ids": [2316], // Guard
+    "name": "Guard",
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Bones
+      {"id": 5018, "quantity": "1", "noted": false, "rarity": 0.15625, "table": 1}, // Bone club
+      {"id": 1101, "quantity": "1", "noted": false, "rarity": 0.15625, "table": 1}, // Iron chainbody
+      {"id": 995, "quantity": "12", "noted": false, "rarity": 0.15625, "table": 1}, // Coins
+      {"id": 4537, "quantity": "1", "noted": false, "rarity": 0.15625, "table": 1}, // Oil lantern
+      {"id": 590, "quantity": "1", "noted": false, "rarity": 0.15625, "table": 1} // Tinderbox
+    ]
+  },
+  {
+    "old_school_ids": [2317], // Guard
+    "name": "Guard",
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Bones
+      {"id": 5016, "quantity": "1", "noted": false, "rarity": 0.15625, "table": 1}, // Bone spear
+      {"id": 1101, "quantity": "1", "noted": false, "rarity": 0.15625, "table": 1}, // Iron chainbody
+      {"id": 995, "quantity": "12", "noted": false, "rarity": 0.15625, "table": 1}, // Coins
+      {"id": 4537, "quantity": "1", "noted": false, "rarity": 0.15625, "table": 1}, // Oil lantern
+      {"id": 590, "quantity": "1", "noted": false, "rarity": 0.15625, "table": 1} // Tinderbox
+    ]
+  }
+]

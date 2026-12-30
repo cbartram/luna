@@ -16,6 +16,7 @@ enum class DarkArea(val darkness: Int, vararg val areas: Area) {
     GENIE_CAVE(darkness = 3, Area.of(3369, 9299, 3377, 9312)),
     GIANT_MOLE_LAIR(darkness = 3, Area.of(1732, 5133, 1787, 5244)),
     CHASM_OF_TEARS(darkness = 2, Area.of(3200, 9472, 3263, 9535, 2)),
+    DORGESH_KAAN_CAVES(darkness = 3, Area.of(2688, 5184, 2751, 5247, 0)),
     TEMPLE_OF_IKOV_LOWER_ROOM(darkness = 1, Area.of(2639, 9760, 2655, 9767)),
     MOS_LE_HARMLESS_CAVE(darkness = 3, Area.of(3712, 9344, 3775, 9471), Area.of(3776, 9408, 3839, 9471));
 
