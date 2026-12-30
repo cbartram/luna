@@ -40,7 +40,7 @@ class ImportedNpcsTest {
          * slaves, a few people who sit, lie or stand on something, and the Nightmare and her totems. They never leave it.
          */
         private val ON_FURNITURE = listOf(2038, 7960, 9718, 9719, 8323, 8324, 9746, 9725, 9726, 7994, 7985, 1616, 2035, 9202, 10583,
-                                          1613, 1633, 1634, 3089, 2148, 2149, 2150, 2151, 9434, 9437, 9440, 9443, 9460)
+                                          1613, 1633, 1634, 3089, 2148, 2149, 2150, 2151, 9434, 9437, 9440, 9443, 9460, 6621)
 
         /**
          * The new squares where only NPCs of the 377 cache stand: the Feldip Hills, the Necropolis, two of the coast east of
