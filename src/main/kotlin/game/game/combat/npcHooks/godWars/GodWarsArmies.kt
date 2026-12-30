@@ -2,6 +2,7 @@ package game.combat.npcHooks.godWars
 
 import api.combat.npc.dsl.NpcAttackCombatHookReceiver
 import api.predef.*
+import api.predef.ext.*
 import io.luna.game.model.EntityState
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.def.ItemDefinition
