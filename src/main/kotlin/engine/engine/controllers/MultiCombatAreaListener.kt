@@ -230,6 +230,10 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         // TzHaar City and Fight Pit
         Area.of(2375, 5121, 2494, 5182, 0),
 
+        // The inner city of the TzHaar, south and east of the outer one
+        Area.of(2432, 5056, 2559, 5120, 0),
+        Area.of(2495, 5121, 2559, 5183, 0),
+
         // TzHaar Fight Cave
         Area.of(2371, 5062, 2424, 5117, 0),
 

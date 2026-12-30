@@ -1,0 +1,7 @@
+7678  # TzHaar-Ket-Yil
+7679  # TzHaar-Ket
+7680  # TzHaar-Mej-Dir
+7681  # TzHaar-Mej-Bal
+7688  # TzHaar-Hur-Zal
+7689  # TzHaar-Hur-Rin
+7690 shape=0  # TzHaar-Ket-Keh

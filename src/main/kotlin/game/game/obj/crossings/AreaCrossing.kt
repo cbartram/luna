@@ -180,7 +180,16 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
 
     // The rope bridges in the cave of the ice trolls.
     ICE_TROLL_CAVE_EAST_BRIDGE(setOf(21318, 21319), listOf(Lane(Position(2398, 10258, 1), Position(2393, 10258, 1)))),
-    ICE_TROLL_CAVE_WEST_BRIDGE(setOf(21316, 21317), listOf(Lane(Position(2385, 10264, 1), Position(2385, 10259, 1))));
+    ICE_TROLL_CAVE_WEST_BRIDGE(setOf(21316, 21317), listOf(Lane(Position(2385, 10264, 1), Position(2385, 10259, 1)))),
+
+    // The hot vent doors between the outer and the inner city of the TzHaar.
+    HOT_VENT_DOORS(setOf(30266),
+                   listOf(Lane(Position(2457, 5120), Position(2457, 5118)),
+                          Lane(Position(2436, 5121), Position(2436, 5119)),
+                          Lane(Position(2474, 5138), Position(2474, 5136)),
+                          Lane(Position(2493, 5174), Position(2495, 5174)),
+                          Lane(Position(2494, 5157), Position(2496, 5157))),
+                   CrossingRule.MOR_UL_REK, CrossingMove.BARRIER);
 
     /**
      * A way through, with the tiles a player stands on before and after.

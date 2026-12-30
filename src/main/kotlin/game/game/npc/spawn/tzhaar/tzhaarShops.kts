@@ -8,6 +8,7 @@ import io.luna.game.model.item.shop.Shop
 import io.luna.game.model.item.shop.ShopInterface
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.dialogue.DialogueUtils
+import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * TzHaar-Hur-Tel, who sells TzHaar weapons and the obsidian cape.
@@ -24,7 +25,19 @@ val HUR_LEK = 2622
  */
 val MEJ_ROH = 2623
 
+/**
+ * TzHaar-Hur-Zal, who sells the weapons of TzHaar-Hur-Tel in the inner city.
+ */
+val HUR_ZAL = ImportedNpcs.npc(7688)
+
+/**
+ * TzHaar-Hur-Rin, who keeps the larger ore and gem store of the inner city.
+ */
+val HUR_RIN = ImportedNpcs.npc(7689)
+
 val EQUIPMENT_STORE = "TzHaar-Hur-Tel's Equipment Store"
+val INNER_EQUIPMENT_STORE = "TzHaar-Hur-Zal's Equipment Store"
+val INNER_ORE_AND_GEM_STORE = "TzHaar-Hur-Rin's Ore and Gem Store"
 val ORE_AND_GEM_STORE = "TzHaar-Hur-Lek's Ore and Gem Store"
 val RUNE_STORE = "TzHaar-Mej-Roh's Rune Store"
 
@@ -116,6 +129,47 @@ ShopHandler.create(ORE_AND_GEM_STORE) {
     open { npc2 += HUR_LEK }
 }
 
+ShopHandler.create(INNER_EQUIPMENT_STORE) {
+    currency = Currency.TOKKUL
+    restock = RestockPolicy.BALANCED
+    stockPricing = TZHAAR_PRICING
+    sell {
+        "Toktz-xil-ul" x 500 every 10
+        "Toktz-xil-ak" x 1 every 100
+        "Toktz-xil-ek" x 1 every 100
+        "Tzhaar-ket-om" x 1 every 100
+        "Toktz-mej-tal" x 1 every 100
+        "Tzhaar-ket-em" x 1 every 100
+        "Obsidian cape" x 1 every 100
+        "Toktz-ket-xil" x 1 every 100
+    }
+    open { npc2 += HUR_ZAL }
+}
+
+ShopHandler.create(INNER_ORE_AND_GEM_STORE) {
+    currency = Currency.TOKKUL
+    restock = RestockPolicy.BALANCED
+    stockPricing = TZHAAR_PRICING
+    sell {
+        "Tin ore" x 25 every 100
+        "Copper ore" x 25 every 100
+        "Iron ore" x 15 every 100
+        "Silver ore" x 12 every 100
+        "Coal" x 20 every 100
+        "Gold ore" x 12 every 100
+        "Mithril ore" x 4 every 100
+        "Adamantite ore" x 2 every 100
+        "Runite ore" x 1 every 100
+        "Uncut sapphire" x 16 every 100
+        "Uncut emerald" x 12 every 300
+        "Uncut ruby" x 8 every 500
+        "Uncut diamond" x 6 every 1000
+        "Uncut dragonstone" zero 0 every 100
+        "Uncut onyx" x 1 every 100
+    }
+    open { npc2 += HUR_RIN }
+}
+
 ShopHandler.create(RUNE_STORE) {
     currency = Currency.TOKKUL
     restock = RestockPolicy.BALANCED
@@ -135,4 +189,6 @@ ShopHandler.create(RUNE_STORE) {
 
 npc1(HUR_TEL) { greet(plr, HUR_TEL, EQUIPMENT_STORE) { TzHaarNames.whatDidYouCallMe(it, HUR_TEL, *HUR_LINES) } }
 npc1(HUR_LEK) { greet(plr, HUR_LEK, ORE_AND_GEM_STORE) { TzHaarNames.whatDidYouCallMe(it, HUR_LEK, *HUR_LINES) } }
+npc1(HUR_ZAL) { greet(plr, HUR_ZAL, INNER_EQUIPMENT_STORE) { TzHaarNames.whatDidYouCallMe(it, HUR_ZAL, *HUR_LINES) } }
+npc1(HUR_RIN) { greet(plr, HUR_RIN, INNER_ORE_AND_GEM_STORE) { TzHaarNames.whatDidYouCallMe(it, HUR_RIN, *HUR_LINES) } }
 npc1(MEJ_ROH) { greet(plr, MEJ_ROH, RUNE_STORE) { TzHaarNames.whatDidYouCallMe(it, MEJ_ROH) { mejRohWhatAreYou(it) } } }

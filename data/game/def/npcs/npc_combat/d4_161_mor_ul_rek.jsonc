@@ -1,0 +1,27 @@
+/*
+  The level 221 TzHaar-Ket of Mor Ul Rek (#161), with the levels, the hitpoints, the maximum hit, the attack speed and the
+  respawn time of the Old School RuneScape wiki (TzHaar-Ket). He moves like the other TzHaar-Ket, so he has their animations.
+ */
+[
+  {
+    "old_school_id": 7679, // TzHaar-Ket, level 221
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 200,
+    "maximum_hit": 19,
+    "attack_speed": 4,
+    "attack_animation": 2610,
+    "defence_animation": 2605,
+    "death_animation": 2607,
+    "defend_sound": 1768,
+    "attack_sound": 1772,
+    "death_sound": 1767,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [200, 180, 190, 1, 40],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  }
+]

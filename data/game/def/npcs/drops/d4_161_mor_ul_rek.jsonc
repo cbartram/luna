@@ -1,0 +1,39 @@
+/*
+  The drops of Mor Ul Rek (#161). The level 221 TzHaar-Ket follows the Old School RuneScape wiki (TzHaar-Ket); left out,
+  because Luna lacks them: the obsidian armour, the onyx bolt tips and the ensouled head. Three TzHaar-Mej of the city had
+  no table and get that of the other ones.
+ */
+[
+  {
+    "old_school_ids": [7679], // TzHaar-Ket, level 221
+    "drops": [
+      {"id": 6528, "quantity": "1", "noted": false, "rarity": 0.001953125, "table": 1},
+      {"id": 6524, "quantity": "1", "noted": false, "rarity": 0.001953125, "table": 1},
+      {"id": 6568, "quantity": "1", "noted": false, "rarity": 0.001953125, "table": 1},
+      {"id": 1623, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1},
+      {"id": 1621, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1},
+      {"id": 1619, "quantity": "1", "noted": false, "rarity": 0.01171875, "table": 1},
+      {"id": 1617, "quantity": "1", "noted": false, "rarity": 0.005859375, "table": 1},
+      {"id": 6529, "quantity": "20-83", "noted": false, "rarity": 0.375, "table": 1}
+    ]
+  },
+  {
+    "ids": [2593, 2594, 2596], // TzHaar-Mej
+    "drops": [
+      {"id": 6568, "quantity": "1", "noted": false, "rarity": 0.000244140625, "table": 1},
+      {"id": 6526, "quantity": "1", "noted": false, "rarity": 0.000244140625, "table": 1},
+      {"id": 557, "quantity": "25", "noted": false, "rarity": 0.03125, "table": 1},
+      {"id": 554, "quantity": "25", "noted": false, "rarity": 0.03125, "table": 1},
+      {"id": 556, "quantity": "25", "noted": false, "rarity": 0.03125, "table": 1},
+      {"id": 562, "quantity": "5", "noted": false, "rarity": 0.015625, "table": 1},
+      {"id": 561, "quantity": "2", "noted": false, "rarity": 0.015625, "table": 1},
+      {"id": 560, "quantity": "2", "noted": false, "rarity": 0.015625, "table": 1},
+      {"id": 1623, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1},
+      {"id": 1621, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 1},
+      {"id": 1619, "quantity": "1", "noted": false, "rarity": 0.001953125, "table": 1},
+      {"id": 1617, "quantity": "1", "noted": false, "rarity": 0.00048828125, "table": 1},
+      {"id": 6529, "quantity": "1-21", "noted": false, "rarity": 0.484375, "table": 1},
+      {"id": 6529, "quantity": "22", "noted": false, "rarity": 0.015625, "table": 1}
+    ]
+  }
+]
