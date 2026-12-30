@@ -1,6 +1,7 @@
 package game.obj.entrances
 
 import api.predef.*
+import game.content.bankPin.BankPin
 import game.obj.crossings.ImportedObjects
 import game.skill.agility.shortcut.ShortcutMoves
 import io.luna.game.model.item.Item
@@ -25,7 +26,9 @@ npc1(ImportedNpcs.npc(TarnsLair.BANKER)) {
 }
 
 npc3(ImportedNpcs.npc(TarnsLair.BANKER)) {
-    if (plr.inventory.remove(Item(995, TarnsLair.FEE))) {
+    // A PIN is asked for before the coins are taken.
+    if (!BankPin.mayOpenBank(plr)) return@npc3
+    if (plr.inventory.computeAmountForId(995) >= TarnsLair.FEE && plr.inventory.remove(Item(995, TarnsLair.FEE))) {
         plr.bank.open()
     } else {
         plr.sendMessage("Odovacar wants ${TarnsLair.FEE} coins to open your bank.")
