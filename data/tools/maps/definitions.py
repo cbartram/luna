@@ -1284,6 +1284,51 @@ class Items:
         self.data[:2] = self.index[:2]
         return added
 
+    def restyle(self, listed):
+        """
+        Gives 377 items the models, colours and view that they have in the newer game, where they have the same numbers.
+        Their name, options and value stay.
+        """
+        sizes = [u16(self.index, 2 + 2 * item) for item in range(u16(self.index, 0))]
+        for item in listed:
+            start = 2 + sum(sizes[:item])
+            old = bytes(self.data[start:start + sizes[item]])
+            # The last value of an attribute counts, so the new look goes behind the old one.
+            new = old[:-1] + self._look(item) + b"\0"
+            self.data[start:start + sizes[item]] = new
+            sizes[item] = len(new)
+            self.index[2 + 2 * item:4 + 2 * item] = len(new).to_bytes(2, "big")
+
+    def _look(self, item):
+        reader, out = Reader(self.newer[item]), bytearray()
+        # How far the item is turned and moved in its picture, which the newer game leaves out when it is 0.
+        view = dict.fromkeys((5, 6, 7, 8), 0)
+        while attribute := reader.take(1):
+            if attribute == 44:
+                out += b"\x01" + self._shape(item, reader)
+            elif attribute in self.MODELS:
+                out += bytes([self.MODELS[attribute]]) + self._shape(item, reader)
+            elif attribute in (45, 48):
+                out += bytes([23 if attribute == 45 else 25]) + self._shape(item, reader) + bytes([reader.take(1)])
+            elif attribute in (4, 5, 6, 7, 8):
+                view[attribute] = reader.take(2)
+            elif attribute == 40:
+                pairs = reader.take(1)
+                out += bytes([40, pairs]) + b"".join(reader.take(2).to_bytes(2, "big") for _ in range(2 * pairs))
+            elif attribute in (2, 3) or attribute in self.OPTIONS:
+                reader.text(0)
+            elif attribute == 12:
+                reader.take(4)
+            elif attribute in (97, 98):
+                reader.take(2)
+            elif attribute == 249:
+                self._skip_parameters(reader)
+            elif attribute in self.LEFT_OUT:
+                reader.take(self.LEFT_OUT[attribute])
+            elif attribute not in (11, 16):
+                raise SystemExit(f"item {item} has the attribute {attribute}, which its look cannot have")
+        return bytes(out) + b"".join(bytes([part]) + value.to_bytes(2, "big") for part, value in view.items())
+
     @staticmethod
     def _skip_parameters(reader):
         """What the scripts of the newer game know about an item, such as its bonuses."""

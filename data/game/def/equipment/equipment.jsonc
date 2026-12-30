@@ -37457,5 +37457,167 @@
       0,
       0
     ]
+  },
+  {
+    "id": 8060, // Bronze crossbow
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 1
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8062, // Blurite crossbow
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 16
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      30,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8063, // Iron crossbow
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 26
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      42,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8065, // Steel crossbow
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 31
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      54,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8067, // Mithril crossbow
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 36
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      66,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8069, // Adamant crossbow
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 46
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      78,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
   }
 ]

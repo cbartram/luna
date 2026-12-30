@@ -377,6 +377,12 @@
     "weapons": [
       837, // Crossbow
       767, // Phoenix crossbow
+      8060, // Bronze crossbow
+      8062, // Blurite crossbow
+      8063, // Iron crossbow
+      8065, // Steel crossbow
+      8067, // Mithril crossbow
+      8069, // Adamant crossbow
       8024 // Rune crossbow
     ],
     "ammo": [
@@ -407,6 +413,12 @@
     "weapons": [
       837, // Crossbow
       767, // Phoenix crossbow
+      8060, // Bronze crossbow
+      8062, // Blurite crossbow
+      8063, // Iron crossbow
+      8065, // Steel crossbow
+      8067, // Mithril crossbow
+      8069, // Adamant crossbow
       8024 // Rune crossbow
     ],
     "ammo": [
@@ -434,6 +446,12 @@
     "weapons": [
       837, // Crossbow
       767, // Phoenix crossbow
+      8060, // Bronze crossbow
+      8062, // Blurite crossbow
+      8063, // Iron crossbow
+      8065, // Steel crossbow
+      8067, // Mithril crossbow
+      8069, // Adamant crossbow
       8024 // Rune crossbow
     ],
     "ammo": [
@@ -461,6 +479,12 @@
     "weapons": [
       837, // Crossbow
       767, // Phoenix crossbow
+      8060, // Bronze crossbow
+      8062, // Blurite crossbow
+      8063, // Iron crossbow
+      8065, // Steel crossbow
+      8067, // Mithril crossbow
+      8069, // Adamant crossbow
       8024 // Rune crossbow
     ],
     "ammo": [
@@ -486,6 +510,10 @@
       "curve": 15
     },
     "weapons": [
+      8063, // Iron crossbow
+      8065, // Steel crossbow
+      8067, // Mithril crossbow
+      8069, // Adamant crossbow
       8024 // Rune crossbow
     ],
     "ammo": [
@@ -511,6 +539,9 @@
       "curve": 15
     },
     "weapons": [
+      8065, // Steel crossbow
+      8067, // Mithril crossbow
+      8069, // Adamant crossbow
       8024 // Rune crossbow
     ],
     "ammo": [
@@ -536,6 +567,8 @@
       "curve": 15
     },
     "weapons": [
+      8067, // Mithril crossbow
+      8069, // Adamant crossbow
       8024 // Rune crossbow
     ],
     "ammo": [
@@ -561,6 +594,7 @@
       "curve": 15
     },
     "weapons": [
+      8069, // Adamant crossbow
       8024 // Rune crossbow
     ],
     "ammo": [

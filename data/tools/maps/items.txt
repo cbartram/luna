@@ -139,3 +139,16 @@
 # Ava's capes
 10498  # Ava's attractor
 10499  # Ava's accumulator
+
+# Crossbows of the metals below rune
+9174  # Bronze crossbow
+9175  # noted
+9176  # Blurite crossbow
+9177  # Iron crossbow
+9178  # noted
+9179  # Steel crossbow
+9180  # noted
+9181  # Mithril crossbow
+9182  # noted
+9183  # Adamant crossbow
+9184  # noted

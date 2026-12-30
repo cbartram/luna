@@ -405,11 +405,16 @@ charges have "Check" and "Uncharge" from version 4.0.1 on, and `data/game/def/eq
 their slots, which a test asks of every imported item with either option. `--without-charge-options` leaves both out,
 and `release.py` passes it for versions before 4.0.1. The items that animations put into a hand have no options.
 
+`RESTYLED_ITEMS` in `import_maps.py` names the 377 items that get the models and colours of the newer game. The newer
+animations of crossbows need them, because they hold the 377 crossbow on its side. Name, options, value and number stay.
+`--without-new-looks` leaves it out, and `release.py` passes it for versions before 15.0.0.
+
 ## Animations of players
 
 `animations.txt` lists the newer animations that players play, such as those of a spell, one number each. Only append
 lines here too. Their new numbers go into `data/game/world/imported_animations.json` with those of the NPCs, and scripts
-name them by the Old School number with `ImportedNpcs.animation(4847)`.
+name them by the Old School number with `ImportedNpcs.animation(4847)`. `weapon_animations.jsonc` does the same with
+`old_school_` in front of a key, such as `"old_school_attack": 4230`.
 
 * An animation that puts something into a hand of the player brings that item along, behind the 377 ones. The server
   leaves those out (`ItemDefinition.SIZE`), so nobody can own one.

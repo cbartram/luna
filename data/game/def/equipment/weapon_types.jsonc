@@ -1667,5 +1667,29 @@
   {
     "id": 7963,
     "type": "PICKAXE"
+  },
+  {
+    "id": 8060,
+    "type": "CROSSBOW"
+  },
+  {
+    "id": 8062,
+    "type": "CROSSBOW"
+  },
+  {
+    "id": 8063,
+    "type": "CROSSBOW"
+  },
+  {
+    "id": 8065,
+    "type": "CROSSBOW"
+  },
+  {
+    "id": 8067,
+    "type": "CROSSBOW"
+  },
+  {
+    "id": 8069,
+    "type": "CROSSBOW"
   }
 ]

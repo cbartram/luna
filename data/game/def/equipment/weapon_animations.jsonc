@@ -5,7 +5,8 @@
 
   Use this file when weapons have the wrong model or combat animations.
   Omit "model" to retain the weapon type's movement animations. A style animation of -1 retains
-  the weapon type's default for that animation. The additional item overrides below follow explicit
+  the weapon type's default for that animation. An animation that data/tools/maps/animations.txt imports is named
+  by its Old School number, with "old_school_" in front of the key. The additional item overrides below follow explicit
   LostCityRS/Content 377-wip animation parameters (snapshot 44eab090).
 */
 [
@@ -205,22 +206,59 @@
     "ids": [
       767, // phoenix_crossbow
       837, // crossbow
-      8024 // rune_crossbow
+      8024, // rune_crossbow
+      8060, // bronze_crossbow
+      8062, // blurite_crossbow
+      8063, // iron_crossbow
+      8065, // steel_crossbow
+      8067, // mithril_crossbow
+      8069 // adamant_crossbow
     ],
     "styles": [
       {
         "type": "CROSSBOW_ACCURATE",
-        "attack": -1,
+        "old_school_attack": 4230,
         "defend": 424
       },
       {
         "type": "CROSSBOW_LONGRANGE",
-        "attack": -1,
+        "old_school_attack": 4230,
         "defend": 424
       },
       {
         "type": "CROSSBOW_RAPID",
-        "attack": -1,
+        "old_school_attack": 4230,
+        "defend": 424
+      }
+    ],
+    "model": {
+      "old_school_standing": 4591,
+      "old_school_walking": 4226,
+      "old_school_running": 4228
+    }
+  },
+  {
+    "ids": [
+      4734, // karils_crossbow
+      4934, // karils_crossbow_100
+      4935, // karils_crossbow_75
+      4936, // karils_crossbow_50
+      4937 // karils_crossbow_25
+    ],
+    "styles": [
+      {
+        "type": "CROSSBOW_ACCURATE",
+        "attack": 2075,
+        "defend": 424
+      },
+      {
+        "type": "CROSSBOW_LONGRANGE",
+        "attack": 2075,
+        "defend": 424
+      },
+      {
+        "type": "CROSSBOW_RAPID",
+        "attack": 2075,
         "defend": 424
       }
     ]

@@ -23401,5 +23401,35 @@
     "id": 8059, // Ava's accumulator
     "weight": 4.535,
     "tradeable": false
+  },
+  {
+    "id": 8060, // Bronze crossbow
+    "weight": 4.0,
+    "tradeable": true
+  },
+  {
+    "id": 8062, // Blurite crossbow
+    "weight": 4.0,
+    "tradeable": false
+  },
+  {
+    "id": 8063, // Iron crossbow
+    "weight": 4.0,
+    "tradeable": true
+  },
+  {
+    "id": 8065, // Steel crossbow
+    "weight": 5.0,
+    "tradeable": true
+  },
+  {
+    "id": 8067, // Mithril crossbow
+    "weight": 5.0,
+    "tradeable": true
+  },
+  {
+    "id": 8069, // Adamant crossbow
+    "weight": 6.0,
+    "tradeable": true
   }
 ]

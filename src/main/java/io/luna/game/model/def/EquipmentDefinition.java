@@ -140,11 +140,12 @@ public final class EquipmentDefinition implements Definition {
 
     /**
      * The worn items of {@code data/tools/maps/items.txt} that nothing in the game gives out yet: the Slayer
-     * helmet and the graceful outfit. Bots do not want, wear or price them.
+     * helmet, the graceful outfit, and the crossbows of bronze, blurite, iron, mithril and adamant, whose Fletching
+     * recipes are missing. Bots do not want, wear or price them.
      * An item leaves this set together with the change that gives it a source.
      */
     public static final ImmutableSet<Integer> WITHOUT_SOURCE = ImmutableSet.of(7962, 7965, 7966, 7967,
-            7968, 7969, 7970);
+            7968, 7969, 7970, 8060, 8062, 8063, 8067, 8069);
 
     /**
      * The worn items that players get, but that bots never choose as gear: the Dragon pickaxe, which bots only mine

@@ -2624,5 +2624,6 @@
   8002, // Fancy boots
   8003, // Fighting boots
   8058, // Ava's attractor
-  8059 // Ava's accumulator
+  8059, // Ava's accumulator
+  8062 // Blurite crossbow
 ]

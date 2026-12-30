@@ -83,8 +83,8 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
         private fun compatibleAmmo(weapon: Int) = AmmoDefinition.ALL.values.filter { weapon in it.weapons }
 
         /**
-         * The ammunition that is worth requesting for a weapon. The Rune crossbow also fires the bolts of the wooden
-         * crossbows, but those are far too weak for it.
+         * The ammunition that is worth requesting for a weapon. The crossbows from iron to rune also fire the bolts of
+         * the wooden ones, but those are far too weak for them.
          */
         fun requestedAmmo(weapon: Int): List<AmmoDefinition> {
             val compatible = compatibleAmmo(weapon)

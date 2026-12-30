@@ -39,6 +39,7 @@ class ImportedItemsTest {
         const val BATCH = 7960
 
         const val RUNE_CROSSBOW = 8024
+        const val STEEL_CROSSBOW = 8065
 
         /** The last item that every published cache with the second import holds. */
         const val PUBLISHED = 7999
@@ -124,7 +125,7 @@ class ImportedItemsTest {
 
     @Test
     fun `bots only know the worn items that they can get and use`() {
-        val botGear = FeatheredBolt.FINISHED + RUNE_CROSSBOW
+        val botGear = FeatheredBolt.FINISHED + RUNE_CROSSBOW + STEEL_CROSSBOW
         val worn = (BATCH until ItemDefinition.SIZE).filter { EquipmentDefinition.ALL.get(it).isPresent }
         assertEquals(worn.toSet(), EquipmentDefinition.WITHOUT_SOURCE + EquipmentDefinition.NOT_BOT_GEAR +
             VoidKnightSet.PIECES + botGear)

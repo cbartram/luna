@@ -40,6 +40,9 @@ CLASSIC_BANKERS, NEWER_BANKERS = (2271, 2619, 902), (7994, 6512)
 MOST_CONFIG_BYTES = 2_000_000
 # The newer NPC that marks a death, whose look and options the grave of a player gets as an object.
 GRAVE_NPC = 9856
+# The 377 items that get the look of the newer game: the Phoenix crossbow and the Crossbow. The newer animations of
+# crossbows hold the newer models upright and the 377 one on its side.
+RESTYLED_ITEMS = (767, 837)
 GROUND_DECORATION = 22
 STRAIGHT_WALL, DIAGONAL_WALL = 0, 9
 
@@ -183,6 +186,8 @@ def main():
                         help="leave out the items of items.txt, as the 2.0 versions of the cache do")
     parser.add_argument("--without-charge-options", action="store_true",
                         help="leave out the options Check and Uncharge of items, as the versions of the cache before 4.0.1 do")
+    parser.add_argument("--without-new-looks", action="store_true",
+                        help="keep the look of all 377 items, as the versions of the cache before 15.0 do")
     parser.add_argument("--without-grave", action="store_true",
                         help="leave out the grave of players, as the versions of the cache before 4.1 do")
     arguments = parser.parse_args()
@@ -354,6 +359,8 @@ def main():
             graphics.add(early_graphics)
             if not arguments.without_items:
                 items.own(read_list(arguments.items))
+            if not arguments.without_new_looks:
+                items.restyle(RESTYLED_ITEMS)
             player_animations.insert(0, read_list(arguments.animations))
         # A dungeon may list an animation that the surface has for players already.
         for animation in joined(player_animations):

@@ -58,6 +58,8 @@ From version 4.1.0 on, the build adds the object that marks the grave of a playe
 From version 4.3.0 on, the build also packs the new screens and sprites, see
 [the interface packer](../data/tools/interfaces/README.md), and adds the options of the Grand Exchange.
 From version 4.0.1 on, weapons that hold charges, such as the Bone staff, have the options "Check" and "Uncharge".
+From version 15.0.0 on, the Crossbow and the Phoenix crossbow have their Old School look, which the animations of
+crossbows need.
 
 1. Build it: `python -I data/tools/maps/release.py 1.1.0`. This downloads the two source caches once, runs the importer,
    and the packer, and writes `build/luna-cache-243-1.1.0.zip`, `cache.properties` and the number files in

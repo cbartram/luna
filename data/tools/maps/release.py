@@ -36,6 +36,8 @@ GRAVE_SINCE = "4.1.0"
 ITEMS_SINCE = "2.1.0"
 # The first version where weapons that hold charges have the options Check and Uncharge.
 CHARGE_OPTIONS_SINCE = "4.0.1"
+# The first version where the 377 crossbows look as in the newer game.
+NEW_LOOKS_SINCE = "15.0.0"
 
 
 def sha256(path):
@@ -104,9 +106,11 @@ def build(version, newer, numbers, out):
     itemless = parts(version) < parts(ITEMS_SINCE)
     uncharged = parts(version) < parts(CHARGE_OPTIONS_SINCE)
     graveless = parts(version) < parts(GRAVE_SINCE)
+    old_looks = parts(version) < parts(NEW_LOOKS_SINCE)
     subprocess.run([sys.executable, "-I", str(importer), "--classic", str(classic_cache()), "--newer", str(newer),
                     "--numbers", str(numbers), "--out", str(out)] + ["--without-exchange"] * older
-                   + ["--without-items"] * itemless + ["--without-charge-options"] * uncharged + ["--without-grave"] * graveless,
+                   + ["--without-items"] * itemless + ["--without-charge-options"] * uncharged + ["--without-grave"] * graveless
+                   + ["--without-new-looks"] * old_looks,
                    check=True)
     if not older:
         packer = Path(__file__).resolve().parents[1] / "interfaces" / "pack.py"

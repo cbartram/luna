@@ -2037,5 +2037,10 @@
   {"id": 8052, "limit": 18000}, // Adamant seeds
   {"id": 8053, "limit": 5}, // Teleport anchoring scroll
   {"id": 8055, "limit": 4}, // Fedora
-  {"id": 8057, "limit": 11000} // Dragon arrow
+  {"id": 8057, "limit": 11000}, // Dragon arrow
+  {"id": 8060, "limit": 125}, // Bronze crossbow
+  {"id": 8063, "limit": 125}, // Iron crossbow
+  {"id": 8065, "limit": 125}, // Steel crossbow
+  {"id": 8067, "limit": 125}, // Mithril crossbow
+  {"id": 8069, "limit": 70} // Adamant crossbow
 ]

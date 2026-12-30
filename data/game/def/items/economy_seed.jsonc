@@ -10702,5 +10702,30 @@
     "id": 8057, // Dragon arrow
     "initial_price": 800,
     "initial_popularity": 20
+  },
+  {
+    "id": 8060, // Bronze crossbow
+    "initial_price": 73,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8063, // Iron crossbow
+    "initial_price": 157,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8065, // Steel crossbow
+    "initial_price": 360,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8067, // Mithril crossbow
+    "initial_price": 783,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8069, // Adamant crossbow
+    "initial_price": 1767,
+    "initial_popularity": 10
   }
 ]

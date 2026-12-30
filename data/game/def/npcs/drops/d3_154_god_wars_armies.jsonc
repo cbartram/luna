@@ -37,6 +37,7 @@
       {"id": 843, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Oak shortbow
       {"id": 851, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Maple longbow
       {"id": 861, "quantity": "1-2", "noted": false, "rarity": 0.0078125, "table": 1}, // Magic shortbow
+      {"id": 8065, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Steel crossbow
       {"id": 886, "quantity": "12", "noted": false, "rarity": 0.03125, "table": 1}, // Steel arrow
       {"id": 884, "quantity": "12", "noted": false, "rarity": 0.1171875, "table": 1}, // Iron arrow
       {"id": 882, "quantity": "16", "noted": false, "rarity": 0.1015625, "table": 1}, // Bronze arrow

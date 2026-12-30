@@ -38,6 +38,49 @@ final class WeaponAnimationDefinitionFileParserTest {
     }
 
     @Test
+    void importedAnimationsAreNamedByTheirOldSchoolNumber() {
+        var token = JsonParser.parseString("""
+                {"ids":[837],"styles":[{"type":"CROSSBOW_RAPID","old_school_attack":4230,"defend":424}],
+                "model":{"old_school_standing":4591,"old_school_walking":4226,"running":824}}
+                """).getAsJsonObject();
+        var definition = new WeaponAnimationDefinitionFileParser().convert(token);
+        assertEquals(ImportedNpcs.animation(4230), definition.getAttackAnimation(CROSSBOW_RAPID));
+        assertEquals(424, definition.getDefenceAnimation(CROSSBOW_RAPID));
+        assertEquals(ImportedNpcs.animation(4591), definition.getModel().getStanding());
+        assertEquals(ImportedNpcs.animation(4226), definition.getModel().getWalking());
+        assertEquals(824, definition.getModel().getRunning());
+    }
+
+    @Test
+    void everyCrossbowFiresLikeACrossbow() throws IOException {
+        var definitions = readDefinitions();
+        Set<Integer> karils = Set.of(4734, 4934, 4935, 4936, 4937);
+        Set<Integer> crossbows = new HashSet<>();
+        try (var reader = Files.newBufferedReader(equipmentPath("weapon_types.jsonc"))) {
+            for (JsonElement element : JsonParser.parseReader(reader).getAsJsonArray()) {
+                var token = element.getAsJsonObject();
+                if (token.get("type").getAsString().equals("CROSSBOW")) {
+                    crossbows.add(token.get("id").getAsInt());
+                }
+            }
+        }
+        assertTrue(crossbows.containsAll(karils));
+        // The Fixed device shoots paint and only shares the interface.
+        crossbows.remove(6082);
+        for (int id : crossbows) {
+            var definition = definitions.get(id);
+            assertNotNull(definition, "Crossbow without animations: " + id);
+            int expected = karils.contains(id) ? 2075 : ImportedNpcs.animation(4230);
+            for (CombatStyle style : Set.of(CROSSBOW_ACCURATE, CROSSBOW_RAPID, CROSSBOW_LONGRANGE)) {
+                assertEquals(expected, definition.getAttackAnimation(style), id + " " + style);
+            }
+            if (!karils.contains(id)) {
+                assertEquals(ImportedNpcs.animation(4591), definition.getModel().getStanding());
+            }
+        }
+    }
+
+    @Test
     void productionOverridesHaveUniqueItemsAndValidWeaponStyles() throws IOException {
         var definitions = readDefinitions();
         Map<Integer, String> weaponTypes = new HashMap<>();

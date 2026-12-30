@@ -17,3 +17,9 @@
 # Teleport tablets
 4069  # Breaks the tablet
 4071  # Sinks into it
+
+# Crossbows
+4591  # Stands with one
+4226  # Walks
+4228  # Runs
+4230  # Fires and reloads
