@@ -18,6 +18,19 @@ interface AreaRoutes {
     val routes: Map<Position, List<SubZone>>
 
     /**
+     * Ladders that the walks to [tiles] climb, as the tile they are used from and the tile they lead to.
+     */
+    val climbs: List<Pair<Position, Position>>
+        get() = emptyList()
+
+    /**
+     * Walks to tiles that no zone holds, such as a dungeon that bots do no work in. Each pair is a start and a tile that
+     * a bot reaches from there on foot and gets back from.
+     */
+    val tiles: List<Pair<Position, Position>>
+        get() = emptyList()
+
+    /**
      * What bots work at in the places of [routes], and how many of it a bot has to be able to reach.
      */
     val work: Map<SubZone, Pair<Set<Int>, Int>>

@@ -179,6 +179,9 @@ object DwarfMulticannon {
             FIGHT_ARENA.contains(pos) -> "It is not permitted to set up a cannon inside the Fight Arena."
             FREMENNIK_SLAYER_DUNGEON.contains(pos) || LIGHTHOUSE_DUNGEON.contains(pos) ->
                 "The air is too dank for you to set up a cannon here."
+            // The basement of the Slayer Tower, on floor 3 of square 53,155.
+            pos.z == 3 && pos.x shr 6 == 53 && pos.y shr 6 == 155 ->
+                "A strange magical force won't let you set up a cannon here."
             isOccupied(pos.translate(-1, -1)) -> "There isn't enough space to set up here."
             !hasSpace(pos) -> "There isn't enough space to set up here."
             else -> null

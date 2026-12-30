@@ -50,6 +50,10 @@ enum class SpecialLadder(val ladder: Position, val destination: Position) {
     MONKS_FRIEND_DOWN(ladder = Position(2561, 3222), destination = Position(2561, 9621)),
     MONKS_FRIEND_UP(ladder = Position(2561, 9622), destination = Position(2561, 3221)),
 
+    // Slayer Tower basement, which lies on floor 3.
+    SLAYER_TOWER_DOWN(ladder = Position(3417, 3535), destination = Position(3412, 9932, 3)),
+    SLAYER_TOWER_UP(ladder = Position(3412, 9931, 3), destination = Position(3417, 3536)),
+
     // Wizards' Tower basement.
     WIZARDS_TOWER_DOWN(ladder = Position(3104, 3162), destination = Position(3104, 9576)),
     WIZARDS_TOWER_UP(ladder = Position(3103, 9576), destination = Position(3105, 3162)),

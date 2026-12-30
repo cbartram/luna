@@ -202,6 +202,7 @@ object NewAreaRoutes {
         val links = HashMap<Position, MutableList<Position>>()
         fun link(from: Position, to: Position) { links.getOrPut(from) { ArrayList() } += to }
         for (edge in passages) link(edge.from, edge.to)
+        for ((from, to) in AREAS.flatMap { it.climbs }) link(from, to)
         for (edge in obstacles + forests.obstacles) {
             link(edge.from, edge.to)
             link(edge.to, edge.from)
@@ -241,6 +242,10 @@ object NewAreaRoutes {
                 }
                 if (workable < needed) problems += "only $workable of $needed targets of $area are in reach"
             }
+        }
+        for ((start, tile) in share(AREAS.flatMap { it.tiles })) {
+            if (tile !in reach(start)) problems += "$tile cannot be reached from $start"
+            else if (start !in reach(tile)) problems += "there is no way from $tile back to $start"
         }
         if (part == 0) problems += clueProblems(context)
         if (part == 1) {
