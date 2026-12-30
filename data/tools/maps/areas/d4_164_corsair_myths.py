@@ -2,6 +2,7 @@
 from terrain import block
 
 # The basement of the Myths' Guild with its dragons, and the caves below the south coast with the ogresses.
+# Their floor is floor 1 of the squares.
 AREAS = {"corsair_myths": {**block((29, 32), (140, 140)), **block((29, 30), (141, 141))}}
 
 # The ways in and out: the hole, the two caves and their ways back, the Mythic Statue and the ladder below it, and the

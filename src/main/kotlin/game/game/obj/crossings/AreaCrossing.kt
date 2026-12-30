@@ -87,9 +87,9 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
 
     // The barriers on the bridge between the ogresses and the basement of the Myths' Guild, which is open to all, and
     // the pillar over the chasm to the northern caves.
-    CORSAIR_DUNGEON_BARRIERS(setOf(31617), (8986..8987).map { Lane(Position(1969, it), Position(1967, it)) },
+    CORSAIR_DUNGEON_BARRIERS(setOf(31617), (8986..8987).map { Lane(Position(1969, it, 1), Position(1967, it, 1)) },
                              move = CrossingMove.BARRIER),
-    CORSAIR_DUNGEON_PILLAR(setOf(31809), listOf(Lane(Position(1981, 8994), Position(1981, 8999))),
+    CORSAIR_DUNGEON_PILLAR(setOf(31809), listOf(Lane(Position(1981, 8994, 1), Position(1981, 8999, 1))),
                            CrossingRule.CORSAIR_PILLAR, CrossingMove.JUMP, 1.5),
 
     CORSAIR_COVE_ROCKS(setOf(31757), listOf(Lane(Position(2546, 2873), Position(2546, 2871))),
