@@ -1,5 +1,6 @@
 package game.skill.smithing.smithBar
 
+import game.obj.crossings.ImportedObjects
 import game.content.legendsQuest.LegendsWater
 
 import api.predef.*
@@ -71,4 +72,9 @@ for (anvil in Smithing.ANVIL_OBJECTS) {
             else plr.overlays.open(SmithingInterface(bar, gameObject))
         }
     }
+}
+
+/* The anvil of the Corsair Cove Dungeon offers to smith on a click. */
+object1(ImportedObjects.number(2097)) {
+    plr.sendMessage("Use a bar on the anvil to smith it.")
 }

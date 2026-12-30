@@ -1,0 +1,68 @@
+[
+  // The Corsair Cove Dungeon and the basement of the Myths' Guild (#164), at the Old School positions.
+  // Baby black dragon
+  { "id": 3376, "position": { "x": 1888, "y": 9003, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Baby blue dragon
+  { "id": 52, "position": { "x": 1897, "y": 9001, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 52, "position": { "x": 1897, "y": 9005, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 52, "position": { "x": 1900, "y": 8998, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Baby green dragon
+  { "old_school_id": 5194, "position": { "x": 1900, "y": 9010, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Baby red dragon
+  { "id": 1589, "position": { "x": 1889, "y": 8995, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 1589, "position": { "x": 1891, "y": 8998, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Black dragon
+  { "id": 54, "position": { "x": 1942, "y": 8967, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 54, "position": { "x": 1946, "y": 8971, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Blue dragon
+  { "id": 55, "position": { "x": 1925, "y": 8968, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 1928, "y": 8973, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 1930, "y": 8986, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 1931, "y": 8967, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 55, "position": { "x": 1931, "y": 8979, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Giant spider
+  { "id": 59, "position": { "x": 1978, "y": 8979, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 59, "position": { "x": 1979, "y": 8991, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 59, "position": { "x": 1983, "y": 9004, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Green dragon
+  { "id": 941, "position": { "x": 1939, "y": 8991, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 941, "position": { "x": 1944, "y": 8996, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Ogress Shaman
+  { "old_school_id": 7991, "position": { "x": 1962, "y": 9044, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 1964, "y": 9034, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 1965, "y": 9072, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 1968, "y": 9080, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 1972, "y": 9077, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 1974, "y": 9017, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 1975, "y": 9036, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 1977, "y": 9023, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 2000, "y": 8965, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 2002, "y": 8989, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 2009, "y": 8977, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 2015, "y": 8980, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 2019, "y": 8988, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 2022, "y": 8973, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 2035, "y": 8978, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7991, "position": { "x": 2035, "y": 8984, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Ogress Warrior
+  { "old_school_id": 7989, "position": { "x": 1957, "y": 9037, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7990, "position": { "x": 1963, "y": 9077, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7990, "position": { "x": 1968, "y": 9040, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7990, "position": { "x": 1969, "y": 9066, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7989, "position": { "x": 1970, "y": 9022, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7989, "position": { "x": 1971, "y": 9045, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7989, "position": { "x": 1971, "y": 9073, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7990, "position": { "x": 1976, "y": 9012, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7990, "position": { "x": 1996, "y": 8985, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7990, "position": { "x": 1997, "y": 8967, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7989, "position": { "x": 2003, "y": 8981, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7990, "position": { "x": 2009, "y": 8995, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7989, "position": { "x": 2018, "y": 8993, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7989, "position": { "x": 2028, "y": 8971, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7990, "position": { "x": 2034, "y": 8972, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "old_school_id": 7989, "position": { "x": 2039, "y": 8971, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  // Red dragon
+  { "id": 53, "position": { "x": 1910, "y": 8995, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 53, "position": { "x": 1911, "y": 9002, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } },
+  { "id": 53, "position": { "x": 1918, "y": 9005, "z": 1 }, "wander": { "radius": 3, "frequency": "NORMAL" } }
+]

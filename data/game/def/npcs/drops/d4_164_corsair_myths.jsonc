@@ -1,0 +1,61 @@
+/*
+  The drops of the ogresses of the Corsair Cove Dungeon (#164), from the Old School RuneScape wiki. Luna has no shaman
+  mask, snape grass or potato cactus seeds, ensouled ogre head or long and curved bones. The seeds share one entry of
+  the main table with the weights of the uncommon seed drop table.
+ */
+[
+  {
+    "old_school_ids": [7989, 7990, 7991], // Ogress warrior and shaman
+    "name": "Ogress",
+    "drops": [
+      {"id": 532, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Big bones
+      {"id": 1197, "quantity": "1", "noted": false, "rarity": 0.0603448, "table": 2}, // Mithril kiteshield
+      {"id": 888, "quantity": "5-15", "noted": false, "rarity": 0.0603448, "table": 2}, // Mithril arrow
+      {"id": 562, "quantity": "15-30", "noted": false, "rarity": 0.0603448, "table": 2}, // Chaos rune
+      {"id": 563, "quantity": "8-15", "noted": false, "rarity": 0.0603448, "table": 2}, // Law rune
+      {"id": 561, "quantity": "8-15", "noted": false, "rarity": 0.0603448, "table": 2}, // Nature rune
+      {"id": 560, "quantity": "8-15", "noted": false, "rarity": 0.0517241, "table": 2}, // Death rune
+      {"id": 556, "quantity": "10-20", "noted": false, "rarity": 0.0431034, "table": 2}, // Air rune
+      {"id": 564, "quantity": "10-15", "noted": false, "rarity": 0.0431034, "table": 2}, // Cosmic rune
+      {"id": 557, "quantity": "10-20", "noted": false, "rarity": 0.0431034, "table": 2}, // Earth rune
+      {"id": 554, "quantity": "10-20", "noted": false, "rarity": 0.0431034, "table": 2}, // Fire rune
+      {"id": 558, "quantity": "10-20", "noted": false, "rarity": 0.0431034, "table": 2}, // Mind rune
+      {"id": 555, "quantity": "10-20", "noted": false, "rarity": 0.0431034, "table": 2}, // Water rune
+      {"id": 886, "quantity": "10-30", "noted": false, "rarity": 0.0431034, "table": 2}, // Steel arrow
+      {"id": 884, "quantity": "20-40", "noted": false, "rarity": 0.0431034, "table": 2}, // Iron arrow
+      {"id": 225, "quantity": "1", "noted": false, "rarity": 0.0431034, "table": 2}, // Limpwurt root
+      {"id": 1617, "quantity": "1", "noted": false, "rarity": 0.0344828, "table": 2}, // Uncut diamond
+      {"id": 1621, "quantity": "1", "noted": false, "rarity": 0.0344828, "table": 2}, // Uncut emerald
+      {"id": 1619, "quantity": "1", "noted": false, "rarity": 0.0344828, "table": 2}, // Uncut ruby
+      {"id": 1623, "quantity": "1", "noted": false, "rarity": 0.0344828, "table": 2}, // Uncut sapphire
+      {"id": 995, "quantity": "500-1000", "noted": false, "rarity": 0.0775862, "table": 2}, // Coins
+      {"id": 5100, "quantity": "1", "noted": false, "rarity": 0.0056347, "table": 2}, // Limpwurt seed
+      {"id": 5323, "quantity": "1", "noted": false, "rarity": 0.0053879, "table": 2}, // Strawberry seed
+      {"id": 5292, "quantity": "1", "noted": false, "rarity": 0.0051412, "table": 2}, // Marrentill seed
+      {"id": 5104, "quantity": "1", "noted": false, "rarity": 0.0037839, "table": 2}, // Jangerberry seed
+      {"id": 5293, "quantity": "1", "noted": false, "rarity": 0.003496, "table": 2}, // Tarromin seed
+      {"id": 5311, "quantity": "1", "noted": false, "rarity": 0.0034137, "table": 2}, // Wildblood seed
+      {"id": 5321, "quantity": "1", "noted": false, "rarity": 0.0025911, "table": 2}, // Watermelon seed
+      {"id": 5294, "quantity": "1", "noted": false, "rarity": 0.0023032, "table": 2}, // Harralander seed
+      {"id": 5295, "quantity": "1", "noted": false, "rarity": 0.001604, "table": 2}, // Ranarr seed
+      {"id": 5105, "quantity": "1", "noted": false, "rarity": 0.0013984, "table": 2}, // Whiteberry seed
+      {"id": 5282, "quantity": "1", "noted": false, "rarity": 0.0011927, "table": 2}, // Mushroom spore
+      {"id": 5296, "quantity": "1", "noted": false, "rarity": 0.0011105, "table": 2}, // Toadflax seed
+      {"id": 5281, "quantity": "1", "noted": false, "rarity": 0.0007403, "table": 2}, // Belladonna seed
+      {"id": 5297, "quantity": "1", "noted": false, "rarity": 0.0007403, "table": 2}, // Irit seed
+      {"id": 5106, "quantity": "1", "noted": false, "rarity": 0.0005347, "table": 2}, // Poison ivy seed
+      {"id": 5298, "quantity": "1", "noted": false, "rarity": 0.0004936, "table": 2}, // Avantoe seed
+      {"id": 5280, "quantity": "1", "noted": false, "rarity": 0.0004936, "table": 2}, // Cactus seed
+      {"id": 5299, "quantity": "1", "noted": false, "rarity": 0.0003702, "table": 2}, // Kwuarm seed
+      {"id": 5300, "quantity": "1", "noted": false, "rarity": 0.0002056, "table": 2}, // Snapdragon seed
+      {"id": 5301, "quantity": "1", "noted": false, "rarity": 0.0001645, "table": 2}, // Cadantine seed
+      {"id": 5302, "quantity": "1", "noted": false, "rarity": 0.0001234, "table": 2}, // Lantadyme seed
+      {"id": 5303, "quantity": "1", "noted": false, "rarity": 8.23e-05, "table": 2}, // Dwarf weed seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 4.11e-05, "table": 2}, // Torstol seed
+      {"id": 329, "quantity": "1-3", "noted": false, "rarity": 0.05, "table": 3}, // Salmon
+      {"id": 1147, "quantity": "1", "noted": false, "rarity": 0.025, "table": 4}, // Rune med helm
+      {"id": 1163, "quantity": "1", "noted": false, "rarity": 0.01, "table": 5}, // Rune full helm
+      {"id": 1373, "quantity": "1", "noted": false, "rarity": 0.01, "table": 6} // Rune battleaxe
+    ]
+  }
+]

@@ -1,0 +1,64 @@
+/*
+  The fights of the ogresses of the Corsair Cove Dungeon (#164), with the levels, the maximum hit, the bonuses, the
+  attack speed and the respawn time of the Old School RuneScape wiki. The magic of the shamans is in
+  game/combat/npcHooks/ogressShaman.kts.
+ */
+[
+  {
+    "old_school_id": 7989, // Ogress Warrior
+    "movement": {"max_range": 13, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 40,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 82,
+    "maximum_hit": 8,
+    "attack_speed": 4,
+    "attack_animation": 359,
+    "defence_animation": 360,
+    "death_animation": 361,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [68, 70, 82, 1, 60],
+    "bonuses": [10, 12, 12, 14, 16, 0]
+  },
+  {
+    "old_school_id": 7990, // Ogress Warrior
+    "movement": {"max_range": 13, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 40,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 82,
+    "maximum_hit": 8,
+    "attack_speed": 4,
+    "attack_animation": 359,
+    "defence_animation": 360,
+    "death_animation": 361,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [68, 70, 82, 1, 60],
+    "bonuses": [10, 12, 12, 14, 16, 0]
+  },
+  {
+    "old_school_id": 7991, // Ogress Shaman
+    "movement": {"max_range": 13, "attack_range": 4, "retreat_hitpoints": -1},
+    "respawn_ticks": 40,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 82,
+    "maximum_hit": 8,
+    "attack_speed": 4,
+    "attack_animation": 359,
+    "defence_animation": 360,
+    "death_animation": 361,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [68, 20, 82, 1, 68],
+    "bonuses": [12, 14, 14, 16, 8, 0]
+  }
+]

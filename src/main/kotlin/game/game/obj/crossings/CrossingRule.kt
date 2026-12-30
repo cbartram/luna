@@ -157,6 +157,24 @@ internal abstract class CrossingRule {
         }
 
         /**
+         * Jumping the pillar of the Corsair Cove Dungeon to the northern caves, which have the mine of the resource
+         * area, takes 15 Agility and Dragon Slayer. Coming back takes nothing.
+         */
+        val CORSAIR_PILLAR: CrossingRule = object : CrossingRule() {
+            override fun allows(plr: Player, entering: Boolean) =
+                !entering || QuestGates.passes(plr, Quest.DRAGON_SLAYER) && plr.agility.level >= 15
+
+            override fun admit(plr: Player, entering: Boolean): Boolean = when {
+                !entering -> true
+                !QuestGates.passes(plr, Quest.DRAGON_SLAYER) -> {
+                    plr.sendMessage("You need to complete the Dragon Slayer quest to jump to this pillar.")
+                    false
+                }
+                else -> Agility.checkLevel(plr, 15)
+            }
+        }
+
+        /**
          * Going into the resource area of Corsair Cove takes 30 Agility and Dragon Slayer.
          */
         val RESOURCE_AREA: CrossingRule = object : CrossingRule() {
