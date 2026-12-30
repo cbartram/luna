@@ -39,7 +39,7 @@ class NpcDropDataTest {
         val drops = all.flatMap { it.drops }
         assertTrue(drops.any { it.id == -1 })
         // The definitions of tests come without notes.
-        val notes = setOf(360, 454)
+        val notes = setOf(360, 454, 1778)
         assertEquals(notes, drops.filterNot { it.isInCache() }.map { it.id }.toSet())
     }
 

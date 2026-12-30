@@ -14,5 +14,5 @@ object OuraniaCaveRoutes : AreaRoutes {
     override val climbs = listOf(Position(2452, 3232) to Position(3015, 5629),
                                  Position(3015, 5629) to Position(2452, 3232))
 
-    override val tiles = mapOf(Position(2466, 3236) to listOf(Position(3014, 5625), Position(3059, 5577)))
+    override val tiles = mapOf(Position(2466, 3222) to listOf(Position(3014, 5625), Position(3059, 5577)))
 }
