@@ -41,5 +41,5 @@ object GodWarsDungeon : Dungeon("God Wars Dungeon") {
         Shut(Position(2883, 5279, 2), "the frozen door of the ancient prison"),
         Shut(Position(2884, 5279, 2), "the frozen door of the ancient prison"))
 
-    override val multiCombat = listOf(Area.of(2816, 5248, 2943, 5375))
+    override val multiCombat = listOf(Area.of(2816, 5248, 2943, 5375, -1))
 }

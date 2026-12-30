@@ -23,7 +23,7 @@ import io.luna.game.model.mob.Player
  */
 object GodWarsDungeon {
 
-    val AREA: Area = Area.of(2816, 5248, 2943, 5375)
+    val AREA: Area = Area.of(2816, 5248, 2943, 5375, -1)
 
     /** Where the rope lets a player down, and where the rope out leaves them. */
     val INSIDE = Position(2882, 5311, 2)
