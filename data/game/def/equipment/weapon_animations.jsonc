@@ -204,7 +204,8 @@
   {
     "ids": [
       767, // phoenix_crossbow
-      837 // crossbow
+      837, // crossbow
+      8024 // rune_crossbow
     ],
     "styles": [
       {

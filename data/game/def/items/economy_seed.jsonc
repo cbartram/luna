@@ -10582,5 +10582,60 @@
     "id": 8022, // Arctic pine logs
     "initial_price": 60,
     "initial_popularity": 5
+  },
+  {
+    "id": 8024, // Rune crossbow
+    "initial_price": 16200,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8026, // Iron bolts
+    "initial_price": 15,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8027, // Steel bolts
+    "initial_price": 30,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8028, // Mithril bolts
+    "initial_price": 60,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8029, // Adamant bolts
+    "initial_price": 120,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8030, // Runite bolts
+    "initial_price": 320,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8031, // Iron bolts (unf)
+    "initial_price": 10,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8032, // Steel bolts (unf)
+    "initial_price": 22,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8033, // Mithril bolts (unf)
+    "initial_price": 45,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8034, // Adamant bolts(unf)
+    "initial_price": 100,
+    "initial_popularity": 50
+  },
+  {
+    "id": 8035, // Runite bolts (unf)
+    "initial_price": 280,
+    "initial_popularity": 50
   }
 ]

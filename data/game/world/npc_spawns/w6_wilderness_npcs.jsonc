@@ -1,0 +1,432 @@
+/*
+  The zombie pirates of the Wilderness Chaos Temple and the Crazy archaeologist, on the tiles of the Old School
+  RuneScape wiki. Three pirates stand one tile beside theirs, which are blocked here.
+ */
+[
+  // Zombie pirate, level 22, in the Wilderness Chaos Temple (Old School id 13489)
+  {
+    "old_school_id": 13489,
+    "position": {
+      "x": 3249,
+      "y": 3606,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13489,
+    "position": {
+      "x": 3244,
+      "y": 3619,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13489,
+    "position": {
+      "x": 3242,
+      "y": 3599,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13489,
+    "position": {
+      "x": 3230,
+      "y": 3603,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13489,
+    "position": {
+      "x": 3226,
+      "y": 3612,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13489,
+    "position": {
+      "x": 3235,
+      "y": 3624,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Zombie pirate, level 28, in the Wilderness Chaos Temple (Old School id 13490)
+  {
+    "old_school_id": 13490,
+    "position": {
+      "x": 3234,
+      "y": 3621,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Zombie pirate, level 28, in the Wilderness Chaos Temple (Old School id 13491)
+  {
+    "old_school_id": 13491,
+    "position": {
+      "x": 3243,
+      "y": 3621,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13490,
+    "position": {
+      "x": 3252,
+      "y": 3610,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13491,
+    "position": {
+      "x": 3227,
+      "y": 3610,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13490,
+    "position": {
+      "x": 3226,
+      "y": 3608,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13491,
+    "position": {
+      "x": 3239,
+      "y": 3599,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13490,
+    "position": {
+      "x": 3251,
+      "y": 3607,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13491,
+    "position": {
+      "x": 3233,
+      "y": 3620,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13490,
+    "position": {
+      "x": 3245,
+      "y": 3603,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13491,
+    "position": {
+      "x": 3239,
+      "y": 3601,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13490,
+    "position": {
+      "x": 3245,
+      "y": 3600,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Zombie pirate, level 34, in the Wilderness Chaos Temple (Old School id 13492)
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3235,
+      "y": 3626,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Zombie pirate, level 34, in the Wilderness Chaos Temple (Old School id 13493)
+  {
+    "old_school_id": 13493,
+    "position": {
+      "x": 3248,
+      "y": 3614,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3239,
+      "y": 3622,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13493,
+    "position": {
+      "x": 3243,
+      "y": 3617,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3242,
+      "y": 3607,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13493,
+    "position": {
+      "x": 3237,
+      "y": 3607,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3249,
+      "y": 3603,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13493,
+    "position": {
+      "x": 3236,
+      "y": 3599,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3245,
+      "y": 3598,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13493,
+    "position": {
+      "x": 3237,
+      "y": 3618,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3227,
+      "y": 3606,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13493,
+    "position": {
+      "x": 3231,
+      "y": 3616,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3229,
+      "y": 3605,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13493,
+    "position": {
+      "x": 3251,
+      "y": 3613,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3248,
+      "y": 3599,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13493,
+    "position": {
+      "x": 3234,
+      "y": 3599,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "old_school_id": 13492,
+    "position": {
+      "x": 3225,
+      "y": 3614,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  },
+  // Crazy archaeologist in the ruins of the western Wilderness (Old School id 6618)
+  {
+    "old_school_id": 6618,
+    "position": {
+      "x": 2977,
+      "y": 3702,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  }
+]

@@ -10,11 +10,12 @@ import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Graphic
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.memory.BotKnowHowMemory.Lesson
+import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * World-spawned Zamorak wine theft, using Lost City's burn, drain and temple guardian retaliation rules.
  * Every persistent wine source uses the same interaction, including Wilderness and future sources;
- * nearby living Zamorak monks and chaos druids prevent collection until defeated.
+ * nearby living Zamorak monks, chaos druids and zombie pirates prevent collection until defeated.
  * Player drops and Telekinetic Grab bypass theft.
  *
  * @author lare96
@@ -34,9 +35,11 @@ object ZamorakWine {
     private const val GUARDIAN_RADIUS = 10
 
     /**
-     * Attackable Zamorak monks, chaos druids and chaos druid warriors from Luna's revision-377 NPC data.
+     * Attackable Zamorak monks, chaos druids and chaos druid warriors from Luna's revision-377 NPC data, and the
+     * zombie pirates of the low Wilderness temple.
      */
-    private val guardianIds = setOf(181, 188, 189, 190, 193, 1044, 1045, 1046)
+    private val guardianIds = setOf(181, 188, 189, 190, 193, 1044, 1045, 1046) +
+        (13489..13493).map { ImportedNpcs.npc(it) }
 
     /**
      * Applies a world wine source's theft penalty and returns whether it prevents this pickup.

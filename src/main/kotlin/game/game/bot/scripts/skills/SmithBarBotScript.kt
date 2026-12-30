@@ -1,5 +1,6 @@
 package game.bot.scripts.skills
 
+import game.skill.fletching.bolts.FeatheredBolt
 import api.bot.Suspendable.naturalDelay
 import api.bot.script.InventoryBotScript
 import engine.bot.speech.BotConversationPool.ConversationSpeech
@@ -125,7 +126,7 @@ class SmithBarBotScript(
                 return listOf()
             }
             for (item in SmithingTable.BAR_TO_ITEM[smithingBar]) {
-                if (bot.smithing.staticLevel >= item.level &&
+                if (item.item.id !in FeatheredBolt.UNFINISHED && bot.smithing.staticLevel >= item.level &&
                     bot.itemTracker.count(item.barType.id) >= SmithingTable.ID_TO_TABLE[item.item.id]!!.bars) {
                     selectedItems += item
                 }

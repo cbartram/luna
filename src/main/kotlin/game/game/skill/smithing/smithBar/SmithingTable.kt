@@ -4,6 +4,7 @@ import api.predef.*
 import com.google.common.collect.ImmutableListMultimap
 import com.google.common.collect.ImmutableMap
 import game.skill.smithing.BarType
+import io.luna.game.model.item.Item
 
 /**
  * Represents a table for every item that can be smithed using an anvil. Each table is split up by widget and index.
@@ -216,7 +217,14 @@ enum class SmithingTable(val widgetId: Int, val slotId: Int, val bars: Int, val 
     OTHER(widgetId = 1123,
           slotId = 3,
           bars = 1,
-          items = listOf(SmithingItem(level = 4, item = item("Bronze wire"), barType = BarType.BRONZE))),
+          items = listOf(
+              SmithingItem(level = 4, item = item("Bronze wire"), barType = BarType.BRONZE),
+              SmithingItem(level = 18, item = Item(8031, 10), barType = BarType.IRON),
+              SmithingItem(level = 33, item = Item(8032, 10), barType = BarType.STEEL),
+              SmithingItem(level = 53, item = Item(8033, 10), barType = BarType.MITHRIL),
+              SmithingItem(level = 73, item = Item(8034, 10), barType = BarType.ADAMANT),
+              SmithingItem(level = 88, item = Item(8035, 10), barType = BarType.RUNE) // Unfinished bolts
+          )),
     CLAWS(widgetId = 1120,
           slotId = 4,
           bars = 2,

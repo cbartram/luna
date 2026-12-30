@@ -23,3 +23,7 @@
 
 # Teleport tablets
 678 late  # The broken tablet takes the player
+
+# Crazy archaeologist
+1259 late  # Book
+1260 late  # Book of his special attack

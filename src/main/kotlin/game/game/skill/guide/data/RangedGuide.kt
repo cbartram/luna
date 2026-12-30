@@ -21,6 +21,7 @@ val rangedGuide = skillGuide("Ranged") {
         row(40, 857, "Yew bows")
         row(40, 892, "Rune arrows")
         row(50, 861, "Magic bows")
+        row(61, 8024, "Rune crossbow")
     }
     category("Thrown") {
         row(1, 806, "Bronze darts")

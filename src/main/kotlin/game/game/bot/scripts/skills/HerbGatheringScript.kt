@@ -53,7 +53,6 @@ class HerbGatheringScript(
             SubZone.NORTH_FALADOR_CHAOS_TEMPLE to 35,
             SubZone.SOUTH_ARDOUGNE_ZAMORAK_MONKS to 35,
             SubZone.PATERDOMUS_ZAMORAK_MONKS to 35,
-            SubZone.LVL_12_WILDERNESS_CHAOS_TEMPLE to 35,
             SubZone.TAVERLEY_DUNGEON_ZAMORAK_MONKS to 55,
             SubZone.LVL_40_WILDERNESS_CHAOS_TEMPLE to 55)
 
@@ -88,7 +87,7 @@ class HerbGatheringScript(
 
         /**
          * Existing herb-dropping camps, shared by default zone selection and exact NPC-name restrictions.
-         * All configured Zamorak monk areas now use the Chaos druid drop table, including Wilderness temples.
+         * All configured Zamorak monk areas now use the Chaos druid drop table, including the deep Wilderness temple.
          * The imprisoned Varrock monk is excluded because its drops cannot be reached on foot.
          */
         private val herbTargets = ImmutableSetMultimap.builder<SubZone, String>()
@@ -100,7 +99,6 @@ class HerbGatheringScript(
             .put(SubZone.TAVERLEY_DUNGEON_ZAMORAK_MONKS, "Monk of Zamorak")
             .put(SubZone.NORTH_FALADOR_CHAOS_TEMPLE, "Monk of Zamorak")
             .put(SubZone.PATERDOMUS_ZAMORAK_MONKS, "Monk of Zamorak")
-            .put(SubZone.LVL_12_WILDERNESS_CHAOS_TEMPLE, "Monk of Zamorak")
             .put(SubZone.LVL_40_WILDERNESS_CHAOS_TEMPLE, "Monk of Zamorak")
             .build()
 
@@ -123,10 +121,20 @@ class HerbGatheringScript(
             }
         }
 
+        /**
+         * The camps with the lowest readiness limit.
+         */
+        private val easiestCamps = profitMinimums.filterValues { it == profitMinimums.values.min() }.keys
+
         private val lootIds = Herb.entries.map { it.id }.toSet() + setOf(227, 231)
     }
 
-    constructor(bot: Bot, data: GatheringData) : this(bot, data.herb, data.duration, data.zones)
+    /**
+     * Continues a saved trip. Zones without a camp are left out, and a trip that has none left goes to the
+     * camps for the weakest bots.
+     */
+    constructor(bot: Bot, data: GatheringData) : this(bot, data.herb, data.duration,
+        data.zones.filter { it in herbTargets.keySet() }.ifEmpty { easiestCamps }.toMutableList())
 
     override fun isLoot(item: GroundItem): Boolean = item.id in lootIds || TreasureTrailBotScript.wantsClue(bot, item.id)
 

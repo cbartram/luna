@@ -91,3 +91,21 @@
 10813  # noted
 10810  # Arctic pine logs
 10811  # noted
+
+# Crazy archaeologist
+9185  # Rune crossbow
+9186  # noted
+
+# Crossbow bolts. The bronze ones are the 377 Bolts, 877.
+9140  # Iron bolts
+9141  # Steel bolts
+9142  # Mithril bolts
+9143  # Adamant bolts
+9144  # Runite bolts
+
+# The same without feathers
+9377  # Iron bolts (unf)
+9378  # Steel bolts (unf)
+9379  # Mithril bolts (unf)
+9380  # Adamant bolts(unf)
+9381  # Runite bolts (unf)

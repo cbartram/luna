@@ -23285,5 +23285,50 @@
     "id": 8022, // Arctic pine logs
     "weight": 1.36,
     "tradeable": true
+  },
+  {
+    "id": 8024, // Rune crossbow
+    "weight": 6.0,
+    "tradeable": true
+  },
+  {
+    "id": 8026, // Iron bolts
+    "tradeable": true
+  },
+  {
+    "id": 8027, // Steel bolts
+    "tradeable": true
+  },
+  {
+    "id": 8028, // Mithril bolts
+    "tradeable": true
+  },
+  {
+    "id": 8029, // Adamant bolts
+    "tradeable": true
+  },
+  {
+    "id": 8030, // Runite bolts
+    "tradeable": true
+  },
+  {
+    "id": 8031, // Iron bolts (unf)
+    "tradeable": true
+  },
+  {
+    "id": 8032, // Steel bolts (unf)
+    "tradeable": true
+  },
+  {
+    "id": 8033, // Mithril bolts (unf)
+    "tradeable": true
+  },
+  {
+    "id": 8034, // Adamant bolts(unf)
+    "tradeable": true
+  },
+  {
+    "id": 8035, // Runite bolts (unf)
+    "tradeable": true
   }
 ]

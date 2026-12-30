@@ -14,8 +14,8 @@ import io.luna.game.model.mob.Player
 import game.content.mosLeHarmless.BillTeach
 import io.luna.util.parser.impl.ImportedNpcs
 
-/** The monsters of the Stronghold of Security that count for a task, by their Old School numbers. */
-private fun stronghold(vararg ids: Int): List<Int> = ids.map { ImportedNpcs.npc(it) }
+/** Imported monsters that count for a task, by their Old School numbers. */
+private fun imported(vararg ids: Int): List<Int> = ids.map { ImportedNpcs.npc(it) }
 
 /**
  * Native Slayer assignments and their exact NPC memberships, shared by kill credit and assignment-bound bot combat.
@@ -55,7 +55,7 @@ enum class SlayerTaskType(val level: Int = 1,
                   "Woods or the juveniles. Any weapon hurts those."),
     SPIDER(plural = "spiders",
            npcs = setOf(58, 59, 60, 61, 62, 63, 64, 134, 1009, 1221, 1473, 1474, 2035, 2491, 2492, 2850, 3585, 997,
-                        1004) + stronghold(2477, 2478),
+                        1004) + imported(2477, 2478),
            tip = "Spiders are often poisonous, and many varieties are\n" +
                  "camouflaged too."),
     BIRD(plural = "birds",
@@ -65,13 +65,13 @@ enum class SlayerTaskType(val level: Int = 1,
                "watch out for their sharp stabbing beaks."),
     RAT(plural = "rats",
         npcs = setOf(47, 86, 87, 88, 224, 446, 748, 950, 2032, 2033, 2682, 2722, 2723, 2981,
-                     ImportedNpcs.npc(7221), ImportedNpcs.npc(7223)) + stronghold(2492, 2510, 2511, 2512, 2513), // Scurrius and his giant rats
+                     ImportedNpcs.npc(7221), ImportedNpcs.npc(7223)) + imported(2492, 2510, 2511, 2512, 2513), // Scurrius and his giant rats
         tip = "Rats are your everyday pest, but they can get\n" +
               "fairly big. Watch out for their sharp piercing teeth."),
     GOBLIN(plural = "goblins",
            npcs = setOf(100, 101, 102, 298, 299, 444, 445, 1769, 1770, 1771, 1772, 1773, 1774, 1775, 1776, 1822, 1823,
                         1824, 1825, 2069, 2070, 2071, 2072, 2073, 2074, 2075, 2076, 2077, 2078, 2274, 2275, 2276, 2277,
-                        2278, 2279, 2280, 2281, 2678, 2679, 2680, 2681, 3264, 3265, 3266, 3267) + stronghold(2484, 2485, 2486, 2487, 2488, 2489),
+                        2278, 2279, 2280, 2281, 2678, 2679, 2680, 2681, 3264, 3265, 3266, 3267) + imported(2484, 2485, 2486, 2487, 2488, 2489),
            tip = "Goblins are mostly just annoying, but they can be\n" +
                  "vicious. Watch out for the spears they sometimes\n" +
                  "carry."),
@@ -94,7 +94,7 @@ enum class SlayerTaskType(val level: Int = 1,
                 "often using pickaxes to pierce their opponents\n" +
                 "armour."),
     SCORPION(plural = "scorpions",
-             npcs = setOf(107, 108, 109, 144, 493, 1477, 1693) + stronghold(2479, 2480),
+             npcs = setOf(107, 108, 109, 144, 493, 1477, 1693) + imported(2479, 2480),
              difficulty = { combatLevel >= 7 },
              tip = "Scorpions are almost always poisonous, their hard\n" +
                    "carapace makes them resistant to crushing and\n" +
@@ -102,7 +102,8 @@ enum class SlayerTaskType(val level: Int = 1,
     ZOMBIE(plural = "zombies",
            npcs = setOf(73, 74, 75, 76, 419, 420, 421, 422, 423, 424, 504, 505, 751, 1465, 1466, 1467, 2044, 2045,
                         2046, 2047, 2048, 2049, 2051, 2052, 2053, 2054, 2055, 2058, 2837, 2838, 2839, 2840, 2841, 2842,
-                        2843, 2844, 2845, 2846, 2847, 2848, 3622, 77) + stronghold(2501, 2502, 2503, 2504, 2505, 2506, 2507, 2508, 2509, 6741),
+                        2843, 2844, 2845, 2846, 2847, 2848, 3622, 77) + imported(2501, 2502, 2503, 2504, 2505, 2506, 2507, 2508, 2509, 6741) +
+                  imported(13489, 13490, 13491, 13492, 13493),
            difficulty = { combatLevel >= 10 },
            tip = "Zombies are undead so magic is your best bet\n" +
                  "against them, there is even a spell specially for\n" +
@@ -113,7 +114,7 @@ enum class SlayerTaskType(val level: Int = 1,
          tip = "Bears are tough creatures and fierce fighters,\n" +
                "watch out for their powerful claws."),
     GHOST(plural = "ghosts",
-          npcs = setOf(79, 103, 104, 491, 749, 1549, 1698, 1541, 2716, 2931, 1218) + stronghold(2527, 2528, 2529, 2530, 2531),
+          npcs = setOf(79, 103, 104, 491, 749, 1549, 1698, 1541, 2716, 2931, 1218) + imported(2527, 2528, 2529, 2530, 2531),
           difficulty = { combatLevel >= 13 },
           tip = "Ghosts are undead so magic is your best bet\n" +
                 "against them, there is even a spell specially for\n" +
@@ -130,7 +131,7 @@ enum class SlayerTaskType(val level: Int = 1,
                    "under the desert sands."),
     SKELETON(plural = "skeletons",
              npcs = setOf(90, 91, 92, 93, 459, 750, 1471, 1515, 2036, 2037, 2050, 2056, 2057, 2724, 2725, 3291, 3581,
-                          94, 502, 503) + stronghold(2520, 2521, 2522, 2523, 2524, 2525, 2526),
+                          94, 502, 503) + imported(2520, 2521, 2522, 2523, 2524, 2525, 2526),
              difficulty = { combatLevel >= 15 },
              tip = "Skeletons are undead so magic is your best bet\n" +
                    "against them, there is even a spell specially for\n" +
@@ -143,7 +144,7 @@ enum class SlayerTaskType(val level: Int = 1,
                    "when getting close to them."),
     WOLF(plural = "wolves",
          npcs = setOf(95, 141, 142, 143, 839, 1198, 1330, 1558, 1559, 1951, 1952, 1953, 1954, 1955, 1956, 97,
-                      ImportedNpcs.npc(9181)) + stronghold(2490, 2491), // Level 72 dire wolf
+                      ImportedNpcs.npc(9181)) + imported(2490, 2491), // Level 72 dire wolf
          difficulty = { combatLevel >= 20 },
          tip = "Wolves are pack animals, so you'll always find them\n" +
                "in groups. Watch out for their bite, it can be\n" +
@@ -174,7 +175,7 @@ enum class SlayerTaskType(val level: Int = 1,
                      "recognise what kind of weapon it is and act\n" +
                      "accordingly."),
     SHADE(plural = "shades",
-          npcs = setOf(425, 426, 427, 428, 429, 430, 1241, 1244, 1246, 1248, 1250, 3617) + stronghold(6740),
+          npcs = setOf(425, 426, 427, 428, 429, 430, 1241, 1244, 1246, 1248, 1250, 3617) + imported(6740),
           difficulty = { combatLevel >= 30 },
           tip = "Shades are undead so magic is your best bet\n" +
                 "against them, you can find Shades at Mort'ton."),
@@ -496,7 +497,7 @@ enum class SlayerTaskType(val level: Int = 1,
                      "massively muscled bodies protect them from\n" +
                      "crushing weapons."),
     ANKOU(plural = "ankous",
-          npcs = setOf(ImportedNpcs.npc(2517), ImportedNpcs.npc(2518), ImportedNpcs.npc(2519)) + stronghold(2514, 2515, 2516),
+          npcs = setOf(ImportedNpcs.npc(2517), ImportedNpcs.npc(2518), ImportedNpcs.npc(2519)) + imported(2514, 2515, 2516),
           difficulty = { combatLevel >= 40 },
           tip = "Ankou are undead and drop plenty of runes. You'll\n" +
                 "find them in the cave below the Tree Gnome\n" +

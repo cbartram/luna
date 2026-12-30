@@ -45,7 +45,11 @@ class SmithingInterface(val usingBar: BarType, val anvil: GameObject) : Standard
         }
 
         // The cache calls this slot "other" before the server supplies the metal-specific label.
-        player.sendText(if (usingBar == BarType.BRONZE) "Bronze wire" else "other", 1096)
+        player.sendText(when {
+            usingBar == BarType.BRONZE -> "Bronze wire"
+            SmithingTable.OTHER.items.any { it.barType == usingBar } -> "Bolts (unf)"
+            else -> "other"
+        }, 1096)
 
         // Varps to make the interface work.
         val barAmount = player.inventory.computeAmountForId(usingBar.id)

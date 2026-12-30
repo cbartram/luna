@@ -376,7 +376,8 @@
     },
     "weapons": [
       837, // Crossbow
-      767 // Phoenix crossbow
+      767, // Phoenix crossbow
+      8024 // Rune crossbow
     ],
     "ammo": [
       877, // Bolts
@@ -405,7 +406,8 @@
     },
     "weapons": [
       837, // Crossbow
-      767 // Phoenix crossbow
+      767, // Phoenix crossbow
+      8024 // Rune crossbow
     ],
     "ammo": [
       881 // Barbed bolts
@@ -431,7 +433,8 @@
     },
     "weapons": [
       837, // Crossbow
-      767 // Phoenix crossbow
+      767, // Phoenix crossbow
+      8024 // Rune crossbow
     ],
     "ammo": [
       879 // Opal bolts
@@ -457,10 +460,136 @@
     },
     "weapons": [
       837, // Crossbow
-      767 // Phoenix crossbow
+      767, // Phoenix crossbow
+      8024 // Rune crossbow
     ],
     "ammo": [
       880 // Pearl bolts
+    ]
+  },
+  {
+    "type": "IRON_BOLTS",
+    "strength": 46,
+    "start_graphic": {
+      "id": 28,
+      "height": 96,
+      "delay": 0
+    },
+    "projectile": {
+      "id": 27,
+      "launch_delay": 41,
+      "flight_length": 5,
+      "flight_step": 5,
+      "launch_offset": 11,
+      "start_height": 40,
+      "end_height": 36,
+      "curve": 15
+    },
+    "weapons": [
+      8024 // Rune crossbow
+    ],
+    "ammo": [
+      8026 // Iron bolts
+    ]
+  },
+  {
+    "type": "STEEL_BOLTS",
+    "strength": 64,
+    "start_graphic": {
+      "id": 28,
+      "height": 96,
+      "delay": 0
+    },
+    "projectile": {
+      "id": 27,
+      "launch_delay": 41,
+      "flight_length": 5,
+      "flight_step": 5,
+      "launch_offset": 11,
+      "start_height": 40,
+      "end_height": 36,
+      "curve": 15
+    },
+    "weapons": [
+      8024 // Rune crossbow
+    ],
+    "ammo": [
+      8027 // Steel bolts
+    ]
+  },
+  {
+    "type": "MITHRIL_BOLTS",
+    "strength": 82,
+    "start_graphic": {
+      "id": 28,
+      "height": 96,
+      "delay": 0
+    },
+    "projectile": {
+      "id": 27,
+      "launch_delay": 41,
+      "flight_length": 5,
+      "flight_step": 5,
+      "launch_offset": 11,
+      "start_height": 40,
+      "end_height": 36,
+      "curve": 15
+    },
+    "weapons": [
+      8024 // Rune crossbow
+    ],
+    "ammo": [
+      8028 // Mithril bolts
+    ]
+  },
+  {
+    "type": "ADAMANT_BOLTS",
+    "strength": 100,
+    "start_graphic": {
+      "id": 28,
+      "height": 96,
+      "delay": 0
+    },
+    "projectile": {
+      "id": 27,
+      "launch_delay": 41,
+      "flight_length": 5,
+      "flight_step": 5,
+      "launch_offset": 11,
+      "start_height": 40,
+      "end_height": 36,
+      "curve": 15
+    },
+    "weapons": [
+      8024 // Rune crossbow
+    ],
+    "ammo": [
+      8029 // Adamant bolts
+    ]
+  },
+  {
+    "type": "RUNITE_BOLTS",
+    "strength": 115,
+    "start_graphic": {
+      "id": 28,
+      "height": 96,
+      "delay": 0
+    },
+    "projectile": {
+      "id": 27,
+      "launch_delay": 41,
+      "flight_length": 5,
+      "flight_step": 5,
+      "launch_offset": 11,
+      "start_height": 40,
+      "end_height": 36,
+      "curve": 15
+    },
+    "weapons": [
+      8024 // Rune crossbow
+    ],
+    "ammo": [
+      8030 // Runite bolts
     ]
   },
   {

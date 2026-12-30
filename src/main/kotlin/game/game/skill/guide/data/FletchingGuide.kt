@@ -3,8 +3,8 @@ package game.skill.guide.data
 import game.skill.guide.skillGuide
 
 /**
- * The Fletching guide. The levels match `Bow`, `Arrow`, `Dart`, `BoltTip`, `Bolt`, `AcheyProduct`, `BrutalArrow` and
- * `OgreFletching`, and the arrow shaft levels match `Log`.
+ * The Fletching guide. The levels match `Bow`, `Arrow`, `Dart`, `BoltTip`, `Bolt`, `FeatheredBolt`, `AcheyProduct`,
+ * `BrutalArrow` and `OgreFletching`, and the arrow shaft levels match `Log`.
  */
 val fletchingGuide = skillGuide("Fletching") {
     category("Bows") {
@@ -49,7 +49,12 @@ val fletchingGuide = skillGuide("Fletching") {
         row(17, 879, "Opal bolts")
         row(34, 46, "Pearl bolttips")
         row(34, 880, "Pearl bolts")
+        row(39, 8026, "Iron bolts")
+        row(46, 8027, "Steel bolts")
         row(51, 881, "Barbed bolts")
+        row(54, 8028, "Mithril bolts")
+        row(61, 8029, "Adamant bolts")
+        row(69, 8030, "Runite bolts")
     }
     category("Ogre") {
         row(5, 2864, "Ogre arrow shafts")

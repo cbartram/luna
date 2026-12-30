@@ -37,7 +37,14 @@ object ZamorakWineSources {
     fun isWilderness(zone: SubZone): Boolean = zone in wildernessZones
 
     /**
-     * Applies the source's existing entrance checks before an activity selects it.
+     * The highest combat level that the zombie pirates of the low Wilderness temple attack on sight, twice their own.
      */
-    fun canUse(bot: Bot, zone: SubZone): Boolean = zone in zones && zone.entryBlocker(bot) == null
+    private const val PIRATES_ATTACK_UP_TO = 68
+
+    /**
+     * Applies the source's existing entrance checks before an activity selects it. The low Wilderness temple is only
+     * for bots that its zombie pirates leave alone, because nobody can cast there during a fight.
+     */
+    fun canUse(bot: Bot, zone: SubZone): Boolean = zone in zones && zone.entryBlocker(bot) == null &&
+        (zone != SubZone.LVL_12_WILDERNESS_CHAOS_TEMPLE || bot.combatLevel > PIRATES_ATTACK_UP_TO)
 }
