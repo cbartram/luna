@@ -51,6 +51,10 @@ private val DUNGEONS = listOf(
     flat(51, 159, 35),
     // Silk Chasm, the den of Venenatis.
     flat(53, 159, 35),
+    // The Web Chasm, the Skeletal Tomb and Hunter's End, the dens of Spindel, Calvar'ion and Artio.
+    flat(25, 180, 29),
+    flat(29, 180, 21),
+    flat(27, 180, 21),
     // Callisto's Den.
     flat(52, 161, 40),
     // The Escape Caves between the dens, levels 30 to 42.

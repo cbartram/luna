@@ -72,6 +72,10 @@ class WildernessDungeonsTest {
         // Scorpia's cave.
         check(3232, 10340, 53)
         check(3264, 10340, 0)
+        // The Web Chasm, Hunter's End and the Skeletal Tomb.
+        check(1631, 11540, 29)
+        check(1759, 11544, 21)
+        check(1887, 11544, 21)
     }
 
     @Test

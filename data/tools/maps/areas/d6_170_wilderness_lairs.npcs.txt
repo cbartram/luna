@@ -1,0 +1,3 @@
+# The Escape Caves (#170). The animations attack, block and die.
+11989 41 42 44  # Grizzly bear
+11990 143 144 146  # Poison spider

@@ -1,0 +1,31 @@
+/*
+  The grizzly bears and poison spiders of the Escape Caves (#170), on the tiles of the Old School RuneScape wiki.
+ */
+[
+  {"old_school_id": 11989, "position": {"x": 3333, "y": 10269, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11989, "position": {"x": 3342, "y": 10256, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11989, "position": {"x": 3346, "y": 10292, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11989, "position": {"x": 3355, "y": 10270, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11989, "position": {"x": 3363, "y": 10247, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11989, "position": {"x": 3371, "y": 10293, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11989, "position": {"x": 3376, "y": 10256, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11989, "position": {"x": 3379, "y": 10283, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3335, "y": 10264, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3336, "y": 10277, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3338, "y": 10282, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3340, "y": 10258, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3347, "y": 10251, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3349, "y": 10265, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3357, "y": 10248, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3357, "y": 10294, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3358, "y": 10277, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3360, "y": 10286, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3365, "y": 10267, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3368, "y": 10248, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3369, "y": 10293, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3373, "y": 10262, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3375, "y": 10289, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3380, "y": 10261, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3372, "y": 10265, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 11990, "position": {"x": 3382, "y": 10278, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}}
+]
