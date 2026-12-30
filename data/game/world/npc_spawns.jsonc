@@ -94706,6 +94706,31 @@
       "frequency": "NORMAL"
     }
   },
+  // Monk of Zamorak (id 188) x2, at the end of the Deep Wilderness Dungeon
+  {
+    "id": 188,
+    "position": {
+      "x": 3020,
+      "y": 10355,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
+  {
+    "id": 188,
+    "position": {
+      "x": 3060,
+      "y": 10333,
+      "z": 0
+    },
+    "wander": {
+      "radius": 2,
+      "frequency": "NORMAL"
+    }
+  },
   // Piglet (id 2320)
   {
     "id": 2320,
