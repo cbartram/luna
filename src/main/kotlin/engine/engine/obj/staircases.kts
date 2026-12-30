@@ -1,6 +1,7 @@
 package engine.obj
 
 import api.predef.*
+import game.obj.entrances.TarnsLair
 import game.obj.crossings.ImportedObjects
 import game.content.elementalWorkshop.ElementalWorkshop
 import io.luna.game.event.impl.ObjectClickEvent
@@ -106,6 +107,8 @@ on(ServerLaunchEvent::class) {
         if (def.id() in 6709..6712) continue
         // The icy steps of the Asgarnian Ice Dungeon are an Entrance.
         if (def.id() == ImportedObjects.number(8729)) continue
+        // The stairs of Tarn's Lair are Entrances.
+        if (TarnsLair.STAIRS.any { def.id() == ImportedObjects.number(it) }) continue
         if (def.name !in StairDestination.NAMES) {
             continue
         }

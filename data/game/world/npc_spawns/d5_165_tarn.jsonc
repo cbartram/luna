@@ -1,0 +1,158 @@
+[
+  // Giant skeleton
+  {"old_school_id": 6440, "position": {"x": 3165, "y": 4598, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Giant skeleton
+  {"old_school_id": 6440, "position": {"x": 3167, "y": 4577, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6441, "position": {"x": 3191, "y": 4595, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6441, "position": {"x": 3191, "y": 4601, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6442, "position": {"x": 3143, "y": 4595, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6442, "position": {"x": 3145, "y": 4598, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6442, "position": {"x": 3158, "y": 4589, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6442, "position": {"x": 3182, "y": 4577, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6442, "position": {"x": 3187, "y": 4578, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6442, "position": {"x": 3194, "y": 4599, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6443, "position": {"x": 3152, "y": 4569, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6443, "position": {"x": 3158, "y": 4584, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6443, "position": {"x": 3159, "y": 4577, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6443, "position": {"x": 3169, "y": 4587, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6444, "position": {"x": 3156, "y": 4567, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6445, "position": {"x": 3157, "y": 4568, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6445, "position": {"x": 3185, "y": 4562, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6446, "position": {"x": 3182, "y": 4562, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6446, "position": {"x": 3185, "y": 4560, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6447, "position": {"x": 3158, "y": 4552, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6447, "position": {"x": 3158, "y": 4560, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6447, "position": {"x": 3163, "y": 4569, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6447, "position": {"x": 3174, "y": 4566, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6447, "position": {"x": 3177, "y": 4549, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6447, "position": {"x": 3184, "y": 4550, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6447, "position": {"x": 3195, "y": 4577, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6448, "position": {"x": 3427, "y": 9644, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Skeleton
+  {"old_school_id": 6448, "position": {"x": 3428, "y": 9658, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6449, "position": {"x": 3146, "y": 4596, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6449, "position": {"x": 3155, "y": 4591, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6449, "position": {"x": 3163, "y": 4598, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6450, "position": {"x": 3167, "y": 4589, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6450, "position": {"x": 3172, "y": 4598, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6451, "position": {"x": 3141, "y": 4598, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6451, "position": {"x": 3144, "y": 4589, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6451, "position": {"x": 3170, "y": 4592, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6452, "position": {"x": 3145, "y": 4583, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6453, "position": {"x": 3155, "y": 4583, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6453, "position": {"x": 3176, "y": 4576, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6454, "position": {"x": 3145, "y": 4574, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6454, "position": {"x": 3182, "y": 4586, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6455, "position": {"x": 3140, "y": 4557, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6455, "position": {"x": 3188, "y": 4578, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6456, "position": {"x": 3142, "y": 4560, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6456, "position": {"x": 3159, "y": 4569, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6456, "position": {"x": 3175, "y": 4579, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6457, "position": {"x": 3151, "y": 4573, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6458, "position": {"x": 3154, "y": 4559, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6458, "position": {"x": 3171, "y": 4571, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6458, "position": {"x": 3179, "y": 4586, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6459, "position": {"x": 3141, "y": 4557, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6459, "position": {"x": 3182, "y": 4577, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6460, "position": {"x": 3143, "y": 4555, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6460, "position": {"x": 3144, "y": 4549, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6460, "position": {"x": 3186, "y": 4576, "z": 2}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6460, "position": {"x": 3190, "y": 4587, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6461, "position": {"x": 3146, "y": 4565, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6461, "position": {"x": 3163, "y": 4559, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6461, "position": {"x": 3195, "y": 4582, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6462, "position": {"x": 3159, "y": 4603, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6463, "position": {"x": 3141, "y": 4547, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6464, "position": {"x": 3170, "y": 4559, "z": 1}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6465, "position": {"x": 3173, "y": 4550, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6465, "position": {"x": 3190, "y": 4551, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Zombie
+  {"old_school_id": 6466, "position": {"x": 3190, "y": 4561, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Possessed pickaxe
+  {"old_school_id": 6469, "position": {"x": 3423, "y": 9658, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Animated spade
+  {"old_school_id": 6470, "position": {"x": 3420, "y": 9657, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Animated spade
+  {"old_school_id": 6470, "position": {"x": 3429, "y": 9648, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6473, "position": {"x": 3146, "y": 4648, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6473, "position": {"x": 3148, "y": 4645, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6473, "position": {"x": 3151, "y": 4653, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6473, "position": {"x": 3152, "y": 4647, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6474, "position": {"x": 3140, "y": 4647, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6474, "position": {"x": 3140, "y": 4653, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6474, "position": {"x": 3146, "y": 4656, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6474, "position": {"x": 3158, "y": 4647, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Terror dog
+  {"old_school_id": 6474, "position": {"x": 3158, "y": 4653, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}},
+  // Odovacar
+  {"old_school_id": 8133, "position": {"x": 3194, "y": 4569, "z": 0}}
+]

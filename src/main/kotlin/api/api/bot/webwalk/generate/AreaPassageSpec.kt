@@ -16,6 +16,7 @@ import game.obj.crossings.ResourceAreaGate
 import game.obj.crossings.WeissBoat
 import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
+import game.obj.entrances.TarnsLair
 import game.content.godWars.GodWarsDungeon
 import game.content.mosLeHarmless.MosLeHarmlessCave
 import game.obj.entrances.ScurriusLair
@@ -127,7 +128,9 @@ internal object AreaPassageSpec {
                     GodWarsDungeon.OUTSIDE),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,
                     requirements = Requirements(coins = ResourceAreaGate.FEE)),
-            Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE)) + ditch
+            Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE)) + ditch + TarnsLair.JUMPS.map {
+            Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to, policy = TarnsLair.POLICY)
+        }
     }
 
     /**
