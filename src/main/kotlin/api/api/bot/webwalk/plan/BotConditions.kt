@@ -49,6 +49,7 @@ import game.obj.entrances.BrimhavenDungeonAccess
 import game.obj.entrances.IceQueenRockSlide
 import game.npc.spawn.alKharid.BorderGate
 import game.skill.thieving.lockedDoor.ArdougneHouseDoorAction
+import game.content.revenantCaves.RevenantCaves
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.bot.Bot
 
@@ -132,6 +133,7 @@ object BotConditions {
                       KharaziJungleCrossing.READY to { bot: Bot -> KharaziJungleCrossing.ready(bot) },
                       MoleCrossing.LIGHT_READY to { bot: Bot -> MoleCrossing.lightReady(bot) },
                       BrimhavenCrossing.PREPAID to { bot: Bot -> BrimhavenDungeonAccess.hasPaid(bot) },
+                      RevenantCaves.ENTRY_FLAG to { bot: Bot -> RevenantCaves.canEnter(bot) },
                       SubzoneEntranceCrossing.SWAMP_READY to { bot: Bot -> SubzoneEntranceCrossing.canEnterSwamp(bot) },
                       // Existing generated graphs can still contain the former amulet flag.
                       "waterfall_worn_amulet" to { _: Bot -> true },

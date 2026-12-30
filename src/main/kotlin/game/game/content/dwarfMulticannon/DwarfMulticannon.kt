@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.predef.*
 import game.content.fightPit.FightPit
+import game.content.revenantCaves.RevenantCaves
 import io.luna.game.model.Position
 import io.luna.game.model.collision.CollisionFlag
 import io.luna.game.model.map.DynamicMapSpacePool
@@ -177,6 +178,7 @@ object DwarfMulticannon {
             // An instance can be deleted with the cannon still in it, and the cannon can't be picked up after that.
             pos.x >= DynamicMapSpacePool.MIN_X || FightPit.inside(pos) -> "You can't set up a cannon here."
             FIGHT_ARENA.contains(pos) -> "It is not permitted to set up a cannon inside the Fight Arena."
+            RevenantCaves.AREA.contains(pos) -> "You can't set up a cannon here."
             FREMENNIK_SLAYER_DUNGEON.contains(pos) || LIGHTHOUSE_DUNGEON.contains(pos) ->
                 "The air is too dank for you to set up a cannon here."
             // The Ancient Cavern.

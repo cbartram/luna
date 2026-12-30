@@ -376,7 +376,7 @@
   {"id": 244, "name": "Waterlogged", "button": 8140, "regions": [[13877, -1], [14133, -1], [8270, -1]], "unlock": [7, 7]},
   {"id": 394, "name": "Wayward", "button": 13354, "regions": [[9874, -1], [9875, -1]], "unlock": [10, 20]},
   {"id": 271, "name": "Well of Voyage", "button": 8566, "regions": [[8009, -1], [9365, -1], [9366, -1]], "unlock": [7, 29]},
-  {"id": 475, "name": "Wild Side", "button": 14454, "regions": [[12092, -1], [12348, -1]], "unlock": [11, 20]},
+  {"id": 475, "name": "Wild Side", "button": 14454, "regions": [[12092, -1], [12348, -1], [12701, -1], [12702, -1], [12703, -1], [12957, -1], [12958, -1], [12959, -1]], "unlock": [11, 20]},
   {"id": 435, "name": "Wilderness", "button": 13713, "regions": [[11832, -1], [12346, -1]], "unlock": [5, 14]},
   {"id": 42, "name": "Wilderness 2", "button": 4427, "regions": [[12091, -1], [12347, -1]], "unlock": [5, 15]},
   {"id": 43, "name": "Wilderness 3", "button": 4428, "regions": [[11834, -1]], "unlock": [5, 16]},

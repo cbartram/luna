@@ -360,7 +360,28 @@ enum class AgilityShortcut(val level: Int,
                            crossing = { plr, from, to, _ ->
                                ShortcutMoves.leapOverStones(plr, to, listOf(Position(3810, 3050),
                                    Position(3810, 3055)).let { if (from.y < to.y) it else it.reversed() })
-                           });
+                           }),
+
+    // The pillars over the chasms of the Revenant Caves, which are stored one floor up and walked at floor 0.
+    REVENANT_PILLAR_GOBLINS(65, 6.5, listOf(ImportedObjects.number(31561) to Position(3220, 10086, 1)),
+        listOf(Position(3220, 10084), Position(3220, 10088)), reach = ShortcutMoves.ACROSS_WATER,
+        crossing = { plr, _, to, _ -> ShortcutMoves.leapOverStone(plr, to, Position(3220, 10086)) }),
+
+    REVENANT_PILLAR_ORKS(75, 7.5, listOf(ImportedObjects.number(31561) to Position(3202, 10196, 1)),
+        listOf(Position(3200, 10196), Position(3204, 10196)), reach = ShortcutMoves.ACROSS_WATER,
+        crossing = { plr, _, to, _ -> ShortcutMoves.leapOverStone(plr, to, Position(3202, 10196)) }),
+
+    REVENANT_PILLAR_DEMONS(75, 7.5, listOf(ImportedObjects.number(31561) to Position(3180, 10209, 1)),
+        listOf(Position(3180, 10207), Position(3180, 10211)), reach = ShortcutMoves.ACROSS_WATER,
+        crossing = { plr, _, to, _ -> ShortcutMoves.leapOverStone(plr, to, Position(3180, 10209)) }),
+
+    REVENANT_PILLAR_CENTRE(75, 7.5, listOf(ImportedObjects.number(31561) to Position(3200, 10136, 1)),
+        listOf(Position(3198, 10136), Position(3202, 10136)), reach = ShortcutMoves.ACROSS_WATER,
+        crossing = { plr, _, to, _ -> ShortcutMoves.leapOverStone(plr, to, Position(3200, 10136)) }),
+
+    REVENANT_PILLAR_EAST(89, 8.9, listOf(ImportedObjects.number(31561) to Position(3241, 10145, 1)),
+        listOf(Position(3239, 10145), Position(3243, 10145)), reach = ShortcutMoves.ACROSS_WATER,
+        crossing = { plr, _, to, _ -> ShortcutMoves.leapOverStone(plr, to, Position(3241, 10145)) });
 
     companion object {
 

@@ -1,0 +1,48 @@
+/*
+  The revenants of the Revenant Caves (#155) on the tiles of the Old School RuneScape wiki, and the Emblem Trader.
+ */
+[
+  // Revenant imp
+  {"old_school_id": 7881, "position": {"x": 3212, "y": 10196, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7881, "position": {"x": 3218, "y": 10188, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7881, "position": {"x": 3197, "y": 10070, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7881, "position": {"x": 3203, "y": 10075, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant goblin
+  {"old_school_id": 7931, "position": {"x": 3221, "y": 10065, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7931, "position": {"x": 3226, "y": 10074, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant pyrefiend
+  {"old_school_id": 7932, "position": {"x": 3169, "y": 10158, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7932, "position": {"x": 3184, "y": 10151, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7932, "position": {"x": 3248, "y": 10152, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7932, "position": {"x": 3254, "y": 10141, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant hobgoblin
+  {"old_school_id": 7933, "position": {"x": 3240, "y": 10096, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7933, "position": {"x": 3246, "y": 10104, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant cyclops
+  {"old_school_id": 7934, "position": {"x": 3167, "y": 10195, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7934, "position": {"x": 3175, "y": 10183, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant hellhound
+  {"old_school_id": 7935, "position": {"x": 3240, "y": 10160, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7935, "position": {"x": 3249, "y": 10175, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant demon
+  {"old_school_id": 7936, "position": {"x": 3152, "y": 10112, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7936, "position": {"x": 3169, "y": 10115, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7936, "position": {"x": 3179, "y": 10201, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7936, "position": {"x": 3186, "y": 10191, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant ork
+  {"old_school_id": 7937, "position": {"x": 3216, "y": 10128, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7937, "position": {"x": 3230, "y": 10133, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7937, "position": {"x": 3207, "y": 10093, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7937, "position": {"x": 3221, "y": 10095, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant dark beast
+  {"old_school_id": 7938, "position": {"x": 3200, "y": 10166, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7938, "position": {"x": 3214, "y": 10164, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant knight
+  {"old_school_id": 7939, "position": {"x": 3209, "y": 10216, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7939, "position": {"x": 3228, "y": 10221, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Revenant dragon
+  {"old_school_id": 7940, "position": {"x": 3230, "y": 10201, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 7940, "position": {"x": 3244, "y": 10198, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Emblem Trader
+  {"old_school_id": 7943, "position": {"x": 3196, "y": 10224, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}}
+]

@@ -1,0 +1,13 @@
+# The Revenant Caves (#155). The animations attack, block and die. The Emblem Trader trades nothing.
+7881 169 170 172  # Revenant imp
+7931 6184 6183 6182  # Revenant goblin
+7932 1582 1581 1580  # Revenant pyrefiend
+7933 164 165 167  # Revenant hobgoblin
+7934 4652 4651 4653  # Revenant cyclops
+7935 6579 6578 6576  # Revenant hellhound
+7936 64 65 67  # Revenant demon
+7937 4320 4322 4321  # Revenant ork
+7938 2731 2732 2733  # Revenant dark beast
+7939 390 388 836  # Revenant knight
+7940 80 89 92  # Revenant dragon
+7943 without=2 without=4  # Emblem Trader

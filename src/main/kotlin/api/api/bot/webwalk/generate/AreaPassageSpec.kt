@@ -18,6 +18,7 @@ import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
 import game.content.godWars.GodWarsDungeon
 import game.content.mosLeHarmless.MosLeHarmlessCave
+import game.content.revenantCaves.RevenantCaves
 import game.obj.entrances.ScurriusLair
 import io.luna.game.model.Position
 import io.luna.game.model.mob.interact.InteractionPolicy
@@ -25,7 +26,8 @@ import io.luna.game.model.`object`.GameObject
 
 /**
  * The ways through the imported areas that are not doors, ladders or stairs: every [AreaCrossing], the boats of
- * Meiyerditch, Gwenith and Zul-Andra, the lair of Scurrius, the gate of the Resource Area and the Wilderness Ditch. Each is one click that takes the bot
+ * Meiyerditch, Gwenith and Zul-Andra, the lair of Scurrius, the gate of the Resource Area, the Wilderness Ditch and the
+ * ways into and out of the Revenant Caves. Each is one click that takes the bot
  * from one tile to another.
  *
  * @author cbartram
@@ -127,7 +129,11 @@ internal object AreaPassageSpec {
                     GodWarsDungeon.OUTSIDE),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,
                     requirements = Requirements(coins = ResourceAreaGate.FEE)),
-            Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE)) + ditch
+            Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE)) + ditch +
+            RevenantCaves.ENTRANCES.map {
+                Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to,
+                        requirements = Requirements(flags = setOf(RevenantCaves.ENTRY_FLAG)))
+            } + RevenantCaves.EXITS.map { Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to) }
     }
 
     /**
