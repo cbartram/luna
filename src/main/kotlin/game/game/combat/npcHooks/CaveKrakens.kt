@@ -1,6 +1,7 @@
 package game.combat.npcHooks
 
 import api.predef.*
+import api.predef.ext.contains
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
