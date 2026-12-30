@@ -2,7 +2,9 @@ package game.content.dragonSlayer
 
 import api.combat.death.DeathHookHandler
 import api.predef.*
+import game.obj.crossings.ImportedObjects
 import io.luna.game.event.impl.DefaultTabOpenedEvent
+import io.luna.game.model.item.Item
 import io.luna.game.model.mob.overlay.GameTabSet.TabIndex
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.interact.InteractionPolicy
@@ -63,6 +65,15 @@ object2(DragonSlayerMap.MAZE_CHEST_OPEN) { DragonSlayerMap.close(plr, gameObject
 object1(DragonSlayerMap.ORACLE_CHEST) { DragonSlayerMap.open(plr, gameObject, DragonSlayerMap.ORACLE_CHEST_OPEN) }
 object1(DragonSlayerMap.ORACLE_CHEST_OPEN) { DragonSlayerMap.search(plr, DragonSlayer.ORACLE_MAP_PART) }
 object2(DragonSlayerMap.ORACLE_CHEST_OPEN) { DragonSlayerMap.close(plr, gameObject, DragonSlayerMap.ORACLE_CHEST) }
+
+// The rocks in Elvarg's lair that a bronze pickaxe sticks out of.
+object1(ImportedObjects.number(15127)) {
+    if (plr.inventory.add(Item(1265))) {
+        plr.sendMessage("You take a pickaxe from the rocks.")
+    } else {
+        plr.sendMessage("You don't have enough inventory space.")
+    }
+}
 
 DeathHookHandler.addNpcHook(DragonSlayer.ELVARG) {
     DeathHookHandler.defaultNpcHook?.invoke(this)

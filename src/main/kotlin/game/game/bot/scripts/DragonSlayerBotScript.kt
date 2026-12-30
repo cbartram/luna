@@ -17,6 +17,7 @@ import game.content.dragonSlayer.DragonSlayerDialogue as Dialogue
 import game.content.dragonSlayer.DragonSlayerMap as MapPieces
 import game.content.dragonSlayer.DragonSlayerMap.mazeDoorsUsed
 import game.content.dragonSlayer.DragonSlayerShip as Ship
+import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Entity
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -52,6 +53,9 @@ import kotlin.time.Duration.Companion.seconds
 class DragonSlayerBotScript(bot: Bot, private val data: DragonSlayerData = DragonSlayerData()) : QuestBotScript(bot) {
     companion object {
         private const val QUEST_REWARD_XP = 18_650.0
+
+        /** The wall of the lair that is climbed over, by its Old School number. */
+        private const val LAIR_WALL = 25161
         private const val ATTEMPT_MS = 18 * 60_000L
         private val food = BankFood.Budget(minimumBiteHealing = 10, requiredHealing = 120)
         private var Bot.dragonSlayerRetryAt by Attr.long().persist("dragon_slayer_bot_retry_at")
@@ -64,7 +68,7 @@ class DragonSlayerBotScript(bot: Bot, private val data: DragonSlayerData = Drago
         private val wormbrain = Position(3014, 3189)
         private val draynor = Position(3100, 3258)
         private val rock = Position(2833, 3255)
-        private val lairGate = Position(2847, 9636)
+        private val lairWall = Position(2846, 9636)
         private val elvarg = Position(2852, 9637)
         private val mazeDoors = listOf(Position(2926, 3253), Position(2931, 3253, 1), Position(2924, 3249, 2),
             Position(2931, 9643), Position(2929, 9652), Position(2936, 9655))
@@ -404,10 +408,10 @@ class DragonSlayerBotScript(bot: Bot, private val data: DragonSlayerData = Drago
     private suspend fun fightElvarg(): Boolean {
         if (!shield()) return false
         if (bot.y < 9_600 && !click(2609, rock) { bot.y > 9_600 }) return false
-        if (bot.z == lairGate.z && bot.x < lairGate.x && bot.position.isWithinDistance(lairGate, 35)) {
-            val outside = lairGate.translate(-1, 0)
+        if (bot.z == lairWall.z && bot.x < lairWall.x && bot.position.isWithinDistance(lairWall, 35)) {
+            val outside = lairWall.translate(-1, 0)
             if (bot.navigator.navigate(outside, false).await() != NavigationResult.REACHED && !walk(outside)) return false
-            if (!click(2607, lairGate) { bot.x >= lairGate.x }) return false
+            if (!click(ImportedObjects.number(LAIR_WALL), lairWall) { bot.x > lairWall.x }) return false
         }
         val enemy = npcAt(Quest.ELVARG, elvarg) ?: return false
         return fight(enemy) { !enemy.isAlive } && await { stage() == Quest.COMPLETE }
