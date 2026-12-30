@@ -1,0 +1,68 @@
+/*
+  The drops of the golems of the Ruins of Camdozaal (#168), from the Old School RuneScape wiki. Left out, because Luna
+  lacks them: barronite shards, the barronite guard, the runecrafting cores and the beginner clue scroll.
+ */
+[
+  {
+    "old_school_ids": [10695], // Flawed Golem
+    "drops": [
+      {"id": 434, "quantity": "1", "noted": false, "rarity": 0.15384615384615385, "table": 1}, // Clay
+      {"id": 434, "quantity": "2", "noted": false, "rarity": 0.09615384615384616, "table": 1}, // Clay
+      {"id": 434, "quantity": "3", "noted": false, "rarity": 0.057692307692307696, "table": 1}, // Clay
+      {"id": 1436, "quantity": "1-3", "noted": true, "rarity": 0.23076923076923078, "table": 1}, // Rune essence
+      {"id": 1436, "quantity": "2-4", "noted": true, "rarity": 0.17307692307692307, "table": 1}, // Rune essence
+      {"id": 438, "quantity": "1-2", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Tin ore
+      {"id": 436, "quantity": "1-2", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Copper ore
+      {"id": 1623, "quantity": "1", "noted": false, "rarity": 0.038461538461538464, "table": 1}, // Uncut sapphire
+      {"id": 1621, "quantity": "1", "noted": false, "rarity": 0.019230769230769232, "table": 1} // Uncut emerald
+    ]
+  },
+  {
+    "old_school_ids": [10693], // Mind Golem
+    "drops": [
+      {"id": 558, "quantity": "5-10", "noted": false, "rarity": 0.15384615384615385, "table": 1}, // Mind rune
+      {"id": 558, "quantity": "1", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Mind rune
+      {"id": 1436, "quantity": "3-5", "noted": true, "rarity": 0.11538461538461539, "table": 1}, // Rune essence
+      {"id": 434, "quantity": "2-3", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Clay
+      {"id": 436, "quantity": "2-3", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Copper ore
+      {"id": 438, "quantity": "2-3", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Tin ore
+      {"id": 440, "quantity": "1-2", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Iron ore
+      {"id": 1623, "quantity": "1", "noted": false, "rarity": 0.07692307692307693, "table": 1}, // Uncut sapphire
+      {"id": 1621, "quantity": "1", "noted": false, "rarity": 0.038461538461538464, "table": 1}, // Uncut emerald
+      {"id": 1619, "quantity": "1", "noted": false, "rarity": 0.019230769230769232, "table": 1}, // Uncut ruby
+      {"id": 1436, "quantity": "1", "noted": true, "rarity": 0.019230769230769232, "table": 1} // Rune essence
+    ]
+  },
+  {
+    "old_school_ids": [10691], // Body Golem
+    "drops": [
+      {"id": 434, "quantity": "3-4", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Clay
+      {"id": 436, "quantity": "3-4", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Copper ore
+      {"id": 438, "quantity": "3-4", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Tin ore
+      {"id": 440, "quantity": "2-3", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Iron ore
+      {"id": 1436, "quantity": "4-6", "noted": true, "rarity": 0.11538461538461539, "table": 1}, // Rune essence
+      {"id": 1436, "quantity": "1", "noted": true, "rarity": 0.019230769230769232, "table": 1}, // Rune essence
+      {"id": 559, "quantity": "5-10", "noted": false, "rarity": 0.15384615384615385, "table": 1}, // Body rune
+      {"id": 559, "quantity": "1", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Body rune
+      {"id": 1623, "quantity": "1", "noted": false, "rarity": 0.07692307692307693, "table": 1}, // Uncut sapphire
+      {"id": 1621, "quantity": "1", "noted": false, "rarity": 0.038461538461538464, "table": 1}, // Uncut emerald
+      {"id": 1619, "quantity": "1", "noted": false, "rarity": 0.019230769230769232, "table": 1} // Uncut ruby
+    ]
+  },
+  {
+    "old_school_ids": [10689], // Chaos Golem
+    "drops": [
+      {"id": 434, "quantity": "3-4", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Clay
+      {"id": 440, "quantity": "3-4", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Iron ore
+      {"id": 442, "quantity": "3-4", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Silver ore
+      {"id": 444, "quantity": "2-3", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Gold ore
+      {"id": 1436, "quantity": "4-6", "noted": true, "rarity": 0.11538461538461539, "table": 1}, // Rune essence
+      {"id": 562, "quantity": "5-10", "noted": false, "rarity": 0.15384615384615385, "table": 1}, // Chaos rune
+      {"id": 1623, "quantity": "1", "noted": false, "rarity": 0.11538461538461539, "table": 1}, // Uncut sapphire
+      {"id": 1621, "quantity": "1", "noted": false, "rarity": 0.07692307692307693, "table": 1}, // Uncut emerald
+      {"id": 1619, "quantity": "1", "noted": false, "rarity": 0.038461538461538464, "table": 1}, // Uncut ruby
+      {"id": 1617, "quantity": "1", "noted": false, "rarity": 0.019230769230769232, "table": 1}, // Uncut diamond
+      {"id": 1452, "quantity": "1", "noted": false, "rarity": 0.019230769230769232, "table": 1} // Chaos talisman
+    ]
+  }
+]

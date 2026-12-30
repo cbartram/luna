@@ -663,7 +663,11 @@ enum class Entrance(val id: Int,
     SOURHOG_CAVE(id = ImportedObjects.number(40308), landing = tile(3158, 9713)),
     SOURHOG_CAVE_ROPE(id = ImportedObjects.number(40330), landing = tile(3150, 3349)),
     BRINE_RAT_CAVE_NORTH(id = ImportedObjects.number(23157), landing = tile(2729, 3734)),
-    BRINE_RAT_CAVE_SOUTH(id = ImportedObjects.number(23158), landing = tile(2729, 3734));
+    BRINE_RAT_CAVE_SOUTH(id = ImportedObjects.number(23158), landing = tile(2729, 3734)),
+
+    // The Ruins of Camdozaal below Ice Mountain.
+    CAMDOZAAL_IN(id = ImportedObjects.number(41439), landing = tile(2952, 5762)),
+    CAMDOZAAL_OUT(id = ImportedObjects.number(41446), landing = tile(2998, 3494));
 
     companion object {
 

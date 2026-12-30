@@ -1,0 +1,78 @@
+/*
+  The golems of the Ruins of Camdozaal (#168), with the levels, the hitpoints, the maximum hits, the attack speed, the
+  bonuses and the respawn time of the Old School RuneScape wiki (Flawed, Mind, Body and Chaos Golem).
+ */
+[
+  {
+    "old_school_id": 10695, // Flawed Golem, level 13
+    "respawn_ticks": 25,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 25,
+    "maximum_hit": 3,
+    "attack_speed": 5,
+    "attack_animation": 8942,
+    "defence_animation": 8941,
+    "death_animation": 8943,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [7, 12, 6, 1, 1],
+    "bonuses": [5, 5, 0, 2, 0, 15]
+  },
+  {
+    "old_school_id": 10693, // Mind Golem, level 30
+    "respawn_ticks": 25,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 40,
+    "maximum_hit": 5,
+    "attack_speed": 5,
+    "attack_animation": 8942,
+    "defence_animation": 8941,
+    "death_animation": 8943,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [14, 31, 25, 1, 1],
+    "bonuses": [5, 5, 0, 2, 0, 23]
+  },
+  {
+    "old_school_id": 10691, // Body Golem, level 50
+    "respawn_ticks": 25,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 60,
+    "maximum_hit": 7,
+    "attack_speed": 5,
+    "attack_animation": 8942,
+    "defence_animation": 8941,
+    "death_animation": 8943,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [33, 43, 45, 1, 1],
+    "bonuses": [5, 5, 0, 2, 0, 28]
+  },
+  {
+    "old_school_id": 10689, // Chaos Golem, level 70
+    "respawn_ticks": 25,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 94,
+    "maximum_hit": 10,
+    "attack_speed": 5,
+    "attack_animation": 8942,
+    "defence_animation": 8941,
+    "death_animation": 8943,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [45, 55, 59, 1, 1],
+    "bonuses": [5, 5, 0, 2, 0, 35]
+  }
+]
