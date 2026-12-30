@@ -40,7 +40,7 @@ for (id in Entrance.BY_ID.keys) {
         val entrance = Entrance.forObject(id, gameObject.position)
         if (entrance == null) {
             if (id == Entrance.SHADE_CATACOMBS_OUT.id) {
-                QuestDoors.crossBronzeShadeDoor(plr, gameObject)
+                QuestDoors.crossShadeDoor(plr, gameObject)
             } else {
                 plr.sendMessage("Nothing interesting happens.")
             }

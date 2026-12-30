@@ -217,6 +217,13 @@ object NewAreaRoutes {
         fun link(from: Position, to: Position) { links.getOrPut(from) { ArrayList() } += to }
         for (edge in passages) link(edge.from, edge.to)
         for ((from, to) in entranceWays(context)) link(from, to)
+        // The doors inside of the Shade catacombs, which have no entry in the door files.
+        for (door in context.world.objects.staticIterator().asSequence().filter { it.id in 4106..4109 }) {
+            if (door.position == Entrance.SHADE_CATACOMBS_OUT.position) continue
+            val across = door.position.translate(1, door.direction.toNormalDirection())
+            link(door.position, across)
+            link(across, door.position)
+        }
         for (edge in obstacles + forests.obstacles) {
             link(edge.from, edge.to)
             link(edge.to, edge.from)
