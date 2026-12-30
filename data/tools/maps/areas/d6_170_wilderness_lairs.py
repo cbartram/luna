@@ -36,3 +36,6 @@ OPTIONS = {
     47077: {31: None, 32: None},
     47078: {31: None, 32: None},
 }
+
+# The portal to a private fight with the Corporeal Beast, which is not there.
+SCENERY = {9368}

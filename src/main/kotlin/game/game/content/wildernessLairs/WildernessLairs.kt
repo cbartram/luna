@@ -1,8 +1,8 @@
 package game.content.wildernessLairs
 
-import api.predef.*
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.PlayerRights
 
 /**
  * The lairs of the Wilderness bosses and the Escape Caves between them. The bosses are not there, so every entrance
@@ -25,7 +25,7 @@ object WildernessLairs {
     const val CLOSED = "The way is not open yet."
 
     /** Where the exits of the dens of the Escape Caves let out, one of them at random. */
-    val ESCAPE_POINTS = listOf(Position(3346, 10290), Position(3374, 10290), Position(3350, 10256))
+    val ESCAPE_POINTS = listOf(Position(3346, 10290), Position(3374, 10290), Position(3347, 10251))
 
     /** The ways in from the surface. */
     val ENTRANCES = listOf(
@@ -80,7 +80,7 @@ object WildernessLairs {
      * Takes [plr] through the entrance [way], if the player is staff.
      */
     fun enter(plr: Player, way: Way) {
-        if (plr.rights >= RIGHTS_MOD) {
+        if (plr.rights >= PlayerRights.MODERATOR) {
             plr.move(way.to)
         } else {
             plr.sendMessage(CLOSED)

@@ -1,7 +1,7 @@
 package game.content.wildernessLairs
 
-import api.predef.*
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.PlayerRights
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.`when`
@@ -16,7 +16,7 @@ class WildernessLairsTest {
     @Test
     fun `an entrance stays shut to players`() {
         val plr = mock(Player::class.java)
-        `when`(plr.rights).thenReturn(RIGHTS_PLAYER)
+        `when`(plr.rights).thenReturn(PlayerRights.PLAYER)
 
         WildernessLairs.enter(plr, way)
 
@@ -27,7 +27,7 @@ class WildernessLairsTest {
     @Test
     fun `staff walk in`() {
         val plr = mock(Player::class.java)
-        `when`(plr.rights).thenReturn(RIGHTS_MOD)
+        `when`(plr.rights).thenReturn(PlayerRights.MODERATOR)
 
         WildernessLairs.enter(plr, way)
 

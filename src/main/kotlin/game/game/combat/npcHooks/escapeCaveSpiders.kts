@@ -4,7 +4,7 @@ import api.combat.npc.NpcCombatHandler.combat
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.combat.AmmoType
-import io.luna.game.model.mob.combat.CombatDamageType
+import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.game.model.mob.combat.attack.RangedCombatAttack
 import io.luna.game.model.mob.combat.damage.CombatDamage
 import io.luna.game.model.mob.combat.damage.CombatDamageRequest

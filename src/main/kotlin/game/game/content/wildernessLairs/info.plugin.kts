@@ -1,3 +1,5 @@
+package game.content.wildernessLairs
+
 import api.plugin.dsl.*
 
 plugin {
