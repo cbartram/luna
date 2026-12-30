@@ -1,6 +1,7 @@
 /*
   The large cave bug and the guards of Dorgesh Kaan (#163), with the levels, the maximum hit, the bonuses and the respawn
-  time of the Old School RuneScape wiki. The guards have no animations for a fight yet.
+  time of the Old School RuneScape wiki. The animations are newer ones of the
+  Dorgeshuun.
  */
 [
   {
@@ -32,9 +33,9 @@
     "hitpoints": 26,
     "maximum_hit": 3,
     "attack_speed": 6,
-    "attack_animation": -1,
-    "defence_animation": -1,
-    "death_animation": -1,
+    "attack_animation": 6001,
+    "defence_animation": 6002,
+    "death_animation": 6003,
     "attack_bonus": 0,
     "magic_bonus": 0,
     "ranged_bonus": 0,
@@ -50,9 +51,9 @@
     "hitpoints": 26,
     "maximum_hit": 3,
     "attack_speed": 6,
-    "attack_animation": -1,
-    "defence_animation": -1,
-    "death_animation": -1,
+    "attack_animation": 6001,
+    "defence_animation": 6002,
+    "death_animation": 6003,
     "attack_bonus": 0,
     "magic_bonus": 0,
     "ranged_bonus": 0,

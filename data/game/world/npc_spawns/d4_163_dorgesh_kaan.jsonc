@@ -135,11 +135,6 @@
   },
   {
     "old_school_id": 483,
-    "position": {"x": 2738, "y": 5193, "z": 0},
-    "wander": {"radius": 3}
-  },
-  {
-    "old_school_id": 483,
     "position": {"x": 2738, "y": 5206, "z": 0},
     "wander": {"radius": 3}
   },
@@ -505,15 +500,6 @@
     "position": {"x": 2712, "y": 5321, "z": 0},
     "wander": {"radius": 2}
   },
-  // Fishing spot
-  {
-    "id": 2067,
-    "position": {"x": 2746, "y": 5230, "z": 0}
-  },
-  {
-    "id": 1236,
-    "position": {"x": 2694, "y": 5226, "z": 0}
-  },
   // Giant frog
   {
     "id": 1828,
@@ -529,23 +515,6 @@
     "id": 1828,
     "position": {"x": 2745, "y": 5206, "z": 0},
     "wander": {"radius": 3}
-  },
-  // Goblin fish
-  {
-    "old_school_id": 2340,
-    "position": {"x": 2713, "y": 5262, "z": 0}
-  },
-  {
-    "old_school_id": 2340,
-    "position": {"x": 2714, "y": 5287, "z": 0}
-  },
-  {
-    "old_school_id": 2340,
-    "position": {"x": 2724, "y": 5354, "z": 0}
-  },
-  {
-    "old_school_id": 2340,
-    "position": {"x": 2720, "y": 5356, "z": 0}
   },
   // Goblin scribe
   {

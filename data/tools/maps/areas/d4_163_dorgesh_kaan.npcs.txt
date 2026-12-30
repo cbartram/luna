@@ -42,8 +42,8 @@
 2313  # Zenkog
 2314  # Lurgon
 2315  # Ur-tag
-2316  # Guard
-2317  # Guard
+2316 6001 6002 6003  # Guard
+2317 6001 6002 6003  # Guard
 2319  # Young 'un
 2320  # Tyke
 2321  # Nipper
@@ -57,6 +57,5 @@
 2335  # Cave goblin child
 2337  # Cave goblin child
 2339  # Spit goblin
-2340  # Goblin fish
 2343  # Moths
 2344  # Barlak
