@@ -31,9 +31,11 @@ object SeasonalEventScheduler {
     private const val NEARBY_RARE_WAVE_ODDS = 10
 
     /**
-     * Places without drops: the shrine of Zulrah has no way back, and the way to Darkmeyer leads through Meiyerditch.
+     * Places without drops: the shrine of Zulrah has no way back, the way to Darkmeyer leads through Meiyerditch, and the
+     * Ancient Cavern is full of dragons.
      */
-    private val OUT_OF_THE_WAY = setOf(SubZone.ZULRAH_SHRINE, SubZone.DARKMEYER_MARKET, SubZone.DARKMEYER_STREETS)
+    private val OUT_OF_THE_WAY = setOf(SubZone.ZULRAH_SHRINE, SubZone.DARKMEYER_MARKET, SubZone.DARKMEYER_STREETS,
+                                       SubZone.ANCIENT_CAVERN)
 
     private val logger = LogManager.getLogger()
     private val settings = Luna.settings().events()

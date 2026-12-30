@@ -158,6 +158,11 @@ object DwarfMulticannon {
     private val FREMENNIK_SLAYER_DUNGEON = Zone(2685, 9949, 2815, 10047)
 
     /**
+     * The Ancient Cavern.
+     */
+    private val ANCIENT_CAVERN = Zone(1728, 5248, 1791, 5375)
+
+    /**
      * The tiles, relative to the player, that the player may step to before setting up.
      */
     private val SETUP_STEPS = listOf(
@@ -179,6 +184,7 @@ object DwarfMulticannon {
             FIGHT_ARENA.contains(pos) -> "It is not permitted to set up a cannon inside the Fight Arena."
             FREMENNIK_SLAYER_DUNGEON.contains(pos) || LIGHTHOUSE_DUNGEON.contains(pos) ->
                 "The air is too dank for you to set up a cannon here."
+            ANCIENT_CAVERN.contains(pos) -> "It's far too damp for you to set up a cannon here."
             isOccupied(pos.translate(-1, -1)) -> "There isn't enough space to set up here."
             !hasSpace(pos) -> "There isn't enough space to set up here."
             else -> null
