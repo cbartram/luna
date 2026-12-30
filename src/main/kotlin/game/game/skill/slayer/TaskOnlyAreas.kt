@@ -70,6 +70,8 @@ object TaskOnlyAreas {
         Place("Jelly", SimpleBoxArea.of(2688, 9920, 2751, 9989, 0), KURASK),
         // Wilderness Slayer Cave. The other monsters of the cave are open to all.
         Place("Peeve", SimpleBoxArea.of(3328, 10048, 3455, 10175, 0), ABYSSAL_DEMON, DUST_DEVIL, JELLY, NECHRYAEL),
+        // Kraken Cove
+        Place("Lieve McCracken", SimpleBoxArea.of(2240, 9984, 2303, 10047), CAVE_KRAKEN, WATERFIEND),
     )
 
     /**

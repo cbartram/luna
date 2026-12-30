@@ -466,6 +466,11 @@ enum class Entrance(val id: Int,
     SMOKE_DEVIL_DUNGEON_OUT(id = ImportedObjects.number(534), landing = tile(2412, 3060),
                             useFrom = listOf(Position(2404, 9415))),
 
+    // The cave north of Piscatoris, into the Kraken Cove, and the way out.
+    KRAKEN_COVE_IN(id = ImportedObjects.number(30177), landing = tile(2276, 9988)),
+    KRAKEN_COVE_OUT(id = ImportedObjects.number(30178), landing = tile(2278, 3610),
+                    useFrom = listOf(Position(2276, 9988))),
+
     // The two flights of steps to the upper level of the Rellekka Hunter area.
     HUNTER_WEST_STEPS_UP(id = ImportedObjects.number(19690), landing = near(2715, 3802, 1),
                          position = Position(2715, 3799)),

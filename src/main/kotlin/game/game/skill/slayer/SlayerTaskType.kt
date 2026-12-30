@@ -470,6 +470,19 @@ enum class SlayerTaskType(val level: Int = 1,
               npcs = setOf(1613, ImportedNpcs.npc(7278)), // Greater nechryael
               tip = "Nechryael are demons of decay which summon\n" +
                     "small winged beings to help them fight their victims."),
+    WATERFIEND(plural = "waterfiends",
+               npcs = setOf(ImportedNpcs.npc(2916)),
+               difficulty = { combatLevel >= 75 },
+               tip = "Waterfiends throw water and ice from afar. Arrows\n" +
+                     "and spells do little to them, so bring something\n" +
+                     "that crushes."),
+    CAVE_KRAKEN(level = 87,
+                plural = "cave kraken",
+                npcs = setOf(ImportedNpcs.npc(492), ImportedNpcs.npc(493)), // The kraken and its whirlpool
+                difficulty = { combatLevel >= 80 && magic.staticLevel >= 50 },
+                tip = "Cave kraken hide under whirlpools in the Kraken\n" +
+                      "Cove, north of Piscatoris. Only magic hurts them\n" +
+                      "well, and no blade reaches them at all."),
     ABYSSAL_DEMON(level = 85,
                   plural = "abyssal demons",
                   npcs = setOf(1615),

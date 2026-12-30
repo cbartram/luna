@@ -1,0 +1,66 @@
+/*
+  The drops of the cave krakens of the Kraken Cove (#160), from the Old School RuneScape wiki (Cave kraken). The herbs
+  and seeds have the shares of the herb and rare seed tables. Left out, because Luna lacks them: the uncharged trident,
+  the kraken tentacle, the elite clue scroll and the brimstone key. The waterfiends have their drops in drops.jsonc.
+ */
+[
+  {
+    "old_school_ids": [492, 493], // Cave kraken and its whirlpool
+    "name": "Cave kraken",
+    "gem_chance": 0.03,
+    "drops": [
+      {"id": 1383, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Staff of water
+      {"id": 1147, "quantity": "1", "noted": false, "rarity": 0.0325, "table": 1}, // Rune med helm
+      {"id": 1245, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Adamant spear
+      {"id": 1347, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Rune warhammer
+      {"id": 1391, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Battlestaff
+      {"id": 1395, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Water battlestaff
+      {"id": 1403, "quantity": "1", "noted": false, "rarity": 0.01, "table": 1}, // Mystic water staff
+      {"id": 4694, "quantity": "7", "noted": false, "rarity": 0.03, "table": 1}, // Steam rune
+      {"id": 555, "quantity": "15", "noted": false, "rarity": 0.05, "table": 1}, // Water rune
+      {"id": 555, "quantity": "30", "noted": false, "rarity": 0.05, "table": 1}, // Water rune
+      {"id": 555, "quantity": "75", "noted": false, "rarity": 0.05, "table": 1}, // Water rune
+      {"id": 554, "quantity": "30", "noted": false, "rarity": 0.05, "table": 1}, // Fire rune
+      {"id": 560, "quantity": "30", "noted": false, "rarity": 0.08, "table": 1}, // Death rune
+      {"id": 562, "quantity": "50", "noted": false, "rarity": 0.08, "table": 1}, // Chaos rune
+      {"id": 565, "quantity": "5", "noted": false, "rarity": 0.04, "table": 1}, // Blood rune
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0075, "table": 1}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.005625, "table": 1}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.00421875, "table": 1}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.00328125, "table": 1}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.00257812, "table": 1}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.001875, "table": 1}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.00140625, "table": 1}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.00117187, "table": 1}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0009375, "table": 1}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.000703125, "table": 1}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.000703125, "table": 1}, // Grimy dwarf weed
+      {"id": 5296, "quantity": "1", "noted": false, "rarity": 0.00648, "table": 1}, // Toadflax seed
+      {"id": 5297, "quantity": "1", "noted": false, "rarity": 0.00444, "table": 1}, // Irit seed
+      {"id": 5281, "quantity": "1", "noted": false, "rarity": 0.00429, "table": 1}, // Belladonna seed
+      {"id": 5298, "quantity": "1", "noted": false, "rarity": 0.00309, "table": 1}, // Avantoe seed
+      {"id": 5106, "quantity": "1", "noted": false, "rarity": 0.00303, "table": 1}, // Poison ivy seed
+      {"id": 5280, "quantity": "1", "noted": false, "rarity": 0.00288, "table": 1}, // Cactus seed
+      {"id": 5299, "quantity": "1", "noted": false, "rarity": 0.00207, "table": 1}, // Kwuarm seed
+      {"id": 5300, "quantity": "1", "noted": false, "rarity": 0.00138, "table": 1}, // Snapdragon seed
+      {"id": 5301, "quantity": "1", "noted": false, "rarity": 0.00096, "table": 1}, // Cadantine seed
+      {"id": 5302, "quantity": "1", "noted": false, "rarity": 0.00069, "table": 1}, // Lantadyme seed
+      {"id": 5303, "quantity": "1", "noted": false, "rarity": 0.00042, "table": 1}, // Dwarf weed seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 0.00027, "table": 1}, // Torstol seed
+      {"id": 685, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Old boot
+      {"id": 1939, "quantity": "60", "noted": false, "rarity": 0.02, "table": 1}, // Swamp tar
+      {"id": 401, "quantity": "30", "noted": true, "rarity": 0.03, "table": 1}, // Seaweed
+      {"id": 995, "quantity": "120-300", "noted": false, "rarity": 0.05, "table": 1}, // Coins
+      {"id": 1925, "quantity": "1", "noted": false, "rarity": 0.00416667, "table": 1}, // Bucket
+      {"id": 377, "quantity": "3", "noted": true, "rarity": 0.02, "table": 1}, // Raw lobster
+      {"id": 571, "quantity": "2", "noted": true, "rarity": 0.02, "table": 1}, // Water orb
+      {"id": 407, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Oyster
+      {"id": 373, "quantity": "2", "noted": false, "rarity": 0.03, "table": 1}, // Swordfish
+      {"id": 385, "quantity": "1", "noted": false, "rarity": 0.03, "table": 1}, // Shark
+      {"id": 5952, "quantity": "1", "noted": true, "rarity": 0.03, "table": 1}, // Antidote++(4)
+      {"id": 227, "quantity": "50", "noted": true, "rarity": 0.02, "table": 1}, // Vial of water
+      {"id": 1444, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Water talisman
+      {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.01, "table": 1} // Clue scroll (hard)
+    ]
+  }
+]

@@ -123,7 +123,10 @@ class ImportedNpcsTest {
         TestCache.require377()
         val fighters = fights.map { ImportedNpcs.idOf(it) }
         assertEquals(fighters.size, fighters.toSet().size)
-        assertEquals(ImportedNpcs.all().values.filter { "Attack" in map.npcs[it].actions }.toSet(), fighters.toSet())
+        // A whirlpool is disturbed to fight what hides under it.
+        val whirlpool = ImportedNpcs.npc(493)
+        val attackable = ImportedNpcs.all().values.filter { "Attack" in map.npcs[it].actions || it == whirlpool }
+        assertEquals(attackable.toSet(), fighters.toSet())
 
         // Finding the number of an animation fails if it was not imported.
         for (fight in fights) {
@@ -149,6 +152,8 @@ class ImportedNpcsTest {
                 if (judged && spawn.id != LAVA_EEL_SPOT && !map.isWater(spawn.x, spawn.y, spawn.z)) problems += "$name is not in the water"
                 continue
             }
+            // The whirlpools of the Kraken Cove turn in its pools, whose floor is not one of the map's water floors.
+            if (spawn.id == ImportedNpcs.npc(493)) continue
             for (x in spawn.x until spawn.x + definition.size) {
                 for (y in spawn.y until spawn.y + definition.size) {
                     val flags = map.flags(x, y, spawn.z)
