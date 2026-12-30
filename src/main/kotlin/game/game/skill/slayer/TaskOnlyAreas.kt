@@ -66,6 +66,8 @@ object TaskOnlyAreas {
         Place("Buggie", SimpleBoxArea.of(3264, 9472, 3343, 9551), KALPHITE, alsoOnTask = setOf(1161)),
         // The cave of the Fremennik Slayer Dungeon above the steps. The kurasks north of the steps are open to all.
         Place("Jelly", SimpleBoxArea.of(2688, 9920, 2751, 9989, 0), KURASK),
+        // Wilderness Slayer Cave. The other monsters of the cave are open to all.
+        Place("Peeve", SimpleBoxArea.of(3328, 10048, 3455, 10175, 0), ABYSSAL_DEMON, DUST_DEVIL, JELLY, NECHRYAEL),
     )
 
     /**

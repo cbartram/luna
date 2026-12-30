@@ -326,6 +326,27 @@ enum class AgilityShortcut(val level: Int,
                              freeFrom = setOf(Position(2435, 9806)),
                              crossing = { plr, from, to, _ -> ShortcutMoves.grazingTunnel(plr, from, to, 72, 12) }),
 
+    // The crevices of the Wilderness Slayer Cave.
+    SLAYER_CAVE_NECHRYAEL_CREVICE(77, 0.0, listOf(ImportedObjects.number(53259) to Position(3334, 10119),
+                                              ImportedObjects.number(53259) to Position(3334, 10121)),
+                                      listOf(Position(3334, 10118), Position(3334, 10122)),
+                                      crossing = { plr, from, to, _ -> ShortcutMoves.squeezeThroughCrevice(plr, from, to) }),
+
+    SLAYER_CAVE_DEMON_CREVICE(77, 0.0, listOf(ImportedObjects.number(53259) to Position(3342, 10149),
+                                          ImportedObjects.number(53259) to Position(3342, 10153)),
+                                  listOf(Position(3342, 10148), Position(3342, 10154)),
+                                  crossing = { plr, from, to, _ -> ShortcutMoves.squeezeThroughCrevice(plr, from, to) }),
+
+    SLAYER_CAVE_HELLHOUND_CREVICE(77, 0.0, listOf(ImportedObjects.number(53259) to Position(3434, 10091),
+                                              ImportedObjects.number(53259) to Position(3434, 10093)),
+                                      listOf(Position(3434, 10090), Position(3434, 10094)),
+                                      crossing = { plr, from, to, _ -> ShortcutMoves.squeezeThroughCrevice(plr, from, to) }),
+
+    SLAYER_CAVE_JELLY_CREVICE(77, 0.0, listOf(ImportedObjects.number(53259) to Position(3435, 10112),
+                                          ImportedObjects.number(53259) to Position(3435, 10115)),
+                                  listOf(Position(3435, 10111), Position(3435, 10116)),
+                                  crossing = { plr, from, to, _ -> ShortcutMoves.squeezeThroughCrevice(plr, from, to) }),
+
     // The stone in the estuary of Mos Le'Harmless, between the town and the jungle on the way to the cave.
     MOS_LE_HARMLESS_ESTUARY(60, 0.0, listOf(ImportedObjects.number(19042) to Position(3711, 2969)),
                             listOf(Position(3708, 2969), Position(3715, 2969)),

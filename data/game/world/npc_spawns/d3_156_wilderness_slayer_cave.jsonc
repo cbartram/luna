@@ -1,0 +1,113 @@
+/*
+  The monsters of the Wilderness Slayer Cave (#156), on the tiles of the Old School RuneScape wiki. All but the ankous and
+  the greater nechryaels are 377 NPCs. The bandit of level 130 is left out.
+ */
+[
+  {"id": 1615, "position": {"x": 3335, "y": 10161, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Abyssal demon
+  {"id": 1615, "position": {"x": 3339, "y": 10164, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Abyssal demon
+  {"id": 1615, "position": {"x": 3340, "y": 10159, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Abyssal demon
+  {"id": 1615, "position": {"x": 3340, "y": 10168, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Abyssal demon
+  {"id": 1615, "position": {"x": 3343, "y": 10163, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Abyssal demon
+  {"id": 1615, "position": {"x": 3345, "y": 10158, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Abyssal demon
+  {"id": 1615, "position": {"x": 3345, "y": 10167, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Abyssal demon
+  {"id": 1615, "position": {"x": 3347, "y": 10161, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Abyssal demon
+  {"old_school_id": 2517, "position": {"x": 3348, "y": 10075, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2518, "position": {"x": 3351, "y": 10084, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2519, "position": {"x": 3353, "y": 10080, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2517, "position": {"x": 3357, "y": 10076, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2518, "position": {"x": 3360, "y": 10081, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2519, "position": {"x": 3364, "y": 10074, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2517, "position": {"x": 3364, "y": 10079, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2518, "position": {"x": 3369, "y": 10068, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2519, "position": {"x": 3370, "y": 10064, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2517, "position": {"x": 3372, "y": 10066, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2518, "position": {"x": 3351, "y": 10079, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2519, "position": {"x": 3367, "y": 10072, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2517, "position": {"x": 3361, "y": 10076, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2518, "position": {"x": 3354, "y": 10077, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2519, "position": {"x": 3358, "y": 10079, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"old_school_id": 2517, "position": {"x": 3356, "y": 10081, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ankou
+  {"id": 84, "position": {"x": 3354, "y": 10120, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Black demon
+  {"id": 84, "position": {"x": 3359, "y": 10114, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Black demon
+  {"id": 84, "position": {"x": 3361, "y": 10125, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Black demon
+  {"id": 84, "position": {"x": 3367, "y": 10117, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Black demon
+  {"id": 54, "position": {"x": 3356, "y": 10157, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Black dragon
+  {"id": 54, "position": {"x": 3361, "y": 10159, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Black dragon
+  {"id": 54, "position": {"x": 3366, "y": 10155, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Black dragon
+  {"id": 1624, "position": {"x": 3431, "y": 10117, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 1624, "position": {"x": 3433, "y": 10124, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 1624, "position": {"x": 3434, "y": 10120, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 1624, "position": {"x": 3437, "y": 10127, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 1624, "position": {"x": 3439, "y": 10119, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 1624, "position": {"x": 3439, "y": 10123, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 1624, "position": {"x": 3444, "y": 10121, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 1624, "position": {"x": 3444, "y": 10126, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 1624, "position": {"x": 3448, "y": 10123, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Dust devil
+  {"id": 83, "position": {"x": 3421, "y": 10153, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3421, "y": 10159, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3424, "y": 10148, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3425, "y": 10156, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3426, "y": 10143, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3428, "y": 10151, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3432, "y": 10148, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3432, "y": 10152, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3433, "y": 10139, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"id": 83, "position": {"x": 3434, "y": 10144, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater demon
+  {"old_school_id": 7278, "position": {"x": 3335, "y": 10114, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater Nechryael
+  {"old_school_id": 7278, "position": {"x": 3332, "y": 10101, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater Nechryael
+  {"old_school_id": 7278, "position": {"x": 3334, "y": 10105, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater Nechryael
+  {"old_school_id": 7278, "position": {"x": 3334, "y": 10110, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater Nechryael
+  {"old_school_id": 7278, "position": {"x": 3336, "y": 10102, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater Nechryael
+  {"old_school_id": 7278, "position": {"x": 3337, "y": 10107, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater Nechryael
+  {"old_school_id": 7278, "position": {"x": 3339, "y": 10104, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater Nechryael
+  {"old_school_id": 7278, "position": {"x": 3341, "y": 10101, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Greater Nechryael
+  {"id": 941, "position": {"x": 3410, "y": 10065, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Green dragon
+  {"id": 941, "position": {"x": 3415, "y": 10068, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Green dragon
+  {"id": 941, "position": {"x": 3418, "y": 10063, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Green dragon
+  {"id": 941, "position": {"x": 3396, "y": 10119, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Green dragon
+  {"id": 941, "position": {"x": 3397, "y": 10124, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Green dragon
+  {"id": 941, "position": {"x": 3402, "y": 10119, "z": 0}, "wander": {"radius": 2, "frequency": "NORMAL"}}, // Green dragon
+  {"id": 49, "position": {"x": 3439, "y": 10082, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 49, "position": {"x": 3439, "y": 10088, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 49, "position": {"x": 3444, "y": 10077, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 49, "position": {"x": 3444, "y": 10096, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 49, "position": {"x": 3445, "y": 10085, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 49, "position": {"x": 3443, "y": 10081, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 49, "position": {"x": 3444, "y": 10089, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 49, "position": {"x": 3440, "y": 10085, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 49, "position": {"x": 3443, "y": 10093, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Hellhound
+  {"id": 111, "position": {"x": 3333, "y": 10052, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3334, "y": 10060, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3336, "y": 10056, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3342, "y": 10056, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3345, "y": 10052, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3332, "y": 10057, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3339, "y": 10054, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3347, "y": 10056, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3350, "y": 10052, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3343, "y": 10053, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 1637, "position": {"x": 3429, "y": 10100, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3435, "y": 10106, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3434, "y": 10102, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3426, "y": 10102, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3430, "y": 10104, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3427, "y": 10106, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3433, "y": 10097, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3424, "y": 10108, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3439, "y": 10107, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3433, "y": 10100, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3433, "y": 10104, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3427, "y": 10100, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3425, "y": 10105, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 1637, "position": {"x": 3432, "y": 10106, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
+  {"id": 82, "position": {"x": 3332, "y": 10125, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Lesser demon
+  {"id": 82, "position": {"x": 3333, "y": 10130, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Lesser demon
+  {"id": 82, "position": {"x": 3335, "y": 10138, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Lesser demon
+  {"id": 82, "position": {"x": 3337, "y": 10134, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Lesser demon
+  {"id": 82, "position": {"x": 3339, "y": 10144, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Lesser demon
+  {"id": 82, "position": {"x": 3340, "y": 10130, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Lesser demon
+  {"id": 82, "position": {"x": 3341, "y": 10138, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Lesser demon
+  {"id": 47, "position": {"x": 3419, "y": 10078, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Rat
+  {"id": 47, "position": {"x": 3433, "y": 10061, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Rat
+  {"id": 47, "position": {"x": 3440, "y": 10072, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}} // Rat
+]
