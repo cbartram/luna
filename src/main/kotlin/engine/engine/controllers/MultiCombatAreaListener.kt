@@ -126,6 +126,9 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(2304, 3840, 2431, 3903, 0),
         Area.of(2368, 10240, 2431, 10303, 1),
 
+        // God Wars Dungeon
+        Area.of(2816, 5248, 2943, 5375, -1),
+
         // Wilderness God Wars Dungeon, the cave of the armies and not the cavern above it
         Area.of(3008, 10112, 3071, 10175, 0),
 
