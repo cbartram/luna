@@ -81,11 +81,11 @@
   {"id": 111, "position": {"x": 3336, "y": 10056, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
   {"id": 111, "position": {"x": 3342, "y": 10056, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
   {"id": 111, "position": {"x": 3345, "y": 10052, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
-  {"id": 111, "position": {"x": 3355, "y": 10054, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
-  {"id": 111, "position": {"x": 3357, "y": 10052, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
-  {"id": 111, "position": {"x": 3354, "y": 10058, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3332, "y": 10057, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3339, "y": 10054, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3347, "y": 10056, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
   {"id": 111, "position": {"x": 3350, "y": 10052, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
-  {"id": 111, "position": {"x": 3339, "y": 10059, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
+  {"id": 111, "position": {"x": 3343, "y": 10053, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ice giant
   {"id": 1637, "position": {"x": 3429, "y": 10100, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
   {"id": 1637, "position": {"x": 3435, "y": 10106, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
   {"id": 1637, "position": {"x": 3434, "y": 10102, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Jelly
