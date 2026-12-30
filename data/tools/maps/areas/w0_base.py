@@ -159,7 +159,7 @@ SCENERY = {
     26797, 26801,  # Poll booths
     23625, 23628,  # Bushes whose berries lie on the ground beside them
     5094, 23055, 23636, 50116, 26462,  # Combat scroll, broken cart, plaque, census and barrel of staves
-    2149, 7142, 16168, 23057, 40308, 62412,  # Ways to places and quests that Luna lacks
+    2149, 7142, 16168, 23057, 62412,  # Ways to places and quests that Luna lacks
     29708, 37949, 36060, 36075, 36076,  # Scoreboards of the Nightmare and the Gauntlet, and recipes for it
     36195, 36196,  # Furnace and altar that the fight with Zalcano needs
     36604,  # Crystal outcrop of the Iorwerth Dungeon
