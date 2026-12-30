@@ -129,7 +129,7 @@ internal object AreaPassageSpec {
             Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,
                     requirements = Requirements(coins = ResourceAreaGate.FEE)),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE)) + ditch + TarnsLair.JUMPS.map {
-            Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to, policy = TarnsLair.POLICY)
+            Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to, option = 5, policy = TarnsLair.POLICY)
         }
     }
 

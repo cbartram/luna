@@ -17,9 +17,11 @@ object TarnsLair : Dungeon("Tarn's Lair") {
 
     override val areas = listOf(Area.of(3136, 4544, 3199, 4671), Area.of(3392, 9600, 3455, 9663))
 
-    override val waysIn = listOf(WayIn(Position(3440, 3232), Position(3436, 9637)))
+    override val waysIn = listOf(WayIn(Position(3440, 3232), Position(3436, 9637)),
+                                 WayIn(Position(3430, 3233), Position(3405, 9631)),
+                                 WayIn(Position(3429, 3225), Position(3409, 9623)))
 
-    override val waysOut = listOf(Position(3437, 9637))
+    override val waysOut = listOf(Position(3437, 9637), Position(3404, 9631), Position(3408, 9623))
 
     override val passages = Lair.JUMPS.map { Passage(it.to, it.to, it.from) }
 

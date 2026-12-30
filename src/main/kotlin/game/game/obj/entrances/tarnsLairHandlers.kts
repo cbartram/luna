@@ -7,7 +7,7 @@ import io.luna.game.model.item.Item
 import io.luna.util.parser.impl.ImportedNpcs
 
 for (id in TarnsLair.JUMPS.map { it.id }.distinct()) {
-    object1(ImportedObjects.number(id), { _, _ -> TarnsLair.POLICY }) {
+    object5(ImportedObjects.number(id), { _, _ -> TarnsLair.POLICY }) {
         if (ShortcutMoves.ready(plr)) TarnsLair.jump(plr, gameObject)
     }
 }
