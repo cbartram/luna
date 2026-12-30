@@ -89,6 +89,12 @@ enum class AgilityShortcut(val level: Int,
                          listOf(Position(3028, 9806), Position(3035, 9806)),
                          crossing = { plr, from, to, _ -> ShortcutMoves.squeezeThroughCrevice(plr, from, to) }),
 
+    // The crevices between the stairs of the Deep Wilderness Dungeon and its fire giants.
+    DEEP_WILDERNESS_CREVICE(46, 0.0, listOf(ImportedObjects.number(19043) to Position(3046, 10327),
+                                            ImportedObjects.number(19043) to Position(3048, 10335)),
+                            listOf(Position(3046, 10326), Position(3048, 10336)),
+                            crossing = { plr, from, to, _ -> ShortcutMoves.squeezeThroughCrevice(plr, from, to) }),
+
     EDGEVILLE_PIPE(51, 10.0, listOf(9295 to Position(3150, 9906), 9295 to Position(3153, 9906)),
                    listOf(Position(3149, 9906), Position(3155, 9906)),
                    crossing = { plr, from, to, _ -> ShortcutMoves.squeezeThroughPipe(plr, from, to) }),
