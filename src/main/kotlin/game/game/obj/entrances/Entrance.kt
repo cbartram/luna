@@ -52,6 +52,18 @@ enum class Entrance(val id: Int,
     TZHAAR_CITY_IN(id = 9358, landing = tile(2480, 5174), message = "You walk through the passage...", delay = 1),
     TZHAAR_CITY_OUT(id = 9359, landing = tile(2862, 9572), message = "You walk through the passage...", delay = 1),
 
+    // The Corsair Cove Dungeon: the hole beside the town, the cave from the resource area, the Mythic Statue of the
+    // Myths' Guild and the cave of the Wrath Altar island, each with its way back.
+    CORSAIR_COVE_HOLE(id = ImportedObjects.number(31791), landing = tile(2012, 9004), animation = 827, delay = 1),
+    CORSAIR_COVE_VINE_LADDER(id = ImportedObjects.number(31790), landing = tile(2523, 2860), animation = 828,
+                             delay = 1),
+    CORSAIR_COVE_CAVE_IN(id = ImportedObjects.number(31766), landing = tile(1971, 9035)),
+    CORSAIR_COVE_CAVE_OUT(id = ImportedObjects.number(31806), landing = tile(2483, 2889)),
+    MYTHIC_STATUE_IN(id = ImportedObjects.number(31626), landing = tile(1936, 9009)),
+    MYTHIC_STATUE_LADDER(id = ImportedObjects.number(32205), landing = tile(2457, 2849), animation = 828, delay = 1),
+    WRATH_ISLAND_CAVE_IN(id = ImportedObjects.number(31606), landing = tile(1939, 8968)),
+    WRATH_ISLAND_CAVE_OUT(id = ImportedObjects.number(31807), landing = tile(2445, 2821)),
+
     // Crandor, the hole down into Elvarg's lair and the rope back up (Dragon Slayer).
     CRANDOR_DOWN(id = 2609, landing = tile(2833, 9658)),
     CRANDOR_UP(id = 2610, landing = tile(2833, 3254)),

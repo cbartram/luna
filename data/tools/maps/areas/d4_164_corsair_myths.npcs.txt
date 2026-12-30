@@ -1,0 +1,5 @@
+# The ogresses of the Corsair Cove Dungeon (#164). They fight with the animations of the ogre. The dragons and spiders
+# are 377 NPCs, and the baby green dragon comes with the Brimhaven Dungeon.
+7989 359 360 361  # Ogress Warrior
+7990 359 360 361  # Ogress Warrior
+7991 359 360 361  # Ogress Shaman

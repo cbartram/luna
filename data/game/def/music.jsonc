@@ -10,7 +10,7 @@
  * unlock = [musicmulti word 1..14, bit 0..31]; omitted means freely available.
  */
 [
-  {"id": 363, "name": "7th Realm", "button": 11941, "regions": [[10643, -1], [10644, -1], [10645, -1]], "unlock": [9, 29]},
+  {"id": 363, "name": "7th Realm", "button": 11941, "regions": [[10643, -1], [10644, -1], [10645, -1], [7564, -1], [7565, -1], [7820, -1], [7821, -1]], "unlock": [9, 29]},
   {"id": 177, "name": "Adventure", "button": 4287, "regions": [[12854, -1]], "unlock": [1, 0]},
   {"id": 50, "name": "Al Kharid", "button": 4288, "regions": [[13105, -1], [13361, -1]], "unlock": [1, 1]},
   {"id": 102, "name": "Alone", "button": 4289, "regions": [[12086, -1], [10390, -1]], "unlock": [1, 2]},
@@ -150,7 +150,7 @@
   {"id": 520, "name": "Grip of the Talon", "button": 15350, "regions": [], "unlock": [12, 12]},
   {"id": 466, "name": "Ground Scape", "button": 13972, "regions": []},
   {"id": 246, "name": "Grotto", "button": 8138, "regions": [[13720, -1]], "unlock": [7, 6]},
-  {"id": 128, "name": "Grumpy", "button": 675, "regions": [[10286, -1]], "unlock": [6, 17]},
+  {"id": 128, "name": "Grumpy", "button": 675, "regions": [[10286, -1], [8076, -1], [8332, -1]], "unlock": [6, 17]},
   {"id": 76, "name": "Harmony", "button": 4344, "regions": [[12850, -1], [7507, -1]], "unlock": [2, 26]},
   {"id": 46, "name": "Harmony 2", "button": 6843, "regions": [], "unlock": [6, 7]},
   {"id": 277, "name": "Haunted Mine", "button": 11481, "regions": [[11077, -1]], "unlock": [7, 30]},

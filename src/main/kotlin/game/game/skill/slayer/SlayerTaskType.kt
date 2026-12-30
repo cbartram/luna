@@ -191,7 +191,7 @@ enum class SlayerTaskType(val level: Int = 1,
                      "is and act accordingly."),
     OGRE(plural = "ogres",
          npcs = setOf(114, 115, 374, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056,
-                      2057, 2801, 3587),
+                      2057, 2801, 3587, ImportedNpcs.npc(7989), ImportedNpcs.npc(7990), ImportedNpcs.npc(7991)), // Ogresses
          difficulty = { combatLevel >= 40 },
          tip = "Ogres are brutal creatures, favouring large blunt\n" +
                "maces and clubs, they often attack without warning."),

@@ -1,0 +1,18 @@
+[
+  {"id": 2309, "amount": 1, "position": {"x": 2037, "y": 8980, "z": 0}},
+  {"id": 2309, "amount": 1, "position": {"x": 2023, "y": 8994, "z": 0}},
+  {"id": 2309, "amount": 1, "position": {"x": 2032, "y": 9002, "z": 0}},
+  {"id": 2309, "amount": 1, "position": {"x": 2033, "y": 8978, "z": 0}},
+  {"id": 317, "amount": 1, "position": {"x": 2033, "y": 8983, "z": 0}},
+  {"id": 7954, "amount": 1, "position": {"x": 2034, "y": 8984, "z": 0}},
+  {"id": 954, "amount": 1, "position": {"x": 2023, "y": 8985, "z": 0}},
+  {"id": 954, "amount": 1, "position": {"x": 1999, "y": 8995, "z": 0}},
+  {"id": 954, "amount": 1, "position": {"x": 2038, "y": 8981, "z": 0}},
+  {"id": 952, "amount": 1, "position": {"x": 2031, "y": 8984, "z": 0}},
+  {"id": 243, "amount": 1, "position": {"x": 1922, "y": 8967, "z": 0}},
+  {"id": 243, "amount": 1, "position": {"x": 1923, "y": 8970, "z": 0}},
+  {"id": 243, "amount": 1, "position": {"x": 1927, "y": 8990, "z": 0}},
+  {"id": 243, "amount": 1, "position": {"x": 1925, "y": 8984, "z": 0}},
+  {"id": 243, "amount": 1, "position": {"x": 1932, "y": 8965, "z": 0}},
+  {"id": 243, "amount": 1, "position": {"x": 1928, "y": 8964, "z": 0}}
+]
