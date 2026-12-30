@@ -20,8 +20,10 @@ import game.content.dorgeshKaan.DorgeshKaan
 import game.content.godWars.GodWarsDungeon
 import game.content.mosLeHarmless.MosLeHarmlessCave
 import game.content.revenantCaves.RevenantCaves
+import game.content.wildernessGodWars.WildernessGodWars
 import game.obj.entrances.ScurriusLair
 import io.luna.game.model.Position
+import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.`object`.GameObject
 
@@ -93,6 +95,11 @@ internal object AreaPassageSpec {
     }
 
     /**
+     * What the jutting wall of the Wilderness God Wars Dungeon asks of a bot.
+     */
+    private val juttingWall = Requirements(skills = mapOf(Skill.AGILITY to WildernessGodWars.AGILITY_LEVEL))
+
+    /**
      * Every way through, in both directions where there is a way back.
      */
     val ALL: List<Passage> by lazy {
@@ -131,6 +138,10 @@ internal object AreaPassageSpec {
             Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,
                     requirements = Requirements(coins = ResourceAreaGate.FEE)),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE),
+            Passage(setOf(WildernessGodWars.juttingWall()), WildernessGodWars.WALL_NORTH, WildernessGodWars.WALL_SOUTH,
+                    requirements = juttingWall),
+            Passage(setOf(WildernessGodWars.juttingWall()), WildernessGodWars.WALL_SOUTH, WildernessGodWars.WALL_NORTH,
+                    requirements = juttingWall),
             Passage(setOf(6919, 6920), DorgeshKaan.mine, DorgeshKaan.city),
             Passage(setOf(ImportedObjects.number(22945)), DorgeshKaan.city, DorgeshKaan.mine),
             Passage(setOf(ImportedObjects.number(22666)), Position(2720, 5241, 3), DorgeshKaan.cavesBelowLadder)) + ditch +

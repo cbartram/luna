@@ -42,6 +42,24 @@ enum class Entrance(val id: Int,
                     val position: Position? = null,
                     val useFrom: List<Position> = emptyList()) {
 
+    // Wilderness God Wars Dungeon: the cave into the empty cavern, and the crevices out of it and down to the armies.
+    WILDERNESS_GOD_WARS_IN(id = ImportedObjects.number(26766), landing = tile(3065, 10159, 3)),
+    WILDERNESS_GOD_WARS_OUT(id = ImportedObjects.number(26767), landing = tile(3017, 3740),
+                            position = Position(3065, 10160, 3),
+                            useFrom = listOf(Position(3065, 10159, 3))),
+    WILDERNESS_GOD_WARS_SOUTH_DOWN(id = ImportedObjects.number(26767), landing = tile(3062, 10130),
+                                   position = Position(3066, 10142, 3),
+                                   useFrom = listOf(Position(3066, 10143, 3))),
+    WILDERNESS_GOD_WARS_NORTH_DOWN(id = ImportedObjects.number(26767), landing = tile(3034, 10158),
+                                   position = Position(3049, 10165, 3),
+                                   useFrom = listOf(Position(3050, 10165, 3))),
+    WILDERNESS_GOD_WARS_SOUTH_UP(id = ImportedObjects.number(26769), landing = tile(3066, 10143, 3),
+                                 position = Position(3062, 10131),
+                                 useFrom = listOf(Position(3062, 10130))),
+    WILDERNESS_GOD_WARS_NORTH_UP(id = ImportedObjects.number(26769), landing = tile(3050, 10165, 3),
+                                 position = Position(3035, 10158),
+                                 useFrom = listOf(Position(3034, 10158))),
+
     // Karamja Volcano.
     KARAMJA_VOLCANO_DOWN(id = 492, landing = shift(0, 6400), message = "You climb down through the pot hole.",
                          arriveDelay = true),

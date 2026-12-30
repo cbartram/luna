@@ -1,0 +1,80 @@
+[
+  // The Wilderness God Wars Dungeon (#157), at the positions of the Old School NPC list of mejrs/data_osrs.
+  {"old_school_id": 2210, "position": {"x": 3022, "y": 10122, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 2210, "position": {"x": 3027, "y": 10118, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 2211, "position": {"x": 3025, "y": 10124, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 2211, "position": {"x": 3028, "y": 10121, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 2212, "position": {"x": 3029, "y": 10127, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 2212, "position": {"x": 3040, "y": 10136, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 2213, "position": {"x": 3023, "y": 10127, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Knight of Saradomin
+  {"old_school_id": 2213, "position": {"x": 3031, "y": 10123, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Knight of Saradomin
+  {"old_school_id": 2214, "position": {"x": 3028, "y": 10130, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Knight of Saradomin
+  {"old_school_id": 2214, "position": {"x": 3032, "y": 10125, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Knight of Saradomin
+  {"old_school_id": 2233, "position": {"x": 3054, "y": 10136, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ogre
+  {"old_school_id": 2237, "position": {"x": 3040, "y": 10147, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ork
+  {"old_school_id": 2237, "position": {"x": 3054, "y": 10120, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ork
+  {"old_school_id": 2237, "position": {"x": 3057, "y": 10123, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ork
+  {"old_school_id": 2237, "position": {"x": 3060, "y": 10127, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ork
+  {"old_school_id": 2238, "position": {"x": 3049, "y": 10132, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ork
+  {"old_school_id": 2238, "position": {"x": 3050, "y": 10122, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ork
+  {"old_school_id": 2240, "position": {"x": 3043, "y": 10124, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ork
+  {"old_school_id": 2240, "position": {"x": 3045, "y": 10129, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Ork
+  {"old_school_id": 2242, "position": {"x": 3056, "y": 10128, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 2242, "position": {"x": 3058, "y": 10131, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 2243, "position": {"x": 3042, "y": 10134, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 2243, "position": {"x": 3054, "y": 10124, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 2244, "position": {"x": 3048, "y": 10123, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 2244, "position": {"x": 3051, "y": 10125, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 2248, "position": {"x": 3047, "y": 10126, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Goblin
+  {"old_school_id": 2249, "position": {"x": 3050, "y": 10129, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Goblin
+  {"old_school_id": 3134, "position": {"x": 3040, "y": 10142, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Imp
+  {"old_school_id": 3134, "position": {"x": 3046, "y": 10144, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Imp
+  {"old_school_id": 3134, "position": {"x": 3053, "y": 10141, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Imp
+  {"old_school_id": 3135, "position": {"x": 3045, "y": 10139, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Werewolf
+  {"old_school_id": 3136, "position": {"x": 3050, "y": 10139, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Werewolf
+  {"old_school_id": 3137, "position": {"x": 3036, "y": 10141, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Feral Vampyre
+  {"old_school_id": 3137, "position": {"x": 3037, "y": 10138, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Feral Vampyre
+  {"old_school_id": 3138, "position": {"x": 3030, "y": 10125, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"old_school_id": 3138, "position": {"x": 3032, "y": 10130, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"old_school_id": 3138, "position": {"x": 3036, "y": 10139, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"old_school_id": 3138, "position": {"x": 3041, "y": 10139, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"old_school_id": 3138, "position": {"x": 3048, "y": 10141, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"old_school_id": 3139, "position": {"x": 3039, "y": 10133, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Pyrefiend
+  {"old_school_id": 3139, "position": {"x": 3042, "y": 10131, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Pyrefiend
+  {"old_school_id": 3140, "position": {"x": 3038, "y": 10130, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Icefiend
+  {"old_school_id": 3140, "position": {"x": 3042, "y": 10128, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Icefiend
+  {"old_school_id": 3141, "position": {"x": 3052, "y": 10128, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Gorak
+  {"old_school_id": 3141, "position": {"x": 3054, "y": 10131, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Gorak
+  {"old_school_id": 3159, "position": {"x": 3022, "y": 10125, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 3159, "position": {"x": 3037, "y": 10144, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 3159, "position": {"x": 3039, "y": 10138, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 3159, "position": {"x": 3042, "y": 10145, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 3159, "position": {"x": 3053, "y": 10122, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 3160, "position": {"x": 3023, "y": 10157, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 3160, "position": {"x": 3024, "y": 10120, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 3160, "position": {"x": 3043, "y": 10136, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 3160, "position": {"x": 3045, "y": 10142, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 3160, "position": {"x": 3047, "y": 10138, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 3160, "position": {"x": 3058, "y": 10129, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 3161, "position": {"x": 3020, "y": 10159, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 3161, "position": {"x": 3027, "y": 10124, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 3161, "position": {"x": 3034, "y": 10144, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 3161, "position": {"x": 3037, "y": 10125, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 3161, "position": {"x": 3040, "y": 10152, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 3161, "position": {"x": 3043, "y": 10143, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 3166, "position": {"x": 3026, "y": 10156, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 3166, "position": {"x": 3037, "y": 10151, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual warrior
+  {"old_school_id": 3167, "position": {"x": 3022, "y": 10147, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 3167, "position": {"x": 3031, "y": 10148, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual ranger
+  {"old_school_id": 3168, "position": {"x": 3026, "y": 10142, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 3168, "position": {"x": 3032, "y": 10152, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Spiritual mage
+  {"old_school_id": 3169, "position": {"x": 3026, "y": 10163, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Aviansie
+  {"old_school_id": 3171, "position": {"x": 3025, "y": 10152, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Aviansie
+  {"old_school_id": 3175, "position": {"x": 3022, "y": 10162, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Aviansie
+  {"old_school_id": 3177, "position": {"x": 3027, "y": 10159, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Aviansie
+  {"old_school_id": 3179, "position": {"x": 3018, "y": 10155, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Aviansie
+  {"old_school_id": 3181, "position": {"x": 3031, "y": 10155, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Aviansie
+  {"old_school_id": 3182, "position": {"x": 3019, "y": 10149, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Aviansie
+  {"old_school_id": 3183, "position": {"x": 3026, "y": 10146, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Aviansie
+  {"old_school_id": 6621, "position": {"x": 3053, "y": 10165, "z": 3}} // Boulder
+]
