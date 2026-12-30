@@ -62,7 +62,7 @@ enum class Entrance(val id: Int,
     MYTHIC_STATUE_IN(id = ImportedObjects.number(31626), landing = tile(1936, 9009, 1)),
     MYTHIC_STATUE_LADDER(id = ImportedObjects.number(32205), landing = tile(2457, 2849), animation = 828, delay = 1),
     WRATH_ISLAND_CAVE_IN(id = ImportedObjects.number(31606), landing = tile(1939, 8968, 1)),
-    WRATH_ISLAND_CAVE_OUT(id = ImportedObjects.number(31807), landing = tile(2445, 2821)),
+    WRATH_ISLAND_CAVE_OUT(id = ImportedObjects.number(31807), landing = tile(2445, 2818)),
 
     // Crandor, the hole down into Elvarg's lair and the rope back up (Dragon Slayer).
     CRANDOR_DOWN(id = 2609, landing = tile(2833, 9658)),

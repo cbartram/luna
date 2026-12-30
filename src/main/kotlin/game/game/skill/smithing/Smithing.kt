@@ -23,7 +23,7 @@ object Smithing {
     /**
      * All anvil object IDs.
      */
-    val ANVIL_OBJECTS = setOf(2782, 2783, 4306, 6150) +
+    val ANVIL_OBJECTS = setOf(2782, 2783, 4306, 6150, ImportedObjects.number(2097)) + // Corsair Cove Dungeon
         ImportedObjects.named(setOf("Anvil"), "Smith").map { it.id() }
 
     /**
