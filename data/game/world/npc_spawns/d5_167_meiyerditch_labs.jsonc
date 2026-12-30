@@ -55,7 +55,7 @@
   {"old_school_id": 11175, "position": {"x": 3704, "y": 9837, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
   {"old_school_id": 11175, "position": {"x": 3705, "y": 9834, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
   {"old_school_id": 11175, "position": {"x": 3705, "y": 9840, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
-  {"old_school_id": 11176, "position": {"x": 3660, "y": 9841, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3659, "y": 9841, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3663, "y": 9835, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3664, "y": 9824, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3667, "y": 9817, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
@@ -69,12 +69,12 @@
   {"old_school_id": 11176, "position": {"x": 3686, "y": 9822, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3689, "y": 9817, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3691, "y": 9820, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
-  {"old_school_id": 11176, "position": {"x": 3692, "y": 9813, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3691, "y": 9813, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3695, "y": 9821, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3697, "y": 9814, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3700, "y": 9817, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3701, "y": 9820, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
-  {"old_school_id": 11176, "position": {"x": 3702, "y": 9812, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3702, "y": 9813, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3666, "y": 9858, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3669, "y": 9859, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
   {"old_school_id": 11176, "position": {"x": 3675, "y": 9859, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146

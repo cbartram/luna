@@ -19,8 +19,8 @@ object MeiyerditchLaboratoriesRoutes : AreaRoutes {
 
     override val tiles = mapOf(
         Position(3593, 3272) to listOf(Position(3596, 9682)),
-        Position(3643, 3306) to listOf(Position(3593, 9740), Position(3567, 9737), Position(3612, 9760),
-                                       Position(3560, 9800)),
+        Position(3643, 3306) to listOf(Position(3593, 9740), Position(3567, 9737), Position(3616, 9751),
+                                       Position(3560, 9809)),
         Position(3657, 3407) to listOf(Position(3668, 9820), Position(3698, 9840), Position(3697, 9817),
                                        Position(3678, 9853)))
 }

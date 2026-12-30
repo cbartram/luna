@@ -14,7 +14,8 @@ import io.luna.game.model.area.Area
  */
 object MeiyerditchLaboratories : Dungeon("Meiyerditch laboratories") {
 
-    override val areas = listOf(Area.of(3520, 9664, 3647, 9855), Area.of(3648, 9792, 3711, 9919))
+    override val areas = listOf(
+        Area.of(3584, 9664, 3647, 9727), Area.of(3520, 9728, 3647, 9855), Area.of(3648, 9792, 3711, 9871))
 
     override val waysIn = listOf(
         WayIn(Position(3593, 3273), Position(3593, 9674)),
@@ -35,5 +36,6 @@ object MeiyerditchLaboratories : Dungeon("Meiyerditch laboratories") {
         Shut(Position(3683, 9801), "the way to Araxxor, whose fight Luna lacks"),
         Shut(Position(3655, 9814), "the maze for which the aranea boots are needed, which Luna lacks"))
 
-    override val multiCombat = listOf(Area.of(3520, 9664, 3647, 9855), Area.of(3648, 9792, 3711, 9847))
+    override val multiCombat = listOf(
+        Area.of(3584, 9664, 3647, 9727), Area.of(3520, 9728, 3647, 9855), Area.of(3648, 9792, 3711, 9847))
 }

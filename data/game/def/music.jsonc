@@ -169,7 +169,7 @@
   {"id": 188, "name": "In the Manor", "button": 4348, "regions": [[10287, -1]], "unlock": [2, 30]},
   {"id": 469, "name": "In the Pits", "button": 2803, "regions": [[9808, -1]], "unlock": [11, 15]},
   {"id": 519, "name": "Incantation", "button": 15355, "regions": [], "unlock": [12, 11]},
-  {"id": 260, "name": "Insect Queen", "button": 1739, "regions": [[13204, -1], [13205, -1], [13460, -1], [13972, -1], [14745, -1], [14746, -1]], "unlock": [7, 20]},
+  {"id": 260, "name": "Insect Queen", "button": 1739, "regions": [[13204, -1], [13205, -1], [13460, -1], [13972, -1], [14745, -1]], "unlock": [7, 20]},
   {"id": 96, "name": "Inspiration", "button": 4349, "regions": [[12087, -1]], "unlock": [2, 31]},
   {"id": 412, "name": "Into the Abyss", "button": 13712, "regions": [[11851, -1], [12107, -1], [11850, -1], [12106, -1], [12108, -1], [12362, -1], [12363, -1]], "unlock": [10, 29]},
   {"id": 95, "name": "Intrepid", "button": 4350, "regions": [[9369, -1], [9370, -1]], "unlock": [3, 0]},
