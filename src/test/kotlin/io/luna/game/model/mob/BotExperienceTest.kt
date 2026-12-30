@@ -3,6 +3,7 @@ package io.luna.game.model.mob
 import api.bot.script.InventoryProductionFixtures
 import io.luna.Luna
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.bot.BotSettings
 import io.luna.game.model.mob.bot.brain.BotPkPreference
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeAll
@@ -21,7 +22,22 @@ class BotExperienceTest {
         @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initialize()
     }
 
-    private val bots = Luna.settings().bots().experienceMultiplier()
+    private val players = Luna.settings().game().experienceMultiplier()
+
+    /** Another rate than that of players, so that the two cannot be mistaken for each other. */
+    private val bots = players + 1.0
+
+    private fun withBotRate(work: () -> Unit) {
+        val rate = BotSettings::class.java.getDeclaredField("experienceMultiplier").apply { isAccessible = true }
+        val settings = Luna.settings().bots()
+        val shipped = rate.get(settings)
+        rate.set(settings, bots)
+        try {
+            work()
+        } finally {
+            rate.set(settings, shipped)
+        }
+    }
 
     private fun skill(mob: Mob, id: Int) = SkillSet(mob).also { it.isFiringEvents = false }.getSkill(id)
 
@@ -30,15 +46,13 @@ class BotExperienceTest {
         `when`(it.preferences.isSkiller).thenReturn(false)
     }
 
-    @Test fun botGetsTheRateOfBots() {
+    @Test fun botGetsTheRateOfBots() = withBotRate {
         val mining = skill(bot(), Skill.MINING)
         mining.addExperience(17.5)
         assertEquals(17.5 * bots, mining.experience)
     }
 
-    @Test fun playersAndDeveloperAccountsGetTheRateOfPlayers() {
-        val players = Luna.settings().game().experienceMultiplier()
-        assertNotEquals(players, bots, "The settings have to tell the two rates apart.")
+    @Test fun playersAndDeveloperAccountsGetTheRateOfPlayers() = withBotRate {
         for (mob in listOf(mock(Player::class.java), bot(serverBot = false))) {
             val mining = skill(mob, Skill.MINING)
             mining.addExperience(17.5)

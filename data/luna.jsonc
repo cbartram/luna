@@ -15,7 +15,7 @@
       "y": 3219
     },
     // Global multiplier applied to experience gained from skills and other XP sources.
-    "experience_multiplier": 5.0,
+    "experience_multiplier": 8.0,
     // How often monsters drop what sets them apart, such as the whip of the abyssal demon. The Drops page of the bot
     // dashboard shows which drops those are and how often they come now. "::droprate" changes this while the server runs.
     "unique_drops": {
