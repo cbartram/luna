@@ -1,0 +1,9 @@
+# The Chaos Temple south east of the Ferox Enclave, one of level 22, two of level 28 and two of level 34
+13489 5568 5567 5569  # Zombie pirate
+13490 5568 5567 5569  # Zombie pirate
+13491 5568 5567 5569  # Zombie pirate
+13492 5568 5567 5569  # Zombie pirate
+13493 5568 5567 5569  # Zombie pirate
+
+# The ruins in the west
+6618 3353 424 836  # Crazy archaeologist

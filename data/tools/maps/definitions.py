@@ -1125,6 +1125,8 @@ class Npcs:
 class Graphics:
     """Adds newer graphics behind the 377 ones: those on an NPC or a tile for a moment, and projectiles."""
 
+    MOST_COLOURS = 6
+
     def __init__(self, data, newer, animations, model):
         self.data, self.count = bytearray(data), u16(data, 0)
         self.newer = newer.files(2, 13)
@@ -1143,6 +1145,14 @@ class Graphics:
                 # The size, the turn and the light.
                 size = 2 if attribute < 7 else 1
                 kept += bytes([attribute]) + reader.take(size).to_bytes(size, "big")
+            elif attribute == 40:
+                # The client has an attribute for each old colour, from 40 on, and one for each new colour, from 50 on.
+                count = reader.take(1)
+                if count > Graphics.MOST_COLOURS:
+                    raise ValueError(f"{count} colours change, but the client has room for {Graphics.MOST_COLOURS}")
+                for index in range(count):
+                    for first in (40, 50):
+                        kept += bytes([first + index]) + reader.take(2).to_bytes(2, "big")
             else:
                 raise ValueError(f"unknown attribute {attribute}")
         return model, animation, bytes(kept)

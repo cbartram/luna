@@ -15,6 +15,7 @@ import engine.bot.gear.BotGearPurpose
 import engine.controllers.Controllers.inWilderness
 import game.bot.scripts.NpcDropGatheringScript
 import game.bot.scripts.combat.PkBotScript
+import game.bot.scripts.combat.npc.ZombiePirateTrips
 import game.bot.scripts.skills.HerbGatheringScript
 import game.bot.scripts.skills.MineBotScript
 import game.bot.scripts.skills.PickpocketBotScript
@@ -42,7 +43,7 @@ internal object WildernessProfitCoverage {
      */
     private enum class Route(val zone: SubZone, val fullTarget: Int, val level: Int) {
         EDGEVILLE_HERBS(SubZone.EDGEVILLE_DUNGEON_CHAOS_DRUIDS, 10, 25),
-        LOWER_TEMPLE(SubZone.LVL_12_WILDERNESS_CHAOS_TEMPLE, 12, 35),
+        ZOMBIE_PIRATES(SubZone.LVL_12_WILDERNESS_CHAOS_TEMPLE, 12, ZombiePirateTrips.READINESS),
         DEEP_TEMPLE(SubZone.LVL_40_WILDERNESS_CHAOS_TEMPLE, 4, 55),
         WINE(SubZone.LVL_12_WILDERNESS_CHAOS_TEMPLE, 6, TelekineticGrabAction.LEVEL),
         ROGUE_CAMP(SubZone.WILDERNESS_ROGUE_CAMP, 4, ROGUE.level),
@@ -54,6 +55,7 @@ internal object WildernessProfitCoverage {
             WINE -> script is TelegrabBotScript && script.profit && script.itemId == TelegrabBotScript.WINE
             ROGUE_CAMP -> script is PickpocketBotScript && script.sellOnCompletion && ROGUE in script.npcs
             RUNITE -> script is MineBotScript && script.profitMining && Ore.RUNE in script.ores
+            ZOMBIE_PIRATES -> ZombiePirateTrips.isTrip(script)
             else -> script is HerbGatheringScript
         }
 
@@ -81,6 +83,7 @@ internal object WildernessProfitCoverage {
             } else null
             RUNITE -> MiningScriptFactory.profitCandidate(bot, bot.mining.level, mine = zone)
                 ?.start(mutableListOf(), duration) as? MineBotScript
+            ZOMBIE_PIRATES -> ZombiePirateTrips.candidate(bot, duration)
             else -> HerbGatheringScript.profitCandidate(bot, duration, zone)
         }
     }

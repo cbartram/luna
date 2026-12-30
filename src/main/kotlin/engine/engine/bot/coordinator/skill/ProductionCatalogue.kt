@@ -46,6 +46,7 @@ import game.skill.runecrafting.enterAltar.Altar
 import game.skill.runecrafting.equipTiara.Tiara
 import game.skill.smithing.BarType
 import game.item.degradable.jewellery.RingOfForging
+import game.skill.fletching.bolts.FeatheredBolt
 import game.skill.smithing.Smithing
 import game.skill.smithing.smithBar.SmithingTable
 import io.luna.game.model.item.Item
@@ -262,7 +263,8 @@ internal object ProductionCatalogue {
                     { bot, duration -> GrindIngredientBotScript(bot, ingredient, duration) }))
             }
 
-            SmithingTable.entries.flatMap { it.items }.distinctBy { it.item.id }.forEach { item ->
+            SmithingTable.entries.flatMap { it.items }.distinctBy { it.item.id }
+                .filter { it.item.id !in FeatheredBolt.UNFINISHED }.forEach { item ->
                 val bars = SmithingTable.ID_TO_TABLE.getValue(item.item.id).bars
                 add(fixed(recipe("smith:${item.item.id}", SKILL_SMITHING, item.level,
                     listOf(Item(item.barType.id, bars)), item.item.id, item.barType.xp * bars,

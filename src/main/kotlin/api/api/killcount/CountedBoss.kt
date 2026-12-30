@@ -22,6 +22,7 @@ enum class CountedBoss(val key: String,
                        val counter: String = "kill") {
     BARROWS("barrows_chests", "Barrows", emptySet(), counter = "chest"),
     CHAOS_ELEMENTAL("chaos_elemental", "Chaos Elemental", setOf(3200)),
+    CRAZY_ARCHAEOLOGIST("crazy_archaeologist", "Crazy archaeologist", setOf(ImportedNpcs.npc(6618))),
     DAGANNOTH_PRIME("dagannoth_prime", "Dagannoth Prime", setOf(2882)),
     DAGANNOTH_REX("dagannoth_rex", "Dagannoth Rex", setOf(2883)),
     DAGANNOTH_SUPREME("dagannoth_supreme", "Dagannoth Supreme", setOf(2881)),

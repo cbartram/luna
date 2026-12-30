@@ -2013,5 +2013,16 @@
   {"id": 8016, "limit": 13000}, // Hair
   {"id": 8018, "limit": 70}, // Neitiznot shield
   {"id": 8020, "limit": 11000}, // Split log
-  {"id": 8022, "limit": 11000} // Arctic pine logs
+  {"id": 8022, "limit": 11000}, // Arctic pine logs
+  {"id": 8024, "limit": 70}, // Rune crossbow
+  {"id": 8026, "limit": 7000}, // Iron bolts
+  {"id": 8027, "limit": 7000}, // Steel bolts
+  {"id": 8028, "limit": 7000}, // Mithril bolts
+  {"id": 8029, "limit": 7000}, // Adamant bolts
+  {"id": 8030, "limit": 7000}, // Runite bolts
+  {"id": 8031, "limit": 7000}, // Iron bolts (unf)
+  {"id": 8032, "limit": 7000}, // Steel bolts (unf)
+  {"id": 8033, "limit": 7000}, // Mithril bolts (unf)
+  {"id": 8034, "limit": 7000}, // Adamant bolts(unf)
+  {"id": 8035, "limit": 7000} // Runite bolts (unf)
 ]

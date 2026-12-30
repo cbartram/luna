@@ -94,6 +94,31 @@ public enum AmmoType {
     PEARL_BOLTS,
 
     /**
+     * Iron bolts.
+     */
+    IRON_BOLTS,
+
+    /**
+     * Steel bolts.
+     */
+    STEEL_BOLTS,
+
+    /**
+     * Mithril bolts.
+     */
+    MITHRIL_BOLTS,
+
+    /**
+     * Adamant bolts.
+     */
+    ADAMANT_BOLTS,
+
+    /**
+     * Runite bolts.
+     */
+    RUNITE_BOLTS,
+
+    /**
      * Bolt racks.
      */
     BOLT_RACK,

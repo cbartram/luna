@@ -1,0 +1,138 @@
+/*
+  The zombie pirates of the Wilderness Chaos Temple and the Crazy archaeologist, with the levels, bonuses, maximum hits
+  and attack speeds of the Old School RuneScape wiki. The wiki has no respawn time for the pirates, so they take that of
+  the zombies in the Stronghold of Security, whose animations and sounds they share.
+ */
+[
+  {
+    "old_school_id": 13489, // Zombie pirate, level 22
+    "movement": {"max_range": 8, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 35,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 30,
+    "maximum_hit": 2,
+    "attack_speed": 5,
+    "attack_animation": 5568,
+    "defence_animation": 5567,
+    "death_animation": 5569,
+    "defend_sound": 146,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [20, 10, 20, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  },
+  {
+    "old_school_id": 13490, // Zombie pirate, level 28
+    "movement": {"max_range": 8, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 35,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 35,
+    "maximum_hit": 2,
+    "attack_speed": 5,
+    "attack_animation": 5568,
+    "defence_animation": 5567,
+    "death_animation": 5569,
+    "defend_sound": 146,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [30, 15, 20, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  },
+  {
+    "old_school_id": 13491, // Zombie pirate, level 28
+    "movement": {"max_range": 8, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 35,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 35,
+    "maximum_hit": 2,
+    "attack_speed": 5,
+    "attack_animation": 5568,
+    "defence_animation": 5567,
+    "death_animation": 5569,
+    "defend_sound": 146,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [30, 15, 20, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  },
+  {
+    "old_school_id": 13492, // Zombie pirate, level 34
+    "movement": {"max_range": 8, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 35,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 40,
+    "maximum_hit": 3,
+    "attack_speed": 5,
+    "attack_animation": 5568,
+    "defence_animation": 5567,
+    "death_animation": 5569,
+    "defend_sound": 146,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 20, 20, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  },
+  {
+    "old_school_id": 13493, // Zombie pirate, level 34
+    "movement": {"max_range": 8, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 35,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 40,
+    "maximum_hit": 3,
+    "attack_speed": 5,
+    "attack_animation": 5568,
+    "defence_animation": 5567,
+    "death_animation": 5569,
+    "defend_sound": 146,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 20, 20, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  },
+  {
+    "old_school_id": 6618, // Crazy archaeologist, level 204
+    "movement": {"max_range": 10, "attack_range": 7, "retreat_hitpoints": -1},
+    "respawn_ticks": 15,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10, "hunt_range": 7},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 225,
+    "maximum_hit": 14,
+    "attack_speed": 3,
+    "attack_animation": 3353,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "defend_sound": 72,
+    "death_sound": 70,
+    "attack_bonus": 250,
+    "magic_bonus": 0,
+    "ranged_bonus": 75,
+    "skills": [160, 90, 240, 180, 1],
+    "bonuses": [5, 5, 30, 250, 250, 25]
+  }
+]

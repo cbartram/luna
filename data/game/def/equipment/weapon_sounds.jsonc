@@ -328,7 +328,8 @@
   {
     "ids": [
       767,
-      837
+      837,
+      8024
     ],
     "sounds": {
       "RANGED_ATTACK": "CROSSBOW"
