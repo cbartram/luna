@@ -1,5 +1,7 @@
 package engine.dungeon.entries
 
+import engine.dungeon.Allowed
+import engine.dungeon.Check
 import engine.dungeon.Dungeon
 import engine.dungeon.WayIn
 import io.luna.game.model.Position
@@ -24,4 +26,7 @@ object KaramjaVolcano : Dungeon("Karamja volcano") {
         Position(2856, 9569),
         Position(2833, 9657),
         Position(2863, 9571))
+
+    override val allowed = listOf(
+        Allowed(Check.ITEM, Position(2842, 9552), "a 377 item spawn in the rock of the volcano square, which is unchanged"))
 }

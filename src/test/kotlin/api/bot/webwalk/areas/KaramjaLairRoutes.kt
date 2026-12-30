@@ -16,6 +16,7 @@ object KaramjaLairRoutes : AreaRoutes {
                                  Position(2833, 3256) to Position(2833, 9656),
                                  Position(2833, 9656) to Position(2833, 3256))
 
-    override val tiles = mapOf(Position(2856, 3167) to listOf(Position(2850, 9636), Position(2836, 9590),
-                                                              Position(2834, 9656)))
+    // The secret wall between the volcano and the lair is not walked by the route graph, so each side has its start.
+    override val tiles = mapOf(Position(2856, 3167) to listOf(Position(2836, 9595)),
+                               Position(2833, 3256) to listOf(Position(2850, 9636), Position(2834, 9656)))
 }
