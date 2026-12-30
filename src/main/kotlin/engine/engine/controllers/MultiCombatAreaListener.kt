@@ -126,6 +126,9 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(2304, 3840, 2431, 3903, 0),
         Area.of(2368, 10240, 2431, 10303, 1),
 
+        // Wilderness Slayer Cave
+        Area.of(3328, 10048, 3455, 10175, 0),
+
         // Falador Mole Lair
         Area.of(1732, 5144, 1787, 5239, 0),
 

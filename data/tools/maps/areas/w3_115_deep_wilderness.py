@@ -36,7 +36,6 @@ OPTIONS = {
 }
 
 SCENERY = {
-    40388, 40390,  # Stairs down to closed caves, which the stair plugin would try to climb with an option
     53224,  # Agility dispenser
     28938, 28952,  # STASH units of treasure trails
 }

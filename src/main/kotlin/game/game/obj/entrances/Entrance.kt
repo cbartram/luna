@@ -73,6 +73,12 @@ enum class Entrance(val id: Int,
     KALPHITE_CAVE_IN(id = ImportedObjects.number(30180), landing = tile(3305, 9497)),
     KALPHITE_CAVE_OUT(id = ImportedObjects.number(26712), landing = tile(3321, 3122)),
 
+    // The Wilderness Slayer Cave: the stairs of its two entrances, and the openings back up.
+    WILDERNESS_SLAYER_CAVE_SOUTH_IN(id = ImportedObjects.number(40388), landing = tile(3385, 10052), delay = 1),
+    WILDERNESS_SLAYER_CAVE_SOUTH_OUT(id = ImportedObjects.number(40389), landing = tile(3259, 3663), delay = 1),
+    WILDERNESS_SLAYER_CAVE_NORTH_IN(id = ImportedObjects.number(40390), landing = tile(3406, 10145), delay = 1),
+    WILDERNESS_SLAYER_CAVE_NORTH_OUT(id = ImportedObjects.number(40391), landing = tile(3293, 3749), delay = 1),
+
     // Lumbridge Swamp Caves: the rope back up, and the tunnels to the Tears of Guthix cave.
     LUMBRIDGE_SWAMP_CAVES_UP(id = 5946, landing = shift(0, -6400), delay = 1, animation = 828),
     TEARS_OF_GUTHIX_TUNNEL_IN(id = 6659, landing = tile(3219, 9532, 2), delay = 1),
