@@ -82,7 +82,6 @@ object AbyssalDemons {
             val tile = anchor.translate(1, direction)
             tile.takeIf {
                 it != mover.position &&
-                    collision.traversable(it, mover.type, Direction.NONE, mover.size(), false) &&
                     collision.traversable(anchor, mover.type, direction, mover.size(), false)
             }
         } ?: return

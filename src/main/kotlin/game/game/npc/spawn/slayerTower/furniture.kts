@@ -27,12 +27,12 @@ object1(WARDROBE) {
 }
 
 for (id in OPEN_WARDROBES) {
-    object1(id) { plr.sendMessage("You search the wardrobe but find nothing.") }
-    object2(id) { Entrances.replace(gameObject, WARDROBE, SWAP_TICKS) }
+    object2(id) { plr.sendMessage("You search the wardrobe but find nothing.") }
+    object3(id) { Entrances.replace(gameObject, WARDROBE, SWAP_TICKS) }
 }
 
 // The chests of the basement
 object1(ImportedObjects.number(30185)) { plr.sendMessage("You search the chest but find nothing.") }
 
 // The coffin of the basement
-object1(3577) { plr.sendMessage("The lid of the coffin will not move.") }
+object1(ImportedObjects.number(3577)) { plr.sendMessage("The lid of the coffin will not move.") }
