@@ -503,7 +503,11 @@ enum class Entrance(val id: Int,
     ANCIENT_CAVERN_LOG(id = ImportedObjects.number(25216), landing = tile(2531, 3446),
                        message = "You ride the log down the underground river...", delay = 2),
     ANCIENT_CAVERN_STEPS_UP(id = ImportedObjects.number(32212), landing = tile(1744, 5321, 1)),
-    ANCIENT_CAVERN_STEPS_DOWN(id = ImportedObjects.number(32211), landing = tile(1746, 5322));
+    ANCIENT_CAVERN_STEPS_DOWN(id = ImportedObjects.number(32211), landing = tile(1746, 5322)),
+
+    // The Ruins of Camdozaal below Ice Mountain.
+    CAMDOZAAL_IN(id = ImportedObjects.number(41439), landing = tile(2952, 5762)),
+    CAMDOZAAL_OUT(id = ImportedObjects.number(41446), landing = tile(2998, 3494));
 
     companion object {
 

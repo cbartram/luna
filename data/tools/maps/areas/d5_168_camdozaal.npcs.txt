@@ -1,0 +1,16 @@
+# The Ruins of Camdozaal (#168): the spiders, frogs, ghosts and the keeper of the forge, then each golem as a heap of
+# rubble and awake, with its attack, block, death and the rising from the rubble.
+10652  # Spider
+10700  # Frog
+10702 shape=0  # Ramarno
+10704 shape=1  # Ghost
+10705 shape=1  # Ghost
+10706 shape=1  # Ghost
+10690  # Rubble
+10689 8942 8941 8943 8944  # Chaos Golem
+10692  # Rubble
+10691 8942 8941 8943 8944  # Body Golem
+10694  # Rubble
+10693 8942 8941 8943 8944  # Mind Golem
+10696  # Rubble
+10695 8942 8941 8943 8944  # Flawed Golem
