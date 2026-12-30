@@ -267,7 +267,7 @@ object WebWalkLiveGenerator {
                 obj.id == WildernessLever.KING_BLACK_DRAGON_LAIR.id -> lever(obj, WildernessLever.KING_BLACK_DRAGON_LAIR, climbs, report)
                 obj.id in 12816..12817 && obj.position.y == 3244 && obj.position.x in 3484..3485 ->
                     nativeDoorPassage(obj, climbs)
-                obj.id in 4106..4107 && obj.position != Entrance.SHADE_CATACOMBS_OUT.position ->
+                obj.id in 4106..4109 && obj.position != Entrance.SHADE_CATACOMBS_OUT.position ->
                     nativeDoorPassage(obj, climbs)
                 obj.id == QuestDoors.CRANDOR_SECRET_WALL && obj.position == QuestDoors.crandorSecretWall ->
                     nativeDoorPassage(obj, climbs)

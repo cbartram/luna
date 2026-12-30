@@ -251,7 +251,7 @@ enum class Entrance(val id: Int,
     // Mort'ton, out of the Shade catacombs.
     SHADE_CATACOMBS_OUT(id = 4106, landing = tile(3485, 3322), delay = 1,
                         arrival = "You make your way back out of the Shade tombs.", arriveDelay = true,
-                        position = Position(3493, 9726)),
+                        position = Position(3493, 9726), useFrom = listOf(Position(3493, 9726))),
 
     // Fenkenstrain's experiment cave, the gate in the passage to the mausoleum (Creature of Fenkenstrain).
     FENKENSTRAIN_CAVE_GATE(id = 5170, landing = across(3510, 3511)),

@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from areas import (AREAS, BASE_AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS,  # noqa: E402
                    KEPT_NPC_OPTIONS, KEPT_OBJECT_OPTIONS, LEAVES, LEFT_OUT, LEFT_OUT_ITEM_OPTIONS, LEFT_OUT_KINDS,
                    LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS, OPEN_FORMS, OPTIONS, REPLACED, SCENERY, SCRIPTED, SIZES,
-                   SOLID, STAND_INS, STAYS_CLASSIC, WALLS_WITH_FLOOR, area_lists, jobs)
+                   SOLID, STAND_INS, STAYS_CLASSIC, TURNED, WALLS_WITH_FLOOR, area_lists, jobs)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
 from definitions import Animations, Floors, Graphics, Items, Npcs, Objects, add_collect  # noqa: E402
 from models import convert  # noqa: E402
@@ -249,6 +249,7 @@ def main():
             if chosen in SCRIPTED and scripted.setdefault(chosen, added) != added:
                 raise SystemExit(f"object {chosen} has two numbers")
             place = number, x, y, plane
+            rotation = (rotation + TURNED.get(number, 0)) & 3
             if place in REPLACED:
                 replacing.add(place)
                 if REPLACED[place] is None:

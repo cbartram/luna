@@ -241,9 +241,9 @@ object QuestDoors {
     }
 
     /**
-     * Opens an interior bronze shade door using the ordinary door crossing.
+     * Opens a shade door inside of the catacombs using the ordinary door crossing.
      */
-    fun crossBronzeShadeDoor(plr: Player, door: GameObject) {
+    fun crossShadeDoor(plr: Player, door: GameObject) {
         cross(plr, door, door.id)
     }
 

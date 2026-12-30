@@ -76,137 +76,52 @@ object ShadeRewards {
         }
     }
 
-    fun chest(player: Player, key: Int): List<Item> {
-        val ring = 2572 in player.equipment
-        if (key in bronzeKeys || key in steelKeys) return chest(key, ring)
-
-        val silver = key in silverKeys
-        val trim = (key - keys.first) % 5 + 1 + if (ring) 2 else 0
-        val random = Random.Default
-        val maximum = if (silver) 153 else 142
-        var roll = random.nextInt(maximum) + 1 - trim
-        val trail = when {
-            silver && roll in 80..81 -> TrailTier.HARD
-            !silver && roll in 70..73 -> TrailTier.MEDIUM
-            else -> null
+    /**
+     * The reward, the coins and the swamp paste of the chest that [key] opens for [player].
+     */
+    fun chest(player: Player, key: Int, random: Random = Random.Default): List<Item> {
+        require(key in keys)
+        val colour = (key - keys.first) % 5
+        val (table, coinRoll, paste) = when (key) {
+            in bronzeKeys -> Triple(ShadeChestTables.BRONZE, 400..600, 5..10)
+            in steelKeys -> Triple(ShadeChestTables.STEEL, 900..1100, 15..30)
+            in silverKeys -> Triple(ShadeChestTables.SILVER, 3600..7000, 25..40)
+            else -> Triple(ShadeChestTables.BLACK, 1500..2000, 25..40)
         }
-        val clue = trail?.let { tier ->
-            val template = TrailClues.all.first { it.tier == tier }
-            TreasureTrails.nativeDrop(player, -1, Item(template.id))
-        }
-        if (trail != null && clue == null) roll = random.nextInt(if (silver) 80 else 64) + 1 - trim
-        val treasure = clue ?: if (silver) silverTreasure(roll, random) else blackTreasure(roll, random)
-        val value = if (silver) random.nextInt(3600, 7001) else random.nextInt(1500, 2001)
-        val coins = (value - itemDef(treasure.id).value * treasure.amount) / 3
+        val treasure = roll(table, colour, random) { clue(player, it) }
+        val coins = (coinRoll.random(random) - itemDef(treasure.id).value * treasure.amount) / 3
         return buildList {
             add(treasure)
             if (coins > 0) add(Item(COINS, coins))
-            add(Item(SWAMP_PASTE, random.nextInt(25, 41)))
+            add(Item(SWAMP_PASTE, paste.random(random)))
         }
     }
 
-    private fun blackTreasure(roll: Int, random: Random): Item {
-        val id = when {
-            roll < 7 -> FINE_CLOTH
-            roll < 8 -> 1387
-            roll < 9 -> 1385
-            roll < 10 -> 1383
-            roll < 11 -> 1381
-            roll < 13 -> 1145
-            roll < 15 -> 1109
-            roll < 17 -> 1071
-            roll < 19 -> 1197
-            roll < 23 -> 1077
-            roll < 29 -> 1181
-            roll < 34 -> 1107
-            roll < 40 -> 1159
-            roll < 46 -> 1195
-            roll < 48 -> 1313
-            roll < 50 -> 1287
-            roll < 52 -> 1331
-            roll < 54 -> 1369
-            roll < 56 -> 1343
-            roll < 58 -> 1315
-            roll < 64 -> 1428
-            roll < 75 -> 3678
-            roll < 77 -> 1727
-            roll < 79 -> 1165
-            roll < 86 -> 1179
-            roll < 88 -> 1329
-            roll < 91 -> 1367
-            roll < 101 -> 1357
-            roll < 107 -> 1299
-            roll < 114 -> 1641
-            roll < 120 -> 1083
-            roll < 126 -> return Item(if (random.nextInt(10) < 6) 561 else 560, random.nextInt(10, 30))
-            else -> return Item(if (random.nextInt(10) < 6) 1520 else 1516, 10)
-        }
-        return Item(id)
-    }
-
-    private fun silverTreasure(roll: Int, random: Random): Item {
-        val id = when {
-            roll < 18 -> FINE_CLOTH
-            roll < 19 -> 1113
-            roll < 20 -> 1303
-            roll < 22 -> 1333
-            roll < 25 -> 1289
-            roll < 28 -> 1147
-            roll < 30 -> 1123
-            roll < 40 -> 1161
-            roll < 49 -> 1391
-            roll < 52 -> 1091
-            roll < 55 -> 1073
-            roll < 58 -> 1317
-            roll < 61 -> 1199
-            roll < 63 -> 1121
-            roll < 66 -> 1111
-            roll < 69 -> 1371
-            roll < 72 -> 1345
-            roll < 76 -> 1125
-            roll < 78 -> 1183
-            roll < 80 -> 1731
-            roll < 86 -> 1643
-            roll < 93 -> 1161
-            roll < 97 -> 3678
-            roll < 100 -> 1301
-            roll < 115 -> return Item(if (random.nextInt(10) < 6) 560 else 565, random.nextInt(10, 30))
-            roll < 119 -> 1085
-            roll < 130 -> 1259
-            roll < 141 -> 1245
-            roll < 148 -> 1241
-            else -> return Item(if (random.nextInt(10) < 6) 1516 else 1514, random.nextInt(5, 15))
-        }
-        return Item(id)
-    }
-
-    fun chest(key: Int, ringOfWealth: Boolean, random: Random = Random.Default): List<Item> {
-        require(key in bronzeKeys || key in steelKeys)
-        val steel = key in steelKeys
-        val trim = if (steel) key - steelKeys.first + 1 else key - bronzeKeys.first + 1
-        val bonus = if (ringOfWealth) 2 else 0
-        val treasure = if (steel) {
-            when (random.nextInt(135) - trim - bonus) {
-                in Int.MIN_VALUE..0 -> Item(FINE_CLOTH)
-                in 1..9 -> Item(1601) // Diamond
-                in 10..29 -> Item(2361, 3) // Adamantite bars
-                in 30..55 -> Item(1159) // Mithril full helm
-                in 56..79 -> Item(1369) // Mithril battleaxe
-                in 80..105 -> Item(561, random.nextInt(10, 30)) // Nature runes
-                else -> Item(1520, random.nextInt(5, 15)) // Noted willow logs
+    /**
+     * One reward of [table] for a key of the colour [colour]. [clue] turns a clue entry into the scroll, or `null` if no
+     * scroll can be given, which rolls among the other rewards.
+     */
+    fun roll(table: List<ShadeChestTables.Loot>, colour: Int, random: Random, clue: (Int) -> Item?): Item {
+        var choices = table
+        while (true) {
+            var roll = random.nextInt(choices.sumOf { it.weights[colour] })
+            val loot = choices.first {
+                roll -= it.weights[colour]
+                roll < 0
             }
-        } else {
-            when (random.nextInt(102) - trim - bonus) {
-                in Int.MIN_VALUE..0 -> Item(1637) // Sapphire ring
-                in 1..10 -> Item(2359, 3) // Mithril bars
-                in 11..21 -> Item(2357, 3) // Gold bars
-                in 22..41 -> Item(562, random.nextInt(10, 30)) // Chaos runes
-                in 42..64 -> Item(1325) // Steel scimitar
-                in 65..82 -> Item(1729) // Amulet of defence
-                else -> Item(1353) // Steel axe
-            }
+            if (loot.id >= 0) return Item(loot.id, loot.amount.random(random))
+            clue(loot.id)?.let { return it }
+            choices = table.filter { it.id >= 0 }
         }
-        val paste = if (steel) random.nextInt(15, 31) else random.nextInt(5, 11)
-        return listOf(treasure, Item(SWAMP_PASTE, paste))
+    }
+
+    private fun clue(player: Player, id: Int): Item? {
+        val tier = when (id) {
+            ShadeChestTables.EASY_CLUE -> TrailTier.EASY
+            ShadeChestTables.MEDIUM_CLUE -> TrailTier.MEDIUM
+            else -> TrailTier.HARD
+        }
+        val template = TrailClues.all.first { it.tier == tier }
+        return TreasureTrails.nativeDrop(player, -1, Item(template.id))
     }
 }

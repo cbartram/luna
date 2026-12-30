@@ -183,6 +183,9 @@ that place is free (`add_collect` in `definitions.py`, which follows `Banking` o
   had a door or a machine that a script names, so that the script and its conditions keep working. The importer stops if
   that number is still used elsewhere on the map. `STAYS_CLASSIC` keeps the 377 object itself, for those that follow a
   varbit of Luna.
+* **Turned models.** An object with a 377 number keeps the 377 model and stands as the newer map turns it. Where the
+  newer model faces another way, `TURNED` adds quarter turns, or the object is used from the wrong side, as the chests of
+  the Shade catacombs were.
 * **Options** without a script are taken off: `SCENERY` lists objects that only stand there, and
   `LEFT_OUT_OBJECT_OPTIONS` single options. `LEFT_OUT_KINDS` leaves objects out altogether.
 * **Gates and barriers** that a script handles are in `SCRIPTED`. Scripts name them by their newer number, which
