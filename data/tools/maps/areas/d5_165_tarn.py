@@ -23,3 +23,9 @@ SCRIPTED = {
 
 # The floor and wall traps, which do nothing, and the passageways of the rooms that only Tarn's fight uses.
 SCENERY = {20583, 20584, 20634, 20636, 20588, 20590, 20594, 20596, 15770, 15772}
+
+# The unseen walls of the wall traps, which would close their corridors.
+LEFT_OUT = {
+    (3550, 3145, 4600, 0), (3550, 3147, 4556, 0), (3550, 3147, 4589, 1), (3550, 3149, 4596, 0), (3550, 3149, 4604, 1),
+    (3550, 3151, 4589, 1), (3550, 3154, 4604, 1), (3550, 3155, 4592, 1), (3550, 3156, 4596, 1)
+}
