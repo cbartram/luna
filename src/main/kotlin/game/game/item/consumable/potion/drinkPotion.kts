@@ -2,6 +2,7 @@ package game.item.consumable.potion
 
 import api.attr.Attr
 import api.predef.*
+import game.item.consumable.BlightedItems
 import game.player.Sound
 import game.player.item.consume.food.Food.Companion.karambwanBlocks
 import game.player.item.consume.potion.Potion
@@ -44,6 +45,10 @@ val consumeDelay = 3
  * @author lare96
  */
 fun drink(plr: Player, drinkItem: Item, potion: Potion, index: Int) {
+    if (!potion.worksFor(plr)) {
+        plr.sendMessage(BlightedItems.ELSEWHERE)
+        return
+    }
     plr.submitAction(object : ConsumeAction(plr, plr.lastDrink, consumeDelay) {
         override fun run(): Boolean = plr.karambwanBlocks() || super.run()
 

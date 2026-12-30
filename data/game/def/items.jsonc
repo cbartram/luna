@@ -23330,5 +23330,66 @@
   {
     "id": 8035, // Runite bolts (unf)
     "tradeable": true
+  },
+  {
+    "id": 8036, // Blighted manta ray
+    "weight": 0.4,
+    "tradeable": true
+  },
+  {
+    "id": 8038, // Blighted karambwan
+    "weight": 0.65,
+    "tradeable": true
+  },
+  {
+    "id": 8040, // Blighted anglerfish
+    "weight": 0.4,
+    "tradeable": true
+  },
+  {
+    "id": 8042, // Blighted super restore(4)
+    "weight": 0.035,
+    "tradeable": true
+  },
+  {
+    "id": 8044, // Blighted super restore(3)
+    "weight": 0.03,
+    "tradeable": true
+  },
+  {
+    "id": 8046, // Blighted super restore(2)
+    "weight": 0.025,
+    "tradeable": true
+  },
+  {
+    "id": 8048, // Blighted super restore(1)
+    "weight": 0.02,
+    "tradeable": true
+  },
+  {
+    "id": 8050, // Blighted ancient ice sack
+    "tradeable": true
+  },
+  {
+    "id": 8051, // Zombie pirate key
+    "tradeable": true
+  },
+  {
+    "id": 8052, // Adamant seeds
+    "tradeable": true
+  },
+  {
+    "id": 8053, // Teleport anchoring scroll
+    "weight": 0.015,
+    "tradeable": true
+  },
+  {
+    "id": 8055, // Fedora
+    "weight": 0.2,
+    "tradeable": true
+  },
+  {
+    "id": 8057, // Dragon arrow
+    "tradeable": true
   }
 ]

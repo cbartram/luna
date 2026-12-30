@@ -2024,5 +2024,18 @@
   {"id": 8032, "limit": 7000}, // Steel bolts (unf)
   {"id": 8033, "limit": 7000}, // Mithril bolts (unf)
   {"id": 8034, "limit": 7000}, // Adamant bolts(unf)
-  {"id": 8035, "limit": 7000} // Runite bolts (unf)
+  {"id": 8035, "limit": 7000}, // Runite bolts (unf)
+  {"id": 8036, "limit": 10000}, // Blighted manta ray
+  {"id": 8038, "limit": 10000}, // Blighted karambwan
+  {"id": 8040, "limit": 10000}, // Blighted anglerfish
+  {"id": 8042, "limit": 2000, "group": "Blighted super restore"}, // Blighted super restore(4)
+  {"id": 8044, "limit": 2000, "group": "Blighted super restore"}, // Blighted super restore(3)
+  {"id": 8046, "limit": 2000, "group": "Blighted super restore"}, // Blighted super restore(2)
+  {"id": 8048, "limit": 2000, "group": "Blighted super restore"}, // Blighted super restore(1)
+  {"id": 8050, "limit": 15000}, // Blighted ancient ice sack
+  {"id": 8051, "limit": 250}, // Zombie pirate key
+  {"id": 8052, "limit": 18000}, // Adamant seeds
+  {"id": 8053, "limit": 5}, // Teleport anchoring scroll
+  {"id": 8055, "limit": 4}, // Fedora
+  {"id": 8057, "limit": 11000} // Dragon arrow
 ]

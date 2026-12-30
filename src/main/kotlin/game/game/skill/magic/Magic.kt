@@ -3,6 +3,7 @@ package game.skill.magic
 import api.attr.Attr
 import api.predef.*
 import com.google.common.collect.HashMultiset
+import game.item.consumable.BlightedItems
 import game.player.Sound
 import game.skill.magic.teleportSpells.TeleportAction
 import game.skill.magic.teleportSpells.TeleportSequence
@@ -84,7 +85,7 @@ object Magic {
                           autocast: Boolean = false,
                           spellbook: Spellbook? = null): List<Item>? {
         if (spellbook != null && !hasSpellbook(plr, spellbook, !autocast)) return null
-        if (!plr.isBot && (Luna.settings().game().betaMode() || plr.rights >= PlayerRights.ADMINISTRATOR)) {
+        if (castsForFree(plr)) {
             return emptyList()
         }
         return when (val cost = spellCost(plr, level, requirements)) {
@@ -237,6 +238,7 @@ object Magic {
      * Checks whether [plr] meets the requirements needed to cast [spell].
      *
      * This is a convenience overload that uses the spell's configured level requirement and item requirement list.
+     * A Blighted ancient ice sack is used up before runes, where it works.
      *
      * @param plr The player attempting to cast the spell.
      * @param spell The spell definition being checked.
@@ -245,8 +247,19 @@ object Magic {
      */
     fun checkRequirements(plr: Player,
                           spell: CombatSpellDefinition,
-                          autocast: Boolean = false) =
-        checkRequirements(plr, spell.level, spell.required, autocast, spell.spellbook)
+                          autocast: Boolean = false): List<Item>? {
+        if (!castsForFree(plr) && BlightedItems.sackPaysFor(plr, spell)) {
+            return checkRequirements(plr, spell.level, BlightedItems.withoutRunes(spell.required), autocast,
+                spell.spellbook)?.plus(Item(BlightedItems.ICE_SACK))
+        }
+        return checkRequirements(plr, spell.level, spell.required, autocast, spell.spellbook)
+    }
+
+    /**
+     * Whether [plr] needs neither a level nor items to cast.
+     */
+    private fun castsForFree(plr: Player): Boolean =
+        !plr.isBot && (Luna.settings().game().betaMode() || plr.rights >= PlayerRights.ADMINISTRATOR)
 
     /**
      * Processes a teleport using the regular spellbook style.

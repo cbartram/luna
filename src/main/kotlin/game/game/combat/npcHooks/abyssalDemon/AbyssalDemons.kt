@@ -1,5 +1,6 @@
 package game.combat.npcHooks.abyssalDemon
 
+import game.combat.npcHooks.abyssalDemon.TeleportAnchoring.teleportAnchored
 import game.player.Sound
 import io.luna.game.model.Direction
 import io.luna.game.model.Position
@@ -60,7 +61,7 @@ object AbyssalDemons {
                 }
             }
             Teleport.PLAYER -> {
-                if (!player.isActionLocked) jump(npc, player, player, random)
+                if (!player.isActionLocked && !player.teleportAnchored) jump(npc, player, player, random)
             }
         }
     }

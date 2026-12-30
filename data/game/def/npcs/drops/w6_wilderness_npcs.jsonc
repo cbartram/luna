@@ -27,6 +27,14 @@
       {"id": 995, "quantity": "1000-8000", "noted": false, "rarity": 0.00952381, "table": 1}, // Coins
       {"id": 2, "quantity": "20-100", "noted": false, "rarity": 0.00952381, "table": 1}, // Cannonball
       {"id": 444, "quantity": "5-15", "noted": true, "rarity": 0.00952381, "table": 1}, // Gold ore
+      {"id": 8050, "quantity": "10-30", "noted": false, "rarity": 0.00952381, "table": 1}, // Blighted ancient ice sack
+      {"id": 8040, "quantity": "5-15", "noted": true, "rarity": 0.00952381, "table": 1}, // Blighted anglerfish
+      {"id": 8036, "quantity": "5-15", "noted": true, "rarity": 0.00952381, "table": 1}, // Blighted manta ray
+      {"id": 8038, "quantity": "5-15", "noted": true, "rarity": 0.00952381, "table": 1}, // Blighted karambwan
+      {"id": 8042, "quantity": "1-3", "noted": true, "rarity": 0.00952381, "table": 1}, // Blighted super restore(4)
+      {"id": 8051, "quantity": "1", "noted": false, "rarity": 0.01269841, "table": 1}, // Zombie pirate key
+      {"id": 8052, "quantity": "5-10", "noted": false, "rarity": 0.00634921, "table": 1}, // Adamant seeds
+      {"id": 8053, "quantity": "1", "noted": false, "rarity": 0.000015, "table": 3}, // Teleport anchoring scroll
       {"id": 6807, "quantity": "1", "noted": false, "rarity": 0.0002, "table": 2} // Champion scroll of the zombies
     ]
   },
@@ -55,6 +63,8 @@
       {"id": 1749, "quantity": "10", "noted": true, "rarity": 0.0390625, "table": 1}, // Red dragonhide
       {"id": 686, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Rusty sword
       {"id": 991, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Muddy key
+      {"id": 8057, "quantity": "75", "noted": false, "rarity": 0.0078125, "table": 1}, // Dragon arrow
+      {"id": 8055, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 4}, // Fedora
       {"id": 1623, "quantity": "4", "noted": true, "rarity": 0.0390625, "table": 2}, // Uncut sapphire
       {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 3} // Hard clue scroll
     ]

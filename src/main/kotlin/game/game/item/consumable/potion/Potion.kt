@@ -4,6 +4,7 @@ import api.predef.*
 import api.predef.ext.*
 import engine.combat.status.PotionStatusEffect
 import engine.combat.status.StatusEffectType
+import game.item.consumable.BlightedItems
 import io.luna.game.model.mob.Player
 import kotlin.time.Duration.Companion.minutes
 
@@ -212,6 +213,16 @@ enum class Potion(val fourDose: Int,
             plr.onRestorePotion(true)
         }
     },
+    BLIGHTED_SUPER_RESTORE(fourDose = 8042,
+                           threeDose = 8044,
+                           twoDose = 8046,
+                           oneDose = 8048) {
+        override fun effect(plr: Player) {
+            plr.onRestorePotion(true)
+        }
+
+        override fun worksFor(plr: Player) = BlightedItems.worksFor(plr)
+    },
     RESTORE_POTION(fourDose = 2430,
                    threeDose = 127,
                    twoDose = 129,
@@ -367,6 +378,11 @@ enum class Potion(val fourDose: Int,
      * All the doses as an immutable list.
      */
     val doses = listOf(oneDose, twoDose, threeDose, fourDose)
+
+    /**
+     * Whether [plr] may drink the potion where they are.
+     */
+    open fun worksFor(plr: Player): Boolean = true
 
     /**
      * Invoked when [plr] takes a sip of the underlying potion.

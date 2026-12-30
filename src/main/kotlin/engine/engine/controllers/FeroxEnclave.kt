@@ -60,5 +60,11 @@ object FeroxEnclave {
      */
     fun mayEnter(plr: Player): Boolean =
         !plr.status.isTeleBlocked() &&
-            plr.lastFight.let { it == null || it.durationTicks >= FIGHT_KEEPS_OUT_TICKS }
+            !foughtRecently(plr)
+
+    /**
+     * Whether [plr] fought another player so recently that they still count as in that fight.
+     */
+    fun foughtRecently(plr: Player): Boolean =
+        plr.lastFight.let { it != null && it.durationTicks < FIGHT_KEEPS_OUT_TICKS }
 }

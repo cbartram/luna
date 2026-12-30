@@ -109,3 +109,29 @@
 9379  # Mithril bolts (unf)
 9380  # Adamant bolts(unf)
 9381  # Runite bolts (unf)
+
+# Drops of the zombie pirates
+24589  # Blighted manta ray
+24590  # noted
+24595  # Blighted karambwan
+24596  # noted
+24592  # Blighted anglerfish
+24593  # noted
+24598  # Blighted super restore(4)
+24599  # noted
+24601  # Blighted super restore(3)
+24602  # noted
+24603  # Blighted super restore(2)
+24604  # noted
+24605  # Blighted super restore(1)
+24606  # noted
+24607  # Blighted ancient ice sack
+29449  # Zombie pirate key
+29458  # Adamant seeds
+29455  # Teleport anchoring scroll
+29456  # noted
+
+# Drops of the Crazy archaeologist
+11990  # Fedora
+11991  # noted
+11212  # Dragon arrow

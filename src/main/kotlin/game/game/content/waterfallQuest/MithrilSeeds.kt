@@ -15,7 +15,7 @@ import io.luna.game.model.`object`.ObjectDirection
 import io.luna.game.model.`object`.ObjectType
 
 /**
- * Grows temporary flowers from mithril seeds regardless of quest progress.
+ * Grows temporary flowers from mithril and adamant seeds regardless of quest progress.
  *
  * @author lare96
  */
@@ -23,7 +23,17 @@ object MithrilSeeds {
     private const val FIRST_FLOWER = 2980
     private const val FIRST_BOUQUET = 2460
     private const val LIFETIME = 500
-    private val directions = listOf(Direction.WEST, Direction.EAST, Direction.SOUTH, Direction.NORTH)
+
+    /**
+     * The seeds, which only differ in where the player steps after planting one.
+     *
+     * @property id The item identifier.
+     * @property directions The directions in the order in which they are tried.
+     */
+    enum class Seed(val id: Int, vararg val directions: Direction) {
+        MITHRIL(WaterfallQuest.MITHRIL_SEEDS, Direction.WEST, Direction.EAST, Direction.SOUTH, Direction.NORTH),
+        ADAMANT(8052, Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH)
+    }
 
     // LostCityRS/Content 377-wip, general_use/scripts/mithril_seeds.rs2
     internal fun flowerId(roll: Int): Int = when {
@@ -34,7 +44,7 @@ object MithrilSeeds {
         else -> 2988
     }
 
-    fun plant(player: Player, slot: Int) {
+    fun plant(player: Player, slot: Int, seed: Seed = Seed.MITHRIL) {
         val world = player.world
         val tile = player.position
         if (tile.z in 0..1 && tile.x in 2729..2746 && tile.y in 3460..3476) {
@@ -46,17 +56,17 @@ object MithrilSeeds {
             player.sendMessage("You can't plant your flowers here.")
             return
         }
-        if (!player.inventory.remove(slot, Item(WaterfallQuest.MITHRIL_SEEDS))) return
+        if (!player.inventory.remove(slot, Item(seed.id))) return
         val flowers = GameObject.createDynamic(player.context, flowerId(rand(1000)), tile, ObjectType.DEFAULT,
             ObjectDirection.WEST, ChunkUpdatableView.globalView())
         if (!world.addObject(flowers)) {
-            player.inventory.add(Item(WaterfallQuest.MITHRIL_SEEDS))
+            player.inventory.add(Item(seed.id))
             return
         }
         world.scheduleOnce(LIFETIME) { world.removeObject(flowers) }
-        player.sendMessage("You open the small mithril case.")
+        player.sendMessage("You open the small ${seed.name.lowercase()} case.")
         player.sendMessage("You drop a seed by your feet.")
-        if (!player.walking.isLocked) directions.firstOrNull { player.navigator.step(it, false) }
+        if (!player.walking.isLocked) seed.directions.firstOrNull { player.navigator.step(it, false) }
         player.actions.submit(object : LockedAction(player, false, 1) {
             override fun run(): Boolean {
                 player.face(tile)

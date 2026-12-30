@@ -9,6 +9,7 @@ import api.predef.*
 import api.predef.ext.*
 import engine.bot.event.canJoinEventMatch
 import game.content.castleWars.CastleWarsMatch.Team
+import game.item.consumable.BlightedItems
 import game.player.item.consume.potion.Potion
 import game.skill.magic.CombinationRune
 import game.skill.magic.Rune
@@ -36,7 +37,8 @@ class CastleWarsGame(val match: CastleWarsMatch<Player> = CastleWarsMatch()) {
             4462 to 954, 4463 to 4045, 4464 to 1265)
         private val allowedConsumables = Potion.entries.flatMap {
             listOf(it.fourDose, it.threeDose, it.twoDose, it.oneDose)
-        }.toSet() + Rune.entries.map { it.id } + CombinationRune.entries.map { it.id } + 4067
+        }.toSet() + Rune.entries.map { it.id } + CombinationRune.entries.map { it.id } + 4067 +
+            BlightedItems.ICE_SACK
         var Player.castleWarsTickets by Attr.int().persist("castle_wars_unclaimed_tickets")
 
         fun inWaitingRoom(pos: Position): Boolean = pos.z == 0 &&

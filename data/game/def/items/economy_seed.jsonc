@@ -10637,5 +10637,70 @@
     "id": 8035, // Runite bolts (unf)
     "initial_price": 280,
     "initial_popularity": 50
+  },
+  {
+    "id": 8036, // Blighted manta ray
+    "initial_price": 250,
+    "initial_popularity": 30
+  },
+  {
+    "id": 8038, // Blighted karambwan
+    "initial_price": 125,
+    "initial_popularity": 30
+  },
+  {
+    "id": 8040, // Blighted anglerfish
+    "initial_price": 300,
+    "initial_popularity": 30
+  },
+  {
+    "id": 8042, // Blighted super restore(4)
+    "initial_price": 250,
+    "initial_popularity": 30
+  },
+  {
+    "id": 8044, // Blighted super restore(3)
+    "initial_price": 190,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8046, // Blighted super restore(2)
+    "initial_price": 125,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8048, // Blighted super restore(1)
+    "initial_price": 65,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8050, // Blighted ancient ice sack
+    "initial_price": 600,
+    "initial_popularity": 30
+  },
+  {
+    "id": 8051, // Zombie pirate key
+    "initial_price": 3000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8052, // Adamant seeds
+    "initial_price": 200,
+    "initial_popularity": 5
+  },
+  {
+    "id": 8053, // Teleport anchoring scroll
+    "initial_price": 500000,
+    "initial_popularity": 1
+  },
+  {
+    "id": 8055, // Fedora
+    "initial_price": 50000,
+    "initial_popularity": 5
+  },
+  {
+    "id": 8057, // Dragon arrow
+    "initial_price": 800,
+    "initial_popularity": 20
   }
 ]
