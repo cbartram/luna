@@ -6,6 +6,7 @@ import api.attr.setValue
 import api.predef.*
 import engine.player.punishment.PunishmentHandler
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.Spellbook
 import io.luna.util.logging.LoggingSettings.FileOutputType
 import java.time.Instant
 
@@ -121,5 +122,23 @@ cmd("staff", RIGHTS_MOD) {
     plr.sendMessage("Staff online: ${staff.size}")
     for (next in staff) {
         plr.sendMessage("${next.username} (${next.rights.formattedName})")
+    }
+}
+
+/**
+ * Switches your spellbook: `::spellbook <standard|ancients|lunars>`. The Lunar spellbook is newer than this revision,
+ * so asking for it only says that.
+ */
+cmd("spellbook", RIGHTS_MOD) {
+    val name = args.filter { it.isNotBlank() }.joinToString(" ").lowercase()
+    val spellbook = StaffTools.spellbook(name)
+    when {
+        spellbook != null -> {
+            StaffTools.switchSpellbook(plr, spellbook)
+            plr.sendMessage("You switch to the ${if (spellbook == Spellbook.ANCIENT) "ancient" else "standard"} spellbook.")
+        }
+        name == "lunar" || name == "lunars" ->
+            plr.sendMessage("The Lunar spellbook does not exist in this version of the game.")
+        else -> plr.sendMessage("Usage: ::spellbook <standard|ancients|lunars>")
     }
 }

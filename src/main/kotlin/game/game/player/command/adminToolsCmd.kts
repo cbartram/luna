@@ -4,6 +4,7 @@ import api.predef.*
 import game.content.duelArena.DuelController
 import io.luna.game.model.WorldYell
 import io.luna.game.model.item.Item
+import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 import java.time.Instant
 
@@ -192,3 +193,25 @@ cmd("botcount", RIGHTS_ADMIN) {
 cmd("droprate", RIGHTS_ADMIN) {
     DropRateCommand.run(args.filter { it.isNotBlank() }).forEach { plr.sendMessage(it) }
 }
+
+/**
+ * Adds [kit] to the inventory of [plr], or says how much room it needs.
+ */
+fun giveKit(plr: Player, kit: PkKit) {
+    if (kit.give(plr)) {
+        plr.sendMessage("The kit has been added to your inventory.")
+    } else {
+        plr.sendMessage("You need ${kit.items.size} free inventory slots. Use ::empty to make room.")
+    }
+}
+
+/**
+ * Adds gear and supplies for ranged player killing to your inventory: `::rangegear`.
+ */
+cmd("rangegear", RIGHTS_ADMIN) { giveKit(plr, PkKit.RANGED) }
+
+/**
+ * Adds gear, runes and supplies for magic player killing to your inventory: `::magegear`. The runes are for Ice
+ * Barrage, so use `::spellbook ancients` with it.
+ */
+cmd("magegear", RIGHTS_ADMIN) { giveKit(plr, PkKit.MAGIC) }
