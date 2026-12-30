@@ -1,0 +1,76 @@
+// The hellhounds of the Witchaven Dungeon and the dark beasts below the Temple of Light that the larger caves hold,
+// at their tiles of the Old School wiki. Their fights and drops are those of the 377 data.
+[
+  // Hellhound (id 49) x6
+  {
+    "id": 49,
+    "position": { "x": 2734, "y": 9683, "z": 0 },
+    "wander": { "radius": 3, "frequency": "NORMAL" }
+  },
+  {
+    "id": 49,
+    "position": { "x": 2740, "y": 9688, "z": 0 },
+    "wander": { "radius": 3, "frequency": "NORMAL" }
+  },
+  {
+    "id": 49,
+    "position": { "x": 2740, "y": 9698, "z": 0 },
+    "wander": { "radius": 3, "frequency": "NORMAL" }
+  },
+  {
+    "id": 49,
+    "position": { "x": 2741, "y": 9678, "z": 0 },
+    "wander": { "radius": 3, "frequency": "NORMAL" }
+  },
+  {
+    "id": 49,
+    "position": { "x": 2744, "y": 9683, "z": 0 },
+    "wander": { "radius": 3, "frequency": "NORMAL" }
+  },
+  {
+    "id": 49,
+    "position": { "x": 2744, "y": 9691, "z": 0 },
+    "wander": { "radius": 3, "frequency": "NORMAL" }
+  },
+  // Dark beast (id 2783) x8
+  {
+    "id": 2783,
+    "position": { "x": 2020, "y": 4659, "z": 0 },
+    "wander": { "radius": 5, "frequency": "NORMAL" }
+  },
+  {
+    "id": 2783,
+    "position": { "x": 2021, "y": 4664, "z": 0 },
+    "wander": { "radius": 5, "frequency": "NORMAL" }
+  },
+  {
+    "id": 2783,
+    "position": { "x": 2023, "y": 4655, "z": 0 },
+    "wander": { "radius": 5, "frequency": "NORMAL" }
+  },
+  {
+    "id": 2783,
+    "position": { "x": 2024, "y": 4661, "z": 0 },
+    "wander": { "radius": 5, "frequency": "NORMAL" }
+  },
+  {
+    "id": 2783,
+    "position": { "x": 2028, "y": 4660, "z": 0 },
+    "wander": { "radius": 5, "frequency": "NORMAL" }
+  },
+  {
+    "id": 2783,
+    "position": { "x": 2029, "y": 4664, "z": 0 },
+    "wander": { "radius": 5, "frequency": "NORMAL" }
+  },
+  {
+    "id": 2783,
+    "position": { "x": 2032, "y": 4657, "z": 0 },
+    "wander": { "radius": 5, "frequency": "NORMAL" }
+  },
+  {
+    "id": 2783,
+    "position": { "x": 2033, "y": 4662, "z": 0 },
+    "wander": { "radius": 5, "frequency": "NORMAL" }
+  }
+]
