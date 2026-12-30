@@ -1,0 +1,55 @@
+# The armies of the God Wars Dungeon (#154), which the Wilderness God Wars Dungeon (#157) shares: the newer NPC and the
+# animations to attack, to block and to die.
+2209 811 424 836  # Saradomin priest
+2210 390 424 836  # Spiritual warrior
+2211 426 424 836  # Spiritual ranger
+2212 811 424 836  # Spiritual mage
+2213 407 410 836  # Knight of Saradomin
+2214 390 424 836  # Knight of Saradomin
+2233 359 360 361  # Ogre
+2234 2930 360 361  # Jogre
+2235 4652 4651 4653  # Cyclops
+2236 4652 4651 4653  # Cyclops
+2237 4320 4322 4321  # Ork
+2238 4320 4322 4321  # Ork
+2239 4320 4322 4321  # Ork
+2240 4320 4322 4321  # Ork
+2241 163 165 167  # Hobgoblin
+2242 4320 4322 4321  # Spiritual ranger
+2243 4320 4322 4321  # Spiritual warrior
+2244 4320 4322 4321  # Spiritual mage
+2245 6184 6183 6182  # Goblin
+2246 6184 6183 6182  # Goblin
+2247 6185 6183 6182  # Goblin
+2248 6188 6189 6190  # Goblin
+2249 6184 6183 6182  # Goblin
+3133 6581 6574 6576  # Hellhound
+3134 169 170 172  # Imp
+3135 6536 6538 6537  # Werewolf
+3136 6536 6538 6537  # Werewolf
+3137 390 424 836  # Feral Vampyre
+3138 1552 1550 1553  # Bloodveld
+3139 1582 1581 1580  # Pyrefiend
+3140 1582 1581 1580  # Icefiend
+3141 4300 4301 4302  # Gorak
+3159 390 424 836  # Spiritual warrior
+3160 426 424 836  # Spiritual ranger
+3161 1162 424 836  # Spiritual mage
+3166 6957 6958 6959  # Spiritual warrior
+3167 6955 6958 6959  # Spiritual ranger
+3168 6956 6958 6959  # Spiritual mage
+3169 6956 6958 6959  # Aviansie
+3170 6956 6958 6959  # Aviansie
+3171 6956 6958 6959  # Aviansie
+3172 6956 6958 6959  # Aviansie
+3173 6956 6958 6959  # Aviansie
+3174 6956 6958 6959  # Aviansie
+3175 6956 6958 6959  # Aviansie
+3176 6956 6958 6959  # Aviansie
+3177 6956 6958 6959  # Aviansie
+3178 6956 6958 6959  # Aviansie
+3179 6956 6958 6959  # Aviansie
+3180 6956 6958 6959  # Aviansie
+3181 6956 6958 6959  # Aviansie
+3182 6956 6958 6959  # Aviansie
+3183 6956 6958 6959  # Aviansie

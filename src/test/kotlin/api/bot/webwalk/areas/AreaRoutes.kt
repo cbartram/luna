@@ -18,6 +18,12 @@ interface AreaRoutes {
     val routes: Map<Position, List<SubZone>>
 
     /**
+     * Single tiles that are walked to from a start and back, for places that no bot works at.
+     */
+    val tiles: Map<Position, List<Position>>
+        get() = emptyMap()
+
+    /**
      * What bots work at in the places of [routes], and how many of it a bot has to be able to reach.
      */
     val work: Map<SubZone, Pair<Set<Int>, Int>>

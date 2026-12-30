@@ -70,7 +70,20 @@ public enum GodAlignment {
             4515, // Castlewars hood
             4516, // Castlewars cloak
             6764  // Zamorak mjolnir
-    );
+    ),
+
+    /**
+     * Equipment aligned with Armadyl.
+     */
+    ARMADYL(
+            84, // Staff of armadyl
+            87 // Armadyl pendant
+    ),
+
+    /**
+     * Equipment aligned with Bandos, of which there is none yet.
+     */
+    BANDOS;
 
     private static final int[] MASK_BY_ITEM_ID = indexItemMasks();
 

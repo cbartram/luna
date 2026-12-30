@@ -125,6 +125,7 @@ object BotConditions {
                           Greegree.ITEMS.keys.any { bot.inventory.contains(it) } },
                       AreaPassageCrossing.SHRINE_READY to AreaPassageCrossing::canLeaveShrine,
                       AreaPassageCrossing.MOS_CAVE_READY to AreaPassageCrossing::canEnterMosCave,
+                      AreaPassageCrossing.GOD_WARS_READY to AreaPassageCrossing::canEnterGodWars,
                       SLASH_WEB to { bot: Bot -> Web.blade(bot) != null },
                       CapabilitySnapshot.FAIRY_RINGS to FairyRingTravel::ready,
                       ZanarisCrossing.ENTRY_READY to ZanarisCrossing::canEnter,

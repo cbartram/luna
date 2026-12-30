@@ -49,6 +49,16 @@ public final class NpcAggressionProfile {
         WEARING_ZAMORAK,
 
         /**
+         * The NPC is aggressive unless the target is protected by wearing an Armadyl item.
+         */
+        WEARING_ARMADYL,
+
+        /**
+         * The NPC is aggressive unless the target is protected by wearing a Bandos item.
+         */
+        WEARING_BANDOS,
+
+        /**
          * Hunts completed Mage Arena participants unless they wear this mage's matching cape and staff.
          */
         MAGE_ARENA,

@@ -16,6 +16,7 @@ import game.obj.crossings.ResourceAreaGate
 import game.obj.crossings.WeissBoat
 import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
+import game.content.godWars.GodWarsDungeon
 import game.content.mosLeHarmless.MosLeHarmlessCave
 import game.obj.entrances.ScurriusLair
 import io.luna.game.model.Position
@@ -120,6 +121,10 @@ internal object AreaPassageSpec {
             Passage(MosLeHarmlessCave.exits().toSet(), MosLeHarmlessCave.INSIDE, MosLeHarmlessCave.OUTSIDE),
             Passage(SacrificialBoat.ids().toSet(), SacrificialBoat.PIER, SacrificialBoat.SHRINE,
                     requirements = Requirements(flags = setOf(AreaPassageCrossing.SHRINE_READY))),
+            Passage(setOf(ImportedObjects.number(GodWarsDungeon.HOLE)), GodWarsDungeon.OUTSIDE, GodWarsDungeon.INSIDE,
+                    requirements = Requirements(flags = setOf(AreaPassageCrossing.GOD_WARS_READY))),
+            Passage(setOf(ImportedObjects.number(GodWarsDungeon.ROPE_OUT)), GodWarsDungeon.INSIDE,
+                    GodWarsDungeon.OUTSIDE),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,
                     requirements = Requirements(coins = ResourceAreaGate.FEE)),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE)) + ditch
