@@ -3,6 +3,7 @@ package engine.obj
 import api.predef.*
 import game.obj.crossings.ImportedObjects
 import game.content.elementalWorkshop.ElementalWorkshop
+import game.content.revenantCaves.RevenantCaves
 import io.luna.game.event.impl.ObjectClickEvent
 import io.luna.game.event.impl.ServerStateChangedEvent.ServerLaunchEvent
 import io.luna.game.model.def.GameObjectDefinition
@@ -106,6 +107,8 @@ on(ServerLaunchEvent::class) {
         if (def.id() in 6709..6712) continue
         // The icy steps of the Asgarnian Ice Dungeon are an Entrance.
         if (def.id() == ImportedObjects.number(8729)) continue
+        // The stairs out of the Revenant Caves lead to trapdoors elsewhere, see RevenantCaves.
+        if (RevenantCaves.EXITS.any { ImportedObjects.number(it.id) == def.id() }) continue
         if (def.name !in StairDestination.NAMES) {
             continue
         }
