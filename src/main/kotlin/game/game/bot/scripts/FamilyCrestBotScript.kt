@@ -197,7 +197,7 @@ class FamilyCrestBotScript(bot: Bot, private val data: CrestData = CrestData()) 
             if (!supplies(mapOf((banked ?: tool).id to 1))) return false
         }
         while (live() && amount(Ore.PERFECT_GOLD_ORE) < required) {
-            val rock = bot.world.locator.findObjects(mine, 7) {
+            val rock = bot.world.locator.findObjects(mine, 14) {
                 val id = it.id
                 Ore.GOLD.rocks.any { rock -> rock.first == id } && Ore.isPerfectGoldRock(it.position) &&
                     it.state == EntityState.ACTIVE

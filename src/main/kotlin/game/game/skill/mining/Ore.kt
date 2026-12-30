@@ -380,9 +380,9 @@ enum class Ore(rocks: List<Pair<Int, Int>>,
         const val PERFECT_GOLD_ORE = 446
 
         /**
-         * The room in the Witchaven Dungeon with the four gold rocks that give 'perfect' gold ore.
+         * The east cave of the Witchaven Dungeon with the four gold rocks that give 'perfect' gold ore.
          */
-        private val WITCHAVEN_DUNGEON_MINE = Area.of(2736, 9683, 2740, 9693)
+        private val WITCHAVEN_DUNGEON_MINE = Area.of(2728, 9672, 2751, 9705)
 
         fun isPerfectGoldRock(position: Position) = WITCHAVEN_DUNGEON_MINE.contains(position)
 
