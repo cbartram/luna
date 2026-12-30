@@ -1,0 +1,51 @@
+/*
+  The grizzly bears and poison spiders of the Escape Caves (#170). Their stats, attack speeds and maximum hits are those
+  of the Old School RuneScape wiki, which gives them no drops. They never stop attacking.
+ */
+[
+  {
+    "old_school_id": 11989, // Grizzly bear, level 83
+    "movement": {"max_range": 16, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": -1, "hunt_range": 4},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 75,
+    "maximum_hit": 8,
+    "attack_speed": 4,
+    "attack_animation": 41,
+    "defence_animation": 42,
+    "death_animation": 44,
+    "defend_sound": 20,
+    "attack_sound": 18,
+    "death_sound": 19,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [72, 72, 72, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  },
+  {
+    "old_school_id": 11990, // Poison spider, level 48
+    "movement": {"max_range": 16, "attack_range": 7, "retreat_hitpoints": -1},
+    "respawn_ticks": 30,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": -1, "hunt_range": 4, "line_of_sight": true},
+    "poisonous": true,
+    "poison_severity": 27,
+    "immune_poison": false,
+    "hitpoints": 73,
+    "maximum_hit": 8,
+    "attack_speed": 5,
+    "attack_animation": 143,
+    "defence_animation": 144,
+    "death_animation": 146,
+    "defend_sound": 134,
+    "attack_sound": 136,
+    "death_sound": 133,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 63,
+    "skills": [1, 1, 35, 45, 1],
+    "bonuses": [20, 17, 10, 14, 14, 35]
+  }
+]

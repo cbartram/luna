@@ -20,5 +20,5 @@ SCENERY = {
     26813, 39637,  # Poll booth and the entrance of Death's Office
     39638, 39647,  # Canoe station and the stairs into the dungeon
     39646, 255,  # Lift of the tower
-    46996, 39689,  # Memorial and twisted crate
+    39689,  # Twisted crate
 }

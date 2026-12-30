@@ -6,8 +6,6 @@ import game.obj.crossings.ImportedObjects
 
 object1(ImportedObjects.number(39651)) { RefreshmentPool.drink(plr) }
 
-/* The big cave entrance, which leads to a den that is not there yet. The caverns of the Revenant Caves are in revenantCaves. */
-object1(ImportedObjects.number(47141)) { plr.sendMessage("The way is not open yet.") }
 
 Townsfolk.talk(mapOf(
     10377 to "Welcome to Ferox Enclave. Nobody fights inside these walls.",

@@ -318,6 +318,13 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         // Arena of the Nightmare
         Area.of(3840, 9920, 3903, 9983, 3),
 
+        // The dens of Scorpia, Vet'ion, Callisto and Venenatis, the Escape Caves and the Corporeal Beast
+        Area.of(3200, 10304, 3263, 10367, 0),
+        Area.of(3328, 10240, 3391, 10367, 0),
+        Area.of(3264, 10176, 3327, 10239, 1),
+        Area.of(3392, 10176, 3455, 10239, 2),
+        Area.of(2944, 4352, 3007, 4415, 2),
+
         // Instances of the areas above
         InstanceArea
     )
