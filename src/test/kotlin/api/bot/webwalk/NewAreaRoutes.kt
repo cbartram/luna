@@ -217,6 +217,7 @@ object NewAreaRoutes {
         fun link(from: Position, to: Position) { links.getOrPut(from) { ArrayList() } += to }
         for (edge in passages) link(edge.from, edge.to)
         for ((from, to) in entranceWays(context)) link(from, to)
+        for ((from, to) in AREAS.flatMap { it.climbs }) link(from, to)
         for (edge in obstacles + forests.obstacles) {
             link(edge.from, edge.to)
             link(edge.to, edge.from)

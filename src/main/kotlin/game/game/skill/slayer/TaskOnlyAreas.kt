@@ -64,6 +64,8 @@ object TaskOnlyAreas {
         Place("Pieve", SimpleBoxArea.of(3067, 9550, 3093, 9556, 0), SKELETAL_WYVERN),
         // Kalphite Cave, with the larvae in its middle
         Place("Buggie", SimpleBoxArea.of(3264, 9472, 3343, 9551), KALPHITE, alsoOnTask = setOf(1161)),
+        // Slayer Tower basement. The floors above the ground are open to all.
+        Place("Raulyn", SimpleBoxArea.of(3392, 9920, 3455, 9983, 3), BLOODVELD, GARGOYLE, NECHRYAEL, ABYSSAL_DEMON),
         // The cave of the Fremennik Slayer Dungeon above the steps. The kurasks north of the steps are open to all.
         Place("Jelly", SimpleBoxArea.of(2688, 9920, 2751, 9989, 0), KURASK),
         // Wilderness Slayer Cave. The other monsters of the cave are open to all.

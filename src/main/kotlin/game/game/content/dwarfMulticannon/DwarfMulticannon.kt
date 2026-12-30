@@ -183,6 +183,9 @@ object DwarfMulticannon {
                 "The air is too dank for you to set up a cannon here."
             // The Ancient Cavern.
             pos.x in 1728..1791 && pos.y in 5248..5375 -> "It's far too damp for you to set up a cannon here."
+            // The basement of the Slayer Tower, on floor 3 of square 53,155.
+            pos.z == 3 && pos.x shr 6 == 53 && pos.y shr 6 == 155 ->
+                "A strange magical force won't let you set up a cannon here."
             isOccupied(pos.translate(-1, -1)) -> "There isn't enough space to set up here."
             !hasSpace(pos) -> "There isn't enough space to set up here."
             else -> null

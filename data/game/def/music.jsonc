@@ -336,7 +336,7 @@
   {"id": 402, "name": "The Rogues Den", "button": 13779, "regions": [[11853, 1], [11854, -1], [11855, -1], [12109, -1], [12110, -1], [12111, 1]], "unlock": [10, 25]},
   {"id": 170, "name": "The Shadow", "button": 4405, "regions": [[11314, -1], [11315, -1]], "unlock": [4, 25]},
   {"id": 341, "name": "The Slayer", "button": 12049, "regions": [[11164, -1]], "unlock": [9, 13]},
-  {"id": 339, "name": "The Terrible Tower", "button": 12048, "regions": [[13623, -1]], "unlock": [9, 11]},
+  {"id": 339, "name": "The Terrible Tower", "button": 12048, "regions": [[13623, -1], [13723, -1]], "unlock": [9, 11]},
   {"id": 133, "name": "The Tower", "button": 4406, "regions": [[10292, -1], [10136, -1], [10392, -1]], "unlock": [4, 26]},
   {"id": 109, "name": "Theme", "button": 4436, "regions": [[10294, -1], [10394, -1]], "unlock": [4, 27]},
   {"id": 379, "name": "Throne of the Demon", "button": 12843, "regions": [[10828, 2]], "unlock": [10, 9]},
