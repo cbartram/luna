@@ -17,7 +17,8 @@ import org.apache.logging.log4j.LogManager
  * Moves a player or bot who logs in on a tile that the map does not let anyone leave, such as one where a counter or a
  * wall stands since the map changed.
  *
- * A tile with a way out costs four collision checks and no search. A tile without one is left alone while something
+ * A tile with a way out costs four collision checks and no search,
+ * unless it is one of the [SEALED] tiles. A tile without one is left alone while something
  * temporary stands on or beside it, or a door closes one of its sides, and in chunks without map data, which private
  * maps use.
  *
@@ -39,6 +40,20 @@ object LoginRescue {
      */
     const val OPEN_GROUND = 12
 
+    /**
+     * Tiles of the Shade catacombs that are closed in within pockets of a few tiles, so that a step can be taken off
+     * them but the hall can't be reached, mapped to the free tile of the hall beside them.
+     */
+    private val SEALED: Map<Position, Position> = mapOf(
+        Position(3515, 9666) to Position(3514, 9666),
+        Position(3515, 9667) to Position(3514, 9667),
+        Position(3515, 9687) to Position(3514, 9687),
+        Position(3515, 9688) to Position(3514, 9688),
+        Position(3516, 9686) to Position(3515, 9686),
+        Position(3516, 9687) to Position(3515, 9686),
+        Position(3517, 9685) to Position(3516, 9685),
+        Position(3517, 9686) to Position(3516, 9685))
+
     private val logger = LogManager.getLogger()
 
     private val SIDES = listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)
@@ -59,6 +74,7 @@ object LoginRescue {
      * Where someone who logs in at [start] has to be moved to, or `null` if they stay.
      */
     fun destination(world: World, start: Position, home: Position): Position? {
+        SEALED[start]?.let { return it }
         if (world.chunks.load(start).isUntraversable || leavable(world, start) || held(world, start)) {
             return null
         }

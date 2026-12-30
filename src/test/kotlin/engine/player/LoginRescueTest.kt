@@ -89,6 +89,11 @@ class LoginRescueTest {
     private fun steps(a: Position, b: Position) = Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 
     @Test
+    fun aSealedTileOfTheShadeCatacombsLeadsIntoTheHall() {
+        assertEquals(Position(3515, 9686), move(Position(3516, 9687)))
+    }
+
+    @Test
     fun onACounterGoesToTheNearestFreeTile() {
         val start = Position(3233, 3242)
         solid(start, 1)
