@@ -125,7 +125,7 @@ internal object AreaPassageSpec {
             Passage(setOf(ResourceAreaGate.id), ResourceArea.OUTSIDE, ResourceArea.INSIDE,
                     requirements = Requirements(coins = ResourceAreaGate.FEE)),
             Passage(setOf(ResourceAreaGate.id), ResourceArea.INSIDE, ResourceArea.OUTSIDE),
-            Passage(setOf(ImportedObjects.number(6919), ImportedObjects.number(6920)), DorgeshKaan.mine, DorgeshKaan.city),
+            Passage(setOf(6919, 6920), DorgeshKaan.mine, DorgeshKaan.city),
             Passage(setOf(ImportedObjects.number(22945)), DorgeshKaan.city, DorgeshKaan.mine),
             Passage(setOf(ImportedObjects.number(22666)), Position(2720, 5241, 3), DorgeshKaan.cavesBelowLadder)) + ditch
     }

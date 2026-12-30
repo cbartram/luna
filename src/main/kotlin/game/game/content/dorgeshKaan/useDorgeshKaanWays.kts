@@ -7,7 +7,7 @@ import game.obj.crossings.ImportedObjects
 import game.obj.entrances.Entrances
 
 // The door in the mine of the cave goblins, which opens for those who have made peace with them.
-for (id in listOf(6919, 6920)) object1(ImportedObjects.number(id)) {
+for (id in listOf(6919, 6920)) object1(id) {
     if (QuestGates.passes(plr, Quest.LOST_TRIBE)) Entrances.travel(plr, DorgeshKaan.city, "You go through the door.", 1)
     else plr.sendMessage("The cave goblins only let friends into their city. Finish The Lost Tribe first.")
 }
