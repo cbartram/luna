@@ -1,0 +1,723 @@
+/*
+  The fights of Tarn's lair and the new passage of the Abandoned Mine (#165). Levels, bonuses, hits, speeds, respawn
+  times and aggression are those of the Old School RuneScape wiki.
+ */
+[
+  {
+    "old_school_id": 6440, // Giant skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 110,
+    "maximum_hit": 11,
+    "attack_speed": 4,
+    "attack_animation": 5499,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [84, 80, 80, 1, 1],
+    "bonuses": [50, 40, 0, 0, 40, 15]
+  },
+  {
+    "old_school_id": 6441, // Skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 85,
+    "maximum_hit": 12,
+    "attack_speed": 4,
+    "attack_animation": 5485,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [70, 60, 80, 1, 110],
+    "bonuses": [50, 40, 0, 0, 40, 5]
+  },
+  {
+    "old_school_id": 6442, // Skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 80,
+    "maximum_hit": 7,
+    "attack_speed": 4,
+    "attack_animation": 5485,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [72, 60, 60, 1, 1],
+    "bonuses": [50, 40, 0, 0, 40, 5]
+  },
+  {
+    "old_school_id": 6443, // Skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 71,
+    "maximum_hit": 7,
+    "attack_speed": 4,
+    "attack_animation": 5485,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [72, 64, 80, 1, 1],
+    "bonuses": [50, 40, 0, 0, 40, 0]
+  },
+  {
+    "old_school_id": 6444, // Skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 40,
+    "maximum_hit": 4,
+    "attack_speed": 4,
+    "attack_animation": 5485,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 30, 40, 1, 1],
+    "bonuses": [50, 40, 0, 0, 40, 0]
+  },
+  {
+    "old_school_id": 6445, // Skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 53,
+    "maximum_hit": 6,
+    "attack_speed": 4,
+    "attack_animation": 5485,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [50, 46, 62, 1, 1],
+    "bonuses": [50, 40, 0, 0, 40, 0]
+  },
+  {
+    "old_school_id": 6446, // Skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 42,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 5485,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [36, 38, 30, 1, 1],
+    "bonuses": [50, 40, 0, 0, 40, 0]
+  },
+  {
+    "old_school_id": 6447, // Skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 58,
+    "maximum_hit": 7,
+    "attack_speed": 4,
+    "attack_animation": 5485,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [56, 61, 45, 1, 1],
+    "bonuses": [50, 40, 0, 0, 40, 0]
+  },
+  {
+    "old_school_id": 6448, // Skeleton
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 26,
+    "maximum_hit": 4,
+    "attack_speed": 4,
+    "attack_animation": 5485,
+    "defence_animation": 5489,
+    "death_animation": 5491,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [33, 31, 52, 1, 1],
+    "bonuses": [50, 40, 0, 0, 40, 0]
+  },
+  {
+    "old_school_id": 6449, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 38,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 5578,
+    "defence_animation": 5579,
+    "death_animation": 5580,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [36, 35, 33, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6450, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 40,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 5578,
+    "defence_animation": 5579,
+    "death_animation": 5580,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [39, 35, 35, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6451, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 42,
+    "maximum_hit": 6,
+    "attack_speed": 4,
+    "attack_animation": 5578,
+    "defence_animation": 5579,
+    "death_animation": 5580,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [42, 39, 42, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6452, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 48,
+    "maximum_hit": 6,
+    "attack_speed": 4,
+    "attack_animation": 5578,
+    "defence_animation": 5579,
+    "death_animation": 5580,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [44, 42, 44, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6453, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 50,
+    "maximum_hit": 7,
+    "attack_speed": 4,
+    "attack_animation": 5578,
+    "defence_animation": 5579,
+    "death_animation": 5580,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [50, 50, 47, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6454, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 57,
+    "maximum_hit": 7,
+    "attack_speed": 4,
+    "attack_animation": 5578,
+    "defence_animation": 5579,
+    "death_animation": 5580,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [53, 55, 50, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6455, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 63,
+    "maximum_hit": 8,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [56, 58, 60, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6456, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 65,
+    "maximum_hit": 8,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [61, 60, 61, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6457, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 68,
+    "maximum_hit": 8,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [61, 63, 62, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6458, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 71,
+    "maximum_hit": 9,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [69, 65, 62, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6459, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 73,
+    "maximum_hit": 9,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [72, 73, 62, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6460, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 75,
+    "maximum_hit": 10,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [71, 81, 70, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6461, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 76,
+    "maximum_hit": 10,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [74, 80, 71, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6462, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 81,
+    "maximum_hit": 10,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [82, 80, 72, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6463, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 92,
+    "maximum_hit": 10,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [85, 80, 75, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6464, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 96,
+    "maximum_hit": 11,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [85, 83, 81, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6465, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 102,
+    "maximum_hit": 11,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [86, 83, 81, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6466, // Zombie
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 76,
+    "maximum_hit": 9,
+    "attack_speed": 4,
+    "attack_animation": 5571,
+    "defence_animation": 5574,
+    "death_animation": 5575,
+    "attack_sound": 148,
+    "death_sound": 147,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [69, 70, 71, 1, 1],
+    "bonuses": [20, 20, 0, 0, 10, 10]
+  },
+  {
+    "old_school_id": 6469, // Possessed pickaxe
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 30,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 40,
+    "maximum_hit": 6,
+    "attack_speed": 4,
+    "attack_animation": 5590,
+    "defence_animation": 5591,
+    "death_animation": 5592,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 55, 40, 1, 1],
+    "bonuses": [15, 10, 5, 5, 10, 0]
+  },
+  {
+    "old_school_id": 6470, // Animated spade
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 30,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 40,
+    "maximum_hit": 6,
+    "attack_speed": 4,
+    "attack_animation": 5596,
+    "defence_animation": 5597,
+    "death_animation": 5597,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 55, 40, 1, 1],
+    "bonuses": [15, 10, 5, 5, 10, 0]
+  },
+  {
+    "old_school_id": 6473, // Terror dog
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 87,
+    "maximum_hit": 15,
+    "attack_speed": 4,
+    "attack_animation": 5624,
+    "defence_animation": 5626,
+    "death_animation": 5627,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [110, 104, 78, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 20]
+  },
+  {
+    "old_school_id": 6474, // Terror dog
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+    "policy": "COMBAT_LEVEL",
+    "tolerance_minutes": 10
+  },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 82,
+    "maximum_hit": 11,
+    "attack_speed": 4,
+    "attack_animation": 5624,
+    "defence_animation": 5626,
+    "death_animation": 5627,
+    "attack_sound": 108,
+    "death_sound": 109,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [100, 90, 74, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 10]
+  }
+]

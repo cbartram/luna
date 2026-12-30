@@ -1,6 +1,7 @@
 package engine.obj
 
 import api.predef.*
+import game.obj.entrances.TarnsLair
 import game.obj.crossings.ImportedObjects
 import game.content.elementalWorkshop.ElementalWorkshop
 import game.content.revenantCaves.RevenantCaves
@@ -111,6 +112,8 @@ on(ServerLaunchEvent::class) {
         if (RevenantCaves.EXITS.any { ImportedObjects.number(it.id) == def.id() }) continue
         // The stairs of the Wilderness Slayer Cave are an Entrance.
         if (listOf(40388, 40389, 40390, 40391).any { ImportedObjects.number(it) == def.id() }) continue
+        // The stairs of Tarn's Lair are Entrances.
+        if (TarnsLair.STAIRS.any { def.id() == ImportedObjects.number(it) }) continue
         if (def.name !in StairDestination.NAMES) {
             continue
         }

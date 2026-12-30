@@ -17,6 +17,7 @@ import game.obj.crossings.WeissBoat
 import game.obj.entrances.GwenithBoat
 import game.obj.entrances.SacrificialBoat
 import game.content.dorgeshKaan.DorgeshKaan
+import game.obj.entrances.TarnsLair
 import game.content.godWars.GodWarsDungeon
 import game.content.mosLeHarmless.MosLeHarmlessCave
 import game.content.revenantCaves.RevenantCaves
@@ -154,7 +155,9 @@ internal object AreaPassageSpec {
                 Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to,
                         requirements = Requirements(flags = setOf(RevenantCaves.ENTRY_FLAG)),
                         extraTicks = FEE_TICKS)
-            } + RevenantCaves.EXITS.map { Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to) }
+            } + RevenantCaves.EXITS.map { Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to) } + TarnsLair.JUMPS.map {
+                Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to, option = 5, policy = TarnsLair.POLICY)
+            }
     }
 
     /**
