@@ -1,6 +1,7 @@
 package api.bot.webwalk.areas
 
 import api.bot.zone.SubZone
+import game.obj.entrances.Entrance
 import io.luna.game.model.Position
 
 /**
@@ -10,6 +11,9 @@ import io.luna.game.model.Position
  * @author cbartram
  */
 object WildernessGodWarsRoutes : AreaRoutes {
+
+    override val entrances = setOf(Entrance.WILDERNESS_GOD_WARS_IN, Entrance.WILDERNESS_GOD_WARS_OUT,
+                                   Entrance.WILDERNESS_GOD_WARS_SOUTH_DOWN, Entrance.WILDERNESS_GOD_WARS_SOUTH_UP)
 
     override val routes = emptyMap<Position, List<SubZone>>()
 

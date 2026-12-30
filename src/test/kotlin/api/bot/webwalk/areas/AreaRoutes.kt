@@ -2,6 +2,7 @@ package api.bot.webwalk.areas
 
 import api.bot.zone.SubZone
 import api.bot.zone.Zone
+import game.obj.entrances.Entrance
 import io.luna.game.model.Position
 
 /**
@@ -22,6 +23,12 @@ interface AreaRoutes {
      */
     val tiles: Map<Position, List<Position>>
         get() = emptyMap()
+
+    /**
+     * The ways of [Entrance] that the walks take, such as a cave into a dungeon.
+     */
+    val entrances: Set<Entrance>
+        get() = emptySet()
 
     /**
      * What bots work at in the places of [routes], and how many of it a bot has to be able to reach.

@@ -7,6 +7,7 @@ import api.bot.zone.SubZone
 import api.bot.zone.Zone
 import game.bot.scripts.TreasureTrailBotScript
 import game.content.treasureTrails.TrailClues
+import game.obj.entrances.Entrance
 import game.obj.resource.harvestable.FlaxResource
 import game.skill.crafting.textileCrafting.TextileType
 import game.skill.mining.Ore
@@ -183,6 +184,19 @@ object NewAreaRoutes {
             .filter { it.def().name.equals("Bank deposit box", ignoreCase = true) && "Deposit" !in it.def().actions }
             .map { "the deposit box ${it.id} at ${it.position} has no option to use it" }.toList()
 
+    /**
+     * The ways of [wanted], from each tile that the object is used from to where it leads.
+     */
+    private fun entranceWays(context: LunaContext, wanted: Set<Entrance>) =
+        context.world.objects.staticIterator().asSequence().flatMap { obj ->
+            val entrance = Entrance.forObject(obj.id, obj.position)?.takeIf { it in wanted }
+                ?: return@flatMap emptySequence()
+            val stands = entrance.useFrom.ifEmpty { EntranceStands.of(obj, context.world) }
+            stands.asSequence()
+                .filter { context.world.collisionManager.reached(it, obj, InteractionPolicy.STANDARD_SIZE) }
+                .map { it to entrance.landing.from(it) }
+        }.toList()
+
     private fun problems(context: LunaContext, part: Int): List<String> {
         val problems = ArrayList<String>()
         val table = context.cache.mapIndexTable
@@ -202,6 +216,7 @@ object NewAreaRoutes {
         val links = HashMap<Position, MutableList<Position>>()
         fun link(from: Position, to: Position) { links.getOrPut(from) { ArrayList() } += to }
         for (edge in passages) link(edge.from, edge.to)
+        entranceWays(context, AREAS.flatMapTo(HashSet()) { it.entrances }).forEach { (from, to) -> link(from, to) }
         for (edge in obstacles + forests.obstacles) {
             link(edge.from, edge.to)
             link(edge.to, edge.from)
