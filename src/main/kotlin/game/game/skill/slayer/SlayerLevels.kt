@@ -2,6 +2,7 @@ package game.skill.slayer
 
 import api.predef.*
 import io.luna.game.model.mob.Npc
+import io.luna.util.parser.impl.ImportedNpcs
 import io.luna.game.model.mob.Player
 
 /**
@@ -21,11 +22,16 @@ object SlayerLevels {
         .mapValues { (_, types) -> types.maxBy { it.level } }
 
     /**
+     * The NPC ids of monsters that need a Slayer level although no master assigns them.
+     */
+    private val unassigned: Map<Int, Pair<Int, String>> = mapOf(ImportedNpcs.npc(4501) to (47 to "brine rats"))
+
+    /**
      * Returns the message for [player] if their Slayer level is too low to damage [npc], otherwise `null`.
      */
     fun failureMessage(player: Player, npc: Npc): String? {
-        val type = types[npc.id] ?: return null
-        if (player.slayer.level >= type.level) return null
-        return "You need a Slayer level of ${type.level} to fight ${type.plural}."
+        val (level, plural) = types[npc.id]?.let { it.level to it.plural } ?: unassigned[npc.id] ?: return null
+        if (player.slayer.level >= level) return null
+        return "You need a Slayer level of $level to fight $plural."
     }
 }

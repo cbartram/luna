@@ -503,7 +503,15 @@ enum class Entrance(val id: Int,
     ANCIENT_CAVERN_LOG(id = ImportedObjects.number(25216), landing = tile(2531, 3446),
                        message = "You ride the log down the underground river...", delay = 2),
     ANCIENT_CAVERN_STEPS_UP(id = ImportedObjects.number(32212), landing = tile(1744, 5321, 1)),
-    ANCIENT_CAVERN_STEPS_DOWN(id = ImportedObjects.number(32211), landing = tile(1746, 5322));
+    ANCIENT_CAVERN_STEPS_DOWN(id = ImportedObjects.number(32211), landing = tile(1746, 5322)),
+
+    // The strange hole to the Sourhog Cave and the rope back, and the two halves of the cave out of the Brine Rat
+    // Cavern, which is entered with a spade.
+    // TODO Once A Porcine of Interest and Olaf's Quest are added, these need them.
+    SOURHOG_CAVE(id = ImportedObjects.number(40308), landing = tile(3158, 9713)),
+    SOURHOG_CAVE_ROPE(id = ImportedObjects.number(40330), landing = tile(3150, 3349)),
+    BRINE_RAT_CAVE_NORTH(id = ImportedObjects.number(23157), landing = tile(2729, 3734)),
+    BRINE_RAT_CAVE_SOUTH(id = ImportedObjects.number(23158), landing = tile(2729, 3734));
 
     companion object {
 

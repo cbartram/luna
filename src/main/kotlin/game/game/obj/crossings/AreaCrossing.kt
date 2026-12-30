@@ -54,6 +54,13 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                       CrossingRule.agility(78), CrossingMove.SQUEEZE),
     IORWERTH_SOUTH_GAP(setOf(36694, 36695), listOf(Lane(Position(2218, 9668), Position(2208, 9668))),
                        CrossingRule.agility(84), CrossingMove.SQUEEZE),
+    // The blockage of the Sourhog Cave and the picture wall of the Brine Rat Cavern.
+    // TODO Once Olaf's Quest is added, the picture wall needs its puzzle.
+    SOURHOG_BLOCKAGE(setOf(40331), (3156..3157).map { Lane(Position(it, 9705), Position(it, 9703)) },
+                     move = CrossingMove.RUBBLE),
+    BRINE_RAT_PICTURE_WALL(setOf(23156), listOf(Lane(Position(2707, 10147), Position(2706, 10147))),
+                           move = CrossingMove.BARRIER),
+
     ZALCANO_BARRIER(setOf(36201), (3033..3034).map { Lane(Position(it, 6063), Position(it, 6061)) }),
 
     // TODO Once Sins of the Father is added, these need the quest, and the castle gates the one after it.
