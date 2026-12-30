@@ -110,6 +110,12 @@ fun handleAction(name: String): EventAction<ObjectClickEvent> =
         "Climb" ->
             fun(event: ObjectClickEvent) {
                 val plr = event.plr
+                // A ladder that leads to one place only is climbed without asking which way.
+                val special = SpecialLadder.forPosition(event.gameObject.position)
+                if (special == SpecialLadder.OURANIA_CAVE_DOWN || special == SpecialLadder.OURANIA_CAVE_UP) {
+                    climb(plr, event.gameObject, special == SpecialLadder.OURANIA_CAVE_UP)
+                    return
+                }
                 plr.newDialogue().options("Climb up", { climb(plr, event.gameObject, true) },
                                           "Climb down", { climb(plr, event.gameObject, false) },
                                           "Nevermind", { plr.overlays.closeWindows() })
