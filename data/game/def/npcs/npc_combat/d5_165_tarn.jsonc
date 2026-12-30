@@ -31,6 +31,7 @@
     "old_school_id": 6441, // Skeleton
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 85,
@@ -51,6 +52,7 @@
     "old_school_id": 6442, // Skeleton
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 80,
@@ -71,6 +73,7 @@
     "old_school_id": 6443, // Skeleton
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 71,
@@ -91,6 +94,7 @@
     "old_school_id": 6444, // Skeleton
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 40,
@@ -111,6 +115,7 @@
     "old_school_id": 6445, // Skeleton
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 53,
@@ -131,6 +136,7 @@
     "old_school_id": 6446, // Skeleton
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 42,
@@ -151,6 +157,7 @@
     "old_school_id": 6447, // Skeleton
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 58,
@@ -171,6 +178,7 @@
     "old_school_id": 6448, // Skeleton
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 50,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 26,
@@ -647,6 +655,7 @@
     "old_school_id": 6470, // Animated spade
     "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
     "respawn_ticks": 30,
+    "aggression": null,
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 40,
