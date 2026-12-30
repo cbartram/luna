@@ -1,0 +1,11 @@
+# The Sourhog Cave and the Brine Rat Cavern (#172).
+10435 8769 8767 8771  # Sourhog
+4501 6117 6116 6115  # Brine rat
+4491 6128 6129 5491  # Skeleton fremennik
+4492 6128 6129 5491  # Skeleton fremennik
+4493 6128 6129 5491  # Skeleton fremennik
+4494 6128 6129 5491  # Skeleton fremennik
+4495 6128 6129 5491  # Skeleton fremennik
+4496 6128 6129 5491  # Skeleton fremennik
+4497 6128 6129 5491  # Skeleton fremennik
+4498 6128 6129 5491  # Skeleton fremennik

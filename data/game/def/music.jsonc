@@ -269,7 +269,7 @@
   {"id": 290, "name": "Saga", "button": 7451, "regions": [[10296, -1], [10552, -1], [9274, -1], [9275, -1], [9276, -1]], "unlock": [8, 8]},
   {"id": 359, "name": "Sarcophagus", "button": 12846, "regions": [[11085, -1], [11341, -1], [11597, -1], [12945, -1]], "unlock": [9, 27]},
   {"id": 490, "name": "Sarim's Vermin", "button": 15498, "regions": [[11926, -1]], "unlock": [11, 28]},
-  {"id": 144, "name": "Scape Cave", "button": 4388, "regions": [[10138, -1], [12436, -1], [12698, -1], [12954, -1], [12955, -1], [13210, -1]], "unlock": [4, 6]},
+  {"id": 144, "name": "Scape Cave", "button": 4388, "regions": [[10138, -1], [12436, -1], [12698, -1], [12954, -1], [12955, -1], [13210, -1], [10910, -1], [12695, -1]], "unlock": [4, 6]},
   {"id": 0, "name": "Scape Main", "button": 4389, "regions": []},
   {"id": 400, "name": "Scape Original", "button": 12840, "regions": []},
   {"id": 331, "name": "Scape Sad", "button": 8977, "regions": [[13116, -1], [13372, -1]], "unlock": [4, 8]},

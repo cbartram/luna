@@ -5,7 +5,8 @@ import io.luna.game.model.area.Area
 
 /**
  * The places where digging with a spade breaks through the ground: the six Barrows mounds, which lead into their
- * brother's crypt, and the Falador Park mole hills, which lead into the Giant Mole's lair.
+ * brother's crypt, the Falador Park mole hills, which lead into the Giant Mole's lair, and the snow beside the
+ * windswept tree east of Rellekka, which leads into the Brine Rat Cavern.
  *
  * @property landing Where the player lands after falling through.
  * @property areas Where the player has to stand, on the ground floor, to dig through.
@@ -23,7 +24,11 @@ enum class SpadeDigSpot(val landing: Position, private vararg val areas: Area, v
     // Every mole hill comes out at the same spot, under the hole in the lair's roof.
     FALADOR_MOLE_HILLS(Position(1752, 5237), tile(2984, 3387), tile(2987, 3387), tile(2989, 3378),
                        tile(2996, 3377), tile(2999, 3375), tile(3005, 3376),
-                       arrival = "You seem to have dropped down into a network of mole tunnels.");
+                       arrival = "You seem to have dropped down into a network of mole tunnels."),
+
+    // TODO Once Olaf's Quest is added, only players who have Sven's map may dig through.
+    BRINE_RAT_CAVERN(Position(2696, 10120), Area.of(2747, 3731, 2749, 3733),
+                     arrival = "You fall through the ground into a cavern.");
 
     /**
      * Native legal surface tiles for read-only route generation. Activation still rechecks [forPosition].
