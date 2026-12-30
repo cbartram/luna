@@ -753,6 +753,12 @@ object KnownStairs {
         down(2841, 5094, 1, tile(2841, 5092, 0)),
         down(2853, 5094, 1, tile(2853, 5092, 0)),
 
+        // The stairs and the staircase of Meiyerditch down to the laboratories.
+        down(3593, 3273, 0, tile(3593, 9674, 0)),
+        up(3593, 9671, 0, tile(3593, 3272, 0)),
+        down(3643, 3304, 0, tile(3637, 9695, 0)),
+        up(3637, 9696, 0, tile(3643, 3306, 0)),
+
         // Slayer Tower.
         up(3413, 3540, 1, tile(3417, 3540, 2)),
         up(3434, 3537, 0, tile(3433, 3537, 1)),

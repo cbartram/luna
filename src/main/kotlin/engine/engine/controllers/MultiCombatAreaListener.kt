@@ -278,6 +278,11 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(3174, 3004, 3180, 3004, 0),
         Area.of(3174, 3005, 3177, 3005, 0),
 
+        // The laboratories below Meiyerditch, and the Morytania spider cave but for its northern chamber
+        Area.of(3584, 9664, 3647, 9727, 0),
+        Area.of(3520, 9728, 3647, 9855, 0),
+        Area.of(3648, 9792, 3711, 9847, 0),
+
         // Kalphite Lair
         Area.of(3456, 9472, 3519, 9535, 0),
         Area.of(3456, 9472, 3519, 9535, 2),

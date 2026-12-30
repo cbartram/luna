@@ -24,7 +24,9 @@ object SlayerLevels {
     /**
      * The NPC ids of monsters that need a Slayer level although no master assigns them.
      */
-    private val unassigned: Map<Int, Pair<Int, String>> = mapOf(ImportedNpcs.npc(4501) to (47 to "brine rats"))
+    private val unassigned: Map<Int, Pair<Int, String>> =
+        mapOf(ImportedNpcs.npc(4501) to (47 to "brine rats")) +
+            setOf(ImportedNpcs.npc(11175), ImportedNpcs.npc(11176)).associateWith { 92 to "araxytes" }
 
     /**
      * Returns the message for [player] if their Slayer level is too low to damage [npc], otherwise `null`.
