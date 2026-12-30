@@ -126,6 +126,9 @@ object MultiCombatAreaListener : PlayerAreaListener() {
         Area.of(2304, 3840, 2431, 3903, 0),
         Area.of(2368, 10240, 2431, 10303, 1),
 
+        // God Wars Dungeon
+        Area.of(2816, 5248, 2943, 5375),
+
         // Falador Mole Lair
         Area.of(1732, 5144, 1787, 5239, 0),
 

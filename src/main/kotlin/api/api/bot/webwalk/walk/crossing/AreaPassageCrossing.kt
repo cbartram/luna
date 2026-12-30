@@ -4,6 +4,7 @@ import api.bot.Suspendable.waitFor
 import api.bot.action.BotLightSources
 import api.bot.webwalk.generate.AreaPassageSpec
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
+import game.content.godWars.GodWarsDungeon
 import game.content.mosLeHarmless.MosLeHarmlessCave
 import game.skill.slayer.Slayer.activeSlayerTask
 import game.skill.slayer.SlayerTaskType
@@ -42,6 +43,11 @@ object AreaPassageCrossing : CrossingHandler {
     const val MOS_CAVE_READY = "mos_le_harmless_cave_ready"
 
     /**
+     * The flag of a bot that may climb into the God Wars Dungeon, see [canEnterGodWars].
+     */
+    const val GOD_WARS_READY = "god_wars_ready"
+
+    /**
      * The longest way through is a tunnel, which takes about ten seconds.
      */
     private val TIMEOUT = 20.seconds
@@ -71,6 +77,11 @@ object AreaPassageCrossing : CrossingHandler {
     internal fun canEnterMosCave(bot: Bot): Boolean = bot.activeSlayerTask?.task == SlayerTaskType.CAVE_HORROR &&
         BotLightSources.owned(bot, sealed = true) != null &&
         bot.itemTracker.contains(MosLeHarmlessCave.WITCHWOOD_ICON)
+
+    /**
+     * Whether [bot] can get down the hole of the God Wars Dungeon, with a rope there already or one to tie.
+     */
+    internal fun canEnterGodWars(bot: Bot): Boolean = GodWarsDungeon.canClimbIn(bot)
 
     override suspend fun cross(context: LegContext, leg: PlanLeg): String? {
         val action = leg.action ?: return "the area passage has no object"

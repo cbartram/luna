@@ -27,11 +27,4 @@ for (boat in listOf(17955, 17961)) {
     object1(ImportedObjects.number(boat), { _, _ -> MeiyerditchBoat.POLICY }) { MeiyerditchBoat.toBurgh(plr) }
 }
 
-// The hole of the God Wars Dungeon. Players use a rope on it or click to tie one.
-val godWarsHole = ImportedObjects.number(26417)
-val closed = "The God Wars Dungeon cannot be entered yet."
-
-object1(godWarsHole) { plr.sendMessage(closed) }
-useItem(954).onObject(godWarsHole) { plr.sendMessage(closed) }
-
 object1(ImportedObjects.number(WeissBoat.BOAT), { _, _ -> WeissBoat.POLICY }) { WeissBoat.travel(plr) }
