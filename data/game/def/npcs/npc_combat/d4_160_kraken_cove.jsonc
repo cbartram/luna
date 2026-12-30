@@ -1,0 +1,46 @@
+/*
+  The cave krakens of the Kraken Cove (#160) and their whirlpools, with the levels, the defence bonuses, the maximum hit
+  and the attack speed of the Old School RuneScape wiki (Cave kraken) and their own animations. See caveKraken.kts. The
+  waterfiends have their fight in npc_combat.jsonc.
+ */
+[
+  {
+    "old_school_id": 492, // Cave kraken
+    "movement": {"max_range": 8, "attack_range": 10, "retreat_hitpoints": -1},
+    "respawn_ticks": 25,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 125,
+    "maximum_hit": 13,
+    "attack_speed": 6,
+    "attack_animation": 3992,
+    "defence_animation": 3990,
+    "death_animation": 3993,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [1, 1, 150, 1, 120],
+    "bonuses": [0, 0, 0, -63, 100, 0]
+  },
+  {
+    "old_school_id": 493, // Whirlpool
+    "movement": {"max_range": 8, "attack_range": 10, "retreat_hitpoints": -1},
+    "respawn_ticks": 25,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 125,
+    "maximum_hit": 13,
+    "attack_speed": 6,
+    "attack_animation": 3992,
+    "defence_animation": 3990,
+    "death_animation": 3993,
+    "attack_option": "Disturb",
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [1, 1, 150, 1, 120],
+    "bonuses": [0, 0, 0, -63, 100, 0]
+  }
+]
