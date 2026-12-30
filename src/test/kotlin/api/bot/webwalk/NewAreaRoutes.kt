@@ -5,8 +5,10 @@ import api.bot.webwalk.areas.AreaRoutes
 import api.bot.webwalk.generate.*
 import api.bot.zone.SubZone
 import api.bot.zone.Zone
+import engine.obj.LadderDestination
 import game.bot.scripts.TreasureTrailBotScript
 import game.content.treasureTrails.TrailClues
+import game.obj.entrances.Entrance
 import game.obj.resource.harvestable.FlaxResource
 import game.skill.crafting.textileCrafting.TextileType
 import game.skill.mining.Ore
@@ -183,6 +185,18 @@ object NewAreaRoutes {
             .filter { it.def().name.equals("Bank deposit box", ignoreCase = true) && "Deposit" !in it.def().actions }
             .map { "the deposit box ${it.id} at ${it.position} has no option to use it" }.toList()
 
+    /**
+     * The cave and dungeon entrances of [Entrance], from each tile that they are used from to the tile they lead to.
+     */
+    private fun entranceWays(context: LunaContext) =
+        context.world.objects.staticIterator().asSequence().filter { it.id in Entrance.BY_ID }.flatMap { obj ->
+            val entrance = Entrance.forObject(obj.id, obj.position) ?: return@flatMap emptySequence()
+            val stands = entrance.useFrom.ifEmpty { EntranceStands.of(obj, context.world) }
+                .filter { context.world.collisionManager.reached(it, obj, InteractionPolicy.STANDARD_SIZE) }
+            stands.asSequence().map { it to entrance.landing.from(it) }
+                .filter { (from, to) -> from != to && LadderDestination.canLand(to) }
+        }.toList()
+
     private fun problems(context: LunaContext, part: Int): List<String> {
         val problems = ArrayList<String>()
         val table = context.cache.mapIndexTable
@@ -202,6 +216,7 @@ object NewAreaRoutes {
         val links = HashMap<Position, MutableList<Position>>()
         fun link(from: Position, to: Position) { links.getOrPut(from) { ArrayList() } += to }
         for (edge in passages) link(edge.from, edge.to)
+        for ((from, to) in entranceWays(context)) link(from, to)
         for (edge in obstacles + forests.obstacles) {
             link(edge.from, edge.to)
             link(edge.to, edge.from)
