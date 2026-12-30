@@ -1212,6 +1212,8 @@ class Items:
         self.left_out = left_out
         self.left_out_of = left_out_of or {}
         self.numbers = {}
+        # The 377 numbers of the models that items show in the inventory and on interfaces.
+        self.pictures = set()
 
     def own(self, listed):
         """Adds the items that players can own. They come first, so that their numbers never change."""
@@ -1233,7 +1235,7 @@ class Items:
         link = paper = None
         while attribute := reader.take(1):
             if attribute == 44:
-                out += b"\x01" + self._shape(newer, reader)
+                out += b"\x01" + self._picture(newer, reader)
             elif attribute in self.MODELS:
                 out += bytes([self.MODELS[attribute]]) + self._shape(newer, reader)
             elif attribute in (45, 48):
@@ -1305,7 +1307,7 @@ class Items:
         view = dict.fromkeys((5, 6, 7, 8), 0)
         while attribute := reader.take(1):
             if attribute == 44:
-                out += b"\x01" + self._shape(item, reader)
+                out += b"\x01" + self._picture(item, reader)
             elif attribute in self.MODELS:
                 out += bytes([self.MODELS[attribute]]) + self._shape(item, reader)
             elif attribute in (45, 48):
@@ -1339,6 +1341,11 @@ class Items:
                 reader.text(0)
             else:
                 reader.take(4)
+
+    def _picture(self, newer, reader):
+        number = self._shape(newer, reader)
+        self.pictures.add(int.from_bytes(number, "big"))
+        return number
 
     def _shape(self, newer, reader):
         number = self.model(reader.take(4))

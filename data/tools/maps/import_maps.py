@@ -187,7 +187,8 @@ def main():
     parser.add_argument("--without-charge-options", action="store_true",
                         help="leave out the options Check and Uncharge of items, as the versions of the cache before 4.0.1 do")
     parser.add_argument("--without-new-looks", action="store_true",
-                        help="keep the look of all 377 items, as the versions of the cache before 15.0 do")
+                        help="keep the look of all 377 items and leave the mark of item models out, as the versions of "
+                             "the cache before 15.0 do")
     parser.add_argument("--without-grave", action="store_true",
                         help="leave out the grave of players, as the versions of the cache before 4.1 do")
     arguments = parser.parse_args()
@@ -361,6 +362,7 @@ def main():
                 items.own(read_list(arguments.items))
             if not arguments.without_new_looks:
                 items.restyle(RESTYLED_ITEMS)
+                versions.show_on_interfaces(items.pictures)
             player_animations.insert(0, read_list(arguments.animations))
         # A dungeon may list an animation that the surface has for players already.
         for animation in joined(player_animations):

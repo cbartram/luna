@@ -231,6 +231,14 @@ class VersionList:
         self.cache.write(store, file, packed + (1).to_bytes(2, "big"))
         return file
 
+    def show_on_interfaces(self, models):
+        """
+        Marks models as those of items, like the 377 ones. The client loads these ahead, and draws a dialogue again when one
+        of them arrives late. Without the mark its picture stays away.
+        """
+        for model in models:
+            self["model_index"][model] |= 0x40
+
     def squares(self):
         index = self["map_index"]
         return {u16(index, at): (u16(index, at + 2), u16(index, at + 4)) for at in range(0, len(index), 7)}

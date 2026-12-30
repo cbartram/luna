@@ -407,7 +407,8 @@ and `release.py` passes it for versions before 4.0.1. The items that animations 
 
 `RESTYLED_ITEMS` in `import_maps.py` names the 377 items that get the models and colours of the newer game. The newer
 animations of crossbows need them, because they hold the 377 crossbow on its side. Name, options, value and number stay.
-`--without-new-looks` leaves it out, and `release.py` passes it for versions before 15.0.0.
+`--without-new-looks` leaves it out, and `release.py` passes it for versions before 15.0.0. It also leaves out the mark
+that makes the client draw a dialogue again when the model of a newer item arrives late.
 
 ## Animations of players
 
