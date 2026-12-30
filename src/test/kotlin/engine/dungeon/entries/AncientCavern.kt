@@ -15,7 +15,7 @@ object AncientCavern : Dungeon("Ancient Cavern") {
 
     override val areas = listOf(Area.of(1728, 5248, 1791, 5375))
 
-    override val waysIn = listOf(WayIn(Position(2511, 3511), Position(1768, 5366, 1)))
+    override val waysIn = listOf(WayIn(Position(2510, 3506), Position(1768, 5366, 1)))
 
     override val waysOut = listOf(Position(1742, 5352), Position(1761, 5362))
 
