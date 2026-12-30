@@ -1,0 +1,4 @@
+# The araxytes of the spider cave (#167). The animations attack, block and die. They have no block animation of
+# their own, so they keep standing.
+11175 9140 9137 9141  # Araxyte, level 96
+11176 9140 9137 9141  # Araxyte, level 146

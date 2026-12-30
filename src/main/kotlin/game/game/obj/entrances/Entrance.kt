@@ -478,6 +478,24 @@ enum class Entrance(val id: Int,
     ICE_TROLL_CAVE_OPENING(id = ImportedObjects.number(21598), landing = tile(2401, 3888), delay = 1),
     ICE_TROLL_CAVE_EAST_OPENING(id = ImportedObjects.number(21599), landing = tile(2401, 3888), delay = 1),
 
+    // The cave north of Darkmeyer to the Morytania spider cave.
+    SPIDER_CAVE_IN(id = ImportedObjects.number(42594), landing = tile(3679, 9797)),
+    SPIDER_CAVE_OUT(id = ImportedObjects.number(42595), landing = tile(3657, 3407)),
+    // The cave mouths that join the passages of the laboratories below Meiyerditch.
+    LABORATORY_WEST_EASTWARD(id = ImportedObjects.number(43762), landing = tile(3543, 9772)),
+    LABORATORY_WEST_WESTWARD(id = ImportedObjects.number(43763), landing = tile(3539, 9772)),
+    LABORATORY_SOUTH_NORTHWARD(id = ImportedObjects.number(43757), landing = tile(3555, 9788)),
+    LABORATORY_SOUTH_SOUTHWARD(id = ImportedObjects.number(43758), landing = tile(3555, 9783)),
+    LABORATORY_NORTH_SOUTHWARD(id = ImportedObjects.number(43755), landing = tile(3560, 9809)),
+    LABORATORY_NORTH_NORTHWARD(id = ImportedObjects.number(43756), landing = tile(3560, 9814)),
+    // The web tunnels between the main cavern of the spider cave and its three far chambers.
+    WEB_TUNNEL_EAST_IN(id = ImportedObjects.number(54152), landing = tile(3684, 9820), position = Position(3678, 9819)),
+    WEB_TUNNEL_EAST_OUT(id = ImportedObjects.number(54155), landing = tile(3677, 9820), position = Position(3681, 9819)),
+    WEB_TUNNEL_FAR_IN(id = ImportedObjects.number(54152), landing = tile(3696, 9838), position = Position(3690, 9836)),
+    WEB_TUNNEL_FAR_OUT(id = ImportedObjects.number(54155), landing = tile(3689, 9838), position = Position(3693, 9836)),
+    WEB_TUNNEL_NORTH_IN(id = ImportedObjects.number(54152), landing = tile(3678, 9849), position = Position(3677, 9843)),
+    WEB_TUNNEL_NORTH_OUT(id = ImportedObjects.number(54157), landing = tile(3678, 9842), position = Position(3677, 9846)),
+
     // The Ancient Cavern: the whirlpool in the Baxtorian Falls, the logs out by the river and the steps to the forge. Old
     // School asks for barbarian training, which Luna lacks.
     ANCIENT_CAVERN_WHIRLPOOL(id = ImportedObjects.number(25274), landing = tile(1768, 5366, 1),

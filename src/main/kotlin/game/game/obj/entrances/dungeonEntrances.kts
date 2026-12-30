@@ -5,6 +5,7 @@ import api.predef.ext.*
 import game.content.dwarfCannon.DwarfCannon
 import game.content.natureSpirit.NatureSpiritScene
 import game.content.undergroundPass.PassQuestScenes
+import game.obj.crossings.ImportedObjects
 import game.obj.doors.QuestDoors
 
 /**
@@ -41,6 +42,8 @@ for (id in Entrance.BY_ID.keys) {
         if (entrance == null) {
             if (id == Entrance.SHADE_CATACOMBS_OUT.id) {
                 QuestDoors.crossBronzeShadeDoor(plr, gameObject)
+            } else if (id == ImportedObjects.number(54152)) {
+                plr.sendMessage(SpiderCaveTunnels.closedMessage(gameObject.position))
             } else {
                 plr.sendMessage("Nothing interesting happens.")
             }

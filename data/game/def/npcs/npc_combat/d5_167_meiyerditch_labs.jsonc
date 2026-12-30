@@ -1,0 +1,44 @@
+/*
+  The fights of the araxytes (#167), with the levels, maximum hits, bonuses, speeds and respawn times of the Old School
+  RuneScape wiki. Their bite carries venom in Old School, which Luna lacks.
+ */
+[
+  {
+    "old_school_id": 11175, // Araxyte, level 96
+    "movement": {"max_range": 8, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 10, "hunt_range": 4},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 60,
+    "maximum_hit": 13,
+    "attack_speed": 4,
+    "attack_animation": 9140,
+    "defence_animation": 9137,
+    "death_animation": 9141,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [80, 125, 60, 1, 60],
+    "bonuses": [60, 30, 20, 20, 20, 0]
+  },
+  {
+    "old_school_id": 11176, // Araxyte, level 146
+    "movement": {"max_range": 8, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 10, "hunt_range": 4},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 100,
+    "maximum_hit": 17,
+    "attack_speed": 4,
+    "attack_animation": 9140,
+    "defence_animation": 9137,
+    "death_animation": 9141,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [160, 160, 70, 1, 80],
+    "bonuses": [60, 30, 20, 20, 20, 0]
+  }
+]

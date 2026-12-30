@@ -1,0 +1,86 @@
+[
+  // The laboratories below Meiyerditch and the Morytania spider cave (#167), at the positions of the Old School NPC
+  // list of mejrs/data_osrs and, for the araxytes, of the Old School RuneScape wiki.
+  {"id": 1648, "position": {"x": 3609, "y": 9776, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1648, "position": {"x": 3616, "y": 9751, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1648, "position": {"x": 3617, "y": 9759, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1649, "position": {"x": 3612, "y": 9774, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1649, "position": {"x": 3622, "y": 9746, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1650, "position": {"x": 3608, "y": 9773, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1650, "position": {"x": 3620, "y": 9755, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1651, "position": {"x": 3611, "y": 9771, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1651, "position": {"x": 3619, "y": 9748, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1652, "position": {"x": 3616, "y": 9756, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Crawling Hand
+  {"id": 1618, "position": {"x": 3564, "y": 9741, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"id": 1618, "position": {"x": 3566, "y": 9735, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"id": 1618, "position": {"x": 3572, "y": 9741, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"id": 1618, "position": {"x": 3574, "y": 9737, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Bloodveld
+  {"id": 47, "position": {"x": 3594, "y": 9677, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Rat
+  {"id": 47, "position": {"x": 3598, "y": 9673, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Rat
+  {"id": 47, "position": {"x": 3629, "y": 9683, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Rat
+  {"id": 47, "position": {"x": 3629, "y": 9690, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Rat
+  {"id": 47, "position": {"x": 3632, "y": 9696, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Rat
+  {"id": 47, "position": {"x": 3636, "y": 9684, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Rat
+  {"old_school_id": 7276, "position": {"x": 3588, "y": 9736, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Mutated Bloodveld
+  {"old_school_id": 7276, "position": {"x": 3592, "y": 9745, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Mutated Bloodveld
+  {"old_school_id": 7276, "position": {"x": 3594, "y": 9742, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Mutated Bloodveld
+  {"old_school_id": 7276, "position": {"x": 3596, "y": 9750, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Mutated Bloodveld
+  {"old_school_id": 7276, "position": {"x": 3597, "y": 9735, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Mutated Bloodveld
+  {"old_school_id": 7276, "position": {"x": 3599, "y": 9747, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Mutated Bloodveld
+  {"old_school_id": 7276, "position": {"x": 3600, "y": 9739, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Mutated Bloodveld
+  {"old_school_id": 11175, "position": {"x": 3658, "y": 9842, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3663, "y": 9831, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3664, "y": 9837, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3665, "y": 9826, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3667, "y": 9812, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3670, "y": 9817, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3672, "y": 9818, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3673, "y": 9837, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3674, "y": 9807, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3678, "y": 9804, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3679, "y": 9834, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3680, "y": 9840, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3681, "y": 9802, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3684, "y": 9835, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3687, "y": 9836, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3693, "y": 9845, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3696, "y": 9847, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3697, "y": 9841, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3700, "y": 9835, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3700, "y": 9838, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3700, "y": 9843, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3700, "y": 9845, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3702, "y": 9832, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3703, "y": 9845, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3704, "y": 9837, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3705, "y": 9834, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11175, "position": {"x": 3705, "y": 9840, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 96
+  {"old_school_id": 11176, "position": {"x": 3660, "y": 9841, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3663, "y": 9835, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3664, "y": 9824, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3667, "y": 9817, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3674, "y": 9834, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3675, "y": 9837, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3681, "y": 9835, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3668, "y": 9851, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3675, "y": 9855, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3677, "y": 9852, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3681, "y": 9853, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3686, "y": 9822, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3689, "y": 9817, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3691, "y": 9820, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3692, "y": 9813, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3695, "y": 9821, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3697, "y": 9814, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3700, "y": 9817, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3701, "y": 9820, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3702, "y": 9812, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3666, "y": 9858, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3669, "y": 9859, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3675, "y": 9859, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3679, "y": 9859, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3683, "y": 9859, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3687, "y": 9857, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3692, "y": 9856, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}}, // Araxyte level 146
+  {"old_school_id": 11176, "position": {"x": 3696, "y": 9858, "z": 0}, "wander": {"radius": 3, "frequency": "NORMAL"}} // Araxyte level 146
+]
