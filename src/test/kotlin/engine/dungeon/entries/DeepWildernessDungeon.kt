@@ -1,7 +1,5 @@
 package engine.dungeon.entries
 
-import engine.dungeon.Allowed
-import engine.dungeon.Check
 import engine.dungeon.Dungeon
 import engine.dungeon.WayIn
 import io.luna.game.model.Position
@@ -21,7 +19,4 @@ object DeepWildernessDungeon : Dungeon("Deep Wilderness Dungeon") {
     override val waysOut = listOf(Position(3044, 10324))
 
     override val wilderness = areas
-
-    override val allowed = listOf(Allowed(Check.ITEM, Position(3018, 10353),
-                                          "The wine stands on a table and is taken with Telekinetic Grab."))
 }
