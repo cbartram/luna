@@ -25,10 +25,8 @@ object WildernessGodWarsDungeon : Dungeon("Wilderness God Wars Dungeon") {
     override val passages = listOf(
         Passage(Position(3066, 10148, 3), WildernessGodWars.WALL_SOUTH, WildernessGodWars.WALL_NORTH),
         Passage(Position(3066, 10148, 3), WildernessGodWars.WALL_NORTH, WildernessGodWars.WALL_SOUTH),
-        Passage(Position(3053, 10165, 3), WildernessGodWars.BOULDER_WEST, WildernessGodWars.BOULDER_EAST,
-                WildernessGodWars.BOULDER_EAST),
-        Passage(Position(3053, 10165, 3), WildernessGodWars.BOULDER_EAST, WildernessGodWars.BOULDER_WEST,
-                WildernessGodWars.BOULDER_WEST))
+        Passage(Position(3053, 10165, 3), WildernessGodWars.BOULDER_WEST, WildernessGodWars.BOULDER_EAST),
+        Passage(Position(3053, 10165, 3), WildernessGodWars.BOULDER_EAST, WildernessGodWars.BOULDER_WEST))
 
     override val allowed = listOf(
         Allowed(Check.PASSAGE, "The boulder is an NPC, so no object stands on its tile", Position(3053, 10165, 3)))
