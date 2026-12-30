@@ -1997,6 +1997,14 @@ enum class SubZone(
         parent = { EDGEVILLE }),
 
     /**
+     * The Abyssal Area north of the Abyss, with its demons and Abyssal creatures. Only the fairy ring ALR leads there.
+     */
+    ABYSSAL_AREA(
+        inside = Position(3059, 4874),
+        area = SimpleBoxArea.of(3008, 4865, 3071, 4927),
+        parent = { EDGEVILLE }),
+
+    /**
      * The Air Altar interior.
      *
      * Bots enter by using an air talisman on the outside ruins west of Falador, then leave through the portal inside

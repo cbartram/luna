@@ -4,6 +4,7 @@
   { "id": "fairy_ring_akq", "code": "AKQ", "pos": [2319, 3618, 0], "requirements": { "flags": ["fairy_rings"] } },
   { "id": "fairy_ring_aks", "code": "AKS", "pos": [2571, 2955, 0], "requirements": { "flags": ["fairy_rings"] } },
   { "id": "fairy_ring_alq", "code": "ALQ", "pos": [3597, 3494, 0], "requirements": { "flags": ["fairy_rings"] } },
+  { "id": "fairy_ring_alr", "code": "ALR", "pos": [3059, 4874, 0], "requirements": { "flags": ["fairy_rings"] } },
   { "id": "fairy_ring_als", "code": "ALS", "pos": [2644, 3494, 0], "requirements": { "flags": ["fairy_rings"] } },
   { "id": "fairy_ring_biq", "code": "BIQ", "pos": [3251, 3094, 0], "requirements": { "flags": ["fairy_rings"] } },
   { "id": "fairy_ring_bkp", "code": "BKP", "pos": [2385, 3034, 0], "requirements": { "flags": ["fairy_rings"] } },

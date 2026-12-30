@@ -1,0 +1,46 @@
+// The Abyssal Area (#162). Tiles from the pages of the monsters on the Old School wiki.
+[
+  // Abyssal demon
+  {"id": 1615, "position": {"x": 3025, "y": 4916, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3016, "y": 4891, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3018, "y": 4902, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3029, "y": 4899, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3036, "y": 4905, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3023, "y": 4877, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3035, "y": 4883, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3046, "y": 4874, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3046, "y": 4887, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3048, "y": 4917, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3053, "y": 4892, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3056, "y": 4909, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 1615, "position": {"x": 3061, "y": 4882, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Abyssal leech
+  {"id": 2263, "position": {"x": 3020, "y": 4877, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3030, "y": 4876, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3040, "y": 4870, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3050, "y": 4873, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3061, "y": 4880, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3017, "y": 4903, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3017, "y": 4910, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3021, "y": 4918, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3029, "y": 4917, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3036, "y": 4909, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3045, "y": 4916, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3056, "y": 4912, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2263, "position": {"x": 3064, "y": 4901, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Abyssal walker
+  {"id": 2265, "position": {"x": 3061, "y": 4915, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2265, "position": {"x": 3020, "y": 4914, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2265, "position": {"x": 3031, "y": 4872, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2265, "position": {"x": 3031, "y": 4902, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2265, "position": {"x": 3033, "y": 4886, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2265, "position": {"x": 3043, "y": 4902, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2265, "position": {"x": 3063, "y": 4885, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Abyssal guardian
+  {"id": 2264, "position": {"x": 3052, "y": 4898, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2264, "position": {"x": 3057, "y": 4908, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2264, "position": {"x": 3020, "y": 4896, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2264, "position": {"x": 3044, "y": 4884, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2264, "position": {"x": 3027, "y": 4914, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"id": 2264, "position": {"x": 3038, "y": 4906, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}}
+]

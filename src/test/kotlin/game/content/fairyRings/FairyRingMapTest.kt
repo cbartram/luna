@@ -58,7 +58,8 @@ class FairyRingMapTest {
     fun theBotsKnowTheRingsThatLeadSomewhere() {
         val graph = WebWalkLoader.fromSources(mapOf(WebWalkLoader.FAIRY_RINGS to
             Files.readString(Path.of("data/game/bots/webwalk/fairy_rings.json"))))
-        val expected = FairyRingSite.entries.filter { !it.ringOnly && it.quest == null }
+        // The Abyssal Area has nothing but its ring, and bots carry the staff that leads back out.
+        val expected = FairyRingSite.entries.filter { (!it.ringOnly || it == FairyRingSite.ALR) && it.quest == null }
         assertEquals(expected.map { it.code }.toSet(), graph.fairyRings.map { it.code }.toSet())
         for (ring in graph.fairyRings) {
             // A ring cannot be walked onto, so a bot clicks it from a tile beside it.

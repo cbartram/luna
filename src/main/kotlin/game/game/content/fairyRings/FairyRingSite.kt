@@ -6,7 +6,7 @@ import io.luna.game.model.Position
 /**
  * The fairy rings of the Old School game whose places exist in this map. A player travels onto the ring tile.
  *
- * Old School codes with no place here lead to squares or to open sea (AIR, AIS, AJP, AJQ, AKR, ALR, BIP, BJP, BKQ, BLQ,
+ * Old School codes with no place here lead to squares or to open sea (AIR, AIS, AJP, AJQ, AKR, BIP, BJP, BKQ, BLQ,
  * BLS, CIR, CIS, CJQ, CKP, CKQ, DIP, DIR, DJR, DLP, DLS), or their ring tile is taken (ALP by a wall, CKR by a
  * plant).
  *
@@ -28,6 +28,7 @@ enum class FairyRingSite(val title: String,
     AKP("Necropolis", Position(3284, 2706), ringOnly = true),
     AKQ("Piscatoris Hunter area", Position(2319, 3619)),
     AKS("Feldip Hunter area", Position(2571, 2956)),
+    ALR("Abyssal Area", Position(3059, 4875), ringOnly = true),
     ALQ("Haunted Woods", Position(3597, 3495)),
     ALS("McGrubor's Wood", Position(2644, 3495)),
     BIQ("Kalphite Hive", Position(3251, 3095)),
