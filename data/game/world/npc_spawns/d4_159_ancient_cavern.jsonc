@@ -1,0 +1,54 @@
+[
+  // Angry barbarian spirit
+  {"old_school_id": 5563, "position": {"x": 1746, "y": 5326, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Berserk barbarian spirit
+  {"old_school_id": 5565, "position": {"x": 1779, "y": 5325, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Brutal green dragon
+  {"old_school_id": 2918, "position": {"x": 1756, "y": 5334, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2918, "position": {"x": 1763, "y": 5326, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2918, "position": {"x": 1765, "y": 5332, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2918, "position": {"x": 1771, "y": 5340, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2918, "position": {"x": 1773, "y": 5358, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2918, "position": {"x": 1774, "y": 5350, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2918, "position": {"x": 1778, "y": 5332, "z": 0}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Confused barbarian
+  {"old_school_id": 2920, "position": {"x": 1767, "y": 5345, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Enraged barbarian spirit
+  {"old_school_id": 5564, "position": {"x": 1751, "y": 5331, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 5564, "position": {"x": 1775, "y": 5324, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Lost barbarian
+  {"old_school_id": 2921, "position": {"x": 1761, "y": 5322, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Skeleton brute
+  {"old_school_id": 1538, "position": {"x": 1748, "y": 5323, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Skeleton thug
+  {"old_school_id": 1541, "position": {"x": 1787, "y": 5340, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Skeleton warlord
+  {"old_school_id": 1539, "position": {"x": 1763, "y": 5355, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Waterfiend
+  {"old_school_id": 2916, "position": {"x": 1738, "y": 5343, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1738, "y": 5348, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1738, "y": 5352, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1741, "y": 5356, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1742, "y": 5342, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1742, "y": 5361, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1746, "y": 5340, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1747, "y": 5363, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1751, "y": 5342, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1752, "y": 5351, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1755, "y": 5355, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1755, "y": 5360, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1757, "y": 5361, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1763, "y": 5361, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1766, "y": 5363, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  {"old_school_id": 2916, "position": {"x": 1767, "y": 5359, "z": 0}, "wander": {"radius": 4, "frequency": "NORMAL"}},
+  // Mithril dragon, upper area
+  {"old_school_id": 2919, "position": {"x": 1755, "y": 5326, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2919, "position": {"x": 1762, "y": 5338, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2919, "position": {"x": 1766, "y": 5331, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2919, "position": {"x": 1766, "y": 5343, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2919, "position": {"x": 1780, "y": 5339, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2919, "position": {"x": 1781, "y": 5356, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  {"old_school_id": 2919, "position": {"x": 1783, "y": 5328, "z": 1}, "wander": {"radius": 5, "frequency": "NORMAL"}},
+  // Skeleton warlord, upper area
+  {"old_school_id": 1539, "position": {"x": 1789, "y": 5333, "z": 1}, "wander": {"radius": 4, "frequency": "NORMAL"}}
+]

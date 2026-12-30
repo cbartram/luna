@@ -1,0 +1,12 @@
+# The Ancient Cavern (#159): the metal and green dragons, the barbarians, their spirits and skeletons. The waterfiends are
+# in npcs.txt.
+2918 80 89 92  # Brutal green dragon
+2919 80 89 92  # Mithril dragon
+5563 6726 6728 6727  # Angry barbarian spirit
+5564 6726 6728 6727  # Enraged barbarian spirit
+5565 6726 6728 6727  # Berserk barbarian spirit
+2920 2067 424 836  # Confused barbarian
+2921 401 424 836  # Lost barbarian
+1538 401 424 836  # Skeleton brute
+1539 2067 424 836  # Skeleton warlord
+1541 401 424 836  # Skeleton thug

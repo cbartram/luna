@@ -392,6 +392,14 @@ enum class SubZone(
         parent = { SEERS_VILLAGE }),
 
     /**
+     * The cavern below the Baxtorian Falls, reached by the whirlpool, with waterfiends and dragons.
+     */
+    ANCIENT_CAVERN(
+        inside = Position(1746, 5343),
+        area = SimpleBoxArea.of(1728, 5312, 1791, 5375, -1),
+        parent = { SEERS_VILLAGE }),
+
+    /**
      * Wilderness course north of the entrance ridge. Failure pits are recovered by the script.
      */
     WILDERNESS_AGILITY(

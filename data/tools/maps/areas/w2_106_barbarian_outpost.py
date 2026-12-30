@@ -18,4 +18,4 @@ LEAVES = {1551: "LEFT", 1549: "RIGHT"}
 
 # Barbarian Assault and barbarian training are not part of Luna: the bush to build on, the statues, the blackboard, the
 # ladder to the waiting rooms, the poll booth, and Otto's anvil, bed, pyre sites and whirlpool.
-SCENERY = {16018, 20134, 20164, 20165, 20166, 20167, 20168, 20226, 25268, 25274, 25286, 25349, 26813}
+SCENERY = {16018, 20134, 20164, 20165, 20166, 20167, 20168, 20226, 25268, 25286, 25349, 26813}

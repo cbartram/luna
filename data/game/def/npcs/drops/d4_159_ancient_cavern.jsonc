@@ -1,0 +1,179 @@
+/*
+  The drops of the Ancient Cavern (#159), from the Old School RuneScape wiki (Brutal green dragon, Mithril dragon, Angry
+  barbarian spirit and Skeleton brute). Left out, because Luna lacks them: the dragon full helm, the draconic visage,
+  chewed bones, the ancient page, javelin tips, runite and silver bolts, the barbarian mixes, the elite clue scroll, the
+  ensouled head, the champion scroll, mith grapples and the mithril and steel hastae. The mangled bones of the confused and
+  lost barbarians are missing for the same reason, so the two drop nothing. The waterfiends have their table in
+  drops.jsonc.
+ */
+[
+  {
+    "old_school_ids": [2918], // Brutal green dragon
+    "name": "Brutal green dragon",
+    "gem_chance": 0.015625,
+    "rare_chance": 0.0234375,
+    "drops": [
+      {"id": 536, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Dragon bones
+      {"id": 1753, "quantity": "2", "noted": false, "rarity": 1.0, "table": 1}, // Green dragonhide
+      {"id": 816, "quantity": "25", "noted": false, "rarity": 0.0390625, "table": 1}, // Adamant dart(p)
+      {"id": 1317, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Adamant 2h sword
+      {"id": 867, "quantity": "8", "noted": false, "rarity": 0.0234375, "table": 1}, // Adamant knife
+      {"id": 1145, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Adamant med helm
+      {"id": 805, "quantity": "8", "noted": false, "rarity": 0.0234375, "table": 1}, // Rune thrownaxe
+      {"id": 1245, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Adamant spear
+      {"id": 1111, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Adamant chainbody
+      {"id": 1199, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Adamant kiteshield
+      {"id": 1073, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Adamant platelegs
+      {"id": 1163, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune full helm
+      {"id": 1113, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune chainbody
+      {"id": 565, "quantity": "20", "noted": false, "rarity": 0.2265625, "table": 1}, // Blood rune
+      {"id": 4699, "quantity": "35", "noted": false, "rarity": 0.0625, "table": 1}, // Lava rune
+      {"id": 4694, "quantity": "37", "noted": false, "rarity": 0.046875, "table": 1}, // Steam rune
+      {"id": 561, "quantity": "17", "noted": false, "rarity": 0.0390625, "table": 1}, // Nature rune
+      {"id": 563, "quantity": "15", "noted": false, "rarity": 0.0234375, "table": 1}, // Law rune
+      {"id": 890, "quantity": "8", "noted": false, "rarity": 0.0234375, "table": 1}, // Adamant arrow
+      {"id": 447, "quantity": "5", "noted": true, "rarity": 0.0234375, "table": 1}, // Mithril ore
+      {"id": 995, "quantity": "242", "noted": false, "rarity": 0.0859375, "table": 1}, // Coins
+      {"id": 995, "quantity": "621", "noted": false, "rarity": 0.078125, "table": 1}, // Coins
+      {"id": 2011, "quantity": "1-2", "noted": false, "rarity": 0.015625, "table": 1}, // Curry
+      {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Clue scroll (hard)
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0292969, "table": 3}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.0219727, "table": 3}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.0164795, "table": 3}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.0128174, "table": 3}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.0100708, "table": 3}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.0073242, "table": 3}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.0054932, "table": 3}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.0045776, "table": 3}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0036621, "table": 3}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.0027466, "table": 3}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.0027466, "table": 3} // Grimy dwarf weed
+    ]
+  },
+  {
+    "old_school_ids": [2919], // Mithril dragon
+    "name": "Mithril dragon",
+    "gem_chance": 0.03125,
+    "rare_chance": 0.0078125,
+    "drops": [
+      {"id": 536, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Dragon bones
+      {"id": 2359, "quantity": "3", "noted": false, "rarity": 1.0, "table": 1}, // Mithril bar
+      {"id": 1373, "quantity": "1", "noted": false, "rarity": 0.0625, "table": 1}, // Rune battleaxe
+      {"id": 817, "quantity": "14", "noted": false, "rarity": 0.0546875, "table": 1}, // Rune dart(p)
+      {"id": 1373, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Rune battleaxe
+      {"id": 868, "quantity": "8", "noted": false, "rarity": 0.0234375, "table": 1}, // Rune knife
+      {"id": 1432, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Rune mace
+      {"id": 1247, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Rune spear
+      {"id": 1163, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune full helm
+      {"id": 565, "quantity": "27", "noted": false, "rarity": 0.1484375, "table": 1}, // Blood rune
+      {"id": 830, "quantity": "8", "noted": false, "rarity": 0.109375, "table": 1}, // Rune javelin
+      {"id": 566, "quantity": "10", "noted": false, "rarity": 0.0390625, "table": 1}, // Soul rune
+      {"id": 892, "quantity": "8", "noted": false, "rarity": 0.0234375, "table": 1}, // Rune arrow
+      {"id": 385, "quantity": "1", "noted": false, "rarity": 0.046875, "table": 1}, // Shark
+      {"id": 385, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Shark
+      {"id": 385, "quantity": "6", "noted": false, "rarity": 0.015625, "table": 1}, // Shark
+      {"id": 995, "quantity": "600", "noted": false, "rarity": 0.1328125, "table": 1}, // Coins
+      {"id": 995, "quantity": "876", "noted": false, "rarity": 0.0546875, "table": 1}, // Coins
+      {"id": 2363, "quantity": "2", "noted": false, "rarity": 0.0234375, "table": 1} // Runite bar
+    ]
+  },
+  {
+    "old_school_ids": [5563, 5564, 5565], // Angry, enraged and berserk barbarian spirit
+    "name": "Barbarian spirit",
+    "gem_chance": 0.015625,
+    "drops": [
+      {"id": 1191, "quantity": "1", "noted": false, "rarity": 0.0625, "table": 1}, // Iron kiteshield
+      {"id": 1081, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Iron plateskirt
+      {"id": 1295, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Steel longsword
+      {"id": 857, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Yew shortbow
+      {"id": 865, "quantity": "10", "noted": false, "rarity": 0.0234375, "table": 1}, // Steel knife
+      {"id": 1424, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Steel mace
+      {"id": 1325, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Steel scimitar
+      {"id": 808, "quantity": "10", "noted": false, "rarity": 0.0078125, "table": 1}, // Steel dart
+      {"id": 1157, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Steel full helm
+      {"id": 1193, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Steel kiteshield
+      {"id": 1143, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Mithril med helm
+      {"id": 1181, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Mithril sq shield
+      {"id": 1371, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Adamant battleaxe
+      {"id": 1333, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune scimitar
+      {"id": 1391, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Battlestaff
+      {"id": 560, "quantity": "5", "noted": false, "rarity": 0.0390625, "table": 1}, // Death rune
+      {"id": 565, "quantity": "3", "noted": false, "rarity": 0.0234375, "table": 1}, // Blood rune
+      {"id": 886, "quantity": "20", "noted": false, "rarity": 0.0234375, "table": 1}, // Steel arrow
+      {"id": 890, "quantity": "5", "noted": false, "rarity": 0.015625, "table": 1}, // Adamant arrow
+      {"id": 1515, "quantity": "1", "noted": false, "rarity": 0.09375, "table": 1}, // Yew logs
+      {"id": 2353, "quantity": "3", "noted": true, "rarity": 0.0390625, "table": 1}, // Steel bar
+      {"id": 2355, "quantity": "3", "noted": true, "rarity": 0.0390625, "table": 1}, // Silver bar
+      {"id": 2357, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Gold bar
+      {"id": 2361, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Adamantite bar
+      {"id": 444, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Gold ore
+      {"id": 995, "quantity": "142", "noted": false, "rarity": 0.078125, "table": 1}, // Coins
+      {"id": 995, "quantity": "106", "noted": false, "rarity": 0.0390625, "table": 1}, // Coins
+      {"id": 995, "quantity": "106", "noted": false, "rarity": 0.015625, "table": 1}, // Coins
+      {"id": 995, "quantity": "323", "noted": false, "rarity": 0.0078125, "table": 1}, // Coins
+      {"id": 1637, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Sapphire ring
+      {"id": 2801, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Clue scroll (medium)
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0097656, "table": 3}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.0073242, "table": 3}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.0054932, "table": 3}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.0042725, "table": 3}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.0033569, "table": 3}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.0024414, "table": 3}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.0018311, "table": 3}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.0015259, "table": 3}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0012207, "table": 3}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.0009155, "table": 3}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.0009155, "table": 3} // Grimy dwarf weed
+    ]
+  },
+  {
+    "old_school_ids": [1538, 1539, 1541], // Skeleton brute, warlord and thug
+    "name": "Skeleton",
+    "gem_chance": 0.015625,
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Bones
+      {"id": 1191, "quantity": "1", "noted": false, "rarity": 0.0625, "table": 1}, // Iron kiteshield
+      {"id": 1081, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Iron plateskirt
+      {"id": 1295, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Steel longsword
+      {"id": 857, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Yew shortbow
+      {"id": 865, "quantity": "10", "noted": false, "rarity": 0.0234375, "table": 1}, // Steel knife
+      {"id": 1424, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Steel mace
+      {"id": 1325, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Steel scimitar
+      {"id": 808, "quantity": "10", "noted": false, "rarity": 0.0078125, "table": 1}, // Steel dart
+      {"id": 1157, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Steel full helm
+      {"id": 1193, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Steel kiteshield
+      {"id": 1143, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Mithril med helm
+      {"id": 1181, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Mithril sq shield
+      {"id": 1371, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Adamant battleaxe
+      {"id": 1333, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Rune scimitar
+      {"id": 1391, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Battlestaff
+      {"id": 560, "quantity": "5", "noted": false, "rarity": 0.0390625, "table": 1}, // Death rune
+      {"id": 565, "quantity": "3", "noted": false, "rarity": 0.0234375, "table": 1}, // Blood rune
+      {"id": 886, "quantity": "20", "noted": false, "rarity": 0.0234375, "table": 1}, // Steel arrow
+      {"id": 890, "quantity": "5", "noted": false, "rarity": 0.015625, "table": 1}, // Adamant arrow
+      {"id": 1515, "quantity": "1", "noted": false, "rarity": 0.09375, "table": 1}, // Yew logs
+      {"id": 2353, "quantity": "3", "noted": true, "rarity": 0.0390625, "table": 1}, // Steel bar
+      {"id": 2355, "quantity": "3", "noted": true, "rarity": 0.0390625, "table": 1}, // Silver bar
+      {"id": 2357, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Gold bar
+      {"id": 2361, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Adamantite bar
+      {"id": 444, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Gold ore
+      {"id": 995, "quantity": "142", "noted": false, "rarity": 0.078125, "table": 1}, // Coins
+      {"id": 995, "quantity": "106", "noted": false, "rarity": 0.0390625, "table": 1}, // Coins
+      {"id": 995, "quantity": "106", "noted": false, "rarity": 0.015625, "table": 1}, // Coins
+      {"id": 995, "quantity": "323", "noted": false, "rarity": 0.0078125, "table": 1}, // Coins
+      {"id": 1637, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 1}, // Sapphire ring
+      {"id": 2801, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Clue scroll (medium)
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.0097656, "table": 3}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.0073242, "table": 3}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.0054932, "table": 3}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.0042725, "table": 3}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.0033569, "table": 3}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.0024414, "table": 3}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.0018311, "table": 3}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.0015259, "table": 3}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0012207, "table": 3}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.0009155, "table": 3}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.0009155, "table": 3} // Grimy dwarf weed
+    ]
+  }
+]

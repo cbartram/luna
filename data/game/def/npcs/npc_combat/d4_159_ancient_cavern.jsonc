@@ -1,0 +1,228 @@
+/*
+  The fights of the Ancient Cavern (#159). Levels, bonuses, hits, speeds, respawn times and aggression are those of the
+  Old School RuneScape wiki. The dragons use the animations and sounds of the 377 green dragon, the spirits their own
+  (RuneLite, BRUT_ANGRY_SPIRIT), the others those of a player with a mace or a great axe. How the dragons attack is in
+  ancientCavernHooks.kts. The waterfiends have their fight in npc_combat.jsonc.
+ */
+[
+  {
+    "old_school_id": 2918, // Brutal green dragon
+    "movement": {"max_range": 8, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 30,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": true,
+    "hitpoints": 175,
+    "maximum_hit": 18,
+    "attack_speed": 4,
+    "attack_animation": 80,
+    "defence_animation": 89,
+    "death_animation": 92,
+    "defend_sound": 115,
+    "attack_sound": 116,
+    "death_sound": 114,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [268, 168, 168, 1, 168],
+    "bonuses": [0, 70, 70, 60, 50, 0]
+  },
+  {
+    "old_school_id": 2919, // Mithril dragon
+    "movement": {"max_range": 8, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 30,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": true,
+    "hitpoints": 254,
+    "maximum_hit": 28,
+    "attack_speed": 4,
+    "attack_animation": 80,
+    "defence_animation": 89,
+    "death_animation": 92,
+    "defend_sound": 115,
+    "attack_sound": 116,
+    "death_sound": 114,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [268, 268, 268, 168, 168],
+    "bonuses": [0, 100, 70, 30, 90, 0]
+  },
+  {
+    "old_school_id": 5563, // Angry barbarian spirit
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 190,
+    "maximum_hit": 18,
+    "attack_speed": 4,
+    "attack_animation": 6726,
+    "defence_animation": 6728,
+    "death_animation": 6727,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [150, 140, 100, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  },
+  {
+    "old_school_id": 5564, // Enraged barbarian spirit
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 190,
+    "maximum_hit": 18,
+    "attack_speed": 4,
+    "attack_animation": 6726,
+    "defence_animation": 6728,
+    "death_animation": 6727,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [150, 140, 100, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  },
+  {
+    "old_school_id": 5565, // Berserk barbarian spirit
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 190,
+    "maximum_hit": 18,
+    "attack_speed": 4,
+    "attack_animation": 6726,
+    "defence_animation": 6728,
+    "death_animation": 6727,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [150, 140, 100, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  },
+  {
+    "old_school_id": 2920, // Confused barbarian
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 124,
+    "maximum_hit": 15,
+    "attack_speed": 4,
+    "attack_animation": 2067,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [115, 114, 110, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  },
+  {
+    "old_school_id": 2921, // Lost barbarian
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 124,
+    "maximum_hit": 12,
+    "attack_speed": 4,
+    "attack_animation": 401,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [115, 114, 110, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  },
+  {
+    "old_school_id": 1538, // Skeleton brute
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 124,
+    "maximum_hit": 15,
+    "attack_speed": 4,
+    "attack_animation": 401,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [115, 114, 110, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  },
+  {
+    "old_school_id": 1539, // Skeleton warlord
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 124,
+    "maximum_hit": 15,
+    "attack_speed": 4,
+    "attack_animation": 2067,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [115, 114, 110, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  },
+  {
+    "old_school_id": 1541, // Skeleton thug
+    "movement": {"max_range": 6, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 114,
+    "maximum_hit": 15,
+    "attack_speed": 4,
+    "attack_animation": 401,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [115, 114, 110, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  }
+]

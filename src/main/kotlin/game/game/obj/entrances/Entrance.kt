@@ -476,7 +476,16 @@ enum class Entrance(val id: Int,
     ICE_TROLL_CAVE_EXIT(id = ImportedObjects.number(21560), landing = tile(2401, 3888), delay = 1),
     ICE_TROLL_CAVE_WEST_OPENING(id = ImportedObjects.number(21597), landing = tile(2401, 3888), delay = 1),
     ICE_TROLL_CAVE_OPENING(id = ImportedObjects.number(21598), landing = tile(2401, 3888), delay = 1),
-    ICE_TROLL_CAVE_EAST_OPENING(id = ImportedObjects.number(21599), landing = tile(2401, 3888), delay = 1);
+    ICE_TROLL_CAVE_EAST_OPENING(id = ImportedObjects.number(21599), landing = tile(2401, 3888), delay = 1),
+
+    // The Ancient Cavern: the whirlpool in the Baxtorian Falls, the logs out by the river and the steps to the forge. Old
+    // School asks for barbarian training, which Luna lacks.
+    ANCIENT_CAVERN_WHIRLPOOL(id = ImportedObjects.number(25274), landing = tile(1768, 5366, 1),
+                             message = "You dive into the swirling whirlpool...", delay = 2),
+    ANCIENT_CAVERN_LOG(id = ImportedObjects.number(25216), landing = tile(2531, 3446),
+                       message = "You ride the log down the underground river...", delay = 2),
+    ANCIENT_CAVERN_STEPS_UP(id = ImportedObjects.number(32212), landing = tile(1744, 5321, 1)),
+    ANCIENT_CAVERN_STEPS_DOWN(id = ImportedObjects.number(32211), landing = tile(1746, 5322));
 
     companion object {
 
