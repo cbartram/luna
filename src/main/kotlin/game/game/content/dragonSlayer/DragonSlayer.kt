@@ -46,7 +46,7 @@ object DragonSlayer {
 
     private const val REWARD_XP = 18_650
     private val progress = QuestProgress(PersistentVarp.DRAGON_SLAYER, COMPLETE, 2)
-    private val elvargLairExit = Position(2846, 9636)
+    private val elvargLairExit = Position(2845, 9636)
     val mapParts = listOf(MAZE_MAP_PART, WORMBRAIN_MAP_PART, ORACLE_MAP_PART)
 
     fun stage(player: Player): Int = progress.stage(player)
@@ -95,7 +95,7 @@ object DragonSlayer {
             val skill = player.skill(id)
             skill.experience += REWARD_XP
         }
-        if (player.z == 0 && player.x in 2847..2863 && player.y in 9628..9646) player.move(elvargLairExit)
+        if (player.z == 0 && player.x in 2847..2864 && player.y in 9627..9649) player.move(elvargLairExit)
         refresh(player)
         player.playJingle(when (Random.nextInt(4)) {
             0 -> Jingles.QUEST_COMPLETE_3

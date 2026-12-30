@@ -196,7 +196,13 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                           Lane(Position(2474, 5138), Position(2474, 5136)),
                           Lane(Position(2493, 5174), Position(2495, 5174)),
                           Lane(Position(2494, 5157), Position(2496, 5157))),
-                   CrossingRule.MOR_UL_REK, CrossingMove.BARRIER);
+                   CrossingRule.MOR_UL_REK, CrossingMove.BARRIER),
+
+    // The wall of Elvarg's lair below the Karamja volcano.
+    ELVARG_WALL(setOf(25161),
+                listOf(Lane(Position(2845, 9635), Position(2847, 9635)),
+                       Lane(Position(2845, 9636), Position(2847, 9636))),
+                move = CrossingMove.RUBBLE);
 
     /**
      * A way through, with the tiles a player stands on before and after.
