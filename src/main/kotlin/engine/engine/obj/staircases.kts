@@ -109,6 +109,8 @@ on(ServerLaunchEvent::class) {
         if (def.id() == ImportedObjects.number(8729)) continue
         // The stairs out of the Revenant Caves lead to trapdoors elsewhere, see RevenantCaves.
         if (RevenantCaves.EXITS.any { ImportedObjects.number(it.id) == def.id() }) continue
+        // The stairs of the Wilderness Slayer Cave are an Entrance.
+        if (listOf(40388, 40389, 40390, 40391).any { ImportedObjects.number(it) == def.id() }) continue
         if (def.name !in StairDestination.NAMES) {
             continue
         }

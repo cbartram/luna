@@ -49,7 +49,7 @@ internal object AreaPassageSpec {
      */
     class Passage(val objectIds: Set<Int>, val from: Position, val to: Position, val option: Int = 1,
                   val policy: InteractionPolicy = InteractionPolicy.STANDARD_SIZE,
-                  val requirements: Requirements = Requirements.NONE) {
+                  val requirements: Requirements = Requirements.NONE, val extraTicks: Int = 0) {
 
         /**
          * Finds the nearest of [objects] that a click from [from] reaches.
@@ -63,6 +63,11 @@ internal object AreaPassageSpec {
      * The time to click and to be on the way, in ticks, on top of a tick for each tile.
      */
     private const val CLICK_TICKS = 4
+
+    /**
+     * What a way with a high fee costs on top, so that bots only take it when they are going to the place behind it.
+     */
+    private const val FEE_TICKS = 1000
 
     /**
      * How far apart, in columns, the places are where bots jump the Wilderness Ditch.
@@ -147,7 +152,8 @@ internal object AreaPassageSpec {
             Passage(setOf(ImportedObjects.number(22666)), Position(2720, 5241, 3), DorgeshKaan.cavesBelowLadder)) + ditch +
             RevenantCaves.ENTRANCES.map {
                 Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to,
-                        requirements = Requirements(flags = setOf(RevenantCaves.ENTRY_FLAG)))
+                        requirements = Requirements(flags = setOf(RevenantCaves.ENTRY_FLAG)),
+                        extraTicks = FEE_TICKS)
             } + RevenantCaves.EXITS.map { Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to) }
     }
 
@@ -191,7 +197,8 @@ internal object AreaPassageSpec {
                 report.count("area passages")
                 val tiles = passage.from.computeLongestDistance(passage.to).coerceAtMost(CLICK_TICKS * 2)
                 GeneratedObstacle(EdgeType.CROSSING, target.id, target.position, passage.from, passage.to,
-                                  handler = AreaPassageCrossing.ID, cost = CLICK_TICKS + tiles, bidirectional = false,
+                                  handler = AreaPassageCrossing.ID, bidirectional = false,
+                                  cost = CLICK_TICKS + tiles + passage.extraTicks,
                                   requirements = passage.requirements)
             }
         }
