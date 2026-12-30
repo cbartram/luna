@@ -25,7 +25,7 @@ val FEE = 20
 /**
  * The runes that Eniola takes, the cheapest first.
  */
-val FEE_RUNES = listOf(556, 558, 555, 557, 554, 559, 564, 562, 9075, 561, 563, 560, 565, 566)
+val FEE_RUNES = listOf(556, 558, 555, 557, 554, 559, 564, 562, 561, 563, 560, 565, 566)
 
 /**
  * Turns all pure essence of [plr] into runes.
