@@ -21,7 +21,5 @@ object Camdozaal : Dungeon("Ruins of Camdozaal") {
     override val waysOut = listOf(Position(2951, 5761))
 
     override val allowed = listOf(
-        Allowed(Check.NPC, Position(2948, 5817), "A spider that nobody can attack lives in a nook behind the rocks."),
-        Allowed(Check.HANDLER, "A bar is used on an anvil, the option itself does nothing on any anvil of Luna.",
-                Position(2955, 5802), Position(2960, 5803)))
+        Allowed(Check.NPC, Position(2948, 5817), "A spider that nobody can attack lives in a nook behind the rocks."))
 }
