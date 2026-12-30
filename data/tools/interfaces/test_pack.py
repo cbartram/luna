@@ -339,6 +339,22 @@ class PackTest(unittest.TestCase):
         self.assertEqual(1, sprites.blend(0x000000, 255, 0xffffff))
 
 
+class PartOfAnInterfaceTest(unittest.TestCase):
+    def test_it_goes_on_top_of_the_377_interface_and_belongs_to_it(self):
+        numbered = pack.number_screens([Interface("a", into=(5, 7, -8), parts=[Rect("rect", 1, 2, 3, 4)])])
+        root, rect = (widget_id for _, widget_id, _ in numbered[0])
+        _, read = widgets.decode(pack.add_widgets(OLD_WIDGETS, numbered))
+        self.assertEqual([(6, -3, 4), (root, 7, -8)], read[5]["children"])
+        self.assertEqual([(rect, 1, 2)], read[root]["children"])
+        self.assertEqual({5}, {widget["parent"] for widget in read.values()})
+        self.assertEqual(7, read[6]["colour"])
+
+    def test_it_stops_without_a_layer_to_go_into(self):
+        for missing in (6, 9):
+            with self.assertRaises(SystemExit):
+                pack.add_widgets(OLD_WIDGETS, pack.number_screens([Interface("a", into=(missing, 0, 0), parts=[])]))
+
+
 class ItemListTest(unittest.TestCase):
     def test_the_list_is_what_the_exchange_lists_and_is_tradeable(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -467,6 +483,7 @@ class ExchangeScreensTest(unittest.TestCase):
         expected.update({f"collection_box.{name}": widgets.BUTTON for name in box_buttons})
         expected["collection_box.close"] = widgets.CLOSE
         expected.update({"exchange_history.exchange": widgets.BUTTON, "exchange_history.close": widgets.CLOSE})
+        expected["anvil.limbs"] = widgets.BUTTON
         self.assertEqual(expected, {name: widget["action"] for name, widget in packed.items() if widget.get("action")})
         for name in buttons:
             self.assertTrue(packed[f"exchange_offers.{name}"]["option"], name)

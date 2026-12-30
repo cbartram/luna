@@ -3,7 +3,7 @@ package game.skill.guide.data
 import game.skill.guide.skillGuide
 
 /**
- * The Fletching guide. The levels match `Bow`, `Arrow`, `Dart`, `BoltTip`, `Bolt`, `FeatheredBolt`, `AcheyProduct`,
+ * The Fletching guide. The levels match `Bow`, `Crossbow`, `Arrow`, `Dart`, `BoltTip`, `Bolt`, `FeatheredBolt`, `AcheyProduct`,
  * `BrutalArrow` and `OgreFletching`, and the arrow shaft levels match `Log`.
  */
 val fletchingGuide = skillGuide("Fletching") {
@@ -43,6 +43,22 @@ val fletchingGuide = skillGuide("Fletching") {
         row(52, 809, "Mithril darts")
         row(67, 810, "Adamant darts")
         row(81, 811, "Rune darts")
+    }
+    category("Crossbows") {
+        row(9, 8071, "Wooden stock from logs")
+        row(9, 8060, "Bronze crossbow")
+        row(24, 8073, "Oak stock from oak logs")
+        row(24, 8062, "Blurite crossbow")
+        row(39, 8075, "Willow stock from willow logs")
+        row(39, 8063, "Iron crossbow")
+        row(46, 8077, "Teak stock from teak logs")
+        row(46, 8065, "Steel crossbow")
+        row(54, 8079, "Maple stock from maple logs")
+        row(54, 8067, "Mithril crossbow")
+        row(61, 8081, "Mahogany stock from mahogany logs")
+        row(61, 8069, "Adamant crossbow")
+        row(69, 8083, "Yew stock from yew logs")
+        row(69, 8024, "Rune crossbow")
     }
     category("Bolts") {
         row(17, 45, "Opal bolttips")

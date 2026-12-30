@@ -199,10 +199,10 @@ object CraftingScriptFactory : SkillingScriptFactory(SKILL_CRAFTING) {
             addAll(Unfired.entries.flatMap { material ->
                 MakePotteryBotScript.Companion.Stage.entries.map { MakePotteryBotScript(bot, material, it, duration) }
             }.filter { it.isEligible() }.map { it.requiredLevel to it })
-            addAll(Textile.entries.filter { it.type == TextileType.SPINNING_WHEEL }
+            addAll(Textile.BOT_TEXTILES.filter { it.type == TextileType.SPINNING_WHEEL }
                 .map { SpinTextileBotScript(bot, duration, textile = it) }
                 .filter { it.isEligible() }.map { it.requiredLevel to it })
-            addAll(Textile.entries.filter { it.type == TextileType.LOOM }
+            addAll(Textile.BOT_TEXTILES.filter { it.type == TextileType.LOOM }
                 .map { WeaveTextileBotScript(bot, it, duration) }
                 .filter { it.isEligible() }.map { it.requiredLevel to it })
             val moltenGlass = MakeMoltenGlassBotScript(bot, duration)

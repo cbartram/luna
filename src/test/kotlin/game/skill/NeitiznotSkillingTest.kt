@@ -92,7 +92,7 @@ class NeitiznotSkillingTest {
     @Test
     fun `arctic pine logs burn and hair is spun into rope`() {
         assertEquals(42 to 125.0, Log.ARCTIC_PINE.level to Log.ARCTIC_PINE.exp)
-        val rope = Textile.RAW_IDS_TO_TEXTILES.getValue(8016)
+        val rope = Textile.RAW_IDS_TO_TEXTILES.getValue(8016).single()
         assertEquals(954, rope.processedItem.id)
         assertEquals(TextileType.SPINNING_WHEEL, rope.type)
     }

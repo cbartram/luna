@@ -140,22 +140,22 @@ public final class EquipmentDefinition implements Definition {
 
     /**
      * The worn items of {@code data/tools/maps/items.txt} that nothing in the game gives out yet: the Slayer
-     * helmet, the graceful outfit, and the crossbows of bronze, blurite, iron, mithril and adamant, whose Fletching
-     * recipes are missing. Bots do not want, wear or price them.
+     * helmet and the graceful outfit. Bots do not want, wear or price them.
      * An item leaves this set together with the change that gives it a source.
      */
     public static final ImmutableSet<Integer> WITHOUT_SOURCE = ImmutableSet.of(7962, 7965, 7966, 7967,
-            7968, 7969, 7970, 8060, 8062, 8063, 8067, 8069);
+            7968, 7969, 7970);
 
     /**
      * The worn items that players get, but that bots never choose as gear: the Dragon pickaxe, which bots only mine
      * with, the Black mask, which gives them nothing that other helms do not, the Witchwood icon, which is worn
      * against cave horrors, the boots of the Stronghold of Security, the Helm of Neitiznot, the yak-hide armour and
      * the Neitiznot shield, which no bot makes or fetches for others to buy, the Fedora, which has no bonuses, Dragon
-     * arrows, which no bow fires, and the capes of Ava, which no bot buys from her.
+     * arrows, which no bow fires, the capes of Ava, which no bot buys from her, and the crossbows below rune, which no
+     * bot makes.
      */
     public static final ImmutableSet<Integer> NOT_BOT_GEAR = ImmutableSet.of(7960, 7963, 8001, 8002, 8003, 8004, 8010,
-            8012, 8018, 8055, 8057, 8058, 8059);
+            8012, 8018, 8055, 8057, 8058, 8059, 8060, 8062, 8063, 8065, 8067, 8069);
 
     /**
      * Repository of all {@link EquipmentDefinition}s keyed by equip index.

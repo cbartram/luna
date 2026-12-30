@@ -82,7 +82,7 @@ public class MakeItemDialogue extends DialogueInterface {
         int index = 0;
         for (int id : items) {
             String itemName = labels != null ? labels[index] : ItemDefinition.ALL.retrieve(id).getName();
-            if (items.length == 5) {
+            if (items.length == 5 && labels == null) {
                 itemName = DialogueUtils.makeItem5OptionsNameFix(itemName);
             }
             player.queue(new WidgetTextMessageWriter(itemName, textWidgets[index]));

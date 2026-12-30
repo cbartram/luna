@@ -152,3 +152,50 @@
 9182  # noted
 9183  # Adamant crossbow
 9184  # noted
+
+# What crossbows are made of
+9440  # Wooden stock
+9441  # noted
+9442  # Oak stock
+9443  # noted
+9444  # Willow stock
+9445  # noted
+9446  # Teak stock
+9447  # noted
+9448  # Maple stock
+9449  # noted
+9450  # Mahogany stock
+9451  # noted
+9452  # Yew stock
+9453  # noted
+9420  # Bronze limbs
+9421  # noted
+9422  # Blurite limbs
+9423  # Iron limbs
+9424  # noted
+9425  # Steel limbs
+9426  # noted
+9427  # Mithril limbs
+9428  # noted
+9429  # Adamantite limbs
+9430  # noted
+9431  # Runite limbs
+9432  # noted
+9454  # Bronze crossbow (u)
+9455  # noted
+9456  # Blurite crossbow (u)
+9457  # Iron crossbow (u)
+9458  # noted
+9459  # Steel crossbow (u)
+9460  # noted
+9461  # Mithril crossbow (u)
+9462  # noted
+9463  # Adamant crossbow (u)
+9464  # noted
+9465  # Runite crossbow (u)
+9466  # noted
+9438  # Crossbow string
+9439  # noted
+9436  # Sinew
+9437  # noted
+9467  # Blurite bar

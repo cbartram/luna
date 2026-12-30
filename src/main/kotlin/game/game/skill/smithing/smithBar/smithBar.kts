@@ -7,10 +7,14 @@ import api.predef.*
 import api.predef.ext.*
 import game.skill.smithing.BarType
 import game.skill.smithing.Smithing
+import game.skill.smithing.blurite.Blurite
+import game.skill.smithing.limbs.Limbs
+import game.skill.smithing.limbs.SmithLimbsAction
 import io.luna.game.event.impl.WidgetItemClickEvent.*
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.net.client.ClientPacketValidator
+import io.luna.util.parser.impl.ImportedWidgets
 
 /**
  * Looks up the first [BarType] found in the player's inventory.
@@ -45,6 +49,15 @@ fun smith(plr: Player, widget: Int, slot: Int, id: Int, amount: Int) {
     plr.submitAction(SmithAction(plr, smithTable, smithItem, amount, menu.anvil))
 }
 
+/* The button in the head of the smithing interface. */
+if (ImportedWidgets.isInCache("anvil")) {
+    button(ImportedWidgets.id("anvil.limbs")) {
+        plr.overlays[SmithingInterface::class]?.let { menu ->
+            Limbs.BY_BAR[menu.usingBar.id]?.let { SmithLimbsAction.open(plr, it, menu.anvil) }
+        }
+    }
+}
+
 /* Intercept widget clicks to start smithing actions. */
 on(WidgetItemFirstClickEvent::class)
     .filter { SmithingInterface::class in plr.overlays }
@@ -61,6 +74,10 @@ on(WidgetItemThirdClickEvent::class)
 /* Intercept events to use hammer and bars on anvils. */
 for (anvil in Smithing.ANVIL_OBJECTS) {
     useItem(Smithing.HAMMER).onObject(anvil) {
+        if (plr.inventory.contains(Blurite.BAR) && BarType.VALUES.none { plr.inventory.contains(it.id) }) {
+            SmithLimbsAction.open(plr, Limbs.BLURITE, gameObject)
+            return@onObject
+        }
         val bar = lookupBar(plr)
         if (bar != null) {
             plr.overlays.open(SmithingInterface(bar, gameObject))

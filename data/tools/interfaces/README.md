@@ -100,6 +100,11 @@ is open already, and the server remembers hidden options. So show every bar and 
 A layer is cut off at its own edges only, not at those of the layers around it. A progress bar inside a layer that
 scrolls would be drawn past it.
 
+## Part of a 377 interface
+
+`Interface(..., into=(994, 22, 28))` puts its parts into the 377 interface 994 at that place, on top of what is there,
+instead of making a window. The server hears a click on them while 994 is open. `anvil_limbs` is one.
+
 ## Numbers
 
 A widget keeps its number by its name, `screen.part`, because a released client and the server have to agree on it. The

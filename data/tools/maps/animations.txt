@@ -23,3 +23,19 @@
 4226  # Walks
 4228  # Runs
 4230  # Fires and reloads
+
+# Making crossbows, each with its own stock and limbs in the hands
+4436  # Joins the Bronze one
+4437  # Joins the Blurite one
+4438  # Joins the Iron one
+4439  # Joins the Steel one
+4440  # Joins the Mithril one
+4441  # Joins the Adamant one
+4442  # Joins the Rune one
+6671  # Strings the Bronze one
+6672  # Strings the Blurite one
+6673  # Strings the Iron one
+6674  # Strings the Steel one
+6675  # Strings the Mithril one
+6676  # Strings the Adamant one
+6677  # Strings the Rune one

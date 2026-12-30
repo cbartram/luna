@@ -13,6 +13,7 @@ import io.luna.game.event.impl.LoginEvent
 import io.luna.game.model.item.Item
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.dialogue.MakeItemDialogue
 import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.mob.overlay.NumberInput
 import io.luna.game.model.`object`.GameObject
@@ -25,7 +26,38 @@ fun open(plr: Player, obj: GameObject, food: Food) {
         plr.sendMessage(if (food == Food.BAKED_POTATO) "This has to be cooked on a range." else food.source.refusal)
         return
     }
+    if (food.raw in MakeSinewAction.MEATS && obj.id !in FIRES && !plr.isBot) {
+        openMeatMenu(plr, obj, food)
+        return
+    }
     plr.overlays.open(CookingInterface(food, obj.id in FIRES, obj))
+}
+
+/**
+ * Asks whether to cook meat on a range or to dry it into sinew.
+ */
+fun openMeatMenu(plr: Player, range: GameObject, food: Food) {
+    plr.overlays.open(object : MakeItemDialogue(food.cooked, MakeSinewAction.SINEW) {
+        override fun make(plr: Player, id: Int, index: Int, forAmount: Int) {
+            if (id == MakeSinewAction.SINEW) {
+                plr.submitAction(MakeSinewAction(plr, food.raw, range, forAmount))
+            } else {
+                startCooking(plr, range, food, false, forAmount)
+            }
+        }
+    })
+}
+
+/**
+ * Starts the [CookFoodActionItem] if [cookObj] is still within reach.
+ */
+fun startCooking(plr: Player, cookObj: GameObject, food: Food, usingFire: Boolean, amount: Int) {
+    if (cookObj.state != EntityState.ACTIVE ||
+        !world.collisionManager.reached(plr, cookObj, InteractionPolicy.STANDARD_SIZE)) {
+        plr.sendMessage("I can't reach that!")
+        return
+    }
+    plr.submitAction(CookFoodActionItem(plr, cookObj, food, usingFire, amount))
 }
 
 /**
@@ -36,16 +68,8 @@ fun cook(plr: Player, amount: Int? = null) {
     // Close the menu now, so another click in the same tick finds it shut and starts nothing.
     plr.overlays.closeWindows(false)
 
-    val cookObj = inter.cookObj
-    if (cookObj.state != EntityState.ACTIVE ||
-        !world.collisionManager.reached(plr, cookObj, InteractionPolicy.STANDARD_SIZE)) {
-        plr.sendMessage("I can't reach that!")
-        return
-    }
-
     val food = inter.food
-    val newAmt = amount ?: plr.inventory.computeAmountForId(food.raw)
-    plr.submitAction(CookFoodActionItem(plr, cookObj, food, inter.usingFire, newAmt))
+    startCooking(plr, inter.cookObj, food, inter.usingFire, amount ?: plr.inventory.computeAmountForId(food.raw))
 }
 
 /**

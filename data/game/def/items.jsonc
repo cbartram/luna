@@ -23431,5 +23431,125 @@
     "id": 8069, // Adamant crossbow
     "weight": 6.0,
     "tradeable": true
+  },
+  {
+    "id": 8071, // Wooden stock
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8073, // Oak stock
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8075, // Willow stock
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8077, // Teak stock
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8079, // Maple stock
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8081, // Mahogany stock
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8083, // Yew stock
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8085, // Bronze limbs
+    "weight": 1.0,
+    "tradeable": true
+  },
+  {
+    "id": 8087, // Blurite limbs
+    "weight": 1.0,
+    "tradeable": false
+  },
+  {
+    "id": 8088, // Iron limbs
+    "weight": 1.0,
+    "tradeable": true
+  },
+  {
+    "id": 8090, // Steel limbs
+    "weight": 2.0,
+    "tradeable": true
+  },
+  {
+    "id": 8092, // Mithril limbs
+    "weight": 2.0,
+    "tradeable": true
+  },
+  {
+    "id": 8094, // Adamantite limbs
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8096, // Runite limbs
+    "weight": 3.0,
+    "tradeable": true
+  },
+  {
+    "id": 8098, // Bronze crossbow (u)
+    "weight": 8.0,
+    "tradeable": true
+  },
+  {
+    "id": 8100, // Blurite crossbow (u)
+    "weight": 8.0,
+    "tradeable": false
+  },
+  {
+    "id": 8101, // Iron crossbow (u)
+    "weight": 8.0,
+    "tradeable": true
+  },
+  {
+    "id": 8103, // Steel crossbow (u)
+    "weight": 8.0,
+    "tradeable": true
+  },
+  {
+    "id": 8105, // Mithril crossbow (u)
+    "weight": 8.0,
+    "tradeable": true
+  },
+  {
+    "id": 8107, // Adamant crossbow (u)
+    "weight": 8.0,
+    "tradeable": true
+  },
+  {
+    "id": 8109, // Runite crossbow (u)
+    "weight": 8.0,
+    "tradeable": true
+  },
+  {
+    "id": 8111, // Crossbow string
+    "weight": 0.002,
+    "tradeable": true
+  },
+  {
+    "id": 8113, // Sinew
+    "weight": 0.002,
+    "tradeable": true
+  },
+  {
+    "id": 8115, // Blurite bar
+    "weight": 1.814,
+    "tradeable": false
   }
 ]

@@ -174,7 +174,7 @@ internal object ProductionCatalogue {
                         { bot, duration -> MakePotteryBotScript(bot, pottery, stage, duration) }))
                 }
             }
-            Textile.entries.forEach { textile ->
+            Textile.BOT_TEXTILES.forEach { textile ->
                 add(fixed(recipe("textile:${textile.name}", SKILL_CRAFTING, textile.level,
                     listOf(textile.rawItem), textile.processedItem.id, textile.exp, amount = textile.processedItem.amount),
                     { bot, duration -> if (textile.type == TextileType.LOOM)

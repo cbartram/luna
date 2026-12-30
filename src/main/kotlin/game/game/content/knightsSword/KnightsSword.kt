@@ -51,6 +51,8 @@ object KnightsSword {
 
     fun stage(player: Player) = progress.stage(player)
 
+    fun isComplete(player: Player) = stage(player) >= COMPLETE
+
     fun advance(player: Player, from: Int, to: Int): Boolean {
         if (stage(player) != from || !progress.advance(player, to)) return false
         refresh(player)

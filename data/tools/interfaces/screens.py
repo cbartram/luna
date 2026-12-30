@@ -311,8 +311,19 @@ def offer_items():
         Items("items", 16, 8, 4, 7, options=("Offer",), pad_x=10, pad_y=4),
     ])
 
+
+def anvil_limbs():
+    """
+    A button in the head of the 377 anvil screen, across from "Close Window". All 25 places for items on that screen are
+    taken when smithing steel.
+    """
+    return Interface("anvil", width=86, height=12, into=(994, 22, 28), parts=[
+        Text("limbs", 0, 0, 86, 11, text="Crossbow limbs", font=SMALL, over_colour=0xffffff, option="Make crossbow limbs"),
+    ])
+
+
 # The screens that players get.
-SCREENS = [offer_slots(), offer_items(), collection_box(), trade_history()]
+SCREENS = [offer_slots(), offer_items(), collection_box(), trade_history(), anvil_limbs()]
 
 # Only packed with --test. They have fixed places at the end of the free numbers, so they never move those of a screen.
 TEST_SCREENS = [

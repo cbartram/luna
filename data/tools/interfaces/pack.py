@@ -147,7 +147,7 @@ def widgets_of(interface):
             widget["hover"] = layer(f"{name}.over", part.width, part.height, [over], hidden=True)
             siblings.append((widget["hover"], part.x, part.y))
 
-    layer(interface.name, interface.width, interface.height, interface.parts)
+    result[layer(interface.name, interface.width, interface.height, interface.parts)][1]["into"] = interface.into
     return result
 
 
@@ -222,12 +222,22 @@ def number_screens(screen_list, known=None):
 
 
 def add_widgets(data, interfaces):
-    """The widget data with the interfaces behind the ones it has, which stay as they are."""
+    """
+    The widget data with the interfaces behind the ones it has. Those stay as they are, but for the ones that an interface
+    goes `into`.
+    """
     count, existing = widgets.decode(data)
+    for numbered in interfaces:
+        _, root, widget = numbered[0]
+        if widget.get("into"):
+            layer, x, y = widget["into"]
+            data = widgets.add_child(data, layer, root, x, y)
     out = bytearray(data[2:])
     for numbered in interfaces:
-        root = numbered[0][1]
-        out += b"\xff\xff" + root.to_bytes(2, "big")
+        _, root, widget = numbered[0]
+        # The server takes a click on a widget when the interface that it belongs to is open.
+        owner = widget["into"][0] if widget.get("into") else root
+        out += b"\xff\xff" + owner.to_bytes(2, "big")
         for name, widget_id, widget in numbered:
             if widget_id in existing:
                 raise SystemExit(f"id {widget_id} of {name} is used twice, the cache already has it")

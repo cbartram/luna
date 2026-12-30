@@ -143,6 +143,24 @@ def _decode_body(data):
     return widget
 
 
+def add_child(data, layer, child, x, y):
+    """The widget data with `child` in a layer that it has, on top of what that layer already shows."""
+    reader = Reader(data, 2)
+    while reader.at < len(data):
+        widget_id = reader.short()
+        if widget_id == 65535:
+            widget_id = (reader.short(), reader.short())[1]
+        start = reader.at
+        widget = _decode_body(reader)
+        if widget_id == layer:
+            # A layer with conditions or scripts would lose them.
+            if widget["type"] != LAYER or encode(widget) != bytes(data[start:reader.at]):
+                raise SystemExit(f"the packer cannot add to widget {layer}")
+            widget["children"].append((child, x, y))
+            return bytes(data[:start]) + encode(widget) + bytes(data[reader.at:])
+    raise SystemExit(f"the cache has no widget {layer}")
+
+
 def decode(data):
     """The number of declared ids, and every widget by id with the id of its interface in `parent`."""
     reader = Reader(data)

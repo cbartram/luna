@@ -2042,5 +2042,26 @@
   {"id": 8063, "limit": 125}, // Iron crossbow
   {"id": 8065, "limit": 125}, // Steel crossbow
   {"id": 8067, "limit": 125}, // Mithril crossbow
-  {"id": 8069, "limit": 70} // Adamant crossbow
+  {"id": 8069, "limit": 70}, // Adamant crossbow
+  {"id": 8071, "limit": 10000}, // Wooden stock
+  {"id": 8073, "limit": 10000}, // Oak stock
+  {"id": 8075, "limit": 10000}, // Willow stock
+  {"id": 8077, "limit": 10000}, // Teak stock
+  {"id": 8079, "limit": 10000}, // Maple stock
+  {"id": 8081, "limit": 10000}, // Mahogany stock
+  {"id": 8083, "limit": 10000}, // Yew stock
+  {"id": 8085, "limit": 10000}, // Bronze limbs
+  {"id": 8088, "limit": 10000}, // Iron limbs
+  {"id": 8090, "limit": 10000}, // Steel limbs
+  {"id": 8092, "limit": 10000}, // Mithril limbs
+  {"id": 8094, "limit": 10000}, // Adamantite limbs
+  {"id": 8096, "limit": 10000}, // Runite limbs
+  {"id": 8098, "limit": 10000}, // Bronze crossbow (u)
+  {"id": 8101, "limit": 10000}, // Iron crossbow (u)
+  {"id": 8103, "limit": 10000}, // Steel crossbow (u)
+  {"id": 8105, "limit": 10000}, // Mithril crossbow (u)
+  {"id": 8107, "limit": 10000}, // Adamant crossbow (u)
+  {"id": 8109, "limit": 10000}, // Runite crossbow (u)
+  {"id": 8111, "limit": 11000}, // Crossbow string
+  {"id": 8113, "limit": 13000} // Sinew
 ]

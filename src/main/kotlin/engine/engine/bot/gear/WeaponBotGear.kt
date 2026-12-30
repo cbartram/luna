@@ -252,15 +252,6 @@ enum class WeaponBotGear(private val priority: Int,
         BotGearPurpose.PKING
     ),
 
-    STEEL_CROSSBOW(
-        3,
-        setOf(
-            8065 // Steel crossbow
-        ),
-        BotGearPurpose.RANGED,
-        BotGearPurpose.PKING
-    ),
-
     RUNE_CROSSBOW(
         8,
         setOf(

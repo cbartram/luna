@@ -101,12 +101,14 @@ class Interface:
     """
     A window of its own, opened by the server. It is as large as the game view, 512 by 334, unless said otherwise.
     `first` fixes where the numbers of a test screen start, from 19900 on. Other screens take the next free numbers.
+    `into` makes it a part of a 377 interface instead of a window: the number of that interface, and the place there.
     """
     name: str
     parts: list
     width: int = VIEW_WIDTH
     height: int = VIEW_HEIGHT
     first: int = None
+    into: tuple = None
 
 
 def window(width, height, title, parts=()):

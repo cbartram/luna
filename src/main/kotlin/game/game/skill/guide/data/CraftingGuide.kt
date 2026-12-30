@@ -40,6 +40,7 @@ val craftingGuide = skillGuide("Crafting") {
     category("Spinning") {
         row(1, 1759, "Ball of wool")
         row(10, 1777, "Bow string")
+        row(10, 8111, "Crossbow string")
         row(19, 6038, "Magic string")
     }
     category("Weaving") {
