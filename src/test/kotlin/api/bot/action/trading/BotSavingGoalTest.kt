@@ -129,7 +129,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun aBotThatCannotAffordABodySavesForIt() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot()
         assertTrue(BotGearDemand.equipmentAllowance(bot) < PLATEBODY_PRICE)
         val goal = BotSavingGoal.review(bot)
@@ -139,7 +139,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun theGoalMayUseAllCoinsButTheReserve() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot()
         BotSavingGoal.review(bot)
         assertEquals(90_000L, BotSavingGoal.funds(bot))
@@ -160,7 +160,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun aPoorBotNeedsFundingUntilItCanPay() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot(coins = 30_000)
         assertNotNull(BotSavingGoal.review(bot))
         assertTrue(BotGearDemand.needsFunding(bot))
@@ -173,7 +173,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun aGoalThatIsFarOffLeavesOffersAQuarterOfTheCoins() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot(coins = 30_000)
         assertNotNull(BotSavingGoal.review(bot))
         assertTrue(BotGearDemand.needsFunding(bot))
@@ -186,7 +186,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun theGoalSurvivesANewLogin() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot()
         BotSavingGoal.review(bot)
         val saved = bot.attributes().save()
@@ -197,7 +197,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun theGoalEndsWhenThePieceIsOwned() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot()
         BotSavingGoal.review(bot)
         InventoryProductionFixtures.bank(bot, Item(PLATEBODY))
@@ -207,7 +207,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun theGoalEndsWhenNobodySellsThePieceAnyMore() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot()
         BotSavingGoal.review(bot)
         shops.clear()
@@ -219,7 +219,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun aPieceThatTheBotCanPayForAndNeverGetsIsGivenUp() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot()
         BotSavingGoal.review(bot)
         for (review in 1..35) assertNotNull(BotSavingGoal.review(bot, later(review)))
@@ -228,7 +228,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun aSkillerSavesForNothing() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         val bot = bot()
         `when`(bot.preferences.isSkiller).thenReturn(true)
         assertNull(BotSavingGoal.review(bot))
@@ -237,7 +237,7 @@ internal class BotSavingGoalTest {
 
     @Test
     fun aRichBotSavesForNothing() = withScreens {
-        stock(PLATEBODY, 65_000)
+        stock(PLATEBODY, 84_500)
         assertNull(BotSavingGoal.review(bot(coins = 1_000_000)))
     }
 
