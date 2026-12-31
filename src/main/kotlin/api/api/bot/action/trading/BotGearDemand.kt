@@ -140,12 +140,18 @@ object BotGearDemand {
         val cash = (equipmentCash(bot) - spent).coerceAtLeast(0L)
         val fraction = BotTradeIntentions.budgetFraction(bot, BotTradePurpose.BUY)
         val maximum = (cash * fraction).toLong()
+        return minOf(maximum, cash - workingCoins(bot, cash)).coerceAtLeast(0L).toInt()
+    }
+
+    /**
+     * What the missing supplies of the bot would cost, at most [cash].
+     */
+    internal fun workingCoins(bot: Bot, cash: Long): Long {
         val now = System.currentTimeMillis()
         val minimums = BotTradeIntentions.committedSupplyMinimums(bot, now).toMutableMap()
         for ((id, plan) in BotTrainingSupplies.stock(bot, now)) {
             minimums.merge(id, plan.minimum(), ::maxOf)
         }
-        if (minimums.isEmpty()) return maximum.toInt()
         var workingCoins = 0L
         for ((id, minimum) in minimums) {
             val missing = (minimum.toLong() - bot.totalItemAmount(id)).coerceAtLeast(0L)
@@ -153,13 +159,13 @@ object BotGearDemand {
             workingCoins += minOf(cash - workingCoins, missing * guide)
             if (workingCoins == cash) break
         }
-        return minOf(maximum, cash - workingCoins).toInt()
+        return workingCoins
     }
 
     internal fun equipmentSlotLimit(bot: Bot, slot: Int): Int =
         if (slot == Equipment.AMULET) (equipmentCash(bot) / 20L).toInt() else Int.MAX_VALUE
 
-    private fun equipmentCash(bot: Bot): Long =
+    internal fun equipmentCash(bot: Bot): Long =
         (BotTradeManager.transferableAmount(bot, 995).toLong() + offeredCoins(bot))
             .coerceIn(0L, Int.MAX_VALUE.toLong())
 
@@ -222,12 +228,15 @@ object BotGearDemand {
      * Gives earning activities a reason to fund an obtainable improvement beyond the starter cash threshold.
      * Only active core combat needs count; a settled or already funded upgrade does not prolong the earning goal.
      *
+     * A bot with a saving goal needs funding until it can pay for the piece.
+     *
      * @param spent Coins that count as gone, to ask if the bot would need funding without them.
      */
     @JvmStatic
     @JvmOverloads
     fun needsFunding(bot: Bot, spent: Long = 0L): Boolean {
         if (bot.preferences.isSkiller) return false
+        BotSavingGoal.current(bot)?.let { return it.price > BotSavingGoal.funds(bot, spent) }
         val role = "gear:${BotEquipmentPreferences.planningPurpose(bot).name}:"
         val unfunded = current(bot).filter { need ->
             val slot = need.key.substringAfterLast(':').toIntOrNull()
@@ -293,6 +302,7 @@ object BotGearDemand {
 
     fun priceCeiling(bot: Bot, id: Int): Long {
         if (BotTradeIntentions.hasLiteralSupplyDemand(bot, id)) return Long.MAX_VALUE
+        if (BotSavingGoal.current(bot)?.itemId == id) return BotSavingGoal.funds(bot)
         val need = forItem(bot, id) ?: return Long.MAX_VALUE
         return if (need.key.startsWith("gear:")) equipmentPriceCeiling(bot, id)
         else minOf(need.maximumCoins.toLong(), sourcePrice(bot, id, need.maximumCoins) ?: Long.MAX_VALUE)
@@ -303,6 +313,7 @@ object BotGearDemand {
      */
     internal fun equipmentPriceCeiling(bot: Bot, id: Int): Long {
         val slot = BotGearSelector.ALL_GEAR_IDS.value[id]?.index ?: return 0L
+        if (BotSavingGoal.current(bot)?.itemId == id) return BotSavingGoal.funds(bot)
         val budget = minOf(equipmentAllowance(bot), equipmentSlotLimit(bot, slot))
         return minOf(budget.toLong(), sourcePrice(bot, id, budget) ?: Long.MAX_VALUE)
     }

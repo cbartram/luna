@@ -1,0 +1,185 @@
+package api.bot.action.trading
+
+import api.attr.Attr
+import api.attr.getValue
+import api.attr.setValue
+import api.bot.action.BotSupplySources
+import api.bot.isRealBot
+import api.predef.ext.totalItemAmount
+import engine.bot.gear.BotEquipmentPreferences
+import io.luna.game.model.item.Equipment
+import io.luna.game.model.mob.bot.Bot
+
+/**
+ * The one piece of gear that a bot saves for: a weapon, body or legs that it cannot pay for from its ordinary gear
+ * budget. The goal is saved with the bot. While it is open, the bot may use all its coins for it except the reserve of
+ * [BotCashBudget], and other gear and luxuries wait.
+ *
+ * The goal ends when the bot owns the piece, when the piece is no upgrade for the way the bot fights, or when it is no
+ * longer for sale. It does not change otherwise.
+ *
+ * @author cbartram
+ */
+object BotSavingGoal {
+
+    /**
+     * A goal and the price the bot last saw it for.
+     *
+     * @author cbartram
+     */
+    data class Goal(val itemId: Int, val price: Long, val since: Long)
+
+    /** How often a bot looks at its goal again. */
+    const val REVIEW_MILLIS = 10 * 60_000L
+
+    /** How many reviews in a row may find nobody selling the piece before the goal ends. A shop restocks in between. */
+    private const val UNSOLD_REVIEWS = 3
+
+    /** Dearer pieces than this and twenty times the coins of the bot are no goal. */
+    private const val REACH_COINS = 300_000L
+    private const val REACH_WEALTH = 20L
+
+    /** The coins that a piece the bot can pay for at once still weighs, so that not only the price decides. */
+    private const val EFFORT = 20_000.0
+
+    /** A smaller improvement than this is not saved for. */
+    private const val MINIMUM_GAIN = 0.1
+
+    /** While a goal is open, other gear is only bought when it costs no more than this or a fiftieth of the coins. */
+    private const val SMALL_COINS = 1_000L
+
+    private val slotWeights = mapOf(Equipment.WEAPON to 1.0, Equipment.CHEST to 0.6, Equipment.LEGS to 0.4)
+
+    private var Bot.saved by Attr.string().persist("bot_saving_goal")
+    private var Bot.nextReview by Attr.long()
+    private var Bot.unsold by Attr.int()
+
+    private fun saves(bot: Bot): Boolean =
+        bot.isRealBot() && !bot.isTemporary && !bot.isEventBot && !bot.preferences.isSkiller
+
+    private fun stored(bot: Bot): Goal? {
+        val fields = bot.saved.split(',')
+        if (fields.size != 3) return null
+        val id = fields[0].toIntOrNull()?.takeIf { it in 0..65535 } ?: return null
+        val price = fields[1].toLongOrNull()?.takeIf { it > 0L } ?: return null
+        return Goal(id, price, fields[2].toLongOrNull() ?: return null)
+    }
+
+    private fun store(bot: Bot, goal: Goal?) {
+        bot.saved = goal?.let { "${it.itemId},${it.price},${it.since}" } ?: ""
+    }
+
+    /**
+     * The open goal of the bot. Cheap and without side effects.
+     */
+    @JvmStatic
+    fun current(bot: Bot): Goal? {
+        if (!saves(bot)) return null
+        return stored(bot)?.takeIf { bot.totalItemAmount(it.itemId) < 1 }
+    }
+
+    /**
+     * The coins that the bot can put into its goal: all but the reserve, and what working supplies need first.
+     *
+     * @param spent Coins that count as gone.
+     */
+    fun funds(bot: Bot, spent: Long = 0L): Long {
+        val cash = BotGearDemand.equipmentCash(bot)
+        val free = minOf(BotCashBudget.afterReserve(cash, 0L), cash - BotGearDemand.workingCoins(bot, cash))
+        return (free - spent).coerceAtLeast(0L)
+    }
+
+    /**
+     * How much the bot may spend on [itemId] because it is its goal piece, or 0 when it is not. Cheap and without side
+     * effects.
+     */
+    @JvmStatic
+    fun spendingLimit(bot: Bot, itemId: Int): Long =
+        if (current(bot)?.itemId == itemId) funds(bot) else 0L
+
+    /**
+     * If a piece of gear that costs [coins] has to wait for the goal.
+     */
+    fun delays(bot: Bot, itemId: Int, coins: Long): Boolean {
+        val goal = current(bot) ?: return false
+        if (goal.itemId == itemId) return false
+        return coins > maxOf(SMALL_COINS, BotGearDemand.equipmentCash(bot) / 50L)
+    }
+
+    /**
+     * Ends a goal that is met or pointless, and sets one if the bot has none. It does its work once in
+     * [REVIEW_MILLIS] and returns the open goal.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun review(bot: Bot, now: Long = System.currentTimeMillis()): Goal? {
+        if (!saves(bot)) return null
+        val goal = stored(bot)
+        if (goal != null && bot.totalItemAmount(goal.itemId) > 0) {
+            bot.log("Saving goal reached: item ${goal.itemId}.")
+            store(bot, null)
+        } else if (now < bot.nextReview) {
+            return goal
+        }
+        bot.nextReview = now + REVIEW_MILLIS
+        var open = stored(bot)
+        if (open != null) open = keep(bot, open)
+        if (open == null) open = choose(bot, now)
+        return open
+    }
+
+    private fun keep(bot: Bot, goal: Goal): Goal? {
+        fun end(reason: String): Goal? {
+            bot.log("Saving goal ended: item ${goal.itemId}, $reason.")
+            store(bot, null)
+            bot.unsold = 0
+            return null
+        }
+        if (BotEquipmentPreferences.upgrades(bot).none { it.item.id == goal.itemId }) return end("no upgrade any more")
+        val price = price(bot, goal.itemId)
+        if (price == null) {
+            bot.unsold = bot.unsold + 1
+            return if (bot.unsold < UNSOLD_REVIEWS) goal else end("nobody sells it")
+        }
+        bot.unsold = 0
+        if (price > reach(bot)) return end("too dear at $price coins")
+        return goal.copy(price = price).also { store(bot, it) }
+    }
+
+    private fun reach(bot: Bot): Long = maxOf(REACH_COINS, BotGearDemand.equipmentCash(bot) * REACH_WEALTH)
+
+    /**
+     * Takes the piece that helps most for what it costs. There is no goal if the bot can pay for that piece from its
+     * ordinary gear budget, since it simply buys it.
+     */
+    private fun choose(bot: Bot, now: Long): Goal? {
+        val upgrades = BotEquipmentPreferences.upgrades(bot).filter { it.gain >= MINIMUM_GAIN }
+        if (upgrades.isEmpty()) return null
+        val funds = funds(bot)
+        val reach = reach(bot)
+        var best: Goal? = null
+        var bestValue = 0.0
+        // The strongest first, so that the price of a piece that cannot win is never asked.
+        for (upgrade in upgrades.sortedByDescending { slotWeights.getValue(it.item.index) * it.gain }) {
+            val worth = slotWeights.getValue(upgrade.item.index) * upgrade.gain
+            if (worth / EFFORT <= bestValue) break
+            val price = price(bot, upgrade.item.id)?.takeIf { it <= reach } ?: continue
+            val value = worth / (EFFORT + (price - funds).coerceAtLeast(0L))
+            if (value > bestValue) {
+                bestValue = value
+                best = Goal(upgrade.item.id, price, now)
+            }
+        }
+        val goal = best?.takeIf { it.price > BotGearDemand.equipmentAllowance(bot) } ?: return null
+        store(bot, goal)
+        bot.log("Saving goal set: item ${goal.itemId} for ${goal.price} coins, $funds coins free.")
+        return goal
+    }
+
+    /**
+     * What the bot can get the piece for now: in a shop that it can reach, or on the Grand Exchange.
+     */
+    private fun price(bot: Bot, id: Int): Long? =
+        BotSupplySources.routedQuote(bot, id, 1)?.totalCoins
+            ?: BotExchangeBook.supply(bot, id, 1).firstOrNull()?.price?.toLong()
+}

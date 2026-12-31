@@ -29,7 +29,8 @@ object BotItemSpare {
 
     /**
      * Unnoted item id to the copies that the bot keeps as gear. Worn copies count towards it. These are the best piece
-     * of each slot and combat style, the best weapon with a special attack, protective gear and ammunition.
+     * of each slot and combat style, the best weapon with a special attack, protective gear, ammunition and the
+     * [BotSavingGoal] piece.
      */
     @JvmStatic
     fun keptGear(bot: Bot): Map<Int, Int> {
@@ -59,6 +60,7 @@ object BotItemSpare {
         val worn = HashMap<Int, Int>()
         for (item in bot.equipment) if (item != null) worn.merge(unnoted(item.id), item.amount, Int::plus)
         for ((id, amount) in worn) kept.merge(id, amount, ::maxOf)
+        BotSavingGoal.current(bot)?.let { goal -> if (goal.itemId in owned) kept.putIfAbsent(goal.itemId, 1) }
         return kept
     }
 

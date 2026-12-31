@@ -310,6 +310,42 @@ object BotEquipmentPreferences {
     }
 
     /**
+     * A weapon, body or legs that is better than what the bot holds, and by what share of the best one there is.
+     *
+     * @author cbartram
+     */
+    internal data class Upgrade(val item: BotGearItem, val gain: Double)
+
+    /**
+     * The upgrades for the way the bot fights, whatever it plans to do next.
+     */
+    internal fun upgrades(bot: Bot): List<Upgrade> {
+        if (bot.preferences.isSkiller) return emptyList()
+        val style = planningPurpose(bot, planned = false)
+        val heldIds = bot.itemTracker.elementSet().mapTo(hashSetOf(), ::unnoted)
+        val owned = heldIds.mapNotNull { BotGearSelector.ALL_GEAR_IDS.value[it] }
+            .filter { supports(it, setOf(style)) && it.def.value.meetsAllRequirements(bot) }.groupBy { it.index }
+        return listOf(WEAPON, CHEST, LEGS).flatMap { slot ->
+            val existing = owned[slot].orEmpty().maxOfOrNull { score(bot, it, style) } ?: 0
+            val better = wearable(bot, style, slot).filter { it.id !in heldIds }
+                .map { it to score(bot, it, style) }.filter { it.second > existing }
+            val most = better.maxOfOrNull { it.second } ?: return@flatMap emptyList()
+            better.map { (item, score) -> Upgrade(item, (score - existing).toDouble() / (most - minOf(existing, 0))) }
+        }
+    }
+
+    private fun wearable(bot: Bot, style: BotGearPurpose, slot: Int): List<BotGearItem> =
+        progressionCatalogue.getValue(style).filter { item ->
+            item.index == slot && (!isCosmetic(item.id) || prefers(bot, item.id)) &&
+                item.def.value.meetsAllRequirements(bot) && BotGearDemand.usableNow(bot, item.id) &&
+                ItemDefinition.ALL.get(item.id).map { it.isTradeable }.orElse(false) &&
+                (style != BotGearPurpose.RANGED || item.index != WEAPON ||
+                    item.id in AmmoDefinition.NO_AMMO_WEAPONS || ammunitionByWeapon[item.id].orEmpty().any {
+                        EquipmentDefinition.ALL.get(it).map { ammo -> ammo.meetsAllRequirements(bot) }.orElse(false)
+                    })
+        }
+
+    /**
      * Returns whether this item belongs to the current functional gear review.
      */
     internal fun reviews(bot: Bot, id: Int): Boolean {
@@ -397,9 +433,11 @@ object BotEquipmentPreferences {
 
     /**
      * Uses the nearest active or queued combat commitment, including a paused parent beneath a trading script.
+     *
+     * @param planned If commitments count, else only the levels and the PK profile of the bot do.
      */
-    fun planningPurpose(bot: Bot): BotGearPurpose {
-        val planned = bot.scriptStack?.scripts.orEmpty().firstNotNullOfOrNull { script ->
+    fun planningPurpose(bot: Bot, planned: Boolean = true): BotGearPurpose {
+        val commitment = bot.scriptStack?.scripts.orEmpty().takeIf { planned }.orEmpty().firstNotNullOfOrNull { script ->
             if (script.isFinished() || script.isTerminated()) return@firstNotNullOfOrNull null
             (script as? NpcCombatScript)?.purpose?.takeIf { it in combatStyles } ?: when (script.trainingGoal) {
                 SKILL_ATTACK, SKILL_STRENGTH, SKILL_DEFENCE -> BotGearPurpose.MELEE
@@ -408,7 +446,7 @@ object BotEquipmentPreferences {
                 else -> null
             }
         }
-        if (planned != null) return planned
+        if (commitment != null) return commitment
         val melee = maxOf(bot.skill(SKILL_ATTACK).staticLevel, bot.skill(SKILL_STRENGTH).staticLevel)
         val ranged = bot.skill(SKILL_RANGED).staticLevel
         val magic = bot.skill(SKILL_MAGIC).staticLevel
