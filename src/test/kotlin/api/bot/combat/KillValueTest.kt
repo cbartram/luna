@@ -33,7 +33,8 @@ internal class KillValueTest {
         /** Numbers that no NPC of the game and no other test uses, for the tables loaded here. */
         private const val FIRST_FREE = NpcDefinition.SIZE - 20
 
-        private val MONSTERS = listOf(117, 110, 941, 100)
+        /** Monsters without the rare table, whose notes the items of the test do not have. */
+        private val MONSTERS = listOf(941, 100, 101, 1)
 
         @JvmStatic
         @BeforeAll
@@ -99,22 +100,22 @@ internal class KillValueTest {
 
     @Test
     fun theFiguresOfSomeMonstersAreThoseOfTheDropFiles() {
-        check(117, items = 60, coins = 30.13232421875, others = 3.259487624771464)
-        check(110, items = 51, coins = 29.66552734375, others = 14.284399031001692)
         check(941, items = 40, coins = 55.2421875, others = 7.943111561188357)
         check(100, items = 19, coins = 3.6015625, others = 2.15645)
-        val hillGiant = KillValue.amounts(loaded(117))
-        assertEquals(1.0, hillGiant.getValue(532), DELTA)
-        assertEquals(0.0743408203125, hillGiant.getValue(563), DELTA)
+        check(101, items = 31, coins = 3.875, others = 1.8361380230715252)
+        check(1, items = 27, coins = 1.5546875, others = 3.038936594149658)
+        val greenDragon = KillValue.amounts(loaded(941))
+        assertEquals(1.0, greenDragon.getValue(536), DELTA)
+        assertEquals(1.0, greenDragon.getValue(1753), DELTA)
     }
 
     @Test
     fun aMonsterWithoutDropsIsWorthNothing() {
         assertEquals(0.0, KillValue.value(FIRST_FREE - 1) { 100 }, DELTA)
         assertEquals(0.0, KillValue.chance(FIRST_FREE - 1, COINS), DELTA)
-        assertEquals(1.0, KillValue.chance(loaded(117), 532), DELTA)
-        assertEquals(DropTableHandler.getDropTable(loaded(117))!!.let(KillValue::amounts),
-            KillValue.amounts(loaded(117)))
+        assertEquals(1.0, KillValue.chance(loaded(941), 536), DELTA)
+        assertEquals(DropTableHandler.getDropTable(loaded(941))!!.let(KillValue::amounts),
+            KillValue.amounts(loaded(941)))
     }
 
     private fun check(npc: Int, items: Int, coins: Double, others: Double) {
