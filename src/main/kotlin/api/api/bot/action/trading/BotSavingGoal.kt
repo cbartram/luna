@@ -7,6 +7,7 @@ import api.bot.action.BotSupplySources
 import api.bot.isRealBot
 import api.predef.ext.totalItemAmount
 import engine.bot.gear.BotEquipmentPreferences
+import engine.bot.gear.BotGearProgression
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
 
@@ -16,7 +17,7 @@ import io.luna.game.model.mob.bot.Bot
  * [BotCashBudget], and other gear and luxuries wait.
  *
  * The goal ends when the bot owns the piece, when the piece is no upgrade for the way the bot fights, or when it is no
- * longer for sale. It does not change otherwise.
+ * longer for sale, or when the bot could pay for it for hours and still did not get it. It does not change otherwise.
  *
  * @author cbartram
  */
@@ -34,6 +35,9 @@ object BotSavingGoal {
 
     /** How many reviews in a row may find nobody selling the piece before the goal ends. A shop restocks in between. */
     private const val UNSOLD_REVIEWS = 3
+
+    /** After this many reviews with the coins at hand the bot gives the piece up, for it does not seem to get it. */
+    private const val STUCK_REVIEWS = 36
 
     /** Dearer pieces than this and twenty times the coins of the bot are no goal. */
     private const val REACH_COINS = 300_000L
@@ -53,6 +57,7 @@ object BotSavingGoal {
     private var Bot.saved by Attr.string().persist("bot_saving_goal")
     private var Bot.nextReview by Attr.long()
     private var Bot.unsold by Attr.int()
+    private var Bot.stuck by Attr.int()
 
     private fun saves(bot: Bot): Boolean =
         bot.isRealBot() && !bot.isTemporary && !bot.isEventBot && !bot.preferences.isSkiller
@@ -123,16 +128,17 @@ object BotSavingGoal {
         }
         bot.nextReview = now + REVIEW_MILLIS
         var open = stored(bot)
-        if (open != null) open = keep(bot, open)
+        if (open != null) open = keep(bot, open, now)
         if (open == null) open = choose(bot, now)
         return open
     }
 
-    private fun keep(bot: Bot, goal: Goal): Goal? {
+    private fun keep(bot: Bot, goal: Goal, now: Long): Goal? {
         fun end(reason: String): Goal? {
             bot.log("Saving goal ended: item ${goal.itemId}, $reason.")
             store(bot, null)
             bot.unsold = 0
+            bot.stuck = 0
             return null
         }
         if (BotEquipmentPreferences.upgrades(bot).none { it.item.id == goal.itemId }) return end("no upgrade any more")
@@ -143,6 +149,11 @@ object BotSavingGoal {
         }
         bot.unsold = 0
         if (price > reach(bot)) return end("too dear at $price coins")
+        bot.stuck = if (price <= funds(bot)) bot.stuck + 1 else 0
+        if (bot.stuck >= STUCK_REVIEWS) {
+            BotGearProgression.emptyVisit(bot, goal.itemId, "it was not got for hours", now)
+            return end("not got")
+        }
         return goal.copy(price = price).also { store(bot, it) }
     }
 
@@ -163,6 +174,7 @@ object BotSavingGoal {
         for (upgrade in upgrades.sortedByDescending { slotWeights.getValue(it.item.index) * it.gain }) {
             val worth = slotWeights.getValue(upgrade.item.index) * upgrade.gain
             if (worth / EFFORT <= bestValue) break
+            if (BotGearProgression.paused(bot, upgrade.item.id, now)) continue
             val price = price(bot, upgrade.item.id)?.takeIf { it <= reach } ?: continue
             val value = worth / (EFFORT + (price - funds).coerceAtLeast(0L))
             if (value > bestValue) {

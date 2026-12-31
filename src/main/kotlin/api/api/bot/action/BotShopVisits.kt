@@ -69,19 +69,29 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
     private val unreachable = WeakHashMap<Npc, Long>()
 
     /** What the route planner said about a seller, and until when that answer holds, by [System.nanoTime]. */
-    private val routes = WeakHashMap<Npc, Pair<Long, CompletableFuture<Boolean>>>()
+    private val routes = WeakHashMap<Npc, RouteAnswer>()
+
+    /**
+     * The answer that the planner is working on, and the one before it, which holds until then.
+     *
+     * @author cbartram
+     */
+    private class RouteAnswer(val until: Long, val answer: CompletableFuture<Boolean>, val before: Boolean) {
+        fun value(): Boolean = answer.getNow(before)
+    }
 
     /**
      * Returns if the route planner finds a way to a seller of [shop]. It is asked off the game thread and its answer is
-     * kept, so a seller counts as reachable until the answer is there.
+     * kept, so a seller counts as reachable until the first answer is there.
      */
     fun routed(shop: Shop): Boolean {
         val npc = reachableSellers(shop).firstOrNull()?.first ?: return false
         if (near(npc)) return true
         val now = System.nanoTime()
-        val known = routes[npc]?.takeIf { it.first - now > 0 }
-            ?: (now + ROUTE_MEMORY.inWholeNanoseconds to route(bot, npc.position)).also { routes[npc] = it }
-        return known.second.getNow(true)
+        val known = routes[npc]
+        val current = known?.takeIf { it.until - now > 0 } ?: RouteAnswer(now + ROUTE_MEMORY.inWholeNanoseconds,
+            route(bot, npc.position), known?.value() ?: true).also { routes[npc] = it }
+        return current.value()
     }
 
     fun canTradeWith(shop: Shop): Boolean {

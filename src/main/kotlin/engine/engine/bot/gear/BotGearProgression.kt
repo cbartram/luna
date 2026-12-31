@@ -44,6 +44,10 @@ object BotGearProgression {
 
     private const val EMPTY_VISIT_PAUSE = 2 * 60 * 60_000L
 
+    /** If a visit came back without the item lately. */
+    fun paused(bot: Bot, id: Int, now: Long = System.currentTimeMillis()): Boolean =
+        (bot.emptyVisits[id] ?: 0L) > now
+
     /**
      * Leaves an item alone for some hours after a visit came back without it.
      */
@@ -54,7 +58,7 @@ object BotGearProgression {
 
     /**
      * Weapons first and then by item id, starting behind the one that the last errand went for, so that every piece gets
-     * a turn. A saving goal that the bot can pay for comes before all others.
+     * a turn. A saving goal that the bot can pay for comes before all others, but not twice in a row.
      */
     internal fun turns(ids: Collection<Int>, last: Int, goal: Int?): List<Int> {
         fun place(id: Int) =
@@ -62,7 +66,7 @@ object BotGearProgression {
         val sorted = ids.sortedBy(::place)
         val (behind, before) = sorted.partition { last > 0 && place(it) > place(last) }
         val ordered = behind + before
-        return if (goal == null || goal !in ordered) ordered else listOf(goal) + (ordered - goal)
+        return if (goal == null || goal == last || goal !in ordered) ordered else listOf(goal) + (ordered - goal)
     }
 
     /**

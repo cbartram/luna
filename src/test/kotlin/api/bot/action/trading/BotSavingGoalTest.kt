@@ -204,6 +204,15 @@ internal class BotSavingGoalTest {
     }
 
     @Test
+    fun aPieceThatTheBotCanPayForAndNeverGetsIsGivenUp() = withScreens {
+        stock(PLATEBODY, 65_000)
+        val bot = bot()
+        BotSavingGoal.review(bot)
+        for (review in 1..35) assertNotNull(BotSavingGoal.review(bot, later(review)))
+        assertNull(BotSavingGoal.review(bot, later(36)))
+    }
+
+    @Test
     fun aSkillerSavesForNothing() = withScreens {
         stock(PLATEBODY, 65_000)
         val bot = bot()
@@ -228,7 +237,9 @@ internal class BotSavingGoalTest {
             BotGearProgression.turns(ids, RUNE_SCIMITAR, null))
         assertEquals(listOf(ADAMANT_SCIMITAR, RUNE_SCIMITAR, PLATEBODY),
             BotGearProgression.turns(ids, PLATEBODY, null))
-        assertEquals(PLATEBODY, BotGearProgression.turns(ids, PLATEBODY, PLATEBODY).first())
+        assertEquals(PLATEBODY, BotGearProgression.turns(ids, ADAMANT_SCIMITAR, PLATEBODY).first())
+        // The goal does not take two turns in a row.
+        assertEquals(ADAMANT_SCIMITAR, BotGearProgression.turns(ids, PLATEBODY, PLATEBODY).first())
     }
 
     @Test
