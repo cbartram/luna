@@ -370,7 +370,7 @@ object BotExchangeSelling {
      * the exchange. What others offer is not looked at here, see [BotExchangeBook] for that.
      */
     fun askingPrice(bot: Bot, itemId: Int, guide: Long = bot.world.economy.peekPrice(itemId)): Int {
-        if (guide < 1) return 0
+        if (guide < 1 || AlchemyWorth.alchRather(bot, itemId)) return 0
         val floor = BotExchangePricing.saleFloor(bot, itemId)
         if (floor > BotExchangePricing.highest(guide)) return 0
         val percent = BotExchangePricing.rememberedPercent(bot, OfferType.SELL, itemId)

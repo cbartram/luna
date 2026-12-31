@@ -31,6 +31,21 @@ object AlchemyWorth {
      */
     private const val RARE_RATIO = 5L
 
+    /**
+     * Gear that no bot wears or buys, so that no price of it is ever one that a bot pays: whoever can cast alchs it,
+     * and whoever cannot asks what an alcher pays.
+     */
+    internal val noBotBuys = HashSet<Int>()
+
+    /**
+     * If a bot keeps a piece off the exchange to alch it: no bot buys it, and no open offer pays more than High Alchemy
+     * does.
+     */
+    fun alchRather(bot: Bot, id: Int): Boolean =
+        id in noBotBuys && AlchemyPolicy.canHighAlch(bot) &&
+            wanted(bot, id, AlchemyType.HIGH.coinPayout(itemDef(id)) -
+                bot.world.economy.peekPrice(Rune.NATURE.id)) == 0L
+
     private class Look(val at: Long, val offers: List<ExchangeDepth.Level>, val otherwise: Long)
 
     private val looks = WeakHashMap<World, HashMap<Int, Look>>()
@@ -56,7 +71,7 @@ object AlchemyWorth {
         val definition = itemDef(id)
         if (definition.isStackable || !definition.isTradeable || definition.value <= 0) return false
         if (EquipmentDefinition.ALL.get(id).isEmpty && !AlchemyBotScript.supportsLiquidation(id)) return false
-        return bot.world.economy.peekPrice(id) <= definition.value * RARE_RATIO
+        return id in noBotBuys || bot.world.economy.peekPrice(id) <= definition.value * RARE_RATIO
     }
 
     /** What one piece brings that no open offer takes. */
@@ -72,7 +87,7 @@ object AlchemyWorth {
      */
     fun alcherPrice(bot: Bot, id: Int): Int? {
         if (bot.world.exchange?.isEnabled != true || AlchemyPolicy.canHighAlch(bot) ||
-            !covers(bot, id) || ItemSales.soldLately(id)) return null
+            !covers(bot, id) || id !in noBotBuys && ItemSales.soldLately(id)) return null
         val payout = AlchemyType.HIGH.coinPayout(itemDef(id)).toLong()
         // What an alcher is left with after the nature rune, less the part that pays for its trouble.
         val price = (payout - bot.world.economy.peekPrice(Rune.NATURE.id)) * 95 / 100
@@ -85,7 +100,8 @@ object AlchemyWorth {
         kept[id]?.takeIf { now - it.at < KEEP_MILLIS }?.let { return it }
         // An account that has no offers asks, so that every open offer is seen.
         val offers = bot.world.exchange?.depth(id, OfferType.BUY, "", 1L)?.levels.orEmpty()
-        val sold = ItemSales.soldLately(id, now) || bot.world.economy.getRecentTradeReference(id) != null
+        val sold = id !in noBotBuys &&
+            (ItemSales.soldLately(id, now) || bot.world.economy.getRecentTradeReference(id) != null)
         val otherwise = if (sold) bot.world.economy.peekPrice(id) else shopPays(bot, id)
         return Look(now, offers, otherwise).also { kept[id] = it }
     }

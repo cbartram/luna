@@ -301,6 +301,23 @@ internal class AlchemyWorthTest {
     }
 
     @Test
+    fun whatNoBotBuysIsAlchedOrAskedAtTheAlchersPriceAlsoAfterASale() {
+        AlchemyWorth.noBotBuys += PLATEBODY
+        try {
+            ItemSales.sold(PLATEBODY, System.currentTimeMillis())
+            val caster = bot(Item(PLATEBODY, 1), name = "caster", magic = 55)
+            val seller = bot(Item(PLATEBODY, 1), name = "seller", magic = 54)
+
+            assertTrue(stint(caster).isEligible())
+            assertEquals(0, BotExchangeSelling.askingPrice(caster, PLATEBODY))
+            assertEquals((payout - NATURE_GUIDE) * 95 / 100,
+                BotExchangeSelling.askingPrice(seller, PLATEBODY).toLong())
+        } finally {
+            AlchemyWorth.noBotBuys -= PLATEBODY
+        }
+    }
+
+    @Test
     fun aToolIsKeptForTheLevelOfItsWorkHoweverWeakTheBot() {
         worth(RUNE_PICKAXE, 32_000)
         val miner = bot(Item(RUNE_PICKAXE, 1))
