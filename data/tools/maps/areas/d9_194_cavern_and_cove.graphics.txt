@@ -1,0 +1,4 @@
+# The trident of the seas (#194)
+1251  # Trident casts
+1252  # Wave of the trident in flight
+1253  # Wave of the trident hits

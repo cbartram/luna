@@ -1,0 +1,4 @@
+# The guardian of the Kraken Cove, and the skeletons that the rummaged bones of the Ancient Cavern raise (#194).
+7412  # Lieve McCracken
+1537 2067 424 836  # Skeleton hero
+1540 406 424 836  # Skeleton heavy
