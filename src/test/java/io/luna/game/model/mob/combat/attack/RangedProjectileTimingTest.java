@@ -17,6 +17,7 @@ import io.luna.game.model.mob.Player;
 import io.luna.net.msg.out.AddProjectileMessageWriter;
 import io.luna.util.GsonUtils;
 import io.luna.util.parser.impl.AmmoDefinitionFileParser;
+import io.luna.util.parser.impl.ImportedNpcs;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import org.junit.jupiter.api.Test;
@@ -70,7 +71,10 @@ class RangedProjectileTimingTest {
                     ((AddProjectileMessageWriter) projectile.displayMessage(0)).write(null, buffer);
                     buffer.skipBytes(3);
                     assertEquals(8, buffer.readShort(), type);
-                    assertEquals(data.getAsJsonObject("projectile").get("id").getAsInt(), buffer.readUnsignedShort(), type);
+                    JsonObject flight = data.getAsJsonObject("projectile");
+                    int id = flight.has("old_school_id") ?
+                            ImportedNpcs.graphic(flight.get("old_school_id").getAsInt()) : flight.get("id").getAsInt();
+                    assertEquals(id, buffer.readUnsignedShort(), type);
                     assertEquals(40, buffer.readUnsignedByte(), type);
                     assertEquals(36, buffer.readUnsignedByte(), type);
                     assertEquals(delay, buffer.readUnsignedShort(), type);

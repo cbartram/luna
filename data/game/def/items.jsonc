@@ -23551,5 +23551,10 @@
     "id": 8115, // Blurite bar
     "weight": 1.814,
     "tradeable": false
+  },
+  {
+    "id": 8116, // Dark bow
+    "weight": 1.814,
+    "tradeable": true
   }
 ]

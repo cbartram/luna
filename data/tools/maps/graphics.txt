@@ -27,3 +27,22 @@
 # Crazy archaeologist
 1259 late  # Book
 1260 late  # Book of his special attack
+
+# Dark bow, two arrows on the string
+1104 late  # Bronze
+1105 late  # Iron
+1106 late  # Steel
+1107 late  # Mithril
+1108 late  # Adamant
+1109 late  # Rune
+1110 late  # Ice
+1111 late  # Dragon
+1112 late  # Broad
+# Dragon arrow
+1116 late  # On the string
+1120 late  # In flight
+# Special attacks of the dark bow
+1099 late  # Head of a dragon in flight
+1100 late  # Head of a dragon hits
+1101 late  # Arrow in smoke in flight
+1103 late  # Arrow in smoke hits

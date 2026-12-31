@@ -45,10 +45,14 @@ public final class AmmoDefinitionFileParser extends JsonFileParser<AmmoDefinitio
                 readGraphic(token.get("start_graphic").getAsJsonObject()) : null;
         Graphic endGraphic = token.has("end_graphic") ?
                 readGraphic(token.get("end_graphic").getAsJsonObject()) : null;
-        BiFunction<Mob, Mob, LocalProjectile> projectile = readProjectile(token.get("projectile").getAsJsonObject());
+        Graphic doubleGraphic = token.has("double_graphic") ?
+                readGraphic(token.get("double_graphic").getAsJsonObject()) : null;
+        JsonObject flight = token.get("projectile").getAsJsonObject();
+        BiFunction<Mob, Mob, LocalProjectile> projectile = readProjectile(flight);
         ImmutableSet<Integer> ammo = ImmutableSet.copyOf(GsonUtils.getAsType(token.get("ammo"), Integer[].class));
         ImmutableSet<Integer> weapons = ImmutableSet.copyOf(GsonUtils.getAsType(token.get("weapons"), Integer[].class));
-        return new AmmoDefinition(type, strength, startGraphic, endGraphic, projectile, ammo, weapons);
+        return new AmmoDefinition(type, strength, startGraphic, endGraphic, projectile, readGraphicId(flight),
+                doubleGraphic, ammo, weapons);
     }
 
     @Override

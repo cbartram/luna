@@ -2063,5 +2063,6 @@
   {"id": 8107, "limit": 10000}, // Adamant crossbow (u)
   {"id": 8109, "limit": 10000}, // Runite crossbow (u)
   {"id": 8111, "limit": 11000}, // Crossbow string
-  {"id": 8113, "limit": 13000} // Sinew
+  {"id": 8113, "limit": 13000}, // Sinew
+  {"id": 8116, "limit": 8} // Dark bow
 ]

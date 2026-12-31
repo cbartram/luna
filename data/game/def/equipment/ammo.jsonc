@@ -28,6 +28,11 @@
       "height": 96,
       "delay": 0
     },
+    "double_graphic": {
+      "old_school_id": 1104,
+      "height": 96,
+      "delay": 0
+    },
     "projectile": {
       "id": 10,
       "launch_delay": 41,
@@ -53,7 +58,8 @@
       7957, // Bone shortbow
       859, // Magic longbow
       4236, // Oak longbow
-      6724 // Seercull
+      6724, // Seercull
+      8116 // Dark bow
     ],
     "ammo": [
       882, // Bronze arrow
@@ -67,6 +73,11 @@
     "strength": 10,
     "start_graphic": {
       "id": 18,
+      "height": 96,
+      "delay": 0
+    },
+    "double_graphic": {
+      "old_school_id": 1105,
       "height": 96,
       "delay": 0
     },
@@ -95,7 +106,8 @@
       7957, // Bone shortbow
       859, // Magic longbow
       4236, // Oak longbow
-      6724 // Seercull
+      6724, // Seercull
+      8116 // Dark bow
     ],
     "ammo": [
       884, // Iron arrow
@@ -112,6 +124,11 @@
       "height": 96,
       "delay": 0
     },
+    "double_graphic": {
+      "old_school_id": 1110,
+      "height": 96,
+      "delay": 0
+    },
     "projectile": {
       "id": 16,
       "launch_delay": 41,
@@ -122,7 +139,7 @@
       "end_height": 36,
       "curve": 15
     },
-    "weapons": [857, 855, 861, 7957, 859],
+    "weapons": [857, 855, 861, 7957, 859, 8116],
     "ammo": [78]
   },
   {
@@ -130,6 +147,11 @@
     "strength": 16,
     "start_graphic": {
       "id": 20,
+      "height": 96,
+      "delay": 0
+    },
+    "double_graphic": {
+      "old_school_id": 1106,
       "height": 96,
       "delay": 0
     },
@@ -156,7 +178,8 @@
       7957, // Bone shortbow
       859, // Magic longbow
       4236, // Oak longbow
-      6724 // Seercull
+      6724, // Seercull
+      8116 // Dark bow
     ],
     "ammo": [
       886, // Steel arrow
@@ -170,6 +193,11 @@
     "strength": 22,
     "start_graphic": {
       "id": 21,
+      "height": 96,
+      "delay": 0
+    },
+    "double_graphic": {
+      "old_school_id": 1107,
       "height": 96,
       "delay": 0
     },
@@ -193,7 +221,8 @@
       861, // Magic shortbow
       7957, // Bone shortbow
       859, // Magic longbow
-      6724 // Seercull
+      6724, // Seercull
+      8116 // Dark bow
     ],
     "ammo": [
       888, // Mithril arrow
@@ -207,6 +236,11 @@
     "strength": 31,
     "start_graphic": {
       "id": 22,
+      "height": 96,
+      "delay": 0
+    },
+    "double_graphic": {
+      "old_school_id": 1108,
       "height": 96,
       "delay": 0
     },
@@ -228,7 +262,8 @@
       861, // Magic shortbow
       7957, // Bone shortbow
       859, // Magic longbow
-      6724 // Seercull
+      6724, // Seercull
+      8116 // Dark bow
     ],
     "ammo": [
       890, // Adamant arrow
@@ -242,6 +277,11 @@
     "strength": 49,
     "start_graphic": {
       "id": 24,
+      "height": 96,
+      "delay": 0
+    },
+    "double_graphic": {
+      "old_school_id": 1109,
       "height": 96,
       "delay": 0
     },
@@ -261,7 +301,8 @@
       861, // Magic shortbow
       7957, // Bone shortbow
       859, // Magic longbow
-      6724 // Seercull
+      6724, // Seercull
+      8116 // Dark bow
     ],
     "ammo": [
       892, // Rune arrow
@@ -278,6 +319,11 @@
       "height": 96,
       "delay": 0
     },
+    "double_graphic": {
+      "old_school_id": 1112,
+      "height": 96,
+      "delay": 0
+    },
     "projectile": {
       "id": 326,
       "launch_delay": 41,
@@ -291,7 +337,8 @@
     "weapons": [
       861, // Magic shortbow
       7957, // Bone shortbow
-      859 // Magic longbow
+      859, // Magic longbow
+      8116 // Dark bow
     ],
     "ammo": [
       4160 // Broad arrows
@@ -1335,5 +1382,35 @@
       6522 // Toktz-xil-ul
     ],
     "ammo": []
+  },
+  {
+    "type": "DRAGON_ARROW",
+    "strength": 60,
+    "start_graphic": {
+      "old_school_id": 1116,
+      "height": 96,
+      "delay": 0
+    },
+    "double_graphic": {
+      "old_school_id": 1111,
+      "height": 96,
+      "delay": 0
+    },
+    "projectile": {
+      "old_school_id": 1120,
+      "launch_delay": 41,
+      "flight_length": 5,
+      "flight_step": 5,
+      "launch_offset": 11,
+      "start_height": 40,
+      "end_height": 36,
+      "curve": 15
+    },
+    "weapons": [
+      8116 // Dark bow
+    ],
+    "ammo": [
+      8057 // Dragon arrow
+    ]
   }
 ]

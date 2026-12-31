@@ -11,6 +11,7 @@ import io.luna.game.model.mob.Mob;
 import io.luna.game.model.mob.block.Graphic;
 import io.luna.game.model.mob.block.PlayerModelAnimation;
 import io.luna.util.GsonUtils;
+import io.luna.util.parser.impl.ImportedNpcs;
 
 import java.io.BufferedReader;
 import java.nio.file.Path;
@@ -51,6 +52,18 @@ public abstract class JsonFileParser<R> extends FileParser<JsonArray, JsonObject
     }
 
     /**
+     * Reads the id of a graphic or projectile. An imported one is named {@code old_school_id} with its Old School number,
+     * because its number in the cache depends on the import.
+     *
+     * @param object The JSON object that has the id.
+     * @return The graphic id in the cache.
+     */
+    protected int readGraphicId(JsonObject object) {
+        return object.has("old_school_id") ? ImportedNpcs.graphic(object.get("old_school_id").getAsInt()) :
+                object.get("id").getAsInt();
+    }
+
+    /**
      * Parses a graphic definition from a nested JSON object.
      *
      * <p>Expected fields:
@@ -64,7 +77,7 @@ public abstract class JsonFileParser<R> extends FileParser<JsonArray, JsonObject
      * @return The parsed {@link Graphic}.
      */
     protected Graphic readGraphic(JsonObject object) {
-        int id = object.get("id").getAsInt();
+        int id = readGraphicId(object);
         int height = object.get("height").getAsInt();
         int delay = object.get("delay").getAsInt();
         return new Graphic(id, height, delay);
@@ -79,7 +92,7 @@ public abstract class JsonFileParser<R> extends FileParser<JsonArray, JsonObject
      * @return A function that snapshots distance when the projectile is created.
      */
     private BiFunction<Mob, Mob, LocalProjectile> readTimedProjectile(JsonObject object) {
-        int id = object.get("id").getAsInt();
+        int id = readGraphicId(object);
         int delay = object.get("launch_delay").getAsInt();
         int length = object.get("flight_length").getAsInt();
         int step = object.get("flight_step").getAsInt();
@@ -137,7 +150,7 @@ public abstract class JsonFileParser<R> extends FileParser<JsonArray, JsonObject
         if (object.has("launch_delay")) {
             return readTimedProjectile(object);
         }
-        int id = object.get("id").getAsInt();
+        int id = readGraphicId(object);
         int delay = object.get("delay").getAsInt();
         int speed = object.get("speed").getAsInt();
         int startHeight = object.get("start_height").getAsInt();

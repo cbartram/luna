@@ -39,7 +39,7 @@ public final class AmmoDefinition {
      * A dummy {@link AmmoDefinition} used to represent a non-existent ranged weapon.
      */
     public static final AmmoDefinition UNEQUIPPED =
-            new AmmoDefinition(null, -1, null, null, null, ImmutableSet.of(), ImmutableSet.of());
+            new AmmoDefinition(null, -1, null, null, null, -1, null, ImmutableSet.of(), ImmutableSet.of());
 
     /**
      * Loads all ammo definitions and rebuilds the static lookup tables used by ranged combat.
@@ -108,6 +108,16 @@ public final class AmmoDefinition {
     private final BiFunction<Mob, Mob, LocalProjectile> projectile;
 
     /**
+     * The graphic id that {@link #projectile} shows in flight, or -1 if nothing is fired.
+     */
+    private final int projectileId;
+
+    /**
+     * The graphic displayed when two arrows are fired at once, or null if no weapon does that with this ammo.
+     */
+    private final Graphic doubleGraphic;
+
+    /**
      * The item ids that represent this ammunition.
      */
     public final ImmutableSet<Integer> ammo;
@@ -125,11 +135,14 @@ public final class AmmoDefinition {
      * @param startGraphic The graphic displayed when this ammo is fired.
      * @param endGraphic The graphic displayed when this ammo reaches or hits its target.
      * @param projectile The factory used to create the travelling projectile.
+     * @param projectileId The graphic id of the travelling projectile.
+     * @param doubleGraphic The graphic displayed when two arrows are fired at once, or null.
      * @param ammo The item ids that represent this ammunition.
      * @param weapons The compatible weapon item ids.
      */
     public AmmoDefinition(AmmoType type, int strength, Graphic startGraphic, Graphic endGraphic,
-                          BiFunction<Mob, Mob, LocalProjectile> projectile, ImmutableSet<Integer> ammo,
+                          BiFunction<Mob, Mob, LocalProjectile> projectile, int projectileId, Graphic doubleGraphic,
+                          ImmutableSet<Integer> ammo,
                           ImmutableSet<Integer> weapons) {
         this.ammo = ammo;
         this.type = type;
@@ -137,6 +150,8 @@ public final class AmmoDefinition {
         this.startGraphic = startGraphic;
         this.endGraphic = endGraphic;
         this.projectile = projectile;
+        this.projectileId = projectileId;
+        this.doubleGraphic = doubleGraphic;
         this.weapons = weapons;
     }
 
@@ -191,6 +206,20 @@ public final class AmmoDefinition {
      */
     public BiFunction<Mob, Mob, LocalProjectile> getProjectile() {
         return projectile;
+    }
+
+    /**
+     * @return The graphic id of the travelling projectile, or -1 if nothing is fired.
+     */
+    public int getProjectileId() {
+        return projectileId;
+    }
+
+    /**
+     * @return The graphic displayed when two arrows are fired at once, or null if no weapon does that with this ammo.
+     */
+    public Graphic getDoubleGraphic() {
+        return doubleGraphic;
     }
 
     /**

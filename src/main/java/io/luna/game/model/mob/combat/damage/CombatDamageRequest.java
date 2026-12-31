@@ -211,6 +211,8 @@ public final class CombatDamageRequest {
         private int flatBonusDamage;
         private int flatBonusMaxHit;
         private boolean damageDisabled;
+        private int leastDamage;
+        private int mostDamage = Integer.MAX_VALUE;
 
         public Builder(Mob attacker, Mob victim, CombatDamageType type) {
             this.attacker = attacker;
@@ -342,6 +344,25 @@ public final class CombatDamageRequest {
         }
 
         /**
+         * Sets the least and the most damage of the hit.
+         * <p>
+         * A roll outside of them becomes the closer one, and a physical hit that misses still deals the least damage.
+         * Protection prayers lower both.
+         *
+         * @param least The least damage.
+         * @param most The most damage.
+         * @return This builder.
+         */
+        public Builder setDamageLimits(int least, int most) {
+            if (least < 0 || most < least) {
+                throw new IllegalArgumentException("Invalid damage limits: " + least + " to " + most);
+            }
+            leastDamage = least;
+            mostDamage = most;
+            return this;
+        }
+
+        /**
          * Marks this request so protection prayer mitigation is ignored.
          *
          * @return This builder.
@@ -359,7 +380,7 @@ public final class CombatDamageRequest {
         public CombatDamageRequest build() {
             return new CombatDamageRequest(attacker, victim, type, accuracy, maxHit, ignoreProtectionPrayers,
                     flatBonusAccuracy, percentBonusDamage, percentBonusStrength, flatBonusDamage, flatBonusMaxHit,
-                    damageDisabled);
+                    damageDisabled, leastDamage, mostDamage);
         }
     }
 
@@ -375,6 +396,8 @@ public final class CombatDamageRequest {
     final int flatBonusDamage;
     final int flatBonusMaxHit;
     final boolean damageDisabled;
+    final int leastDamage;
+    final int mostDamage;
 
     /**
      * Creates a new {@link CombatDamageRequest}.
@@ -382,7 +405,7 @@ public final class CombatDamageRequest {
     private CombatDamageRequest(Mob attacker, Mob victim, CombatDamageType type, OptionalDouble accuracy,
                                 OptionalInt maxHit, boolean ignoreProtectionPrayers, double flatBonusAccuracy,
                                 double percentBonusDamage, double percentBonusStrength, int flatBonusDamage,
-                                int flatBonusMaxHit, boolean damageDisabled) {
+                                int flatBonusMaxHit, boolean damageDisabled, int leastDamage, int mostDamage) {
         this.attacker = attacker;
         this.victim = victim;
         this.type = type;
@@ -395,6 +418,8 @@ public final class CombatDamageRequest {
         this.flatBonusDamage = flatBonusDamage;
         this.flatBonusMaxHit = flatBonusMaxHit;
         this.damageDisabled = damageDisabled;
+        this.leastDamage = leastDamage;
+        this.mostDamage = mostDamage;
     }
 
     /**
@@ -430,15 +455,15 @@ public final class CombatDamageRequest {
                 baseMaxHit += (int) Math.floor(baseMaxHit * percentBonusStrength);
                 baseMaxHit = applyPrayer(baseMaxHit);
 
-                int damage = applyBonuses(rollDamage(baseMaxHit));
+                int damage = applyLimits(applyBonuses(rollDamage(baseMaxHit)));
                 maximum = (baseMaxHit >= 1 || flatBonusDamage > 0) && damage >= 1 &&
-                        damage >= applyBonuses(Math.max(0, baseMaxHit));
+                        damage >= applyLimits(applyBonuses(Math.max(0, baseMaxHit)));
                 computedDamage = OptionalInt.of(damage);
             }
         } else if (type == CombatDamageType.MAGIC) {
             computedDamage = OptionalInt.empty();
         } else {
-            computedDamage = OptionalInt.of(0);
+            computedDamage = OptionalInt.of(damageDisabled ? 0 : applyLimits(0));
         }
         return new CombatDamage(attacker, victim, type, computedDamage, accurate, false, maximum);
     }
@@ -461,6 +486,19 @@ public final class CombatDamageRequest {
             damage += applyPrayer(flatBonusDamage);
         }
         return Math.max(0, damage);
+    }
+
+    /**
+     * Keeps the damage between the least and the most that this request allows, which protection prayers lower.
+     *
+     * @param damage The damage to limit.
+     * @return The limited damage.
+     */
+    private int applyLimits(int damage) {
+        if (mostDamage != Integer.MAX_VALUE) {
+            damage = Math.min(damage, applyPrayer(mostDamage));
+        }
+        return Math.max(damage, applyPrayer(leastDamage));
     }
 
     /**

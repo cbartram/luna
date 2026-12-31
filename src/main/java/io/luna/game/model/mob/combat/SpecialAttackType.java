@@ -187,6 +187,16 @@ public enum SpecialAttackType {
     DRAGON_SPEAR(1249, 1263, 3176, 5716, 5730),
 
     /**
+     * Name: Descent of Darkness, or Descent of Dragons with dragon arrows
+     *
+     * <p>Energy Used: 55%
+     *
+     * <p>Description: Fires two arrows that deal up to 30% more damage and at least 5 each. With dragon arrows it is
+     * up to 50% more damage, at least 8 and at most 48 each.
+     */
+    DARK_BOW(8116),
+
+    /**
      * Name: Retainer
      *
      * <p>Energy Used: 10%

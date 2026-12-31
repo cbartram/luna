@@ -469,6 +469,28 @@
   },
   {
     "ids": [
+      8116 // dark_bow
+    ],
+    "styles": [
+      {
+        "type": "DARK_BOW_ACCURATE",
+        "attack": -1,
+        "defend": 424
+      },
+      {
+        "type": "DARK_BOW_LONGRANGE",
+        "attack": -1,
+        "defend": 424
+      },
+      {
+        "type": "DARK_BOW_RAPID",
+        "attack": -1,
+        "defend": 424
+      }
+    ]
+  },
+  {
+    "ids": [
       1420, // iron_mace
       1422, // bronze_mace
       1424, // steel_mace

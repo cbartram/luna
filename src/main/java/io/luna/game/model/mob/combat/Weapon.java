@@ -1,5 +1,6 @@
 package io.luna.game.model.mob.combat;
 
+import com.google.common.collect.ImmutableSet;
 import io.luna.game.model.def.WeaponDefinition;
 
 import static java.util.Objects.requireNonNull;
@@ -132,12 +133,29 @@ public enum Weapon {
     /**
      * The javelin weapon type.
      */
-    JAVELIN;
+    JAVELIN,
+
+    /**
+     * The dark bow, which fires two arrows at once and is slower than every other bow.
+     */
+    DARK_BOW;
+
+    /**
+     * The weapons that fire what is worn in the ammunition slot.
+     */
+    public static final ImmutableSet<Weapon> BOWS = ImmutableSet.of(SHORTBOW, LONGBOW, CROSSBOW, DARK_BOW);
 
     /**
      * The cached definition representing this constant.
      */
     private WeaponDefinition def;
+
+    /**
+     * @return How many arrows an ordinary attack fires, which is 1 for everything but the dark bow.
+     */
+    public int getShots() {
+        return this == DARK_BOW ? 2 : 1;
+    }
 
     /**
      * @return The cached definition representing this constant.

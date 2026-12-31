@@ -1691,5 +1691,9 @@
   {
     "id": 8069,
     "type": "CROSSBOW"
+  },
+  {
+    "id": 8116,
+    "type": "DARK_BOW"
   }
 ]

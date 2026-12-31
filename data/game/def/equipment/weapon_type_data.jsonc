@@ -428,6 +428,65 @@
     }
   },
   {
+    "type": "DARK_BOW",
+    "id": 1764,
+    "line": 1767,
+    "model": {
+      "running": 824,
+      "standing": 808,
+      "walking": 819
+    },
+    "styles": [
+      {
+        "type": "DARK_BOW_ACCURATE",
+        "speed": 9,
+        "attack_animation": 426,
+        "defence_animation": -1,
+        "config": 0,
+        "bonus": "RANGED_ATTACK",
+        "button": 1772,
+        "stance": "ACCURATE",
+        "range": 10,
+        "exp": [
+          "RANGED"
+        ]
+      },
+      {
+        "type": "DARK_BOW_RAPID",
+        "speed": 8,
+        "attack_animation": 426,
+        "defence_animation": -1,
+        "config": 1,
+        "bonus": "RANGED_ATTACK",
+        "button": 1771,
+        "stance": "AGGRESSIVE",
+        "range": 10,
+        "exp": [
+          "RANGED"
+        ]
+      },
+      {
+        "type": "DARK_BOW_LONGRANGE",
+        "speed": 9,
+        "attack_animation": 426,
+        "defence_animation": -1,
+        "config": 2,
+        "bonus": "RANGED_ATTACK",
+        "button": 1770,
+        "stance": "DEFENSIVE",
+        "range": 10,
+        "exp": [
+          "RANGED",
+          "DEFENCE"
+        ]
+      }
+    ],
+    "special": {
+      "bar": 7549,
+      "meter": 7561
+    }
+  },
+  {
     "type": "DAGGER",
     "id": 2276,
     "line": 2279,

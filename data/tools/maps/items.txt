@@ -199,3 +199,7 @@
 9436  # Sinew
 9437  # noted
 9467  # Blurite bar
+
+# Dark bow
+11235  # Dark bow
+11236  # noted

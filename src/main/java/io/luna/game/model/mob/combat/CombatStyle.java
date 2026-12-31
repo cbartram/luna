@@ -432,7 +432,22 @@ public enum CombatStyle {
     /**
      * Javelin longrange attack style.
      */
-    JAVELIN_LONGRANGE;
+    JAVELIN_LONGRANGE,
+
+    /**
+     * Dark bow accurate attack style.
+     */
+    DARK_BOW_ACCURATE,
+
+    /**
+     * Dark bow rapid attack style.
+     */
+    DARK_BOW_RAPID,
+
+    /**
+     * Dark bow longrange attack style.
+     */
+    DARK_BOW_LONGRANGE;
 
     /**
      * The cached definition representing this constant.

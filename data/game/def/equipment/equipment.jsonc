@@ -37619,5 +37619,32 @@
       0,
       0
     ]
+  },
+  {
+    "id": 8116, // Dark bow
+    "index": 3,
+    "two_handed?": true,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 60
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      95,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
   }
 ]

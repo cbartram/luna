@@ -261,7 +261,12 @@ public enum AmmoType {
     /**
      * Enchanted vials filled from a sacred spring.
      */
-    HOLY_WATER;
+    HOLY_WATER,
+
+    /**
+     * Dragon arrows, which only the dark bow fires.
+     */
+    DRAGON_ARROW;
 
     /**
      * The cached definition representing this constant.

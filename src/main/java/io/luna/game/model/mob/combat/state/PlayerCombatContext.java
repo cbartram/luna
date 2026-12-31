@@ -27,7 +27,9 @@ import io.luna.game.model.mob.combat.CombatAction;
 import io.luna.game.model.mob.combat.CombatFormula;
 import io.luna.game.model.mob.combat.CombatFormula.PhysicalType;
 import io.luna.game.model.mob.combat.CombatStance;
+import io.luna.game.model.mob.combat.Weapon;
 import io.luna.game.model.mob.combat.attack.CombatAttack;
+import io.luna.game.model.mob.combat.attack.DarkBowCombatAttack;
 import io.luna.game.model.mob.combat.attack.PlayerMagicCombatAttack;
 import io.luna.game.model.mob.combat.attack.PlayerMeleeCombatAttack;
 import io.luna.game.model.mob.combat.attack.PlayerRangedCombatAttack;
@@ -362,7 +364,7 @@ public final class PlayerCombatContext extends CombatContext<Player> {
         return switch (getWeapon().getStyleDef().getType()) {
             // Style speeds already subtract the rapid tick; the flinch subtracts it after halving the base speed.
             case CROSSBOW_RAPID, SHORTBOW_RAPID, LONGBOW_RAPID, KNIFE_RAPID, THROWN_AXE_RAPID, DART_RAPID,
-                 JAVELIN_RAPID ->
+                 JAVELIN_RAPID, DARK_BOW_RAPID ->
                     Math.max(0, (speed + 1) / 2 - 1);
             default -> Math.max(0, speed / 2);
         };
@@ -407,6 +409,8 @@ public final class PlayerCombatContext extends CombatContext<Player> {
             boolean selected = magic.getSelectedSpell() != NONE;
             CombatSpellDefinition castSpell = selected ? magic.getSelectedSpell() : magic.getAutocastSpell();
             return new PlayerMagicCombatAttack(player, victim, castSpell);
+        } else if (weapon.getType() == Weapon.DARK_BOW) {
+            return new DarkBowCombatAttack(player, victim);
         } else if (weapon.isRanged()) {
             return new PlayerRangedCombatAttack(player, victim);
         } else {

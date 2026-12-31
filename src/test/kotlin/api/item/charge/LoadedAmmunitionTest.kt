@@ -262,7 +262,8 @@ class LoadedAmmunitionTest {
         wield(pipeWith(IRON_DART, 5))
         val old = definitionOf(IRON_DART)
         val prepared = Shot(
-            AmmoDefinition(old.type, old.strength, old.startGraphic, Graphic(100), old.projectile, old.ammo, old.weapons)
+            AmmoDefinition(old.type, old.strength, old.startGraphic, Graphic(100), old.projectile,
+                old.projectileId, old.doubleGraphic, old.ammo, old.weapons)
         )
         wield(pipeWith(RUNE_DART_POISONED, 5))
         clearInvocations(player)
