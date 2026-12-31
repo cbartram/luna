@@ -20,6 +20,7 @@ fun location(master: SlayerMaster) =
         SlayerMaster.VANNAKA -> "under Edgeville"
         SlayerMaster.CHAELDAR -> "in Zanaris"
         SlayerMaster.DURADEL -> "in Shilo Village"
+        SlayerMaster.KRYSTILIA -> "in the Edgeville jail"
     }
 
 /**

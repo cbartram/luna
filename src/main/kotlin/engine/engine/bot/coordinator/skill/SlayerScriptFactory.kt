@@ -22,13 +22,16 @@ import engine.bot.coordinator.CombatCoordinator.Companion.Camp
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import engine.controllers.Controllers.inWilderness
+import engine.controllers.WildernessLocatableController
 import game.bot.scripts.CannonBotSupport
 import api.bot.boss.KalphiteQueenTrip
 import game.bot.scripts.NpcCombatScript
+import game.bot.scripts.combat.RevenantBotScript
 import game.bot.scripts.combat.RockCrabBotScript
 import game.bot.scripts.skills.SlayerBotScript
 import game.bot.scripts.combat.npc.CampRules
 import game.bot.scripts.combat.npc.MorttonSlayerSupplies
+import game.bot.scripts.combat.npc.RevenantTrips
 import game.bot.scripts.combat.npc.SlayerKit
 import game.bot.scripts.combat.npc.SlayerTargetCamp
 import game.skill.slayer.ActiveSlayerTask
@@ -67,14 +70,15 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
 
     /**
      * Verified master destinations. Unmapped masters stay unavailable until their subzones are supplied.
-     * Assignment dialogue and level eligibility are shared by all five native masters.
+     * Assignment dialogue and level eligibility are shared by all native masters.
      */
     internal val masterZones = mapOf(
         SlayerMaster.TURAEL to SubZone.TURAEL,
         SlayerMaster.MAZCHNA to SubZone.CANIFIS_MAIN,
         SlayerMaster.VANNAKA to SubZone.EDGEVILLE_DUNGEON,
         SlayerMaster.CHAELDAR to SubZone.ZANARIS_MAIN,
-        SlayerMaster.DURADEL to SubZone.SHILO_VILLAGE
+        SlayerMaster.DURADEL to SubZone.SHILO_VILLAGE,
+        SlayerMaster.KRYSTILIA to SubZone.EDGEVILLE_JAIL
     )
 
     /**
@@ -174,7 +178,7 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         taskCamp(SubZone.CANIFIS_NORTH_GHOULS, 30, SlayerTaskType.GHOUL),
         taskCamp(SubZone.CANIFIS_SOUTH_GHOULS, 30, SlayerTaskType.GHOUL),
         taskCamp(SubZone.MOS_LE_HARMLESS_CAVE, 90, SlayerTaskType.CAVE_HORROR)
-    ) }
+    ) + RevenantTrips.CAMPS.map { Camp(it.zone, it.minimum, it.names, tasks = setOf(SlayerTaskType.REVENANT)) } }
 
     /**
      * Uses the native assignment's cache names for a verified footprint, including active names of dormant forms.
@@ -195,15 +199,34 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
     /**
      * Uses the existing factory personality selection over eligible, mapped masters. Intelligent and
      * dextrous bots prefer the strongest available master; other personalities retain lower-tier choices.
+     * The master of the Wilderness has no combat level to compare, so bots roll for a visit to her instead. They only
+     * do if they are strong enough for the Wilderness and have a camp there, and more often if they can hunt revenants.
      */
     internal fun selectMaster(bot: Bot): SlayerMaster? {
         if (!canTrain(bot)) return null
-        val available = eligibleMasters(bot.combatLevel, bot.slayer.level).filter { it in masterZones }
-        val ready = available.filter { master -> master.types.any { task ->
-            bot.slayer.level >= task.level && task.hasAccess(bot) && task.difficulty(bot) && hasReadyCamp(bot, task)
-        } }
-        return getBestActivity(bot, bot.combatLevel, { it.combatLevel }, ready.ifEmpty { available })
+        val (wild, available) = eligibleMasters(bot.combatLevel, bot.slayer.level).filter { it in masterZones }
+            .partition { it.wilderness }
+        wild.firstOrNull()?.let { master ->
+            if (strongEnoughForWilderness(bot)) {
+                val chance = if (hasReadyCamp(bot, SlayerTaskType.REVENANT, wilderness = true)) REVENANT_MASTER_CHANCE
+                             else WILDERNESS_MASTER_CHANCE
+                if (rand(chance) && hasReadyTask(bot, master)) return master
+            }
+        }
+        return getBestActivity(bot, bot.combatLevel, { it.combatLevel },
+            available.filter { hasReadyTask(bot, it) }.ifEmpty { available })
     }
+
+    private fun hasReadyTask(bot: Bot, master: SlayerMaster): Boolean = master.types.any { task ->
+        bot.slayer.level >= task.level && task.hasAccess(bot) && (master.wilderness || task.difficulty(bot)) &&
+            hasReadyCamp(bot, task, wilderness = master.wilderness)
+    }
+
+    /**
+     * Whether [bot] fights well enough in any style to do Slayer tasks among PKers.
+     */
+    internal fun strongEnoughForWilderness(bot: Bot): Boolean =
+        disciplines.any { CombatCoordinator.combatReadiness(bot, it) >= WILDERNESS_READINESS }
 
     override fun getTrainingScript(bot: Bot, level: Int, zones: MutableList<SubZone>): BotScript =
         SlayerBotScript(bot, getDuration(bot, skillId))
@@ -261,28 +284,35 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
             return false
         if (training && disciplines.none { BotCombatActionHandler.trainingPurposeEligible(bot, it) }) return false
         if (shouldReplaceAtTurael(bot, task)) return hasLoadout(bot, readyOnly = true)
-        return hasReadyCamp(bot, task.task, training) || hasLoadout(bot, readyOnly = true)
+        if (task.task == SlayerTaskType.REVENANT && RevenantTrips.diedRecently(bot)) return false
+        return hasReadyCamp(bot, task.task, training, task.assignee.wilderness) || hasLoadout(bot, readyOnly = true)
     }
 
-    internal fun hasReadyCamp(bot: Bot, task: SlayerTaskType, training: Boolean = false): Boolean =
+    /**
+     * @param wilderness Whether only camps in the Wilderness count, as for a task from [SlayerMaster.KRYSTILIA].
+     */
+    internal fun hasReadyCamp(bot: Bot, task: SlayerTaskType, training: Boolean = false,
+                              wilderness: Boolean = false): Boolean =
         bot.slayer.level >= task.level && disciplines.any { purpose ->
             (!training || BotCombatActionHandler.trainingPurposeEligible(bot, purpose)) &&
-                campOptions(bot, task, purpose, readyOnly = true).available
+                campOptions(bot, task, purpose, readyOnly = true, wilderness = wilderness).available
         }
 
     /**
      * Uses stable levels and mapped camps to distinguish an assignment the bot cannot do from a
-     * temporary supply shortage, drained level or interrupted trip.
+     * temporary supply shortage, drained level or interrupted trip. Few bots earn the fee of the Revenant Caves
+     * in the time a task should take, so revenants are blocked for a bot that lacks it.
      */
-    internal fun assignmentBlocked(bot: Bot, task: SlayerTaskType): Boolean =
+    internal fun assignmentBlocked(bot: Bot, task: SlayerTaskType, wilderness: Boolean = false): Boolean =
         bot.slayer.staticLevel < task.level || !task.hasAccess(bot) ||
-            (ordinaryCamps(task).none { it.first.minimum <= bot.combatLevel } &&
-                SlayerTargetCamp.byTask[task].orEmpty().none { camp ->
+            task == SlayerTaskType.REVENANT && !RevenantTrips.canSpareFee(bot) ||
+            (ordinaryCamps(task, wilderness).none { it.first.minimum <= bot.combatLevel } &&
+                targetCamps(task, wilderness).none { camp ->
                     camp.minimum <= bot.combatLevel && (camp.encounter?.level ?: 1) <= bot.slayer.staticLevel
                 })
 
-    internal fun canPrepareAssignment(bot: Bot, task: SlayerTaskType): Boolean {
-        if (assignmentBlocked(bot, task) || SlayerKit.gear(task).values.any {
+    internal fun canPrepareAssignment(bot: Bot, task: SlayerTaskType, wilderness: Boolean = false): Boolean {
+        if (assignmentBlocked(bot, task, wilderness) || SlayerKit.gear(task).values.any {
                 !equipDef(it).meetsAllRequirements(bot)
             }) return false
         val targets = SlayerKit.missing(bot, task)
@@ -297,12 +327,17 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
     }
 
     internal fun shouldReplaceAtTurael(bot: Bot, task: ActiveSlayerTask): Boolean =
-        task.remaining > 0 && (assignmentBlocked(bot, task.task) || task.repeatedlyBlocked())
+        task.remaining > 0 && (assignmentBlocked(bot, task.task, task.assignee.wilderness) || task.repeatedlyBlocked())
 
-    private fun ordinaryCamps(task: SlayerTaskType): Sequence<Pair<Camp, Set<String>>> {
+    private fun inWilderness(zone: SubZone): Boolean = WildernessLocatableController.levelAt(zone.inside) > 0
+
+    private fun targetCamps(task: SlayerTaskType, wilderness: Boolean): List<SlayerTargetCamp> =
+        SlayerTargetCamp.byTask[task].orEmpty().filter { !wilderness || inWilderness(it.zone) }
+
+    private fun ordinaryCamps(task: SlayerTaskType, wilderness: Boolean): Sequence<Pair<Camp, Set<String>>> {
         val taskNames = task.npcs.mapNotNull { NpcDefinition.ALL.get(it).orElse(null)?.name }.toSet()
         return (CombatCoordinator.camps.asSequence() + assignmentCamps.asSequence())
-            .filter { it.tasks.isEmpty() || task in it.tasks }
+            .filter { (it.tasks.isEmpty() || task in it.tasks) && (!wilderness || inWilderness(it.zone)) }
             .mapNotNull { camp -> camp.names.intersect(taskNames).takeIf { it.isNotEmpty() }?.let { camp to it } }
     }
 
@@ -315,16 +350,17 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      * Matching entries in a shared subzone contribute all of their assignment names instead of replacing one another.
      */
     private fun camps(bot: Bot, task: SlayerTaskType, purpose: BotGearPurpose,
-                      loadout: CombatLoadout): Map<SubZone, Set<String>> {
+                      loadout: CombatLoadout, wilderness: Boolean): Map<SubZone, Set<String>> {
         if (!SlayerKit.accepts(bot, purpose, task, loadout)) return emptyMap()
         val readiness = CombatCoordinator.combatReadiness(bot, purpose)
         val hasDragonShield = CampRules.ownsDragonShield(bot, loadout)
         val queenReady = purpose == BotGearPurpose.MELEE && KalphiteQueenTrip.ready(bot, loadout)
-        return ordinaryCamps(task).filter { (camp, _) ->
+        return ordinaryCamps(task, wilderness).filter { (camp, _) ->
             val boss = BossTarget.entries.firstOrNull { it.zone == camp.zone }
             (boss == null || BossReadiness.ready(bot, boss, false, purpose)) &&
                 camp.minimum <= readiness && CombatCoordinator.canUseCamp(camp.zone, purpose, hasDragonShield, queenReady) &&
-                camp.zone.entryBlocker(bot) == null && CampRules.suppliesOwned(bot, camp.zone)
+                camp.zone.entryBlocker(bot) == null && CampRules.suppliesOwned(bot, camp.zone) &&
+                (camp.zone !in RevenantTrips.ZONES || RevenantTrips.suits(bot, purpose, loadout))
         }.groupBy({ it.first.zone }, { it.second }).mapValues { (_, names) -> names.flatten().toSet() }
     }
 
@@ -334,10 +370,10 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      * dispatch asks for this, never the preflight.
      */
     private fun exactCamps(bot: Bot, task: SlayerTaskType, purpose: BotGearPurpose, loadout: CombatLoadout?, readyOnly: Boolean,
-                           wantTools: Boolean = false)
+                           wantTools: Boolean, wilderness: Boolean)
         : List<Pair<SlayerTargetCamp, CombatLoadout>> {
         val readiness = CombatCoordinator.combatReadiness(bot, purpose)
-        return SlayerTargetCamp.byTask[task].orEmpty().mapNotNull { camp ->
+        return targetCamps(task, wilderness).mapNotNull { camp ->
             if (camp.minimum > readiness || camp.projectileOnly && purpose == BotGearPurpose.MELEE ||
                 camp.zone.entryBlocker(bot) != null || !CampRules.suppliesOwned(bot, camp.zone) ||
                 CampRules.missingTravelTools(bot, camp.zone, wantTools).isNotEmpty()) {
@@ -367,12 +403,12 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
     }
 
     private fun campOptions(bot: Bot, task: SlayerTaskType, purpose: BotGearPurpose, readyOnly: Boolean,
-                            wantTools: Boolean = false): CampOptions {
+                            wantTools: Boolean = false, wilderness: Boolean = false): CampOptions {
         val loadout = campLoadout(bot, purpose, task, readyOnly)
-        val ordinary = loadout?.let { camps(bot, task, purpose, it) }.orEmpty()
+        val ordinary = loadout?.let { camps(bot, task, purpose, it, wilderness) }.orEmpty()
             .let { choices -> if (readyOnly) choices.filterKeys { travelReady(bot, it) } else choices }
         val exact = if (SubZone.KALPHITE_QUEEN in ordinary) emptyList()
-                    else exactCamps(bot, task, purpose, loadout, readyOnly, wantTools)
+                    else exactCamps(bot, task, purpose, loadout, readyOnly, wantTools, wilderness)
         return CampOptions(loadout, ordinary,
             if (readyOnly) exact.filter { (camp, _) -> travelReady(bot, camp.zone) } else exact)
     }
@@ -401,7 +437,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         if (bot.activeSlayerTask !== task || task.remaining != remaining || !canStartGeneral(bot)) return null
         for (purpose in disciplines.shuffled().sortedByDescending { CombatCoordinator.combatReadiness(bot, it) }) {
             if (training && !BotCombatActionHandler.trainingPurposeEligible(bot, purpose)) continue
-            val (loadout, camps, exact) = campOptions(bot, task.task, purpose, readyOnly, wantTools = !readyOnly)
+            val (loadout, camps, exact) = campOptions(bot, task.task, purpose, readyOnly, wantTools = !readyOnly,
+                wilderness = task.assignee.wilderness)
             if (exact.isNotEmpty()) {
                 val choice = rand(exact.size + camps.size - 1)
                 if (choice < exact.size) {
@@ -435,11 +472,16 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
             }
             val names = HashMultimap.create<SubZone, String>()
             selected.forEach { (zone, targets) -> names.putAll(zone, targets) }
+            if (selected.keys.all { it in RevenantTrips.ZONES }) {
+                val camp = RevenantTrips.choose(bot, purpose) ?: continue
+                return RevenantBotScript(bot, duration, mutableListOf(camp.zone), RevenantTrips.targets(listOf(camp)),
+                    purpose, loadout?.spell?.spell, task.task, task.assignee)
+            }
             return NpcCombatScript(bot, duration, selected.keys.toMutableList(), names, purpose,
                 loadout?.spell?.spell, task.task, task.assignee)
         }
         if (!readyOnly) {
-            ordinaryCamps(task.task).map { it.first }.filter { it.minimum <= bot.combatLevel &&
+            ordinaryCamps(task.task, task.assignee.wilderness).map { it.first }.filter { it.minimum <= bot.combatLevel &&
                 it.zone.entryBlocker(bot) == null && !bot.findsDangerous(it.zone) }
                 .firstOrNull { CampRules.missingTravelTools(bot, it.zone).isNotEmpty() }
                 ?.let { CampRules.missingTravelTools(bot, it.zone, want = true) }
@@ -454,5 +496,20 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      * Disciplines supported by the existing NPC combat script and owned loadout resolver.
      */
     private val disciplines = listOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
+
+    /**
+     * The combat readiness from which bots take tasks that have to be done in the Wilderness.
+     */
+    private const val WILDERNESS_READINESS = 75
+
+    /**
+     * How often a bot that needs a task and is ready for the Wilderness asks its master.
+     */
+    private const val WILDERNESS_MASTER_CHANCE = 0.2
+
+    /**
+     * How often it does when it can also hunt revenants, which only she assigns.
+     */
+    private const val REVENANT_MASTER_CHANCE = 0.5
 
 }

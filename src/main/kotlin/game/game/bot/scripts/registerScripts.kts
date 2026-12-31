@@ -37,6 +37,7 @@ import game.bot.scripts.skills.WeaponTreatmentBotScript
 import game.bot.scripts.skills.WeaponTreatmentBotScript.Companion.TreatmentData
 
 import game.bot.scripts.combat.PkBotScript
+import game.bot.scripts.combat.RevenantBotScript
 import game.bot.scripts.combat.RockCrabBotScript
 import game.bot.scripts.NpcCombatScript.Companion.NpcCombatData
 import game.bot.scripts.NpcDropGatheringScript.DropGatheringData
@@ -302,6 +303,7 @@ on(ServerLaunchEvent::class) {
     scriptManager.addScript<CollectHidesData>(CollectHidesBotScript::class) { bot, data -> CollectHidesBotScript(bot, data) }
     scriptManager.addScript<CollectionData>(CollectGroundItemBotScript::class) { bot, data -> CollectGroundItemBotScript(bot, data) }
     scriptManager.addScript<ZonedBotScriptData>(NpcCombatScript::class) { bot, data -> NpcCombatScript(bot, data) }
+    scriptManager.addScript<NpcCombatData>(RevenantBotScript::class) { bot, data -> RevenantBotScript(bot, data) }
     scriptManager.addScript<DropGatheringData>(NpcDropGatheringScript::class) { bot, data -> NpcDropGatheringScript(bot, data) }
     scriptManager.addScript<DropGatheringData>(AncientStaffHuntBotScript::class) { bot, data ->
         data.equipmentPlan?.let { AncientStaffHuntBotScript(bot, it) }

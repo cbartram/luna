@@ -15,6 +15,7 @@ enum class CoinSource(val key: String) {
     THIEVING("thieving"),
     STARTER("starter"),
     TAX("tax"),
+    FEES("fees"),
     GROUND("ground"),
     OTHER("other")
 }

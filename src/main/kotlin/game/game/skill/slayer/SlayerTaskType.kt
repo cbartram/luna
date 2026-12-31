@@ -399,7 +399,7 @@ enum class SlayerTaskType(val level: Int = 1,
                         "of their magic spells and go properly prepared."),
     BLOODVELD(level = 50,
               plural = "bloodveld",
-              npcs = setOf(1618, 1619, ImportedNpcs.npc(7276)), // Mutated bloodveld
+              npcs = setOf(1618, 1619) + imported(3138, 7276), // God Wars and mutated bloodveld
               difficulty = { combatLevel >= 50 },
               tip = "Bloodveld are strange demonic creatures, they use\n" +
                     "their long rasping tongue to feed on just about\n" +
@@ -508,7 +508,65 @@ enum class SlayerTaskType(val level: Int = 1,
                 difficulty = { combatLevel >= 85 },
                 tip = "Smoke Devils live in the cave south of Castle\n" +
                       "Wars. Wear a face mask or a Slayer helmet, or\n" +
-                      "their smoke will choke you.");
+                      "their smoke will choke you."),
+    REVENANT(plural = "revenants",
+             npcs = imported(7881, 7931, 7932, 7933, 7934, 7935, 7936, 7937, 7938, 7939, 7940).toSet(),
+             difficulty = { combatLevel >= 60 },
+             tip = "Revenants haunt the caves under the Wilderness.\n" +
+                   "Going in costs 100,000 coins until you die there.\n" +
+                   "They pick the attack you withstand worst, so don't\n" +
+                   "rely on one prayer, and take only what you can lose."),
+    GREEN_DRAGON(plural = "green dragons",
+                 npcs = setOf(941) + imported(5194, 5872, 5873, 2918),
+                 difficulty = { combatLevel >= 52 },
+                 tip = "Green Dragons live in the Wilderness. Carry an\n" +
+                       "anti-dragon shield against their fiery breath."),
+    LAVA_DRAGON(plural = "lava dragons",
+                npcs = imported(6593).toSet(),
+                difficulty = { combatLevel >= 90 },
+                tip = "Lava Dragons live on an isle deep in the\n" +
+                      "Wilderness. Carry an anti-dragon shield."),
+    BANDIT(plural = "bandits",
+           npcs = setOf(195, 196, 202, 203, 204, 1880, 1881, 1883, 1884, 1885, 1926, 1931),
+           difficulty = { combatLevel >= 20 },
+           tip = "Bandits have a camp in the west of the Wilderness."),
+    BLACK_KNIGHT(plural = "Black Knights",
+                 npcs = setOf(178, 179, 2698),
+                 difficulty = { combatLevel >= 25 },
+                 tip = "Black Knights hold a fortress in the Wilderness."),
+    CHAOS_DRUID(plural = "chaos druids",
+                npcs = setOf(181, 193),
+                difficulty = { combatLevel >= 13 },
+                tip = "Chaos Druids gather in the Wilderness part of the\n" +
+                      "Edgeville Dungeon."),
+    DARK_WARRIOR(plural = "dark warriors",
+                 npcs = setOf(192),
+                 difficulty = { combatLevel >= 10 },
+                 tip = "Dark Warriors guard a fortress in the west of the\n" +
+                       "Wilderness."),
+    EARTH_WARRIOR(plural = "earth warriors",
+                  npcs = setOf(124),
+                  difficulty = { combatLevel >= 45 },
+                  tip = "Earth Warriors live in the far north of the\n" +
+                        "Edgeville Dungeon, past the monkey bars."),
+    MAGIC_AXE(plural = "magic axes",
+              npcs = setOf(127),
+              difficulty = { combatLevel >= 40 },
+              tip = "Magic Axes haunt a hut in the deep Wilderness.\n" +
+                    "You'll need to pick the lock of its door."),
+    MAMMOTH(plural = "mammoths",
+            npcs = setOf(135),
+            difficulty = { combatLevel >= 40 },
+            tip = "Mammoths roam the south of the Wilderness."),
+    PIRATE(plural = "pirates",
+           npcs = setOf(182, 183, 184, 185, 2695, 3188, 3189, 3190, 3191, 3192, 3193, 3194, 3195, 3196),
+           difficulty = { combatLevel >= 20 },
+           tip = "Pirates hide in a hut in the deep Wilderness.\n" +
+                 "You'll need to pick the lock of its door."),
+    ROGUE(plural = "rogues",
+          npcs = setOf(187),
+          difficulty = { combatLevel >= 15 },
+          tip = "Rogues hold a castle in the deep Wilderness.");
 
     /**
      * Checks travel requirements independently of the master's optional difficulty checks.
@@ -517,6 +575,8 @@ enum class SlayerTaskType(val level: Int = 1,
         ELF -> elfRoute(plr) != null
         VAMPYRE -> CharterShips.isOpen(plr, CharterPort.PORT_PHASMATYS)
         CAVE_HORROR -> BillTeach.canSail(plr)
+        MAGIC_AXE -> plr.thieving.staticLevel >= 23
+        PIRATE -> plr.thieving.staticLevel >= 39
         else -> true
     }
 
