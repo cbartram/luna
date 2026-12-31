@@ -9,7 +9,7 @@ import api.predef.*
 import engine.bot.gear.BotCombatGearScore
 import engine.bot.gear.BotGearPurpose
 import engine.controllers.WildernessLocatableController
-import game.item.consumable.food.Food
+import game.player.item.consume.food.Food
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.NpcCombatDefinition
@@ -49,7 +49,7 @@ internal object CampChoice {
     /** The numbers of the NPCs of each name at [zone], with how many of each number stand there. */
     private fun spawns(zone: SubZone, now: Long): Map<String, Map<Int, Int>> =
         spawns[zone]?.takeIf { now < it.until }?.value
-            ?: world.npcs.filter { zone.area.contains(it.position) }.groupBy { it.definition.name }
+            ?: world.npcs.filter { zone.area.contains(it.position) }.groupBy { it.def().name }
                 .mapValues { (_, npcs) -> npcs.groupingBy { it.id }.eachCount() }
                 .also { spawns[zone] = Kept(now + SPAWNS_MILLIS, it) }
 
