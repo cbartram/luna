@@ -22,6 +22,7 @@ import api.predef.*
 import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotStoreSales
 import api.predef.ext.*
+import game.bot.scripts.trading.ArmourStockScript
 import game.bot.scripts.trading.BuyFromStoreBotScript
 import game.bot.scripts.trading.BuyStoreBargainBotScript
 import game.bot.scripts.ExchangeVisitBotScript
@@ -307,6 +308,10 @@ object MerchantingCoordinator : BotCoordinator {
             val selling = sellingPurpose(bot)
             if ((selling == null || !capital.cashRecovery && !capital.stockHeavy || capital.stockingCoins > 0L) &&
                 !capital.busy) {
+                if (!capital.cashRecovery && !capital.stockHeavy) ArmourStockScript.select(bot)?.let {
+                    bot.scriptStack.push(it)
+                    return
+                }
                 MerchantWork.script(bot, capital)?.let {
                     bot.scriptStack.push(it)
                     return

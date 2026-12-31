@@ -259,10 +259,15 @@ object BotExchangeMerchant {
         else sold(bot, offer.itemId, count, coins, "on the exchange", now)
     }
 
-    private fun bought(bot: Bot, itemId: Int, quantity: Int, coins: Long, now: Long) {
+    /** Notes pieces that a merchant bought in a shop to offer on the exchange. */
+    fun stocked(bot: Bot, itemId: Int, quantity: Int, coins: Long, now: Long = System.currentTimeMillis()) {
+        if (quantity > 0) bought(bot, itemId, quantity, coins, now, "in a shop")
+    }
+
+    private fun bought(bot: Bot, itemId: Int, quantity: Int, coins: Long, now: Long, where: String = "on the exchange") {
         val old = holding(bot, itemId) ?: Holding(itemId, 0, 0, now)
         val holding = old.copy(pieces = old.pieces + quantity, cost = old.cost + coins)
-        bot.log("Merchant stock: bought $quantity x ${name(itemId)} for $coins coins on the exchange, and has " +
+        bot.log("Merchant stock: bought $quantity x ${name(itemId)} for $coins coins $where, and has " +
             "${holding.pieces} to sell that cost ${holding.cost}.")
         keep(bot, holding)
     }
