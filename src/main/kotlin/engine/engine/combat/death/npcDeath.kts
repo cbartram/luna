@@ -25,7 +25,7 @@ DeathHookHandler.setDefaultHook(Npc::class) {
 
     death {
         if (source is Player) {
-            Slayer.record(source, victim.id)
+            Slayer.record(source, victim.id, victim.position)
             GodWarsDungeon.record(source, victim)
         }
         if (source.isRealBot()) BotReactions.reactToKill(source, victim)

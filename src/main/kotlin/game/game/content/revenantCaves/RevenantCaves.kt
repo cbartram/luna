@@ -6,6 +6,8 @@ import api.attr.setValue
 import api.bot.isRealBot
 import api.predef.*
 import api.predef.ext.*
+import engine.coins.CoinLedger
+import engine.coins.CoinSource
 import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 import io.luna.game.model.area.Area
@@ -27,7 +29,7 @@ object RevenantCaves {
     const val FEE = 100_000
 
     /**
-     * The flag of a bot that may take a way into the caves, see [canEnter].
+     * The flag of a bot that may take a way into the caves, see [game.bot.scripts.combat.npc.RevenantTrips.mayEnter].
      */
     const val ENTRY_FLAG = "revenant_caves_entry"
 
@@ -62,12 +64,22 @@ object RevenantCaves {
     internal var Player.revenantFeePaid by Attr.boolean().persist("revenant_caves_fee_paid")
 
     /**
-     * If [plr] has paid, or carries the fee. Bots only take a way through the caves then.
+     * When the player last lost the right to enter by dying inside, in milliseconds.
      */
-    fun canEnter(plr: Player) = plr.revenantFeePaid || plr.inventory.computeAmountForId(COINS) >= FEE
+    internal var Player.revenantFeeLostAt by Attr.long().persist("revenant_caves_fee_lost_at")
 
-    private fun canAfford(plr: Player) =
-        plr.inventory.computeAmountForId(COINS).toLong() + plr.bank.computeAmountForId(COINS) >= FEE
+    /**
+     * If [plr] has paid, or owns the fee.
+     */
+    fun canEnter(plr: Player) = plr.revenantFeePaid || canAfford(plr)
+
+    /**
+     * The coins that [plr] carries and has in the bank, which the fee is taken from.
+     */
+    fun ownedCoins(plr: Player): Long =
+        plr.inventory.computeAmountForId(COINS).toLong() + plr.bank.computeAmountForId(COINS)
+
+    private fun canAfford(plr: Player) = ownedCoins(plr) >= FEE
 
     /**
      * Takes the fee, from the inventory first and then from the bank. Nothing is taken if both together lack it.
@@ -79,6 +91,7 @@ object RevenantCaves {
         if (carried > 0 && !plr.inventory.remove(Item(COINS, carried))) return false
         if (carried < FEE && !plr.bank.remove(Item(COINS, FEE - carried))) return false
         plr.revenantFeePaid = true
+        CoinLedger.live.removed(plr, CoinSource.FEES, FEE.toLong())
         return true
     }
 
@@ -120,8 +133,12 @@ object RevenantCaves {
     fun died(victim: Player, source: Mob?) {
         if (victim.position !in AREA || !victim.revenantFeePaid) return
         victim.revenantFeePaid = false
+        victim.revenantFeeLostAt = System.currentTimeMillis()
         if (source is Player && source !== victim) {
             world.addItem(Item(COINS, FEE), victim.position, source)
+            // The fee was counted as removed, and picking it up counts for nothing, so the coins are made again here.
+            CoinLedger.live.observed(source, FEE.toLong())
+            CoinLedger.live.made(source, CoinSource.FEES, FEE.toLong())
         }
     }
 

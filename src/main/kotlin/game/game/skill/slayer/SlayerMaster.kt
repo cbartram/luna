@@ -1,9 +1,13 @@
 package game.skill.slayer
 
 import com.google.common.collect.ImmutableSet
+import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * An enum representing slayer masters and their tasks.
+ *
+ * @property wilderness Whether only kills inside the Wilderness count for this master's tasks. Such a master ignores
+ * combat levels, keeps a task streak of her own and is never recommended in place of the others.
  *
  * @author lare96
  */
@@ -11,6 +15,7 @@ enum class SlayerMaster(val id: Int,
                         val combatLevel: Int = 0,
                         val slayerLevel: Int = 0,
                         val location: String,
+                        val wilderness: Boolean = false,
                         val tasks: List<SlayerTask>) {
     TURAEL(id = 70,
            location = "in Burthorpe",
@@ -189,7 +194,47 @@ enum class SlayerMaster(val id: Int,
                 SlayerTask(type = SlayerTaskType.ELF, amount = 110..170, weight = 4),
                 SlayerTask(type = SlayerTaskType.KURASK, amount = 130..200, weight = 4),
                 SlayerTask(type = SlayerTaskType.ZYGOMITE, amount = 20..30, weight = 2)
-            ));
+            )),
+
+    KRYSTILIA(id = ImportedNpcs.npc(7663),
+              location = "in the Edgeville jail",
+              slayerLevel = 2,
+              wilderness = true,
+              tasks = listOf(
+                  SlayerTask(type = SlayerTaskType.ABYSSAL_DEMON, amount = 75..125, weight = 5),
+                  SlayerTask(type = SlayerTaskType.ANKOU, amount = 75..125, weight = 6),
+                  SlayerTask(type = SlayerTaskType.BANDIT, amount = 75..125, weight = 4),
+                  SlayerTask(type = SlayerTaskType.BEAR, amount = 65..100, weight = 6),
+                  SlayerTask(type = SlayerTaskType.BLACK_DEMON, amount = 100..150, weight = 7),
+                  SlayerTask(type = SlayerTaskType.BLACK_DRAGON, amount = 8..16, weight = 4),
+                  SlayerTask(type = SlayerTaskType.BLACK_KNIGHT, amount = 75..125, weight = 3),
+                  SlayerTask(type = SlayerTaskType.BLOODVELD, amount = 70..110, weight = 4),
+                  SlayerTask(type = SlayerTaskType.CHAOS_DRUID, amount = 50..90, weight = 5),
+                  SlayerTask(type = SlayerTaskType.DARK_WARRIOR, amount = 75..125, weight = 4),
+                  SlayerTask(type = SlayerTaskType.DUST_DEVIL, amount = 75..125, weight = 5),
+                  SlayerTask(type = SlayerTaskType.EARTH_WARRIOR, amount = 75..125, weight = 6),
+                  SlayerTask(type = SlayerTaskType.FIRE_GIANT, amount = 75..125, weight = 7),
+                  SlayerTask(type = SlayerTaskType.GREATER_DEMON, amount = 100..150, weight = 8),
+                  SlayerTask(type = SlayerTaskType.GREEN_DRAGON, amount = 65..100, weight = 4),
+                  SlayerTask(type = SlayerTaskType.HELLHOUND, amount = 75..125, weight = 7),
+                  SlayerTask(type = SlayerTaskType.HILL_GIANT, amount = 75..125, weight = 3),
+                  SlayerTask(type = SlayerTaskType.ICE_GIANT, amount = 100..150, weight = 6),
+                  SlayerTask(type = SlayerTaskType.ICE_WARRIOR, amount = 100..150, weight = 7),
+                  SlayerTask(type = SlayerTaskType.JELLY, amount = 100..150, weight = 5),
+                  SlayerTask(type = SlayerTaskType.LAVA_DRAGON, amount = 35..60, weight = 3),
+                  SlayerTask(type = SlayerTaskType.LESSER_DEMON, amount = 80..120, weight = 6),
+                  SlayerTask(type = SlayerTaskType.MAGIC_AXE, amount = 75..125, weight = 7),
+                  SlayerTask(type = SlayerTaskType.MAMMOTH, amount = 75..125, weight = 6),
+                  SlayerTask(type = SlayerTaskType.MOSS_GIANT, amount = 100..150, weight = 4),
+                  SlayerTask(type = SlayerTaskType.NECHRYAEL, amount = 75..125, weight = 5),
+                  SlayerTask(type = SlayerTaskType.PIRATE, amount = 62..75, weight = 3),
+                  SlayerTask(type = SlayerTaskType.REVENANT, amount = 40..100, weight = 5),
+                  SlayerTask(type = SlayerTaskType.ROGUE, amount = 75..125, weight = 5),
+                  SlayerTask(type = SlayerTaskType.SCORPION, amount = 65..100, weight = 6),
+                  SlayerTask(type = SlayerTaskType.SKELETON, amount = 65..100, weight = 5),
+                  SlayerTask(type = SlayerTaskType.SPIDER, amount = 65..100, weight = 6),
+                  SlayerTask(type = SlayerTaskType.ZOMBIE, amount = 75..125, weight = 3)
+              ));
 
     /**
      * A set of all possible [SlayerTaskType] types from this master.
@@ -218,15 +263,15 @@ enum class SlayerMaster(val id: Int,
                 MAZCHNA -> VANNAKA
                 VANNAKA -> CHAELDAR
                 CHAELDAR -> DURADEL
-                DURADEL -> return null
+                DURADEL, KRYSTILIA -> return null
             }
             return next.takeIf { combatLevel >= it.combatLevel && slayerLevel >= it.slayerLevel }
         }
 
         /**
-         * Returns the strongest Slayer master whose requirements the player meets.
+         * Returns the strongest Slayer master outside the Wilderness whose requirements the player meets.
          */
         fun bestEligibleMaster(combatLevel: Int, slayerLevel: Int): SlayerMaster =
-            values().last { it.canTeach(combatLevel, slayerLevel) }
+            values().last { !it.wilderness && it.canTeach(combatLevel, slayerLevel) }
     }
 }

@@ -3,11 +3,20 @@ package game.skill.slayer
 import api.predef.*
 
 // Set dialogues and shops for all slayer masters.
-for(master in SlayerMaster.VALUES) {
+for (master in SlayerMaster.VALUES) {
     npc1(master.id) {
         Slayer.openDialogue(plr, master)
     }
-    npc3(master.id) {
-        Slayer.openShop(plr)
+    if (master == SlayerMaster.KRYSTILIA) {
+        npc3(master.id) {
+            Slayer.openAssignmentDialogue(plr, master)
+        }
+        npc4(master.id) {
+            Slayer.openShop(plr)
+        }
+    } else {
+        npc3(master.id) {
+            Slayer.openShop(plr)
+        }
     }
 }

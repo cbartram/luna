@@ -25,9 +25,9 @@ class AnkouTaskTest {
     }
 
     @Test
-    fun vannakaAndDuradelAssignAnkous() {
+    fun vannakaDuradelAndKrystiliaAssignAnkous() {
         val masters = SlayerMaster.entries.filter { master -> SlayerTaskType.ANKOU in master.types }
-        assertEquals(listOf(SlayerMaster.VANNAKA, SlayerMaster.DURADEL), masters)
+        assertEquals(listOf(SlayerMaster.VANNAKA, SlayerMaster.DURADEL, SlayerMaster.KRYSTILIA), masters)
     }
 
     @Test

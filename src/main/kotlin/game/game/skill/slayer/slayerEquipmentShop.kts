@@ -15,6 +15,7 @@ ShopHandler.create("Slayer Equipment") {
         npcSeller(4, SlayerMaster.VANNAKA.id, subZone = SubZone.EDGEVILLE_DUNGEON)
         npcSeller(4, SlayerMaster.CHAELDAR.id, subZone = SubZone.ZANARIS_MAIN)
         npcSeller(4, SlayerMaster.DURADEL.id, area = SimpleBoxArea.of(2864, 2977, 2874, 2987, 1))
+        npcSeller(5, SlayerMaster.KRYSTILIA.id, subZone = SubZone.EDGEVILLE_JAIL)
     }
     buy = BuyPolicy.EXISTING
     restock = RestockPolicy.DEFAULT

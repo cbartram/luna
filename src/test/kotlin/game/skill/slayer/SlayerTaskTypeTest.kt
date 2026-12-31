@@ -6,6 +6,7 @@ import com.google.gson.JsonParser
 import game.content.templeTrekking.Juvinates
 import game.skill.slayer.Slayer.activeSlayerTask
 import io.luna.Luna
+import io.luna.game.model.Position
 import io.luna.game.model.def.NpcCombatDefinition
 import io.luna.util.parser.impl.ImportedNpcs
 import io.luna.util.parser.impl.NpcCombatDefinitionFileParser
@@ -90,7 +91,7 @@ class SlayerTaskTypeTest {
         for ((type, npc) in KILLED) {
             val player = InventoryProductionFixtures.bot()
             player.activeSlayerTask = ActiveSlayerTask(type, SlayerMaster.VANNAKA, 10)
-            Slayer.record(player, npc)
+            Slayer.record(player, npc, Position(3200, 3280))
             assertEquals(9, player.activeSlayerTask?.remaining, "$type")
             val hitpoints = NpcCombatDefinition.ALL.retrieve(npc).hitpoints.toDouble()
             assertTrue(hitpoints > 0, "$type")

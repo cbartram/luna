@@ -43,9 +43,10 @@ export function hourly(samples, until, places, valueOf) {
  */
 const SOURCES = {
   made: [['drops', 'Monster coin drops'], ['alchemy', 'Alchemy'], ['shop_sales', 'Sales to shops'],
-    ['thieving', 'Thieving'], ['starter', 'Starter coins'], ['other', 'Rewards and other']],
-  removed: [['shop_purchases', 'Shop purchases'], ['tax', 'Exchange tax'], ['ground', 'Lost on the ground'],
-    ['other', 'Fees and other']],
+    ['thieving', 'Thieving'], ['starter', 'Starter coins'], ['fees', 'Entrance fees won'],
+    ['other', 'Rewards and other']],
+  removed: [['shop_purchases', 'Shop purchases'], ['tax', 'Exchange tax'], ['fees', 'Entrance fees'],
+    ['ground', 'Lost on the ground'], ['other', 'Fees and other']],
 };
 
 export class EconomyPage extends InsightPage {

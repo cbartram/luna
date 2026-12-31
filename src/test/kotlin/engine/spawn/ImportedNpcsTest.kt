@@ -85,13 +85,18 @@ class ImportedNpcsTest {
             spawns.filter { it.id in imported }.map { it.x / 64 to it.y / 64 }.toSet() + CLASSIC_SQUARES +
                 areaEntries.map(::spawn).map { it.x / 64 to it.y / 64 } +
                 Ferryman.values().map { it.landing.x / 64 to it.landing.y / 64 } - PARTLY_NEW_SQUARES -
-                AVAS_SQUARE
+                AVAS_SQUARE - KRYSTILIAS_SQUARE
         }
 
         /**
          * The square of Draynor Manor, where only Ava is new. The undead trees around it stand on the trees of the 377 map.
          */
         private val AVAS_SQUARE = 48 to 52
+
+        /**
+         * The square of Edgeville, where only Krystilia is new. [api.bot.webwalk.areas.RevenantCavesRoutes] checks her tile.
+         */
+        private val KRYSTILIAS_SQUARE = 48 to 54
 
         /**
          * The square of the Rellekka docks, of which only the end of a pier is new. Its gulls sit on the 377 sea.

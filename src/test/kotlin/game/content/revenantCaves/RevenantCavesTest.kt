@@ -1,6 +1,8 @@
 package game.content.revenantCaves
 
 import api.bot.script.InventoryProductionFixtures
+import engine.coins.CoinLedger
+import engine.coins.CoinSource
 import game.content.revenantCaves.RevenantCaves.revenantFeePaid
 import io.luna.game.model.Position
 import io.luna.game.model.item.Item
@@ -51,6 +53,22 @@ class RevenantCavesTest {
         assertEquals(40_000, bot.inventory.computeAmountForId(COINS))
         assertFalse(bot.revenantFeePaid)
         assertFalse(RevenantCaves.canEnter(bot))
+    }
+
+    @Test
+    fun theLedgerCountsTheFeeAndTheFeeThatAKillerWins() {
+        CoinLedger.live.drain(emptyMap()) { true }
+        val victim = InventoryProductionFixtures.bot()
+        `when`(victim.username).thenReturn("victim")
+        InventoryProductionFixtures.bank(victim, Item(COINS, 100_000))
+        assertTrue(RevenantCaves.pay(victim))
+        val killer = InventoryProductionFixtures.bot()
+        `when`(killer.username).thenReturn("killer")
+        `when`(victim.position).thenReturn(Position(3200, 10100))
+        RevenantCaves.died(victim, killer)
+        val fees = CoinLedger.live.drain(emptyMap()) { true }.bots.getValue(CoinSource.FEES)
+        assertEquals(RevenantCaves.FEE.toLong(), fees.removed)
+        assertEquals(RevenantCaves.FEE.toLong(), fees.made)
     }
 
     @Test
