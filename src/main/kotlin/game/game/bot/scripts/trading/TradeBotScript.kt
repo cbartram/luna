@@ -780,8 +780,9 @@ class TradeBotScript(bot: Bot,
         val target = purchaseTarget ?: return null
         if (!buying || marketplace != BotMarketplace.VARROCK || reactivePlayer != null || fundedRune != null) return null
         val wanted = specificDemand().singleOrNull() ?: return null
+        // The desks stay within the ordinary budget, also for a saving goal.
         val coins = BotTradeManager.computeBudgetedCoinOffer(bot, purpose, target.id,
-            remainingPurchaseCoins ?: Int.MAX_VALUE)?.item?.amount?.toLong() ?: return null
+            remainingPurchaseCoins ?: Int.MAX_VALUE, goal = false)?.item?.amount?.toLong() ?: return null
         val quantity = target.amount - bot.totalItemAmount(target.id)
         val limit = minOf(wanted.price, coins)
         return if (BotExchangeBook.onSale(bot, target.id, limit, quantity) == null ||

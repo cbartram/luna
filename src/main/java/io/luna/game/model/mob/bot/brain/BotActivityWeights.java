@@ -2,6 +2,7 @@ package io.luna.game.model.mob.bot.brain;
 
 import api.bot.action.BotCombatActionHandler;
 import api.bot.action.trading.BotGearDemand;
+import api.bot.action.trading.BotSavingGoal;
 import engine.bot.coordinator.PkingCoordinator;
 import engine.bot.coordinator.skill.SkillingCoordinator;
 import io.luna.game.model.item.shop.Currency;
@@ -36,6 +37,11 @@ public final class BotActivityWeights {
      */
     private static final double STARTER_PROFIT_SKILLS_MULTIPLIER = 6.0;
 
+    /**
+     * The combat readiness from which monsters pay enough to count as money work.
+     */
+    private static final int PROFIT_COMBAT_READINESS = 65;
+
     private BotActivityWeights() {
     }
 
@@ -44,6 +50,15 @@ public final class BotActivityWeights {
      */
     public static boolean needsStarterCoins(Bot bot) {
         return totalItemAmount(bot, Currency.COINS.getId()) < STARTER_COIN_TARGET;
+    }
+
+    /**
+     * If the bot fights well enough for combat to pay, so that a need for coins leans it there too.
+     */
+    private static boolean fitForProfit(Bot bot) {
+        int offensive = Math.max(Math.max(bot.skill(Skill.ATTACK).getStaticLevel(), bot.skill(Skill.STRENGTH).getStaticLevel()),
+                Math.max(bot.skill(Skill.RANGED).getStaticLevel(), bot.skill(Skill.MAGIC).getStaticLevel()));
+        return Math.min(bot.getCombatLevel(), offensive * 2 + 3) >= PROFIT_COMBAT_READINESS;
     }
 
     /**
@@ -60,6 +75,7 @@ public final class BotActivityWeights {
         double minigameProgress = Math.max(combatProgress, skillProgress);
         boolean young = bot.getTimePlayed().toDays() < 2;
         boolean needsCoins = needsStarterCoins(bot);
+        BotSavingGoal.review(bot);
         double profitMultiplier = needsCoins ? STARTER_PROFIT_SKILLS_MULTIPLIER :
                 BotGearDemand.needsFunding(bot) ? 2.0 : 1.0;
 
@@ -72,7 +88,7 @@ public final class BotActivityWeights {
                 case TRAINING_SKILLS -> interest * (1.0 - 0.05 * skillProgress);
                 case TRAINING_COMBAT -> (interest + (young ? 0.35 : 0.0)) * (1.0 - 0.05 * combatProgress);
                 case PROFIT_SKILLS, GENERAL_PROFIT -> interest * profitMultiplier;
-                case PROFIT_COMBAT -> interest + (young ? 0.25 : 0.0);
+                case PROFIT_COMBAT -> (interest + (young ? 0.25 : 0.0)) * (fitForProfit(bot) ? profitMultiplier : 1.0);
                 case PKING -> PkingCoordinator.INSTANCE.activityWeight(bot) * (1.0 + 0.10 * combatProgress);
                 case MINIGAMES -> interest * (1.0 + 0.10 * minigameProgress);
                 default -> interest;
