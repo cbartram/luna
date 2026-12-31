@@ -39,6 +39,7 @@ import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import java.nio.file.Path
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * What a bot gets for its spare gear and goods, and what it alchs of them.
@@ -135,6 +136,9 @@ internal class AlchemyWorthTest {
         server.settle()
     }
 
+    private fun stint(bot: Bot) =
+        AlchemyBotScript(bot, AlchemyType.HIGH, 5.minutes, profit = true, lootOnly = true)
+
     private fun spare(bot: Bot) = AlchemyPolicy.spare(bot, PLATEBODY, AlchemyType.HIGH)
 
     private fun eligible(bot: Bot, id: Int = PLATEBODY) =
@@ -180,7 +184,7 @@ internal class AlchemyWorthTest {
         val bot = bot(Item(PLATEBODY, 1))
 
         assertTrue(AlchemyPolicy.margin(bot, PLATEBODY, AlchemyType.HIGH) < 0)
-        assertFalse(eligible(bot))
+        assertFalse(stint(bot).isEligible())
     }
 
     @Test
@@ -201,8 +205,7 @@ internal class AlchemyWorthTest {
         val bot = bot(Item(PLATEBODY, 2), Item(COINS, 100_000))
 
         assertTrue(AlchemyBotScript.lootGain(bot) > 0)
-        assertTrue(AlchemyBotScript(bot, AlchemyType.HIGH, kotlin.time.Duration.parse("5m"), profit = true,
-            lootOnly = true).isEligible())
+        assertTrue(stint(bot).isEligible())
     }
 
     @Test

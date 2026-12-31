@@ -1125,7 +1125,8 @@ class AlchemyBotScript(
                          retained: Map<Int, Int> = retainedStock()): Boolean {
         if (!marketTargetAllowed(id) || !supportsOwnedTarget(baseId(id), type)) return false
         if ((cashRecovery || lootOnly) && !AlchemyWorth.covers(bot, baseId(id))) return false
-        if (cashRecovery && AlchemyPolicy.margin(bot, id, type, staffId, priceFloors(prices), acquisitionPrices()) <= 0L)
+        // Loot and cash are only cast on for more coins than the item would otherwise bring.
+        if ((cashRecovery || lootOnly) && AlchemyPolicy.margin(bot, id, type, staffId, priceFloors(prices), acquisitionPrices()) <= 0L)
             return false
         return eligibleTarget(bot, id, type, profit, staffId, priceFloors(prices), retained, acquisitionPrices())
     }
