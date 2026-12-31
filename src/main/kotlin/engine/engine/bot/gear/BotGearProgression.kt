@@ -9,7 +9,6 @@ import api.bot.script.BotScript
 import api.predef.*
 import api.predef.ext.totalItemAmount
 import com.google.common.collect.ImmutableSet
-import engine.bot.coordinator.GeneralProfitCoordinator
 import engine.controllers.Controllers.inWilderness
 import game.bot.scripts.trading.ObtainGearBotScript
 import game.bot.scripts.trading.TradeBotScript
@@ -38,6 +37,7 @@ object BotGearProgression {
     /**
      * Schedules one attainable upgrade or a requested spare before a normal combat activity.
      * The cooldown applies to unsuccessful visits as well; an unavailable upgrade cannot starve gameplay.
+     * With [funding] off, a bot that lacks the coins for its gear is not sent to earn them.
      */
     fun activityErrand(bot: Bot): BotScript? {
         if (bot.preferences.isSkiller || bot.isTemporary || bot.isEventBot || bot.inWilderness() ||
@@ -57,13 +57,8 @@ object BotGearProgression {
             val target = BotTradeIntentions.supplyDemand(bot, id, now)?.target ?: continue
             if (target in 1..2 && bot.totalItemAmount(id) < target) targets.merge(id, target, ::maxOf)
         }
-        fun fundingErrand(): BotScript? =
-            if (BotGearDemand.needsFunding(bot) &&
-                bot.preferences.canChooseActivity(BotActivity.GENERAL_PROFIT) &&
-                (bot.preferences.activities[BotActivity.GENERAL_PROFIT] ?: 0.0) > 0.0)
-                GeneralProfitCoordinator.getScript(bot) else null
         val budget = BotGearDemand.equipmentAllowance(bot)
-        if (budget <= 0) return fundingErrand()
+        if (budget <= 0) return null
         for ((id, target) in targets.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> {
             BotGearSelector.ALL_GEAR_IDS.value[it.key]?.index == Equipment.WEAPON
         }.thenBy { it.key })) {
@@ -79,7 +74,7 @@ object BotGearProgression {
             TradeBotScript.buySpecific(bot, id, needed, now + 120_000L,
                 maximumCoins = budget)?.let { return it }
         }
-        return fundingErrand()
+        return null
     }
 
     /**
