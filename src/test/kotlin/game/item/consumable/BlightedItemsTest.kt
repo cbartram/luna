@@ -14,6 +14,7 @@ import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerRights
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.Spellbook
+import io.luna.game.model.mob.attr.AttributeMap
 import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.varp.PersistentVarp
 import io.luna.game.model.mob.varp.Varp
@@ -109,6 +110,7 @@ class BlightedItemsTest {
         val plr = mock(Player::class.java)
         `when`(plr.asPlr()).thenReturn(plr)
         `when`(plr.cachedVarps).thenReturn(known)
+        `when`(plr.attributes()).thenReturn(AttributeMap())
         doAnswer { call ->
             val varp = call.getArgument<Varp>(0)
             assertEquals(BlightedItems.WORKS_HERE_VARP, varp.id)
