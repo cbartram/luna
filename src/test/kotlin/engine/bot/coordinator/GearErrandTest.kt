@@ -159,6 +159,7 @@ internal class GearErrandTest {
         shop.registerNpcSeller(Shop.NpcSeller(522, 2, null, null))
         shops.register(shop)
         `when`(bot.actionHandler.shop.shopDistance(shop)).thenReturn(1L)
+        `when`(bot.actionHandler.shop.routed(shop)).thenReturn(true)
     }
 
     @Test
