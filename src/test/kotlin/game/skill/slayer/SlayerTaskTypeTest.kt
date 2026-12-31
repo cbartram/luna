@@ -131,4 +131,12 @@ class SlayerTaskTypeTest {
         assertEquals(100, SlayerUnlock.MORE_AT_STAKE.cost)
         assertEquals(setOf(SlayerTaskType.VAMPYRE), SlayerUnlock.MORE_AT_STAKE.tasks)
     }
+
+    @Test
+    fun theMonstersOfTheAncientCavernCountForTheirTasks() {
+        for (id in 1537..1541) assertTrue(ImportedNpcs.npc(id) in SlayerTaskType.SKELETON.npcs, "$id")
+        val mithril = ImportedNpcs.npc(2919)
+        assertTrue(mithril in SlayerTaskType.IRON_DRAGON.npcs && mithril in SlayerTaskType.STEEL_DRAGON.npcs)
+        assertTrue(ImportedNpcs.npc(2918) in SlayerTaskType.GREEN_DRAGON.npcs)
+    }
 }

@@ -31,8 +31,19 @@ for (id in OPEN_WARDROBES) {
     object3(id) { Entrances.replace(gameObject, WARDROBE, SWAP_TICKS) }
 }
 
+/**
+ * How rarely a chest of the basement looks as if it holds the teddy bear, one in this many searches.
+ */
+val TEDDY_BEAR_CHANCE = 10
+
 // The chests of the basement
-object1(ImportedObjects.number(30185)) { plr.sendMessage("You search the chest but find nothing.") }
+object1(ImportedObjects.number(30185)) {
+    if (rand(1, TEDDY_BEAR_CHANCE) == 1) {
+        plr.sendMessage("For a moment you think you've found Zamorak's teddy bear, but the chest is empty.")
+    } else {
+        plr.sendMessage("You search the chest but find nothing.")
+    }
+}
 
 // The coffin of the basement
 object1(ImportedObjects.number(3577)) { plr.sendMessage("The lid of the coffin will not move.") }
