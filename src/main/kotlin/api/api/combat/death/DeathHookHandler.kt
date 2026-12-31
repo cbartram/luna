@@ -3,6 +3,7 @@ package api.combat.death
 import api.attr.Attr
 import api.bot.social.BotMoleLures
 import api.combat.death.dsl.DeathHookReceiver
+import api.combat.magic.CombatSpellHandler.resetAutocast
 import api.killcount.KillCounts
 import api.predef.*
 import game.bot.scripts.NpcCombatScript
@@ -155,6 +156,9 @@ object DeathHookHandler {
             }
             if (stage == DeathStage.POST_DEATH) KillCounts.forgetFighters(victim)
         } else if (victim is Player) {
+            if (stage == DeathStage.PRE_DEATH) {
+                victim.combat.magic.resetAutocast()
+            }
             if (stage == DeathStage.DEATH) {
                 PlayerDeathItems.bankBotTeamCapes(victim)
             }
