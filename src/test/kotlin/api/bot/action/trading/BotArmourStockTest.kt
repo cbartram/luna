@@ -95,7 +95,7 @@ internal class BotArmourStockTest {
         shop.registerNpcSeller(Shop.NpcSeller(seller.id, 2, null, null))
         shops += shop
         `when`(server.world.shops.values()).thenReturn(shops)
-        `when`(server.world.shops.catalogueSources(id)).thenReturn(listOf(shop))
+        `when`(server.world.shops.catalogueSources(id)).thenReturn(mutableSetOf(shop))
         return shop
     }
 
