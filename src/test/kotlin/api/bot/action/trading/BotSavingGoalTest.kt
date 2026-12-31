@@ -4,6 +4,7 @@ import api.bot.script.InventoryProductionFixtures
 import api.predef.world
 import engine.bot.gear.BotGearProgression
 import engine.exchange.ExchangeOffersInterface
+import game.bot.scripts.trading.ObtainGearBotScript
 import engine.exchange.ExchangeWorld
 import engine.exchange.Items
 import engine.exchange.Items.COINS
@@ -254,6 +255,12 @@ internal class BotSavingGoalTest {
     fun aRichBotSavesForNothing() = withScreens {
         stock(PLATEBODY, 84_500)
         assertNull(BotSavingGoal.review(bot(coins = 1_000_000)))
+    }
+
+    @Test
+    fun theErrandAllowsForAPriceThatRoseOnTheWay() {
+        assertEquals(92_950L, ObtainGearBotScript.unitCeiling(84_500L, 90_000L * 2))
+        assertEquals(90_000L, ObtainGearBotScript.unitCeiling(84_500L, 90_000L))
     }
 
     @Test

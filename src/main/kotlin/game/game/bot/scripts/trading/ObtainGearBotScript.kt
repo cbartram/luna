@@ -49,7 +49,8 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
                 val quote = BotSupplySources.routedQuote(bot, id, missing)
                 if (quote != null && quote.quantity >= missing && quote.maximumUnitPrice <= ceiling &&
                     quote.totalCoins <= budget) {
-                    handler.shop.obtainWantedItems(mapOf(id to target), budget, mapOf(id to quote.maximumUnitPrice))
+                    handler.shop.obtainWantedItems(mapOf(id to target), budget,
+                        mapOf(id to unitCeiling(quote.maximumUnitPrice, ceiling)))
                     if (bot.totalItemAmount(id) < target) {
                         BotGearProgression.emptyVisit(bot, id, "the purchase at the shop failed")
                     } else if (saved > 0 && bot.inventory.contains(id)) {
@@ -75,5 +76,14 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
         }
         wanted.removeAll(attempt)
         return wanted.isEmpty()
+    }
+
+    companion object {
+
+        /**
+         * The most that the errand pays for one: a tenth over the price it saw, since others buy from the same stock
+         * while the bot walks there, and never more than [limit].
+         */
+        internal fun unitCeiling(seen: Long, limit: Long): Long = minOf(limit, seen + seen / 10)
     }
 }
