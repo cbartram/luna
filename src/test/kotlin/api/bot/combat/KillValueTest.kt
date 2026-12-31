@@ -48,7 +48,7 @@ internal class KillValueTest {
                 Array<StaticNpcDropTable>::class.java)
             MONSTERS.forEachIndexed { index, npc ->
                 val source = all.single { npc in it.ids }
-                val copy = StaticNpcDropTable(listOf(FIRST_FREE + index), null, source.name, source.rare,
+                val copy = StaticNpcDropTable(listOf(FIRST_FREE + index), null, "Monster $npc", source.rare,
                     source.gemChance, source.rareChance, source.drops)
                 loadTable.invoke(script, copy, subTablesOf.invoke(script, copy.drops))
             }
