@@ -227,16 +227,28 @@ object BotGearDemand {
     /**
      * Gives earning activities a reason to fund an obtainable improvement beyond the starter cash threshold.
      * Only active core combat needs count; a settled or already funded upgrade does not prolong the earning goal.
-     *
      * A bot with a saving goal needs funding until it can pay for the piece.
-     *
-     * @param spent Coins that count as gone, to ask if the bot would need funding without them.
      */
     @JvmStatic
-    @JvmOverloads
-    fun needsFunding(bot: Bot, spent: Long = 0L): Boolean {
+    fun needsFunding(bot: Bot): Boolean {
         if (bot.preferences.isSkiller) return false
-        BotSavingGoal.current(bot)?.let { return it.price > BotSavingGoal.funds(bot, spent) }
+        BotSavingGoal.current(bot)?.let { return it.price > BotSavingGoal.funds(bot) }
+        return shortOfGear(bot, 0L)
+    }
+
+    /**
+     * If buy offers that hold [spent] coins would leave the bot short for its gear. A saving goal that the bot cannot
+     * pay for yet leaves offers [BotSavingGoal.offerCoins], so that supplies are still asked for. Coins for a goal
+     * that the bot can pay for stay out of offers.
+     */
+    fun needsFunding(bot: Bot, spent: Long): Boolean {
+        if (bot.preferences.isSkiller) return false
+        val goal = BotSavingGoal.current(bot) ?: return shortOfGear(bot, spent)
+        return if (goal.price <= BotSavingGoal.funds(bot)) goal.price > BotSavingGoal.funds(bot, spent)
+        else spent > BotSavingGoal.offerCoins(bot)
+    }
+
+    private fun shortOfGear(bot: Bot, spent: Long): Boolean {
         val role = "gear:${BotEquipmentPreferences.planningPurpose(bot).name}:"
         val unfunded = current(bot).filter { need ->
             val slot = need.key.substringAfterLast(':').toIntOrNull()

@@ -3,13 +3,17 @@ package api.bot.action.trading
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import api.bot.action.BotExchangeStock
 import api.bot.action.BotSupplySources
 import api.bot.isRealBot
 import api.predef.ext.totalItemAmount
 import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearProgression
+import engine.exchange.OfferType
+import io.luna.Luna
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
+import kotlin.math.floor
 
 /**
  * The one piece of gear that a bot saves for: a weapon, body or legs that it cannot pay for from its ordinary gear
@@ -92,6 +96,16 @@ object BotSavingGoal {
         val cash = BotGearDemand.equipmentCash(bot)
         val free = minOf(BotCashBudget.afterReserve(cash, 0L), cash - BotGearDemand.workingCoins(bot, cash))
         return (free - spent).coerceAtLeast(0L)
+    }
+
+    /**
+     * The coins that buy offers may hold while the bot cannot pay for its goal yet: half of what
+     * `exchange.bot_buy_share` allows a bot without one.
+     */
+    fun offerCoins(bot: Bot): Long {
+        val held = BotExchangeStock.offers(bot).filter { it.type == OfferType.BUY }.sumOf { it.heldCoins }
+        val share = Luna.settings().exchange().botBuyShare() / 2.0
+        return (floor((BotGearDemand.equipmentCash(bot) + held) * share).toLong() - held).coerceAtLeast(0L)
     }
 
     /**

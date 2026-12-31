@@ -165,9 +165,22 @@ internal class BotSavingGoalTest {
         assertTrue(BotGearDemand.needsFunding(bot))
         InventoryProductionFixtures.bank(bot, Item(COINS, 70_000))
         assertFalse(BotGearDemand.needsFunding(bot))
-        // Offers for other things may only take what is above the price.
+        // Offers for other things may only take what is above a price that the bot can pay.
         assertFalse(BotGearDemand.needsFunding(bot, 5_000L))
         assertTrue(BotGearDemand.needsFunding(bot, 6_000L))
+    }
+
+    @Test
+    fun aGoalThatIsFarOffLeavesOffersAQuarterOfTheCoins() = withScreens {
+        stock(PLATEBODY, 65_000)
+        val bot = bot(coins = 30_000)
+        assertNotNull(BotSavingGoal.review(bot))
+        assertTrue(BotGearDemand.needsFunding(bot))
+        assertFalse(BotGearDemand.needsFunding(bot, 0L))
+        assertFalse(BotGearDemand.needsFunding(bot, 7_500L))
+        assertTrue(BotGearDemand.needsFunding(bot, 7_501L))
+        val offers = BotExchangeBuying.budget(bot, 0.5)
+        assertTrue(offers in 7_000L..7_500L, "$offers")
     }
 
     @Test
