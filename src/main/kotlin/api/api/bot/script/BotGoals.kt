@@ -464,10 +464,12 @@ object BotGoals {
         }
     }
 
-    private fun specialistSmith(bot: Bot): Boolean =
+    /**
+     * If the bot likes Smithing and is good enough at it to train on towards adamant and rune armour.
+     */
+    internal fun specialistSmith(bot: Bot): Boolean =
         bot.isRealBot() && !bot.isTemporary && !bot.isEventBot && Skill.SMITHING in bot.preferences.skills &&
-            bot.skill(Skill.SMITHING).staticLevel in 35..98 &&
-            Math.floorMod(("smithing:${bot.username}".lowercase() + ":equipment-savings").hashCode(), 100) < 15
+            bot.skill(Skill.SMITHING).staticLevel in 35..98
 
     internal fun smithingEquipmentStep(level: Int, cap: Int): Step? {
         if (level >= cap) return null
