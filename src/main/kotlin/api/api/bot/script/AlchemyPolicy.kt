@@ -1,7 +1,9 @@
 package api.bot.script
 
+import api.bot.action.BotCombatActionHandler
 import api.predef.itemDef
 import api.predef.SKILL_FLETCHING
+import api.predef.SKILL_MAGIC
 import api.predef.ext.totalItemAmount
 import game.bot.scripts.trading.TradeBotScript
 import game.skill.fletching.stringBow.Bow
@@ -105,6 +107,14 @@ object AlchemyPolicy {
         }
         return !profit || margin(bot, id, type, fireStaffId, minimumPrices, acquiredPrices) > 0L
     }
+
+    /**
+     * If a bot can cast High Alchemy: its level, and that its build lets it gain Magic experience. Runes are bought
+     * when they are needed.
+     */
+    fun canHighAlch(bot: Bot): Boolean =
+        bot.skill(SKILL_MAGIC).staticLevel >= AlchemyType.HIGH.level &&
+            BotCombatActionHandler.mayGainExperience(bot, SKILL_MAGIC)
 
     /**
      * The surplus of an owned item that alchemy may take: what open offers buy for more than the spell brings stays.

@@ -1,7 +1,7 @@
 package engine.bot.coordinator
 
+import api.bot.script.AlchemyPolicy
 import api.bot.script.DynamicBotScript
-import api.predef.magic
 import engine.controllers.Controllers.inWilderness
 import game.bot.scripts.skills.AlchemyBotScript
 import game.skill.magic.lowHighAlch.AlchemyType
@@ -25,7 +25,7 @@ internal class LootAlchemyScript(bot: Bot) : DynamicBotScript(bot) {
 
         /** Queues the habit behind the trip that the bot has just chosen. */
         fun followTrip(bot: Bot) {
-            if (bot.magic.staticLevel >= AlchemyType.HIGH.level) bot.scriptStack.push(LootAlchemyScript(bot))
+            if (AlchemyPolicy.canHighAlch(bot)) bot.scriptStack.push(LootAlchemyScript(bot))
         }
     }
 

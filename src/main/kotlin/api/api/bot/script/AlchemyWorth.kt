@@ -1,7 +1,6 @@
 package api.bot.script
 
 import api.bot.action.sourcesForStock
-import api.predef.SKILL_MAGIC
 import api.predef.itemDef
 import engine.bot.economy.ItemSales
 import engine.exchange.ExchangeDepth
@@ -72,11 +71,11 @@ object AlchemyWorth {
      * `null` for anything else. It is cheap, since it is asked for everything that a bot could sell.
      */
     fun alcherPrice(bot: Bot, id: Int): Int? {
-        if (bot.world.exchange?.isEnabled != true ||
-            bot.skill(SKILL_MAGIC).staticLevel >= AlchemyType.HIGH.level ||
+        if (bot.world.exchange?.isEnabled != true || AlchemyPolicy.canHighAlch(bot) ||
             !covers(bot, id) || ItemSales.soldLately(id)) return null
         val payout = AlchemyType.HIGH.coinPayout(itemDef(id)).toLong()
-        val price = payout - bot.world.economy.peekPrice(Rune.NATURE.id) - payout / 20
+        // What an alcher is left with after the nature rune, less the part that pays for its trouble.
+        val price = (payout - bot.world.economy.peekPrice(Rune.NATURE.id)) * 95 / 100
         return price.takeIf { it > 0 }?.toInt()
     }
 

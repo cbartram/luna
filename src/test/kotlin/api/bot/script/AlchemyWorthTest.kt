@@ -1,10 +1,13 @@
 package api.bot.script
 
 import api.predef.SKILL_MAGIC
+import api.bot.action.trading.BotExchangeMerchant
+import api.bot.action.trading.BotExchangePricing
 import api.bot.action.trading.BotExchangeSelling
 import api.predef.world
 import engine.bot.coordinator.LootAlchemyScript
 import engine.bot.economy.ItemSales
+import engine.exchange.ExchangeOffer
 import engine.exchange.ExchangeResult
 import engine.exchange.ExchangeWorld
 import engine.exchange.Items
@@ -15,6 +18,8 @@ import game.skill.magic.lowHighAlch.AlchemyType
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.economy.WorldEconomy
+import io.luna.game.model.item.shop.Currency
+import io.luna.game.model.item.shop.Shop
 import io.luna.game.model.mob.bot.Bot
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
@@ -216,8 +221,42 @@ internal class AlchemyWorthTest {
         val low = bot(name = "low", magic = 54)
 
         assertTrue(AlchemyWorth.alcherPrice(low, PLATEBODY)!! + NATURE_GUIDE < payout)
-        // Never below what the spell brings after the nature rune, which is the least a bot takes.
-        assertEquals(payout - NATURE_GUIDE, BotExchangeSelling.askingPrice(low, PLATEBODY).toLong())
+        assertEquals((payout - NATURE_GUIDE) * 95 / 100, BotExchangeSelling.askingPrice(low, PLATEBODY).toLong())
+    }
+
+    @Test
+    fun onlyASellerThatCannotCastLeavesAPartOfTheAlchemyValue() {
+        val value = BotExchangePricing.alchemyValue(bot(), PLATEBODY)
+
+        assertEquals(value * 95 / 100, BotExchangePricing.saleFloor(bot(name = "low", magic = 54), PLATEBODY))
+        assertEquals(value, BotExchangePricing.saleFloor(bot(name = "high", magic = 55), PLATEBODY))
+    }
+
+    @Test
+    fun aShopThatPaysMoreThanAlchemyKeepsItsWholePrice() {
+        val shop = mock(Shop::class.java)
+        `when`(shop.currency).thenReturn(Currency.COINS)
+        `when`(shop.npcSellers).thenReturn(listOf(mock(Shop.NpcSeller::class.java)))
+        `when`(shop.computeCanSell(PLATEBODY)).thenReturn(true)
+        `when`(shop.quoteSale(PLATEBODY, 1)).thenReturn(50_000)
+        `when`(server.world.shops.values()).thenReturn(listOf(shop))
+
+        assertEquals(50_000L, BotExchangePricing.saleFloor(bot(name = "low", magic = 54), PLATEBODY))
+    }
+
+    @Test
+    fun aMerchantThatPaidMoreAsksWhatItPaid() {
+        val merchant = bot(name = "trader", magic = 54)
+        val offer = mock(ExchangeOffer::class.java)
+        `when`(offer.id).thenReturn(1L)
+        `when`(offer.type).thenReturn(OfferType.BUY)
+        `when`(offer.itemId).thenReturn(PLATEBODY)
+        `when`(offer.filled).thenReturn(2)
+        `when`(offer.coins).thenReturn(120_000L)
+        `when`(offer.isDone).thenReturn(true)
+        BotExchangeMerchant.collected(merchant, offer)
+
+        assertEquals(60_000L, BotExchangePricing.saleFloor(merchant, PLATEBODY))
     }
 
     @Test

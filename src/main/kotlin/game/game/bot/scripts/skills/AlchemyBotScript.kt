@@ -470,7 +470,8 @@ class AlchemyBotScript(
      * Leaves missing rune acquisition to initialization while checking the real owned target and account build.
      */
     fun isEligible(): Boolean {
-        if (!BotCombatActionHandler.mayGainExperience(bot, SKILL_MAGIC) || bot.magic.staticLevel < type.level) return false
+        if (type == AlchemyType.HIGH && !AlchemyPolicy.canHighAlch(bot) ||
+            !BotCombatActionHandler.mayGainExperience(bot, SKILL_MAGIC) || bot.magic.staticLevel < type.level) return false
         if (cashRecovery) {
             val staff = resolveFireStaff()
             return profit && ownsCast(staff, level = bot.magic.staticLevel) && eligibleTargets(staff).isNotEmpty()
