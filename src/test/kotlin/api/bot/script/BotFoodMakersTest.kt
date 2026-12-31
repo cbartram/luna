@@ -4,6 +4,7 @@ import api.bot.action.tools.BotTools
 import api.bot.action.trading.BotMarketplace
 import api.predef.world
 import engine.bot.coordinator.skill.BotAimJobs
+import game.bot.scripts.tools.BuyToolAtShopScript
 import game.bot.scripts.trading.TradeBotScript
 import game.skill.cooking.cookFood.Food
 import io.luna.game.model.item.Item
@@ -162,6 +163,12 @@ class BotFoodMakersTest {
         assertEquals(listOf(HARPOON, POT), missing(50))
         assertEquals(listOf(HARPOON), missing(60, POT))
         assertEquals(emptyList<Int>(), missing(60, POT, HARPOON))
+    }
+
+    @Test
+    fun aToolTripTakesEnoughCoinsForEveryShopInReach() {
+        assertEquals(16L, BuyToolAtShopScript.purse(listOf(5L)), "The next one sold may cost 6.")
+        assertEquals(70L, BuyToolAtShopScript.purse(listOf(20L, 50L, 20L)), "The dearest shop may be the nearest.")
     }
 
     @Test
