@@ -482,7 +482,8 @@ class BotInsights @JvmOverloads constructor(private val world: World,
      */
     override fun close() {
         follow.cancel()
-        countCoins(clock.instant())
+        // A second call finds everything written already.
+        if (!records.isShutdown) countCoins(clock.instant())
         // The records first. Whoever still waits for an answer gets none.
         records.shutdown()
         records.awaitTermination(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
