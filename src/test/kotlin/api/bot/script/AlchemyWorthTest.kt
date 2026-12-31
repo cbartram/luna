@@ -11,6 +11,7 @@ import engine.exchange.Items.COINS
 import engine.exchange.OfferType
 import game.bot.scripts.skills.AlchemyBotScript
 import game.skill.magic.lowHighAlch.AlchemyType
+import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.economy.WorldEconomy
 import io.luna.game.model.mob.bot.Bot
@@ -41,6 +42,10 @@ internal class AlchemyWorthTest {
 
     companion object {
         private const val PLATEBODY = 1127
+        private const val ADAMANT_PLATEBODY = 1123
+        private const val DHIDE_BODY = 2503
+        private const val RUNE_AXE = 1359
+        private const val MIRROR_SHIELD = 4156
         private const val PARTYHAT = 1038
         private const val NATURE = 561
         private const val FIRE = 554
@@ -65,7 +70,15 @@ internal class AlchemyWorthTest {
     private lateinit var server: ExchangeWorld
     private val economy = mock(WorldEconomy::class.java)
     private val originalEconomy = world.economy
-    private val payout = AlchemyType.HIGH.coinPayout(api.predef.itemDef(PLATEBODY)).toLong()
+    private val payout get() = AlchemyType.HIGH.coinPayout(api.predef.itemDef(PLATEBODY)).toLong()
+    private val values = HashMap<Int, Int>()
+
+    /** The definitions of the fixtures have no values, which alchemy goes by. */
+    private fun worth(id: Int, value: Int) {
+        val field = ItemDefinition::class.java.getDeclaredField("value").apply { isAccessible = true }
+        values.putIfAbsent(id, field.getInt(ItemDefinition.ALL.retrieve(id)))
+        field.setInt(ItemDefinition.ALL.retrieve(id), value)
+    }
 
     @BeforeEach
     fun start() {
@@ -76,10 +89,13 @@ internal class AlchemyWorthTest {
         `when`(world.economy).thenReturn(economy)
         `when`(server.world.economy).thenReturn(economy)
         ItemSales.clear()
+        worth(PLATEBODY, 65_000)
+        worth(PARTYHAT, 1)
     }
 
     @AfterEach
     fun restore() {
+        values.toMap().forEach { (id, value) -> worth(id, value) }
         ItemSales.clear()
         `when`(world.economy).thenReturn(originalEconomy)
     }
@@ -199,5 +215,33 @@ internal class AlchemyWorthTest {
         val asked = AlchemyWorth.alcherPrice(bot(), PLATEBODY)!!
 
         assertTrue(asked + NATURE_GUIDE < payout, "asked $asked of $payout")
+    }
+
+    private fun fighter(vararg bank: Item): Bot = bot(*bank).also { bot ->
+        for (skill in 0..6) {
+            `when`(bot.skill(skill).staticLevel).thenReturn(70)
+            `when`(bot.skill(skill).level).thenReturn(70)
+        }
+    }
+
+    @Test
+    fun theBestPieceOfEachSlotAndStyleStays() {
+        worth(ADAMANT_PLATEBODY, 16_640)
+        worth(DHIDE_BODY, 13_480)
+        val bot = fighter(Item(PLATEBODY, 3), Item(ADAMANT_PLATEBODY, 1), Item(DHIDE_BODY, 1))
+
+        assertEquals(2L, spare(bot))
+        assertEquals(1L, AlchemyPolicy.spare(bot, ADAMANT_PLATEBODY, AlchemyType.HIGH))
+        assertEquals(0L, AlchemyPolicy.spare(bot, DHIDE_BODY, AlchemyType.HIGH))
+    }
+
+    @Test
+    fun theBestAxeAndWhatAFightNeedsStay() {
+        worth(RUNE_AXE, 12_800)
+        worth(MIRROR_SHIELD, 5_000)
+        val kept = AlchemyKeep.kept(fighter(Item(RUNE_AXE, 2), Item(MIRROR_SHIELD, 2)))
+
+        assertEquals(1, kept[RUNE_AXE])
+        assertEquals(1, kept[MIRROR_SHIELD])
     }
 }
