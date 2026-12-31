@@ -23,6 +23,7 @@ from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_a
 from definitions import Animations, Floors, Graphics, Items, Npcs, Objects, add_collect  # noqa: E402
 from models import convert  # noqa: E402
 from sailing import SAILING  # noqa: E402
+from sounds import Sounds  # noqa: E402
 from terrain import (BLOCKED, BRIDGE, OPEN_SEA, open_sea, read_ground, read_objects, write_ground,  # noqa: E402
                      write_objects)
 
@@ -179,6 +180,8 @@ def main():
                         help="the list of player animations to add, animations.txt in this folder by default")
     parser.add_argument("--items", default=Path(__file__).resolve().parent / "items.txt", type=Path,
                         help="the list of items that players can own, items.txt in this folder by default")
+    parser.add_argument("--sounds", default=Path(__file__).resolve().parent / "sounds.txt", type=Path,
+                        help="list of the newer sounds to add")
     parser.add_argument("--only", nargs="*", choices=AREAS, help="areas to add, all of them by default")
     parser.add_argument("--without-exchange", action="store_true",
                         help="leave out the options of the Grand Exchange, as the versions of the cache before 3.1 do")
@@ -406,6 +409,9 @@ def main():
     if len(config_archive) > MOST_CONFIG_BYTES:
         raise SystemExit(f"the definitions are too large for the client: {len(config_archive)} bytes")
     classic.write(0, 2, config_archive)
+    sounds = Sounds(classic, newer)
+    sounds.add(read_list(arguments.sounds))
+    sounds.save()
     versions.save()
     classic.write_zip(arguments.out)
 

@@ -2734,5 +2734,12 @@ enum class Sound(val id: Int) {
     DTTD_BONE_DAGGER_STAB(2723),
     DTTD_BONE_DAGGER_SLASH(2724),
     DTTD_DRINK(2725),
-    DTTD_BONE_CROSSBOW_SA(2726)
+    DTTD_BONE_CROSSBOW_SA(2726),
+
+    // From here on the sounds that data/tools/maps/sounds.txt adds.
+    DARK_BOW_TWO_ARROWS(3731),
+    DESCENT_OF_DRAGONS(3733),
+    DARK_BOW_ONE_ARROW(3734),
+    DESCENT_OF_DARKNESS(3736),
+    DARK_BOW_SPECIAL_HIT(3737)
 }

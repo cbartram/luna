@@ -391,6 +391,12 @@ The newer game marks a death with an NPC. The importer makes an object out of it
 into `data/game/world/imported_grave.json`. A server whose cache lacks it marks graves with a 377 wooden cross.
 `--without-grave` leaves it out, and `release.py` passes it for versions before 4.1.0.
 
+## Sounds
+
+`sounds.txt` lists the newer sounds to add, one number each. Both games store a sound as the same instructions for a
+synthesizer, so it is copied as it is and keeps its Old School number. `Sound.kt` names it by that number. The client
+has room for the numbers below 5000. The importer stops on a sound that the client could not read.
+
 ## Items
 
 `items.txt` lists the newer items to add that players can own, one number each. They get the numbers right behind the last

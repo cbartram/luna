@@ -1,0 +1,11 @@
+# Sounds of the newer cache to add to the 377 ones, one number each. They keep their Old School number, which has to be
+# below 5000. The 377 sounds go up to 2726.
+#
+# <newer sound>  # name
+
+# Dark bow
+3731  # Fires two arrows
+3733  # Descent of Dragons
+3734  # Fires one arrow
+3736  # Descent of Darkness
+3737  # An arrow of either special attack hits

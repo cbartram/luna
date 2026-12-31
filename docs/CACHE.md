@@ -60,6 +60,7 @@ From version 4.3.0 on, the build also packs the new screens and sprites, see
 From version 4.0.1 on, weapons that hold charges, such as the Bone staff, have the options "Check" and "Uncharge".
 From version 15.0.0 on, the Crossbow and the Phoenix crossbow have their Old School look, which the animations of
 crossbows need.
+From version 16.0.0 on, the cache also has the newer sounds of `data/tools/maps/sounds.txt`.
 
 1. Build it: `python -I data/tools/maps/release.py 1.1.0`. This downloads the two source caches once, runs the importer,
    and the packer, and writes `build/luna-cache-243-1.1.0.zip`, `cache.properties` and the number files in
