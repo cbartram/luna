@@ -1,9 +1,8 @@
 /*
   The drops of the Ancient Cavern (#159), from the Old School RuneScape wiki (Brutal green dragon, Mithril dragon, Angry
   barbarian spirit and Skeleton brute). Left out, because Luna lacks them: the dragon full helm, the draconic visage,
-  chewed bones, the ancient page, javelin tips, runite and silver bolts, the barbarian mixes, the elite clue scroll, the
-  ensouled head, the champion scroll, mith grapples and the mithril and steel hastae. The mangled bones of the confused and
-  lost barbarians are missing for the same reason, so the two drop nothing. The waterfiends have their table in
+  the ancient page, javelin tips, runite and silver bolts, the barbarian mixes, the elite clue scroll, the
+  ensouled head, the champion scroll, mith grapples and the mithril and steel hastae. The waterfiends have their table in
   drops.jsonc.
  */
 [
@@ -58,6 +57,7 @@
     "drops": [
       {"id": 536, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1}, // Dragon bones
       {"id": 2359, "quantity": "3", "noted": false, "rarity": 1.0, "table": 1}, // Mithril bar
+      {"id": 8135, "quantity": "1", "noted": false, "rarity": 0.0234375, "table": 1}, // Chewed bones
       {"id": 1373, "quantity": "1", "noted": false, "rarity": 0.0625, "table": 1}, // Rune battleaxe
       {"id": 817, "quantity": "14", "noted": false, "rarity": 0.0546875, "table": 1}, // Rune dart(p)
       {"id": 1373, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Rune battleaxe
@@ -75,6 +75,14 @@
       {"id": 995, "quantity": "600", "noted": false, "rarity": 0.1328125, "table": 1}, // Coins
       {"id": 995, "quantity": "876", "noted": false, "rarity": 0.0546875, "table": 1}, // Coins
       {"id": 2363, "quantity": "2", "noted": false, "rarity": 0.0234375, "table": 1} // Runite bar
+    ]
+  },
+  {
+    "old_school_ids": [2920, 2921], // Confused and lost barbarian
+    "name": "Barbarian",
+    "gem_chance": 0.0,
+    "drops": [
+      {"id": 8134, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Mangled bones
     ]
   },
   {
@@ -127,7 +135,7 @@
     ]
   },
   {
-    "old_school_ids": [1538, 1539, 1541], // Skeleton brute, warlord and thug
+    "old_school_ids": [1537, 1538, 1539, 1540, 1541], // Skeleton hero, brute, warlord, heavy and thug
     "name": "Skeleton",
     "gem_chance": 0.015625,
     "drops": [
