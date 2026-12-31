@@ -1,6 +1,7 @@
 package api.bot.script
 
 import api.predef.SKILL_MAGIC
+import api.bot.action.trading.BotExchangeSelling
 import api.predef.world
 import engine.bot.coordinator.LootAlchemyScript
 import engine.bot.economy.ItemSales
@@ -211,10 +212,30 @@ internal class AlchemyWorthTest {
     }
 
     @Test
-    fun aSellerBelowHighAlchemyLeavesTheAlcherAGain() {
-        val asked = AlchemyWorth.alcherPrice(bot(), PLATEBODY)!!
+    fun aSellerBelowHighAlchemyAsksNoMoreThanAnAlcherCanPay() {
+        val low = bot(name = "low", magic = 54)
 
-        assertTrue(asked + NATURE_GUIDE < payout, "asked $asked of $payout")
+        assertTrue(AlchemyWorth.alcherPrice(low, PLATEBODY)!! + NATURE_GUIDE < payout)
+        // Never below what the spell brings after the nature rune, which is the least a bot takes.
+        assertEquals(payout - NATURE_GUIDE, BotExchangeSelling.askingPrice(low, PLATEBODY).toLong())
+    }
+
+    @Test
+    fun aSellerWithHighAlchemyAsksAsBefore() {
+        val high = bot(name = "high", magic = 55)
+
+        assertEquals(null, AlchemyWorth.alcherPrice(high, PLATEBODY))
+        assertTrue(BotExchangeSelling.askingPrice(high, PLATEBODY) >= GUIDE * 9 / 10)
+    }
+
+    @Test
+    fun anItemThatIsNotWorthAlchingOrThatSellsIsAskedForAsBefore() {
+        val low = bot(name = "low", magic = 54)
+        worth(ADAMANT_PLATEBODY, 100)
+        ItemSales.sold(PLATEBODY, System.currentTimeMillis())
+
+        assertEquals(null, AlchemyWorth.alcherPrice(low, ADAMANT_PLATEBODY))
+        assertEquals(null, AlchemyWorth.alcherPrice(low, PLATEBODY))
     }
 
     private fun fighter(vararg bank: Item): Bot = bot(*bank).also { bot ->

@@ -45,7 +45,8 @@ internal object AlchemyShopOpportunities {
         val offered = AlchemyWorth.cheapOffers(bot).filter { owned(it) == 0L }.mapNotNull { id ->
             val natures = runes.filter { it.id == Rune.NATURE.id }.sumOf { it.amount.toLong() }
             val most = type.coinPayout(itemDef(id)).toLong() - natures * bot.world.economy.getPrice(Rune.NATURE.id)
-            BotExchangeBook.onSale(bot, id, most - 1L, batch)?.let { id to it }
+            // A bot that trains also buys what only pays for the spell.
+            BotExchangeBook.onSale(bot, id, if (profit) most - 1L else most, batch)?.let { id to it }
         }.shuffled().take(4).toMap()
         val available = (offered.keys.asSequence() + (direct.keys.asSequence().filter { it in allowed && owned(it) == 0L } +
             inputs.filterNot(direct::containsKey).filter { BotSupplySources.quote(bot, it, 1) != null })

@@ -1,6 +1,7 @@
 package api.bot.script
 
 import api.bot.action.sourcesForStock
+import api.predef.SKILL_MAGIC
 import api.predef.itemDef
 import engine.bot.economy.ItemSales
 import engine.exchange.ExchangeDepth
@@ -67,9 +68,13 @@ object AlchemyWorth {
         look(bot, id).offers.filter { it.price > price }.sumOf { it.quantity.toLong() }
 
     /**
-     * The most that a bot can ask for a piece so that one that alchs still earns, or `null` if nothing is left.
+     * What a bot below High Alchemy asks at most for gear that does not sell, so that a bot that alchs can take it, or
+     * `null` for anything else. It is cheap, since it is asked for everything that a bot could sell.
      */
     fun alcherPrice(bot: Bot, id: Int): Int? {
+        if (bot.world.exchange?.isEnabled != true ||
+            bot.skill(SKILL_MAGIC).staticLevel >= AlchemyType.HIGH.level ||
+            !covers(bot, id) || ItemSales.soldLately(id)) return null
         val payout = AlchemyType.HIGH.coinPayout(itemDef(id)).toLong()
         val price = payout - bot.world.economy.peekPrice(Rune.NATURE.id) - payout / 20
         return price.takeIf { it > 0 }?.toInt()

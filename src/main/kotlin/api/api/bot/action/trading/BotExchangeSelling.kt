@@ -1,5 +1,6 @@
 package api.bot.action.trading
 
+import api.bot.script.AlchemyWorth
 import api.attr.Attr
 import api.bot.action.BotExchangeActionHandler
 import api.bot.action.BotExchangeStock
@@ -364,8 +365,9 @@ object BotExchangeSelling {
     /**
      * What a bot asks for one of an item: a little off the guide price, see [BotExchangePricing.firstSalePercent], or
      * where the last step of its offer led to, less than a shop asks that sells it, and never less than a shop or high
-     * alchemy brings. 0 if that is more than any step leads to, so the bot keeps the item off the exchange. What others
-     * offer is not looked at here, see [BotExchangeBook] for that.
+     * alchemy brings. Gear that does not sell, from a bot that cannot alch it, is asked no more than one that alchs it
+     * would pay, see [AlchemyWorth.alcherPrice]. 0 if that is more than any step leads to, so the bot keeps the item off
+     * the exchange. What others offer is not looked at here, see [BotExchangeBook] for that.
      */
     fun askingPrice(bot: Bot, itemId: Int, guide: Long = bot.world.economy.peekPrice(itemId)): Int {
         if (guide < 1) return 0
@@ -378,7 +380,8 @@ object BotExchangeSelling {
         // Nobody pays more than a shop asks, so what one sells is asked for a little less.
         val shop = BotExchangePricing.shopAsks(bot, itemId)?.let(BotExchangePricing::below) ?: Long.MAX_VALUE
         val asked = BotExchangePricing.within(bot, itemId, guide, BotExchangePricing.at(guide, percent))
-        return maxOf(minOf(asked, shop), floor)
+        val alcher = AlchemyWorth.alcherPrice(bot, itemId)?.toLong() ?: Long.MAX_VALUE
+        return maxOf(minOf(asked, shop, alcher), floor)
             .coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
     }
 
