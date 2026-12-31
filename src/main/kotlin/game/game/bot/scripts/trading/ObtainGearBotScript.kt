@@ -46,7 +46,7 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
             if (missing > 0 && ceiling > 0 && BotGearDemand.usableNow(bot, id) &&
                 (id in BotTradeIntentions.generatedEquipmentTargets(bot) ||
                     BotTradeIntentions.hasLiteralSupplyDemand(bot, id))) {
-                val quote = BotSupplySources.reachableQuote(bot, id, missing)
+                val quote = BotSupplySources.routedQuote(bot, id, missing)
                 if (quote != null && quote.quantity >= missing && quote.maximumUnitPrice <= ceiling &&
                     quote.totalCoins <= budget) {
                     handler.shop.obtainWantedItems(mapOf(id to target), budget, mapOf(id to quote.maximumUnitPrice))

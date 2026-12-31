@@ -38,6 +38,9 @@ object BotGearProgression {
     private val Bot.reviewedGearLevels by Attr.map<Int, Int>()
     private val nextEquipmentVisit = Attr.long()
 
+    /** When a bot that found no way to buy its goal piece looks for one again. */
+    private var Bot.nextGoalTry by Attr.long()
+
     /** The item that the last errand went for, and until when items are left alone that a visit did not get. */
     private var Bot.lastErrandItem by Attr.int()
     private val Bot.emptyVisits by Attr.map<Int, Long>()
@@ -79,7 +82,7 @@ object BotGearProgression {
             bot.scriptStack.size() > 0 || !BotScript.ActionSafety.NON_COMBAT.allows(bot)) return null
         val now = System.currentTimeMillis()
         val attrs = bot.attributes()
-        if (attrs.has(nextEquipmentVisit.attr) && now < attrs[nextEquipmentVisit.attr]) return null
+        if (now < bot.nextGoalTry || attrs.has(nextEquipmentVisit.attr) && now < attrs[nextEquipmentVisit.attr]) return null
         val goal = BotSavingGoal.review(bot, now) ?: return null
         val funds = BotSavingGoal.funds(bot)
         val id = goal.itemId
@@ -93,6 +96,9 @@ object BotGearProgression {
             attrs[nextEquipmentVisit.attr] = now + 10 * 60_000L
             bot.lastErrandItem = id
             bot.log("Saving goal can be paid: going to buy item $id.")
+        } else {
+            // Nobody sells it just now, which is not worth asking at every turn.
+            bot.nextGoalTry = now + 10 * 60_000L
         }
         return errand
     }
