@@ -7,6 +7,7 @@ import engine.bank.Banking
 import engine.combat.prayer.QuickPrayers
 import engine.player.equipment.ItemsKeptOnDeath
 import engine.player.equipment.PriceChecker
+import game.item.consumable.potion.VialSmash
 import game.skill.magic.teleportSpells.HomeTeleport
 import io.luna.game.event.impl.ArrangeItemEvent
 import io.luna.game.event.impl.ButtonClickEvent
@@ -39,6 +40,7 @@ class DrawnClientControlsTest {
         private const val EQUIPMENT_TAB = 1644
         /** The emotes tab, which holds the run and auto retaliate buttons in the 377 cache. */
         private const val EMOTES_TAB = 147
+        private const val OPTIONS_TAB = 904
         private const val RUN_OFF = 152
         private const val RUN_ON = 153
         private const val AUTO_RETALIATE = 151
@@ -155,6 +157,16 @@ class DrawnClientControlsTest {
         assertFalse(allows(HomeTeleport.BUTTON), "the tab of the other spellbook")
     }
 
+    @Test fun vialSmashNeedsTheOptionsTab() {
+        val ids = buttons(VialSmash).values
+        assertEquals(2, ids.size)
+        assertEquals(emptyList<Int>(), ids.filter(::allows))
+        state.setTab(TabIndex.SETTINGS, OPTIONS_TAB)
+        assertEquals(emptyList<Int>(), ids.filterNot(::allows))
+        openBank()
+        assertEquals(emptyList<Int>(), ids.filter(::allows))
+    }
+
     @Test fun orbsKeepWorkingWhileTheBankCoversTheTabs() {
         val prayers = buttons(QuickPrayers).values
         assertEquals(3, prayers.size)
@@ -170,7 +182,7 @@ class DrawnClientControlsTest {
     @Test fun unknownVirtualButtonsStayRejected() {
         openBank()
         assertEquals(emptyList<Int>(), listOf(20000, 20004, 20018, 20019, 20022, 20030, 20048, 20052,
-            20059, 20061).filter(::allows))
+            20059, 20061, 20069, 20072).filter(::allows))
     }
 
     @Test fun bankDragsReachTabsAndPlaceholders() {

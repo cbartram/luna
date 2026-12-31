@@ -156,7 +156,8 @@ public enum PersistentVarp {
     GARDEN_OF_TRANQUILLITY(553),
     PALACE_GARDEN(554),
     BANK_LAST_X(724),
-    BANK_QUANTITY(718);
+    BANK_QUANTITY(718),
+    VIAL_SMASH(717);
 
     /**
      * All varps within this enum mapped by client value -> PersistentVarp.

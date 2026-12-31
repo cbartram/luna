@@ -17,11 +17,6 @@ import io.luna.game.model.mob.block.Animation
 val Player.lastDrink by Attr.timeSource()
 
 /**
- * Item instance for empty vials.
- */
-val vialItem = Item(229)
-
-/**
  * The consume potion animation.
  */
 val drinkAnimation = Animation(829)
@@ -34,8 +29,8 @@ val consumeDelay = 3
 /**
  * Submits immediate potion consumption through [ConsumeAction].
  *
- * A successful throttle check removes the dose, returns the next dose or empty vial, and applies the potion's
- * effects during submission. Potions submitted by client input take effect before that tick's combat turns.
+ * A successful throttle check removes the dose, returns the next dose or what [VialSmash] leaves, and applies the
+ * potion's effects during submission. Potions submitted by client input take effect before that tick's combat turns.
  * Potions have their own throttle, so one can follow food at once, but not a karambwan.
  *
  * @param plr The player drinking the potion.
@@ -59,7 +54,7 @@ fun drink(plr: Player, drinkItem: Item, potion: Potion, index: Int) {
 
                 // Replace the dose directly in the clicked slot.
                 val nextId = potion.getNextDose(id)
-                inv.set(index, nextId?.let { Item(it) } ?: vialItem)
+                inv.set(index, if (nextId != null) Item(nextId) else VialSmash.leftover(plr))
 
                 // Send consume messages.
                 plr.sendMessage("You drink some of your ${potion.formattedName}.")

@@ -11,8 +11,8 @@ import io.luna.game.model.mob.overlay.GameTabSet.TabIndex;
  * their id, so {@link ClientInterfaceState#allowsButton(int)} knows none of them. Each is allowed only while the client
  * shows it.
  * <p>
- * The ids are the constants of {@code Banking}, {@code QuickPrayers}, {@code ItemsKeptOnDeath}, {@code PriceChecker} and
- * {@code HomeTeleport}.
+ * The ids are the constants of {@code Banking}, {@code QuickPrayers}, {@code ItemsKeptOnDeath}, {@code PriceChecker},
+ * {@code HomeTeleport} and {@code VialSmash}.
  * {@code DrawnClientControlsTest} fails when one of those is missing here.
  *
  * @author cbartram
@@ -28,6 +28,11 @@ final class DrawnClientControls {
      * The equipment tab's interface.
      */
     private static final int EQUIPMENT_TAB = 1644;
+
+    /**
+     * The options tab's interface, which the client replaces with its settings panel.
+     */
+    private static final int OPTIONS_TAB = 904;
 
     /**
      * The emotes tab's buttons that switch running off and on, which the run orb clicks.
@@ -60,6 +65,11 @@ final class DrawnClientControls {
         // Home Teleport, in the spellbook that the player is on.
         if (id == 20060) {
             return !state.coversTabs() && state.getTab(TabIndex.MAGIC) == player.getSpellbook().getDefaultWidget();
+        }
+
+        // The settings panel's "Vial smash".
+        if (id == 20070 || id == 20071) {
+            return !state.coversTabs() && state.getTab(TabIndex.SETTINGS) == OPTIONS_TAB;
         }
         return allowsOrb(player, id, state);
     }
