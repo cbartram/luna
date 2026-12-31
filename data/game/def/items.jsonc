@@ -23556,5 +23556,40 @@
     "id": 8116, // Dark bow
     "weight": 1.814,
     "tradeable": true
+  },
+  {
+    "id": 8118, // Craw's bow (u)
+    "weight": 3.175,
+    "tradeable": true
+  },
+  {
+    "id": 8120, // Craw's bow
+    "weight": 3.175,
+    "tradeable": false
+  },
+  {
+    "id": 8121, // Viggora's chainmace (u)
+    "weight": 2.0,
+    "tradeable": true
+  },
+  {
+    "id": 8123, // Viggora's chainmace
+    "weight": 2.0,
+    "tradeable": false
+  },
+  {
+    "id": 8124, // Thammaron's sceptre (u)
+    "weight": 0.198,
+    "tradeable": true
+  },
+  {
+    "id": 8126, // Thammaron's sceptre
+    "weight": 0.198,
+    "tradeable": false
+  },
+  {
+    "id": 8127, // Revenant ether
+    "weight": 0.0,
+    "tradeable": true
   }
 ]

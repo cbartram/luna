@@ -69,6 +69,11 @@ public enum AmmoType {
     CRYSTAL_ARROW,
 
     /**
+     * The shots of Craw's bow, which it makes from its ether.
+     */
+    CRAWS_BOW,
+
+    /**
      * Ogre arrows.
      */
     OGRE_ARROW,

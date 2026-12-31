@@ -83,7 +83,7 @@ object ChargedWeapons {
         val definition = definition(item) ?: return 0
         val contents = contents(item)
         return definition.holds().minOf { hold ->
-            contents.filter { it.id in hold.items() }.sumOf { it.amount / hold.perUse() }
+            (contents.filter { it.id in hold.items() }.sumOf { it.amount } - hold.activation()).coerceAtLeast(0) / hold.perUse()
         }
     }
 
@@ -102,7 +102,7 @@ object ChargedWeapons {
         val held = contents.filter { it.id in hold.items() }
         if (held.any { it.id != id }) return nothing
         val loaded = minOf(amount, hold.capacity() - held.sumOf { it.amount })
-        if (loaded <= 0) return nothing
+        if (loaded <= 0 || held.sumOf { it.amount } + loaded < hold.activation()) return nothing
 
         val amounts = LinkedHashMap<Int, Int>()
         contents.forEach { amounts.merge(it.id, it.amount, Int::plus) }
@@ -142,7 +142,7 @@ object ChargedWeapons {
 
         val slots = definition.holds().map { hold ->
             val slot = charges.ids.indices.firstOrNull {
-                charges.ids[it] in hold.items() && charges.amounts[it] >= hold.perUse()
+                charges.ids[it] in hold.items() && charges.amounts[it] - hold.activation() >= hold.perUse()
             } ?: return null
             hold to slot
         }

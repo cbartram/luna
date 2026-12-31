@@ -37646,5 +37646,167 @@
       0,
       0
     ]
+  },
+  {
+    "id": 8118, // Craw's bow (u)
+    "index": 3,
+    "two_handed?": true,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 60
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      75,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8120, // Craw's bow
+    "index": 3,
+    "two_handed?": true,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 60
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      75,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8121, // Viggora's chainmace (u)
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 60
+      }
+    ],
+    "bonuses": [
+      53,
+      -2,
+      67,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      66,
+      2
+    ]
+  },
+  {
+    "id": 8123, // Viggora's chainmace
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 60
+      }
+    ],
+    "bonuses": [
+      53,
+      -2,
+      67,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      66,
+      2
+    ]
+  },
+  {
+    "id": 8124, // Thammaron's sceptre (u)
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 60
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      15,
+      0,
+      0,
+      0,
+      0,
+      20,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8126, // Thammaron's sceptre
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 60
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      15,
+      0,
+      0,
+      0,
+      0,
+      20,
+      0,
+      0,
+      0
+    ]
   }
 ]

@@ -2628,5 +2628,8 @@
   8062, // Blurite crossbow
   8087, // Blurite limbs
   8100, // Blurite crossbow (u)
-  8115 // Blurite bar
+  8115, // Blurite bar
+  8120, // Craw's bow
+  8123, // Viggora's chainmace
+  8126 // Thammaron's sceptre
 ]

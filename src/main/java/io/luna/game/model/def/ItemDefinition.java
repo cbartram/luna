@@ -42,7 +42,7 @@ public final class ItemDefinition implements Definition {
      * Total number of item definitions that players can own: the 7,956 of the 377 cache, and those of
      * {@code data/tools/maps/items.txt} behind them.
      */
-    public static final int SIZE = 8118;
+    public static final int SIZE = 8128;
 
     /**
      * Repository of all {@link ItemDefinition}s, indexed by item id.
