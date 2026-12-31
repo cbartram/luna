@@ -39,8 +39,10 @@ object CampValue {
      * @property bites The pieces of food taken on one trip.
      * @property foodHeal What one piece heals.
      * @property foodPrice What one piece costs.
+     * @property coinsATick What fighting costs besides food, such as runes.
      */
-    data class Supplies(val hitpoints: Int, val bites: Int, val foodHeal: Int, val foodPrice: Long)
+    data class Supplies(val hitpoints: Int, val bites: Int, val foodHeal: Int, val foodPrice: Long,
+                        val coinsATick: Double = 0.0)
 
     data class Worth(val coinsAnHour: Double, val killsAnHour: Double, val deathsAnHour: Double)
 
@@ -102,7 +104,7 @@ object CampValue {
         val whole = if (kills >= 1.0) kills else 0.0
         val hours = max(whole / rate + (2.0 * travelTicks + ticks) / TICKS_AN_HOUR, 1.0 / TICKS_AN_HOUR)
         val eaten = if (whole > 0.0) whole * taken / heal else supplies.bites.toDouble()
-        val value = whole * loot - eaten * supplies.foodPrice - risk * deathCost
+        val value = whole * (loot - ticks * supplies.coinsATick) - eaten * supplies.foodPrice - risk * deathCost
         return Worth(value / hours, whole / hours, risk / hours)
     }
 }

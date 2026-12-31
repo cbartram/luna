@@ -430,9 +430,6 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             if (training) null else HerbGatheringScript.profitCandidate(bot, duration)
 
         /**
-         * Treats Hill Giants as one roll, then keeps every eligible Hill Giant camp available for that outing.
-         */
-        /**
          * How much each camp is preferred for profit: by the cube of its worth an hour against the best, so that the
          * best places take most bots and the others still get some. A place that loses coins or lives is all but
          * left out. Boss lairs keep a fixed weight, their fights are not ones [CampValue] can work out.
@@ -447,12 +444,16 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         internal fun weights(worth: Map<SubZone, CampValue.Worth>): Map<SubZone, Double> {
             val best = worth.values.filter { it.deathsAnHour <= MOST_DEATHS_AN_HOUR }.maxOfOrNull { it.coinsAnHour } ?: 0.0
             return worth.mapValues { (_, it) ->
-                if (best <= 0.0) UNKNOWN_WEIGHT
-                else if (it.coinsAnHour <= 0.0 || it.deathsAnHour > MOST_DEATHS_AN_HOUR) HOPELESS_WEIGHT
+                if (it.deathsAnHour > MOST_DEATHS_AN_HOUR) HOPELESS_WEIGHT
+                else if (best <= 0.0) UNKNOWN_WEIGHT
+                else if (it.coinsAnHour <= 0.0) HOPELESS_WEIGHT
                 else (it.coinsAnHour / best).pow(3) + LEAST_WEIGHT
             }
         }
 
+        /**
+         * Treats Hill Giants as one roll, then keeps every eligible Hill Giant camp available for that outing.
+         */
         private fun campGroups(candidates: List<Camp>): Collection<List<Camp>> =
             candidates.groupBy {
                 if (it.zone in hillGiantCamps) SubZone.EDGEVILLE_DUNGEON_HILL_GIANTS else it.zone
@@ -507,7 +508,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             val weights = if (training) emptyMap() else profitWeights(bot, purpose, loadout, candidates)
             val remembered = bot.byRememberedPlaces(campGroups(candidates), quality = { group ->
                 if (training) group.maxOf { rates[it]?.takeIf { rate -> rate > 0.0 } ?: fallbackRate }
-                else group.maxOf { weights[it.zone] ?: UNKNOWN_WEIGHT }
+                // A camp that could not be worked out, with no monster in the world, counts as the least.
+                else group.maxOf { weights[it.zone] ?: LEAST_WEIGHT }
             }) { it.first().zone }
             val cannonFirst = training && purpose == BotGearPurpose.RANGED &&
                 (aimSkill == null || aimSkill == SKILL_RANGED) &&
