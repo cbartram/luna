@@ -327,6 +327,20 @@ internal class AlchemyWorthTest {
     }
 
     @Test
+    fun whatCanBeWornTodayStaysBesideTheBetterPieceOfAFewLevelsOn() {
+        val bot = bot(Item(PLATEBODY, 1), Item(ADAMANT_PLATEBODY, 1))
+        for (skill in 0..6) {
+            `when`(bot.skill(skill).staticLevel).thenReturn(35)
+            `when`(bot.skill(skill).level).thenReturn(35)
+        }
+
+        val kept = AlchemyKeep.kept(bot)
+
+        assertEquals(1, kept[PLATEBODY])
+        assertEquals(1, kept[ADAMANT_PLATEBODY])
+    }
+
+    @Test
     fun theBestAxeAndWhatAFightNeedsStay() {
         worth(RUNE_AXE, 12_800)
         worth(MIRROR_SHIELD, 5_000)

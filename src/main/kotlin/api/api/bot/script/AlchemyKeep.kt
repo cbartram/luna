@@ -13,6 +13,7 @@ import engine.bot.gear.BotItemTracker.Companion.itemOwnershipRevision
 import game.skill.mining.Pickaxe
 import game.skill.woodcutting.cutTree.Axe
 import io.luna.game.model.def.EquipmentDefinition
+import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
 import java.util.WeakHashMap
 
@@ -73,6 +74,22 @@ object AlchemyKeep {
         }
     }
 
+    /**
+     * The best piece of each slot and style that a bot can wear today. A better one that it can wear in a few levels
+     * is kept by [BotItemSpare], and does not replace this one until then.
+     */
+    private fun wearableNow(bot: Bot, owned: Set<Int>): List<Int> {
+        val gear = owned.mapNotNull { BotGearSelector.ALL_GEAR_IDS.value[it] }.filter { piece ->
+            EquipmentDefinition.ALL.get(piece.id).map { it.meetsAllRequirements(bot) }.orElse(false)
+        }
+        return styles.flatMap { style ->
+            gear.filter { BotEquipmentPreferences.supports(it, setOf(style)) }.groupBy { it.index }
+                .filterKeys { it != Equipment.AMMUNITION }.values.map { pieces ->
+                    pieces.maxBy { BotEquipmentPreferences.score(bot, it, style) }.id
+                }
+        }
+    }
+
     private fun needed(id: Int): Boolean {
         val name = itemDef(id).name
         return name in ACTIVITY_ITEMS || CHARGED_ITEMS.any(name::startsWith)
@@ -87,6 +104,7 @@ object AlchemyKeep {
         val owned = (bot.inventory.asSequence() + bot.bank.asSequence() + bot.equipment.asSequence())
             .filterNotNull().map { itemDef(it.id).unnotedId.orElse(it.id) }.toSet()
         for (id in owned) if (needed(id)) keep(id)
+        for (id in wearableNow(bot, owned)) keep(id)
         // A tool is kept for the level of its work, which is not the level that wielding it asks for.
         val mining = bot.skill(SKILL_MINING).staticLevel
         Pickaxe.entries.filter { it.id in owned && it.level <= mining }.maxByOrNull { it.level }?.let { keep(it.id) }
