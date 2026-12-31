@@ -108,7 +108,8 @@ abstract class SkillingBotScript<E : Entity>(
         if (toolId != null) {
             bot.log("Skilling setup complete. Using ${itemName(toolId)}.")
         } else if (tools().isNotEmpty()) {
-            bot.log("Skilling setup failed. No usable required tool could be obtained.")
+            bot.log("Skilling setup failed. No usable required tool could be obtained: " +
+                tools().joinToString { itemName(it.id) } + ".")
             return false
         }
         return true

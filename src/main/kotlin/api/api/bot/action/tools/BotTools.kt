@@ -18,6 +18,7 @@ import game.bot.scripts.tools.BuyToolAtMarketScript
 import game.bot.scripts.tools.BuyToolAtShopScript
 import game.bot.scripts.tools.MakeToolScript
 import game.bot.scripts.trading.TradeBotScript
+import game.skill.fishing.catchFish.Tool
 import game.skill.mining.Pickaxe
 import game.skill.smithing.Smithing
 import game.skill.smithing.smithBar.SmithingItem
@@ -37,7 +38,7 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 /**
- * How a bot goes after a better pickaxe or axe, the way players did.
+ * How a bot goes after a better pickaxe or axe, or the lobster pot and the harpoon, the way players did.
  *
  * Every so often, at a free choice, a bot that works Mining or Woodcutting looks at the best tool it could use at its
  * level. Of the tools better than the best it owns it takes the best one it can get and pay for: bought at a shop,
@@ -55,7 +56,10 @@ import kotlin.random.Random
  * hours of play, an impulsive bot every eight and one that doesn't know never. A bot that likes skilling looks twice
  * as often. A way that got nothing is put off for hours ([BotToolsMemory.putOff]).
  *
- * Fishing is not covered: its tools are methods, not grades of one tool.
+ * The tools of Fishing are methods, not grades of one tool, so there a bot wants each one that its level allows and that
+ * it does not own ([missing]). Every shop that has them sells them for a few coins, and nobody trades them, so only shops
+ * are tried. A bot whose level allows them looks even if it has not been fishing lately, and also if it does not know
+ * about better axes, because the skill guide names them.
  *
  * @author TheLining
  */
@@ -138,12 +142,18 @@ object BotTools {
     private val WAY_NAMES = Way.entries.map { it.name }.toSet()
 
     /**
+     * The Fishing methods for the fish that fighters eat.
+     */
+    private val methods = listOf(Tool.HARPOON, Tool.LOBSTER_POT)
+
+    /**
      * The tools of each skill, best first. The Dragon axe and the Dragon pickaxe are left out: they are not upgrades a bot
      * goes out for.
      */
     private val families: Map<Int, List<Int>> by lazy {
         mapOf(Skill.MINING to BotGearDemand.toolOrder(Pickaxe.BOT_TARGETS.map { it.id }),
-            Skill.WOODCUTTING to BotGearDemand.toolOrder(Axe.entries.filter { it != Axe.DRAGON }.map { it.id }))
+            Skill.WOODCUTTING to BotGearDemand.toolOrder(Axe.entries.filter { it != Axe.DRAGON }.map { it.id }),
+            Skill.FISHING to methods.map { it.id })
     }
 
     /**
@@ -234,6 +244,7 @@ object BotTools {
         if (owned > 1) return true
         if (id == Pickaxe.DRAGON.id) return !BotGearDemand.usableNow(other, id)
         val skill = families.entries.firstOrNull { id in it.value }?.key ?: return true
+        if (skill == Skill.FISHING) return false
         return !BotGearDemand.usableNow(other, id) || rank(other, skill) < family(skill).indexOf(id)
     }
 
@@ -253,14 +264,27 @@ object BotTools {
 
     /**
      * @return The place of the best tool of the skill that the bot owns and can use now, `0` for the best of the
-     * family; the family's size if it has none. A Dragon pickaxe counts as the best.
+     * family; the family's size if it has none. A Dragon pickaxe counts as the best. In Fishing it is the number of
+     * methods the bot has no tool for.
      */
     fun rank(bot: Bot, skill: Int): Int {
+        if (skill == Skill.FISHING) return missing(bot, skill).size
         if (skill == Skill.MINING && BotGearDemand.usableNow(bot, Pickaxe.DRAGON.id) &&
             bot.totalItemAmount(Pickaxe.DRAGON.id) > 0) return 0
         val order = family(skill)
         val place = order.indexOfFirst { BotGearDemand.usableNow(bot, it) && bot.totalItemAmount(it) > 0 }
         return if (place < 0) order.size else place
+    }
+
+    /**
+     * @return The tools of the skill that would help the bot, best first: those better than its best one, or in Fishing
+     * those of the methods it could use and has no tool for, the one for the best fish first.
+     */
+    fun missing(bot: Bot, skill: Int): List<Int> {
+        if (skill != Skill.FISHING) return family(skill).take(rank(bot, skill))
+        val level = bot.skill(Skill.FISHING).staticLevel
+        return methods.filter { it.level <= level && bot.totalItemAmount(it.id) < 1 }
+            .sortedByDescending { tool -> tool.fish.filter { it.level <= level }.maxOf { it.level } }.map { it.id }
     }
 
     /**
@@ -329,13 +353,13 @@ object BotTools {
     fun select(bot: Bot): BotCoordinator? {
         if (!bot.isBot || bot.isTemporary || bot.isEventBot) return null
         val kind = BotFood.traitKind(bot)
-        if (kind == BotFood.Kind.DOESNT_KNOW) return null
+        if (kind == BotFood.Kind.DOESNT_KNOW && missing(bot, Skill.FISHING).isEmpty()) return null
         val tools = bot.memory.tools
         val now = bot.memory.now()
         if (now < tools.next() || BotAim.inStint(bot) || bot.inWilderness() || !ActionSafety.NON_COMBAT.allows(bot)) {
             return null
         }
-        val skills = skills(bot)
+        val skills = if (kind == BotFood.Kind.DOESNT_KNOW) listOf(Skill.FISHING) else skills(bot)
         if (skills.isEmpty()) return null
         tools.next(now + interval(bot, kind))
         for (skill in skills) {
@@ -373,7 +397,8 @@ object BotTools {
     }
 
     /**
-     * @return The gathering skills the bot works, the aim's skill first, then by the minutes the diary holds.
+     * @return The gathering skills the bot works, the aim's skill first, then by the minutes the diary holds, and
+     * Fishing last if a tool for a method it knows is missing.
      */
     private fun skills(bot: Bot): List<Int> {
         val goals = bot.memory.goals
@@ -381,7 +406,8 @@ object BotTools {
         val aim = if (goals.hasAim() && BotToolsMemory.keeps(goals.aimSkill())) goals.aimSkill() else -1
         val worked = families.keys.filter { it != aim && diary.minutesOn(it) >= WORKS_MINUTES }
             .sortedByDescending { diary.minutesOn(it) }
-        return if (aim >= 0) listOf(aim) + worked else worked
+        val fishing = if (missing(bot, Skill.FISHING).isEmpty()) emptyList() else listOf(Skill.FISHING)
+        return ((if (aim >= 0) listOf(aim) else emptyList()) + worked + fishing).distinct()
     }
 
     /**
@@ -416,7 +442,7 @@ object BotTools {
             owner.memory.diary.begin(way.name, owner.standing())
             owner.memory.diary.aimFor(1, 0)
             owner.scriptStack.push(when (way) {
-                Way.TOOL_SHOP -> BuyToolAtShopScript(owner, tool, walk(kind))
+                Way.TOOL_SHOP -> BuyToolAtShopScript(owner, tool, walk(kind, tool))
                 Way.TOOL_MARKET -> BuyToolAtMarketScript(owner, tool, skill, market!!)
                 Way.TOOL_MAKE -> MakeToolScript(owner, tool, makeItem(tool)!!)
             })
@@ -424,9 +450,11 @@ object BotTools {
     }
 
     /**
-     * @return The longest walk to a shop for a bot of [kind], as the walker's trip cost.
+     * @return The longest walk to a shop for a bot of [kind], as the walker's trip cost. Everybody goes far for a
+     * fishing tool, since it is bought once and few shops have it.
      */
-    fun walk(kind: BotFood.Kind): Double = if (kind == BotFood.Kind.PLANNER) PLANNER_WALK else IMPULSIVE_WALK
+    fun walk(kind: BotFood.Kind, tool: Int): Double =
+        if (kind == BotFood.Kind.PLANNER || methods.any { it.id == tool }) PLANNER_WALK else IMPULSIVE_WALK
 
     /**
      * Works out what a look comes to: of the tools better than the best the bot owns that it can use, the goal is the
@@ -434,16 +462,16 @@ object BotTools {
      * is still [open]. A tool whose only ways are used up gives way to the next best.
      *
      * @param open Whether the errand may still try a way.
-     * @return The plan, or `null` if the skill has no tool better than the bot's, or none that anything supplies.
+     * @return The plan, or `null` if the skill has no tool that would help the bot, or none that anything supplies.
      */
     fun plan(bot: Bot, kind: BotFood.Kind, skill: Int, open: (Way) -> Boolean = { true }): Plan? {
-        val order = family(skill)
-        if (order.isEmpty()) return null
+        val better = missing(bot, skill)
+        if (better.isEmpty()) return null
         val allowance = BotGearDemand.allowance(bot).toLong()
         var goal = 0
         var goalPrice = 0L
         var atMarket: Plan? = null
-        for (id in order.take(rank(bot, skill))) {
+        for (id in better) {
             if (!BotGearDemand.usableNow(bot, id) || !ItemDefinition.ALL.get(id).map { it.isTradeable }.orElse(false)) {
                 continue
             }
@@ -473,7 +501,7 @@ object BotTools {
      */
     private fun sources(bot: Bot, kind: BotFood.Kind, id: Int): Map<Way, Long> {
         val open = LinkedHashMap<Way, Long>()
-        val reach = walk(kind).toInt()
+        val reach = walk(kind, id).toInt()
         BotSupplySources.visits(bot, id, 1).asSequence()
             .filter { it.shop != null && it.unitPrice in 1L..Int.MAX_VALUE.toLong() }
             .filter { quote ->
@@ -481,6 +509,7 @@ object BotTools {
                 distance(bot.position, seller) <= reach && !WildernessLocatableController.inside(seller)
             }
             .minOfOrNull { it.unitPrice }?.let { open[Way.TOOL_SHOP] = it }
+        if (methods.any { it.id == id }) return open
         val guide = bot.world.economy.getPrice(id)
         if (guide > 0L && (sellers(bot, id) > 0 || marketWith(bot, id) != null)) open[Way.TOOL_MARKET] = guide
         if (kind == BotFood.Kind.PLANNER) makeItem(id)?.let { item ->
