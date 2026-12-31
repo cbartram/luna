@@ -6,9 +6,15 @@ import api.bot.script.BotScript
 import api.bot.script.InventoryProductionFixtures
 import api.predef.world
 import game.bot.scripts.LogoutBotScript
+import game.bot.scripts.trading.ObtainGearBotScript
+import io.luna.game.model.World
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.economy.WorldEconomy
+import io.luna.game.model.item.shop.BuyPolicy
+import io.luna.game.model.item.shop.Currency
+import io.luna.game.model.item.shop.RestockPolicy
+import io.luna.game.model.item.shop.Shop
 import io.luna.game.model.item.shop.ShopManager
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotActivity
@@ -138,15 +144,34 @@ internal class GearErrandTest {
         assertNull(PkingCoordinator.getScript(bot), "a script that is not the caller blocks an outing")
     }
 
+    /**
+     * Gives the bot a world of its own with one shop that stocks the scimitar and a seller it has a way to, so that
+     * the errand it finds is always the same visit to that shop.
+     */
+    private fun sells(bot: Bot, item: Int) {
+        val sellerWorld = mock(World::class.java, RETURNS_DEEP_STUBS)
+        val shops = ShopManager()
+        `when`(sellerWorld.shops).thenReturn(shops)
+        `when`(sellerWorld.economy).thenReturn(economy)
+        `when`(bot.world).thenReturn(sellerWorld)
+        val shop = Shop(sellerWorld, "Scimitar fixture", RestockPolicy.DEFAULT, BuyPolicy.ALL, Currency.COINS)
+        check(shop.items.add(Item(item, 10)))
+        shop.registerNpcSeller(Shop.NpcSeller(522, 2, null, null))
+        shops.register(shop)
+        `when`(bot.actionHandler.shop.shopDistance(shop)).thenReturn(1L)
+    }
+
     @Test
     fun aCombatSessionKeepsTheFightBehindItsGearErrand() {
         val bot = bot(coins = 100_000)
         wantsWeapon(bot, 100L)
+        sells(bot, IRON_SCIMITAR)
 
         CombatCoordinator(false).accept(bot)
 
         val scripts = bot.scriptStack.scripts
         assertEquals(2, scripts.size, scripts.map { it.javaClass.simpleName }.toString())
-        assertTrue(scripts.last() is AfterErrandScript)
+        assertTrue(scripts.first() is ObtainGearBotScript, "the errand runs first")
+        assertTrue(scripts.last() is AfterErrandScript, "the fight is planned after it")
     }
 }
