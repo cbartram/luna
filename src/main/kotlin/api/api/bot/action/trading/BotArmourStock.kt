@@ -3,6 +3,7 @@ package api.bot.action.trading
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import api.bot.action.stockIdFor
 import api.bot.action.BotExchangeStock
 import api.bot.isRealBot
 import api.predef.*

@@ -5,6 +5,7 @@ import api.bot.action.trading.BotExchangeMerchant
 import api.bot.action.trading.BotExchangeSelling.Lot
 import api.bot.bank.BankFetch
 import api.bot.script.DynamicBotScript
+import api.predef.ext.get
 import engine.controllers.Controllers.inWilderness
 import io.luna.game.model.EntityState
 import game.bot.scripts.ExchangeVisitBotScript
