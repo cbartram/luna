@@ -509,6 +509,11 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
     }
 
     override fun accept(bot: Bot) {
+        chooseOuting(bot)
+        LootAlchemyScript.followTrip(bot)
+    }
+
+    private fun chooseOuting(bot: Bot) {
         if (bot.personality.type == PersonalityTemplateType.SKILLER) {
             if (training) BotActivity.TRAINING_SKILLS.coordinator.accept(bot)
             else skillerProfit.getScript(bot, allowRunecrafting = false)?.let { bot.scriptStack.push(it) }

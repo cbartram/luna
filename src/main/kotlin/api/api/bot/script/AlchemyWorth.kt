@@ -1,0 +1,103 @@
+package api.bot.script
+
+import api.bot.action.sourcesForStock
+import api.predef.itemDef
+import engine.bot.economy.ItemSales
+import engine.exchange.ExchangeDepth
+import engine.exchange.OfferType
+import io.luna.game.model.World
+import io.luna.game.model.def.EquipmentDefinition
+import io.luna.game.model.mob.bot.Bot
+import game.bot.scripts.skills.AlchemyBotScript
+import game.skill.magic.Rune
+import game.skill.magic.lowHighAlch.AlchemyType
+import java.util.WeakHashMap
+
+/**
+ * What a bot can really get for gear and goods that it could alch. A price only counts if somebody pays it: an open
+ * offer to buy, else the guide price if the item was sold lately, else no more than a shop pays.
+ *
+ * Each item is looked up once in some minutes for the whole world. Game thread only.
+ *
+ * @author cbartram
+ */
+object AlchemyWorth {
+
+    /** How long a look at an item holds. */
+    private const val KEEP_MILLIS = 5 * 60_000L
+
+    /**
+     * A guide price of more than this many times the value of an item marks a rarity, which keeps its guide price.
+     */
+    private const val RARE_RATIO = 5L
+
+    private class Look(val at: Long, val offers: List<ExchangeDepth.Level>, val otherwise: Long)
+
+    private val looks = WeakHashMap<World, HashMap<Int, Look>>()
+
+    private val cheap = WeakHashMap<World, Pair<Long, List<Int>>>()
+
+    /** The gear and goods that somebody offers on the Grand Exchange for less than High Alchemy brings. */
+    fun cheapOffers(bot: Bot): List<Int> {
+        val now = System.currentTimeMillis()
+        cheap[bot.world]?.takeIf { now - it.first < KEEP_MILLIS }?.let { return it.second }
+        val ids = bot.world.exchange?.offers().orEmpty().asSequence()
+            .filter { it.type == OfferType.SELL && it.price < AlchemyType.HIGH.coinPayout(itemDef(it.itemId)) }
+            .map { it.itemId }.distinct().filter { covers(bot, it) }.toList()
+        cheap[bot.world] = now to ids
+        return ids
+    }
+
+    /**
+     * If the rule applies to an item: gear and crafted goods. Supplies, stacks and rarities are worth their guide
+     * price to a bot.
+     */
+    fun covers(bot: Bot, id: Int): Boolean {
+        val definition = itemDef(id)
+        if (definition.isStackable || !definition.isTradeable || definition.value <= 0) return false
+        if (EquipmentDefinition.ALL.get(id).isEmpty && !AlchemyBotScript.supportsLiquidation(id)) return false
+        return bot.world.economy.peekPrice(id) <= definition.value * RARE_RATIO
+    }
+
+    /** What one piece brings that no open offer takes. */
+    fun otherwise(bot: Bot, id: Int): Long = look(bot, id).otherwise
+
+    /** How many pieces the open offers take at more than [price] each. */
+    fun wanted(bot: Bot, id: Int, price: Long): Long =
+        look(bot, id).offers.filter { it.price > price }.sumOf { it.quantity.toLong() }
+
+    /**
+     * The most that a bot can ask for a piece so that one that alchs still earns, or `null` if nothing is left.
+     */
+    fun alcherPrice(bot: Bot, id: Int): Int? {
+        val payout = AlchemyType.HIGH.coinPayout(itemDef(id)).toLong()
+        val price = payout - bot.world.economy.peekPrice(Rune.NATURE.id) - payout / 20
+        return price.takeIf { it > 0 }?.toInt()
+    }
+
+    private fun look(bot: Bot, id: Int): Look {
+        val now = System.currentTimeMillis()
+        val kept = looks.getOrPut(bot.world) { HashMap() }
+        kept[id]?.takeIf { now - it.at < KEEP_MILLIS }?.let { return it }
+        // An account that has no offers asks, so that every open offer is seen.
+        val offers = bot.world.exchange?.depth(id, OfferType.BUY, "", 1L)?.levels.orEmpty()
+        val sold = ItemSales.soldLately(id, now) || bot.world.economy.getRecentTradeReference(id) != null
+        val otherwise = if (sold) bot.world.economy.peekPrice(id) else shopPays(bot, id)
+        return Look(now, offers, otherwise).also { kept[id] = it }
+    }
+
+    /** The most that a shop pays for one piece now. */
+    private fun shopPays(bot: Bot, id: Int): Long {
+        val general = itemDef(id).value / 10L
+        val stocking = bot.world.shops.sourcesForStock(id)
+            .filter { it.currency.id == 995 && it.npcSellers.isNotEmpty() }
+            .maxOfOrNull { it.computeSellValue(id, 1).toLong() } ?: 0L
+        return maxOf(general, stocking)
+    }
+
+    /** Looks again at everything on the next question. */
+    internal fun forget(world: World) {
+        looks.remove(world)
+        cheap.remove(world)
+    }
+}

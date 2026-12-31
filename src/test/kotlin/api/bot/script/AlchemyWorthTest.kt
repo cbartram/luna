@@ -1,0 +1,203 @@
+package api.bot.script
+
+import api.predef.SKILL_MAGIC
+import api.predef.world
+import engine.bot.coordinator.LootAlchemyScript
+import engine.bot.economy.ItemSales
+import engine.exchange.ExchangeResult
+import engine.exchange.ExchangeWorld
+import engine.exchange.Items
+import engine.exchange.Items.COINS
+import engine.exchange.OfferType
+import game.bot.scripts.skills.AlchemyBotScript
+import game.skill.magic.lowHighAlch.AlchemyType
+import io.luna.game.model.item.Item
+import io.luna.game.model.item.economy.WorldEconomy
+import io.luna.game.model.mob.bot.Bot
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyInt
+import org.mockito.Mockito.clearInvocations
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.`when`
+import java.nio.file.Path
+
+/**
+ * What a bot gets for its spare gear and goods, and what it alchs of them.
+ *
+ * @author cbartram
+ */
+internal class AlchemyWorthTest {
+
+    companion object {
+        private const val PLATEBODY = 1127
+        private const val PARTYHAT = 1038
+        private const val NATURE = 561
+        private const val FIRE = 554
+        private const val GUIDE = 60_000L
+        private const val NATURE_GUIDE = 200L
+
+        @JvmStatic
+        @BeforeAll
+        fun items() {
+            InventoryProductionFixtures.initializeCombat()
+            Items.initialize()
+        }
+
+        @JvmStatic
+        @AfterAll
+        fun removeItems() = Items.close()
+    }
+
+    @TempDir
+    lateinit var folder: Path
+
+    private lateinit var server: ExchangeWorld
+    private val economy = mock(WorldEconomy::class.java)
+    private val originalEconomy = world.economy
+    private val payout = AlchemyType.HIGH.coinPayout(api.predef.itemDef(PLATEBODY)).toLong()
+
+    @BeforeEach
+    fun start() {
+        server = ExchangeWorld(folder)
+        `when`(economy.peekPrice(anyInt())).thenAnswer { price(it.getArgument(0)) }
+        `when`(economy.getPrice(anyInt())).thenAnswer { price(it.getArgument(0)) }
+        `when`(economy.getRealPrice(anyInt())).thenAnswer { price(it.getArgument<Int>(0)).toDouble() }
+        `when`(world.economy).thenReturn(economy)
+        `when`(server.world.economy).thenReturn(economy)
+        ItemSales.clear()
+    }
+
+    @AfterEach
+    fun restore() {
+        ItemSales.clear()
+        `when`(world.economy).thenReturn(originalEconomy)
+    }
+
+    private fun price(id: Int): Long = when (id) {
+        NATURE -> NATURE_GUIDE
+        FIRE -> 5L
+        else -> GUIDE
+    }
+
+    private fun bot(vararg bank: Item, name: String = "alice", magic: Int = 70): Bot {
+        val bot = server.create(name, emptyList(), bank.toList())
+        `when`(bot.isBot).thenReturn(true)
+        `when`(bot.skill(SKILL_MAGIC).staticLevel).thenReturn(magic)
+        `when`(bot.skill(SKILL_MAGIC).level).thenReturn(magic)
+        `when`(bot.personality.isDumb).thenReturn(false)
+        return bot
+    }
+
+    private fun buyOffer(quantity: Int, price: Int) {
+        val buyer = server.create("buyer$price", listOf(Item(COINS, quantity * price)))
+        val session = server.service.open(buyer)
+        session.setUp(OfferType.BUY)
+        session.itemId = PLATEBODY
+        session.quantity = quantity
+        session.price = price
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+    }
+
+    private fun spare(bot: Bot) = AlchemyPolicy.spare(bot, PLATEBODY, AlchemyType.HIGH)
+
+    private fun eligible(bot: Bot, id: Int = PLATEBODY) =
+        AlchemyPolicy.eligible(bot, id, AlchemyType.HIGH, profit = true)
+
+    @Test
+    fun whatOpenOffersBuyForMoreThanTheSpellBringsStays() {
+        val bot = bot(Item(PLATEBODY, 3))
+        buyOffer(2, payout.toInt() + 1_000)
+
+        assertEquals(1L, spare(bot))
+        assertTrue(eligible(bot))
+    }
+
+    @Test
+    fun anItemThatBuyersTakeWholeIsNotAlched() {
+        val bot = bot(Item(PLATEBODY, 3))
+        buyOffer(3, payout.toInt() + 1_000)
+
+        assertEquals(0L, spare(bot))
+        assertFalse(eligible(bot))
+    }
+
+    @Test
+    fun anOfferBelowWhatTheSpellBringsKeepsNothing() {
+        val bot = bot(Item(PLATEBODY, 3))
+        buyOffer(3, 100)
+
+        assertEquals(3L, spare(bot))
+    }
+
+    @Test
+    fun anItemThatNobodyBuysIsAlchedAlthoughItsGuidePriceIsHigher() {
+        val bot = bot(Item(PLATEBODY, 1))
+
+        assertTrue(AlchemyPolicy.margin(bot, PLATEBODY, AlchemyType.HIGH) > 0)
+        assertTrue(eligible(bot))
+    }
+
+    @Test
+    fun anItemThatSoldLatelyIsWorthItsGuidePrice() {
+        ItemSales.sold(PLATEBODY, System.currentTimeMillis())
+        val bot = bot(Item(PLATEBODY, 1))
+
+        assertTrue(AlchemyPolicy.margin(bot, PLATEBODY, AlchemyType.HIGH) < 0)
+        assertFalse(eligible(bot))
+    }
+
+    @Test
+    fun aSaleOfLongAgoDoesNotCount() {
+        ItemSales.sold(PLATEBODY, System.currentTimeMillis() - 4 * 24 * 60 * 60_000L)
+
+        assertFalse(ItemSales.soldLately(PLATEBODY))
+    }
+
+    @Test
+    fun aRarityKeepsItsGuidePrice() {
+        assertFalse(AlchemyWorth.covers(bot(), PARTYHAT))
+        assertFalse(AlchemyWorth.covers(bot(name = "bob"), NATURE))
+    }
+
+    @Test
+    fun aBotWithoutRunesStillHasLootToAlchAndMayStartTheStint() {
+        val bot = bot(Item(PLATEBODY, 2), Item(COINS, 100_000))
+
+        assertTrue(AlchemyBotScript.lootGain(bot) > 0)
+        assertTrue(AlchemyBotScript(bot, AlchemyType.HIGH, kotlin.time.Duration.parse("5m"), profit = true,
+            lootOnly = true).isEligible())
+    }
+
+    @Test
+    fun onlyABotWithHighAlchemyGetsTheHabit() {
+        val low = bot(name = "low", magic = 54)
+        clearInvocations(low.scriptStack)
+        LootAlchemyScript.followTrip(low)
+        verify(low.scriptStack, never()).push(any())
+
+        val high = bot(name = "high", magic = 55)
+        clearInvocations(high.scriptStack)
+        LootAlchemyScript.followTrip(high)
+        verify(high.scriptStack).push(any())
+    }
+
+    @Test
+    fun aSellerBelowHighAlchemyLeavesTheAlcherAGain() {
+        val asked = AlchemyWorth.alcherPrice(bot(), PLATEBODY)!!
+
+        assertTrue(asked + NATURE_GUIDE < payout, "asked $asked of $payout")
+    }
+}
