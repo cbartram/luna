@@ -26,7 +26,9 @@ import kotlin.time.Duration.Companion.minutes
  */
 object PkingCoordinator : BotCoordinator {
     override fun accept(bot: Bot) {
-        (BotGearProgression.activityErrand(bot) ?: getScript(bot))?.let { bot.scriptStack.push(it) }
+        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot, funding = false)) { after ->
+            getScript(bot, after = after)?.let { bot.scriptStack.push(it) }
+        }
     }
 
     /**
@@ -60,12 +62,14 @@ object PkingCoordinator : BotCoordinator {
     /**
      * Preserves permanent purpose/styles/build and declines duplicate or unsafe sessions.
      * All recruits use the same preparation and supply purchases before travelling to the Wilderness.
+     * [after] is the script that asks from the stack once a gear errand is over, and does not count as other work.
      */
     internal fun getScript(bot: Bot, coverage: Boolean = false,
-                           purpose: Purpose? = bot.preferences.pk?.purpose()): BotScript? {
+                           purpose: Purpose? = bot.preferences.pk?.purpose(),
+                           after: BotScript? = null): BotScript? {
         if (bot.state != EntityState.ACTIVE || bot.preferences.isSkiller || bot.preferences.pk == null ||
             !bot.preferences.canChooseActivity(BotActivity.PKING) || !ActionSafety.NON_COMBAT.allows(bot) ||
-            (!coverage && bot.scriptStack.size() > 0) ||
+            (!coverage && bot.scriptStack.scripts.any { it !== after }) ||
             coverage && (!PkCoverage.eligible(bot) || !PkCoverage.safeToRecruit(bot))) return null
         val solo = !coverage && PkClanPolicy.chooseSolo(bot)
         val clan = PkClanPolicy(bot, purpose)

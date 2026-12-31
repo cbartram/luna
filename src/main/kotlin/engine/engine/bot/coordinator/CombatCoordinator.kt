@@ -515,10 +515,14 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             return
         }
         if (training && BotCombatActionHandler.wantedCombatSkills(bot).isEmpty()) return
-        BotGearProgression.activityErrand(bot)?.let {
-            bot.scriptStack.push(it)
-            return
-        }
+        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot, funding = false)) { fight(bot) }
+    }
+
+    /**
+     * Picks what the bot fights in this session from what it owns now, and pushes it.
+     */
+    private fun fight(bot: Bot) {
+        if (training && BotCombatActionHandler.wantedCombatSkills(bot).isEmpty()) return
         if (rand(0.25)) EquipmentDropJobs.ancientStaffCandidate(bot)?.let {
             bot.scriptStack.push(it)
             return

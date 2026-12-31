@@ -38,8 +38,9 @@ object BotGearProgression {
     /**
      * Schedules one attainable upgrade or a requested spare before a normal combat activity.
      * The cooldown applies to unsuccessful visits as well; an unavailable upgrade cannot starve gameplay.
+     * With [funding] off, a bot that lacks the coins for its gear is not sent to earn them.
      */
-    fun activityErrand(bot: Bot): BotScript? {
+    fun activityErrand(bot: Bot, funding: Boolean = true): BotScript? {
         if (bot.preferences.isSkiller || bot.isTemporary || bot.isEventBot || bot.inWilderness() ||
             bot.scriptStack.size() > 0 || !BotScript.ActionSafety.NON_COMBAT.allows(bot)) return null
         val now = System.currentTimeMillis()
@@ -58,7 +59,7 @@ object BotGearProgression {
             if (target in 1..2 && bot.totalItemAmount(id) < target) targets.merge(id, target, ::maxOf)
         }
         fun fundingErrand(): BotScript? =
-            if (BotGearDemand.needsFunding(bot) &&
+            if (funding && BotGearDemand.needsFunding(bot) &&
                 bot.preferences.canChooseActivity(BotActivity.GENERAL_PROFIT) &&
                 (bot.preferences.activities[BotActivity.GENERAL_PROFIT] ?: 0.0) > 0.0)
                 GeneralProfitCoordinator.getScript(bot) else null
