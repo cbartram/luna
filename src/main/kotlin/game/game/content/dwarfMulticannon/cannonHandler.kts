@@ -9,13 +9,19 @@ import game.content.dwarfMulticannon.SetUpCannonAction.Companion.PLACE_ANIMATION
 import io.luna.game.event.impl.LogoutEvent
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.`object`.GameObject
-import kotlin.math.min
 
 /**
  * Returns the cannon [obj] belongs to, if it is [plr]'s.
  */
 fun ownCannon(plr: Player, obj: GameObject): Cannon? = Cannon.ALL[plr.username]?.takeIf { it.obj == obj }
+
+/**
+ * Determines if scripts play for [plr]. They load the cannon by hand, because they only spend the cannonballs they set
+ * aside for the trip. The account of a connected person is a [Bot] too, but not a scripted one.
+ */
+fun isScripted(plr: Player): Boolean = plr.isBot || plr is Bot && plr.isAutomationActive
 
 /**
  * Picks up [plr]'s cannon, if [obj] is theirs and they have the space.
@@ -79,12 +85,16 @@ object2(CannonStage.FURNACE.objectId) {
     pickUpCannon(plr, gameObject, "This is not your cannon.")
 }
 
-/* Start firing. */
+/* Load the carried cannonballs and start firing. */
 object1(CannonStage.FURNACE.objectId) {
     val cannon = ownCannon(plr, gameObject)
+    if (cannon == null) {
+        plr.sendMessage("That isn't your cannon!")
+        return@object1
+    }
+    val loaded = !isScripted(plr) && cannon.load(plr) > 0
     when {
-        cannon == null -> plr.sendMessage("That isn't your cannon!")
-        cannon.firing -> plr.sendMessage("Your cannon is already firing.")
+        cannon.firing -> if (!loaded) plr.sendMessage("Your cannon is already firing.")
         cannon.ammo < 1 -> plr.sendMessage("Your cannon is out of ammo!")
         else -> cannon.startFiring()
     }
@@ -96,12 +106,7 @@ useItem(CANNONBALL).onObject(CannonStage.FURNACE.objectId) {
     when {
         cannon == null -> plr.sendMessage("This is not your cannon.")
         cannon.ammo >= MAX_AMMO -> plr.sendMessage("The cannon is already full of ammo.")
-        else -> {
-            val count = min(MAX_AMMO - cannon.ammo, plr.inventory.computeAmountForId(CANNONBALL))
-            plr.sendMessage("You load the cannon with $count cannonballs.")
-            cannon.ammo += count
-            plr.inventory.remove(Item(CANNONBALL, count))
-        }
+        else -> cannon.load(plr)
     }
 }
 

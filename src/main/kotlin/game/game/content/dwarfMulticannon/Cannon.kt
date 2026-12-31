@@ -7,6 +7,7 @@ import engine.controllers.Controllers.inMultiArea
 import game.combat.npcHooks.giantMole.GiantMole
 import game.content.dwarfMulticannon.DwarfMulticannon.CANNONBALL
 import game.content.dwarfMulticannon.DwarfMulticannon.DECAY_TICKS
+import game.content.dwarfMulticannon.DwarfMulticannon.MAX_AMMO
 import game.content.dwarfMulticannon.DwarfMulticannon.cannonPosition
 import game.content.dwarfMulticannon.DwarfMulticannon.cannonStage
 import game.player.Sound
@@ -26,6 +27,7 @@ import io.luna.game.model.`object`.GameObject
 import io.luna.game.task.Task
 import java.util.OptionalInt
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * A Dwarf multicannon set up in the world. It decays after [DECAY_TICKS], and fires while its owner is online.
@@ -112,6 +114,7 @@ class Cannon(val owner: String, val position: Position) : Task(false, 1) {
      * The cannonballs loaded.
      */
     var ammo = 0
+        private set
 
     /**
      * If the cannon is firing.
@@ -151,6 +154,21 @@ class Cannon(val owner: String, val position: Position) : Task(false, 1) {
         stage = next
         obj = world.addObject(stage.objectId, position)
         decayTicks = DECAY_TICKS
+    }
+
+    /**
+     * Loads as many of the cannonballs [plr] carries as fit.
+     *
+     * @return The amount loaded, `0` if the cannon is full or [plr] carries none.
+     */
+    fun load(plr: Player): Int {
+        val count = min(MAX_AMMO - ammo, plr.inventory.computeAmountForId(CANNONBALL))
+        if (count < 1 || !plr.inventory.remove(Item(CANNONBALL, count))) {
+            return 0
+        }
+        ammo += count
+        plr.sendMessage("You load the cannon with $count cannonballs.")
+        return count
     }
 
     /**
