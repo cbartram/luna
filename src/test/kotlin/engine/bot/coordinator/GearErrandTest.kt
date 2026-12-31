@@ -5,7 +5,6 @@ import api.bot.action.trading.BotGearDemand
 import api.bot.script.BotScript
 import api.bot.script.InventoryProductionFixtures
 import api.predef.world
-import engine.controllers.WildernessLocatableController.wildernessLevel
 import game.bot.scripts.LogoutBotScript
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
@@ -70,7 +69,7 @@ internal class GearErrandTest {
         val bot = InventoryProductionFixtures.bot()
         `when`(bot.isBot).thenReturn(true)
         `when`(bot.username).thenReturn("errand")
-        bot.wildernessLevel = 0
+        `when`(bot.asPlr()).thenReturn(bot)
         val stack = BotScriptStack(bot, mock(BotScriptManager::class.java))
         `when`(bot.scriptStack).thenReturn(stack)
         if (coins > 0) InventoryProductionFixtures.bank(bot, Item(COINS, coins))
