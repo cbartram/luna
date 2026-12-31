@@ -102,6 +102,12 @@ object BotSupplySources {
             (generalStores || !it.isGeneralStore) && bot.actionHandler.shop.shopDistance(it) != null
         }
 
+    /**
+     * Like [reachableQuote], but only of shops that the bot also has a route to.
+     */
+    internal fun routedQuote(bot: Bot, id: Int, maxQuantity: Int): Quote? =
+        quoteStock(bot.world, id, maxQuantity) { bot.actionHandler.shop.routed(it) }
+
     private fun quoteStock(world: World, id: Int, maxQuantity: Int, available: (Shop) -> Boolean = { true }): Quote? {
         if (id < 0 || maxQuantity < 1) return null
         val limit = maxQuantity.coerceAtMost(MAX_QUANTITY)

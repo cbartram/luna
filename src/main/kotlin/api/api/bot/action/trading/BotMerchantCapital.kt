@@ -254,6 +254,8 @@ object BotMerchantCapital {
                 required = add(required, risk(request.id(), (request.min().toLong() - bot.totalItemAmount(request.id())).coerceAtLeast(0L)))
             }
         }
+        // A saving goal keeps its price, or three quarters of the coins while they do not reach it.
+        BotSavingGoal.current(bot)?.let { required = add(required, minOf(it.price, coins - coins / 4)) }
         val fraction = BotTradeIntentions.budgetFraction(bot, BotTradePurpose.MERCHANT_BUY)
         val reserve = maxOf(required.coerceAtMost(coins), (coins.toDouble() * (1.0 - fraction)).toLong())
         return Balance(bot, coins, reserve, claims, exposure, BotMerchantMarket.busy(bot),

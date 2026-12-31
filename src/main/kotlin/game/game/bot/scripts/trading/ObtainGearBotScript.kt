@@ -5,6 +5,7 @@ import api.bot.script.DynamicBotScript
 import api.bot.action.BotSupplySources
 import api.predef.ext.totalItemAmount
 import api.bot.action.trading.BotGearDemand
+import api.bot.action.trading.BotSavingGoal
 import api.bot.action.trading.BotTradeIntentions
 import engine.bot.gear.BotGearProgression
 import engine.controllers.Controllers.inWilderness
@@ -39,15 +40,22 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
             // What is on its way from the Grand Exchange is not bought at a shop as well.
             val target = BotExchangeStock.lower(bot, id, stockTarget)
             val missing = target - bot.totalItemAmount(id)
-            val budget = BotGearDemand.equipmentAllowance(bot)
+            val saved = BotSavingGoal.spendingLimit(bot, id).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            val budget = if (saved > 0) saved else BotGearDemand.equipmentAllowance(bot)
             val ceiling = minOf(budget.toLong(), BotGearDemand.priceCeiling(bot, id))
             if (missing > 0 && ceiling > 0 && BotGearDemand.usableNow(bot, id) &&
                 (id in BotTradeIntentions.generatedEquipmentTargets(bot) ||
                     BotTradeIntentions.hasLiteralSupplyDemand(bot, id))) {
                 val quote = BotSupplySources.reachableQuote(bot, id, missing)
                 if (quote != null && quote.quantity >= missing && quote.maximumUnitPrice <= ceiling &&
-                    quote.totalCoins <= budget) handler.shop.obtainWantedItems(mapOf(id to target), budget,
-                    mapOf(id to quote.maximumUnitPrice))
+                    quote.totalCoins <= budget) {
+                    handler.shop.obtainWantedItems(mapOf(id to target), budget, mapOf(id to quote.maximumUnitPrice))
+                    if (bot.totalItemAmount(id) < target) {
+                        BotGearProgression.emptyVisit(bot, id, "the purchase at the shop failed")
+                    }
+                } else {
+                    BotGearProgression.emptyVisit(bot, id, "no shop within reach has it for $budget coins")
+                }
             }
             return true
         }
