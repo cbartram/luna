@@ -151,6 +151,9 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
                     toNumber(hold.get("use_chance"), "use_chance", entry).doubleValue() : 1.0;
             check(capacity >= 1, entry, holdName + " has a capacity below 1");
             check(perUse >= 1, entry, holdName + " has a per_use below 1");
+            int activation = hold.has("activation") ? readInt(hold, "activation", entry) : 0;
+            check(activation >= 0 && activation < capacity, entry,
+                    holdName + " needs an activation of at least 0 and below its capacity");
             check(useChance > 0 && useChance <= 1, entry, holdName + " needs a use_chance above 0 and at most 1");
             boolean ammo = false;
             if (hold.has("ammo")) {
@@ -162,9 +165,10 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
             if (ammo) {
                 check(!hasAmmoHold, entry, "two holds are marked as \"ammo\"");
                 check(perUse == 1, entry, holdName + " is \"ammo\" and needs a per_use of 1, as one shot fires one item");
+                check(activation == 0, entry, holdName + " is \"ammo\" and can not have an activation");
                 hasAmmoHold = true;
             }
-            holds.add(new Hold(name, ImmutableSet.copyOf(items), capacity, perUse, useChance, ammo));
+            holds.add(new Hold(name, ImmutableSet.copyOf(items), capacity, perUse, useChance, ammo, activation));
         }
         return new ChargedWeaponDefinition(emptyId, chargedId, checkOption, unchargeOption, holds.build());
     }

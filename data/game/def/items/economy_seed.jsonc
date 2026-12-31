@@ -10837,5 +10837,25 @@
     "id": 8116, // Dark bow
     "initial_price": 120002,
     "initial_popularity": 10
+  },
+  {
+    "id": 8118, // Craw's bow (u)
+    "initial_price": 120000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8121, // Viggora's chainmace (u)
+    "initial_price": 120000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8124, // Thammaron's sceptre (u)
+    "initial_price": 120000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8127, // Revenant ether
+    "initial_price": 174,
+    "initial_popularity": 10
   }
 ]

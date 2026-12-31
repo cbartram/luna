@@ -4,7 +4,8 @@
   An entry has "empty_id" and "charged_id" (they may be the same), "check_option" and "uncharge_option" (the slot in
   the item menu, both optional: 1 to 4 for "check_option", because slot 5 always arrives as a drop, and 1 to 5 for
   "uncharge_option") and "holds". A hold has "name" (the plural of what it holds, which messages show), "items",
-  "capacity", "per_use" (1 when it is missing) and "use_chance" (1.0 when it is missing, for weapons that sometimes save an item). A hold takes one kind of
+  "capacity", "activation" (0 when it is missing: what the weapon needs inside before it works, which the first load has
+  to cover, no attack uses and "capacity" includes), "per_use" (1 when it is missing) and "use_chance" (1.0 when it is missing, for weapons that sometimes save an item). A hold takes one kind of
   item at a time, and an item belongs to only one hold of a weapon.
 
   A ranged weapon that fires what is inside it, such as a blowpipe, marks that hold with "ammo": true. At most one hold
@@ -36,6 +37,33 @@
     "uncharge_option": 4,
     "holds": [
       { "name": "chaos runes", "items": [562], "capacity": 20000, "per_use": 1 }
+    ]
+  },
+  {
+    "empty_id": 8118, // Craw's bow (u)
+    "charged_id": 8120,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "revenant ether", "items": [8127], "capacity": 17000, "activation": 1000 }
+    ]
+  },
+  {
+    "empty_id": 8121, // Viggora's chainmace (u)
+    "charged_id": 8123,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "revenant ether", "items": [8127], "capacity": 17000, "activation": 1000 }
+    ]
+  },
+  {
+    "empty_id": 8124, // Thammaron's sceptre (u)
+    "charged_id": 8126,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "revenant ether", "items": [8127], "capacity": 17000, "activation": 1000 }
     ]
   }
 ]

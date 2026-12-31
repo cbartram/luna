@@ -9,6 +9,7 @@ import engine.bot.gear.BotGearPurpose
 import game.bot.scripts.NpcCombatScript
 import game.bot.scripts.NpcCombatScript.Companion.NpcCombatData
 import game.bot.scripts.combat.npc.RevenantTrips
+import game.combat.npcHooks.revenants.RevenantWeapons
 import game.content.revenantCaves.RevenantCaves
 import game.player.item.consume.food.Food
 import game.skill.slayer.Slayer.activeSlayerTask
@@ -91,6 +92,12 @@ class RevenantBotScript : NpcCombatScript {
             WildernessDefence.attackingPlayer(bot) != null
 
     override val needsMonsterTrip: Boolean get() = true
+
+    /**
+     * Ether only charges weapons that bots do not use. Every revenant drops it, so shops would pay the bots more for it
+     * than all other loot is worth.
+     */
+    override val ignoredLoot: Set<Int> = setOf(RevenantWeapons.ETHER)
 
     override fun tripFood(): Supply = Supply.Food(fill = FOOD, minimumHeal = BotFood.leastHeal(bot), required = false,
         whenNone = Supply.WhenNone.Stop, mode = Supply.Mode.CARRIED)
