@@ -35,7 +35,8 @@ object SeasonalEventScheduler {
      * Abyssal Area is in another plane, and the Ancient Cavern is full of dragons.
      */
     private val OUT_OF_THE_WAY = setOf(SubZone.ZULRAH_SHRINE, SubZone.DARKMEYER_MARKET, SubZone.DARKMEYER_STREETS,
-                                       SubZone.ABYSSAL_AREA, SubZone.ANCIENT_CAVERN)
+                                       SubZone.ABYSSAL_AREA, SubZone.ANCIENT_CAVERN, SubZone.KRAKEN_COVE,
+                                       SubZone.KRAKEN_COVE_WATERFIENDS_WEST, SubZone.KRAKEN_COVE_WATERFIENDS_EAST)
 
     private val logger = LogManager.getLogger()
     private val settings = Luna.settings().events()

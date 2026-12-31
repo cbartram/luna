@@ -177,7 +177,9 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         taskCamp(SubZone.LIGHTHOUSE_DAGANNOTHS, 100, SlayerTaskType.DAGANNOTH),
         taskCamp(SubZone.CANIFIS_NORTH_GHOULS, 30, SlayerTaskType.GHOUL),
         taskCamp(SubZone.CANIFIS_SOUTH_GHOULS, 30, SlayerTaskType.GHOUL),
-        taskCamp(SubZone.MOS_LE_HARMLESS_CAVE, 90, SlayerTaskType.CAVE_HORROR)
+        taskCamp(SubZone.MOS_LE_HARMLESS_CAVE, 90, SlayerTaskType.CAVE_HORROR),
+        taskCamp(SubZone.KRAKEN_COVE_WATERFIENDS_WEST, 105, SlayerTaskType.WATERFIEND),
+        taskCamp(SubZone.KRAKEN_COVE_WATERFIENDS_EAST, 105, SlayerTaskType.WATERFIEND)
     ) + RevenantTrips.CAMPS.map { Camp(it.zone, it.minimum, it.names, tasks = setOf(SlayerTaskType.REVENANT)) } }
 
     /**
