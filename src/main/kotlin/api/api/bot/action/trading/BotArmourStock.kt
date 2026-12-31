@@ -71,10 +71,13 @@ object BotArmourStock {
             now < bot.nextArmourTrip || BotExchangeSelling.freeSlots(bot) <= BotExchangeOrders.held(bot)) return null
         bot.nextArmourTrip = now + TRIP_MILLIS
         val listed = BotExchangeStock.offers(bot).filter { it.state == OfferState.OPEN }.mapTo(HashSet()) { it.itemId }
-        val open = PIECES.filter { it !in listed && !BotExchangeMerchant.stopped(bot, it, now) }
+        // What nobody bought is left off for a while, like any other goods.
+        val unsold = BotExchangeBuying.unsold(bot, now)
+        val open = PIECES.filter { it !in listed && it !in unsold && !BotExchangeMerchant.stopped(bot, it, now) }
         for (holding in BotExchangeMerchant.holdings(bot)) {
             val id = holding.itemId
-            val owned = minOf(holding.pieces, bot.totalItemAmount(id))
+            // A piece that the merchant wears is not on the shelf.
+            val owned = minOf(holding.pieces, BotTradeManager.transferableAmount(bot, id))
             if (id !in open || owned < 1) continue
             val price = price(bot, id) ?: continue
             return Pick(id, price.first, price.second, quantity = owned)

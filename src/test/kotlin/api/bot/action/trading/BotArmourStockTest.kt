@@ -7,6 +7,7 @@ import engine.exchange.ExchangeWorld
 import engine.exchange.Items
 import engine.exchange.Items.COINS
 import io.luna.game.model.def.ItemDefinition
+import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.economy.WorldEconomy
 import io.luna.game.model.item.shop.BuyPolicy
@@ -169,6 +170,24 @@ internal class BotArmourStockTest {
         assertEquals(RUNE_BODY, pick.itemId)
         assertEquals(1, pick.quantity)
         assertEquals(askedFor(shop), pick.price)
+    }
+
+    @Test
+    fun aPieceThatNobodyBoughtIsNotOfferedAgainAtOnce() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 80_000L)
+        BotExchangeBuying.keepOff(bot, RUNE_BODY)
+        assertNull(BotArmourStock.pick(bot))
+    }
+
+    @Test
+    fun aWornPieceIsNotOffered() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val bot = bot()
+        bot.equipment.set(Equipment.CHEST, Item(RUNE_BODY))
+        BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 80_000L)
+        assertNull(BotArmourStock.pick(bot))
     }
 
     @Test
