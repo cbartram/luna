@@ -50,7 +50,7 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
                 if (quote != null && quote.quantity >= missing && quote.maximumUnitPrice <= ceiling &&
                     quote.totalCoins <= budget) {
                     handler.shop.obtainWantedItems(mapOf(id to target), budget,
-                        mapOf(id to unitCeiling(quote.maximumUnitPrice, ceiling)))
+                        mapOf(id to unitCeiling(quote.maximumUnitPrice, budget.toLong())))
                     if (bot.totalItemAmount(id) < target) {
                         BotGearProgression.emptyVisit(bot, id, "the purchase at the shop failed")
                     } else if (saved > 0 && bot.inventory.contains(id)) {
