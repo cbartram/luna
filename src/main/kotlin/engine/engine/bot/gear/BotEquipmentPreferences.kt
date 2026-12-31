@@ -220,7 +220,10 @@ object BotEquipmentPreferences {
             }
         }
         return eligible.mapNotNull { choices ->
-            val tradeable = choices.filter { ItemDefinition.ALL.get(it.id).map { it.isTradeable }.orElse(false) }
+            val tradeable = choices.filter {
+                ItemDefinition.ALL.get(it.id).map { def -> def.isTradeable }.orElse(false) &&
+                    BotGearDemand.obtainable(bot, it.id)
+            }
             val stocked = tradeable.filter { it.id in shopPrices }
             val affordable = stocked.ifEmpty {
                 tradeable.filter {
@@ -291,7 +294,9 @@ object BotEquipmentPreferences {
                 val candidateScore = value(item)
                 item.id !in heldIds && candidateScore > 0 && (ownedScore == null || candidateScore > ownedScore)
             }
-            val aspiration = select(bot, improvements, purposes, scoreOverride = ::value)
+            // The bot aims for the best piece that can be had. The others stay accepted, if somebody offers one.
+            val reachable = improvements.filter { BotGearDemand.obtainable(bot, it.id) }
+            val aspiration = select(bot, reachable.ifEmpty { improvements }, purposes, scoreOverride = ::value)
             if (aspiration == null) {
                 BotGearDemand.clear(bot, key)
                 return@mapNotNull null

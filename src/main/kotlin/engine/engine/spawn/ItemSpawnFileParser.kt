@@ -58,6 +58,7 @@ internal class ItemSpawnFileParser : JsonFileParser<PersistentGroundItem>(PATH) 
     override fun onCompleted(tokenObjects: ImmutableList<PersistentGroundItem>) {
         logger.debug("Loaded ${tokenObjects.size} global item spawns!")
         gameService.sync {
+            api.bot.action.BotItemSources.installGroundSpawns(tokenObjects)
             world.scheduleOnce(1) {
                 tokenObjects.forEach { world.addItem(it) }
                 while(true) { world.addItem(items.poll() ?: break) }

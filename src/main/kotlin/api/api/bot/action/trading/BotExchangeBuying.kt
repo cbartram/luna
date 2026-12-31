@@ -2,6 +2,7 @@ package api.bot.action.trading
 
 import api.attr.Attr
 import api.bot.action.BotExchangeStock
+import api.bot.action.BotItemSources
 import api.bot.action.BotSupplySources
 import api.predef.*
 import api.predef.ext.totalItemAmount
@@ -210,9 +211,14 @@ object BotExchangeBuying {
                 continue
             }
             val payable = minOf(wantedNow.toLong(), coins / price).toInt()
-            // An offer for the rest would come too late.
-            val quantity = if (!neededNow) payable else
+            // An offer for the rest would come too late, and nobody fills one for an item without a source.
+            val supplied = BotItemSources.exists(bot.world, id)
+            val quantity = if (!neededNow && supplied) payable else
                 BotExchangeBook.onSale(bot, id, price.toLong(), payable)?.quantity ?: 0
+            if (quantity < 1 && !supplied) {
+                bot.log("Grand Exchange: not offering for ${name(id)}, nothing gives more of it and nobody sells " +
+                    "it for $price coins.")
+            }
             if (quantity < 1 || quantity.toLong() * price < minimum) continue
             bids += Bid(id, quantity, price, want, key, target, owned, guide, shop, making)
             coins -= quantity.toLong() * price
@@ -319,7 +325,9 @@ object BotExchangeBuying {
         } ?: bid.target
         val owned = bot.totalItemAmount(bid.itemId)
         val room = if (bid.want == Want.STOCK) BotExchangeMerchant.room(bot, bid.itemId, bid.price) else Long.MAX_VALUE
-        val quantity = minOf(bid.quantity.toLong(), (target - owned).toLong(), budget(bot) / bid.price, room).toInt()
+        val wanted = minOf(bid.quantity.toLong(), (target - owned).toLong(), budget(bot) / bid.price, room).toInt()
+        val quantity = if (BotItemSources.exists(bot.world, bid.itemId)) wanted else
+            BotExchangeBook.onSale(bot, bid.itemId, bid.price.toLong(), wanted)?.quantity ?: 0
         val fitting = bid.copy(quantity = quantity, target = target, owned = owned)
         return fitting.takeIf { quantity > 0 && it.worth >= minimum }
     }
@@ -339,6 +347,9 @@ object BotExchangeBuying {
                 if (poor && offer.heldCoins > 0) {
                     val why = if (short) "it is short of coins" else "it has less than $KEPT_COINS coins"
                     return@mapNotNull Ending(offer.id, offer.itemId, why, true)
+                }
+                if (!BotItemSources.exists(bot.world, offer.itemId)) {
+                    return@mapNotNull Ending(offer.id, offer.itemId, "nothing gives more of it", false)
                 }
                 val gone = gone(bot, record, now)
                 if (gone != null) {

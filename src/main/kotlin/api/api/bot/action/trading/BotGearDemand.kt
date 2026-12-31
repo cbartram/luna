@@ -3,6 +3,7 @@ package api.bot.action.trading
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
+import api.bot.action.BotItemSources
 import api.bot.action.BotSupplySources
 import api.bot.action.SUPPLY_TRIP_TIMEOUT
 import api.predef.ext.canUseWantedItem
@@ -184,6 +185,14 @@ object BotGearDemand {
     }
 
     /**
+     * If the bot can come by an item: it has a source, somebody sells it at the desks now, or a shop that the bot can
+     * reach holds it now. While the exchange is closed to the bot, every item counts.
+     */
+    internal fun obtainable(bot: Bot, id: Int): Boolean = BotItemSources.exists(bot.world, id) ||
+        !BotExchangeBook.open(bot) || BotExchangeBook.supply(bot, id, 1).isNotEmpty() ||
+        BotSupplySources.reachableQuote(bot, id, 1) != null
+
+    /**
      * Chooses an attainable improvement without deleting the ideal tier when only an intermediate is available.
      */
     fun record(bot: Bot, key: String, aspiration: Int, ordered: Collection<Int>, fallback: Int? = null,
@@ -196,8 +205,9 @@ object BotGearDemand {
         val equipment = key.startsWith("gear:")
         if (!equipment && bot.tradingWith != -1 && previous?.aspiration == aspiration) return previous
         val coins = minOf(equipmentBudget ?: allowance(bot), spendingLimit)
-        val selected = choices.firstOrNull { sourcePrice(bot, it, coins) != null } ?:
-            choices.firstOrNull { id -> (equipment || id == aspiration) &&
+        val reachable = choices.filter { obtainable(bot, it) }
+        val selected = reachable.firstOrNull { sourcePrice(bot, it, coins) != null } ?:
+            reachable.firstOrNull { id -> (equipment || id == aspiration) &&
                 bot.world.economy.getPrice(id) in 1L..coins.toLong() } ?: -1
         val need = Need(key, aspiration, selected, choices, fallback, expires, coins)
         if (equipment && previous != null && previous.expires > System.currentTimeMillis() + 60_000L &&
@@ -227,7 +237,7 @@ object BotGearDemand {
         if (unfunded.isEmpty()) return false
         val budget = equipmentAllowance(bot, spent)
         return unfunded.any { need ->
-            need.alternatives.asSequence().filter { usableNow(bot, it) }.map {
+            need.alternatives.asSequence().filter { usableNow(bot, it) && obtainable(bot, it) }.map {
                     bot.world.economy.getPrice(it)
                 }.filter { it > 0 }.minOrNull()?.let { it > budget } == true
         }

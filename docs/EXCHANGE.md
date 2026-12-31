@@ -54,6 +54,13 @@ the rest.
 
 * They sell what they have no use for, and they buy things that they are looking for. An open offer is only a hope: a
   bot goes on buying the same thing in shops, and ends the offer once it has the goods.
+* Bots place no buy offer for an item that nothing in the game gives more of, such as the amulet of accuracy, which only
+  comes from a quest. They still buy one that somebody sells. An open offer for such an item ends when the bot next
+  looks through its offers at the desks.
+* A bot plans its equipment around pieces that it can get, and still takes another one that somebody offers.
+* Only a short reviewed list of items can be without a source. One on it counts as having one if a monster drops it, a
+  shop restocks it, it lies on the ground, a recipe makes it, or another dose, charge or poisoned form of it has one.
+  This is worked out from what the server loads at the start.
 * Before a bot looks for food, potions, tools or other supplies among those who trade by hand, it buys what is on sale at
   the desks. It takes that along at once and leaves no offer behind.
 * While the exchange is open, bots that trade by hand stand on the square around the desks and not in the markets of the

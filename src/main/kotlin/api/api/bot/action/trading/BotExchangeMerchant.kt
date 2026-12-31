@@ -2,6 +2,7 @@ package api.bot.action.trading
 
 import api.attr.Attr
 import api.bot.action.BotExchangeStock
+import api.bot.action.BotItemSources
 import api.bot.action.incomingAmount
 import api.bot.isRealBot
 import api.predef.*
@@ -116,7 +117,11 @@ object BotExchangeMerchant {
             val lot = minOf(usual.toLong(), allowed, (bot.world.exchange?.leftToBuy(bot.username, id)
                 ?: Int.MAX_VALUE).toLong())
             if (held > lot) continue
-            val quantity = minOf(lot, allowed - held, coins / price).toInt()
+            var quantity = minOf(lot, allowed - held, coins / price).toInt()
+            // Of an item without a source, only what is on sale now can be had.
+            if (!BotItemSources.exists(bot.world, id)) {
+                quantity = BotExchangeBook.onSale(bot, id, price.toLong(), quantity)?.quantity ?: 0
+            }
             if (quantity < 1 || quantity.toLong() * price < minimum) continue
             bids += BotExchangeBuying.Bid(id, quantity, price, BotExchangeBuying.Want.STOCK, "stock$id",
                 held + quantity, held, guide, shop, null)

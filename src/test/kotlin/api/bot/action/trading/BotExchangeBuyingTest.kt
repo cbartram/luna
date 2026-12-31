@@ -43,11 +43,13 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import api.bot.action.BotItemSources
 import api.bot.action.BotSupplySources
 import org.junit.jupiter.api.io.TempDir
 import org.mockito.ArgumentMatchers.anyInt
@@ -62,6 +64,7 @@ import io.luna.game.model.mob.bot.script.BotScriptStack
 import org.mockito.Mockito.mockingDetails
 import io.luna.game.model.mob.overlay.AbstractOverlaySet
 import io.luna.game.model.EntityState
+import io.luna.game.model.mob.bot.brain.BotPersonality
 import io.luna.game.model.mob.attr.Attribute
 import java.nio.file.Path
 import kotlin.time.Duration.Companion.minutes
@@ -81,6 +84,7 @@ internal class BotExchangeBuyingTest {
         private const val BRONZE_AXE = 1351
         private const val RUNE_AXE = 1359
         private const val IRON_SCIMITAR = 1323
+        private const val BRONZE_SCIMITAR = 1321
 
         @JvmStatic
         @BeforeAll
@@ -106,6 +110,7 @@ internal class BotExchangeBuyingTest {
 
     @AfterEach
     fun restoreEconomy() {
+        BotItemSources.reset()
         values.forEach { (id, value) -> worth(id, value) }
         `when`(world.economy).thenReturn(originalEconomy)
     }
@@ -155,6 +160,8 @@ internal class BotExchangeBuyingTest {
 
     private fun bids(bot: Bot, most: Int = 20, share: Double = 0.5) =
         BotExchangeBuying.bids(bot, most, share = share, minimum = 1)
+
+    private fun logs(bot: Bot) = bids(bot).filter { it.itemId == LOGS }
 
     private fun offer(bot: Bot, bid: BotExchangeBuying.Bid) {
         BotExchangeBuying.remember(bot, bid)
@@ -1025,5 +1032,137 @@ internal class BotExchangeBuyingTest {
 
         InventoryProductionFixtures.bank(bot, Item(LOGS, 100))
         assertEquals(1, BotExchangeBuying.endings(bot, false).size)
+    }
+
+    @Test
+    fun nothingIsOfferedForAnItemWithoutASourceThatNobodySells() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        BotItemSources.use(setOf(LOGS))
+
+        assertTrue(logs(bot).isEmpty())
+        place(server.create("dear", listOf(Item(Items.LOGS_NOTE, 10))), OfferType.SELL, LOGS, 10, 1_000)
+        assertTrue(logs(bot).isEmpty(), "what is on sale costs more than it pays")
+        BotItemSources.reset()
+        assertEquals(100, logs(bot).single().quantity, "with a source it waits for all of them")
+    }
+
+    @Test
+    fun whatIsOnSaleOfAnItemWithoutASourceIsBought() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        BotItemSources.use(setOf(LOGS))
+        place(server.create("sam", listOf(Item(Items.LOGS_NOTE, 10))), OfferType.SELL, LOGS, 10, 1)
+
+        val bid = logs(bot).single()
+
+        assertEquals(10, bid.quantity, "and no offer stays behind for the rest")
+        assertEquals(10, BotExchangeBuying.stillWanted(bot, bid, minimum = 1)!!.quantity)
+        place(server.create("tom", emptyList()).also { InventoryProductionFixtures.bank(it, Item(COINS, 1_000)) },
+            OfferType.BUY, LOGS, 10, 40)
+        assertEquals(null, BotExchangeBuying.stillWanted(bot, bid, minimum = 1), "somebody else was first")
+    }
+
+    @Test
+    fun anOpenOfferForAnItemWithoutASourceIsEnded() = withScreens {
+        val bot = bot()
+        saved(bot, LOGS to 100)
+        offer(bot, logs(bot).single())
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+        BotItemSources.use(setOf(LOGS))
+
+        val ending = BotExchangeBuying.endings(bot, false).single()
+
+        assertEquals("nothing gives more of it", ending.why)
+        assertFalse(ending.givesUp, "it buys what somebody sells later on")
+        assertEquals(null, ending.bid)
+    }
+
+    @Test
+    fun aMerchantOffersForNoStockThatNobodyCanSupply() = withScreens {
+        val bot = merchant()
+        BotItemSources.use(setOf(LOGS))
+
+        assertTrue(logs(bot).isEmpty())
+        place(server.create("sam", listOf(Item(Items.LOGS_NOTE, 3))), OfferType.SELL, LOGS, 3, 1)
+        assertEquals(3, logs(bot).single().quantity)
+    }
+
+    @Test
+    fun theEquipmentPlanWaitsForTheBestPieceThatCanBeHad() = withScreens {
+        val bot = bot()
+        val slot = "gear:${BotEquipmentPreferences.planningPurpose(bot).name}:${Equipment.WEAPON}"
+        fun plan() = BotGearDemand.record(bot, slot, IRON_SCIMITAR, listOf(IRON_SCIMITAR, BRONZE_SCIMITAR),
+            equipmentBudget = 10_000)!!
+        assertEquals(IRON_SCIMITAR, plan().selected)
+        BotItemSources.use(setOf(IRON_SCIMITAR))
+
+        assertEquals(BRONZE_SCIMITAR, plan().selected)
+        assertEquals(listOf(IRON_SCIMITAR, BRONZE_SCIMITAR), plan().alternatives, "it takes an offered one still")
+
+        try {
+            server.service.isEnabled = false
+            assertEquals(IRON_SCIMITAR, plan().selected, "a closed exchange changes nothing")
+        } finally {
+            server.service.isEnabled = true
+        }
+        place(server.create("sam", listOf(Item(IRON_SCIMITAR, 1))), OfferType.SELL, IRON_SCIMITAR, 1, 40)
+        assertEquals(IRON_SCIMITAR, plan().selected, "somebody sells one now")
+    }
+
+    @Test
+    fun aBotDoesNotSaveForAPieceThatCannotBeHad() = withScreens {
+        val bot = bot(coins = 20_000)
+        weapon(bot, BotGearDemand.equipmentAllowance(bot) * 2L)
+        assertTrue(BotGearDemand.needsFunding(bot))
+
+        BotItemSources.use(setOf(IRON_SCIMITAR))
+
+        assertFalse(BotGearDemand.needsFunding(bot))
+    }
+
+    @Test
+    fun aPieceWithoutASourceThatAReachableShopHoldsIsChosen() = withScreens {
+        val bot = bot()
+        val slot = "gear:${BotEquipmentPreferences.planningPurpose(bot).name}:${Equipment.WEAPON}"
+        BotItemSources.use(setOf(IRON_SCIMITAR))
+        stock(IRON_SCIMITAR, 1, general = true)
+
+        val need = BotGearDemand.record(bot, slot, IRON_SCIMITAR, listOf(IRON_SCIMITAR, BRONZE_SCIMITAR),
+            equipmentBudget = 10_000)!!
+
+        assertEquals(IRON_SCIMITAR, need.selected)
+    }
+
+    @Test
+    fun theGearReviewAimsForAPieceThatCanBeHad() = withScreens {
+        val bot = bot()
+        val slot = "gear:${BotEquipmentPreferences.planningPurpose(bot).name}:${Equipment.WEAPON}"
+        var tick = 0L
+        fun aspiration(): Int {
+            `when`(server.world.currentTick).thenReturn(++tick)
+            BotEquipmentPreferences.progressionCandidates(bot)
+            return BotGearDemand.current(bot).single { it.key == slot }.aspiration
+        }
+        val best = aspiration()
+        BotItemSources.use(setOf(best))
+
+        assertNotEquals(best, aspiration())
+    }
+
+    @Test
+    fun gapsAreFilledWithPiecesThatCanBeHad() = withScreens {
+        val bot = bot()
+        val personality = mock(BotPersonality::class.java)
+        `when`(personality.intelligence).thenReturn(1.0)
+        `when`(bot.personality).thenReturn(personality)
+        val best = BotEquipmentPreferences.completionCandidates(bot)
+        assertTrue(best.isNotEmpty())
+        BotItemSources.use(best.toSet())
+
+        val next = BotEquipmentPreferences.completionCandidates(bot)
+
+        assertTrue(next.isNotEmpty())
+        assertTrue(next.none { it in best }, "$best $next")
     }
 }

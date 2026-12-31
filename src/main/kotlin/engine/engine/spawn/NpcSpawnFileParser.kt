@@ -80,6 +80,7 @@ internal class NpcSpawnFileParser : JsonFileParser<PersistentNpc>(PATH) {
                 tokenObjects.forEach { world.npcs.add(it) }
                 engine.bot.coordinator.EquipmentDropSources.installSpawns(tokenObjects)
                 api.bot.action.BotRoadDanger.installSpawns(tokenObjects)
+                api.bot.action.BotItemSources.installNpcSpawns(tokenObjects)
             }
             logger.debug("Loaded ${tokenObjects.size} global NPC spawns!")
         }
