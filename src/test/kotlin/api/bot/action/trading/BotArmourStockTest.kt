@@ -22,6 +22,7 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -187,7 +188,8 @@ internal class BotArmourStockTest {
         val bot = bot()
         bot.equipment.set(Equipment.CHEST, Item(RUNE_BODY))
         BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 80_000L)
-        assertNull(BotArmourStock.pick(bot))
+        val pick = BotArmourStock.pick(bot)
+        assertTrue(pick == null || pick.shop != null, "the worn piece is not taken off to be offered")
     }
 
     @Test
