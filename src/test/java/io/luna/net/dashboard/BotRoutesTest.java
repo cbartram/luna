@@ -407,7 +407,7 @@ final class BotRoutesTest {
 
         Stream expired = new Stream("/api/stream", "Cookie", dashboard.signIn());
         expired.read();
-        dashboard.now = dashboard.now.plus(MemorySessions.LIFETIME);
+        dashboard.now = dashboard.now.plus(DashboardFixture.SESSION_LIFETIME);
         expired.pass(BotRoutes.HEARTBEAT_SECONDS);
         assertEquals(List.of(), expired.read());
         assertTrue(expired.ended);

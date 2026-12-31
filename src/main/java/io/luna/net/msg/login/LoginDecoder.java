@@ -253,6 +253,7 @@ public final class LoginDecoder extends ProgressiveMessageDecoder<LoginDecoder.D
                 ByteMessage msg = ByteMessage.wrap(rsaBuffer);
                 String username = msg.getString().toLowerCase(Locale.ROOT).trim();
                 String password = PlayerCredentials.normalizePassword(msg.getString());
+                LoginSecret secret = LoginSecret.decode(rsaBuffer);
 
                 authenticating = true;
                 resumeAutoRead = ctx.channel().config().isAutoRead();
@@ -262,7 +263,7 @@ public final class LoginDecoder extends ProgressiveMessageDecoder<LoginDecoder.D
 
                 return new LoginRequestMessage(username,
                         password, encryptor, decryptor, ctx.channel().pipeline(), memoryVersion == 1, reconnecting,
-                        clientWidgets);
+                        clientWidgets, secret);
             } finally {
                 rsaBuffer.release();
             }

@@ -138,6 +138,11 @@ public final class GameSettings {
     private final PasswordStrength passwordStrength;
 
     /**
+     * How many days a login that is saved on a player's computer lasts without being used. 0 turns saving off.
+     */
+    private final int savedLoginDays;
+
+    /**
      * How frequent the auto-save script should run. <= 0 means it will not run.
      */
     private final int autosaveMinutes;
@@ -268,6 +273,14 @@ public final class GameSettings {
     }
 
     /**
+     * Returns how many days a login that is saved on a player's computer lasts without being used. <= 0 means that logins
+     * cannot be saved.
+     */
+    public int savedLoginDays() {
+        return savedLoginDays;
+    }
+
+    /**
      * Returns how frequent the auto-save script should run. <= 0 means it will not run.
      */
     public int autosaveMinutes() {
@@ -293,6 +306,7 @@ public final class GameSettings {
         this.uniqueDrops = null;
         this.serializer = serializer;
         this.passwordStrength = passwordStrength;
+        this.savedLoginDays = 0;
         this.autosaveMinutes = autosaveMinutes;
     }
 }

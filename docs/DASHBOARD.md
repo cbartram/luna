@@ -447,7 +447,10 @@ node --test "src/test/js/*.test.js"
 ## Signing in
 
 * A browser sends `{"username": "<name>", "password": "<password>"}` or `{"token": "<token>"}` to `POST /api/login` and
-  gets a session cookie that lasts 12 hours. `POST /api/logout` ends the session, and so does a server restart.
+  gets a session cookie. The session lasts until the dashboard was not opened for `dashboard.session_days`, 90 by default.
+  `POST /api/logout` ends it.
+* Sessions survive a server restart. `data/net/dashboard_sessions.json` holds the SHA-256 of their ids, so a copy of the
+  file signs nobody in. Delete the file while the server is stopped to sign everybody out.
 * A script can send `Authorization: Bearer <token>` with every request instead.
 * After five failures an address has to wait, first one second and then twice as long each time, up to a minute. Until
   then it gets status 429 with a `Retry-After` header. So does an account, from whatever address somebody tries it.
@@ -465,7 +468,9 @@ bot's. Everybody else gets the same answer, `Invalid credentials.`, and the serv
   a developer** and can sign in, as can one of the `developer_usernames` after playing once. On a world that others can
   join in beta mode, keep them from reaching the dashboard.
 * Rights that change in the game count once the account is saved, which happens when it logs out and every
-  `game.autosave_minutes`. Somebody who loses them or is banned stays signed in until their session ends.
+  `game.autosave_minutes`. The server reads the saves of everybody who is signed in at startup and every five minutes, and
+  ends the sessions of accounts that lost their rights, were banned or changed their password. Changing the token, or
+  turning it off, ends the sessions that were started with it.
 * With `game.password_strength` set to `NONE` the game accepts any password, so no account can sign in.
 
 ## Routes

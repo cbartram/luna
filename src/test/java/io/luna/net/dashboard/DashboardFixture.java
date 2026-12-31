@@ -18,6 +18,7 @@ import io.luna.game.model.mob.PlayerRights;
 import io.luna.game.model.mob.bot.BotRepository;
 import io.luna.game.persistence.PersistenceService;
 import io.luna.game.persistence.PlayerData;
+import io.luna.game.persistence.TokenStore;
 import io.luna.game.task.Task;
 import io.luna.game.task.TaskManager;
 import io.luna.util.GsonUtils;
@@ -50,6 +51,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
@@ -68,6 +70,11 @@ import static org.mockito.Mockito.when;
  * @author cbartram
  */
 final class DashboardFixture {
+
+    /**
+     * How long an unused session lasts by default.
+     */
+    static final Duration SESSION_LIFETIME = new DashboardSettings().sessionLifetime();
 
     static final String TOKEN = "0123456789abcdef0123456789abcdef";
 
@@ -157,6 +164,11 @@ final class DashboardFixture {
     }
 
     volatile Instant now = Instant.parse("2026-12-18T12:00:00Z");
+
+    /**
+     * Where the sessions of this fixture are saved.
+     */
+    final Path sessionFile = Path.of(System.getProperty("java.io.tmpdir"), "luna-sessions-" + UUID.randomUUID() + ".json");
 
     final Clock clock = new Clock() {
         @Override
@@ -260,6 +272,13 @@ final class DashboardFixture {
         this("{\"enabled\": true, \"token\": \"" + TOKEN + "\"}", PasswordStrength.LOW, history);
     }
 
+    /**
+     * Reads the saved sessions as a server that just started does.
+     */
+    SavedSessions savedSessions() {
+        return new SavedSessions(new TokenStore(sessionFile, clock, SESSION_LIFETIME, SavedSessions.PER_OWNER));
+    }
+
     @SuppressWarnings("unchecked")
     private DashboardFixture(String settings, PasswordStrength passwordStrength, Path history) {
         accounts = new AdminAccounts(username -> {
@@ -269,7 +288,8 @@ final class DashboardFixture {
             }
             return saves.get(username);
         }, botNames::contains, passwordStrength);
-        auth = new DashboardAuth(settings(settings), accounts, new MemorySessions(clock), new Ticker() {
+        sessionFile.toFile().deleteOnExit();
+        auth = new DashboardAuth(settings(settings), accounts, savedSessions(), new Ticker() {
             @Override
             public long read() {
                 return Duration.between(Instant.EPOCH, now).toNanos();

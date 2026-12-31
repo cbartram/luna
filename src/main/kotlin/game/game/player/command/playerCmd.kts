@@ -22,6 +22,20 @@ cmd("changepass") {
 }
 
 /**
+ * A command that ends every login the player saved with "Stay logged in", on all of their computers.
+ */
+cmd("forgetlogins") {
+    val player = plr
+    world.loginService.forgetSavedLogins(player.username).whenCompleteAsync({ count, error ->
+        when {
+            error != null -> player.sendMessage("Your saved logins could not be removed. Please try again.")
+            count == 0 -> player.sendMessage("You have no saved logins.")
+            else -> player.sendMessage("Every computer will ask for your password again.")
+        }
+    }, ctx.game.gameExecutor)
+}
+
+/**
  * The most characters on one line of the `::commands` list.
  */
 val COMMANDS_LINE_LENGTH = 45

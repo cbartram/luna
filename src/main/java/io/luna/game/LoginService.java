@@ -2,6 +2,7 @@ package io.luna.game;
 
 import com.google.common.base.Stopwatch;
 import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 import game.content.bankPin.BankPin;
 import game.content.bankPin.BankPinKt;
 import game.content.bankPin.PinState;
@@ -136,6 +137,11 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
         private volatile ReconnectTarget reconnectTarget;
 
         /**
+         * Whether the client can log in with its secret from now on.
+         */
+        private volatile boolean loginSaved;
+
+        /**
          * Creates a new {@link LoginRequest}.
          *
          * @param player The player.
@@ -170,6 +176,11 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
     private final Function<String, String> passwordHasher;
 
     /**
+     * The logins that players saved on their computers, opened by the first login that needs them.
+     */
+    private final Supplier<SavedLogins> savedLogins;
+
+    /**
      * Creates a new {@link LoginService}.
      *
      * @param world The world.
@@ -177,6 +188,7 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
     public LoginService(World world) {
         super(world);
         passwordHasher = LoginService::hashPassword;
+        savedLogins = Suppliers.memoize(() -> SavedLogins.open(Luna.settings().game().savedLoginDays()));
     }
 
     /**
@@ -185,10 +197,13 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
      * @param world The world.
      * @param workers The workers owned by this service.
      * @param passwordHasher The function used to prepare new passwords.
+     * @param savedLogins The logins that players saved on their computers.
      */
-    LoginService(World world, ExecutorService workers, Function<String, String> passwordHasher) {
+    LoginService(World world, ExecutorService workers, Function<String, String> passwordHasher,
+                 SavedLogins savedLogins) {
         super(world, workers);
         this.passwordHasher = passwordHasher;
+        this.savedLogins = () -> savedLogins;
     }
 
     @Override
@@ -278,7 +293,7 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
         }
 
         // If final response succeeds, register player and set ACTIVE.
-        if (client.sendFinalLoginResponse(player, request.loadedData, request.message)) {
+        if (client.sendFinalLoginResponse(player, request.loadedData, request.message, request.loginSaved)) {
             player.setHashedPassword(request.passwordHash);
             world.getPlayers().add(player);
             player.setState(EntityState.ACTIVE);
@@ -304,6 +319,20 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
     public boolean hasPendingPasswordChange(String username) {
         synchronized (pendingPasswordChanges) {
             return pendingPasswordChanges.contains(username);
+        }
+    }
+
+    /**
+     * Ends every login of an account that is saved on a computer, so that each asks for the password again.
+     *
+     * @param username The canonical account name.
+     * @return How many saved logins there were.
+     */
+    public CompletableFuture<Integer> forgetSavedLogins(String username) {
+        try {
+            return CompletableFuture.supplyAsync(() -> savedLogins.get().forget(username), workers);
+        } catch (RejectedExecutionException unavailable) {
+            return CompletableFuture.failedFuture(unavailable);
         }
     }
 
@@ -475,9 +504,14 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
         }
         String password = request.message.getPassword();
         byte[] runtimePassword = target.runtimePassword();
-        boolean verified = runtimePassword != null
-                ? MessageDigest.isEqual(runtimePassword, password.getBytes(StandardCharsets.UTF_8))
-                : target.passwordHash() != null && BCrypt.checkpw(password, target.passwordHash());
+        boolean verified;
+        if (request.message.isSavedLogin()) {
+            verified = savedLogins.get().admits(username, target.passwordHash(), request.message.getSecret().value());
+        } else if (runtimePassword != null) {
+            verified = MessageDigest.isEqual(runtimePassword, password.getBytes(StandardCharsets.UTF_8));
+        } else {
+            verified = target.passwordHash() != null && BCrypt.checkpw(password, target.passwordHash());
+        }
         if (!verified) {
             loginAttempts.recordFailure(source, username);
             client.sendLoginResponse(request.player, LoginResponse.INVALID_CREDENTIALS);
@@ -488,12 +522,22 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
     }
 
     /**
+     * Determines the response to a login whose saved secret takes the place of the password. It never creates an account.
+     */
+    private LoginResponse savedLoginResponse(String username, PlayerData data, byte[] secret) {
+        if (data == null || !savedLogins.get().admits(username, data.password, secret)) {
+            return LoginResponse.INVALID_CREDENTIALS;
+        }
+        return data.isBanned() ? LoginResponse.ACCOUNT_BANNED : LoginResponse.NORMAL;
+    }
+
+    /**
      * Builds a worker task that loads persistence data and determines the login response.
      * <p>
      * The worker:
      * <ol>
      *   <li>loads {@link PlayerData} using the configured serializer</li>
-     *   <li>computes a {@link LoginResponse} using password verification</li>
+     *   <li>computes a {@link LoginResponse} by verifying the password or the saved login</li>
      *   <li>either stores {@link LoginRequest#loadedData} and returns {@code true}, or sends a login response and
      *   returns {@code false}</li>
      * </ol>
@@ -515,7 +559,10 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
                 }
 
                 var loadedData = world.getPersistenceService().loadSavedPlayer(username);
-                var response = client.getLoginResponse(loadedData, player.getPassword());
+                var secret = request.message.getSecret();
+                boolean savedLogin = request.message.isSavedLogin();
+                var response = savedLogin ? savedLoginResponse(username, loadedData, secret.value()) :
+                        client.getLoginResponse(loadedData, player.getPassword());
 
                 if (response == LoginResponse.NORMAL) {
                     if (loadedData == null) {
@@ -529,6 +576,10 @@ public final class LoginService extends AuthenticationService<LoginRequest> {
                     request.loadedData = loadedData;
                     request.passwordHash = loadedData == null ? passwordHasher.apply(request.message.getPassword()) :
                             loadedData.password;
+                    // A world that takes any password has not checked whose account this is.
+                    request.loginSaved = savedLogin || secret != null &&
+                            Luna.settings().game().passwordStrength() != PasswordStrength.NONE &&
+                            savedLogins.get().save(username, request.passwordHash, secret.value());
                     logger.debug("Finished loading {}'s data (took {}ms).", username, box(timer.elapsed().toMillis()));
                     return true;
                 } else {

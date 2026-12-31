@@ -507,7 +507,7 @@ final class LoginPasswordTest {
     }
 
     private LoginService service(Function<String, String> hasher) {
-        return new LoginService(world, workers, hasher);
+        return new LoginService(world, workers, hasher, SavedLogins.open(0));
     }
 
     private CompletableFuture<Boolean> change(String password) {
@@ -521,7 +521,7 @@ final class LoginPasswordTest {
         LoginClient client = mock(LoginClient.class);
         when(client.getIpAddress()).thenReturn("198.51.100.1");
         when(client.getLoginResponse(nullable(PlayerData.class), eq("initial"))).thenReturn(LoginResponse.NORMAL);
-        when(client.sendFinalLoginResponse(any(), nullable(PlayerData.class), any())).thenReturn(true);
+        when(client.sendFinalLoginResponse(any(), nullable(PlayerData.class), any(), anyBoolean())).thenReturn(true);
         return client;
     }
 

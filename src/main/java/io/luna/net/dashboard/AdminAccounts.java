@@ -4,6 +4,7 @@ import io.luna.game.GameSettings.PasswordStrength;
 import io.luna.game.model.mob.PlayerCredentials;
 import io.luna.game.model.mob.PlayerRights;
 import io.luna.game.persistence.PlayerData;
+import io.luna.game.persistence.TokenStore;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.Locale;
@@ -74,18 +75,36 @@ public final class AdminAccounts {
      *
      * @param name A name from {@link #canonicalName}.
      * @param password The password as somebody typed it.
-     * @return Whether they are those of an account that may sign in.
+     * @return The fingerprint of the password's hash if they are those of an account that may sign in, or empty.
      */
-    boolean admits(String name, String password) {
+    Optional<String> admit(String name, String password) {
         if (!enabled) {
-            return false;
+            return Optional.empty();
         }
         PlayerData save = bots.test(name) ? null : saves.apply(name);
         boolean hasPassword = save != null && save.password != null && HASH.matcher(save.password).matches();
         // Every name costs a hash, so that the time it takes does not tell which accounts exist.
         boolean correct = BCrypt.checkpw(PlayerCredentials.normalizePassword(password),
                 hasPassword ? save.password : unknownHash);
-        return correct && hasPassword && isAdmin(save.rights) && !save.isBanned() && !Boolean.TRUE.equals(save.isBot);
+        return correct && hasPassword && maySignIn(save) ? Optional.of(TokenStore.fingerprint(save.password))
+                : Optional.empty();
+    }
+
+    /**
+     * Checks somebody who signed in before. It reads the save, so it must not run on the game thread or an event loop.
+     *
+     * @param name The account's canonical name.
+     * @param credential What {@link #admit} returned.
+     * @return Whether the account may still sign in and has the same password.
+     */
+    boolean stillAdmits(String name, String credential) {
+        PlayerData save = !enabled || bots.test(name) ? null : saves.apply(name);
+        return save != null && save.password != null && maySignIn(save) &&
+                TokenStore.fingerprint(save.password).equals(credential);
+    }
+
+    private static boolean maySignIn(PlayerData save) {
+        return isAdmin(save.rights) && !save.isBanned() && !Boolean.TRUE.equals(save.isBot);
     }
 
     private static boolean isAdmin(PlayerRights rights) {

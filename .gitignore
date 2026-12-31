@@ -115,3 +115,5 @@ __pycache__/
 /data/game/bots/clans.json
 
 /data/net/ip-address-migration.lock
+/data/net/saved_logins.json*
+/data/net/dashboard_sessions.json*

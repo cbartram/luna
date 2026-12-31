@@ -69,8 +69,7 @@ public class LoginClient extends Client<LoginRequestMessage> {
         String username = PlayerCredentials.canonicalUsername(msg.getUsername()).orElse(null);
         String password = msg.getPassword();
 
-        if (username == null ||
-                password.isEmpty() || password.length() > 20) {
+        if (username == null || password.length() > 20 || password.isEmpty() && !msg.isSavedLogin()) {
             // Username/password format invalid, drop connection. Or we're already loading player data.
             channel.close();
         } else {
@@ -118,9 +117,11 @@ public class LoginClient extends Client<LoginRequestMessage> {
      * @param player The player.
      * @param data The data to sync with the player.
      * @param message The login request message.
+     * @param loginSaved Whether the message's secret logs in without the password from now on.
      * @return {@code true} if login was accepted and its event-loop transition was queued.
      */
-    public boolean sendFinalLoginResponse(Player player, PlayerData data, LoginRequestMessage message) {
+    public boolean sendFinalLoginResponse(Player player, PlayerData data, LoginRequestMessage message,
+                                          boolean loginSaved) {
         if (!channel.isActive()) {
             return false;
         } else if (world.isFull()) {
@@ -137,7 +138,7 @@ public class LoginClient extends Client<LoginRequestMessage> {
             gameClient.holdOutgoingMessages();
             try {
                 player.loadData(data);
-                var response = new LoginResponseMessage(LoginResponse.NORMAL, player.getRights(), false);
+                var response = new LoginResponseMessage(LoginResponse.NORMAL, player.getRights(), false, loginSaved);
                 channel.eventLoop().execute(() -> finishLoginTransition(gameClient, response, message, false));
             } catch (RejectedExecutionException e) {
                 gameClient.releasePendingMessages();

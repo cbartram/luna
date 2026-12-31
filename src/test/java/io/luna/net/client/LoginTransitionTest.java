@@ -22,6 +22,8 @@ import io.luna.net.msg.login.LoginEncoder;
 import io.luna.net.msg.login.LoginKey;
 import io.luna.net.msg.login.LoginRequestMessage;
 import io.luna.net.msg.login.LoginResponse;
+import io.luna.net.msg.login.LoginResponseMessage;
+import io.luna.net.msg.login.LoginSecret;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
@@ -51,6 +53,7 @@ import java.security.GeneralSecurityException;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPrivateCrtKey;
 import java.security.spec.RSAKeyGenParameterSpec;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -134,7 +137,7 @@ final class LoginTransitionTest {
                     byte[] handshake = socket.getInputStream().readNBytes(17);
                     assertEquals(17, handshake.length);
                     long serverHalf = ByteBuffer.wrap(handshake, 9, Long.BYTES).getLong();
-                    ByteBuf encodedLogin = loginPacket(serverHalf, "tester", "password");
+                    ByteBuf encodedLogin = loginPacket(serverHalf, "tester", "password", new byte[0]);
                     try {
                         socket.getOutputStream().write(ByteBufUtil.getBytes(encodedLogin));
                     } finally {
@@ -142,7 +145,7 @@ final class LoginTransitionTest {
                     }
                     LoginRequestMessage request = loginRequest.get(3, TimeUnit.SECONDS);
                     var login = (LoginClient) accepted.get().attr(Client.KEY).get();
-                    assertTrue(login.sendFinalLoginResponse(fixture.player, fixture.data, request));
+                    assertTrue(login.sendFinalLoginResponse(fixture.player, fixture.data, request, false));
                     assertSame(Thread.currentThread(), fixture.loadThread.get());
 
                     assertArrayEquals(new byte[]{2, 0, 0}, socket.getInputStream().readNBytes(3));
@@ -188,6 +191,73 @@ final class LoginTransitionTest {
                 fixture.clientWidgets = widgets;
 
                 assertEquals(widgets, fixture.authenticate(false).getClientWidgets());
+            }
+        }
+    }
+
+    @Test
+    void readsTheSecretOfASavedLoginBehindThePassword() throws Exception {
+        for (int use = 0; use <= 3; use++) {
+            try (Fixture fixture = new Fixture()) {
+                byte[] sent = new byte[33];
+                Arrays.fill(sent, (byte) 10);
+                sent[0] = (byte) use;
+                fixture.behindPassword = sent;
+
+                LoginRequestMessage request = fixture.authenticate(false, "tester", use == 2 ? "" : "password");
+
+                LoginSecret secret = request.getSecret();
+                assertEquals(use == 2, request.isSavedLogin());
+                if (use == 1 || use == 2) {
+                    assertArrayEquals(Arrays.copyOfRange(sent, 1, 33), secret.value());
+                } else {
+                    assertNull(secret);
+                }
+            }
+        }
+    }
+
+    @Test
+    void ignoresASecretThatIsCutOff() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            fixture.behindPassword = new byte[]{2, 1, 1};
+            LoginRequestMessage request = fixture.authenticate(false);
+            assertNull(request.getSecret());
+            assertFalse(request.isSavedLogin());
+        }
+    }
+
+    @Test
+    void onlyASavedLoginMayLeaveThePasswordOut() throws Exception {
+        for (boolean saved : new boolean[]{false, true}) {
+            try (Fixture fixture = new Fixture()) {
+                LoginService service = mock(LoginService.class);
+                when(fixture.world.getLoginService()).thenReturn(service);
+                fixture.behindPassword = new byte[33];
+                fixture.behindPassword[0] = (byte) (saved ? 2 : 1);
+                LoginRequestMessage request = fixture.authenticate(false, "tester", "");
+
+                try (MockedConstruction<Player> players = mockConstruction(Player.class)) {
+                    ((LoginClient) fixture.channel.attr(Client.KEY).get()).onMessageReceived(request);
+                    assertEquals(saved ? 1 : 0, players.constructed().size());
+                }
+                assertEquals(saved, fixture.channel.isOpen());
+            }
+        }
+    }
+
+    @Test
+    void tellsTheClientThatItsLoginIsSaved() {
+        for (int flags = 0; flags <= 3; flags++) {
+            var channel = new EmbeddedChannel(new LoginEncoder());
+            channel.writeOutbound(new LoginResponseMessage(LoginResponse.NORMAL, PlayerRights.PLAYER,
+                    (flags & 1) != 0, (flags & 2) != 0));
+            ByteBuf response = channel.readOutbound();
+            try {
+                assertEquals(flags, response.getByte(2));
+                assertEquals(3, response.readableBytes());
+            } finally {
+                response.release();
             }
         }
     }
@@ -456,13 +526,13 @@ final class LoginTransitionTest {
                 (int) (serverHalf >> 32), (int) serverHalf};
     }
 
-    private static ByteBuf loginPacket(long serverHalf, String username, String password) {
+    private static ByteBuf loginPacket(long serverHalf, String username, String password, byte[] behindPassword) {
         ByteBuf clear = Unpooled.buffer();
         byte[] encrypted;
         try {
             clear.writeByte(10).writeLong(CLIENT_HALF).writeLong(serverHalf).writeInt(0);
             clear.writeBytes((username + "\n" + password + "\n")
-                    .getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+                    .getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)).writeBytes(behindPassword);
             byte[] clearBytes = new byte[clear.readableBytes()];
             clear.readBytes(clearBytes);
             encrypted = new BigInteger(1, clearBytes).modPow(KEY.getPublicExponent(), KEY.getModulus()).toByteArray();
@@ -484,6 +554,7 @@ final class LoginTransitionTest {
      */
     private static final class Fixture implements AutoCloseable {
         private int clientWidgets;
+        private byte[] behindPassword = {};
         private final LunaContext context = mock(LunaContext.class);
         private final World world = mock(World.class);
         private final LogoutService logout = mock(LogoutService.class);
@@ -569,7 +640,7 @@ final class LoginTransitionTest {
             }
             serverCipher = new IsaacCipher(seed);
 
-            ByteBuf request = loginPacket(serverHalf, username, password);
+            ByteBuf request = loginPacket(serverHalf, username, password, behindPassword);
             // The first of the nine numbers behind the header.
             request.setInt(6, clientWidgets);
             if (reconnecting) {
@@ -595,7 +666,7 @@ final class LoginTransitionTest {
 
         private boolean finish(LoginRequestMessage request) {
             LoginClient login = (LoginClient) channel.attr(Client.KEY).get();
-            return login.sendFinalLoginResponse(player, data, request);
+            return login.sendFinalLoginResponse(player, data, request, false);
         }
 
         private void assertSuccess() {

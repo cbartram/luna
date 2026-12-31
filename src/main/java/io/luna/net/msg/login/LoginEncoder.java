@@ -18,7 +18,8 @@ import io.netty.handler.codec.MessageToByteEncoder;
 
         if (msg.getResponse() == LoginResponse.NORMAL) {
             out.writeByte(msg.getRights().getClientValue());
-            out.writeBoolean(msg.isSuspectedBot());
+            // Clients that cannot save logins take any value but 1 for a player who is not suspected.
+            out.writeByte((msg.isSuspectedBot() ? 1 : 0) | (msg.isLoginSaved() ? 2 : 0));
         }
     }
 }

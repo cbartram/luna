@@ -61,6 +61,7 @@ import org.apache.logging.log4j.Logger;
 import java.time.Duration;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -279,7 +280,8 @@ public final class LunaServer {
         }).join();
         AdminAccounts accounts = new AdminAccounts(world.getPersistenceService()::loadSavedPlayer,
                 world.getBots()::exists, Luna.settings().game().passwordStrength());
-        dashboard = DashboardServer.start(settings, accounts, snapshots, insights, monitor, context.getCache());
+        dashboard = DashboardServer.start(settings, accounts, snapshots, insights, monitor, context.getCache(),
+                Path.of("data", "net", "dashboard_sessions.json"));
         logger.info("Bot dashboard ready at {}:{} (TLS may terminate at a trusted proxy).",
                 settings.bindAddress(), box(settings.port()));
     }

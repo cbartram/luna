@@ -1,6 +1,7 @@
 package io.luna.net.dashboard;
 
 import com.google.common.base.Ticker;
+import io.luna.game.persistence.TokenStore;
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.cookie.Cookie;
@@ -60,15 +61,17 @@ final class DashboardAuth {
      * What became of a name and password.
      *
      * @param secondsLeft How many seconds their sender has to wait, or zero if they were checked.
-     * @param admitted Whether they are an admin's.
+     * @param credential The fingerprint of the account's password hash, or empty if they are not an admin's.
      */
-    private record AccountCheck(long secondsLeft, boolean admitted) {
+    private record AccountCheck(long secondsLeft, Optional<String> credential) {
     }
 
     /**
      * The token, or {@code null} if it signs nobody in.
      */
     private final byte[] token;
+
+    private final DashboardSettings settings;
 
     private final AdminAccounts accounts;
 
@@ -99,6 +102,7 @@ final class DashboardAuth {
      */
     DashboardAuth(DashboardSettings settings, AdminAccounts accounts, DashboardSessions sessions, Ticker ticker,
                   Executor accountWorker) {
+        this.settings = settings;
         token = settings.tokenLogin() ? settings.token().getBytes(StandardCharsets.UTF_8) : null;
         this.accounts = accounts;
         this.sessions = sessions;
@@ -155,7 +159,7 @@ final class DashboardAuth {
         if (enteredToken != null) {
             if (checkToken(exchange, enteredToken)) {
                 logger.info("{} signed in to the dashboard with the token.", exchange.address());
-                startSession(exchange, SignInMethod.TOKEN, null);
+                startSession(exchange, null, TokenStore.fingerprint(enteredToken));
             }
         } else if (username != null && password != null) {
             loginWithAccount(exchange, username, password);
@@ -189,12 +193,12 @@ final class DashboardAuth {
                 exchange.error(HttpResponseStatus.SERVICE_UNAVAILABLE, "The account could not be checked. Try again.");
             } else if (result.secondsLeft > 0) {
                 makeWait(exchange, result.secondsLeft);
-            } else if (!result.admitted) {
+            } else if (result.credential.isEmpty()) {
                 logger.warn("{} failed to sign in to the dashboard with an account.", address);
                 refuse(exchange, "Invalid credentials.");
             } else {
                 logger.info("{} signed in to the dashboard as {}.", address, name.orElseThrow());
-                startSession(exchange, SignInMethod.ACCOUNT, name.orElseThrow());
+                startSession(exchange, name.orElseThrow(), result.credential.get());
             }
         }, exchange.executor());
     }
@@ -205,27 +209,45 @@ final class DashboardAuth {
     private AccountCheck checkAccount(String address, Optional<String> name, String password) {
         long wait = Math.max(addresses.secondsLeft(address), name.map(usernames::secondsLeft).orElse(0L));
         if (wait > 0) {
-            return new AccountCheck(wait, false);
+            return new AccountCheck(wait, Optional.empty());
         }
-        boolean admitted = name.isPresent() && accounts.admits(name.get(), password);
-        if (admitted) {
+        Optional<String> credential = name.flatMap(it -> accounts.admit(it, password));
+        if (credential.isPresent()) {
             addresses.succeeded(address);
             usernames.succeeded(name.get());
         } else {
             addresses.failed(address);
             name.ifPresent(usernames::failed);
         }
-        return new AccountCheck(0, admitted);
+        return new AccountCheck(0, credential);
     }
 
     /**
      * Starts a session, gives the browser its cookie and answers with who is signed in.
      */
-    private void startSession(DashboardExchange exchange, SignInMethod method, String username) {
-        DashboardSession session = sessions.create(method, username);
-        setCookie(exchange, session.id(), MemorySessions.LIFETIME.toSeconds());
-        exchange.session(session);
+    private void startSession(DashboardExchange exchange, String username, String credential) {
+        exchange.session(sessions.create(username, credential));
         me(exchange);
+    }
+
+    /**
+     * Ends the sessions of accounts that lost their rights, were banned or changed their password, and those started with
+     * another token than the current one. It reads saves, so it must not run on the game thread or an event loop.
+     */
+    void recheckSessions() {
+        sessions.recheck(this::mayStay);
+    }
+
+    private boolean mayStay(String username, String credential) {
+        if (username == null) {
+            return token != null && TokenStore.fingerprint(settings.token()).equals(credential);
+        }
+        try {
+            return accounts.stillAdmits(username, credential);
+        } catch (RuntimeException e) {
+            logger.error("{}'s save could not be read, so their dashboard session stays as it is.", username, e);
+            return true;
+        }
     }
 
     /**
@@ -238,10 +260,14 @@ final class DashboardAuth {
     }
 
     /**
-     * Says who sent a signed in request.
+     * Says who sent a signed in request. Every page asks this first, so it also makes the browser keep the cookie of a
+     * session for as long as the session lasts.
      */
     void me(DashboardExchange exchange) {
         DashboardSession session = exchange.session();
+        if (session.id() != null) {
+            setCookie(exchange, session.id(), settings.sessionLifetime().toSeconds());
+        }
         exchange.json(HttpResponseStatus.OK, new Me(session.method(), session.username(), session.expires()));
     }
 

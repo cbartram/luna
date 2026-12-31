@@ -26,6 +26,11 @@ public final class LoginResponseMessage {
     private final boolean suspectedBot;
 
     /**
+     * If the secret that the client sent will log it in without the password.
+     */
+    private final boolean loginSaved;
+
+    /**
      * Creates a new {@link LoginResponseMessage}.
      *
      * @param response The login response.
@@ -33,9 +38,22 @@ public final class LoginResponseMessage {
      * @param suspectedBot If the server suspects the {@link Client} is a bot.
      */
     public LoginResponseMessage(LoginResponse response, PlayerRights rights, boolean suspectedBot) {
+        this(response, rights, suspectedBot, false);
+    }
+
+    /**
+     * Creates a new {@link LoginResponseMessage} for a client that can save logins.
+     *
+     * @param response The login response.
+     * @param rights The authority level.
+     * @param suspectedBot If the server suspects the {@link Client} is a bot.
+     * @param loginSaved If the secret that the client sent will log it in without the password.
+     */
+    public LoginResponseMessage(LoginResponse response, PlayerRights rights, boolean suspectedBot, boolean loginSaved) {
         this.response = response;
         this.rights = rights;
         this.suspectedBot = suspectedBot;
+        this.loginSaved = loginSaved;
     }
 
     /**
@@ -67,5 +85,12 @@ public final class LoginResponseMessage {
      */
     public boolean isSuspectedBot() {
         return suspectedBot;
+    }
+
+    /**
+     * @return {@code true} if the secret that the client sent will log it in without the password.
+     */
+    public boolean isLoginSaved() {
+        return loginSaved;
     }
 }

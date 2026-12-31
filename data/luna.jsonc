@@ -62,6 +62,9 @@
     "connection_limit": 2,
     // The password-strength policy used when validating new or changed passwords.
     "password_strength": "DEFAULT",
+    // How many days a player can log in without the password after ticking "Stay logged in" in the client. Every login
+    // starts the count again, and changing the password ends all of them. 0 always asks for the password.
+    "saved_login_days": 90,
     // How frequent the auto-save script should run. <= 0 means it will not run.
     "autosave_minutes": 60
   },
@@ -245,7 +248,10 @@
     "token": "",
     // Whether the token signs anybody in. Game accounts saved as administrator or developer can always sign in, except
     // while "password_strength" is NONE.
-    "token_login": true
+    "token_login": true,
+    // How many days a browser stays signed in without opening the dashboard, from 1 to 400. It also stays signed in when
+    // the server restarts.
+    "session_days": 90
   },
   // Database connection settings.
   "database": {

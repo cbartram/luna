@@ -1,5 +1,6 @@
 package io.luna.net.dashboard;
 
+import com.google.common.base.Ticker;
 import io.luna.Luna;
 import io.luna.game.GameSettings.PasswordStrength;
 import io.luna.game.model.mob.PlayerRights;
@@ -68,7 +69,7 @@ final class AccountSignInTest {
         assertEquals(answer.body(), me.body());
         assertEquals("account", me.json().get("signedInWith").getAsString());
         assertEquals("the_admin", me.json().get("username").getAsString());
-        assertEquals(dashboard.now.plus(MemorySessions.LIFETIME).toEpochMilli(), me.json().get("expires").getAsLong());
+        assertEquals(dashboard.now.plus(DashboardFixture.SESSION_LIFETIME).toEpochMilli(), me.json().get("expires").getAsLong());
         assertEquals(200, dashboard.connect().post("/api/logout", "", "Cookie", answer.cookie()).status());
         assertEquals(401, dashboard.connect().get("/api/me", "Cookie", answer.cookie()).status());
     }
@@ -132,6 +133,55 @@ final class AccountSignInTest {
     }
 
     @Test
+    void sessionEndsWithThePasswordTheRightsOrABan() {
+        dashboard.save("admin", PASSWORD, PlayerRights.DEVELOPER);
+        String cookie = signIn("admin", PASSWORD).cookie();
+        dashboard.auth.recheckSessions();
+        assertEquals(200, dashboard.connect().get("/api/me", "Cookie", cookie).status());
+
+        dashboard.save("admin", "another", PlayerRights.DEVELOPER);
+        dashboard.auth.recheckSessions();
+        assertEquals(401, dashboard.connect().get("/api/me", "Cookie", cookie).status());
+
+        cookie = signIn("admin", "another").cookie();
+        dashboard.save("admin", "another", PlayerRights.PLAYER);
+        dashboard.auth.recheckSessions();
+        assertEquals(401, dashboard.connect().get("/api/me", "Cookie", cookie).status());
+    }
+
+    @Test
+    void sessionStaysWhenTheSaveCannotBeRead() {
+        dashboard.save("admin", PASSWORD, PlayerRights.DEVELOPER);
+        String cookie = signIn("admin", PASSWORD).cookie();
+
+        dashboard.saveFailure = new IllegalStateException("The disk is gone.");
+        dashboard.auth.recheckSessions();
+
+        assertEquals(200, dashboard.connect().get("/api/me", "Cookie", cookie).status());
+    }
+
+    @Test
+    void oneSaveThatCannotBeReadDoesNotKeepOthersSignedIn() {
+        dashboard.save("admin", PASSWORD, PlayerRights.DEVELOPER);
+        dashboard.save("another", PASSWORD, PlayerRights.DEVELOPER);
+        String unreadable = signIn("admin", PASSWORD).cookie();
+        String demoted = signIn("another", PASSWORD).cookie();
+        var accounts = new AdminAccounts(username -> {
+            if (username.equals("admin")) {
+                throw new IllegalStateException("The save is damaged.");
+            }
+            return dashboard.save(username, PASSWORD, PlayerRights.PLAYER);
+        }, username -> false, PasswordStrength.LOW);
+        var sessions = dashboard.savedSessions();
+
+        new DashboardAuth(DashboardFixture.settings("{\"enabled\": true, \"token\": \"" + TOKEN + "\"}"), accounts,
+                sessions, Ticker.systemTicker(), Runnable::run).recheckSessions();
+
+        assertTrue(sessions.find(unreadable.substring(unreadable.indexOf('=') + 1)).isPresent());
+        assertTrue(sessions.find(demoted.substring(demoted.indexOf('=') + 1)).isEmpty());
+    }
+
+    @Test
     void worldWithoutPasswordsOnlyTakesTheToken() {
         var open = new DashboardFixture("{\"enabled\": true, \"token\": \"" + TOKEN + "\"}", PasswordStrength.NONE);
         open.save("admin", PASSWORD, PlayerRights.DEVELOPER);
@@ -142,7 +192,7 @@ final class AccountSignInTest {
         assertEquals(401, answer.status());
         assertNull(answer.headers().get("Set-Cookie"));
         assertTrue(open.savesRead.isEmpty());
-        assertFalse(open.accounts.admits("admin", PASSWORD));
+        assertTrue(open.accounts.admit("admin", PASSWORD).isEmpty());
         assertEquals(200, browser.post("/api/login", login(TOKEN)).status());
     }
 

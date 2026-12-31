@@ -1,6 +1,7 @@
 package io.luna.net.dashboard;
 
 import api.bot.webwalk.model.EdgeType;
+import com.google.common.base.Ticker;
 import engine.bot.dashboard.BankEntryKind;
 import engine.bot.dashboard.BotNewsKind;
 import engine.bot.dashboard.DashboardMapBand;
@@ -12,6 +13,7 @@ import io.luna.game.model.mob.bot.memory.BotOutlookMemory;
 import io.luna.game.model.mob.bot.memory.BotPeopleMemory;
 import io.luna.game.model.mob.bot.memory.BotPlacesMemory;
 import io.luna.game.model.mob.bot.memory.BotSelfMemory;
+import io.luna.game.persistence.TokenStore;
 import io.luna.net.dashboard.DashboardFixture.Answer;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.http.HttpMethod;
@@ -19,7 +21,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -66,7 +70,7 @@ final class DashboardHttpTest {
         Answer me = browser.get("/api/me", "Cookie", login.cookie());
         assertEquals(200, me.status());
         assertEquals("token", me.json().get("signedInWith").getAsString());
-        assertEquals(dashboard.now.plus(MemorySessions.LIFETIME).toEpochMilli(), me.json().get("expires").getAsLong());
+        assertEquals(dashboard.now.plus(DashboardFixture.SESSION_LIFETIME).toEpochMilli(), me.json().get("expires").getAsLong());
 
         Answer logout = browser.post("/api/logout", "", "Cookie", login.cookie());
         assertEquals(200, logout.status());
@@ -81,7 +85,7 @@ final class DashboardHttpTest {
         assertTrue(plain.contains("HTTPOnly"), plain);
         assertTrue(plain.contains("SameSite=Strict"), plain);
         assertTrue(plain.contains("Path=/"), plain);
-        assertTrue(plain.contains("Max-Age=43200"), plain);
+        assertTrue(plain.contains("Max-Age=" + DashboardFixture.SESSION_LIFETIME.toSeconds() + ";"), plain);
         assertFalse(plain.contains("Secure"), plain);
 
         for (String[] https : new String[][]{{"X-Forwarded-Proto", "https"}, {"Origin", "https://luna.example"}}) {
@@ -102,12 +106,50 @@ final class DashboardHttpTest {
     }
 
     @Test
-    void sessionExpires() {
+    void sessionLastsAsLongAsItIsUsed() {
         String cookie = dashboard.signIn();
-        dashboard.now = dashboard.now.plus(MemorySessions.LIFETIME).minusSeconds(1);
+        for (int visit = 0; visit < 3; visit++) {
+            dashboard.now = dashboard.now.plus(DashboardFixture.SESSION_LIFETIME).minusSeconds(1);
+            Answer me = dashboard.connect().get("/api/me", "Cookie", cookie);
+            assertEquals(200, me.status());
+            assertEquals(dashboard.now.plus(DashboardFixture.SESSION_LIFETIME).toEpochMilli(),
+                    me.json().get("expires").getAsLong());
+            assertTrue(me.headers().get("Set-Cookie")
+                    .contains("Max-Age=" + DashboardFixture.SESSION_LIFETIME.toSeconds() + ";"));
+        }
+    }
+
+    @Test
+    void sessionSurvivesARestart() throws IOException {
+        String cookie = dashboard.signIn();
+        String id = cookie.substring(cookie.indexOf('=') + 1);
+
+        assertTrue(dashboard.savedSessions().find(id).isPresent());
+        assertFalse(Files.readString(dashboard.sessionFile).contains(id));
+
+        dashboard.connect().post("/api/logout", "", "Cookie", cookie);
+        assertTrue(dashboard.savedSessions().find(id).isEmpty());
+    }
+
+    @Test
+    void sessionOfAnotherTokenEnds() {
+        String cookie = dashboard.signIn();
+        dashboard.auth.recheckSessions();
         assertEquals(200, dashboard.connect().get("/api/me", "Cookie", cookie).status());
 
-        dashboard.now = dashboard.now.plusSeconds(1);
+        String id = dashboard.savedSessions().create(null, TokenStore.fingerprint("the token before this one")).id();
+        var restarted = new DashboardAuth(DashboardFixture.settings("{\"enabled\": true, \"token\": \"" + TOKEN + "\"}"),
+                dashboard.accounts, dashboard.savedSessions(), Ticker.systemTicker(), Runnable::run);
+        restarted.recheckSessions();
+
+        assertTrue(dashboard.savedSessions().find(id).isEmpty());
+        assertTrue(dashboard.savedSessions().find(cookie.substring(cookie.indexOf('=') + 1)).isPresent());
+    }
+
+    @Test
+    void sessionExpires() {
+        String cookie = dashboard.signIn();
+        dashboard.now = dashboard.now.plus(DashboardFixture.SESSION_LIFETIME);
 
         assertEquals(401, dashboard.connect().get("/api/me", "Cookie", cookie).status());
     }
@@ -318,7 +360,7 @@ final class DashboardHttpTest {
 
     @Test
     void sessionIdStaysOutOfLogs() {
-        DashboardSession session = new MemorySessions(dashboard.clock).create(SignInMethod.TOKEN, null);
+        DashboardSession session = dashboard.savedSessions().create(null, "credential");
         assertFalse(session.toString().contains(session.id()));
     }
 }

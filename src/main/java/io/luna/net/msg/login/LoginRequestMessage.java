@@ -40,6 +40,11 @@ public final class LoginRequestMessage {
      */
     private final int clientWidgets;
 
+    /**
+     * The secret of a login that is or gets saved on the player's computer, or {@code null}.
+     */
+    private final LoginSecret secret;
+
     private final boolean lowMemory;
     private final boolean reconnecting;
 
@@ -78,7 +83,17 @@ public final class LoginRequestMessage {
      */
     public LoginRequestMessage(String username, String password, IsaacCipher encryptor, IsaacCipher decryptor,
                                ChannelPipeline pipeline, boolean lowMemory, boolean reconnecting, int clientWidgets) {
+        this(username, password, encryptor, decryptor, pipeline, lowMemory, reconnecting, clientWidgets, null);
+    }
+
+    /**
+     * Creates a login request of a client that can save logins.
+     */
+    public LoginRequestMessage(String username, String password, IsaacCipher encryptor, IsaacCipher decryptor,
+                               ChannelPipeline pipeline, boolean lowMemory, boolean reconnecting, int clientWidgets,
+                               LoginSecret secret) {
         this.clientWidgets = clientWidgets;
+        this.secret = secret;
         this.username = username;
         this.password = password;
         this.encryptor = encryptor;
@@ -93,6 +108,21 @@ public final class LoginRequestMessage {
      */
     public int getClientWidgets() {
         return clientWidgets;
+    }
+
+    /**
+     * @return The secret of a login that is or gets saved on the player's computer, or {@code null} if the client sent
+     * none.
+     */
+    public LoginSecret getSecret() {
+        return secret;
+    }
+
+    /**
+     * @return Whether a saved login takes the place of the password.
+     */
+    public boolean isSavedLogin() {
+        return secret != null && secret.logsIn();
     }
 
     public boolean isLowMemory() {

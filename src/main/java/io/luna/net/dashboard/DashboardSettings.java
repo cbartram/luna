@@ -4,6 +4,8 @@ import io.luna.game.GameSettings.PasswordStrength;
 import io.luna.net.websocket.WebSocketSettings;
 import io.netty.util.NetUtil;
 
+import java.time.Duration;
+
 /**
  * Configures the optional bot dashboard, a small web server for watching bots.
  * <p>
@@ -19,6 +21,11 @@ public final class DashboardSettings {
      * The shortest token that is accepted.
      */
     static final int MINIMUM_TOKEN_LENGTH = 32;
+
+    /**
+     * The longest that browsers keep a cookie.
+     */
+    static final int MAXIMUM_SESSION_DAYS = 400;
 
     /**
      * Whether to bind the dashboard's listener.
@@ -46,6 +53,11 @@ public final class DashboardSettings {
     private boolean tokenLogin = true;
 
     /**
+     * How many days a browser stays signed in without opening the dashboard.
+     */
+    private int sessionDays = 90;
+
+    /**
      * Creates disabled defaults for an absent configuration section or JSON fields not explicitly set.
      */
     public DashboardSettings() {
@@ -68,6 +80,9 @@ public final class DashboardSettings {
         }
         if (port < 1 || port > 65535) {
             throw new IllegalArgumentException("dashboard.port must be from 1 to 65535.");
+        }
+        if (sessionDays < 1 || sessionDays > MAXIMUM_SESSION_DAYS) {
+            throw new IllegalArgumentException("dashboard.session_days must be from 1 to " + MAXIMUM_SESSION_DAYS + ".");
         }
         if (port == gamePort) {
             throw new IllegalArgumentException("dashboard.port and game.port are both " + port
@@ -125,5 +140,12 @@ public final class DashboardSettings {
      */
     boolean tokenLogin() {
         return tokenLogin;
+    }
+
+    /**
+     * @return How long a browser stays signed in without opening the dashboard.
+     */
+    Duration sessionLifetime() {
+        return Duration.ofDays(sessionDays);
     }
 }

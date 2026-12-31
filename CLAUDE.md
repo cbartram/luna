@@ -119,7 +119,7 @@ JUnit 5, Mockito and kotlinx coroutines test, in `src/test/java` and `src/test/k
 * If a CI run fails with `NoSuchMethodError` or `NoClassDefFoundError` for code that exists, suspect the restored classes: `gh workflow run ci.yml --repo cbartram/luna -f clean=true` compiles everything again and becomes the base of the next runs.
 * `cache.yml` is about the game cache only. A tag `cache-<revision>-<version>` builds, tests and publishes it and deploys nothing. The order for a new cache is tag, then `luna-client`, then luna `master`.
 
-More docs: `docs/DEVELOPMENT.md`, `docs/GETTING_STARTED.md`, `docker/README.md`, and the upstream wiki
+More docs: `docs/DEVELOPMENT.md`, `docs/GETTING_STARTED.md`, `docs/SAVED_LOGINS.md`, `docker/README.md`, and the upstream wiki
 (https://github.com/luna-rs/luna/wiki) for plugins, events and bots in depth.
 
 ## Instructions
