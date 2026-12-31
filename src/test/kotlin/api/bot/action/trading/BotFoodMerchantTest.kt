@@ -2,7 +2,10 @@ package api.bot.action.trading
 
 import api.bot.action.trading.BotMerchantSpecialty.*
 import api.bot.script.InventoryProductionFixtures
+import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.WantedItemDefinition
+import io.luna.game.model.item.Item
+import io.luna.game.model.mob.bot.Bot
 import io.luna.util.parser.impl.WantedItemDefinitionFileParser
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -10,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.`when`
+import kotlin.random.Random
 
 /**
  * Checks which accounts trade cooked food and what they take.
@@ -66,12 +70,31 @@ class BotFoodMerchantTest {
         assertEquals(listOf(GENERAL, SKILLING, RAW_FISH), BotMerchantSpecialty.entries.filter { it.accepts(377) })
     }
 
+    private fun merchant(type: BotMerchantSpecialty): Bot = InventoryProductionFixtures.bot().also { bot ->
+        `when`(bot.username).thenReturn((0..9_999).map { "merchant$it" }
+            .first { BotMerchantSpecialty.forAccount(it) == type })
+    }
+
     @Test
-    fun foodAndHerbMerchantsOfferWhatTheyCollected() {
-        fun merchant(type: BotMerchantSpecialty) = InventoryProductionFixtures.bot().also { bot ->
-            `when`(bot.username).thenReturn((0..9_999).map { "merchant$it" }
-                .first { BotMerchantSpecialty.forAccount(it) == type })
+    fun collectedFishIsOfferedBeforeFightersGoodsThatSellMoreOften() {
+        val popular = (1 until ItemDefinition.SIZE).asSequence().filter { id ->
+            ItemDefinition.ALL.get(id).map { it.isTradeable && !it.isNoted }.orElse(false) &&
+                BotTradeSelection.supplyPriority(id) == BotTradeSelection.supplyPriority(379) && !FOOD.accepts(id)
+        }.take(12).toList()
+        assertEquals(12, popular.size)
+        fun batch(bot: Bot): List<Int> {
+            val stock = (popular + listOf(379, 373)).map {
+                BotTradeItem(Item(it, 200), 25, BotTradePurpose.MERCHANT_SELL, bot) }
+            return BotTradeSelection.merchantSales(stock, Random(1),
+                collects = { BotMerchantSpecialty.collects(bot, it) }) { if (it in popular) 1_000L else 0L }
+                .map { it.item.id }
         }
+        assertTrue(batch(merchant(FOOD)).containsAll(listOf(379, 373)))
+        assertTrue(batch(merchant(GENERAL)).none { it == 379 || it == 373 })
+    }
+
+    @Test
+    fun foodAndHerbMerchantsCollectTheirGoods() {
         assertTrue(BotMerchantSpecialty.collects(merchant(FOOD), 379))
         assertFalse(BotMerchantSpecialty.collects(merchant(FOOD), 207))
         assertTrue(BotMerchantSpecialty.collects(merchant(HERBS), 207))

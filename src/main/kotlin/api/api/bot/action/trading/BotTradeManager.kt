@@ -196,7 +196,7 @@ object BotTradeManager {
                         if (canSellAsStack(quote.item.itemDef)) quote
                         else BotTradeItem(Item(quote.item.id, 1), quote.price, quote.purpose, bot)
                     }, nativeTrade = nativeTrade, bulkSupplies = routineSale, collects = {
-                        BotMerchantSpecialty.forBot(bot) == BotMerchantSpecialty.HERBS && it in HerbloreStock
+                        BotMerchantSpecialty.collects(bot, it)
                     })
                 } else if (nativeTrade) candidates.filter {
                     hasNativeSaleStock(bot, it.item.id, it.item.amount) || routineSale && bulkSupply(it)
