@@ -8,6 +8,7 @@ import game.player.item.consume.food.Food
 import game.skill.magic.Magic
 import io.luna.game.model.Position
 import io.luna.game.model.def.CombatSpellDefinition
+import io.luna.game.model.def.VarpDefinition
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerRights
@@ -41,7 +42,12 @@ class BlightedItemsTest {
 
         @JvmStatic
         @BeforeAll
-        fun definitions() = InventoryProductionFixtures.initializeCombat()
+        fun definitions() {
+            InventoryProductionFixtures.initializeCombat()
+            if (VarpDefinition.ALL.get(BlightedItems.WORKS_HERE_VARP).isEmpty) {
+                VarpDefinition.ALL.storeDefinition(VarpDefinition(BlightedItems.WORKS_HERE_VARP, 0))
+            }
+        }
     }
 
     private fun player(level: Int, max: Int): Player = mock(Player::class.java, RETURNS_DEEP_STUBS).also {
@@ -107,7 +113,7 @@ class BlightedItemsTest {
             val varp = call.getArgument<Varp>(0)
             assertEquals(BlightedItems.WORKS_HERE_VARP, varp.id)
             known[varp.id] = varp.value
-            sent += varp.value
+            sent.add(varp.value)
         }.`when`(plr).sendVarp(any(Varp::class.java))
 
         val lumbridge = Position(3222, 3218)
