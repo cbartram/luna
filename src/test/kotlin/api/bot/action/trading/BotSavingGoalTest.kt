@@ -50,6 +50,7 @@ internal class BotSavingGoalTest {
         private const val RUNE_SCIMITAR = 1333
         private const val ADAMANT_SCIMITAR = 1331
         private const val DRAGON_DAGGER = 1215
+        private const val RUNE_2H = 1319
         private const val ANTI_DRAGON_SHIELD = 1540
 
         @JvmStatic
@@ -266,6 +267,15 @@ internal class BotSavingGoalTest {
         assertEquals(1, kept[ANTI_DRAGON_SHIELD])
         assertEquals(1, kept[PLATEBODY])
         assertNull(kept[ADAMANT_SCIMITAR])
+    }
+
+    @Test
+    fun aTwoHandedWeaponDoesNotCostTheOneHandedOne() = withScreens {
+        val bot = bot(level = 80)
+        InventoryProductionFixtures.bank(bot, Item(RUNE_2H), Item(ADAMANT_SCIMITAR))
+        val kept = BotItemSpare.keptGear(bot)
+        assertEquals(1, kept[RUNE_2H])
+        assertEquals(1, kept[ADAMANT_SCIMITAR])
     }
 
     @Test

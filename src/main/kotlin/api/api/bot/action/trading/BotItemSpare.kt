@@ -29,7 +29,7 @@ object BotItemSpare {
 
     /**
      * Unnoted item id to the copies that the bot keeps as gear. Worn copies count towards it. These are the best piece
-     * of each slot and combat style, the best weapon with a special attack, protective gear, ammunition and the
+     * of each slot and combat style, the best one handed weapon, the best weapon with a special attack, protective gear, ammunition and the
      * [BotSavingGoal] piece.
      */
     @JvmStatic
@@ -47,6 +47,9 @@ object BotItemSpare {
                     .thenByDescending { it.first.id })
                 kept[best.first.id] = 1
             }
+            // A two handed weapon leaves no room for a shield, so the best one handed weapon is kept as well.
+            suited.filter { it.first.index == Equipment.WEAPON && !twoHanded(it.first.id) }
+                .maxByOrNull { it.second }?.let { kept[it.first.id] = 1 }
             suited.filter { it.first.index == Equipment.WEAPON && PvmSpecial.usable(it.first.id) }
                 .maxByOrNull { it.second }?.let { kept[it.first.id] = 1 }
         }
@@ -68,6 +71,8 @@ object BotItemSpare {
         EquipmentDefinition.ALL.get(id).map { def ->
             def.requirements.all { bot.skill(it.id).staticLevel + LEVELS_AHEAD >= it.level }
         }.orElse(false)
+
+    private fun twoHanded(id: Int): Boolean = EquipmentDefinition.ALL.get(id).map { it.isTwoHanded }.orElse(false)
 
     private fun unnoted(id: Int): Int = ItemDefinition.ALL.get(id).map { it.unnotedId.orElse(id) }.orElse(id)
 }
