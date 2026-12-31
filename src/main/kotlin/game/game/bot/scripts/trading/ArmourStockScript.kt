@@ -31,8 +31,10 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
         val shop = pick.shop ?: return true
         withTimeoutOrNull(8.minutes) {
             val coins = Currency.COINS.id
-            if (wallet() < pick.cost) {
-                val missing = pick.cost - wallet()
+            // The price can rise on the way, so the bot takes a little more than the last one that it saw.
+            val limit = pick.cost + pick.cost / PRICE_MARGIN
+            if (wallet() < limit) {
+                val missing = limit - wallet()
                 if (!BankFetch.fetch(bot, BankFetch.Route.OrHome, allowed = ::current) {
                         take(coins, missing)
                     }.fetched) return@withTimeoutOrNull
@@ -40,7 +42,8 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
             opened = handler.shop.travelToShop(shop, ::current) ?: return@withTimeoutOrNull
             // The stock and the price can have changed on the way.
             val cost = BotArmourStock.cost(shop, pick.stockId)
-            if (!current() || cost == null || cost > pick.cost || wallet() < cost ||
+            if (!current() || cost == null || cost > limit || pick.price * 100L < cost * (100L - BotArmourStock.LOSS) ||
+                wallet() < cost ||
                 !bot.inventory.hasSpaceFor(Item(pick.stockId, 1))) return@withTimeoutOrNull
             val before = bot.inventory.computeNonDynamicAmountForId(pick.stockId)
             val cash = wallet()
@@ -68,6 +71,9 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
     }
 
     companion object {
+
+        /** The part of the last price that the bot takes along on top of it, as one in this many. */
+        private const val PRICE_MARGIN = 20
 
         /** The visit that offers the piece of a pick. */
         fun visit(bot: Bot, pick: BotArmourStock.Pick): ExchangeVisitBotScript = ExchangeVisitBotScript(bot,
