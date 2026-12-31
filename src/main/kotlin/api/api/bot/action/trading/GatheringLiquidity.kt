@@ -39,6 +39,9 @@ internal object GatheringLiquidity {
      */
     private data class Supply(val room: Int, val price: Long, val hasConsumer: Boolean, val expires: Long)
 
+    /** What an order has to be worth to come before a shortage listing. */
+    private const val ORDER_FIRST_VALUE = 1_000L
+
     private var quotedWorld: World? = null
     private val quotes = HashMap<Int, Supply>()
 
@@ -92,6 +95,13 @@ internal object GatheringLiquidity {
 
     fun ordinaryOrShortage(bot: Bot, id: Int, ticks: Double, unitCost: Double = 0.0, marketOnly: Boolean = false,
                            personal: Boolean = false, allowShortage: Boolean = true): ProfitGatheringDemand.Quote? {
+        // A large buy offer that the bot can work for comes before a listing that only hopes for a buyer. A smaller one
+        // is what is left when there is no shortage.
+        if (marketOnly && !personal && NativeOutputDemand.orders(bot, id) != null) {
+            ProfitGatheringDemand.quote(bot, id, ticks, unitCost, marketOnly = true)
+                ?.takeIf { NativeOutputDemand.deskValue(bot, id, it.quantity.toLong()) >= ORDER_FIRST_VALUE }
+                ?.let { return it }
+        }
         if (allowShortage) shortage(bot, id, ticks, unitCost, personal)?.let { return it }
         if (personal) return null
         return ProfitGatheringDemand.quote(bot, id, ticks, unitCost, marketOnly = marketOnly)

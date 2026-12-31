@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.action.trading.BotExchangeOrders
 import api.bot.pause.BotPauses
 import api.bot.BotCoroutineContext
 import api.bot.GameCoroutineScope
@@ -258,6 +259,18 @@ abstract class BotScript(bot: Bot) : AbstractBotScript(bot) {
     open suspend fun completed() {}
 
     /**
+     * Called after [finish] when this script was stopped for good, so that [completed] does not follow. A gathering
+     * trip for a buy offer of the exchange still sells what it brought, unless the bot is leaving.
+     */
+    protected open fun abandoned() {
+        val goal = profitGathering ?: return
+        if (BotExchangeOrders.work(bot, goal.itemId) == null) return
+        val staying = bot.state == EntityState.ACTIVE && !bot.client.isPendingLogout && !BotAim.isLeaving(bot)
+        if (staying) goal.completed(bot)
+        else BotExchangeOrders.gaveUp(bot, goal.itemId, BotExchangeOrders.NOT_DONE)
+    }
+
+    /**
      * Handles the funded output of a normally completed profit-gathering trip.
      */
     protected open fun completedProfitGathering(goal: ProfitGatheringGoal) {
@@ -358,6 +371,7 @@ abstract class BotScript(bot: Bot) : AbstractBotScript(bot) {
                         releaseProfitGathering()
                         if (this@BotScript is InventoryBotScript) productionSaleQueued = finishPlannedProduction()
                     }
+                    if (!normalExit && !isPaused()) abandoned()
                     if (normalExit && !productionSaleQueued) {
                         val gathering = profitGathering
                         if (gathering != null) completedProfitGathering(gathering) else completed()

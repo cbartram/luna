@@ -200,6 +200,11 @@ public class BotBrain {
             }
             // Quests stay on the script stack, so the brain is not asked during one, and the minigame and boss outings
             // above come first. An errand is not begun within a stint, or shortly before the bot logs out.
+            // Somebody waits for what they offer to buy, so that comes before an errand of its own.
+            BotScript exchangeOrder = MerchantingCoordinator.exchangeOrder(bot);
+            if (exchangeOrder != null) {
+                return owner -> owner.getScriptStack().push(exchangeOrder);
+            }
             BotScript exchangeErrand = MerchantingCoordinator.exchangeErrand(bot);
             if (exchangeErrand != null) {
                 return owner -> owner.getScriptStack().push(exchangeErrand);

@@ -10,6 +10,7 @@ import api.bot.action.trading.BotFoodDemand
 import api.bot.action.trading.BotGearDemand
 import api.bot.action.trading.BotTradePurpose
 import api.bot.action.trading.BotTradeManager
+import api.bot.action.trading.BotExchangeBook
 import api.bot.action.trading.NativeOutputDemand
 import api.bot.script.*
 import api.predef.*
@@ -128,7 +129,8 @@ object BotProductionPlanner {
     /**
      * Reserves a finite native altar batch against a funded rune buyer before looking for pure essence.
      */
-    internal fun fundedRune(bot: Bot, level: Int, duration: Duration, rune: CraftableRune): CraftRuneBotScript? {
+    internal fun fundedRune(bot: Bot, level: Int, duration: Duration, rune: CraftableRune,
+                            buys: Boolean = true): CraftRuneBotScript? {
         val altar = rune.altar
         val viaAbyss = altar == Altar.DEATH
         val tools = RunecraftingScriptFactory.altarTools(rune)
@@ -146,7 +148,9 @@ object BotProductionPlanner {
             it.describe(bot)?.takeIf { native -> native.key == key }
         } ?: return null
         val yield = recipe.products.getValue(rune.id)
-        val purse = BotTradeManager.computeBudgetedCoinOffer(bot, BotTradePurpose.BUY)?.item?.amount?.toLong() ?: 0L
+        // Without buying, the batch is what the essence that the bot owns gives.
+        val purse = if (!buys) 0L
+            else BotTradeManager.computeBudgetedCoinOffer(bot, BotTradePurpose.BUY)?.item?.amount?.toLong() ?: 0L
         val available = owned(bot, PURE_ESSENCE).coerceAtMost(Int.MAX_VALUE.toLong())
         val currentSaleStock = BotTradeManager.saleableAmount(bot, rune.id)
         val guide = runeSupply(bot, PURE_ESSENCE)?.unitPrice ?: bot.world.economy.getPrice(PURE_ESSENCE).coerceAtLeast(1L)
@@ -154,9 +158,16 @@ object BotProductionPlanner {
             val ceiling = minOf(guide, buyer.unitPrice * yield - 1L, Int.MAX_VALUE.toLong())
             if (ceiling < 1L) continue
             val supplySlots = if (viaAbyss) 4L else tools.size.toLong()
-            val operations = minOf(bot.inventory.capacity() - supplySlots,
-                (buyer.quantity - currentSaleStock).coerceAtLeast(0).toLong() / yield,
+            fun batch(wanted: Int): Int = minOf(bot.inventory.capacity() - supplySlots,
+                (wanted - currentSaleStock).coerceAtLeast(0).toLong() / yield,
                 available + purse / ceiling).toInt()
+            var operations = batch(buyer.quantity)
+            // Offers of the exchange count where the coins for essence come back without them.
+            if (operations > 0 && !NativeOutputDemand.paysAtGuide(bot, rune.id,
+                    (operations - available).coerceAtLeast(0L) * ceiling, operations.toLong() * yield)) {
+                operations = batch(NativeOutputDemand.depth(bot, rune.id, now, desk = false)
+                    .lastOrNull { it.unitPrice >= buyer.unitPrice }?.quantity ?: 0)
+            }
             if (operations < 1) continue
             val output = operations.toLong() * yield
             val purchase = (operations - available).coerceAtLeast(0L) * ceiling
@@ -487,11 +498,12 @@ object BotProductionPlanner {
         }
         val retained = if (merchantOutput != null) BotTradeIntentions.retainedStock(bot) else emptyMap()
         val funded = merchantOutput?.let { NativeOutputDemand.depth(bot, it, now) }.orEmpty()
+        val handFunded by lazy { merchantOutput?.let { NativeOutputDemand.depth(bot, it, now, desk = false) }.orEmpty() }
         if (merchantOutput != null && (funded.isEmpty() || personalOutput(bot, merchantOutput)))
             return rejected(Reason.CROWDING)
         val directSources = HashMap<Int, List<Pair<Long, Int>>>()
         fun direct(id: Int): List<Pair<Long, Int>> = directSources.getOrPut(id) {
-            NativeOutputDemand.traders(bot).mapNotNull { it.profitGatheringSupply(id) }
+            deskSupply(bot, id) + NativeOutputDemand.traders(bot).mapNotNull { it.profitGatheringSupply(id) }
                 .map { it.price to it.item.amount }.toList()
         }
         val barSources = if (selectSmithing && !ownedSmithing) pipelines.asSequence()
@@ -729,7 +741,11 @@ object BotProductionPlanner {
                 val cost = recipe.materials.entries.sumOf { (id, amount) -> inputPrices.getValue(id).toDouble() * amount } +
                     recipe.coinCost
                 val existing = BotTradeManager.saleableAmount(bot, merchantOutput)
-                val bid = funded.mapNotNull { depth ->
+                // Offers of the exchange count where the coins for materials come back without them.
+                val pays = NativeOutputDemand.paysAtGuide(bot, merchantOutput,
+                    boughtCost(recipe, requested, stock, inputPrices),
+                    (merchantAmount * requested * recipe.productProbability).toLong())
+                val bid = (if (pays) funded else handFunded).mapNotNull { depth ->
                     val count = minOf(requested, (depth.quantity - existing).coerceAtLeast(0) / merchantAmount)
                     val margin = depth.unitPrice.toDouble() * merchantAmount * recipe.productProbability - cost
                     val gross = depth.unitPrice.toDouble() * merchantAmount * count
@@ -782,7 +798,7 @@ object BotProductionPlanner {
                     maxOf(profitFloor, (BotTradeManager.MINIMUM_OFFER_VALUE + units - 1L) / units)
                 else profitFloor
                 if (floor > minOf(merchantPrice, Int.MAX_VALUE.toLong()) ||
-                    (!singlePurchaseBatch && !fundedRunecrafting && !BotTradeManager.hasNativeSaleStock(bot, id, units.toInt())))
+                    (!singlePurchaseBatch && !fundedRunecrafting && !NativeOutputDemand.sellable(bot, id, units.toInt())))
                     return@mapNotNull null
                 if (singlePurchaseBatch && !hasSingleBatchBuyer(bot, id, units.toInt(), floor)) return@mapNotNull null
                 ProductionSaleGuard(id, floor, batchCost, now)
@@ -840,7 +856,7 @@ object BotProductionPlanner {
             val finished = available.filter { candidate ->
                 (candidate.stocked || candidate.fixedTrainingBatch) && candidate.path.economy.products.all { (id, yield) ->
                     id !in intermediates && (id !in Arrow.IDS || id in candidate.usePrices ||
-                        arrowDemand.getOrPut(id) { NativeOutputDemand.depth(bot, id, now) }
+                        arrowDemand.getOrPut(id) { NativeOutputDemand.depth(bot, id, now, desk = false) }
                             .any { it.quantity.toLong() >= yield.toLong() * candidate.quote.operations })
                 }
             }
@@ -1098,7 +1114,31 @@ object BotProductionPlanner {
     private fun hasSingleBatchBuyer(bot: Bot, id: Int, amount: Int, minimumPrice: Long): Boolean =
         NativeOutputDemand.traders(bot).any { trader ->
             trader.profitGatheringPurchase(id)?.let { it.item.amount >= amount && it.price >= minimumPrice } == true
+        } || (NativeOutputDemand.orders(bot, id)?.levels?.filter { it.price >= minimumPrice }
+            ?.sumOf { it.quantity.toLong() } ?: 0L) >= amount
+
+    /**
+     * What is on sale of a material at the desks, at the price that takes all of it, for a bot that works for others.
+     */
+    private fun deskSupply(bot: Bot, id: Int): List<Pair<Long, Int>> {
+        if (!BotExchangeBook.open(bot) || !NativeOutputDemand.takesPart(bot)) return emptyList()
+        val levels = BotExchangeBook.supply(bot, id)
+        if (levels.isEmpty()) return emptyList()
+        val quantity = levels.sumOf { it.quantity.toLong() }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        return listOf(levels.last().price.toLong() to quantity)
+    }
+
+    /** What a batch costs in coins beyond what the bot owns of it. */
+    private fun boughtCost(recipe: ProductionRecipe, operations: Int, owned: Map<Int, Long>,
+                           prices: Map<Int, Long>): Long {
+        var total = ProductionEconomics.saturatingMultiply(recipe.coinCost.toLong(), operations.toLong())
+        for ((id, amount) in recipe.materials) {
+            val missing = (amount.toLong() * operations - (owned[id] ?: 0L)).coerceAtLeast(0L)
+            total = ProductionEconomics.saturatingAdd(total,
+                ProductionEconomics.saturatingMultiply(prices.getValue(id), missing))
         }
+        return total
+    }
 
     private fun personalFoodOutput(bot: Bot, id: Int): Boolean = CookingProductionPaths.isFood(id) &&
         (BotFoodDemand.wouldRetain(bot, id) || BotTradeIntentions.hasUnmetPersonalSupplyDemand(bot, id))

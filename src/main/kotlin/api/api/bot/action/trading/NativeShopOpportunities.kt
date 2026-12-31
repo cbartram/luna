@@ -13,12 +13,19 @@ import java.util.UUID
  */
 internal object NativeShopOpportunities {
     private const val MAX_ITEM_QUOTES = 6
+
+    /** A look for buy offers takes more, as few of the wanted items are cheap enough in a shop. */
+    private const val MAX_ORDER_ITEM_QUOTES = 16
+    private const val MAX_ORDER_ADMISSION_QUOTES = 8
     private const val MAX_SHOPS_PER_ITEM = 4
     private const val MAX_ADMISSION_QUOTES = 4
     private const val MAX_TRAVEL = 240L
     private const val MAX_BATCH = 26
     private const val MAX_SPEND = 25_000L
     private const val VISIT_MILLIS = 120_000L
+
+    /** A trip for a buy offer may be longer, as the shop can be across the sea. */
+    private const val ORDER_VISIT_MILLIS = 300_000L
 
     /**
      * An expiring shop visit and the minimum acceptable unit price for an outbound trade.
@@ -36,7 +43,8 @@ internal object NativeShopOpportunities {
     private data class Hint(val shop: Shop, val id: Int, val stockId: Int,
                             val depth: List<NativeOutputDemand.Depth>, val score: Double)
 
-    fun preview(bot: Bot, ids: List<Int>, now: Long, capital: BotMerchantCapital.Balance? = null): Deal? {
+    fun preview(bot: Bot, ids: List<Int>, now: Long, capital: BotMerchantCapital.Balance? = null,
+                catalogue: Boolean = true, offersOnly: Boolean = false): Deal? {
         val balance = capital ?: BotMerchantCapital.snapshot(bot)
         val budget = budget(balance)
         if (budget < 1) return null
@@ -44,10 +52,12 @@ internal object NativeShopOpportunities {
         fun sample(catalogue: List<Int>): List<Int> {
             if (catalogue.isEmpty()) return emptyList()
             val start = Math.floorMod(seed, catalogue.size.toLong()).toInt()
-            return List(minOf(catalogue.size, MAX_ITEM_QUOTES)) { catalogue[(start + it) % catalogue.size] }
+            val most = if (offersOnly) MAX_ORDER_ITEM_QUOTES else MAX_ITEM_QUOTES
+            return List(minOf(catalogue.size, most)) { catalogue[(start + it) % catalogue.size] }
         }
         val hints = ArrayList<Hint>()
-        for (id in (sample(ids) + sample(BotShopResale.catalogue(bot.world))).distinct()) {
+        val others = if (catalogue) sample(BotShopResale.catalogue(bot.world)) else emptyList()
+        for (id in (sample(ids) + others).distinct()) {
             if (!BotShopResale.canResell(id)) continue
             val forms = stockForms(id)
             val shops = forms.asSequence().flatMap { bot.world.shops.catalogueSources(it) }
@@ -70,12 +80,28 @@ internal object NativeShopOpportunities {
                 }
             }
         }
-        return hints.sortedByDescending { it.score }.asSequence().take(MAX_ADMISSION_QUOTES).mapNotNull { hint ->
+        val quoted = if (offersOnly) MAX_ORDER_ADMISSION_QUOTES else MAX_ADMISSION_QUOTES
+        return hints.sortedByDescending { it.score }.asSequence().take(quoted).mapNotNull { hint ->
             val distance = bot.actionHandler.shop.shopDistance(hint.shop) ?: return@mapNotNull null
             if (distance > MAX_TRAVEL) return@mapNotNull null
-            quote(bot, hint.shop, hint.id, hint.stockId, MAX_BATCH, budget, balance, hint.depth, now + VISIT_MILLIS,
+            quote(bot, hint.shop, hint.id, hint.stockId, MAX_BATCH, budget, balance, hint.depth,
+                now + if (offersOnly) ORDER_VISIT_MILLIS else VISIT_MILLIS,
                 32.0 + 2.0 * distance)
+                // A look for buy offers only takes a deal that they pay for.
+                ?.takeIf { !offersOnly || paidByOffers(bot, it) }
         }.maxByOrNull { it.score }
+    }
+
+    /**
+     * If open buy offers that nobody else has taken on pay the floor of the deal, for enough of its goods to be worth
+     * the work. Without that the bot would buy them and have nobody to sell to.
+     */
+    internal fun paidByOffers(bot: Bot, deal: Deal): Boolean {
+        val levels = NativeOutputDemand.orders(bot, deal.id)?.levels ?: return false
+        val free = levels.filter { it.price >= deal.floor }.sumOf { it.quantity.toLong() } -
+            NativeOutputDemand.deskPromised(bot.world, deal.id, System.currentTimeMillis(), deal.identity)
+        val units = minOf(deal.quantity.toLong(), free)
+        return units > 0L && NativeOutputDemand.worthDesks(bot, deal.id, units)
     }
 
     fun admit(bot: Bot, deal: Deal): Deal? =
@@ -83,7 +109,9 @@ internal object NativeShopOpportunities {
 
     fun revalidate(bot: Bot, deal: Deal, cash: Int = deal.cost,
                    now: Long = System.currentTimeMillis()): Deal? {
-        if (now >= deal.deadline || !BotMarketPreference.profitSeeking(bot) ||
+        val takesPart = BotMarketPreference.profitSeeking(bot) ||
+            BotExchangeBook.open(bot) && BotExchangeOrders.shortOfCoins(bot)
+        if (now >= deal.deadline || !takesPart ||
             bot.world.shops.lookup(deal.shop.name).orElse(null) !== deal.shop) return null
         val balance = BotMerchantCapital.snapshot(bot)
         if (protected(bot, balance, deal.id)) return null
@@ -94,9 +122,11 @@ internal object NativeShopOpportunities {
 
     fun reserve(bot: Bot, deal: Deal): Boolean {
         val quantity = mapOf(deal.id to deal.quantity.toLong())
-        return if (deal.funded) NativeOutputDemand.reserve(bot, deal.identity, quantity,
+        val reserved = if (deal.funded) NativeOutputDemand.reserve(bot, deal.identity, quantity,
             deal.deadline, minimumPrices = mapOf(deal.id to deal.floor))
-        else NativeOutputDemand.track(bot, deal.identity, quantity, deal.deadline)
+        else NativeOutputDemand.track(bot, deal.identity, quantity, deal.deadline,
+            least = mapOf(deal.id to deal.floor))
+        return reserved
     }
 
     private fun budget(balance: BotMerchantCapital.Balance): Int =
@@ -124,15 +154,24 @@ internal object NativeShopOpportunities {
             ((depth.lastOrNull()?.quantity ?: 0) + quiet.toLong()).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
         val minimumTrade = BotTradeManager.MINIMUM_OFFER_VALUE.toLong()
         val margin = BotMerchantProceeds.margin(bot)
+        // Offers of the exchange count for stock that pays without them.
+        val byHand by lazy {
+            NativeOutputDemand.depth(bot, id, excluding = identity.ifEmpty { null }, desk = false)
+        }
         var best: Deal? = null
         for (quantity in maximum downTo 1) {
             val cost = shop.computeBuyValue(stockId, quantity).orElse(-1)
             if (cost !in 1..budget || !balance.permitsShopPurchase(id, quantity, cost.toLong())) continue
             val floor = BotShopResale.floor(cost, quantity, taxed = false, margin)
+            val depth = if (guide >= floor || NativeOutputDemand.orders(bot, id) == null) depth else byHand
             val fundedQuantity = depth.lastOrNull { it.unitPrice >= floor }?.quantity ?: 0
             val live = depth.firstOrNull { it.quantity >= quantity && it.unitPrice >= floor &&
                 it.unitPrice * quantity >= minimumTrade }?.unitPrice
-            val funded = live != null && BotTradeManager.hasNativeSaleStock(bot, id, quantity)
+            // Coins go only into what would still pay without the offers, which can be gone on arrival. An offer at the
+            // desks takes an amount that is worth the work.
+            val offered = guide >= floor && NativeOutputDemand.worthDesks(bot, id, quantity.toLong()) &&
+                NativeOutputDemand.orders(bot, id)?.levels?.any { it.price >= floor } == true
+            val funded = live != null && (offered || BotTradeManager.hasNativeSaleStock(bot, id, quantity))
             if (!funded && (guide < floor ||
                     !BotShopResale.permitsQuantity(quantity, fundedQuantity, quiet, guide, floor))) continue
             val gross = (if (funded) requireNotNull(live) else guide) * quantity

@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.action.trading.BotExchangeOrders
 import api.bot.bank.BankFetch
 import api.bot.inventory.ProductionContinuation
 import api.bot.inventory.ProductionProgress
@@ -665,6 +666,7 @@ abstract class InventoryBotScript(
                         return true
                     }
                     NativeOutputDemand.release(guard.identity)
+                    BotExchangeOrders.gaveUp(bot, guard.itemId, BotExchangeOrders.NOT_DONE)
                     return true
                 }
             }

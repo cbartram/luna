@@ -43,13 +43,14 @@ object BotExchangeKeep {
     private val purchases = Attr.string().persist("bot_exchange_bought")
 
     /** How many of each item the bot keeps, by id. */
-    fun reserve(bot: Bot, now: Long = System.currentTimeMillis()): Map<Int, Int> {
+    fun reserve(bot: Bot, now: Long = System.currentTimeMillis(), bought: Int = -1): Map<Int, Int> {
         val reserve = HashMap<Int, Int>()
         fun keep(id: Int, amount: Int) = reserve.merge(id, amount, ::maxOf)
         for (wanted in bot.preferences.temporaryWantedItems) keep(wanted.id, wanted.target)
         for (id in BotTradeIntentions.lapsedWants(bot, now - LAPSED_MILLIS)) keep(id, ALL)
         for (id in BotTradeIntentions.productionGoods(bot)) keep(id, ALL)
-        for (id in recentlyBought(bot, now)) keep(id, ALL)
+        // What was bought to be sold on is not held back for having been bought.
+        for (id in recentlyBought(bot, now)) if (id != bought) keep(id, ALL)
         for (id in ALWAYS) keep(id, ALL)
         val needed = BotTradeIntentions.supplyDemandIds(bot, now)
         for ((full, empty) in CONTAINERS) if (full in needed || full in reserve) keep(empty, ALL)
@@ -69,6 +70,12 @@ object BotExchangeKeep {
         bot.attributes()[purchases] = entries.entries.sortedByDescending { it.value }.take(MOST_REMEMBERED)
             .joinToString(",") { "${it.key}:${it.value}" }
         bot.log("Bought ${itemDef(base).name}, so it keeps it off the Grand Exchange for a while.")
+    }
+
+    /** Forgets that a bot has bought an item, which it did to sell it on. */
+    fun sellOn(bot: Bot, id: Int) {
+        bot.attributes()[purchases] = entries(bot).filterKeys { it != id }.entries
+            .joinToString(",") { "${it.key}:${it.value}" }
     }
 
     /** Remembers what a bot got in a trade by hand. */

@@ -129,7 +129,7 @@ object ProductionCoordinator : BotCoordinator {
     internal fun deficit(bot: Bot, goal: ProductionStockGoal): Int =
         (goal.target - stockAmount(bot, goal.itemId)).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
 
-    internal fun orderedQuantity(bot: Bot, id: Int): Int = NativeOutputDemand.depth(bot, id).maxOfOrNull { it.quantity } ?: 0
+    internal fun orderedQuantity(bot: Bot, id: Int): Int = NativeOutputDemand.depth(bot, id, desk = false).maxOfOrNull { it.quantity } ?: 0
 
     /**
      * Subtracts physical and incoming stock once from wanted and personal targets. Propagates a shortlist of

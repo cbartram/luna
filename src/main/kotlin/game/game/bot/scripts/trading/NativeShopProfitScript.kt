@@ -5,6 +5,8 @@ import api.bot.action.trading.NativeOutputDemand
 import api.bot.action.trading.NativeShopOpportunities
 import api.bot.bank.BankFetch
 import api.bot.script.DynamicBotScript
+import api.bot.action.trading.BotExchangeKeep
+import api.bot.action.trading.BotExchangeOrders
 import api.bot.script.ProductionSaleGuard
 import api.predef.ext.get
 import engine.controllers.Controllers.inWilderness
@@ -39,19 +41,23 @@ internal class NativeShopProfitScript(bot: Bot, private val deal: NativeShopOppo
             val quote = NativeShopOpportunities.revalidate(bot, initial, wallet()) ?: return@withTimeoutOrNull
             val item = Item(quote.stockId, quote.quantity)
             if (!bot.inventory.hasSpaceFor(item) || !NativeShopOpportunities.reserve(bot, quote)) return@withTimeoutOrNull
+            val keptBefore = quote.id in BotExchangeKeep.recentlyBought(bot)
             val before = bot.inventory.computeNonDynamicAmountForId(quote.stockId)
             val cashBefore = wallet()
             handler.shop.buyQuoted(quote.shop, quote.stockId, quote.quantity, quote.cost)
             val acquired = bot.inventory.computeNonDynamicAmountForId(quote.stockId) - before
             val spent = cashBefore - wallet()
             if (acquired < 1 || spent !in 1..quote.cost) return@withTimeoutOrNull
-            if (bot.preferences.isMerchant) {
+            // Stock for an offer at the desks goes there, also that of a merchant.
+            val forOffer = BotExchangeOrders.work(bot, quote.id) != null
+            if (forOffer && !keptBefore) BotExchangeKeep.sellOn(bot, quote.id)
+            if (bot.preferences.isMerchant && !forOffer) {
                 NativeOutputDemand.release(quote.identity)
                 if (!ShopPurchaseOffers.queue(bot, listOf(BotShopResale.Batch(quote.id, acquired, spent))))
                     BankFetch.depositAll(bot)
                 return@withTimeoutOrNull
             }
-            if (!quote.funded) {
+            if (!quote.funded && !forOffer) {
                 BankFetch.depositAll(bot)
                 return@withTimeoutOrNull
             }
@@ -59,7 +65,7 @@ internal class NativeShopProfitScript(bot: Bot, private val deal: NativeShopOppo
             val saleUntil = System.currentTimeMillis() + 180_000L
             val sale = NativeProductionSaleScript.create(bot,
                 ProductionSaleGuard(quote.id, floor, spent.toLong(), startedAt, quote.identity),
-                acquired, saleUntil) ?: return@withTimeoutOrNull
+                acquired, saleUntil, bought = true) ?: return@withTimeoutOrNull
             bot.scriptStack.softPushHead(sale)
             transferred = true
         }
@@ -86,7 +92,10 @@ internal class NativeShopProfitScript(bot: Bot, private val deal: NativeShopOppo
         !bot.inWilderness() && isActionSafe() && bot.scriptStack.current() === this
 
     override suspend fun finish() {
-        if (!transferred) NativeOutputDemand.release(deal.identity)
+        if (!transferred) {
+            NativeOutputDemand.release(deal.identity)
+            if (!isPaused()) BotExchangeOrders.gaveUp(bot, deal.id, BotExchangeOrders.NOT_DONE)
+        }
         if (opened != null && bot.overlays[ShopInterface::class] === opened) bot.overlays.closeWindows()
         bankMode?.let { bot.varpManager.setValue(PersistentVarp.WITHDRAW_AS_NOTE, it) }
         opened = null

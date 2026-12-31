@@ -1,5 +1,6 @@
 package engine.bot.coordinator
 
+import api.bot.action.trading.BotExchangeOrders
 import api.bot.action.trading.BotGearDemand
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotStoreSales
@@ -28,8 +29,8 @@ import kotlin.time.Duration.Companion.minutes
 internal object GoldAcquisitionCoordinator {
 
     fun needsCoins(bot: Bot): Boolean =
-        BotGearDemand.needsFunding(bot) || RangedTrainingPlan.needsFunding(bot) ||
-            BotStoreSales.isDesperate(bot)
+        (BotGearDemand.needsFunding(bot) || RangedTrainingPlan.needsFunding(bot) ||
+            BotStoreSales.isDesperate(bot)).also { BotExchangeOrders.noteCoins(bot, it) }
 
     /**
      * Liquidates profitable surplus throughout the ordinary profit outing, independently of the coin balance.
@@ -58,20 +59,23 @@ internal object GoldAcquisitionCoordinator {
         val candidates = NativeOutputDemand.candidateIds(bot.world)
             .filterNot { it in failed }
             .map { it to BotTradeManager.saleableAmount(bot, it) }
-            .filter { (id, quantity) -> BotTradeManager.hasNativeSaleStock(bot, id, quantity) }
+            .filter { (id, quantity) -> NativeOutputDemand.sellable(bot, id, quantity) }
             .sortedByDescending { (id, quantity) -> NativeOutputDemand.peakPrice(bot.world, id) * quantity }
         for ((id, available) in candidates) {
             val guide = bot.world.economy.getPrice(id)
-            val bid = NativeOutputDemand.depth(bot, id).firstOrNull {
+            fun best(desk: Boolean) = NativeOutputDemand.depth(bot, id, desk = desk).firstOrNull {
                 it.unitPrice in 1L..Int.MAX_VALUE.toLong() && BotStoreSales.meetsGuideFloor(
                     it.unitPrice.toInt(), guide, 1, BotStoreSales.MINIMUM_GUIDE_PERCENT)
-            } ?: continue
+            }
+            val bid = best(desk = true) ?: continue
+            // Those who trade by hand pay their own price, also when the desks take none of it.
+            val least = best(desk = false)?.unitPrice ?: bid.unitPrice
             val maximum = (Int.MAX_VALUE / bid.unitPrice).toInt()
             val amount = minOf(available, bid.quantity, maximum)
-            if (amount < 1 || !BotTradeManager.hasNativeSaleStock(bot, id, amount) ||
+            if (amount < 1 || !NativeOutputDemand.sellable(bot, id, amount) ||
                 bid.unitPrice * amount < BotTradeManager.MINIMUM_OFFER_VALUE) continue
             NativeProductionSaleScript.createForOutput(bot, UUID.randomUUID().toString(), id, amount,
-                bid.unitPrice, deadline)?.let { return id to it }
+                least, deadline)?.let { return id to it }
         }
         return null
     }

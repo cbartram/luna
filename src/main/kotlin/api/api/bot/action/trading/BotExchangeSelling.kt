@@ -188,7 +188,7 @@ object BotExchangeSelling {
         return nextStart
     }
 
-    private fun leavingSoon(bot: Bot, now: Long): Boolean {
+    internal fun leavingSoon(bot: Bot, now: Long): Boolean {
         val logout = bot.world.botManager?.scheduleService?.getLogoutRequest(bot.usernameHash) ?: return false
         return logout.toEpochMilli() - now < LOGOUT_MARGIN_MILLIS
     }
@@ -242,8 +242,9 @@ object BotExchangeSelling {
         val raised = endings.mapNotNull { it.bid }
         // The visit collects what has ended, so only the offers that stay take up slots.
         val staying = BotExchangeStock.offers(bot).filter { it.state == OfferState.OPEN && it.id !in ended }
-        val free = (minOf(SLOTS, Luna.settings().exchange().slots()) - staying.size - moved.size - raised.size)
-            .coerceAtLeast(0)
+        // A slot stays for each item that the bot works for.
+        val free = (minOf(SLOTS, Luna.settings().exchange().slots()) - staying.size - moved.size - raised.size -
+            BotExchangeOrders.held(bot)).coerceAtLeast(0)
         val lots = if (free < 1) emptyList() else spare
         val bids = if (atOnce) emptyList() else BotExchangeBuying.bids(bot, free, except + lots.map { it.itemId }, now,
             buyShare(), purchases = { purchases })
@@ -312,7 +313,8 @@ object BotExchangeSelling {
      * A lot is worth at least [minimum]. One that somebody buys right now takes up no slot, so it only has to be worth as
      * much as a buy offer.
      */
-    fun lots(bot: Bot, minimum: Int = Luna.settings().exchange().botMinOffer(), most: Int = freeSlots(bot),
+    fun lots(bot: Bot, minimum: Int = Luna.settings().exchange().botMinOffer(),
+             most: Int = (freeSlots(bot) - BotExchangeOrders.held(bot)).coerceAtLeast(0),
              except: Set<Int> = emptySet(), atOnce: Boolean = false): List<Lot> {
         val offers = BotExchangeStock.offers(bot)
         if (most < 1) return emptyList()

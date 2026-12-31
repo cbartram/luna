@@ -561,7 +561,7 @@ class FishBotScript(
         val now = System.currentTimeMillis()
         val (amount, price) = NativeOutputDemand.depth(bot, fish.id, now).mapNotNull { depth ->
             val quantity = minOf(available, depth.quantity)
-            if (BotTradeManager.hasNativeSaleStock(bot, fish.id, quantity) &&
+            if (NativeOutputDemand.sellable(bot, fish.id, quantity) &&
                 depth.unitPrice >= (BotTradeManager.MINIMUM_OFFER_VALUE + quantity - 1L) / quantity)
                 quantity to depth.unitPrice else null
         }.maxByOrNull { it.first } ?: return null

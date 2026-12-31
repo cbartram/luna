@@ -1,8 +1,69 @@
 package api.bot.action
 
+import org.junit.jupiter.api.Assertions.assertNotNull
+import com.google.common.collect.ImmutableSet
+import io.luna.game.model.def.WantedItemDefinition
+import game.skill.fishing.catchFish.Tool
+import game.bot.scripts.trading.TradeBotScript
+import game.bot.scripts.skills.FishBotScript
+import engine.bot.coordinator.GoldAcquisitionCoordinator
+import api.bot.script.ProfitGatheringGoal
+import api.bot.action.trading.BotTradeItem
+import api.bot.action.trading.BotMarketplace
+import api.bot.action.trading.BotExchangeOrders
+import io.luna.game.model.mob.bot.io.BotClient
+import engine.bot.coordinator.skill.ProductionCatalogue
+import api.bot.action.trading.BotTradeManager
+import api.bot.action.trading.BotTradePurpose
+import api.bot.action.BotPotionActionHandler
+import io.luna.game.model.item.economy.ItemPriceData
+import api.predef.runecrafting
+import api.predef.woodcutting
+import org.mockito.Mockito.RETURNS_DEFAULTS
+import org.mockito.Mockito.RETURNS_DEEP_STUBS
+import org.mockito.Mockito.anyBoolean
+import org.mockito.Mockito.doNothing
+import org.mockito.Mockito.doAnswer
+import org.mockito.Mockito.doReturn
+import org.mockito.Mockito.spy
+import java.util.concurrent.Executor
+import java.util.OptionalInt
+import java.util.Optional
+import io.luna.game.model.mob.bot.brain.BotActivity
+import io.luna.game.model.mob.PlayerRights
+import io.luna.game.model.mob.Skill
+import io.luna.game.model.item.shop.ShopManager
+import io.luna.game.model.item.shop.Shop
+import game.skill.runecrafting.craftRune.CraftableRune
+import game.bot.scripts.trading.NativeShopProfitScript
+import game.bot.scripts.trading.GeneralStoreShoppingScript
+import game.bot.scripts.skills.CutTreeBotScript
+import io.luna.game.model.item.shop.ShopInterface
+import engine.bot.coordinator.skill.WoodcuttingScriptFactory
+import engine.bot.coordinator.skill.BotProductionPlanner
+import engine.bot.coordinator.EquipmentDropSources
+import engine.bot.coordinator.EquipmentDropJobs
+import api.predef.itemDef
+import api.predef.gameService
+import api.bot.action.BotShopActionHandler
+import api.bot.action.trading.NativeShopOpportunities
+import api.bot.action.trading.BotExchangePurchase
+import api.bot.action.trading.BotExchangeKeep
+import api.bot.script.InventoryBotScript
+import api.bot.script.BotScript
+import api.bot.script.BotAim
+import kotlin.time.Duration.Companion.minutes
+import io.luna.game.model.mob.bot.script.BotScriptManager
+import com.google.common.collect.ImmutableSetMultimap
+import game.bot.scripts.NpcDropGatheringScript
+import api.bot.script.EquipmentDropPlan
+import org.mockito.Mockito.mockingDetails
+import org.mockito.Mockito.clearInvocations
+import com.google.gson.JsonObject
+import game.bot.scripts.trading.NativeProductionSaleScript
+import api.bot.action.trading.NativeOutputDemand
 import api.bot.script.InventoryProductionFixtures
 import api.bot.action.trading.BotExchangeBuying
-import api.bot.action.trading.BotExchangeKeep
 import api.bot.action.trading.BotExchangeSelling
 import api.bot.action.trading.BotExchangeSelling.Lot
 import engine.exchange.Items.FEATHER
@@ -18,6 +79,12 @@ import io.luna.LunaContext
 import io.luna.game.model.mob.bot.script.BotScriptStack
 import io.luna.game.model.mob.bot.brain.BotPersonality
 import io.luna.game.model.mob.bot.brain.BotPreference
+import io.luna.game.model.mob.attr.Attribute
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
+import kotlinx.coroutines.runBlocking
+import api.bot.action.trading.BotMerchantCapital
+import engine.bot.coordinator.skill.NativeProductionOpportunities
 import api.bot.zone.SubZone
 import api.predef.world
 import com.google.common.collect.ImmutableList
@@ -98,6 +165,15 @@ import api.event.Matcher
 internal class BotExchangeClicksTest {
 
     companion object {
+        const val SHAFT = 52
+        const val SWORDFISH = 371
+        const val TUNA = 359
+        const val LOBSTER = 379
+        const val KNIFE = 946
+        const val BRONZE_AXE = 1351
+        const val FIRE_TALISMAN = 1442
+        const val FIRE_RUNE = 554
+        const val PURE_ESSENCE = 7936
 
         /** An item that the exchange does not list, a member's card of a quest. */
         private const val UNLISTED = 1
@@ -313,6 +389,7 @@ internal class BotExchangeClicksTest {
                 "getInteractions" -> interactions
                 "getBanking" -> this.banking
                 "getExchange" -> exchange
+                "getPotions" -> mock(BotPotionActionHandler::class.java) { false }
                 "webWalkTo" -> {
                     walks.add(invocation.arguments.take(2))
                     walkWorks
@@ -900,6 +977,8 @@ internal class BotExchangeClicksTest {
                     true
                 }
 
+                "depositInventory", "depositEquipment", "depositAllExcept" -> true
+
                 else -> RETURNS_DEFAULTS.answer(invocation)
             }
         }
@@ -1105,6 +1184,743 @@ internal class BotExchangeClicksTest {
 
         assertEquals(1, buys().size)
         assertEquals(9_000, coins())
+    }
+
+    /** Bob offers to buy logs. */
+    private fun order(quantity: Int, price: Int) {
+        val bob = player("bob", inventory = listOf(Item(COINS, quantity * price)))
+        val session = server.service.open(bob)
+        session.setUp(OfferType.BUY)
+        session.itemId = LOGS
+        session.quantity = quantity
+        session.price = price
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+    }
+
+    /** The sale of [made] logs for a buy offer of bob, by a bot that owned [owned] of them before. */
+    private fun orderSale(made: Int, owned: Int, ordered: Int = 12): NativeProductionSaleScript {
+        desk()
+        stocked()
+        `when`(alice.preferences.isMerchant).thenReturn(true)
+        alice.bank.clear()
+        check(alice.bank.add(Item(LOGS, owned + made)))
+        order(ordered, 30)
+        return NativeProductionSaleScript.createForOutput(alice, java.util.UUID.randomUUID().toString(), LOGS, made, 10,
+            System.currentTimeMillis() + 600_000L) as NativeProductionSaleScript
+    }
+
+    private fun abortOrder() {
+        val session = server.service.open(checkNotNull(server.online["bob"]))
+        assertTrue(session.abort(0) is ExchangeResult.Aborted)
+        session.close()
+        server.settle()
+    }
+
+    /** Runs the script, makes the visit that it queues, and returns that visit or `null`. */
+    private suspend fun NativeProductionSaleScript.go(onTheWay: () -> Unit = {}): ExchangeVisitBotScript? {
+        val stack = alice.scriptStack
+        clearInvocations(stack)
+        run()
+        val visit = mockingDetails(stack).invocations.filter { it.method.name == "pushHead" }
+            .map { it.arguments[0] }.filterIsInstance<ExchangeVisitBotScript>().singleOrNull() ?: return null
+        onTheWay()
+        visit.play()
+        run()
+        return visit
+    }
+
+    private fun sold() = coins() / 30
+
+    @Test
+    fun aSaleForAnOrderSellsNoMoreThanWasMade() = withDesk {
+        val script = orderSale(made = 10, owned = 5)
+
+        conserved { script.go() }
+
+        assertEquals(10, sold())
+        assertEquals(5, inBank(LOGS))
+        assertEquals(0, script.snapshot().remaining)
+        logged("Exchange order: sold 10 of 10 x Logs to it at 30 coins.")
+    }
+
+    @Test
+    fun aSaleForAnOrderSellsWhatTheOrderTakes() = withDesk {
+        val script = orderSale(made = 10, owned = 5, ordered = 4)
+
+        conserved { script.go() }
+
+        assertEquals(4, sold())
+        assertEquals(11, inBank(LOGS))
+        assertEquals(6, script.snapshot().remaining)
+    }
+
+    @Test
+    fun aResumedSaleSellsNoMoreEither() = withDesk {
+        val saved = JsonObject()
+        orderSale(made = 10, owned = 5, ordered = 100).snapshot().save(saved)
+        val data = NativeProductionSaleScript.SaleData().also { it.load(saved) }
+        check(alice.bank.add(Item(LOGS, 40)))
+
+        conserved { NativeProductionSaleScript(alice, data).go() }
+
+        assertEquals(10, sold())
+        assertEquals(45, inBank(LOGS))
+    }
+
+    @Test
+    fun anOrderThatIsGoneIsGivenUp() = withDesk {
+        val script = orderSale(made = 10, owned = 5)
+        abortOrder()
+
+        assertNull(script.go())
+
+        assertEquals(15, inBank(LOGS))
+        logged("Exchange order: gave up on 10 x Logs at 30 coins, the order is gone.")
+    }
+
+    @Test
+    fun anOrderThatPaysLessIsGivenUp() = withDesk {
+        val script = orderSale(made = 10, owned = 5)
+        abortOrder()
+        val carol = player("carol", inventory = listOf(Item(COINS, 60)))
+        val session = server.service.open(carol)
+        session.setUp(OfferType.BUY)
+        session.itemId = LOGS
+        session.quantity = 12
+        session.price = 5
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+
+        assertNull(script.go())
+
+        assertEquals(0, sold())
+        logged("it pays less now.")
+    }
+
+    @Test
+    fun anOrderWithoutAFreeSlotIsGivenUp() = withDesk {
+        val script = orderSale(made = 10, owned = 5)
+        occupy(8)
+
+        assertNull(script.go())
+
+        assertEquals(15, inBank(LOGS))
+        logged("no free slot.")
+    }
+
+    @Test
+    fun anOrderThatIsGoneOnArrivalKeepsTheGoods() = withDesk {
+        val script = orderSale(made = 10, owned = 5)
+
+        conserved { script.go { abortOrder() } }
+
+        assertEquals(0, sold())
+        assertEquals(15, inBank(LOGS))
+        logged("the order is gone.")
+    }
+
+    @Test
+    fun anExchangeThatClosesOnTheWayKeepsTheGoods() = withDesk {
+        val script = orderSale(made = 10, owned = 5)
+
+        conserved { script.go { server.service.isEnabled = false } }
+
+        assertEquals(0, sold())
+        assertEquals(15, inBank(LOGS))
+        assertTrue(BotExchangeGoods.ids(alice).isEmpty())
+    }
+
+    @Test
+    fun aClosedExchangeHasNoVisitForASale() = withDesk {
+        val script = orderSale(made = 10, owned = 5)
+        server.service.isEnabled = false
+
+        assertNull(script.go())
+        assertEquals(15, inBank(LOGS))
+    }
+
+    /** The sale, as it is after the bot was logged out in the middle of it: the whole stack saved and loaded. */
+    private fun relog(sale: NativeProductionSaleScript): NativeProductionSaleScript {
+        val manager = BotScriptManager()
+        manager.addScript<NativeProductionSaleScript.SaleData>(NativeProductionSaleScript::class) { bot, data ->
+            NativeProductionSaleScript(bot, data)
+        }
+        val stack = BotScriptStack(alice, manager)
+        stack.pushHead(sale)
+        stack.pushHead(ExchangeVisitBotScript(alice, listOf(Lot(LOGS, 10, 30, 20, 10))))
+        val saved = stack.save()
+        val loaded = BotScriptStack(alice, manager)
+        loaded.load(saved)
+        return loaded.scripts.single() as NativeProductionSaleScript
+    }
+
+    /** Alice places a sale herself, as a visit does that is cut off before the script hears of it. */
+    private fun placeSale(quantity: Int) {
+        server.now = System.currentTimeMillis() + 1_000
+        check(alice.inventory.add(Item(LOGS_NOTE, quantity)))
+        check(alice.bank.remove(Item(LOGS, quantity)))
+        val session = server.service.open(alice)
+        session.setUp(OfferType.SELL)
+        session.itemId = LOGS
+        session.quantity = quantity
+        session.price = 30
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+    }
+
+    @Test
+    fun aSaleThatWasNotToldIsSettledFromTheOffers() = withDesk {
+        val script = orderSale(made = 10, owned = 5)
+        placeSale(10)
+
+        assertNull(script.go())
+
+        assertEquals(0, script.snapshot().remaining)
+        assertEquals(5, inBank(LOGS))
+        logged("Exchange order: sold 10 of 10 x Logs")
+    }
+
+    @Test
+    fun aSaleThatWasCutOffInTheMiddleIsNotOfferedAgainAfterARelog() = withDesk {
+        val script = orderSale(made = 10, owned = 5, ordered = 100)
+        placeSale(4)
+        check(alice.bank.add(Item(LOGS, 40)))
+
+        val loaded = relog(script)
+        conserved { loaded.go() }
+
+        // What the offers show as sold to the order is not offered again, however many the bot has got since.
+        assertEquals(6, loaded.snapshot().remaining)
+        assertEquals(51, inBank(LOGS))
+        logged("Exchange order: sold 4 of 10 x Logs")
+    }
+
+    /*
+     * The whole way of each kind of work for a buy offer, from the choice of the work to the sale. The scripts run
+     * through their real lifecycle. Only what moves the bot and clicks for it is faked.
+     */
+
+    private val queued = java.util.ArrayDeque<Runnable>()
+
+    /** Runs [check] with a game executor that runs the work of a script when the test asks for it. */
+    private fun live(check: suspend TestScope.() -> Unit) = withDesk {
+        `when`(gameService.gameExecutor).thenReturn(Executor { queued.addLast(it) })
+        doAnswer { queued.addLast(it.getArgument<Runnable>(0)); null }
+            .`when`(gameService).yield(any(Runnable::class.java))
+        try {
+            check()
+        } finally {
+            queued.clear()
+            doNothing().`when`(gameService).yield(any(Runnable::class.java))
+        }
+    }
+
+    private fun drain() {
+        var executed = 0
+        while (queued.isNotEmpty()) {
+            assertTrue(executed++ < 50, "The script does not end.")
+            queued.removeFirst().run()
+        }
+    }
+
+    /** Alice at the desks, who works for offers, with [bank] and nothing else. */
+    private fun worker(vararg bank: Item) {
+        desk()
+        stocked()
+        `when`(alice.preferences.isMerchant).thenReturn(true)
+        `when`(alice.health).thenReturn(99)
+        val client = mock(BotClient::class.java, RETURNS_DEEP_STUBS)
+        `when`(alice.client).thenReturn(client)
+        `when`(alice.rights).thenReturn(PlayerRights.PLAYER)
+        alice.bank.clear()
+        bank.forEach { check(alice.bank.add(it)) }
+    }
+
+    /** Bob offers to buy [quantity] of an item. */
+    private fun wants(id: Int, quantity: Int, price: Int) {
+        val bob = player("bob", inventory = listOf(Item(COINS, quantity * price)))
+        val session = server.service.open(bob)
+        session.setUp(OfferType.BUY)
+        session.itemId = id
+        session.quantity = quantity
+        session.price = price
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+    }
+
+    /**
+     * Starts a script as the game does, with [work] as its movement and clicks, and returns it once it has ended. `true`
+     * of [work] ends it.
+     */
+    private suspend fun <T : BotScript> run(script: T, work: (T, Int) -> Boolean): T {
+        val spied = spy(script)
+        var pass = 0
+        doReturn(false).`when`(spied).init(anyBoolean())
+        doAnswer { work(spied, pass++) }.`when`(spied).run()
+        `when`(alice.scriptStack.current()).thenReturn(spied)
+        clearInvocations(alice.scriptStack)
+        assertTrue(spied.start())
+        drain()
+        return spied
+    }
+
+    /** The sale that the work has queued. */
+    private fun queuedSale(): NativeProductionSaleScript? = mockingDetails(alice.scriptStack).invocations
+        .filter { it.method.name == "softPushHead" || it.method.name == "pushHead" }
+        .map { it.arguments[0] }.filterIsInstance<NativeProductionSaleScript>().singleOrNull()
+
+    private fun lines(start: String) = mockingDetails(alice).invocations.filter { it.method.name == "log" }
+        .map { it.arguments[0].toString() }.filter { it.startsWith(start) }
+
+    /** Makes the queued sale, and checks that the offer of bob is filled by it and that nothing is left open. */
+    private suspend fun sellAndCheck(id: Int, quantity: Int, price: Int) {
+        val coins = coins()
+        val sale = checkNotNull(queuedSale()) { lines("") }
+        `when`(alice.scriptStack.current()).thenReturn(sale)
+        sale.go()
+        sale.finish()
+        server.settle()
+        val bought = server.service.offersOf("bob").single()
+        assertEquals(quantity, bought.filled, lines("Exchange order").toString())
+        assertEquals(coins + quantity * price, coins())
+        assertEquals(0L, NativeOutputDemand.promised(server.world, id, System.currentTimeMillis()))
+        assertEquals(0L, NativeOutputDemand.deskPromised(server.world, id, System.currentTimeMillis()))
+        assertEquals(1, lines("Exchange order: starting work").size, lines("Exchange order").toString())
+        assertEquals(listOf("Exchange order: sold $quantity of $quantity x ${itemDef(id).name} to it at $price coins."),
+            lines("Exchange order: sold") + lines("Exchange order: gave up"))
+    }
+
+    private fun fletching() {
+        `when`(alice.skill(Skill.FLETCHING).staticLevel).thenReturn(1)
+        `when`(alice.skill(Skill.FLETCHING).level).thenReturn(1)
+    }
+
+    private fun chooseShafts(): InventoryBotScript = checkNotNull(BotProductionPlanner.select(alice, Skill.FLETCHING,
+        1, false, 30.minutes, merchantOutput = SHAFT, maximumCoinsLimit = 50_000))
+
+    /** What fletching does with all logs that the plan is for. */
+    private fun fletch(script: InventoryBotScript): Boolean {
+        val plan = checkNotNull(script.productionPlan)
+        val logs = plan.operations
+        check(alice.bank.remove(Item(LOGS, logs)))
+        check(alice.bank.add(Item(SHAFT, logs * 15)))
+        plan.recordProduction(logs, logs * 15)
+        return true
+    }
+
+    @Test
+    fun productionWithOwnMaterialsGoesTheWholeWay() = live {
+        worker(Item(KNIFE), Item(LOGS, 2))
+        fletching()
+        wants(SHAFT, 30, 30)
+
+        run(chooseShafts()) { script, _ -> fletch(script) }
+
+        sellAndCheck(SHAFT, 30, 30)
+    }
+
+    @Test
+    fun productionForAnOfferGoesOnForABotWithMuchStockAndNoCoins() = live {
+        worker(Item(KNIFE), Item(LOGS, 2), Item(LOBSTER, 100_000))
+        fletching()
+        wants(SHAFT, 30, 30)
+        val capital = BotMerchantCapital.snapshot(alice)
+        assertTrue(capital.stockHeavy && capital.cashRecovery)
+
+        assertNull(NativeProductionOpportunities.merchantScript(alice, 30.minutes), "Not for hand buyers.")
+        val script = checkNotNull(NativeProductionOpportunities.merchantScript(alice, 30.minutes, ordersOnly = true))
+        run(script) { it, _ -> fletch(it) }
+
+        sellAndCheck(SHAFT, 30, 30)
+    }
+
+    @Test
+    fun productionWithMaterialsOfTheDesksGoesTheWholeWay() = live {
+        worker(Item(KNIFE), Item(COINS, 10_000))
+        fletching()
+        wants(SHAFT, 30, 30)
+        val carol = player("carol", inventory = listOf(Item(LOGS_NOTE, 2)))
+        val session = server.service.open(carol)
+        session.setUp(OfferType.SELL)
+        session.itemId = LOGS
+        session.quantity = 2
+        session.price = 20
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+
+        val script = chooseShafts()
+        BotExchangePurchase(alice, handler).buy(LOGS, 2, 20, 1_000)
+        assertEquals(2, inBank(LOGS))
+        run(script) { it, _ -> fletch(it) }
+
+        sellAndCheck(SHAFT, 30, 30)
+    }
+
+    private fun woodcutter() {
+        worker(Item(BRONZE_AXE))
+        `when`(alice.skill(Skill.WOODCUTTING).staticLevel).thenReturn(1)
+        `when`(alice.skill(Skill.WOODCUTTING).level).thenReturn(1)
+        `when`(alice.woodcutting.level).thenReturn(1)
+        wants(LOGS, 5, 30)
+    }
+
+    private fun chooseLogs(): BotScript {
+        val found = checkNotNull(WoodcuttingScriptFactory.profitCandidate(alice, 1, marketOnly = true,
+            items = setOf(LOGS)))
+        return found.start(ArrayList(), 20.minutes)
+    }
+
+    private fun chop(amount: Int): Boolean {
+        check(alice.inventory.add(Item(LOGS, amount)))
+        return true
+    }
+
+    @Test
+    fun gatheringGoesTheWholeWay() = live {
+        woodcutter()
+
+        run(chooseLogs()) { _, _ -> chop(5) }
+
+        sellAndCheck(LOGS, 5, 30)
+    }
+
+    @Test
+    fun gatheringThatRunsOutOfTimeGoesTheWholeWay() = live {
+        woodcutter()
+
+        run(chooseLogs()) { script, pass ->
+            if (pass == 0) {
+                chop(5)
+                val goal = checkNotNull(script.profitGathering)
+                age(goal)
+            }
+            false
+        }
+
+        sellAndCheck(LOGS, 5, 30)
+    }
+
+    /** Lets the time of a trip run out: its deadline, and with it its commitment and its order. */
+    private fun age(goal: ProfitGatheringGoal) {
+        val deadline = goal.javaClass.getDeclaredField("deadline").apply { isAccessible = true }
+        val passed = goal.deadline - System.currentTimeMillis() + 1
+        deadline.setLong(goal, goal.deadline - passed)
+        val records = BotExchangeOrders::class.java.getDeclaredField("records").apply { isAccessible = true }
+            .get(BotExchangeOrders) as Attribute<String>
+        val fields = alice.attributes()[records].split(':')
+        alice.attributes()[records] = (fields.dropLast(1) + (fields.last().toLong() - passed)).joinToString(":")
+        // The commitment of an order outlasts the trip by the time for the sale.
+        assertTrue(NativeOutputDemand.track(alice, goal.identity, mapOf(LOGS to goal.maximumProduced.toLong()),
+            System.currentTimeMillis() + 1))
+    }
+
+    @Test
+    fun gatheringThatIsStoppedStillSellsWhatItGot() = live {
+        woodcutter()
+
+        run(chooseLogs()) { script, _ ->
+            chop(5)
+            script.stop()
+            false
+        }
+
+        sellAndCheck(LOGS, 5, 30)
+    }
+
+    @Test
+    fun gatheringThatIsStoppedByALogoutQueuesNoSale() = live {
+        woodcutter()
+
+        run(chooseLogs()) { script, _ ->
+            chop(5)
+            BotAim.logout(alice)
+            script.stop()
+            false
+        }
+
+        assertNull(queuedSale())
+        assertEquals(1, lines("Exchange order: gave up").size, lines("Exchange order").toString())
+    }
+
+    @Test
+    fun gatheringThatResumesIsNotStoppedByItsSave() = live {
+        woodcutter()
+
+        val script = run(chooseLogs()) { it, _ ->
+            chop(5)
+            it.pause()
+            false
+        }
+
+        assertNull(queuedSale())
+        assertEquals(NativeOutputDemand.Order(LOGS, 5, 30), BotExchangeOrders.work(alice, LOGS))
+        assertTrue(script.isPaused())
+    }
+
+    @Test
+    fun gatheringThatIsResumedAfterASaveGoesTheWholeWay() = live {
+        woodcutter()
+        val script = chooseLogs() as CutTreeBotScript
+        assertTrue(checkNotNull(script.profitGathering).canContinue(alice))
+        val manager = BotScriptManager()
+        manager.addScript<CutTreeBotScript.Companion.CutTreeData>(CutTreeBotScript::class) { bot, data ->
+            CutTreeBotScript(bot, data)
+        }
+        val stack = BotScriptStack(alice, manager)
+        stack.pushHead(script)
+        val saved = stack.save()
+        script.profitGathering?.release()
+        val loaded = BotScriptStack(alice, manager).also { it.load(saved) }.scripts.single() as CutTreeBotScript
+
+        run(loaded) { _, _ -> chop(5) }
+
+        sellAndCheck(LOGS, 5, 30)
+    }
+
+    /** A shop that sells logs at 20, and a bot that is at it. */
+    private fun shopping(): Shop {
+        worker(Item(COINS, 100_000))
+        val price = ItemPriceData(LOGS, 25.0, 25.0, 1L, 1L)
+        val prices = mock(Map::class.java) as Map<Int, ItemPriceData>
+        `when`(prices[anyInt()]).thenReturn(price)
+        `when`(server.world.economy.prices).thenReturn(prices)
+        check(alice.inventory.add(Item(COINS, 1_000)))
+        val shop = mock(Shop::class.java, RETURNS_DEEP_STUBS)
+        `when`(shop.name).thenReturn("Logs")
+        `when`(shop.computeBuyValue(anyInt(), anyInt())).thenAnswer { OptionalInt.of(10 * it.getArgument<Int>(1)) }
+        `when`(shop.items.computeIndexForId(LOGS)).thenReturn(0)
+        `when`(shop.items[0]!!.isDynamic).thenReturn(false)
+        `when`(shop.originalStock(0)).thenReturn(10)
+        `when`(shop.items.computeAmountForIndex(0)).thenReturn(10)
+        val shops = mock(ShopManager::class.java)
+        `when`(shops.catalogueSources(LOGS)).thenAnswer { setOf(shop) }
+        `when`(shops.lookup("Logs")).thenReturn(Optional.of(shop))
+        `when`(server.world.shops).thenReturn(shops)
+        val visits = mock(BotShopActionHandler::class.java) { call ->
+            when (call.method.name) {
+                "shopDistance" -> 10
+                "travelToShop" -> mock(ShopInterface::class.java)
+                "buyQuoted" -> {
+                    val quantity = call.getArgument<Int>(2)
+                    check(alice.inventory.remove(Item(COINS, call.getArgument<Int>(3))))
+                    check(alice.inventory.add(Item(LOGS, quantity)))
+                    BotExchangeKeep.bought(alice, LOGS)
+                    true
+                }
+
+                else -> RETURNS_DEFAULTS.answer(call)
+            }
+        }
+        doReturn(visits).`when`(handler).shop
+        return shop
+    }
+
+    private suspend fun shopResale(merchant: Boolean) {
+        shopping()
+        `when`(alice.preferences.isMerchant).thenReturn(merchant)
+        `when`(alice.preferences.likesActivity(BotActivity.MERCHANTING)).thenReturn(true)
+        wants(LOGS, 5, 30)
+        val deal = checkNotNull(NativeShopOpportunities.preview(alice, listOf(LOGS), System.currentTimeMillis(),
+            catalogue = false))
+        val script = NativeShopProfitScript(alice, checkNotNull(NativeShopOpportunities.admit(alice, deal)))
+        `when`(alice.scriptStack.current()).thenReturn(script)
+        clearInvocations(alice.scriptStack)
+        assertTrue(script.start())
+        drain()
+
+        sellAndCheck(LOGS, deal.quantity, 30)
+    }
+
+    @Test
+    fun shopResaleOfAMerchantGoesTheWholeWay() = live { shopResale(merchant = true) }
+
+    @Test
+    fun shopResaleOfAnotherBotGoesTheWholeWay() = live { shopResale(merchant = false) }
+
+    @Test
+    fun generalStoreSurplusGoesTheWholeWay() = live {
+        val shop = shopping()
+        check(alice.inventory.add(Item(COINS, 99_000)))
+        `when`(alice.preferences.isMerchant).thenReturn(false)
+        `when`(alice.preferences.likesActivity(BotActivity.MERCHANTING)).thenReturn(true)
+        val stock = Item(LOGS, 10)
+        `when`(shop.items.iterator()).thenAnswer { mutableListOf(stock).iterator() }
+        wants(LOGS, 5, 30)
+        val constructor = GeneralStoreShoppingScript::class.java.declaredConstructors
+            .single { it.parameterCount == 3 }.apply { isAccessible = true }
+        val script = constructor.newInstance(alice, shop, 2) as GeneralStoreShoppingScript
+        `when`(alice.scriptStack.current()).thenReturn(script)
+        clearInvocations(alice.scriptStack)
+        assertTrue(script.start())
+        drain()
+
+        sellAndCheck(LOGS, checkNotNull(queuedSale()).snapshot().remaining, 30)
+    }
+
+    /** A made up source is not found by its key, so a hunt of an earlier test would keep its camp. */
+    private fun freeHuntingGrounds() {
+        val leases = EquipmentDropJobs::class.java.getDeclaredField("leases").apply { isAccessible = true }
+        (leases.get(EquipmentDropJobs) as MutableMap<*, *>).clear()
+    }
+
+    @Test
+    fun aHuntGoesTheWholeWay() = live {
+        freeHuntingGrounds()
+        worker()
+        val source = EquipmentDropSources.Source(LOGS, SubZone.ICE_QUEEN_LAIR, setOf(795), setOf("Ice Queen"), 1.0, 0,
+            null, 1, 10, 1)
+        val deadline = System.currentTimeMillis() + 600_000L
+        val plan = EquipmentDropPlan(source.key, LOGS, false, 0, deadline, 0, mapOf(LOBSTER to 1),
+            mapOf(LOBSTER to 0L), 0, lastOwned = mapOf(LOBSTER to 0), minimumBid = 10)
+        // One item is enough for a hunt when it is worth the work.
+        wants(LOGS, 1, 150)
+        assertTrue(EquipmentDropJobs.acquire(alice, plan, source))
+        val script = NpcDropGatheringScript(alice, LOGS, 1, 10.minutes, mutableListOf(), ImmutableSetMultimap.of(),
+            sellOnCompletion = true, equipmentPlan = plan)
+
+        run(script) { _, _ -> chop(1) }
+
+        sellAndCheck(LOGS, 1, 150)
+    }
+
+    @Test
+    fun aHuntThatEndsAtItsGoalGoesTheWholeWay() = live {
+        freeHuntingGrounds()
+        worker()
+        val source = EquipmentDropSources.Source(LOGS, SubZone.ICE_QUEEN_LAIR, setOf(795), setOf("Ice Queen"), 1.0, 0,
+            null, 1, 10, 1)
+        val deadline = System.currentTimeMillis() + 600_000L
+        val plan = EquipmentDropPlan(source.key, LOGS, false, 0, deadline, 0, mapOf(LOBSTER to 1),
+            mapOf(LOBSTER to 0L), 0, lastOwned = mapOf(LOBSTER to 0), minimumBid = 10)
+        wants(LOGS, 5, 150)
+        assertTrue(EquipmentDropJobs.acquire(alice, plan, source))
+        val script = NpcDropGatheringScript(alice, LOGS, 5, 10.minutes, mutableListOf(), ImmutableSetMultimap.of(),
+            sellOnCompletion = true, equipmentPlan = plan)
+        val beforeZoneWork = NpcDropGatheringScript::class.java
+            .getDeclaredMethod("beforeZoneWork", Continuation::class.java).apply { isAccessible = true }
+
+        run(script) { it, _ ->
+            // What was taken to the bank is out of the hands, so the goal is met and the hunt ends itself.
+            check(alice.bank.add(Item(LOGS, 5)))
+            runBlocking {
+                suspendCoroutineUninterceptedOrReturn<Any?> { continuation -> beforeZoneWork.invoke(it, continuation) }
+            }
+            false
+        }
+
+        sellAndCheck(LOGS, 5, 150)
+    }
+
+    @Test
+    fun runeCraftGoesTheWholeWay() = live {
+        worker(Item(FIRE_TALISMAN), Item(PURE_ESSENCE, 20), Item(COINS, 10_000))
+        // A merchant does not craft fire runes, so this bot works for offers because it is short of coins.
+        `when`(alice.preferences.isMerchant).thenReturn(false)
+        BotExchangeOrders.noteCoins(alice, true)
+        `when`(alice.runecrafting.level).thenReturn(20)
+        `when`(alice.runecrafting.staticLevel).thenReturn(20)
+        `when`(alice.skill(Skill.RUNECRAFTING).level).thenReturn(20)
+        `when`(alice.skill(Skill.RUNECRAFTING).staticLevel).thenReturn(20)
+        wants(FIRE_RUNE, 20, 30)
+        val script = checkNotNull(BotProductionPlanner.fundedRune(alice, 20, 10.minutes, CraftableRune.FIRE))
+
+        run(script) { it, _ ->
+            val plan = checkNotNull(it.productionPlan)
+            check(alice.bank.remove(Item(PURE_ESSENCE, plan.operations)))
+            check(alice.bank.add(Item(FIRE_RUNE, plan.operations)))
+            plan.recordProduction(plan.operations, plan.operations)
+            true
+        }
+
+        sellAndCheck(FIRE_RUNE, 20, 30)
+    }
+
+    /** A bot on a trading spot of the square who asks by hand for one of an item at 40 coins. */
+    private fun handBuyer(id: Int): TradeBotScript {
+        val market = BotMarketplace.VARROCK
+        val buyer = player("hand")
+        `when`(buyer.position).thenReturn(market.arrival)
+        `when`(buyer.preferences.getWantedItem(id)).thenReturn(WantedItemDefinition(id, 1_000, 1, -1, -1,
+            WantedItemDefinition.WantedItemPriority.HIGH, ImmutableSet.of()))
+        check(buyer.inventory.add(Item(COINS, 1_000)))
+        val script = InventoryProductionFixtures.active(TradeBotScript(buyer, BotTradePurpose.BUY, market,
+            purchaseTarget = Item(id, 5), purchasePrice = 40,
+            purchaseDeadline = System.currentTimeMillis() + 600_000L, asking = true))
+        `when`(buyer.scriptStack.current()).thenReturn(script)
+        fun set(name: String, value: Any) =
+            TradeBotScript::class.java.getDeclaredField(name).apply { isAccessible = true }.set(script, value)
+        set("prepared", true)
+        set("carriedOffer", mapOf(COINS to 1_000))
+        set("expected", listOf(BotTradeItem(Item(id, 5), 40, BotTradePurpose.BUY, buyer)))
+        assertNotNull(market.reserveTradingSpot(script))
+        return script
+    }
+
+    @Test
+    fun surplusThatIsSoldToHandBuyersGoesToTheDeskWhenItPaysMore() = live {
+        worker(Item(LOGS, 5))
+        val buyer = handBuyer(LOGS)
+        try {
+            wants(LOGS, 5, 90)
+            // As after another visit, so that the sale does not go to the desks by its own way.
+            BotExchangeSelling.visiting(alice)
+            val sell = GoldAcquisitionCoordinator::class.java.declaredMethods
+                .single { it.name == "sellSurplus" }.apply { isAccessible = true }
+
+            val found = sell.invoke(GoldAcquisitionCoordinator, alice, emptySet<Int>(),
+                System.currentTimeMillis() + 600_000L) as Pair<*, *>?
+            val sale = checkNotNull(found).second as NativeProductionSaleScript
+            sale.go()
+
+            assertEquals(5, server.service.offersOf("bob").single().filled)
+            assertEquals(450, coins())
+        } finally {
+            BotMarketplace.VARROCK.releaseTradingSpot(buyer)
+        }
+    }
+
+    @Test
+    fun aBycatchThatSomebodyOffersToBuyGoesToTheDesks() = live {
+        worker(Item(SWORDFISH, 5))
+        wants(SWORDFISH, 5, 30)
+        val fishing = FishBotScript(alice, Tool.HARPOON, 10.minutes, mutableListOf())
+        FishBotScript::class.java.getDeclaredField("bycatchLanded").apply { isAccessible = true }.setInt(fishing, 5)
+        val goal = mock(ProfitGatheringGoal::class.java)
+        `when`(goal.itemId).thenReturn(TUNA)
+
+        val sale = checkNotNull(fishing.fundedHarpoonBycatch(goal)) as NativeProductionSaleScript
+        sale.go()
+
+        assertEquals(5, server.service.offersOf("bob").single().filled)
+        assertEquals(150, coins())
+    }
+
+    @Test
+    fun whatABotBoughtForItselfBeforeStaysWhenItResellsFromAShop() = live {
+        shopping()
+        `when`(alice.preferences.isMerchant).thenReturn(false)
+        `when`(alice.preferences.likesActivity(BotActivity.MERCHANTING)).thenReturn(true)
+        check(alice.bank.add(Item(LOGS, 3)))
+        BotExchangeKeep.bought(alice, LOGS)
+        wants(LOGS, 5, 30)
+        val deal = checkNotNull(NativeShopOpportunities.preview(alice, listOf(LOGS), System.currentTimeMillis(),
+            catalogue = false))
+        val script = NativeShopProfitScript(alice, checkNotNull(NativeShopOpportunities.admit(alice, deal)))
+        `when`(alice.scriptStack.current()).thenReturn(script)
+        clearInvocations(alice.scriptStack)
+        assertTrue(script.start())
+        drain()
+
+        sellAndCheck(LOGS, deal.quantity, 30)
+
+        assertEquals(3, inBank(LOGS))
+        assertTrue(LOGS in BotExchangeKeep.recentlyBought(alice))
     }
 
     /** A sale of logs that a visit placed, and the step that is due for it an hour or so later. */
