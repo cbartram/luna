@@ -1,5 +1,6 @@
 package game.skill.thieving.searchForTraps
 
+import engine.coins.CoinLedger
 import api.predef.*
 import api.predef.ext.*
 import game.player.Animations
@@ -96,6 +97,7 @@ class SearchForTrapsAction(plr: Player, val obj: GameObject, val thievable: Thie
             mob.thieving.addExperience(thievable.xp)
             if (loot.isNotEmpty()) {
                 mob.inventory.addAll(loot)
+                CoinLedger.live.stolen(mob, loot)
             }
             Thieving.rollRogueEquipment(mob, obj, UNCOMMON)
         } else {

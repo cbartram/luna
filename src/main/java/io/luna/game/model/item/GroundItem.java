@@ -289,6 +289,22 @@ public class GroundItem extends StationaryEntity {
     }
 
     /**
+     * Whether these are coins that did not exist before they lay here, such as the drop of a monster.
+     */
+    public boolean holdsNewCoins() {
+        return false;
+    }
+
+    /**
+     * Who had what lies here before, or {@code null} if nobody can be told apart.
+     */
+    public Player getCoinOwner() {
+        var viewers = originalView.iterator();
+        Player owner = viewers.hasNext() ? viewers.next() : null;
+        return viewers.hasNext() ? null : owner;
+    }
+
+    /**
      * Starts the public lifetime of this private drop while retaining its identity, subtype and attributes.
      * Death recovery and pending pickup references continue to identify the same active entity.
      */

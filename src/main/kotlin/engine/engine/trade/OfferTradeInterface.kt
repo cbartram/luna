@@ -1,5 +1,6 @@
 package engine.trade
 
+import engine.coins.CoinListener
 import api.item.charge.ChargedWeapons
 import api.predef.*
 import api.predef.ext.*
@@ -162,7 +163,8 @@ class OfferTradeInterface(val other: Player) : InventoryOverlayInterface(3323, 3
         plr.queue(clearLeftMsg)
         plr.queue(clearRightMsg)
 
-        items.setListeners(OfferListener(plr))
+        // What is offered is still the player's.
+        items.setListeners(OfferListener(plr), CoinListener(plr))
     }
 
     /**

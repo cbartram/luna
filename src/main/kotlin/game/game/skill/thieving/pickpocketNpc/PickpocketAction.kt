@@ -1,5 +1,6 @@
 package game.skill.thieving.pickpocketNpc
 
+import engine.coins.CoinLedger
 import api.attr.Attr
 import api.predef.*
 import api.predef.ext.*
@@ -120,6 +121,7 @@ class PickpocketAction(val mob: Player,
                     // The player may have picked up another scroll since the loot was rolled.
                     if (TreasureTrails.hasTrail(mob)) loot.removeIf { TreasureTrails.isScroll(it.id) }
                     mob.inventory.addAll(loot)
+                    CoinLedger.live.stolen(mob, loot)
                     loot.forEach { TreasureTrails.acquired(mob, it.id) }
 
                     if (loot.isNotEmpty()) {

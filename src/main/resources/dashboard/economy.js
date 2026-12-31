@@ -1,7 +1,7 @@
 import {Spark, TimeChart, momentOf} from './chart.js';
 import {LiveList, setText} from './dom.js';
 import {ExchangeView, latestOf} from './exchange.js';
-import {compact, number} from './format.js';
+import {clock, compact, number} from './format.js';
 import {Bars, Grid} from './grid.js';
 import {InsightPage, ask} from './insight.js';
 import {SpanChoice} from './spans.js';
@@ -41,6 +41,13 @@ export function hourly(samples, until, places, valueOf) {
 /**
  * Prices, trades and wealth.
  */
+const SOURCES = {
+  made: [['drops', 'Monster coin drops'], ['alchemy', 'Alchemy'], ['shop_sales', 'Sales to shops'],
+    ['thieving', 'Thieving'], ['starter', 'Starter coins'], ['other', 'Rewards and other']],
+  removed: [['shop_purchases', 'Shop purchases'], ['tax', 'Exchange tax'], ['ground', 'Lost on the ground'],
+    ['other', 'Fees and other']],
+};
+
 export class EconomyPage extends InsightPage {
 
   #span = new SpanChoice(this.find('#economy-spans'), () => {
@@ -161,6 +168,50 @@ export class EconomyPage extends InsightPage {
     }
   }
 
+  /**
+   * Shows the coins of each day, with a column for each day and a row for each source.
+   */
+  #showFlows(flows) {
+    setText(this.find('#flows-note'), flows.length === 0 ? 'Nothing was counted yet.'
+        : `By bots, unless a row says players. A day begins at ${clock(flows[0].start)}. Unexplained is how much the `
+        + `coins of all bots changed beyond what was counted.`);
+    const table = document.createElement('table');
+    table.className = 'flows';
+    const row = (name, cells, heading = false) => {
+      const tr = table.insertRow();
+      const th = document.createElement('th');
+      th.textContent = name;
+      tr.append(th);
+      for (const value of cells) {
+        const td = document.createElement(heading ? 'th' : 'td');
+        if (value !== undefined) {
+          td.textContent = heading ? value : compact(value);
+          if (!heading) {
+            td.title = `${number(value)} coins`;
+          }
+        }
+        tr.append(td);
+      }
+    };
+    const sum = amounts => Object.values(amounts).reduce((total, amount) => total + amount, 0);
+    row('', flows.map(({day}) => day.slice(5)), true);
+    for (const [side, title] of [['made', 'Made'], ['removed', 'Removed']]) {
+      row(title, flows.map(day => sum(day[side])));
+      for (const [source, name] of SOURCES[side]) {
+        if (flows.some(day => day[side][source] !== undefined)) {
+          row(name, flows.map(day => day[side][source] ?? 0));
+          table.rows[table.rows.length - 1].className = 'source';
+        }
+      }
+    }
+    row('Made by players', flows.map(day => sum(day.playersMade)));
+    row('Removed by players', flows.map(day => sum(day.playersRemoved)));
+    row('Made minus removed, up to the last count', flows.map(day => day.counted));
+    row('Change of all coins of bots', flows.map(day => day.change));
+    row('Unexplained', flows.map(day => day.unexplained));
+    this.find('#coin-flows').replaceChildren(...flows.length === 0 ? [] : [table]);
+  }
+
   #movers(selector, none) {
     return new Grid(this.find(selector), ({id}) => id, [
       {title: 'Item', named: true, make: () => new ItemName()},
@@ -188,6 +239,8 @@ export class EconomyPage extends InsightPage {
     const {market} = this.#exchange;
     this.#latest.show(market === undefined ? latest : latestOf(market.latest, latest), time);
     this.#exchange.render(pricesSince);
+
+    this.#showFlows(this.answer.flows);
 
     const until = Math.floor(time / HOUR_MILLIS) * HOUR_MILLIS + HOUR_MILLIS;
     this.#coins.show({

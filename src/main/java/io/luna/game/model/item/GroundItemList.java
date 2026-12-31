@@ -1,5 +1,6 @@
 package io.luna.game.model.item;
 
+import engine.coins.CoinLedger;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.ListMultimap;
@@ -132,6 +133,7 @@ public final class GroundItemList extends StationaryEntityList<GroundItem> {
                          * Local and never public (untradeable or charged): remove at the end of its local lifetime.
                          */
                         if (item.onLocalExpiration()) {
+                            CoinLedger.live.vanished(item);
                             it.remove();
                             item.hide();
                             item.setState(EntityState.INACTIVE);
@@ -142,6 +144,7 @@ public final class GroundItemList extends StationaryEntityList<GroundItem> {
                      * Global: remove after global lifetime.
                      */
                     if (item.onGlobalExpiration()) {
+                        CoinLedger.live.vanished(item);
                         it.remove();
                         item.hide();
                         item.setState(EntityState.INACTIVE);
@@ -231,6 +234,8 @@ public final class GroundItemList extends StationaryEntityList<GroundItem> {
 
     @Override
     protected boolean onRegister(GroundItem item) {
+        // The amount is read first, since a merge leaves the incoming pile behind.
+        CoinLedger.live.dropped(item);
         return (item.def().isStackable() && tryMerge(item)) || add(item);
     }
 
@@ -254,6 +259,7 @@ public final class GroundItemList extends StationaryEntityList<GroundItem> {
             return false;
         }
         item.setPickedUp(player);
+        CoinLedger.live.pickedUp(player, item);
         return true;
     }
 
@@ -265,7 +271,11 @@ public final class GroundItemList extends StationaryEntityList<GroundItem> {
      * @return {@code true} if the drop was removed from this list.
      */
     public boolean expire(GroundItem item) {
-        return removeFromSet(item);
+        boolean removed = removeFromSet(item);
+        if (removed) {
+            CoinLedger.live.vanished(item);
+        }
+        return removed;
     }
 
     @Override

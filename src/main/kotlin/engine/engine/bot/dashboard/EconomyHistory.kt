@@ -74,6 +74,11 @@ internal class EconomyHistory(folder: Path,
 
     private val tradeFiles = DayFiles(folder, "trades", TradeSample::class.java)
 
+    /**
+     * Where the coins that were made and removed are kept.
+     */
+    val coinFlows = CoinHistory(folder)
+
     private val prices = ArrayDeque<PriceSample>()
 
     private val trades = ArrayDeque<TradeSample>()
@@ -92,6 +97,7 @@ internal class EconomyHistory(folder: Path,
         trades += tradeFiles.read(now.toEpochMilli())
         prices.forEach { known += it.prices }
         exchange.load(now.toEpochMilli())
+        coinFlows.load(now)
     }
 
     /**
@@ -161,7 +167,8 @@ internal class EconomyHistory(folder: Path,
                 CoinsSnapshot(Instant.ofEpochMilli(last.time), last.coins, last.wealth)
             }),
             spread = WealthSpread.of(bots),
-            exchangeTrades = exchanged)
+            exchangeTrades = exchanged,
+            flows = coinFlows.days())
     }
 
     /**
@@ -485,7 +492,9 @@ internal class TradedStack(val id: Int, val amount: Long, val value: Long)
  *              "got": [{"id": 995, "name": "Coins", "amount": 17500, "value": 17500}]}],
  *  "coins": [{"time": 1797609860000, "coins": 41000000, "wealth": 97000000}],
  *  "spread": {"bots": 1349, "total": 97000000, "median": 21000, "richestShare": 0.61,
- *             "bands": [{"from": 0, "bots": 210}]}}
+ *             "bands": [{"from": 0, "bots": 210}]},
+ *  "flows": [{"day": "2026-12-31", "start": 1798675200000, "made": {"alchemy": 9000}, "removed": {"tax": 100},
+ *             "playersMade": {}, "playersRemoved": {}, "counted": 8900, "change": 9000, "unexplained": 100}]}
  * ```
  *
  * @property hours How far back it goes.
@@ -497,6 +506,7 @@ internal class TradedStack(val id: Int, val amount: Long, val value: Long)
  * @property traded The items in the most trades, without coins.
  * @property latest The last trades, with the newest first.
  * @property coins How many coins there were, about once an hour and with the oldest first.
+ * @property flows The coins that were made and removed on each day that is kept, with the newest first.
  * @author cbartram
  */
 data class EconomySnapshot(val time: Instant,
@@ -509,7 +519,8 @@ data class EconomySnapshot(val time: Instant,
                            val latest: List<TradeSnapshot>,
                            val coins: List<CoinsSnapshot>,
                            val spread: WealthSpread,
-                           val exchangeTrades: Int = 0)
+                           val exchangeTrades: Int = 0,
+                           val flows: List<CoinDay> = emptyList())
 
 /**
  * An item whose price changed.

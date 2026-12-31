@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multiset.Entry;
 import engine.bot.gear.BotItemTracker;
+import engine.coins.CoinListener;
 import engine.trade.TradeInventoryKt;
 import io.luna.game.model.def.ItemDefinition;
 import io.luna.game.model.mob.Player;
@@ -392,7 +393,7 @@ public final class Bank extends ItemContainer {
         this.player = player;
         inventory = player.getInventory();
         Arrays.fill(placeholders, -1);
-        setListeners(refresh, new BotItemTracker(player));
+        setListeners(refresh, new BotItemTracker(player), new CoinListener(player));
     }
 
     /**

@@ -3,6 +3,7 @@
  */
 package game.content.duelArena
 
+import engine.coins.CoinLedger
 import api.item.charge.ChargedWeapons
 import api.attr.Attr
 import api.attr.getValue
@@ -138,7 +139,10 @@ object DuelArena {
             Item(parts[0].toInt(), parts[1].toInt())
         }
 
+    private fun coins(items: List<Item>): Long = items.filter { it.id == 995 }.sumOf { it.amount.toLong() }
+
     private fun save(player: Player, items: List<Item>) {
+        CoinLedger.live.observed(player, coins(items) - coins(escrow(player)))
         player.duelEscrow = encodeItems(items)
     }
 
@@ -458,6 +462,8 @@ object DuelArena {
             settling.addAll(players)
             save(first, firstSettlement)
             save(second, secondSettlement)
+            CoinLedger.live.moved(first, coins(firstSettlement) - coins(firstStake))
+            CoinLedger.live.moved(second, coins(secondSettlement) - coins(secondStake))
             first.duelHistory = firstHistory
             second.duelHistory = secondHistory
             players.forEach { sessions.remove(it) }

@@ -4,6 +4,8 @@ import io.luna.LunaContext;
 import io.luna.game.model.Position;
 import io.luna.game.model.chunk.ChunkUpdatableView;
 import io.luna.game.model.mob.Mob;
+import io.luna.game.model.mob.Npc;
+import io.luna.game.model.mob.Player;
 
 /**
  * A {@link GroundItem} created as the result of a {@link Mob} dropping an item on death.
@@ -40,6 +42,16 @@ public final class DeathGroundItem extends GroundItem {
      */
     public Mob getOrigin() {
         return origin;
+    }
+
+    @Override
+    public boolean holdsNewCoins() {
+        return origin instanceof Npc;
+    }
+
+    @Override
+    public Player getCoinOwner() {
+        return origin instanceof Player player ? player : super.getCoinOwner();
     }
 
     @Override

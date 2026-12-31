@@ -1,5 +1,6 @@
 package game.skill.thieving.stealFromStall
 
+import engine.coins.CoinLedger
 import api.attr.Attr
 import api.attr.getValue
 import api.predef.*
@@ -164,6 +165,7 @@ class StealFromAction(plr: Player, val obj: GameObject, val thievable: ThievingS
             mob.stallThefts[obj.id] = System.currentTimeMillis()
             if (loot.isNotEmpty()) {
                 mob.inventory.addAll(loot)
+                CoinLedger.live.stolen(mob, loot)
                 mob.playSound(Sound.PICK)
             }
             Thieving.rollRogueEquipment(mob, obj, UNCOMMON)

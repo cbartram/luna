@@ -1,5 +1,7 @@
 package game.skill.magic.lowHighAlch
 
+import engine.coins.CoinSource
+import engine.coins.CoinLedger
 import api.bot.isRealBot
 import api.item.charge.ChargedWeapons
 import api.predef.*
@@ -63,6 +65,7 @@ class AlchemyAction(plr: Player, private val type: AlchemyType, private val inve
                 return
             }
             mob.inventory.replaceContents(prepared)
+            CoinLedger.live.made(mob, CoinSource.ALCHEMY, goldAmount.toLong())
             owner?.recordCast(item.id)
             if (mob.isRealBot()) BotProductionMetrics.recordSink(item.id)
             mob.magic.addExperience(type.xp)

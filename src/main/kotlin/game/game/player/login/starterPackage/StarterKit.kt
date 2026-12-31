@@ -1,5 +1,6 @@
 package game.player.login.starterPackage
 
+import engine.coins.CoinLedger
 import api.bot.isRealBot
 import api.predef.*
 import api.predef.ext.*
@@ -71,10 +72,15 @@ object StarterKit {
      */
     fun firstLogin(plr: Player) {
         if (plr.isRealBot()) {
-            plr.inventory.addAll(botItems())
+            val items = botItems()
+            plr.inventory.addAll(items)
+            CoinLedger.live.started(plr, items)
         } else {
-            plr.inventory.addAll(playerItems())
-            plr.bank.addAll(playerBankItems())
+            val items = playerItems()
+            val banked = playerBankItems()
+            plr.inventory.addAll(items)
+            plr.bank.addAll(banked)
+            CoinLedger.live.started(plr, items + banked)
             plr.firstLoginHelpDue = true
         }
         plr.overlays.open(DesignPlayerInterface())

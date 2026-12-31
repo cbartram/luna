@@ -1,6 +1,7 @@
 package io.luna.game.model.item;
 
 import engine.bot.gear.BotItemTracker;
+import engine.coins.CoinListener;
 import game.player.Messages;
 import io.luna.game.model.def.ItemDefinition;
 import io.luna.game.model.item.RefreshListener.PlayerRefreshListener;
@@ -35,6 +36,7 @@ public final class Inventory extends PlayerItemContainer {
      */
     public Inventory(Player player) {
         super(28, StackPolicy.STANDARD, 3214);
-        setListeners(new PlayerRefreshListener(player, Messages.INSTANCE.inventoryFull()), new BotItemTracker(player), new WeightListener(player));
+        setListeners(new PlayerRefreshListener(player, Messages.INSTANCE.inventoryFull()), new BotItemTracker(player), new WeightListener(player),
+                new CoinListener(player));
     }
 }

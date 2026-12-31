@@ -1,5 +1,7 @@
 package engine.bot.dashboard
 
+import engine.coins.CoinLedger
+import engine.coins.offerCoins
 import api.bot.isRealBot
 import api.drops.DropTableHandler
 import engine.exchange.OfferType
@@ -446,7 +448,7 @@ class BotInsights @JvmOverloads constructor(private val world: World,
         kills = killed
         bosses = slain
         records.execute { history.add(sample) }
-        if (++samples % PRICE_SAMPLES == 0) price()
+        if (++samples % PRICE_SAMPLES == 0) price() else countCoins(now)
     }
 
     internal fun price() {
@@ -454,7 +456,9 @@ class BotInsights @JvmOverloads constructor(private val world: World,
         lookAtMarket(now)
         val bots = index.all(world)
         val economy = world.economy
+        val flows = drainCoins()
         records.execute {
+            this.economy.coinFlows.add(now, flows, bots.sumOf { it.coins })
             social = SocialCounts.of(bots)
             this.economy.priced(now, economy.prices.mapValues { it.value.price.toLong() }, bots.sumOf { it.coins },
                 bots.sumOf { it.wealth })
@@ -462,10 +466,23 @@ class BotInsights @JvmOverloads constructor(private val world: World,
     }
 
     /**
+     * Writes down what was made and removed, so that a restart loses little of it.
+     */
+    private fun countCoins(now: Instant) {
+        val flows = drainCoins()
+        records.execute { economy.coinFlows.add(now, flows, null) }
+    }
+
+    private fun drainCoins() = CoinLedger.live.drain(offerCoins(world.exchange?.offers().orEmpty())) {
+        world.bots.exists(it)
+    }
+
+    /**
      * Stops following the bots, and waits for what is still to be written.
      */
     override fun close() {
         follow.cancel()
+        countCoins(clock.instant())
         // The records first. Whoever still waits for an answer gets none.
         records.shutdown()
         records.awaitTermination(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS)

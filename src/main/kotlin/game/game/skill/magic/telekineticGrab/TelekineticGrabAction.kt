@@ -1,5 +1,6 @@
 package game.skill.magic.telekineticGrab
 
+import engine.coins.CoinLedger
 import api.predef.*
 import game.content.murderMystery.MurderEvidence
 import game.content.randomEvents.RandomEvents
@@ -145,6 +146,7 @@ class TelekineticGrabAction(plr: Player, private val groundItem: GroundItem) : L
                     if (!prepared.addExactly(item)) {
                         mob.sendMessage(Messages.inventoryFull())
                     } else if (world.items.unregister(groundItem)) {
+                        CoinLedger.live.pickedUp(mob, groundItem)
                         mob.inventory.replaceContents(prepared)
                         groundItem.setPickedUp(mob)
                         TreasureTrails.acquired(mob, groundItem)

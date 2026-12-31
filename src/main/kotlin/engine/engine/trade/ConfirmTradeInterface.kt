@@ -1,5 +1,6 @@
 package engine.trade
 
+import engine.coins.CoinLedger
 import api.bot.action.trading.BotExchangeKeep
 import api.predef.*
 import api.predef.ext.*
@@ -143,6 +144,7 @@ class ConfirmTradeInterface(val offer: OfferTradeInterface) : InventoryOverlayIn
 
             try {
                 plr.inventory.replaceContents(plrInventory, other.inventory, otherInventory)
+                CoinLedger.live.traded(plr, other, plrItems, otherItems)
                 confirm.tradingItems.clear()
                 tradingItems.clear()
                 try {

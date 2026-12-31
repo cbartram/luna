@@ -5073,3 +5073,27 @@ ul.script-key {
     transition: none;
   }
 }
+
+#coin-flows {
+  overflow-x: auto;
+}
+
+.flows {
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.flows th,
+.flows td {
+  padding: 0.2rem 0.6rem;
+  text-align: right;
+}
+
+.flows th:first-child {
+  text-align: left;
+}
+
+.flows .source th {
+  padding-left: 1.6rem;
+  font-weight: normal;
+}

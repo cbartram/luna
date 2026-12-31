@@ -26,6 +26,8 @@ class PersistentGroundItem(id: Int, amount: Int = 1, position: Position, val res
     var collectedBy: String? = null
         private set
 
+    override fun holdsNewCoins(): Boolean = true
+
     override fun onPickedUp(player: Player) {
         collectedBy = player.username
     }

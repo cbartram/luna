@@ -1,5 +1,7 @@
 package io.luna.game.model.item.shop;
 
+import engine.coins.CoinLedger;
+import engine.coins.CoinSource;
 import api.item.charge.ChargedWeapons;
 import api.shop.dsl.ShopHandler.PendingShopItem;
 import api.bot.action.trading.BotStoreSales;
@@ -428,6 +430,9 @@ public final class Shop {
             return false;
         }
         inventory.replaceContents(prepared, items, stock);
+        if (currency == Currency.COINS) {
+            CoinLedger.live.removed(player, CoinSource.SHOP_PURCHASES, totalValue);
+        }
         recordPurchase(player, buyItem, new Item(currency.getId(), totalValue));
         return true;
     }
@@ -524,6 +529,9 @@ public final class Shop {
             return false;
         }
         inventory.replaceContents(prepared, items, stock);
+        if (currency == Currency.COINS) {
+            CoinLedger.live.made(player, CoinSource.SHOP_SALES, totalValue);
+        }
         return true;
     }
 
@@ -576,6 +584,10 @@ public final class Shop {
         }
 
         inventory.replaceContents(prepared);
+        if (currency == Currency.COINS) {
+            CoinLedger.live.made(player, CoinSource.SHOP_SALES, proceeds);
+            CoinLedger.live.removed(player, CoinSource.SHOP_PURCHASES, cost);
+        }
         recordPurchase(player, load, new Item(currency.getId(), (int) cost));
         return true;
     }

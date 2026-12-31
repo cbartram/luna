@@ -12,6 +12,7 @@ import com.google.gson.JsonParser
 import engine.controllers.Controllers.inWilderness
 import engine.controllers.WildernessDitch
 import game.player.QuestJournalInterface
+import engine.coins.CoinLedger
 import io.luna.game.model.Direction
 import io.luna.game.model.EntityType
 import io.luna.game.model.Position
@@ -125,7 +126,13 @@ object PlayerGraves {
         return Grave(position, data["ticks"].asInt, items)
     }
 
+    /**
+     * The coins that lie in a grave, which are still the player's.
+     */
+    private fun coins(items: List<Item>?): Long = items.orEmpty().filter { it.id == 995 }.sumOf { it.amount.toLong() }
+
     private fun write(player: Player, position: Position, ticks: Int, items: List<Item>) {
+        CoinLedger.live.observed(player, coins(items) - coins(read(player)?.items))
         val data = JsonObject()
         data.addProperty("x", position.x)
         data.addProperty("y", position.y)
@@ -279,6 +286,7 @@ object PlayerGraves {
     private fun remove(player: Player) {
         if (player.graveData == null) return
         unmark(player)
+        CoinLedger.live.observed(player, -coins(read(player)?.items))
         player.graveData = null
         player.queue(PositionHintMessageWriter(null))
     }
