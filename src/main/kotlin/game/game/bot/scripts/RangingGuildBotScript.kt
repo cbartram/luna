@@ -1,6 +1,7 @@
 package game.bot.scripts
 
 import api.bot.action.BotCombatActionHandler
+import api.bot.action.CombatLoadout
 import api.bot.bank.BankFetch
 import api.bot.script.BotScript
 import api.bot.script.BotScriptData
@@ -46,8 +47,8 @@ class RangingGuildBotScript(bot: Bot, private val data: ArcheryData = ArcheryDat
             (position.x > RangingGuildGate.POSITION.x || position.y < RangingGuildGate.POSITION.y)
 
         internal fun ownedBow(bot: Bot): Int? = (bot.equipment.asSequence() + bot.inventory.asSequence() + bot.bank.asSequence())
-            .filterNotNull().firstOrNull { it.id in AmmoType.BRONZE_ARROW.def.weapons &&
-                it.equipDef.meetsAllRequirements(bot) }?.id
+            .filterNotNull().firstOrNull { item -> AmmoType.BRONZE_ARROW.def in CombatLoadout.usableAmmo(item.id) &&
+                item.equipDef.meetsAllRequirements(bot) }?.id
 
         fun eligible(bot: Bot): Boolean = ActionSafety.NON_COMBAT.allows(bot) && bot.state == EntityState.ACTIVE &&
             bot.isAlive && !bot.inWilderness() && bot.ranged.level >= 40 &&

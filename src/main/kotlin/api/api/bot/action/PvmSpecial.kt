@@ -3,7 +3,6 @@ package api.bot.action
 import api.attr.Attr
 import api.combat.specialAttack.SpecialAttackHandler
 import api.predef.*
-import io.luna.game.model.def.AmmoDefinition
 import engine.controllers.Controllers.inMultiArea
 import io.luna.game.model.def.WidgetDefinition
 import io.luna.game.model.item.Equipment
@@ -65,6 +64,7 @@ class PvmSpecial(private val bot: Bot, private val random: Random = Random.Defau
             SpecialAttackType.ABYSSAL_WHIP to Use.DAMAGE,
             SpecialAttackType.MAGIC_SHORTBOW to Use.DAMAGE,
             SpecialAttackType.MAGIC_LONGBOW to Use.DAMAGE,
+            SpecialAttackType.DARK_BOW to Use.DAMAGE,
             SpecialAttackType.SEERCULL to Use.DAMAGE,
             SpecialAttackType.DARKLIGHT to Use.DRAIN,
             SpecialAttackType.DRAGON_2H_SWORD to Use.CROWD,
@@ -77,7 +77,12 @@ class PvmSpecial(private val bot: Bot, private val random: Random = Random.Defau
          * The specials of bows, which shoot nothing without arrows that fit.
          */
         private val BOWS = setOf(SpecialAttackType.MAGIC_SHORTBOW, SpecialAttackType.MAGIC_LONGBOW,
-            SpecialAttackType.SEERCULL)
+            SpecialAttackType.SEERCULL, SpecialAttackType.DARK_BOW)
+
+        /**
+         * The specials that fire two arrows and do nothing with one.
+         */
+        private val TWO_ARROWS = setOf(SpecialAttackType.MAGIC_SHORTBOW, SpecialAttackType.DARK_BOW)
 
         /**
          * The weapon and shield to put back on after a switch for a special attack.
@@ -186,7 +191,7 @@ class PvmSpecial(private val bot: Bot, private val random: Random = Random.Defau
         if (magic.isAutocasting) return false
         val target = fight.primary
         if (!target.isAlive || target.health < MINIMUM_HITPOINTS) return false
-        if (SpecialAttackType.IDS[weapon] in BOWS && !loaded(weapon)) return false
+        if (!canFire(weapon)) return false
         return when (use) {
             Use.DAMAGE -> true
             Use.DRAIN -> (target.isBoss || target.totalHealth >= TOUGH_HITPOINTS) &&
@@ -199,11 +204,16 @@ class PvmSpecial(private val bot: Bot, private val random: Random = Random.Defau
         }
     }
 
+    /**
+     * Whether the worn ammunition is enough for the special of [weapon], which is always true without a bow.
+     */
+    fun canFire(weapon: Int): Boolean = SpecialAttackType.IDS[weapon] !in BOWS || loaded(weapon)
+
     private fun loaded(bow: Int): Boolean {
         val ammo = bot.equipment[Equipment.AMMUNITION] ?: return false
-        val arrows = if (SpecialAttackType.IDS[bow] == SpecialAttackType.MAGIC_SHORTBOW) 2 else 1
+        val arrows = if (SpecialAttackType.IDS[bow] in TWO_ARROWS) 2 else 1
         return ammo.amount >= arrows &&
-            AmmoDefinition.ALL.values.any { bow in it.weapons && ammo.id in it.ammo }
+            CombatLoadout.usableAmmo(bow).any { ammo.id in it.ammo }
     }
 
     /**

@@ -128,7 +128,7 @@ internal class PkLoadoutSelection(private val bot: Bot) {
                 }
             }.thenByDescending { it.maxHit }.thenByDescending { it.level }) else choices.firstOrNull()
         }
-        fun ammunition(weapon: Int): Int? = (if (carriedOnly) AmmoDefinition.ALL.values.filter { weapon in it.weapons }
+        fun ammunition(weapon: Int): Int? = (if (carriedOnly) CombatLoadout.usableAmmo(weapon)
             else CombatLoadout.requestedAmmo(weapon))
             .sortedByDescending { it.strength }.flatMap { it.ammo.sorted() }
             .let { ids -> if (preferCheapest) ids.sortedBy(::price) else ids }
@@ -211,6 +211,6 @@ internal class PkLoadoutSelection(private val bot: Bot) {
     companion object {
         const val MIN_CASTS = 50
         const val MIN_AMMUNITION = 20
-        private val BOWS = setOf(Weapon.SHORTBOW, Weapon.LONGBOW, Weapon.CROSSBOW)
+        private val BOWS = Weapon.BOWS
     }
 }

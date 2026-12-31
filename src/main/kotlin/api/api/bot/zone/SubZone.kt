@@ -3336,6 +3336,14 @@ enum class SubZone(
         parent = { ARDOUGNE }),
 
     /**
+     * The eastern part of the dark-beast cavern, with 8 more dark beasts.
+     */
+    DARK_BEAST_CAVE_EAST(
+        inside = Position(2024, 4661),
+        area = SimpleBoxArea.of(2014, 4649, 2039, 4670),
+        parent = { ARDOUGNE }),
+
+    /**
      * Mudskipper Point shoreline containing three ominous fishing spots. Owned fishing explosives lure Mogres
      * through the native encounter; there are no permanent Mogre spawns.
      */
@@ -3651,6 +3659,22 @@ enum class SubZone(
     PRIFDDINAS_CENTRE(
         inside = Position(2263, 3329),
         area = SimpleBoxArea.of(2240, 3304, 2288, 3352),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The south of the Iorwerth Dungeon below Prifddinas, with 6 dark beasts beside the kurasks.
+     */
+    IORWERTH_DARK_BEASTS_SOUTH(
+        inside = Position(2202, 9641),
+        area = SimpleBoxArea.of(2189, 9627, 2216, 9653),
+        parent = { PRIFDDINAS }),
+
+    /**
+     * The west of the Iorwerth Dungeon below Prifddinas, with 4 dark beasts.
+     */
+    IORWERTH_DARK_BEASTS_WEST(
+        inside = Position(2141, 9679),
+        area = SimpleBoxArea.of(2128, 9664, 2151, 9685),
         parent = { PRIFDDINAS }),
 
     /**

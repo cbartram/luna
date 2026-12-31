@@ -1,5 +1,6 @@
 package engine.bot.gear
 
+import api.bot.action.CombatLoadout
 import api.predef.*
 import api.bot.action.trading.BotTradeIntentions
 import api.predef.ext.canUseWantedItem
@@ -16,6 +17,7 @@ import io.luna.game.model.item.Equipment.*
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.combat.VoidKnightSet
+import io.luna.game.model.mob.combat.AmmoType
 import io.luna.game.model.mob.combat.Weapon
 import java.util.*
 
@@ -209,24 +211,23 @@ object BotGearSelector {
             val weapon = equipment[WEAPON]
             if (equipment[AMMUNITION] == null && weapon != null && weapon !in AmmoDefinition.NO_AMMO_WEAPONS &&
                 WeaponDefinition.ALL.get(weapon)
-                    .filter { it.type == Weapon.SHORTBOW || it.type == Weapon.LONGBOW || it.type == Weapon.CROSSBOW }.isPresent
+                    .filter { it.type in Weapon.BOWS }.isPresent
             ) {
                 class AmmoSelection(val id: Int, val strength: Int)
 
                 val selected = ArrayList<AmmoSelection>()
-                for (ammoType in AmmoDefinition.ALL.values) {
-                    if (ammoType.weapons.contains(weapon)) {
-                        for (id in ammoType.ammo) {
-                            if (valid(bot, AMMUNITION, id)) {
-                                selected += AmmoSelection(id, ammoType.strength)
-                            }
+                for (ammoType in CombatLoadout.usableAmmo(weapon)) {
+                    for (id in ammoType.ammo) {
+                        if (valid(bot, AMMUNITION, id)) {
+                            selected += AmmoSelection(id, ammoType.strength)
                         }
                     }
                 }
                 selected.sortByDescending { it.strength }
                 equipment[AMMUNITION] = selected.firstOrNull()?.id
                 if (equipment[AMMUNITION] == null) {
-                    val wanted = AmmoDefinition.ALL.values.filter { weapon in it.weapons }
+                    // Dragon arrows are hardly ever for sale, so nobody waits for them.
+                    val wanted = CombatLoadout.usableAmmo(weapon).filter { it.type != AmmoType.DRAGON_ARROW }
                         .sortedByDescending { it.strength }.flatMap { it.ammo }
                         .firstOrNull { bot.canUseWantedItem(it) }
                     if (wanted != null) {

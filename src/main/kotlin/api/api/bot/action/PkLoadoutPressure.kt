@@ -8,6 +8,7 @@ import game.item.degradable.DegradableEquipmentHandler.charges
 import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.CombatStyleDefinition
 import io.luna.game.model.def.EquipmentDefinition
+import io.luna.game.model.def.WeaponDefinition
 import io.luna.game.model.item.DynamicItem
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Equipment.EquipmentBonus
@@ -90,9 +91,10 @@ internal fun pkLoadoutPressure(bot: Bot, target: Player, purpose: BotGearPurpose
     val accuracy = CombatFormula.calculatePlayerHitChance(bot, target, type, style.stance, accuracyBonus,
         bonus(accuracyBonus)).coerceIn(0.0, 1.0)
     if (!accuracy.isFinite()) return null
-    val pressure = if (ranged) accuracy * cap / 2.0 else
+    val shots = WeaponDefinition.ALL.get(weapon).map { it.type.shots }.orElse(1)
+    val pressure = if (ranged) accuracy * cap * shots / 2.0 else
         meleePressure(bot, equipment, accuracy, cap, unprotected)
-    return PkLoadoutPressure(pressure, style.speed, style.range, ammo?.second ?: Int.MAX_VALUE)
+    return PkLoadoutPressure(pressure, style.speed, style.range, ammo?.second?.div(shots)?.coerceAtLeast(1) ?: Int.MAX_VALUE)
 }
 
 private fun protectedCap(cap: Int, overhead: PrayerIcon, matching: PrayerIcon): Int =

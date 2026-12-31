@@ -24,8 +24,7 @@ import kotlin.math.roundToInt
  * @author lare96
  */
 internal object BotCombatGearScore {
-    private val rangedTypes = setOf(Weapon.SHORTBOW, Weapon.LONGBOW, Weapon.CROSSBOW,
-        Weapon.KNIFE, Weapon.DART, Weapon.JAVELIN, Weapon.THROWN_AXE)
+    private val rangedTypes = Weapon.BOWS + CombatLoadout.thrown
 
     private val npcProfiles by lazy {
         NpcCombatDefinition.ALL.mapNotNull { profile ->
@@ -48,18 +47,19 @@ internal object BotCombatGearScore {
         val defence = minOf(bonus(EquipmentBonus.STAB_DEFENCE), bonus(EquipmentBonus.SLASH_DEFENCE),
             bonus(EquipmentBonus.CRUSH_DEFENCE))
         val level = bot.skill(SKILL_RANGED).staticLevel + if (style.stance == CombatStance.ACCURATE) 3 else 0
+        val shots = WeaponDefinition.ALL.get(weapon).map { it.type.shots }.orElse(1)
         return names.flatMap { npcProfiles[it].orEmpty() }.filter { it.hitpoints > 0 }
             .map { npc ->
                 rangedCampRate(level, accuracy, strength, style.speed, npc.defenceLevel, npc.rangedDefenceBonus,
                     npc.hitpoints, bot.skill(SKILL_DEFENCE).staticLevel, defence, npc.attackLevel,
-                    npc.attackBonus, npc.maximumHit, npc.attackSpeed)
+                    npc.attackBonus, npc.maximumHit, npc.attackSpeed, shots)
             }.average().takeIf { it.isFinite() } ?: 0.0
     }
 
     internal fun rangedCampRate(level: Int, accuracy: Int, strength: Int, speed: Int,
                                 defenceLevel: Int, rangedDefence: Int, hitpoints: Int,
                                 ownDefenceLevel: Int, ownDefence: Int, enemyAttackLevel: Int,
-                                enemyAttack: Int, enemyMaxHit: Int, enemySpeed: Int): Double {
+                                enemyAttack: Int, enemyMaxHit: Int, enemySpeed: Int, shots: Int = 1): Double {
         fun chance(attack: Double, defence: Double) = if (attack > defence)
             1.0 - (defence + 2.0) / (2.0 * (attack + 1.0)) else attack / (2.0 * (defence + 1.0))
         val attack = (level + 8.0) * (accuracy + 64).coerceAtLeast(1)
@@ -69,7 +69,7 @@ internal object BotCombatGearScore {
         val hp = hitpoints.toDouble().coerceAtLeast(1.0)
         val expectedHit = if (maxHit <= hp) maxHit / 2.0
             else (hp * (hp + 1) / 2.0 + (maxHit - hp) * hp) / (maxHit + 1.0)
-        val outgoing = chance(attack, defence) * expectedHit / speed.coerceAtLeast(1)
+        val outgoing = chance(attack, defence) * expectedHit * shots / speed.coerceAtLeast(1)
         val enemyRoll = (enemyAttackLevel + 9.0) * (enemyAttack + 64).coerceAtLeast(1)
         val playerDefence = (ownDefenceLevel + 8.0) * (ownDefence + 64).coerceAtLeast(1)
         val incoming = chance(enemyRoll, playerDefence) * enemyMaxHit.coerceAtLeast(0) /
@@ -108,7 +108,7 @@ internal object BotCombatGearScore {
                 SKILL_MAGIC !in style.exp && (SKILL_RANGED in style.exp) == ranged && style.speed > 0 }
             .associateWith { style ->
                 val accuracy = equipment.getBonus(if (ranged) EquipmentBonus.RANGED_ATTACK.index else style.bonus.index)
-                pressure(bot, ranged, style, accuracy, damage)
+                pressure(bot, ranged, style, accuracy, damage, definition.type.shots)
             }
     }
 
@@ -128,7 +128,7 @@ internal object BotCombatGearScore {
     }
 
     private fun pressure(bot: Bot, ranged: Boolean, style: CombatStyleDefinition,
-                         accuracy: Int, strength: Int): Int {
+                         accuracy: Int, strength: Int, shots: Int): Int {
         val attackLevel = bot.skill(if (ranged) SKILL_RANGED else SKILL_ATTACK).staticLevel
         val damageLevel = bot.skill(if (ranged) SKILL_RANGED else SKILL_STRENGTH).staticLevel
         val attackStance = when (style.stance) {
@@ -151,7 +151,7 @@ internal object BotCombatGearScore {
         val rawHit = (damageLevel + strengthStance + 8.0) * (strength + 64).coerceAtLeast(1) / 640.0
         val maxHit = floor(0.5 + rawHit).coerceAtLeast(1.0)
         // A small fractional tie-break recognises improvements just below a whole maximum hit.
-        return (1000 * hitChance * (maxHit + rawHit * 0.02) / (2 * style.speed)).roundToInt().coerceAtLeast(1)
+        return (1000 * hitChance * shots * (maxHit + rawHit * 0.02) / (2 * style.speed)).roundToInt().coerceAtLeast(1)
     }
 
     fun armour(definition: EquipmentDefinition, purpose: BotGearPurpose): Int {

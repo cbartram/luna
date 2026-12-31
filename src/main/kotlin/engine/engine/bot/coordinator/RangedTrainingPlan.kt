@@ -99,7 +99,7 @@ internal object RangedTrainingPlan {
             val speed = BotCombatActionHandler.allowedStyles(bot, weapon.typeDef.styles)
                 .filter { SKILL_RANGED in it.exp && it.speed > 0 }.minOfOrNull { it.speed }
                 ?: return@flatMap emptySequence()
-            val quantity = rounds(duration, speed)
+            val quantity = rounds(duration, speed) * weapon.type.shots
             val self = AmmoDefinition.NO_AMMO_WEAPONS[gear.id]
             if (self != null) {
                 if (ItemDefinition.ALL.get(gear.id).orElse(null)?.isStackable == true)

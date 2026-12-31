@@ -209,7 +209,7 @@ internal object SlayerKit {
                     if (BotCombatActionHandler.allowedStyles(bot, definition.typeDef.styles).isEmpty()) return false
                 }
                 BotGearPurpose.MELEE -> if (definition.type in CombatLoadout.thrown ||
-                    definition.type in setOf(Weapon.SHORTBOW, Weapon.LONGBOW, Weapon.CROSSBOW) ||
+                    definition.type in Weapon.BOWS ||
                     BotCombatActionHandler.allowedStyles(bot, definition.typeDef.styles).isEmpty()) return false
                 else -> return false
             }

@@ -13,6 +13,7 @@ import game.skill.magic.SpellCost
 import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.def.NpcCombatDefinition
+import io.luna.game.model.def.WeaponDefinition
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.Mob
@@ -116,6 +117,8 @@ private fun estimatePlayer(player: Player, defender: Mob, capability: Boolean,
         val health = if (capability) 1 else player.health
         maximum = floor(maximum * (1 + BarrowsEquipmentSet.dharokBonus(total, health))).toInt()
     }
+    // Both arrows of the dark bow come from one attack, so together they are the most that it can deal.
+    if (ranged) maximum *= WeaponDefinition.ALL.get(weaponId).map { it.type.shots }.orElse(1)
     return estimateStyle(player, defender, type, maximum, player.combat.weapon.speed, capability,
         uncertain = capability && ranged && !usableAmmo)
 }

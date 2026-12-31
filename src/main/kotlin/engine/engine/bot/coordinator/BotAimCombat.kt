@@ -140,7 +140,7 @@ object BotAimCombat {
             !CombatLoadout.hasAllowedStyle(bot, weapon, skill)) return@any false
         when (weapon.type) {
             in CombatLoadout.thrown -> id in AmmoDefinition.NO_AMMO_WEAPONS
-            Weapon.SHORTBOW, Weapon.LONGBOW, Weapon.CROSSBOW ->
+            in Weapon.BOWS ->
                 id in AmmoDefinition.NO_AMMO_WEAPONS || CombatLoadout.ammunition(bot, id) != null
             else -> false
         }

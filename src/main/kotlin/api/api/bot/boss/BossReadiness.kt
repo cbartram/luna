@@ -10,6 +10,7 @@ import engine.combat.prayer.CombatPrayer
 import game.content.dragonSlayer.DragonSlayer
 import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.EquipmentDefinition
+import io.luna.game.model.def.WeaponDefinition
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.bot.Bot
@@ -133,7 +134,8 @@ internal object BossReadiness {
         val strength = if (ranged) BotCombatGearScore.rangedStrength(bot, weapon, ammo) ?: return 0
             else equipment.getBonus(EquipmentBonus.STRENGTH.index)
         val accuracy = equipment.getBonus(if (ranged) EquipmentBonus.RANGED_ATTACK.index else style.bonus.index)
-        return (accuracy + 64).coerceAtLeast(0) * (strength + 64).coerceAtLeast(0) / style.speed
+        val shots = WeaponDefinition.ALL.get(weapon).map { it.type.shots }.orElse(1)
+        return (accuracy + 64).coerceAtLeast(0) * (strength + 64).coerceAtLeast(0) * shots / style.speed
     }
 
     /**

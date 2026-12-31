@@ -1194,11 +1194,12 @@ open class NpcCombatScript(bot: Bot,
     }
 
     private fun rangedRoundTarget(weapon: Int): Int {
-        val styles = WeaponDefinition.ALL.get(weapon).orElse(null)?.typeDef?.styles.orEmpty()
-        val ticksPerShot = trainingStyles(styles).minOfOrNull { it.speed } ?: 4
-        if (fullRangedVisit) return RangedTrainingPlan.rounds(remainingDuration(), ticksPerShot).coerceAtLeast(1)
+        val definition = WeaponDefinition.ALL.get(weapon).orElse(null)
+        val ticksPerShot = trainingStyles(definition?.typeDef?.styles.orEmpty()).minOfOrNull { it.speed } ?: 4
+        val shots = definition?.type?.shots ?: 1
+        if (fullRangedVisit) return RangedTrainingPlan.rounds(remainingDuration(), ticksPerShot).coerceAtLeast(1) * shots
         val tripTicks = (remainingDuration().inWholeMilliseconds / 600L).coerceIn(0L, 1_000L)
-        return (tripTicks / ticksPerShot.coerceAtLeast(1)).coerceIn(1L, 500L).toInt()
+        return (tripTicks * shots / ticksPerShot.coerceAtLeast(1)).coerceIn(1L, 500L).toInt()
     }
 
     /** Stops early only after the current kit, banked replacements and a funded local refill have been checked. */

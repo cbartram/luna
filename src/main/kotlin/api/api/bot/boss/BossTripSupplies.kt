@@ -289,10 +289,9 @@ internal class BossTripSupplies(private val bot: Bot) {
         val weapon = WeaponDefinition.ALL.get(id).orElse(null) ?: return false
         if (purpose == BotGearPurpose.MAGIC) return false // Native magic preparation handles staff and runes.
         if (target == BossTarget.KBD && BotGearSelector.ALL_GEAR_IDS.value[id]?.def?.value?.isTwoHanded == true) return false
-        if (purpose == BotGearPurpose.RANGED && weapon.type !in setOf(Weapon.SHORTBOW, Weapon.LONGBOW, Weapon.CROSSBOW))
+        if (purpose == BotGearPurpose.RANGED && weapon.type !in Weapon.BOWS)
             return false
-        if (purpose == BotGearPurpose.MELEE && weapon.type in setOf(Weapon.SHORTBOW, Weapon.LONGBOW, Weapon.CROSSBOW,
-                Weapon.KNIFE, Weapon.DART, Weapon.JAVELIN, Weapon.THROWN_AXE)) return false
+        if (purpose == BotGearPurpose.MELEE && weapon.type in Weapon.BOWS + CombatLoadout.thrown) return false
         return BotCombatActionHandler.allowedStyles(bot, weapon.typeDef.styles).isNotEmpty()
     }
 

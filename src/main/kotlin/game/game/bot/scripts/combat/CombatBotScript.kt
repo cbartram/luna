@@ -995,7 +995,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         if (usesPkSwitching) {
             if (finisherWeapon == null && weaponId != null && weaponId != PkFinisher.WHIP &&
                 weaponId != PkFinisher.DRAGON_DAGGER_S && !bot.combat.magic.isAutocasting &&
-                PkFinisher.canSpec(weaponId, bot.combat.specialBar.energy) &&
+                PkFinisher.canSpec(weaponId, bot.combat.specialBar.energy) && special.canFire(weaponId) &&
                 combatPolicy.prepareTrainingStyle()) bot.combat.specialBar.toggleOn()
             return
         }
@@ -1013,7 +1013,8 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             return
         }
 
-        if (bot.combat.specialBar.energy < SpecialAttackHandler.getDrain(specialWeapon!!)) {
+        if (bot.combat.specialBar.energy < SpecialAttackHandler.getDrain(specialWeapon!!) ||
+            !special.canFire(specialWeapon!!)) {
             special.giveBack()
             return
         }

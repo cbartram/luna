@@ -252,6 +252,16 @@ enum class WeaponBotGear(private val priority: Int,
         BotGearPurpose.PKING
     ),
 
+    DARK_BOW(
+        8,
+        setOf(
+            8116 // Dark bow
+        ),
+        BotGearPurpose.RANGED,
+        BotGearPurpose.PKING,
+        BotGearPurpose.SHOW_OFF
+    ),
+
     RUNE_CROSSBOW(
         8,
         setOf(
