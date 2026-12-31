@@ -125,4 +125,55 @@ class NpcDropDataTest {
             assertTrue(listOfNotNull(table.gemChance, table.rareChance).all { it > 0.0 && it < 0.2 }, table.ids.toString())
         }
     }
+
+    /**
+     * The middle level monsters drop rune and adamant pieces from a table of their own, so no other drop gets rarer.
+     */
+    @Test
+    fun middleLevelMonstersHaveATableOfRuneAndAdamantPieces() {
+        val addyPlatebody = 1123
+        val addyPlatelegs = 1073
+        val addyFullHelm = 1161
+        val addyKiteshield = 1199
+        val runeMedHelm = 1147
+        val runeChainbody = 1113
+        val runePlatelegs = 1079
+        val runePlatebody = 1127
+        val runeKiteshield = 1201
+        val runeScimitar = 1333
+        val runeLongsword = 1303
+        val expected = mapOf(
+            listOf(111, 3072) to mapOf(addyPlatelegs to 96, addyPlatebody to 128),
+            listOf(941) to mapOf(addyKiteshield to 96, runeMedHelm to 192),
+            listOf(82, 752) to mapOf(addyPlatebody to 64, runeScimitar to 256),
+            listOf(110, 1582, 1583, 1584, 1585, 1586) to
+                    mapOf(addyKiteshield to 64, runeLongsword to 256, runeChainbody to 512),
+            listOf(83) to mapOf(addyPlatebody to 64, runeChainbody to 256, addyKiteshield to 96),
+            listOf(55) to mapOf(addyPlatebody to 96, runeScimitar to 192),
+            listOf(4433, 4434, 4435) to mapOf(addyFullHelm to 64, addyPlatelegs to 96, runeMedHelm to 256),
+            listOf(4471, 4472, 4473) to mapOf(addyFullHelm to 64, addyPlatelegs to 96, runeMedHelm to 256),
+            listOf(49, 3586) to mapOf(addyPlatebody to 48, runeChainbody to 192, runeScimitar to 192),
+            listOf(53) to mapOf(runeChainbody to 256, runeKiteshield to 256),
+            listOf(84, 677) to mapOf(addyPlatebody to 64, runeChainbody to 128, runePlatelegs to 256),
+            listOf(54) to mapOf(runeKiteshield to 192, runePlatelegs to 192, runePlatebody to 384),
+        )
+        for ((npcs, pieces) in expected) {
+            for (npc in npcs) {
+                val drops = table(npc).drops
+                val own = drops.filter { it.table == drops.maxOf { drop -> drop.table } }
+                assertEquals(pieces.mapValues { 1.0 / it.value }, own.associate { it.id to it.rarity }, "NPC $npc")
+                assertEquals(pieces.size, own.size, "NPC $npc")
+                assertTrue(own.all { it.quantity == "1" && !it.noted }, "NPC $npc")
+            }
+        }
+    }
+
+    @Test
+    fun hillAndMossGiantsDropNoRuneOrAdamantArmour() {
+        val armour = setOf(1073, 1079, 1113, 1123, 1127, 1147, 1161, 1199, 1201)
+        for (npc in listOf(117, 112, 1587, 1588)) {
+            val drops = table(npc).drops
+            assertTrue(drops.all { it.table == 1 && it.id !in armour }, "NPC $npc")
+        }
+    }
 }
