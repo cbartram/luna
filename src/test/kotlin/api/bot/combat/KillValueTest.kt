@@ -9,7 +9,7 @@ import api.drops.SimpleDropTable
 import com.google.common.collect.ListMultimap
 import engine.combat.drops.StaticNpcDropTable
 import io.luna.game.model.def.NpcDefinition
-import io.luna.util.AreaFiles
+import io.luna.util.parser.AreaFiles
 import io.luna.util.GsonUtils
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
