@@ -10857,5 +10857,15 @@
     "id": 8127, // Revenant ether
     "initial_price": 174,
     "initial_popularity": 10
+  },
+  {
+    "id": 8128, // Uncharged trident
+    "initial_price": 40600,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8131, // Kraken tentacle
+    "initial_price": 157000,
+    "initial_popularity": 10
   }
 ]

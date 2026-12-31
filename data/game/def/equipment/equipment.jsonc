@@ -37808,5 +37808,86 @@
       0,
       0
     ]
+  },
+  {
+    "id": 8128, // Uncharged trident
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      15,
+      0,
+      2,
+      3,
+      1,
+      15,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8130, // Trident of the Seas
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      15,
+      0,
+      2,
+      3,
+      1,
+      15,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8133, // Abyssal tentacle
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      0,
+      90,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      86,
+      0
+    ]
   }
 ]
