@@ -18378,13 +18378,20 @@
       2783 // Dark Beast
     ],
     "gem_chance": 0.0234375,
-    "rare_chance": 0.0390625,
+    "rare_chance": 0.0234375,
     "drops": [
       {
         "id": 532, // Big bones
         "quantity": "1",
         "noted": false,
         "rarity": 1.0,
+        "table": 1
+      },
+      {
+        "id": 8116, // Dark bow
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.001953125,
         "table": 1
       },
       {
@@ -18764,6 +18771,13 @@
         "noted": false,
         "rarity": 0.0078125,
         "table": 1
+      },
+      {
+        "id": 2722, // Clue scroll (hard)
+        "quantity": "1",
+        "noted": false,
+        "rarity": 0.0078125,
+        "table": 2
       }
     ]
   },

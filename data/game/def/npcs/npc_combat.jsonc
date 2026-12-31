@@ -34239,7 +34239,7 @@
     "poisonous": false,
     "immune_poison": false,
     "hitpoints": 220,
-    "maximum_hit": 16,
+    "maximum_hit": 17,
     "attack_speed": 4,
     "attack_animation": 2733,
     "defence_animation": 2730,

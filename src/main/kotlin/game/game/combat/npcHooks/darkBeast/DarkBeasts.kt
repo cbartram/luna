@@ -29,7 +29,7 @@ import java.lang.ref.WeakReference
  * changes tile beyond actual melee contact. Stationary distance alone never repeats casts. Period safespot advice
  * also mentions magic, but does not resolve that original movement/reset algorithm; this is deliberately not a
  * claim to complete recovered AI. Later references corroborate four-tick cadence, magic maximum eight and crush;
- * Luna retains the selected period melee maximum sixteen. Range eight and the Fire Wave assets are reconstructed
+ * the melee maximum of seventeen is that of the Old School wiki. Range eight and the Fire Wave assets are reconstructed
  * presentation choices, not evidence that the creature casts that named player spell.
  *
  * @author lare96
@@ -41,7 +41,7 @@ object DarkBeasts {
      */
     const val NPC_ID = 2783
     const val SLAYER_LEVEL = 90
-    const val MELEE_MAX = 16
+    const val MELEE_MAX = 17
     const val MAGIC_MAX = 8
     const val SPEED = 4
     const val MAGIC_RANGE = 8
