@@ -4,6 +4,8 @@ import api.bot.action.BotExchangeFailure
 import api.bot.action.BotExchangeGoods
 import api.bot.Suspendable.naturalDelay
 import api.bot.action.BotExchangeResult
+import api.bot.action.trading.BotExchangeBook
+import api.bot.action.trading.BotExchangeOrders
 import api.bot.action.trading.BotExchangeBuying
 import api.bot.action.trading.BotExchangeBuying.Bid
 import api.bot.action.trading.BotExchangeBuying.Ending
@@ -43,11 +45,14 @@ import kotlin.time.Duration.Companion.seconds
  * Goods that were taken out and not offered go back into the bank. What was taken out is remembered with the bot, see
  * [BotExchangeGoods], for a visit that does not get as far as that.
  *
+ * A visit for a [BotExchangeOrders.Sale] offers no more than those goods, at a price that the offers to buy them pay now.
+ *
  * @author cbartram
  */
 class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.minutes,
                              buys: List<Bid> = emptyList(), endings: List<Ending> = emptyList(),
-                             private val atOnce: Boolean = false) :
+                             private val atOnce: Boolean = false,
+                             private val order: BotExchangeOrders.Sale? = null) :
     DynamicBotScript(bot) {
 
     /** What takes the place of an offer is only placed once that one has ended. */
@@ -117,7 +122,7 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 return
             }
             if (!endAndCollect()) return
-            if (pending.isNotEmpty()) cutToSpare()
+            if (pending.isNotEmpty() || bids.isNotEmpty() && BotExchangeOrders.held(bot) > 0) cutToSpare()
             if (pending.isEmpty() && bids.isEmpty()) {
                 outcome = if (ended > 0) DONE else "nothing is left to spare"
                 return
@@ -136,6 +141,11 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                     // What a step led to has served once the offer is there.
                     BotExchangePricing.forget(bot, OfferType.SELL, lot.itemId)
                     placed++
+                    order?.let { sale ->
+                        val filled = handler.exchange.offers().find { it.id == result.offer.id }?.filled
+                        sale.done = true
+                        sale.offered(lot.quantity, lot.price, filled ?: result.offer.filled)
+                    }
                     bot.log("Grand Exchange: offered ${lot.quantity} x ${name(lot.itemId)} at ${lot.price} coins " +
                         "(guide ${lot.guide}, ${percent(lot.price, lot.guide)}% off it), worth ${lot.worth}. It can spare " +
                         "${lot.spare}, and its most valuable lots come first.")
@@ -333,6 +343,10 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
 
     /** Takes what changed on the way off the lots: less to spare, a full slot or an offer of the same item. */
     private fun cutToSpare() {
+        if (order != null) {
+            cutToOrder(order)
+            return
+        }
         // All that can be spared, and not only as much as there are slots, so that no lot that was taken out is lost.
         val now = BotExchangeSelling.lots(bot, most = Int.MAX_VALUE, atOnce = atOnce).associateBy { it.itemId }
         val kept = pending.mapNotNull { lot ->
@@ -345,8 +359,26 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
             // For what has to sell at once, those who buy it now say how many and for how much.
             if (atOnce) spare else lot.copy(quantity = minOf(lot.quantity, spare.quantity))
         }
+        // A slot stays for each item that the bot works for.
+        val held = BotExchangeOrders.held(bot)
+        val room = (BotExchangeSelling.freeSlots(bot) - held).coerceAtLeast(0)
         pending.clear()
-        pending.addAll(kept.take(BotExchangeSelling.freeSlots(bot)))
+        pending.addAll(kept.take(room))
+        while (held > 0 && bids.size > room - pending.size) bids.removeAt(bids.lastIndex)
+    }
+
+    /** Cuts the lot of a sale for buy offers to what is still spare of it and to what the offers take now. */
+    private fun cutToOrder(sale: BotExchangeOrders.Sale) {
+        sale.looked = true
+        val lot = pending.first()
+        val spare = BotExchangeOrders.spare(bot, sale.itemId, sale.amount, sale.retained, sale.boughtForIt)
+        val buyers = if (spare > 0 && BotExchangeOrders.canSell(bot, sale.itemId))
+            BotExchangeBook.wanted(bot, sale.itemId, sale.least, spare) else null
+        pending.clear()
+        if (buyers != null) {
+            val quantity = minOf(buyers.quantity, Int.MAX_VALUE / buyers.worst)
+            pending.add(lot.copy(quantity = quantity, price = buyers.worst, spare = spare))
+        }
     }
 
     /**

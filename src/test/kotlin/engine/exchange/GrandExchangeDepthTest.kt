@@ -95,4 +95,21 @@ internal class GrandExchangeDepthTest {
         assertEquals(5 * 100L + 5 * 107L, bought.coins)
         assertNull(exchange.depth(ITEM, SELL, "again", 110))
     }
+
+    @Test
+    fun bidsGiveTheBestPriceAndTheBestOfAnotherAccount() {
+        place("a", BUY, 5, 90)
+        place("a", BUY, 2, 85)
+        place("b", BUY, 3, 60)
+        place("c", SELL, 1, 200)
+
+        assertEquals(mapOf(ITEM to ExchangeBid(ITEM, 90, "a", 60, 10)), exchange.bids())
+    }
+
+    @Test
+    fun itemsThatNobodyBuysHaveNoBid() {
+        place("a", SELL, 5, 100)
+
+        assertEquals(emptyMap<Int, ExchangeBid>(), exchange.bids())
+    }
 }

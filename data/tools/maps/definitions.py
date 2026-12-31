@@ -1190,13 +1190,14 @@ class Items:
 
     # The attributes that nothing needs, with their sizes: where an item is worn, trade, weight, category, placeholder
     # and the pictures that a stack of some amounts has.
-    LEFT_OUT = {13: 1, 14: 1, 15: 0, 27: 1, 65: 0, 75: 2, 94: 2, 95: 2, 148: 2, 160: 0, 251: 0,
+    LEFT_OUT = {13: 1, 14: 1, 15: 0, 27: 1, 65: 0, 75: 2, 94: 2, 148: 2, 160: 0, 251: 0,
                 **{attribute: 4 for attribute in range(100, 110)}}
     # The newer numbers of the attributes that name a model, with the 377 ones: what is worn over the sleeves and what
     # is worn third, for a man and a woman, and the heads that are shown when talking.
     MODELS = {46: 24, 47: 78, 49: 26, 50: 79, 51: 90, 52: 92, 53: 91, 54: 93}
-    # The attributes that the 377 cache has in the same form, with their sizes: stretching, light and team.
-    COPIED = {110: 2, 111: 2, 112: 2, 113: 1, 114: 1, 115: 1}
+    # The attributes that the 377 cache has in the same form, with their sizes: how far an item is tilted in its picture,
+    # stretching, light and team.
+    COPIED = {95: 2, 110: 2, 111: 2, 112: 2, 113: 1, 114: 1, 115: 1}
     OPTIONS = range(30, 40)
     # The options of weapons that hold charges.
     CHARGE_OPTIONS = (b"Check", b"Uncharge")
@@ -1304,7 +1305,7 @@ class Items:
     def _look(self, item):
         reader, out = Reader(self.newer[item]), bytearray()
         # How far the item is turned and moved in its picture, which the newer game leaves out when it is 0.
-        view = dict.fromkeys((5, 6, 7, 8), 0)
+        view = dict.fromkeys((5, 6, 7, 8, 95), 0)
         while attribute := reader.take(1):
             if attribute == 44:
                 out += b"\x01" + self._picture(item, reader)
@@ -1312,7 +1313,7 @@ class Items:
                 out += bytes([self.MODELS[attribute]]) + self._shape(item, reader)
             elif attribute in (45, 48):
                 out += bytes([23 if attribute == 45 else 25]) + self._shape(item, reader) + bytes([reader.take(1)])
-            elif attribute in (4, 5, 6, 7, 8):
+            elif attribute in (4, 5, 6, 7, 8, 95):
                 view[attribute] = reader.take(2)
             elif attribute == 40:
                 pairs = reader.take(1)

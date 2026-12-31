@@ -1,5 +1,6 @@
 package engine.bot.coordinator
 
+import api.bot.action.trading.BotSavingGoal
 import api.bot.action.trading.MerchantStoreBargains
 import api.bot.script.BotScript
 import api.bot.script.DynamicBotScript
@@ -85,10 +86,10 @@ object GeneralProfitCoordinator : BotCoordinator {
 
     private fun canWork(bot: Bot): Boolean = ActionSafety.NON_COMBAT.allows(bot) && !bot.inWilderness()
 
-    private fun regularJobs(bot: Bot, duration: Duration, starter: BotScript?, allowRunecrafting: Boolean,
+    internal fun regularJobs(bot: Bot, duration: Duration, starter: BotScript?, allowRunecrafting: Boolean,
                             includeSlayer: Boolean): List<() -> BotScript?> {
         val first = mutableListOf<() -> BotScript?>()
-        val needsCoins = GoldAcquisitionCoordinator.needsCoins(bot)
+        val needsCoins = GoldAcquisitionCoordinator.needsCoins(bot) || BotSavingGoal.unaffordable(bot)
         first += { GoldAcquisitionCoordinator.liquidation(bot, duration) }
         starter?.let { first += { it } }
         val dragonShieldReady = JoinDragonShieldBotScript.eligible(bot)
@@ -96,6 +97,8 @@ object GeneralProfitCoordinator : BotCoordinator {
         if (prioritizeShield) first += { JoinDragonShieldBotScript(bot, 20.minutes).takeIf { JoinDragonShieldBotScript.eligible(bot) } }
         val sell = { MerchantingCoordinator.getSellingScript(bot) }
         if (needsCoins) {
+            // Ahead of the sale of spare goods, which nearly always has something to do.
+            first.add(0) { MerchantWork.orderScript(bot) }
             first += GoldAcquisitionCoordinator.jobs(bot, allowRunecrafting)
             first += sell
         }

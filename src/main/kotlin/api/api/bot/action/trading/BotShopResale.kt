@@ -80,9 +80,15 @@ internal object BotShopResale {
     /**
      * Returns the cumulative profitable quantity at a proposed minimum sell price.
      */
-    fun demand(bot: Bot, id: Int): (Long) -> Int {
-        val depth = NativeOutputDemand.depth(bot, id)
-        return { floor -> depth.lastOrNull { it.unitPrice.toLong() >= floor }?.quantity ?: 0 }
+    fun demand(bot: Bot, id: Int, desk: Boolean = false): (Long) -> Int {
+        val depth = NativeOutputDemand.depth(bot, id, desk = false)
+        val all by lazy { if (desk) NativeOutputDemand.depth(bot, id) else depth }
+        val guide = lazy { guide(bot.world, id).toLong() }
+        // Offers of the exchange count for stock that pays without them.
+        return { floor ->
+            val counted = if (desk && floor <= guide.value) all else depth
+            counted.lastOrNull { it.unitPrice.toLong() >= floor }?.quantity ?: 0
+        }
     }
 
     /**

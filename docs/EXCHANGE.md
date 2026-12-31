@@ -72,6 +72,30 @@ the rest.
   within limits, and ended in the end. No bot pushes a price further that is under half or over double of what the item
   costs in a new world.
 * Bots collect at every bank that they visit.
+* Bots work for the open offers to buy, those of players included. A bot that seeks profit, or that was short of coins
+  a while ago, makes, buys in a shop, gathers or hunts what somebody offers to buy. An offer counts when it pays at least
+  half of the guide price and no less than a shop or high alchemy. Offers of the bot itself and paused offers never count.
+* Such a bot looks for this work between two activities, and at the start of an outing when it is short of coins, and
+  mostly takes what it finds. This look takes on one order at a time. No bot takes on an order without a slot for the
+  sale, one that is free or only needs collecting, and it keeps that slot free until the sale. A bot that logs out soon
+  does not look, and one with a bank PIN takes no part. Much stock or few coins do not stop work that
+  needs no coins: making or rune crafting from its own materials, gathering and hunting. Buying still follows the usual
+  limits.
+* A bot starts work for an offer only when what it would sell to the desks is worth at least `exchange.bot_min_offer`,
+  quantity times price. Offers of several buyers for one item count together. The same goes for taking goods it already
+  holds there. A gathering trip for an offer comes before one for a shortage listing only when it is worth at least
+  1,000 coins.
+* Bots share the offers: what one bot has taken on is left to it by the others while it works for it and takes the goods
+  to the desks. After a restart, and while a gathering trip is paused, the others can take it until the bot goes on. A
+  bot that already holds goods of its own may still sell them to an offer that another bot works for.
+* Materials on sale at the desks count when such a bot works out what it can make, up to 10 percent over the guide price.
+  It spends coins for an offer only where the goods would bring them back at the guide price.
+* What was made, bought, gathered or hunted for an offer goes to the desks and is offered at the price that is paid
+  there, never more than was got. A bot also goes there with other goods when an offer pays at least what it asks for
+  them. If the offer is gone or pays less by then, the goods are spare like any others. A gathering trip that is stopped
+  before its time still takes what it got there.
+* The bot log says when a bot starts work for an offer and, once, how it ends: with a sale or given up, and why. The work
+  is saved with the bot and survives a restart.
 * At least a tenth of its coins, and at least 1,000, never go into a buy offer of a bot. A bot also keeps what it needs
   for its plans.
 
@@ -89,7 +113,7 @@ outside with `LUNA_EXCHANGE_` and its name in upper case, such as `LUNA_EXCHANGE
 | `tax_percent` | 2 | The tax, 0 to 99, rounded down and at most 5,000,000 coins for each item | 2 |
 | `buy_limit_multiplier` | 1.0 | Multiplies every 4 hour buy limit | 1.0. Higher for a small world |
 | `bot_share` | 0.9 | 0 to 1. How much of the bots' trips to trade go to the desks. The others trade by hand beside them. 0 keeps bots away, and they trade by hand in all towns | 0.9 |
-| `bot_min_offer` | 100 | What a lot has to be worth for a bot to offer it. At least 1 | 100 |
+| `bot_min_offer` | 100 | What a lot has to be worth for a bot to offer it, and what work for a buy offer has to bring. At least 1 | 100 |
 | `bot_min_bid` | 25 | What a buy offer of a bot has to be worth. At least 1 | 25 |
 | `bot_buy_share` | 0.5 | 0 to 1. The part of its coins a bot can have in buy offers. 0 means no bot buys | 0.5 |
 | `bot_price_step` | 5 | 1 to 20. About how many percent a bot moves a price that does not trade | 5 |

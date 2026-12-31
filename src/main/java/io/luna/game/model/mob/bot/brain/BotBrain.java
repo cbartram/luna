@@ -1,5 +1,7 @@
 package io.luna.game.model.mob.bot.brain;
 
+import api.bot.action.trading.BotSavingGoal;
+import engine.bot.gear.BotGearProgression;
 import api.bot.action.food.BotFood;
 import api.bot.action.tools.BotTools;
 import api.bot.action.trading.BotTrainingSupplies;
@@ -120,6 +122,8 @@ public class BotBrain {
         if (closed != null) {
             BotHours.review(bot);
         }
+        // Before the pause, so that the route planner has answered when the bot picks its work.
+        BotSavingGoal.review(bot);
         if (stillDeciding(bot)) {
             return null;
         }
@@ -200,6 +204,15 @@ public class BotBrain {
             }
             // Quests stay on the script stack, so the brain is not asked during one, and the minigame and boss outings
             // above come first. An errand is not begun within a stint, or shortly before the bot logs out.
+            // Somebody waits for what they offer to buy, so that comes before an errand of its own.
+            BotScript exchangeOrder = MerchantingCoordinator.exchangeOrder(bot);
+            if (exchangeOrder != null) {
+                return owner -> owner.getScriptStack().push(exchangeOrder);
+            }
+            BotScript goalErrand = BotGearProgression.goalErrand(bot);
+            if (goalErrand != null) {
+                return owner -> owner.getScriptStack().push(goalErrand);
+            }
             BotScript exchangeErrand = MerchantingCoordinator.exchangeErrand(bot);
             if (exchangeErrand != null) {
                 return owner -> owner.getScriptStack().push(exchangeErrand);

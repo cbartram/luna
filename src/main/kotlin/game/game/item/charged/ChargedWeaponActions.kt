@@ -159,7 +159,10 @@ object ChargedWeaponActions {
      */
     private fun load(plr: Player, index: Int, id: Int, amount: Int) {
         val result = ChargedWeapons.load(plr.inventory[index] ?: return, id, amount)
-        if (result.loaded == 0) return
+        if (result.loaded == 0) {
+            sendActivation(plr, plr.inventory[index] ?: return, id)
+            return
+        }
         plr.inventory.remove(Item(id, result.loaded))
         plr.inventory[index] = result.weapon
         plr.sendMessage("Your ${result.weapon.itemDef.name} now has ${charges(result.weapon)}.")
@@ -178,11 +181,25 @@ object ChargedWeaponActions {
             (0 until plr.inventory.capacity()).firstOrNull(::matches)
     }
 
+    /**
+     * Tells [plr] how much of [id] the empty [weapon] needs before it works.
+     */
+    private fun sendActivation(plr: Player, weapon: Item, id: Int) {
+        val hold = ChargedWeaponDefinition.get(weapon.id).flatMap { it.holdFor(id) }.orElse(null) ?: return
+        if (hold.activation() > 0 && !ChargedWeapons.isCharged(weapon)) {
+            plr.sendMessage("You need at least ${numF(hold.activation())} ${hold.name()} to activate that.")
+        }
+    }
+
     private fun sendEmpty(plr: Player, weapon: Item) = plr.sendMessage("Your ${weapon.itemDef.name} is empty.")
 
     private fun charges(weapon: Item): String {
         val charges = ChargedWeapons.chargesLeft(weapon)
-        return if (charges == 1) "1 charge" else "$charges charges"
+        return when {
+            charges == 1 -> "1 charge"
+            charges == 0 && ChargedWeapons.isCharged(weapon) -> "no charges, and needs more to attack"
+            else -> "$charges charges"
+        }
     }
 
     private fun describe(items: List<Item>) = items.joinToString(" and ") { "${it.amount} x ${it.itemDef.name}" }

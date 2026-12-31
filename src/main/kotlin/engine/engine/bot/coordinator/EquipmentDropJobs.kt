@@ -81,8 +81,12 @@ internal object EquipmentDropJobs {
     fun candidate(bot: Bot, now: Long = System.currentTimeMillis(), personalOnly: Boolean = false): NpcDropGatheringScript? =
         candidate(bot, now, personalOnly, ancientStaffOnly = false)
 
+    /** A hunt for what others offer to buy, and none for an item that the bot wants itself. */
+    fun customerHunt(bot: Bot, now: Long = System.currentTimeMillis()): NpcDropGatheringScript? =
+        candidate(bot, now, personalOnly = false, ancientStaffOnly = false, customerOnly = true)
+
     private fun candidate(bot: Bot, now: Long, personalOnly: Boolean,
-                          ancientStaffOnly: Boolean): NpcDropGatheringScript? {
+                          ancientStaffOnly: Boolean, customerOnly: Boolean = false): NpcDropGatheringScript? {
         if (bot.preferences.isSkiller || !bot.isAlive || bot.combat.inCombat()) return null
         expire(now)
         val personalTargets = BotTradeIntentions.generatedEquipmentAspirations(bot)
@@ -103,7 +107,8 @@ internal object EquipmentDropJobs {
                 else -> source.itemId in personalTargets ||
                     BotTradeIntentions.hasUnmetPersonalSupplyDemand(bot, source.itemId)
             }
-            if (personalOnly && !personal || source.itemId == EquipmentDropSources.ICE_GLOVES && !personal) continue
+            if (personalOnly && !personal || customerOnly && personal ||
+                source.itemId == EquipmentDropSources.ICE_GLOVES && !personal) continue
             val reserve = maxOf(retained[source.itemId] ?: 0,
                 if (BotTradeIntentions.wouldRetainFirstEquipment(bot, source.itemId)) 1 else 0)
             if (!personal && owned != reserve) continue
@@ -137,7 +142,9 @@ internal object EquipmentDropJobs {
                 val averageHit = maxOf(1.0, bot.strength.level / 16.0)
                 val ticks = ceil(source.hitpoints / averageHit) * 4.0 + 12.0
                 val kills = minOf(EquipmentDropPlan.MAX_KILLS, (900.0 / ticks).toInt()).coerceAtLeast(1)
-                val expected = (1.0 - (1.0 - source.chance).pow(kills)) * bid.unitPrice
+                // Food goes only into what would still pay without the offers, which can be gone on arrival.
+                val price = NativeOutputDemand.huntPrice(bot, source.itemId, bid.unitPrice)
+                val expected = (1.0 - (1.0 - source.chance).pow(kills)) * price
                 if (expected <= cost + 500L) continue
                 minimumBid = bid.unitPrice.toInt()
             }

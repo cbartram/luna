@@ -4,6 +4,7 @@ import api.predef.*
 import game.combat.npcHooks.shades.MorttonShades
 import game.combat.npcHooks.wallBeast.WallBeasts
 import game.combat.npcHooks.zygomite.Zygomites
+import game.skill.slayer.Slayer
 import game.skill.slayer.Slayer.activeSlayerTask
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerTaskType
@@ -71,5 +72,6 @@ internal class SlayerAssignment(private val bot: Bot, val task: SlayerTaskType?,
      * decides.
      */
     fun accepts(npc: Npc): Boolean = isActive() && (task == null || npcId(npc) in task.npcs) &&
+        (task == null || master == null || Slayer.countsAt(master, npc.position)) &&
         (hunted == null || bot.slayer.level >= hunted.level && npcId(npc) in hunted.npcs)
 }

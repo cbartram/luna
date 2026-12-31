@@ -130,7 +130,7 @@ object BotRoadDanger {
      */
     fun installSpawns(loaded: Collection<PersistentNpc>) {
         val found = loaded.mapNotNull { npc ->
-            val aggression = npc.combatDef().aggression ?: return@mapNotNull null
+            val aggression = npc.aggressionProfile ?: return@mapNotNull null
             val policy = aggression.policy
             val huntRange = aggression.huntRange.takeIf { it >= 0 } ?: NpcAggression.radius(policy)
             if (huntRange == 0) return@mapNotNull null
@@ -217,7 +217,7 @@ object BotRoadDanger {
      * Determines if a monster attacks the bot on sight.
      */
     private fun wouldAttack(npc: Npc, bot: Bot): Boolean {
-        val policy = npc.combatDef().aggression?.policy ?: return false
+        val policy = npc.aggressionProfile?.policy ?: return false
         return policy != NpcAggressionPolicy.MAGE_ARENA &&
             (policy != NpcAggressionPolicy.COMBAT_LEVEL || bot.combatLevel <= npc.def().combatLevel * 2)
     }

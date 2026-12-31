@@ -52,6 +52,8 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
                     handler.shop.obtainWantedItems(mapOf(id to target), budget, mapOf(id to quote.maximumUnitPrice))
                     if (bot.totalItemAmount(id) < target) {
                         BotGearProgression.emptyVisit(bot, id, "the purchase at the shop failed")
+                    } else if (saved > 0 && bot.inventory.contains(id)) {
+                        handler.equipment.equip(id)
                     }
                 } else {
                     BotGearProgression.emptyVisit(bot, id, "no shop within reach has it for $budget coins")

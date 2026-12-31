@@ -1695,5 +1695,29 @@
   {
     "id": 8116,
     "type": "DARK_BOW"
+  },
+  {
+    "id": 8118,
+    "type": "SHORTBOW"
+  },
+  {
+    "id": 8120,
+    "type": "SHORTBOW"
+  },
+  {
+    "id": 8121,
+    "type": "MACE"
+  },
+  {
+    "id": 8123,
+    "type": "MACE"
+  },
+  {
+    "id": 8124,
+    "type": "STAFF"
+  },
+  {
+    "id": 8126,
+    "type": "STAFF"
   }
 ]

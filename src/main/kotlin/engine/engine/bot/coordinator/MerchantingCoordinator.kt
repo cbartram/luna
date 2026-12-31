@@ -135,6 +135,14 @@ object MerchantingCoordinator : BotCoordinator {
     }
 
     /**
+     * Work for a buy offer of the exchange that a bot takes up between two activities, see [MerchantWork.orderScript].
+     */
+    @JvmStatic
+    fun exchangeOrder(bot: Bot): BotScript? {
+        return MerchantWork.orderScript(bot)
+    }
+
+    /**
      * A visit to the Grand Exchange that a bot makes by itself between two activities, see [BotExchangeSelling.errand].
      */
     @JvmStatic

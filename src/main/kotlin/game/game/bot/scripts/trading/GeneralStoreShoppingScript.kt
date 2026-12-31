@@ -1,5 +1,7 @@
 package game.bot.scripts.trading
 
+import api.bot.action.trading.BotExchangeKeep
+import api.bot.action.trading.BotExchangeOrders
 import engine.bot.coordinator.skill.OwnedRestock
 import api.attr.Attr
 import api.attr.getValue
@@ -125,7 +127,7 @@ class GeneralStoreShoppingScript private constructor(
                 val slots = shop.items.computeIndexForId(stock.id)
                 if (slots < 0) return@mapNotNull null
                 val available = BotShopResale.available(shop.originalStock(slots), stock.amount)
-                val demand = BotShopResale.demand(bot, id)
+                val demand = BotShopResale.demand(bot, id, desk = true)
                 val guide = BotShopResale.guide(bot.world, id).toLong()
                 val quiet = BotShopResale.quietBatch(id, bot.preferences.isMerchant)
                 val maximum = minOf(available, cap, BotShopResale.remainingStock(bot, id),
@@ -153,13 +155,17 @@ class GeneralStoreShoppingScript private constructor(
         val quantity = mapOf(quote.id to quote.amount.toLong())
         val reserved = if (quote.funded) NativeOutputDemand.reserve(bot, identity, quantity,
             deadline, minimumPrices = mapOf(quote.id to quote.floor))
-        else NativeOutputDemand.track(bot, identity, quantity, deadline)
+        else NativeOutputDemand.track(bot, identity, quantity, deadline, least = mapOf(quote.id to quote.floor))
         if (!reserved) return
+        val keptBefore = quote.id in BotExchangeKeep.recentlyBought(bot)
         val before = bot.inventory.computeNonDynamicAmountForId(quote.stockId)
         val coinsBefore = bot.inventory.computeNonDynamicAmountForId(coins)
         handler.shop.buyQuoted(shop, quote.stockId, quote.amount, quote.cost)
         val acquired = bot.inventory.computeNonDynamicAmountForId(quote.stockId) - before
-        if (acquired > 0 && bot.preferences.isMerchant) {
+        // Stock for an offer at the desks goes there, also that of a merchant.
+        val forOffer = acquired > 0 && BotExchangeOrders.work(bot, quote.id) != null
+        if (forOffer && !keptBefore) BotExchangeKeep.sellOn(bot, quote.id)
+        if (acquired > 0 && bot.preferences.isMerchant && !forOffer) {
             NativeOutputDemand.release(identity)
             val spent = coinsBefore - bot.inventory.computeNonDynamicAmountForId(coins)
             if (spent <= 0 || !ShopPurchaseOffers.queue(bot, listOf(BotShopResale.Batch(quote.id, acquired, spent))))
@@ -167,14 +173,15 @@ class GeneralStoreShoppingScript private constructor(
             return
         }
         if (acquired > 0) {
-            val sale = if (quote.funded) NativeProductionSaleScript.createForOutput(bot, identity, quote.id,
-                acquired, quote.floor, deadline) else null
+            val sale = if (quote.funded || forOffer) NativeProductionSaleScript.createForOutput(bot, identity,
+                quote.id, acquired, quote.floor, deadline, bought = true) else null
             if (sale != null) {
                 bot.scriptStack.softPushHead(sale)
                 return
             }
         }
         NativeOutputDemand.release(identity)
+        BotExchangeOrders.gaveUp(bot, quote.id, BotExchangeOrders.NOT_DONE)
         if (acquired > 0) BankFetch.depositAll(bot)
     }
 

@@ -159,29 +159,44 @@ internal class BotSavingGoalTest {
     }
 
     @Test
-    fun aPoorBotNeedsFundingUntilItCanPay() = withScreens {
+    fun aPoorBotHasAReasonToEarnUntilItCanPay() = withScreens {
         stock(PLATEBODY, 84_500)
         val bot = bot(coins = 30_000)
         assertNotNull(BotSavingGoal.review(bot))
-        assertTrue(BotGearDemand.needsFunding(bot))
+        assertTrue(BotSavingGoal.unaffordable(bot))
         InventoryProductionFixtures.bank(bot, Item(COINS, 70_000))
-        assertFalse(BotGearDemand.needsFunding(bot))
-        // Offers for other things may only take what is above a price that the bot can pay.
-        assertFalse(BotGearDemand.needsFunding(bot, 5_000L))
-        assertTrue(BotGearDemand.needsFunding(bot, 6_000L))
+        assertFalse(BotSavingGoal.unaffordable(bot))
     }
 
     @Test
-    fun aGoalThatIsFarOffLeavesOffersAQuarterOfTheCoins() = withScreens {
+    fun aGoalTakesNothingFromBuyOffers() = withScreens {
         stock(PLATEBODY, 84_500)
         val bot = bot(coins = 30_000)
+        val before = BotExchangeBuying.budget(bot, 0.5)
         assertNotNull(BotSavingGoal.review(bot))
-        assertTrue(BotGearDemand.needsFunding(bot))
-        assertFalse(BotGearDemand.needsFunding(bot, 0L))
-        assertFalse(BotGearDemand.needsFunding(bot, 7_500L))
-        assertTrue(BotGearDemand.needsFunding(bot, 7_501L))
-        val offers = BotExchangeBuying.budget(bot, 0.5)
-        assertTrue(offers in 7_000L..7_500L, "$offers")
+        assertTrue(BotSavingGoal.unaffordable(bot))
+        assertEquals(before, BotExchangeBuying.budget(bot, 0.5))
+        assertTrue(before > 0L, "$before")
+        assertFalse(BotGearDemand.needsFunding(bot))
+    }
+
+    @Test
+    fun aBotThatCanPayGoesToBuyWhateverItWouldDoNext() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        assertNotNull(BotGearProgression.goalErrand(bot))
+        // The cooldown of the errand holds for the next one.
+        assertNull(BotGearProgression.goalErrand(bot))
+        assertNull(BotGearProgression.goalErrand(bot(coins = 30_000, name = "bob")))
+    }
+
+    @Test
+    fun noGoalPointsToASellerWithoutARoute() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        for (shop in shops) `when`(bot.actionHandler.shop.routed(shop)).thenReturn(false)
+        assertNull(BotSavingGoal.review(bot))
+        assertNull(BotGearProgression.goalErrand(bot))
     }
 
     @Test

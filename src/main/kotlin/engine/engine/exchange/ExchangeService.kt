@@ -208,6 +208,11 @@ class ExchangeService internal constructor(
     fun depth(itemId: Int, type: OfferType, account: String, limit: Long, most: Int = Int.MAX_VALUE): ExchangeDepth? =
         grandExchange.depth(itemId, type, account, limit, most)
 
+    /**
+     * The best prices of the open buy offers, see [GrandExchange.bids].
+     */
+    fun bids(): Map<Int, ExchangeBid> = grandExchange.bids()
+
     fun isPaused(account: String): Boolean = grandExchange.isPaused(account)
 
     fun buyLimit(itemId: Int): Int? = grandExchange.buyLimit(itemId)

@@ -84,7 +84,7 @@ class ChargedWeaponDefinitionFileParserTest {
     @Test
     fun `the shipped file is read and has the Bone staff`() {
         ChargedWeaponDefinitionFileParser().run()
-        val staff = ChargedWeaponDefinition.all().single()
+        val staff = ChargedWeaponDefinition.get(7958).orElseThrow()
         assertEquals(7958, staff.emptyId())
         assertEquals(7958, staff.chargedId())
         assertEquals(OptionalInt.of(3), staff.checkOption())
@@ -95,6 +95,20 @@ class ChargedWeaponDefinitionFileParserTest {
         assertEquals(20_000, hold.capacity())
         assertEquals(1, hold.perUse())
         assertEquals(1.0, hold.useChance())
+        assertEquals(0, hold.activation())
+    }
+
+    @Test
+    fun `the Wilderness weapons need a thousand ether before they work`() {
+        ChargedWeaponDefinitionFileParser().run()
+        for ((empty, charged) in listOf(8118 to 8120, 8121 to 8123, 8124 to 8126)) {
+            val weapon = ChargedWeaponDefinition.get(empty).orElseThrow()
+            assertEquals(charged, weapon.chargedId())
+            val hold = weapon.holds().single()
+            assertEquals(setOf(8127), hold.items().toSet())
+            assertEquals(1_000, hold.activation())
+            assertEquals(17_000, hold.capacity())
+        }
     }
 
     @Test

@@ -87,7 +87,7 @@ class LoadedAmmunitionTest {
                 Hold("scales", ImmutableSet.of(SCALES), 10_000, 1, useChance),
                 Hold(
                     "darts", ImmutableSet.of(IRON_DART, RUNE_DART, RUNE_DART_POISONED, RUNE_ARROW), 10_000, 1,
-                    useChance, true
+                    useChance, true, 0
                 )
             )
         )

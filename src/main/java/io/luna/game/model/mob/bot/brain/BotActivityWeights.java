@@ -77,7 +77,7 @@ public final class BotActivityWeights {
         boolean needsCoins = needsStarterCoins(bot);
         BotSavingGoal.review(bot);
         double profitMultiplier = needsCoins ? STARTER_PROFIT_SKILLS_MULTIPLIER :
-                BotGearDemand.needsFunding(bot) ? 2.0 : 1.0;
+                BotGearDemand.needsFunding(bot) || BotSavingGoal.unaffordable(bot) ? 2.0 : 1.0;
 
         preferences.getActivities().forEach((activity, interest) -> {
             if (interest == null || !Double.isFinite(interest) || interest <= 0.0 ||

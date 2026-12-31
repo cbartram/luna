@@ -3,17 +3,13 @@ package api.bot.action.trading
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
-import api.bot.action.BotExchangeStock
 import api.bot.action.BotSupplySources
 import api.bot.isRealBot
 import api.predef.ext.totalItemAmount
 import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearProgression
-import engine.exchange.OfferType
-import io.luna.Luna
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
-import kotlin.math.floor
 
 /**
  * The one piece of gear that a bot saves for: a weapon, body or legs that it cannot pay for from its ordinary gear
@@ -36,6 +32,9 @@ object BotSavingGoal {
 
     /** How often a bot looks at its goal again. */
     const val REVIEW_MILLIS = 10 * 60_000L
+
+    /** How soon a bot looks again while the route planner is at work. */
+    private const val ROUTING_MILLIS = 1_000L
 
     /** How many reviews in a row may find nobody selling the piece before the goal ends. A shop restocks in between. */
     private const val UNSOLD_REVIEWS = 3
@@ -89,24 +88,19 @@ object BotSavingGoal {
 
     /**
      * The coins that the bot can put into its goal: all but the reserve, and what working supplies need first.
-     *
-     * @param spent Coins that count as gone.
      */
-    fun funds(bot: Bot, spent: Long = 0L): Long {
+    fun funds(bot: Bot): Long {
         val cash = BotGearDemand.equipmentCash(bot)
         val free = minOf(BotCashBudget.afterReserve(cash, 0L), cash - BotGearDemand.workingCoins(bot, cash))
-        return (free - spent).coerceAtLeast(0L)
+        return free.coerceAtLeast(0L)
     }
 
     /**
-     * The coins that buy offers may hold while the bot cannot pay for its goal yet: half of what
-     * `exchange.bot_buy_share` allows a bot without one.
+     * If the bot has a goal that it cannot pay for yet, so that it has a reason to earn coins. Buy offers do not ask
+     * this: supplies are offered for as without a goal, and what is left over goes to the goal.
      */
-    fun offerCoins(bot: Bot): Long {
-        val held = BotExchangeStock.offers(bot).filter { it.type == OfferType.BUY }.sumOf { it.heldCoins }
-        val share = Luna.settings().exchange().botBuyShare() / 2.0
-        return (floor((BotGearDemand.equipmentCash(bot) + held) * share).toLong() - held).coerceAtLeast(0L)
-    }
+    @JvmStatic
+    fun unaffordable(bot: Bot): Boolean = current(bot)?.let { it.price > funds(bot) } == true
 
     /**
      * How much the bot may spend on [itemId] because it is its goal piece, or 0 when it is not. Cheap and without side
@@ -144,6 +138,8 @@ object BotSavingGoal {
         var open = stored(bot)
         if (open != null) open = keep(bot, open, now)
         if (open == null) open = choose(bot, now)
+        // The route planner answers within moments, so the bot looks again then.
+        if (bot.actionHandler.shop.routing()) bot.nextReview = now + ROUTING_MILLIS
         return open
     }
 
@@ -158,6 +154,7 @@ object BotSavingGoal {
         if (BotEquipmentPreferences.upgrades(bot).none { it.item.id == goal.itemId }) return end("no upgrade any more")
         val price = price(bot, goal.itemId)
         if (price == null) {
+            if (bot.actionHandler.shop.routing()) return goal
             bot.unsold = bot.unsold + 1
             return if (bot.unsold < UNSOLD_REVIEWS) goal else end("nobody sells it")
         }
@@ -196,6 +193,8 @@ object BotSavingGoal {
                 best = Goal(upgrade.item.id, price, now)
             }
         }
+        // A better piece may be behind a seller whose route is not known yet.
+        if (bot.actionHandler.shop.routing()) return null
         val goal = best?.takeIf { it.price > BotGearDemand.equipmentAllowance(bot) } ?: return null
         store(bot, goal)
         bot.log("Saving goal set: item ${goal.itemId} for ${goal.price} coins, $funds coins free.")

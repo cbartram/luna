@@ -1,5 +1,8 @@
 package game.bot.scripts
 
+import api.bot.action.trading.BotExchangeBook
+import api.bot.action.trading.BotExchangeOrders
+import api.bot.action.trading.NativeOutputDemand
 import api.bot.action.trading.BotMarketCooldown
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
@@ -22,6 +25,7 @@ import engine.bot.gear.BotGearLocator
 import engine.bot.gear.BotGearPurpose
 import engine.bot.coordinator.EquipmentDropJobs
 import engine.bot.coordinator.EquipmentDropSources
+import game.bot.scripts.trading.NativeProductionSaleScript
 import game.bot.scripts.NpcCombatScript.Companion.NpcCombatData
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerTaskType
@@ -37,6 +41,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.IdentityHashMap
+import java.util.UUID
 
 /**
  * Kills named NPCs in supplied camps and banks one selected drop until the bot owns [stockTarget].
@@ -369,6 +374,7 @@ open class NpcDropGatheringScript(
 
     override suspend fun completed() {
         queueSale()
+        giveUpOrder()
         queuePrayerTraining()
     }
 
@@ -401,11 +407,41 @@ open class NpcDropGatheringScript(
 
     private fun queueSale() {
         equipmentPlan?.let { if (it.personal || bot.totalItemAmount(itemId) <= it.startingStock) return }
-        if (!sellOnCompletion || !BotMarketCooldown.ready(bot, BotTradePurpose.SELL)) return
+        if (!sellOnCompletion) return
+        equipmentPlan?.let { if (!it.personal && queueOrderSale(it)) return }
+        if (!BotMarketCooldown.ready(bot, BotTradePurpose.SELL)) return
         val quote = BotTradeManager.computeTargetedSaleItem(bot, BotTradePrice.computePriceStrategy(bot), itemId)
         if (quote != null && quote.totalPrice().toLong() >= BotTradeManager.MINIMUM_OFFER_VALUE) {
             bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, itemId))
         }
+    }
+
+    private var orderSaleQueued = false
+
+    /**
+     * Takes the loot of a hunt for buy offers of the exchange to the desks. Returns if that sale is queued.
+     */
+    private fun queueOrderSale(plan: EquipmentDropPlan): Boolean {
+        if (orderSaleQueued) return true
+        if (!BotExchangeBook.open(bot) || BotExchangeOrders.work(bot, itemId) == null) return false
+        val sale = NativeProductionSaleScript.createForOutput(bot, UUID.randomUUID().toString(), itemId,
+            bot.totalItemAmount(itemId) - plan.startingStock, NativeOutputDemand.floor(bot, itemId),
+            System.currentTimeMillis() + 600_000L) ?: return false
+        bot.scriptStack.softPushHead(sale)
+        orderSaleQueued = true
+        return true
+    }
+
+    /** A hunt for buy offers that ends without a sale gives them up. */
+    private fun giveUpOrder() {
+        if (equipmentPlan?.personal == false && !orderSaleQueued) {
+            BotExchangeOrders.gaveUp(bot, itemId, BotExchangeOrders.NOT_DONE)
+        }
+    }
+
+    override fun abandoned() {
+        super.abandoned()
+        giveUpOrder()
     }
 
     override fun snapshot(): DropGatheringData = DropGatheringData().also {

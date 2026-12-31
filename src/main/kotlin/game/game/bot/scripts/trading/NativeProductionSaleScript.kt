@@ -1,6 +1,9 @@
 package game.bot.scripts.trading
 
 import api.bot.Suspendable.waitFor
+import api.bot.action.trading.BotExchangeBook
+import api.bot.action.trading.BotExchangeOrders
+import api.bot.action.trading.BotExchangeSelling.Lot
 import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePurpose
@@ -13,10 +16,13 @@ import api.bot.script.ProductionPlan
 import api.bot.script.ProductionSaleGuard
 import api.predef.SKILL_RUNECRAFTING
 import com.google.gson.JsonObject
+import engine.exchange.OfferState
+import engine.exchange.OfferType
 import engine.bot.economy.BotProductionMetrics
 import game.bot.scripts.skills.CraftRuneBotScript.Companion.PURE_ESSENCE
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.persistence.PlayerData
+import game.bot.scripts.ExchangeVisitBotScript
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -43,6 +49,15 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
         var minedFireEssence = false
         var waitForBuyer = false
 
+        /** The buy offers of the exchange that the goods are for, if any. */
+        internal var order: NativeOutputDemand.Order? = null
+
+        /** If the goods were bought to be sold on. */
+        var bought = false
+
+        /** Sales that the bot placed from this time on count as offers of these goods. */
+        var soldSince = 0L
+
         override fun save(data: JsonObject) {
             data.add("guard", guard.save())
             data.addProperty("remaining", remaining)
@@ -52,6 +67,12 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
             data.addProperty("advertise_stock", advertiseStock)
             if (minedFireEssence) data.addProperty("mined_fire_essence", true)
             if (waitForBuyer) data.addProperty("wait_for_buyer", true)
+            order?.let {
+                data.addProperty("order_amount", it.amount)
+                data.addProperty("order_price", it.price)
+                data.addProperty("sold_since", soldSince)
+            }
+            if (bought) data.addProperty("bought", true)
         }
 
         override fun load(data: JsonObject) {
@@ -63,6 +84,11 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
             advertiseStock = data.get("advertise_stock")?.asBoolean ?: false
             minedFireEssence = data.get("mined_fire_essence")?.asBoolean ?: false
             waitForBuyer = data.get("wait_for_buyer")?.asBoolean ?: false
+            order = data.get("order_amount")?.let {
+                NativeOutputDemand.Order(guard.itemId, it.asInt, data.get("order_price").asInt)
+            }
+            soldSince = data.get("sold_since")?.asLong ?: 0L
+            bought = data.get("bought")?.asBoolean ?: false
             require(remaining >= 0 && retained >= 0 && attempts in 0..2 && deadline > 0L)
             require(!minedFireEssence || guard.itemId == PURE_ESSENCE && !advertiseStock)
         }
@@ -120,10 +146,11 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
          */
         internal fun createForOutput(bot: Bot, planId: String, itemId: Int, amount: Int, minimumUnitPrice: Long,
                                      deadline: Long, advertiseStock: Boolean = false,
-                                     minedFireEssence: Boolean = false): BotScript? {
+                                     minedFireEssence: Boolean = false,
+                                     bought: Boolean = false): BotScript? {
             if (minimumUnitPrice !in 1..Int.MAX_VALUE.toLong()) return null
             return create(bot, ProductionSaleGuard(itemId, minimumUnitPrice, 0L, System.currentTimeMillis(), planId),
-                amount, deadline, advertiseStock, minedFireEssence, waitForBuyer = minedFireEssence)
+                amount, deadline, advertiseStock, minedFireEssence, waitForBuyer = minedFireEssence, bought = bought)
         }
 
         /**
@@ -138,7 +165,8 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
          */
         internal fun create(bot: Bot, guard: ProductionSaleGuard, produced: Int, deadline: Long,
                             advertiseStock: Boolean = false, minedFireEssence: Boolean = false,
-                            waitForBuyer: Boolean = false): BotScript? {
+                            waitForBuyer: Boolean = false,
+                            bought: Boolean = false): BotScript? {
             if (produced < 1) return null
             val minimum = maxOf(guard.minimumPrice,
                 ProductionSaleGuard.minimumGross(guard.batchCost, produced.toLong(), taxed = false))
@@ -150,7 +178,8 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
             val amount = minOf(produced, owned, saleable)
             if (amount < 1 || advertiseStock && (!BotTradeManager.hasNativeSaleStock(bot, guard.itemId, amount) ||
                     minimum * amount < BotTradeManager.MINIMUM_OFFER_VALUE) || !NativeOutputDemand.track(bot, guard.identity,
-                    mapOf(guard.itemId to amount.toLong()), deadline)) return null
+                    mapOf(guard.itemId to amount.toLong()), deadline,
+                    least = mapOf(guard.itemId to minimum))) return null
             return NativeProductionSaleScript(bot, SaleData().also {
                 it.guard = guard.copy(minimumPrice = minimum, batchCost = guard.costFor(amount, produced))
                 it.remaining = amount
@@ -159,14 +188,92 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
                 it.advertiseStock = advertiseStock
                 it.minedFireEssence = minedFireEssence
                 it.waitForBuyer = waitForBuyer
+                // Who sells goods that an offer at the desks pays at least as much for takes them there.
+                if (BotExchangeBook.open(bot)) it.order = BotExchangeOrders.work(bot, guard.itemId)
+                it.bought = bought
+                it.soldSince = System.currentTimeMillis()
             })
         }
     }
 
+    /** The visit to the desks of this run, which is not saved, so that a resumed script looks again. */
+    private var desk: BotExchangeOrders.Sale? = null
+
+    /** Goes to the desks first when the goods are for buy offers, and tells what became of those. */
+    private fun visitDesks(): Boolean {
+        val order = data.order ?: return false
+        val visited = desk
+        if (visited != null) {
+            if (!visited.done) giveUp(order, when {
+                !visited.looked -> BotExchangeOrders.NOT_REACHED
+                !BotExchangeOrders.canSell(bot, order.itemId) -> BotExchangeOrders.NO_SLOT
+                BotExchangeBook.wanted(bot, order.itemId, 1L, 1) == null -> BotExchangeOrders.GONE
+                else -> BotExchangeOrders.PAYS_LESS
+            })
+            return false
+        }
+        if (!BotExchangeBook.open(bot)) {
+            giveUp(order, BotExchangeOrders.NOT_REACHED)
+            return false
+        }
+        val itemId = order.itemId
+        val least = maxOf(data.guard.minimumPrice, NativeOutputDemand.floor(bot, itemId))
+        val buyers = BotExchangeBook.wanted(bot, itemId, least, data.remaining)
+        val spare = BotExchangeOrders.spare(bot, itemId, data.remaining, data.retained, data.bought)
+        val reason = when {
+            buyers == null && BotExchangeBook.wanted(bot, itemId, 1L, 1) == null -> BotExchangeOrders.GONE
+            buyers == null -> BotExchangeOrders.PAYS_LESS
+            spare < 1 -> BotExchangeOrders.NOT_DONE
+            !BotExchangeOrders.canSell(bot, itemId) -> BotExchangeOrders.NO_SLOT
+            else -> null
+        }
+        if (reason != null || buyers == null) {
+            giveUp(order, reason ?: BotExchangeOrders.GONE)
+            return false
+        }
+        val sale = BotExchangeOrders.Sale(itemId, data.remaining, data.retained, least, data.bought) {
+                quantity, price, sold ->
+            data.order = null
+            data.settle(bot, quantity, price.toLong() * quantity)
+            BotExchangeOrders.sold(bot, itemId, quantity, sold)
+        }
+        desk = sale
+        val lot = Lot(itemId, minOf(buyers.quantity, Int.MAX_VALUE / buyers.worst), buyers.worst,
+            bot.world.economy.peekPrice(itemId), spare)
+        bot.scriptStack.pushHead(ExchangeVisitBotScript(bot, listOf(lot), atOnce = true, order = sale))
+        return true
+    }
+
+    /**
+     * Counts a sale that the bot placed and that was not told to this script, which happens to a visit that is cut off.
+     */
+    private fun settleOffers() {
+        val order = data.order ?: return
+        val exchange = bot.world.exchange ?: return
+        val placed = (exchange.offersOf(bot.username) + exchange.unsavedHistory(bot.username).map { it.offer })
+            .filter { it.type == OfferType.SELL && it.itemId == order.itemId && it.placedAt >= data.soldSince }
+            .distinctBy { it.id }
+        // An offer that was ended gave back what it had not sold.
+        val offered = placed.sumOf { if (it.state == OfferState.ABORTED) it.filled else it.quantity }
+        if (offered < 1) return
+        val quantity = minOf(offered, data.remaining)
+        data.order = null
+        desk?.done = true
+        data.settle(bot, quantity, placed.first().price.toLong() * quantity)
+        BotExchangeOrders.sold(bot, order.itemId, quantity, placed.sumOf { it.filled })
+    }
+
+    private fun giveUp(order: NativeOutputDemand.Order, reason: String) {
+        data.order = null
+        BotExchangeOrders.gaveUp(bot, order.itemId, reason)
+    }
+
     override suspend fun run(): Boolean {
+        settleOffers()
         val time = data.deadline - System.currentTimeMillis()
         val guard = data.guard
         if (time < 1 || data.remaining < 1 || data.attempts >= 2 || !awaitActionSafety()) return true
+        if (visitDesks()) return false
         fun findBuyer() = NativeOutputDemand.traders(bot).mapNotNull { trader ->
             val quote = if (data.minedFireEssence) trader.fundedEssencePurchase()
                 else trader.profitGatheringPurchase(guard.itemId)
@@ -196,7 +303,11 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
     }
 
     override suspend fun finish() {
-        if (!isPaused()) NativeOutputDemand.release(data.guard.identity)
+        if (!isPaused()) {
+            settleOffers()
+            data.order?.let { giveUp(it, BotExchangeOrders.NOT_REACHED) }
+            NativeOutputDemand.release(data.guard.identity)
+        }
     }
 
     override fun snapshot(): SaleData = data

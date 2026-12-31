@@ -377,6 +377,31 @@ class GrandExchange(
         books[itemId]?.side(type)?.map { it.offer } ?: emptyList()
 
     /**
+     * The best prices that open buy offers pay, for each item that somebody buys now. Paused offers and those passed over
+     * for now do not count. It walks only the offers to buy.
+     */
+    fun bids(): Map<Int, ExchangeBid> {
+        val now = clock.asLong
+        val bids = HashMap<Int, ExchangeBid>()
+        for ((itemId, book) in books) {
+            var best: BookEntry? = null
+            var other = 0
+            var quantity = 0L
+            for (entry in book.side(OfferType.BUY)) {
+                val taken = tradeable(entry, now)
+                if (taken < 1) continue
+                quantity += taken
+                if (best == null) best = entry
+                else if (other == 0 && entry.owner !== best.owner) other = entry.offer.price
+            }
+            if (best != null) {
+                bids[itemId] = ExchangeBid(itemId, best.offer.price, best.offer.account, other, quantity)
+            }
+        }
+        return bids
+    }
+
+    /**
      * What [account] could trade right now with the standing offers of one side of an item, or `null` if nothing. Its own
      * offers do not count, and neither do those that are passed over for now.
      *

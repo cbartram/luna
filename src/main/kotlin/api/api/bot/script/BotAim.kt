@@ -33,6 +33,10 @@ object BotAim {
     private val supplyBudget = 12.minutes
 
     private var Bot.stint by Attr.nullableObj(Stint::class)
+    private var Bot.leaving by Attr.boolean()
+
+    /** If the bot is being logged out, or the world is shutting down. */
+    internal fun isLeaving(bot: Bot): Boolean = bot.leaving
 
     private enum class End {
         REACHED, AIM_CHANGED, BAD_DEATH, TIME_LIMIT, VISIT_COMPLETE, NO_PROGRESS, NO_WORK, AWAITING_HARVEST, AWAITING_AMMUNITION, LOGOUT
@@ -214,6 +218,8 @@ object BotAim {
      */
     @JvmStatic
     fun logout(bot: Bot) {
+        // Before anything is discarded, so that no script starts new work on the way out.
+        bot.leaving = true
         val stint = bot.stint ?: return
         val diary = bot.memory.diary
         val owned = bot.scriptStack.scripts.filter { ownsStep(bot, it) }

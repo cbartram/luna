@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.action.trading.BotExchangeOrders
 import api.bot.action.trading.ProfitGatheringDemand
 import api.bot.action.trading.BotMarketCooldown
 import api.bot.action.trading.BotTradeManager
@@ -123,37 +124,50 @@ class ProfitGatheringGoal(val identity: String, val itemId: Int, val outputs: Se
      * Offers only real transferable surplus through the existing native sale path.
      */
     fun completed(bot: Bot) {
+        if (!sell(bot)) BotExchangeOrders.gaveUp(bot, itemId, BotExchangeOrders.NOT_DONE)
+    }
+
+    /** Queues the sale of what the trip brought, and returns if there is one. */
+    private fun sell(bot: Bot): Boolean {
         workingStock?.let { reserve ->
             observe(bot)
             val stock = BotTradeManager.transferableAmount(bot, itemId)
             val amount = minOf(saleLot, produced, (stock - reserve).coerceAtLeast(0))
             if (amount > 0 && GatheringLiquidity.listingRoom(bot, itemId, fresh = true) > 0)
                 NativeProductionSaleScript.createForOutput(bot, identity, itemId, amount, minimumUnitPrice,
-                    System.currentTimeMillis() + 600_000L, advertiseStock = true)?.let(bot.scriptStack::softPushHead)
-            return
+                    System.currentTimeMillis() + 600_000L, advertiseStock = true)?.let {
+                        bot.scriptStack.softPushHead(it)
+                        return true
+                    }
+            return false
         }
         if (marketOnly) {
             observe(bot)
             if (nativeFireEssence) {
                 val amount = gathered(bot)
                 if (amount > 0) NativeProductionSaleScript.createForOutput(bot, identity, itemId, amount,
-                    minimumUnitPrice, System.currentTimeMillis() + 300_000L, minedFireEssence = true)
-                    ?.let(bot.scriptStack::softPushHead)
-                return
+                    minimumUnitPrice, System.currentTimeMillis() + 300_000L, minedFireEssence = true)?.let {
+                        bot.scriptStack.softPushHead(it)
+                        return true
+                    }
+                return false
             }
             val amount = minOf(gathered(bot), BotTradeManager.saleableAmount(bot, itemId))
-            if (!BotTradeManager.hasNativeSaleStock(bot, itemId, amount)) return
+            // An offer at the desks takes any amount.
+            if (BotExchangeOrders.work(bot, itemId) == null &&
+                !BotTradeManager.hasNativeSaleStock(bot, itemId, amount)) return false
             val saleDeadline = System.currentTimeMillis() + 300_000L
             val sale = NativeProductionSaleScript.createForOutput(bot, identity, itemId, amount,
-                minimumUnitPrice, saleDeadline) ?: return
+                minimumUnitPrice, saleDeadline) ?: return false
             bot.scriptStack.softPushHead(sale)
-            return
+            return true
         }
-        if (!BotMarketCooldown.ready(bot, BotTradePurpose.SELL)) return
+        if (!BotMarketCooldown.ready(bot, BotTradePurpose.SELL)) return false
         val quote = BotTradeManager.computeTargetedSaleItem(bot, BotTradePrice.computePriceStrategy(bot), itemId)
-            ?: return
-        if (quote.totalPrice().toLong() < BotTradeManager.MINIMUM_OFFER_VALUE) return
+            ?: return false
+        if (quote.totalPrice().toLong() < BotTradeManager.MINIMUM_OFFER_VALUE) return false
         bot.scriptStack.softPushHead(MerchantingCoordinator.saleTrip(bot, itemId))
+        return true
     }
 
     private fun gathered(bot: Bot): Int =

@@ -76,13 +76,14 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
      *
      * @author cbartram
      */
-    private class RouteAnswer(val until: Long, val answer: CompletableFuture<Boolean>, val before: Boolean) {
-        fun value(): Boolean = answer.getNow(before)
+    private class RouteAnswer(val until: Long, val answer: CompletableFuture<Boolean>, val before: Boolean?) {
+        fun value(): Boolean = answer.getNow(before ?: false)
+        fun pending(): Boolean = before == null && !answer.isDone
     }
 
     /**
      * Returns if the route planner finds a way to a seller of [shop]. It is asked off the game thread and its answer is
-     * kept, so a seller counts as reachable until the first answer is there.
+     * kept. A seller does not count as reachable until the planner has said so.
      */
     fun routed(shop: Shop): Boolean {
         val npc = reachableSellers(shop).firstOrNull()?.first ?: return false
@@ -90,7 +91,7 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
         val now = System.nanoTime()
         val known = routes[npc]
         val current = known?.takeIf { it.until - now > 0 } ?: RouteAnswer(now + ROUTE_MEMORY.inWholeNanoseconds,
-            route(bot, npc.position), known?.value() ?: true).also { routes[npc] = it }
+            route(bot, npc.position), known?.value()).also { routes[npc] = it }
         return current.value()
     }
 
@@ -101,6 +102,9 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
             current.seller.matches(current.npc) &&
             ActionSafety.NON_COMBAT.allows(bot)
     }
+
+    /** If the route planner has not yet answered about a seller that it was asked about. */
+    fun routing(): Boolean = routes.values.any { it.pending() }
 
     /**
      * Returns the distance to the nearest seller, or `null` if there is none, or none the bot had a route to lately.

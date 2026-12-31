@@ -34,16 +34,17 @@ public record ChargedWeaponDefinition(int emptyId, int chargedId, OptionalInt ch
      * @param perUse The items that one attack takes.
      * @param useChance The chance, above 0 and at most 1, that an attack uses its items up.
      * @param ammo Whether the weapon fires what is in this hold.
+     * @param activation The items that have to be inside before the weapon works. No attack uses them.
      * @author cbartram
      */
     public record Hold(String name, ImmutableSet<Integer> items, int capacity, int perUse, double useChance,
-                       boolean ammo) {
+                       boolean ammo, int activation) {
 
         /**
          * A hold whose items are not fired.
          */
         public Hold(String name, ImmutableSet<Integer> items, int capacity, int perUse, double useChance) {
-            this(name, items, capacity, perUse, useChance, false);
+            this(name, items, capacity, perUse, useChance, false, 0);
         }
     }
 

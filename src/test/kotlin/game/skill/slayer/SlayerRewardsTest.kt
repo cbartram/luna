@@ -9,6 +9,7 @@ import game.skill.slayer.Slayer.completedSlayerTasks
 import game.skill.slayer.SlayerRewards.blockedSlayerTasks
 import game.skill.slayer.SlayerRewards.slayerPoints
 import game.skill.slayer.SlayerRewards.storedSlayerTask
+import io.luna.game.model.Position
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.attr.AttributeMap
 import io.luna.game.model.mob.bot.Bot
@@ -67,7 +68,7 @@ class SlayerRewardsTest {
         val plr = player(points = 7)
         plr.completedSlayerTasks = 9
         task(plr, amount = 1)
-        Slayer.record(plr, 81)
+        Slayer.record(plr, 81, Position(3200, 3280))
         assertNull(plr.activeSlayerTask)
         assertEquals(10, plr.completedSlayerTasks)
         assertEquals(37, plr.slayerPoints)

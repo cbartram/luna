@@ -181,7 +181,7 @@ for (id in SkillGuardianRandomEvent.NPC_IDS) {
             val encounter = randomEvents.ownerOf(victim) as? SkillGuardianRandomEvent
             if (encounter?.claimDeath(source) == true) {
                 val owner = encounter.player
-                Slayer.record(owner, victim.id)
+                Slayer.record(owner, victim.id, victim.position)
                 if (owner.isRealBot()) BotReactions.reactToKill(owner, victim)
                 drop()
             }

@@ -5,6 +5,7 @@ import api.attr.Attr
 import api.bot.action.BotSupplySources
 import api.attr.getValue
 import api.attr.setValue
+import api.bot.action.trading.BotExchangeSelling
 import api.bot.action.trading.BotSavingGoal
 import api.bot.action.trading.BotGearDemand
 import api.bot.action.trading.BotTradeIntentions
@@ -12,7 +13,6 @@ import api.bot.script.BotScript
 import api.predef.*
 import api.predef.ext.totalItemAmount
 import com.google.common.collect.ImmutableSet
-import engine.bot.coordinator.GeneralProfitCoordinator
 import engine.controllers.Controllers.inWilderness
 import game.bot.scripts.trading.ObtainGearBotScript
 import game.bot.scripts.trading.TradeBotScript
@@ -70,6 +70,34 @@ object BotGearProgression {
     }
 
     /**
+     * The errand for the saving goal of a bot that can pay for it, whatever the bot would do next. It shares the
+     * cooldown of [activityErrand].
+     */
+    @JvmStatic
+    fun goalErrand(bot: Bot): BotScript? {
+        if (bot.preferences.isSkiller || bot.isTemporary || bot.isEventBot || bot.inWilderness() ||
+            bot.scriptStack.size() > 0 || !BotScript.ActionSafety.NON_COMBAT.allows(bot)) return null
+        val now = System.currentTimeMillis()
+        val attrs = bot.attributes()
+        if (attrs.has(nextEquipmentVisit.attr) && now < attrs[nextEquipmentVisit.attr]) return null
+        val goal = BotSavingGoal.review(bot, now) ?: return null
+        val funds = BotSavingGoal.funds(bot)
+        val id = goal.itemId
+        if (goal.price > funds || paused(bot, id, now) || !BotGearDemand.usableNow(bot, id) ||
+            BotExchangeStock.lower(bot, id, 1) < 1 || BotExchangeSelling.leavingSoon(bot, now)) return null
+        val budget = funds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val shop = BotSupplySources.routedQuote(bot, id, 1)
+        val errand = if (shop != null && shop.maximumUnitPrice <= funds) ObtainGearBotScript(bot, listOf(id), 1)
+            else TradeBotScript.buySpecific(bot, id, 1, now + 120_000L, maximumCoins = budget)
+        if (errand != null) {
+            attrs[nextEquipmentVisit.attr] = now + 10 * 60_000L
+            bot.lastErrandItem = id
+            bot.log("Saving goal can be paid: going to buy item $id.")
+        }
+        return errand
+    }
+
+    /**
      * Schedules one attainable upgrade or a requested spare before a normal combat activity.
      * The cooldown applies to unsuccessful visits as well; an unavailable upgrade cannot starve gameplay.
      */
@@ -91,17 +119,12 @@ object BotGearProgression {
             val target = BotTradeIntentions.supplyDemand(bot, id, now)?.target ?: continue
             if (target in 1..2 && bot.totalItemAmount(id) < target) targets.merge(id, target, ::maxOf)
         }
-        fun fundingErrand(): BotScript? =
-            if (BotGearDemand.needsFunding(bot) &&
-                bot.preferences.canChooseActivity(BotActivity.GENERAL_PROFIT) &&
-                (bot.preferences.activities[BotActivity.GENERAL_PROFIT] ?: 0.0) > 0.0)
-                GeneralProfitCoordinator.getScript(bot) else null
         val goal = BotSavingGoal.review(bot, now)
         val funds = if (goal == null) 0L else BotSavingGoal.funds(bot)
         val affordable = goal?.takeIf { it.price <= funds }
         if (affordable != null) targets.putIfAbsent(affordable.itemId, 1)
         val allowance = BotGearDemand.equipmentAllowance(bot)
-        if (allowance <= 0 && affordable == null) return fundingErrand()
+        if (allowance <= 0 && affordable == null) return null
         bot.emptyVisits.values.removeIf { it <= now }
         for (id in turns(targets.keys, bot.lastErrandItem, affordable?.itemId)) {
             val target = targets.getValue(id)
@@ -124,7 +147,7 @@ object BotGearProgression {
                 return it
             }
         }
-        return fundingErrand()
+        return null
     }
 
     /**

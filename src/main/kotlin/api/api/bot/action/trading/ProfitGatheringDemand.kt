@@ -65,12 +65,14 @@ internal object ProfitGatheringDemand {
         val now = System.currentTimeMillis()
         val stock = owned(bot, id)
         if (marketOnly) {
-            return NativeOutputDemand.depth(bot, id, now, excluding).mapNotNull { depth ->
+            // Offers of the exchange count where the coins for supplies come back without them.
+            val desk = NativeOutputDemand.paysAtGuide(bot, id, kotlin.math.ceil(unitCost).toLong(), 1L)
+            return NativeOutputDemand.depth(bot, id, now, excluding, desk).mapNotNull { depth ->
                 val quantity = capacity(depth.quantity.toLong(), 0, stock, 0)
                 val proceeds = depth.unitPrice - unitCost
                 val saleQuantity = quantity + gathered
                 if (quantity < 1 || depth.unitPrice < minimumUnitPrice || !proceeds.isFinite() || proceeds <= 0.0 ||
-                    !BotTradeManager.hasNativeSaleStock(bot, id, saleQuantity) ||
+                    !NativeOutputDemand.sellable(bot, id, saleQuantity) ||
                     depth.unitPrice < (BotTradeManager.MINIMUM_OFFER_VALUE + saleQuantity - 1L) / saleQuantity)
                     return@mapNotNull null
                 val floor = maxOf(minimumUnitPrice, unitCost.toLong() + 1L)

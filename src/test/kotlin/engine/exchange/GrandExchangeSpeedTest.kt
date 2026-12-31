@@ -216,4 +216,23 @@ internal class GrandExchangeSpeedTest {
 
         const val LOOKUPS = 30.0
     }
+
+    /** The list of bids walks only the offers to buy, so this prints what it takes with the load of the live server. */
+    @Test
+    fun theListOfBidsOfALiveSizedExchange() {
+        val exchange = GrandExchange(8, 7, { now }, { true }, { null })
+        val random = Random(600)
+        repeat(4_100) {
+            val buy = it < 600
+            exchange.place("bot${it / 8}", if (buy) BUY else SELL, if (buy) it % 108 else it % ITEMS, 10,
+                if (buy) 1 + random.nextInt(99) else 101 + random.nextInt(99))
+        }
+        repeat(2_000) { exchange.bids() }
+        val start = System.nanoTime()
+        repeat(1_000) { exchange.bids() }
+        val micros = TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - start) / 1_000.0
+        println("bids() with 600 buys and 3500 sells: $micros microseconds")
+
+        assertEquals(108, exchange.bids().size)
+    }
 }
