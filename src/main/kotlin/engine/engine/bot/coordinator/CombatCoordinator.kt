@@ -515,7 +515,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             return
         }
         if (training && BotCombatActionHandler.wantedCombatSkills(bot).isEmpty()) return
-        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot, funding = false)) { fight(bot) }
+        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot)) { fight(bot) }
     }
 
     /**

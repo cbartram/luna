@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.minutes
  */
 object PkingCoordinator : BotCoordinator {
     override fun accept(bot: Bot) {
-        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot, funding = false)) { after ->
+        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot)) { after ->
             getScript(bot, after = after)?.let { bot.scriptStack.push(it) }
         }
     }

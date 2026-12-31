@@ -5,18 +5,21 @@ import api.bot.action.trading.BotGearDemand
 import api.bot.script.BotScript
 import api.bot.script.InventoryProductionFixtures
 import api.predef.world
-import engine.bot.gear.BotGearProgression
+import engine.controllers.WildernessLocatableController.wildernessLevel
+import game.bot.scripts.LogoutBotScript
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.economy.WorldEconomy
 import io.luna.game.model.item.shop.ShopManager
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotActivity
+import io.luna.game.model.mob.bot.brain.BotPkPreference
 import io.luna.game.model.mob.bot.script.BotScriptManager
 import io.luna.game.model.mob.bot.script.BotScriptStack
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -25,13 +28,11 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.Mockito.mock
-import org.mockito.Mockito.never
-import org.mockito.Mockito.verify
+import org.mockito.Mockito.RETURNS_DEEP_STUBS
 import org.mockito.Mockito.`when`
 
 /**
- * A gear errand runs before the activity it was chosen for, in the same session, and a combat or PK session
- * sends no bot to earn coins instead.
+ * A gear errand runs before the activity it was chosen for, in the same session.
  *
  * @author cbartram
  */
@@ -69,6 +70,7 @@ internal class GearErrandTest {
         val bot = InventoryProductionFixtures.bot()
         `when`(bot.isBot).thenReturn(true)
         `when`(bot.username).thenReturn("errand")
+        bot.wildernessLevel = 0
         val stack = BotScriptStack(bot, mock(BotScriptManager::class.java))
         `when`(bot.scriptStack).thenReturn(stack)
         if (coins > 0) InventoryProductionFixtures.bank(bot, Item(COINS, coins))
@@ -112,17 +114,29 @@ internal class GearErrandTest {
     }
 
     @Test
-    fun anErrandWithoutFundingSendsNoBotToEarnCoins() {
-        val funded = bot(coins = 0)
-        wantsWeapon(funded, 50_000L)
-        assertTrue(BotGearDemand.needsFunding(funded))
-        BotGearProgression.activityErrand(funded)
-        verify(funded.preferences).canChooseActivity(BotActivity.GENERAL_PROFIT)
+    fun aLogoutQueuedDuringTheErrandStopsThePlan() {
+        val bot = bot(coins = 0)
+        val asked = mutableListOf<BotScript?>()
+        AfterErrandScript.startAfter(bot, mock(BotScript::class.java)) { asked += it }
+        val after = bot.scriptStack.scripts.last() as AfterErrandScript
+        bot.scriptStack.push(mock(LogoutBotScript::class.java))
 
-        val fighting = bot(coins = 0)
-        wantsWeapon(fighting, 50_000L)
-        assertNull(BotGearProgression.activityErrand(fighting, funding = false))
-        verify(fighting.preferences, never()).canChooseActivity(BotActivity.GENERAL_PROFIT)
+        assertTrue(runBlocking { after.run() })
+
+        assertTrue(asked.isEmpty())
+    }
+
+    @Test
+    fun aPkOutingStartsBehindItsErrandWhileOtherWorkStillBlocksOne() {
+        val bot = bot(coins = 0)
+        val pk = mock(BotPkPreference::class.java, RETURNS_DEEP_STUBS)
+        `when`(bot.preferences.pk).thenReturn(pk)
+        `when`(bot.preferences.canChooseActivity(BotActivity.PKING)).thenReturn(true)
+        val after = AfterErrandScript(bot) {}
+        bot.scriptStack.push(after)
+
+        assertNotNull(PkingCoordinator.getScript(bot, after = after))
+        assertNull(PkingCoordinator.getScript(bot), "a script that is not the caller blocks an outing")
     }
 
     @Test

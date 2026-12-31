@@ -2,6 +2,7 @@ package engine.bot.coordinator
 
 import api.bot.script.BotScript
 import api.bot.script.DynamicBotScript
+import game.bot.scripts.LogoutBotScript
 import io.luna.game.model.mob.bot.Bot
 
 /**
@@ -16,7 +17,8 @@ import io.luna.game.model.mob.bot.Bot
 class AfterErrandScript(bot: Bot, private val start: (BotScript?) -> Unit) : DynamicBotScript(bot) {
 
     override suspend fun run(): Boolean {
-        start(this)
+        // A logout queued during the errand ends the session, so nothing is planned behind it.
+        if (bot.scriptStack.scripts.none { it is LogoutBotScript }) start(this)
         return true
     }
 
