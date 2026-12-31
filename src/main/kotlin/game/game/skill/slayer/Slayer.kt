@@ -6,7 +6,9 @@ import api.attr.setValue
 import api.bot.isRealBot
 import api.predef.*
 import engine.bot.coordinator.skill.SlayerScriptFactory
+import engine.controllers.WildernessLocatableController
 import game.skill.slayer.SlayerRewards.slayerPoints
+import io.luna.game.model.Position
 import io.luna.game.model.def.NpcCombatDefinition
 import io.luna.game.model.item.shop.ShopInterface
 import io.luna.game.model.mob.Player
@@ -58,18 +60,42 @@ object Slayer {
     var Player.completedSlayerTasks: Int by Attr.int().persist("completed_slayer_tasks")
 
     /**
+     * The tasks completed in a row for the Slayer master of the Wilderness, who counts them apart from the others.
+     */
+    var Player.completedWildernessTasks: Int by Attr.int().persist("completed_wilderness_slayer_tasks")
+
+    /**
      * An attribute representing if tasks will be checked for difficulty before being assigned.
      */
     var Player.difficultyChecking: Boolean by Attr.boolean { true }.persist("slayer_difficulty_checking")
 
     /**
-     * Decrement `1` from the remaining amount of tasks and adds XP for [npcId]. If the remaining amount of monsters is
-     * equal or lower to `0`, the task will be completed.
+     * The task streak of [plr] that tasks from [master] count towards.
      */
-    fun record(plr: Player, npcId: Int) {
+    fun streak(plr: Player, master: SlayerMaster): Int =
+        if (master.wilderness) plr.completedWildernessTasks else plr.completedSlayerTasks
+
+    /**
+     * Ends the task streak of [plr] that tasks from [master] count towards.
+     */
+    fun resetStreak(plr: Player, master: SlayerMaster) {
+        if (master.wilderness) plr.completedWildernessTasks = 0 else plr.completedSlayerTasks = 0
+    }
+
+    /**
+     * Whether a kill at [position] can count for a task from [master].
+     */
+    fun countsAt(master: SlayerMaster, position: Position): Boolean =
+        !master.wilderness || WildernessLocatableController.levelAt(position) > 0
+
+    /**
+     * Decrement `1` from the remaining amount of tasks and adds XP for [npcId], which died at [position]. If the
+     * remaining amount of monsters is equal or lower to `0`, the task will be completed.
+     */
+    fun record(plr: Player, npcId: Int, position: Position) {
         val activeTask = plr.activeSlayerTask
         val taskType = activeTask?.task
-        if (taskType != null && taskType.npcs.contains(npcId)) {
+        if (taskType != null && taskType.npcs.contains(npcId) && countsAt(activeTask.assignee, position)) {
             addXp(plr, npcId)
             if (activeTask.decrement()) {
                 completeTask(plr, activeTask.assignee)
@@ -81,7 +107,7 @@ object Slayer {
      * Performs the process of completing a slayer task for [plr], and resets the current task.
      */
     private fun completeTask(plr: Player, master: SlayerMaster) {
-        val completed = ++plr.completedSlayerTasks
+        val completed = if (master.wilderness) ++plr.completedWildernessTasks else ++plr.completedSlayerTasks
         val count = if (completed == 1) "1 task" else "$completed tasks"
         val points = SlayerRewards.pointsFor(master, completed)
         if (points > 0) {
@@ -116,7 +142,7 @@ object Slayer {
         val taskList = master.tasks.filter {
             plr.slayer.level >= it.type.level && it.type.hasAccess(plr) &&
                 !SlayerRewards.isBlocked(plr, master, it.type) &&
-                (!plr.difficultyChecking || it.type.difficulty(plr)) && accepts(it.type)
+                (master.wilderness || !plr.difficultyChecking || it.type.difficulty(plr)) && accepts(it.type)
         }
         if (taskList.isEmpty()) {
             return null
@@ -142,7 +168,7 @@ object Slayer {
             !SlayerScriptFactory.shouldReplaceAtTurael(bot, task)) return null
         val replacement = assignTask(bot, SlayerMaster.TURAEL, accepts) ?: return null
         bot.activeSlayerTask = replacement
-        if (task.task.hasAccess(bot)) bot.completedSlayerTasks = 0
+        if (task.task.hasAccess(bot)) resetStreak(bot, task.assignee)
         return replacement
     }
 
@@ -157,7 +183,8 @@ object Slayer {
      * Opens the main dialogue for the "Talk-to" option on slayer masters.
      */
     fun openDialogue(plr: Player, master: SlayerMaster) {
-        plr.newDialogue().npc(master.id, Expression.DEFAULT, "'Ello, and what are you after then?")
+        val greeting = if (master.wilderness) "Yeah? What do you want?" else "'Ello, and what are you after then?"
+        plr.newDialogue().npc(master.id, Expression.DEFAULT, greeting)
             .options("I need another assignment.", { openAssignmentDialogue(it, master) },
                      "Have you anything to trade?", { openShopDialogue(it, master) },
                      "About my Slayer reward points.", { SlayerRewardDialogues.open(it, master) },
@@ -168,7 +195,7 @@ object Slayer {
     /**
      * Opens the task assignment portion of the dialogue for [plr] from the perspective of [master].
      */
-    private fun openAssignmentDialogue(plr: Player, master: SlayerMaster) {
+    fun openAssignmentDialogue(plr: Player, master: SlayerMaster) {
         val dialogue = plr.newDialogue().player("I need another assignment.")
         if (!master.canTeach(plr.combatLevel, plr.slayer.level)) {
             val best = SlayerMaster.bestEligibleMaster(plr.combatLevel, plr.slayer.level)
@@ -185,6 +212,10 @@ object Slayer {
             if (selectedTask == null) {
                 last.npc(master.id, Expression.DEFAULT, "Sorry, I can't find any task to assign...").open()
             } else {
+                if (master.wilderness) {
+                    last.npc(master.id, Expression.DEFAULT, "My tasks have to be done in the Wilderness. Only kills",
+                             "inside the Wilderness will count.")
+                }
                 last.npc(master.id,
                            Expression.DEFAULT,
                            "Excellent, you're doing great.",
@@ -209,8 +240,11 @@ object Slayer {
 
         fun assignTaskDialogue(last: DialogueQueueBuilder) {
             val selectedTask = if (plr.isRealBot()) {
-                assignTask(plr, master) { type -> SlayerScriptFactory.hasReadyCamp(plr, type) }
-                    ?: assignTask(plr, master) { type -> SlayerScriptFactory.canPrepareAssignment(plr, type) }
+                assignTask(plr, master) { type ->
+                    SlayerScriptFactory.hasReadyCamp(plr, type, wilderness = master.wilderness)
+                } ?: assignTask(plr, master) { type ->
+                    SlayerScriptFactory.canPrepareAssignment(plr, type, master.wilderness)
+                }
             } else assignTask(plr, master)
             if (selectedTask != null) plr.activeSlayerTask = selectedTask
             showAssignment(last, selectedTask)
@@ -256,8 +290,8 @@ object Slayer {
                         showAssignment(plr.newDialogue(), replacement)
                     }, "No, thanks.", { it.overlays.closeWindows() })
                     .open()
-            } else if (hasAccess && master == SlayerMaster.TURAEL &&
-                (!master.types.contains(activeTask) || SlayerRewards.isBlocked(plr, master, activeTask))) {
+            } else if (hasAccess && master == SlayerMaster.TURAEL && (assignment.assignee.wilderness ||
+                    !master.types.contains(activeTask) || SlayerRewards.isBlocked(plr, master, activeTask))) {
                 dialogue.npc(master.id,
                              Expression.DEFAULT,
                              "You're still hunting ${activeTask.plural}, with $remaining to go.")
@@ -269,15 +303,16 @@ object Slayer {
                     .npc(master.id,
                          Expression.DEFAULT,
                          "If you do get a new one, you will reset your task",
-                         "streak of ${numF(plr.completedSlayerTasks)}. Is that okay?")
+                         "streak of ${numF(streak(plr, assignment.assignee))}. Is that okay?")
                     .options("Yes, please.", {
                         plr.activeSlayerTask = null
-                        plr.completedSlayerTasks = 0
+                        resetStreak(plr, assignment.assignee)
                         it.overlays.closeWindows()
                     },
                              "No, thanks.", { it.overlays.closeWindows() })
                     .open()
-            } else if (!hasAccess || plr.slayer.level < activeTask.level || !activeTask.difficulty(plr)) {
+            } else if (!hasAccess || plr.slayer.level < activeTask.level ||
+                !assignment.assignee.wilderness && !activeTask.difficulty(plr)) {
                 dialogue.npc(master.id,
                              Expression.DEFAULT,
                              "You're still hunting ${activeTask.plural}, with $remaining to go.")

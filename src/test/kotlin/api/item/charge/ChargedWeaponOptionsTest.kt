@@ -10,6 +10,7 @@ import io.luna.game.model.def.ItemDefinition
 import io.luna.util.parser.impl.ChargedWeaponDefinitionFileParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import java.util.OptionalInt
@@ -57,8 +58,9 @@ class ChargedWeaponOptionsTest {
             val menu = options.getValue(weapon.chargedId())
             weapon.checkOption().ifPresent { assertEquals("Check", menu[it - 1], "item ${weapon.chargedId()}") }
             weapon.unchargeOption().ifPresent {
-                // Slot 5 is empty in the cache, where the client puts "Drop".
-                assertEquals(if (it == 5) "null" else "Uncharge", menu[it - 1], "item ${weapon.chargedId()}")
+                // The client puts "Drop" into slot 5 when the cache leaves it empty, and both names send the same click.
+                val names = if (it == 5) setOf("null", "Uncharge") else setOf("Uncharge")
+                assertTrue(menu[it - 1] in names, "item ${weapon.chargedId()} has ${menu[it - 1]}")
             }
         }
     }

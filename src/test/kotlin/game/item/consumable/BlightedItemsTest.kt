@@ -1,25 +1,33 @@
 package game.item.consumable
 
 import api.bot.script.InventoryProductionFixtures
+import engine.exchange.ExchangeOfferDetail
 import game.content.castleWars.CastleWarsGame
 import game.item.consumable.food.BlightedFood
 import game.player.item.consume.food.Food
 import game.skill.magic.Magic
 import io.luna.game.model.Position
 import io.luna.game.model.def.CombatSpellDefinition
+import io.luna.game.model.def.VarpDefinition
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerRights
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.Spellbook
+import io.luna.game.model.mob.attr.AttributeMap
 import io.luna.game.model.mob.combat.CombatSpell
+import io.luna.game.model.mob.varp.PersistentVarp
+import io.luna.game.model.mob.varp.Varp
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.RETURNS_DEEP_STUBS
+import org.mockito.Mockito.doAnswer
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 
@@ -35,7 +43,12 @@ class BlightedItemsTest {
 
         @JvmStatic
         @BeforeAll
-        fun definitions() = InventoryProductionFixtures.initializeCombat()
+        fun definitions() {
+            InventoryProductionFixtures.initializeCombat()
+            if (VarpDefinition.ALL.get(BlightedItems.WORKS_HERE_VARP).isEmpty) {
+                VarpDefinition.ALL.storeDefinition(VarpDefinition(BlightedItems.WORKS_HERE_VARP, 0))
+            }
+        }
     }
 
     private fun player(level: Int, max: Int): Player = mock(Player::class.java, RETURNS_DEEP_STUBS).also {
@@ -88,6 +101,35 @@ class BlightedItemsTest {
     @Test
     fun `an administrator casts for free and keeps the sack`() {
         assertEquals(emptyList<Item>(), cost(caster(FEROX, PlayerRights.ADMINISTRATOR), CombatSpell.ICE_BARRAGE))
+    }
+
+    @Test
+    fun `the client hears where the supplies work, once for every change`() {
+        val known = HashMap<Int, Int>()
+        val sent = ArrayList<Int>()
+        val plr = mock(Player::class.java)
+        `when`(plr.asPlr()).thenReturn(plr)
+        `when`(plr.cachedVarps).thenReturn(known)
+        `when`(plr.attributes()).thenReturn(AttributeMap())
+        doAnswer { call ->
+            val varp = call.getArgument<Varp>(0)
+            assertEquals(BlightedItems.WORKS_HERE_VARP, varp.id)
+            known[varp.id] = varp.value
+            sent.add(varp.value)
+        }.`when`(plr).sendVarp(any(Varp::class.java))
+
+        val lumbridge = Position(3222, 3218)
+        for (position in listOf(lumbridge, lumbridge, FEROX, FEROX, lumbridge)) {
+            `when`(plr.position).thenReturn(position)
+            BlightedItems.showWhetherTheyWork(plr)
+        }
+        assertEquals(listOf(0, 1, 0), sent)
+    }
+
+    @Test
+    fun `the varp of the supplies is not used for anything else`() {
+        assertNotEquals(ExchangeOfferDetail.ITEM_SEARCH_VARP, BlightedItems.WORKS_HERE_VARP)
+        assertFalse(BlightedItems.WORKS_HERE_VARP in PersistentVarp.ALL)
     }
 
     @Test

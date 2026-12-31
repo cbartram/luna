@@ -5,6 +5,7 @@ import api.bot.zone.Zone.*
 import api.predef.*
 import com.google.common.collect.HashMultimap
 import com.google.common.collect.ImmutableSetMultimap
+import game.bot.scripts.combat.npc.RevenantTrips
 import game.item.teleport.SpadeDigSpot
 import game.obj.doors.BrassKeyDoor
 import game.obj.doors.TaverleyJailDoor
@@ -1221,6 +1222,16 @@ enum class SubZone(
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
 
     /**
+     * The parts of the Revenant Caves where bots hunt.
+     */
+    REVENANT_GOBLINS(
+        inside = Position(3221, 10065), area = SimpleBoxArea.of(3193, 10062, 3232, 10081),
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    REVENANT_PYREFIENDS(
+        inside = Position(3184, 10151), area = SimpleBoxArea.of(3161, 10143, 3192, 10166),
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+
+    /**
      * Three moss giants on open ground east of the Lava Maze.
      */
     WILDERNESS_MOSS_GIANTS(
@@ -1300,6 +1311,13 @@ enum class SubZone(
         area = SimpleBoxArea.ofRadius(3012, 3279, 58, 37),
         parent =
             { FALADOR }),
+
+    /**
+     * The jail north east of the bank, where Krystilia hands out Slayer tasks for the Wilderness.
+     */
+    EDGEVILLE_JAIL(
+        inside = Position(3109, 3513),
+        area = SimpleBoxArea.of(3104, 3508, 3115, 3518), parent = { EDGEVILLE }),
 
     /**
      * The main Edgeville area including the bank and water sources.
@@ -4133,6 +4151,8 @@ enum class SubZone(
         LAVA_MAZE_STEEL_PLATEBODY ->
             if (!bot.preferences.isSkiller && bot.personality.isConfident) null
             else "Lava Maze equipment runs need a confident combat account"
+
+        in RevenantTrips.ZONES -> RevenantTrips.entryBlocker(bot)
 
         EAST_WILDERNESS_HILL_GIANTS, LAVA_MAZE_HILL_GIANTS, DEEP_WILDERNESS_DUNGEON_HILL_GIANTS,
         DEEP_WILDERNESS_DUNGEON_FIRE_GIANTS, WILDERNESS_MOSS_GIANTS ->

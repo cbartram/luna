@@ -1,0 +1,2 @@
+# Her fifth option "Rewards" has no packet that the server reads. The rewards are in her conversation.
+7663 without=5  # Krystilia

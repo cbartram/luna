@@ -36,5 +36,5 @@ object EnchantedGem {
      */
     fun contactedMaster(plr: Player): SlayerMaster =
         plr.activeSlayerTask?.assignee
-            ?: SlayerMaster.entries.last { plr.combatLevel >= it.combatLevel && plr.slayer.level >= it.slayerLevel }
+            ?: SlayerMaster.bestEligibleMaster(plr.combatLevel, plr.slayer.level)
 }

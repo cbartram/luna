@@ -77,6 +77,7 @@ object SlayerRewards {
             SlayerMaster.VANNAKA -> 8
             SlayerMaster.CHAELDAR -> 10
             SlayerMaster.DURADEL -> 15
+            SlayerMaster.KRYSTILIA -> 25
         }
         val multiplier = when {
             streak % 1000 == 0 -> 50
@@ -97,7 +98,7 @@ object SlayerRewards {
         SlayerMaster.MAZCHNA -> 50
         SlayerMaster.VANNAKA -> 60
         SlayerMaster.CHAELDAR -> 70
-        SlayerMaster.DURADEL -> 100
+        SlayerMaster.DURADEL, SlayerMaster.KRYSTILIA -> 100
     }
 
     private fun blockKey(master: SlayerMaster, task: SlayerTaskType) = "${master.name}:${task.name}"

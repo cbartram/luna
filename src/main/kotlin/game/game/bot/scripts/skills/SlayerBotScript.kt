@@ -13,6 +13,7 @@ import engine.bot.economy.BotProductionMetrics
 import engine.bot.economy.BotProductionMetrics.SlayerStage
 import game.bot.scripts.DruidPouchBotScript
 import game.bot.scripts.ElementalWorkshopBotScript
+import game.bot.scripts.combat.npc.RevenantTrips
 import game.bot.scripts.combat.npc.SlayerKit
 import game.skill.slayer.ActiveSlayerTask
 import game.skill.slayer.Slayer.TURAEL_BOT_REPLACEMENT
@@ -103,7 +104,7 @@ class SlayerBotScript private constructor(
      */
     private fun skipWithPoints() {
         val task = bot.activeSlayerTask ?: return
-        if (SlayerScriptFactory.assignmentBlocked(bot, task.task) && task.task.hasAccess(bot) &&
+        if (SlayerScriptFactory.assignmentBlocked(bot, task.task, task.assignee.wilderness) && task.task.hasAccess(bot) &&
             SlayerScriptFactory.hasLoadout(bot, readyOnly) && SlayerRewards.cancel(bot, task)) {
             bot.log("Paid Slayer points to skip ${task.task}.")
         }
@@ -145,6 +146,8 @@ class SlayerBotScript private constructor(
             task = bot.activeSlayerTask ?: return true
             previousTask = null
         }
+        // The bot takes its time before it pays to go back in, which says nothing about whether it can do the task.
+        if (task.task == SlayerTaskType.REVENANT && RevenantTrips.diedRecently(bot)) return retry(SlayerStage.NO_CAMP)
         if (previousTask == key(task) && task.remaining < previousRemaining)
             BotProductionMetrics.recordSlayer(SlayerStage.PROGRESS)
         if (noProgress(task)) {
@@ -157,7 +160,7 @@ class SlayerBotScript private constructor(
         if (remaining <= Duration.ZERO) return true
         // General combat may recover an unready assignment once, after this outing owns the decision.
         val training = trainingGoal == -1
-        val recover = readyOnly && !SlayerScriptFactory.hasReadyCamp(bot, task.task, training)
+        val recover = readyOnly && !SlayerScriptFactory.hasReadyCamp(bot, task.task, training, task.assignee.wilderness)
         if (recover) BotProductionMetrics.recordSlayer(SlayerStage.PREPARATION)
         val openingKills = task.remaining
         val preparation = when {
@@ -174,7 +177,7 @@ class SlayerBotScript private constructor(
         if (next == null) {
             val reason = if (SlayerKit.missing(bot, task.task).isEmpty()) SlayerStage.NO_CAMP else SlayerStage.MISSING_KIT
             SlayerScriptFactory.delayRetry(bot, reason)
-            if (!SlayerScriptFactory.hasReadyCamp(bot, task.task))
+            if (!SlayerScriptFactory.hasReadyCamp(bot, task.task, wilderness = task.assignee.wilderness))
                 bot.memory.diary.supplyFailure(SKILL_SLAYER)
             task.recordFailedAttempt()
             bot.log("No supported, supply-ready camp for ${task.task}; preserving assignment and streak.")

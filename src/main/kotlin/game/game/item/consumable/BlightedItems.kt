@@ -9,6 +9,7 @@ import io.luna.game.model.Position
 import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.combat.CombatSpell
+import io.luna.game.model.mob.varp.Varp
 
 /**
  * The rules of the blighted supplies, which only work in and around the Wilderness and in Castle Wars.
@@ -21,6 +22,12 @@ object BlightedItems {
      * The Blighted ancient ice sack, which stands in for all runes of one ice spell.
      */
     const val ICE_SACK = 8050
+
+    /**
+     * The varp that is 1 while the blighted supplies work where the player is. The client lights the ice spells by it
+     * for a player with a sack.
+     */
+    const val WORKS_HERE_VARP = 713
 
     /**
      * What a player reads who uses one of the supplies elsewhere.
@@ -41,6 +48,16 @@ object BlightedItems {
     internal fun worksAt(position: Position): Boolean = FeroxEnclave.contains(position) || inMageArenaBank(position) ||
         CastleWarsGame.inArena(position) || CastleWarsGame.inWaitingRoom(position) ||
         CastleWarsGame.inSpawnRoom(position)
+
+    /**
+     * Tells the client of [plr] whether the blighted supplies work here, when it does not know that yet.
+     */
+    fun showWhetherTheyWork(plr: Player) {
+        val value = if (worksFor(plr)) 1 else 0
+        if (plr.cachedVarps[WORKS_HERE_VARP] != value) {
+            plr.sendVarp(Varp(WORKS_HERE_VARP, value))
+        }
+    }
 
     /**
      * Whether a sack in the inventory of [plr] pays for a cast of [spell].

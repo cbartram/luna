@@ -2064,5 +2064,9 @@
   {"id": 8109, "limit": 10000}, // Runite crossbow (u)
   {"id": 8111, "limit": 11000}, // Crossbow string
   {"id": 8113, "limit": 13000}, // Sinew
-  {"id": 8116, "limit": 8} // Dark bow
+  {"id": 8116, "limit": 8}, // Dark bow
+  {"id": 8118, "limit": 8}, // Craw's bow (u)
+  {"id": 8121, "limit": 8}, // Viggora's chainmace (u)
+  {"id": 8124, "limit": 8}, // Thammaron's sceptre (u)
+  {"id": 8127, "limit": 30000} // Revenant ether
 ]

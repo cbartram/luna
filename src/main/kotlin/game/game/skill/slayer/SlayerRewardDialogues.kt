@@ -2,7 +2,6 @@ package game.skill.slayer
 
 import api.predef.*
 import game.skill.slayer.Slayer.activeSlayerTask
-import game.skill.slayer.Slayer.completedSlayerTasks
 import game.skill.slayer.SlayerRewards.slayerPoints
 import game.skill.slayer.SlayerRewards.storedSlayerTask
 import io.luna.game.model.mob.Player
@@ -56,7 +55,7 @@ object SlayerRewardDialogues {
         plr.newDialogue()
             .npc(master.id, Expression.DEFAULT,
                  "You have ${numF(plr.slayerPoints)} Slayer reward points,",
-                 "and ${numF(plr.completedSlayerTasks)} tasks done in a row.")
+                 "and ${numF(Slayer.streak(plr, master))} tasks done in a row.")
             .options("My current task.", { openTask(it, master) },
                      "My blocked tasks.", { openBlocks(it, master) },
                      "Unlocks and extensions.", { openUnlocks(it, master) },

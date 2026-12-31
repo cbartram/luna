@@ -203,3 +203,15 @@
 # Dark bow
 11235  # Dark bow
 11236  # noted
+
+# The Wilderness weapons of the revenants, and the ether that charges them
+22547  # Craw's bow (u)
+22548  # noted
+22550  # Craw's bow
+22542  # Viggora's chainmace (u)
+22543  # noted
+22545  # Viggora's chainmace
+22552  # Thammaron's sceptre (u)
+22553  # noted
+22555  # Thammaron's sceptre
+21820  # Revenant ether
