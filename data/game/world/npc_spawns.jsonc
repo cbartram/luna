@@ -145140,9 +145140,10 @@
       "frequency": "NORMAL"
     }
   },
-  // Zamorak wine guards at the two Wilderness sources.
+  // Monks of Zamorak in the Chaos Temple of level 38. They only fight players who take the wine or attack them.
   {
     "id": 190,
+    "aggressive": false,
     "position": {
       "x": 2949,
       "y": 3823,
@@ -145155,6 +145156,7 @@
   },
   {
     "id": 190,
+    "aggressive": false,
     "position": {
       "x": 2952,
       "y": 3822,
@@ -145167,6 +145169,7 @@
   },
   {
     "id": 190,
+    "aggressive": false,
     "position": {
       "x": 2949,
       "y": 3818,
@@ -145179,6 +145182,7 @@
   },
   {
     "id": 190,
+    "aggressive": false,
     "position": {
       "x": 2952,
       "y": 3819,
