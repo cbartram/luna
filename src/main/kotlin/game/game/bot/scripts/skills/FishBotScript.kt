@@ -7,6 +7,8 @@ import api.bot.action.BotPotionSupport
 import api.bot.action.BotPotionTrip
 import api.bot.action.FoodSupplyAcquisition
 import api.bot.script.BotAim
+import api.bot.script.findsPacked
+import api.bot.script.rememberCrowding
 import api.bot.script.ProfitGatheringGoal
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTrainingSupplies
@@ -48,6 +50,7 @@ import io.luna.game.model.item.GroundItem
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.bot.memory.BotPlacesMemory
 import java.util.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -115,6 +118,11 @@ class FishBotScript(
          * Current Fishing level required by the Fishing Guild entrance in the supplied Lost City source.
          */
         const val FISHING_GUILD_LEVEL = 68
+
+        /**
+         * How many others at each spot of a coast make it packed.
+         */
+        private const val CROWD = 5
 
         /**
          * Bait for several ordinary bank trips, gathered from the native pond rather than supplied for free.
@@ -457,9 +465,27 @@ class FishBotScript(
     }
 
     override suspend fun find(searchBase: Position, searchRadius: Int): MutableCollection<Npc> {
-        return world.locator.findNpcs(searchBase, searchRadius) {
+        val spots = world.locator.findNpcs(searchBase, searchRadius) {
             canFishSpot(it)
         }
+        noticeCrowd(searchBase, searchRadius, spots)
+        return spots
+    }
+
+    override val resource = BotPlacesMemory.Resource.FISHING_SPOTS
+
+    /**
+     * Remembers a coast where many others fish at every spot, so that the bot's next trip goes somewhere else.
+     */
+    private fun noticeCrowd(searchBase: Position, searchRadius: Int, spots: Collection<Npc>) {
+        val zone = activeZone ?: return
+        if (spots.isEmpty() || bot.findsPacked(zone, resource)) return
+        val others = world.locator.findPlayers(searchBase, searchRadius) { other ->
+            other !== bot && spots.any { it.position.isWithinDistance(other.position, 1) }
+        }
+        if (others.size < spots.size * CROWD) return
+        bot.rememberCrowding(zone, resource)
+        bot.log("${others.size} others fish at the ${spots.size} spots of $zone; remembering it as packed.")
     }
 
     override val targetSearchTimeout: Duration = 180.seconds

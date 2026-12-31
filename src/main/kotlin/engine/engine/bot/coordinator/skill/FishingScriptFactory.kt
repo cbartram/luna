@@ -1,5 +1,6 @@
 package engine.bot.coordinator.skill
 
+import api.bot.script.BotCook
 import api.bot.script.BotScript
 import api.bot.script.ProfitGatheringGoal
 import api.bot.script.VoidBotScript
@@ -7,6 +8,7 @@ import api.bot.script.recentEscape
 import game.player.item.consume.food.Food as CookedFood
 import api.bot.action.trading.ProfitGatheringDemand
 import api.bot.action.trading.GatheringLiquidity
+import api.bot.action.trading.NativeOutputDemand
 import game.skill.Skills
 import api.bot.zone.SubZone
 import api.predef.*
@@ -208,11 +210,12 @@ object FishingScriptFactory : SkillingScriptFactory(SKILL_FISHING) {
      */
     private val BOT_TOOLS = Tool.entries.filter { tool -> FishingZone.entries.any { tool in it.tools } }
 
-    internal fun forFoodReserve(bot: Bot, quantity: Int, duration: Duration = 20.minutes): FishBotScript? {
+    internal fun forFoodReserve(bot: Bot, quantity: Int, duration: Duration = 20.minutes,
+                                least: Int = 0): FishBotScript? {
         if (quantity <= 0 || duration <= Duration.ZERO) return null
         val fishing = minOf(bot.fishing.level, bot.fishing.staticLevel)
         val edible = FoodSupplyAcquisition.reserveRecipes(bot)
-            .associate { it.raw to CookedFood.ID_TO_FOOD.getValue(it.cooked).heal }
+            .associate { it.raw to CookedFood.ID_TO_FOOD.getValue(it.cooked).heal }.filterValues { it >= least }
         val candidates = BOT_TOOLS.asSequence().filter { tool ->
             tool.level <= fishing && bot.itemTracker.contains(
                 if (tool == KARAMBWAN_VESSEL) Tool.EMPTY_KARAMBWAN_VESSEL else tool.id) &&
@@ -315,7 +318,9 @@ object FishingScriptFactory : SkillingScriptFactory(SKILL_FISHING) {
             val bait = baitId?.let { ProfitGatheringDemand.inputPrice(bot, it) } ?: 0.0
             val baitPerAttempt = bait * if (tool == KARAMBWAN_VESSEL) 1.0 else probabilities.values.sum()
             val outputs = probabilities.mapNotNull { (id, probability) ->
-                if (probability <= 0.0 || items != null && id !in items) null
+                // Whoever has an open order for a raw fish wants it, also when no bot can cook it.
+                if (probability <= 0.0 || items != null && id !in items ||
+                    !BotCook.cookable(bot, id) && NativeOutputDemand.orders(bot, id) == null) null
                 else GatheringLiquidity.ordinaryOrShortage(bot, id, tool.delay.toDouble() / probability,
                     baitPerAttempt / probability, marketOnly = marketOnly, personal = personal)
             }

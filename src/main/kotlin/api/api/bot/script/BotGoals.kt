@@ -500,15 +500,20 @@ object BotGoals {
     }
 
     /**
-     * Sets the next milestone of a herbalist or herb farmer as the aim, or past the last one what the skill guide has next.
+     * Sets the next milestone of a herbalist, herb farmer, fisher or cook as the aim, or past the last one what the
+     * skill guide has next.
      *
      * @return Whether there is anything left to aim for.
      */
     private fun aimForCalling(bot: Bot, skill: Int): Boolean {
         val level = bot.skill(skill).staticLevel
         val goals = bot.memory.goals
-        val step = (if (skill == Skill.FARMING) BotHerbFarmer.step(level) else BotHerbalist.step(level))
-            ?: target(skill, level, cap(bot, skill), goals.gap()) ?: return false
+        val step = when (skill) {
+            Skill.FARMING -> BotHerbFarmer.step(level)
+            Skill.FISHING -> BotFisher.step(level)
+            Skill.COOKING -> BotCook.step(level)
+            else -> BotHerbalist.step(level)
+        } ?: target(skill, level, cap(bot, skill), goals.gap()) ?: return false
         goals.setAim(skill, step.level, step.reason, level)
         return true
     }
@@ -534,6 +539,15 @@ object BotGoals {
         }
         if (BotHerbalist.isHerbalist(bot) && Skill.HERBLORE in readiness &&
             (goals.ambitionSkill() == Skill.HERBLORE || rand(0.5)) && aimForCalling(bot, Skill.HERBLORE)) {
+            return
+        }
+        val trade = when {
+            BotFisher.isFisher(bot) -> Skill.FISHING
+            BotCook.isCook(bot) -> Skill.COOKING
+            else -> null
+        }
+        if (trade != null && canAim(bot, trade) && !goals.recentlyDropped(trade) &&
+            (goals.ambitionSkill() == trade || rand(0.5)) && aimForCalling(bot, trade)) {
             return
         }
         val smithing = specialistSmith(bot) && Skill.SMITHING in readiness &&

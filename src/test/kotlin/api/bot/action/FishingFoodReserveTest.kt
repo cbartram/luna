@@ -63,5 +63,22 @@ class FishingFoodReserveTest {
         assertEquals(deadline, continued.cookUntil)
         assertEquals(setOf(Food.LOBSTER.raw), continued.tried)
         assertTrue(continued.toppedUp)
+        assertEquals(0, continued.least)
+    }
+
+    @Test fun anErrandForABossKeepsWhatItsFoodHasToHeal() {
+        val bot = InventoryProductionFixtures.bot()
+        val saved = JsonObject().also {
+            MakeFoodScript.FoodReserveData().apply { needed = 48; target = 120; least = 10 }.save(it)
+        }
+        val restored = MakeFoodScript.FoodReserveData().apply { load(saved) }
+        val continued = MakeFoodScript(bot, restored).snapshot()
+        assertEquals(10, continued.least)
+        assertEquals(120, continued.target)
+
+        saved.remove("least")
+        assertThrows(IllegalArgumentException::class.java) { MakeFoodScript.FoodReserveData().load(saved) }
+        saved.addProperty("target", 48)
+        assertEquals(0, MakeFoodScript.FoodReserveData().apply { load(saved) }.least)
     }
 }

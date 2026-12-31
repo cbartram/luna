@@ -12,7 +12,6 @@ import api.bot.webwalk.walk.WebWalker
 import api.predef.ext.totalItemAmount
 import api.predef.itemName
 import game.bot.scripts.trading.TradeBotScript
-import game.player.item.consume.food.Food
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import kotlinx.coroutines.future.await
@@ -24,16 +23,17 @@ import kotlin.time.Duration.Companion.minutes
  * The [BotFood.Way.FOOD_MARKET] session: buys up to [needed] bites of food that counts from players at a market.
  *
  * The bot first asks for food the way the trade code knows it, with its amount and its counting floor. Then it goes
- * to the nearest market with a free trading spot, buys from sellers already there, and waits with a buying advert.
- * Still short, it walks on to Varrock or Falador park and waits again. A [quick] buyer, one that acts on impulse,
- * only buys what sellers at the nearest market already have, and leaves after a minute.
+ * to the nearest market with a free trading spot where somebody sells food that counts, buys from the sellers there,
+ * and waits with a buying advert for more. Still short, it walks on to Varrock or Falador park if there is a seller. A
+ * [quick] buyer, one that acts on impulse, only looks at the nearest market, and leaves after a minute.
  *
- * Each stop is a marketplace trade for one food: the best value a seller there has, or else the food the request
- * prefers. The bid starts from what the bot last paid for it ([BotFood.bid]).
+ * Each stop is a marketplace trade for one food, the best value a seller there has. The bid starts from what the bot
+ * last paid for it ([BotFood.bid]).
  *
  * @author TheLining
  */
-class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick: Boolean) : DynamicBotScript(bot) {
+class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick: Boolean, least: Int = 0) :
+    DynamicBotScript(bot) {
 
     companion object {
 
@@ -68,32 +68,32 @@ class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick
         private val BUSIEST = listOf(BotMarketplace.VARROCK, BotMarketplace.FALADOR_PARK)
 
         /**
-         * How far above the guide price a quick buyer looks at sellers' food, as a buyer short of food pays.
+         * How far above the guide price a buyer looks at sellers' food, as a buyer short of food pays.
          */
         private const val PRICE_FACTOR = 10L
 
         /**
-         * @return Whether the bot can try a market: for a [quick] buyer, a seller at the nearest market with room has
-         * food that counts at a price it pays; for anyone else, it has the coins for a trip of food that counts at
-         * the guide price.
+         * @param least The least a food has to heal.
+         * @return Whether the bot can try a market: a seller at a market with room has food that heals enough at a price
+         * the bot pays. A [quick] buyer only looks at the nearest of them.
          */
-        fun mayTry(bot: Bot, quick: Boolean): Boolean {
+        fun mayTry(bot: Bot, quick: Boolean, least: Int = BotFood.leastHeal(bot)): Boolean {
             if (!BotSupplyPurchase(bot, bot.actionHandler).safe()) return false
-            val market = BotMarketplace.trading(bot).sortedBy { it.arrival.computeLongestDistance(bot.position) }
-                .firstOrNull { it.hasAvailableTradingSpot(bot) } ?: return false
-            val ids = BotFood.countedIds(bot)
+            val markets = BotMarketplace.trading(bot).filter { it.hasAvailableTradingSpot(bot) }
+                .sortedBy { it.arrival.computeLongestDistance(bot.position) }
+            val ids = BotFood.countedIds(bot, least)
             val coins = allowance(bot)
-            if (quick) {
-                return TradeBotScript.carriedSupply(bot, ids, listOf(market)).any {
-                    val guide = bot.world.economy.getPrice(it.id)
-                    it.unitPrice <= coins && (guide < 1L || it.unitPrice <= guide * PRICE_FACTOR)
-                }
-            }
-            return ids.any {
-                val guide = bot.world.economy.getPrice(it)
-                guide > 0 && guide * pieces(it, BotFood.MONSTER_TRIP) <= coins
-            }
+            return (if (quick) markets.take(1) else markets).any { market -> sells(bot, market, ids, coins) }
         }
+
+        /**
+         * @return Whether somebody at [market] sells one of [ids] at a price that a bot with [coins] to spend pays.
+         */
+        private fun sells(bot: Bot, market: BotMarketplace, ids: Set<Int>, coins: Long): Boolean =
+            TradeBotScript.carriedSupply(bot, ids, listOf(market)).any {
+                val guide = bot.world.economy.getPrice(it.id)
+                it.unitPrice <= coins && (guide < 1L || it.unitPrice <= guide * PRICE_FACTOR)
+            }
 
         /**
          * @return The coins the bot spends on food: its usual share for buying, of what it carries and banks.
@@ -111,9 +111,14 @@ class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick
     }
 
     /**
-     * The bites of food that counts the bot had when the session began.
+     * The least a food has to heal to be bought.
      */
-    private val had = BotFood.count(bot)
+    private val least = if (least > 0) least else BotFood.leastHeal(bot)
+
+    /**
+     * The bites of such food the bot had when the session began.
+     */
+    private val had = BotFood.count(bot, this.least)
 
     /**
      * The markets visited so far.
@@ -122,37 +127,37 @@ class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick
 
     override suspend fun run(): Boolean {
         fun allowed() = !isPaused() && !isTerminated() && bot.scriptStack.current() === this
-        val got = BotFood.count(bot) - had
+        val got = BotFood.count(bot, least) - had
         val stops = if (quick) 1 else 2
         if (got >= needed || visited.size >= stops || !allowed() || !BotSupplyPurchase(bot, handler).safe()) {
             return done(got)
         }
-        val preferred = BotTradeIntentions.requestFood(bot, (needed - got).coerceIn(1, 28), BotFood.leastHeal(bot))
-            ?: return done(got)
-        if (OwnedRestock.food(bot, needed - got)) return true
+        BotTradeIntentions.requestFood(bot, (needed - got).coerceIn(1, 28), least) ?: return done(got)
+        if (OwnedRestock.food(bot, needed - got, least)) return true
         val (market, walk) = (if (visited.isEmpty()) nearest() else onward()) ?: return done(got)
         visited += market
-        val trade = trade(market, walk, needed - got, preferred) ?: return done(got)
+        val trade = trade(market, walk, needed - got) ?: return done(got)
         if (!allowed()) return true
         bot.scriptStack.pushHead(trade)
         return false
     }
 
     /**
-     * @return The nearest market with room by the walker's trip cost, of the [NEAREST] nearest in a straight line that
-     * the bot trades at, and that cost.
+     * @return The nearest market with room and a seller by the walker's trip cost, of the [NEAREST] nearest in a
+     * straight line that the bot trades at, and that cost.
      */
     private suspend fun nearest(): Pair<BotMarketplace, Double>? =
-        cheapest(BotMarketplace.trading(bot).filter { it.hasAvailableTradingSpot(bot) }
+        cheapest(BotMarketplace.trading(bot).filter(::worthwhile)
             .sortedBy { it.arrival.computeLongestDistance(bot.position) }.take(NEAREST))
 
     /**
-     * @return The nearer of Varrock and Falador park, if not visited and with room, and its trip cost.
+     * @return The nearer of Varrock and Falador park, if not visited and with room and a seller, and its trip cost.
      */
     private suspend fun onward(): Pair<BotMarketplace, Double>? =
-        cheapest(BotMarketplace.trading(bot).filter {
-            it in BUSIEST && it !in visited && it.hasAvailableTradingSpot(bot)
-        })
+        cheapest(BotMarketplace.trading(bot).filter { it in BUSIEST && it !in visited && worthwhile(it) })
+
+    private fun worthwhile(market: BotMarketplace): Boolean = market.hasAvailableTradingSpot(bot) &&
+        sells(bot, market, BotFood.countedIds(bot, least), allowance(bot))
 
     private suspend fun cheapest(markets: List<BotMarketplace>): Pair<BotMarketplace, Double>? =
         markets.map { it to WebWalker.planAsync(bot, it.arrival) }.mapNotNull { (market, plan) ->
@@ -168,20 +173,20 @@ class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick
 
     /**
      * @return The trade that buys [missing] bites at [market]: the best value a seller there has at a price the bot
-     * pays, or else [preferred] at the bot's bid. A [quick] buyer takes only a seller's food.
+     * pays, or `null` if there is none.
      */
-    private fun trade(market: BotMarketplace, walk: Double, missing: Int, preferred: Food): TradeBotScript? {
-        val ids = BotFood.countedIds(bot).filterTo(HashSet()) { BotFoodDemand.handles(bot, it) }
+    private fun trade(market: BotMarketplace, walk: Double, missing: Int): TradeBotScript? {
+        val ids = BotFood.countedIds(bot, least).filterTo(HashSet()) { BotFoodDemand.handles(bot, it) }
         val seller = TradeBotScript.carriedSupply(bot, ids, listOf(market))
             .filter { it.unitPrice <= BotFoodDemand.priceCeiling(bot, it.id, pieces(it.id, missing)) }
             .minByOrNull { it.unitPrice.toDouble() / BotFoodDemand.remainingHealing(it.id) }
-        if (seller == null && quick) {
+        if (seller == null) {
             bot.log("Food: no seller at ${market.name.lowercase()} has food for it.")
             return null
         }
-        val id = seller?.id ?: preferred.id
+        val id = seller.id
         val ceiling = BotFoodDemand.priceCeiling(bot, id, pieces(id, missing))
-        val price = maxOf(BotFood.bid(bot, id), seller?.unitPrice ?: 0L).coerceAtMost(ceiling)
+        val price = maxOf(BotFood.bid(bot, id), seller.unitPrice).coerceAtMost(ceiling)
         if (price < 1L) return null
         val now = System.currentTimeMillis()
         val stay = (walk * TICK).toLong().milliseconds + BANK_STOP + if (quick) QUICK_WAIT else WAIT
