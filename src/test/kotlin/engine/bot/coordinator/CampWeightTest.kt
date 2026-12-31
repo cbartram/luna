@@ -21,7 +21,7 @@ internal class CampWeightTest {
             SubZone.LUMBRIDGE_SWAMP to worth(50_000.0), SubZone.LUMBRIDGE_COW_PEN to worth(-1.0),
             SubZone.ICE_MOUNTAIN to worth(200_000.0, deaths = 3.0)))
 
-        assertEquals(0.125 + 0.01, weights.getValue(SubZone.LUMBRIDGE_SWAMP) * 1.0, 0.2)
+        assertEquals(0.125 + 0.01, weights.getValue(SubZone.LUMBRIDGE_SWAMP), 1e-9)
         assertTrue(weights.getValue(SubZone.GOBLIN_VILLAGE) > weights.getValue(SubZone.LUMBRIDGE_SWAMP))
         assertTrue(weights.getValue(SubZone.LUMBRIDGE_COW_PEN) < 1e-6)
         assertTrue(weights.getValue(SubZone.ICE_MOUNTAIN) < 1e-6)
@@ -33,5 +33,14 @@ internal class CampWeightTest {
             SubZone.LUMBRIDGE_SWAMP to worth(0.0)))
 
         assertEquals(1, weights.values.distinct().size)
+    }
+
+    @Test
+    fun aDeadlyPlaceIsLeftOutAlsoWhenNoPlacePays() {
+        val weights = CombatCoordinator.weights(mapOf(SubZone.GOBLIN_VILLAGE to worth(-5.0),
+            SubZone.LUMBRIDGE_SWAMP to worth(-5.0, deaths = 3.0)))
+
+        assertTrue(weights.getValue(SubZone.LUMBRIDGE_SWAMP) < 1e-6)
+        assertTrue(weights.getValue(SubZone.GOBLIN_VILLAGE) > 0.1)
     }
 }

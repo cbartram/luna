@@ -64,9 +64,9 @@ internal object CampChoice {
     private fun price(bot: Bot, id: Int, alchemy: Boolean): Long {
         val definition = ItemDefinition.ALL.get(id).orElse(null) ?: return 0L
         if (!definition.isTradeable) return 0L
-        val sale = bot.world.economy.getPrice(id)
+        val sale = bot.world.economy.peekPrice(id)
         if (!alchemy) return sale
-        return max(sale, (definition.value * 0.6).toLong() - bot.world.economy.getPrice(NATURE_RUNE))
+        return max(sale, (definition.value * 0.6).toLong() - bot.world.economy.peekPrice(NATURE_RUNE))
     }
 
     private fun loot(bot: Bot, npc: Int, alchemy: Boolean, now: Long): Double {
@@ -94,9 +94,11 @@ internal object CampChoice {
         val accuracy = total(if (ranged) EquipmentBonus.RANGED_ATTACK else style.bonus)
         val strength = if (ranged) BotCombatGearScore.rangedStrength(bot, weapon, ammo) ?: return null
             else total(EquipmentBonus.STRENGTH)
-        val level = bot.skill(if (ranged) SKILL_RANGED else SKILL_ATTACK).staticLevel +
-            if (style.stance == CombatStance.ACCURATE) 3 else 0
-        val power = bot.skill(if (ranged) SKILL_RANGED else SKILL_STRENGTH).staticLevel
+        val accurate = if (style.stance == CombatStance.ACCURATE) 3 else 0
+        val controlled = if (style.stance == CombatStance.CONTROLLED) 1 else 0
+        val level = bot.skill(if (ranged) SKILL_RANGED else SKILL_ATTACK).staticLevel + accurate + controlled
+        val power = bot.skill(if (ranged) SKILL_RANGED else SKILL_STRENGTH).staticLevel + controlled +
+            if (ranged) accurate else if (style.stance == CombatStance.AGGRESSIVE) 3 else 0
         val defence = when (if (ranged) EquipmentBonus.RANGED_ATTACK else style.bonus) {
             EquipmentBonus.STAB_ATTACK -> EquipmentBonus.STAB_DEFENCE
             EquipmentBonus.SLASH_ATTACK -> EquipmentBonus.SLASH_DEFENCE
@@ -131,14 +133,18 @@ internal object CampChoice {
         val food = bot.bank.asSequence().plus(bot.inventory.asSequence()).filterNotNull()
             .mapNotNull { item -> Food.ID_TO_FOOD[item.id]?.let { item.id to it.heal } }.maxByOrNull { it.second }
         val supplies = CampValue.Supplies(bot.skill(SKILL_HITPOINTS).staticLevel, BotFood.monsterTrip(bot),
-            food?.second ?: Food.LOBSTER.heal, bot.world.economy.getPrice(food?.first ?: LOBSTER))
-        val kit = loadout.gear.filterNotNull().sumOf { bot.world.economy.getPrice(it) }
+            food?.second ?: Food.LOBSTER.heal, bot.world.economy.peekPrice(food?.first ?: LOBSTER),
+            loadout.runes.entries.sumOf { (rune, count) -> bot.world.economy.peekPrice(rune) * count }.toDouble() /
+                attack.speed)
+        val kit = loadout.gear.filterNotNull().sumOf { bot.world.economy.peekPrice(it) }
         val result = HashMap<SubZone, CampValue.Worth>()
         for ((zone, names) in camps) {
             val present = spawns(zone, now)
             val foes = names.flatMap { present[it].orEmpty().entries }.mapNotNull { (id, count) ->
                 val npc = NpcCombatDefinition.ALL.get(id).orElse(null) ?: return@mapNotNull null
-                val dealt = CampValue.damagePerTick(attack.roll, CampValue.roll(npc.defenceLevel + 1,
+                // Magic is resisted with the Magic level, everything else with the Defence level.
+                val level = if (attack.bonus == EquipmentBonus.MAGIC_DEFENCE) npc.magicLevel else npc.defenceLevel
+                val dealt = CampValue.damagePerTick(attack.roll, CampValue.roll(level + 1,
                     defenceOf(npc, attack.bonus)), attack.maximumHit, attack.speed, npc.hitpoints)
                 val taken = CampValue.damagePerTick(CampValue.roll(npc.attackLevel + 1, npc.attackBonus),
                     CampValue.roll(defence, armour), npc.maximumHit, npc.attackSpeed, supplies.hitpoints)
