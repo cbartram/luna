@@ -12,6 +12,7 @@ import api.killcount.KillCounts
 import api.predef.*
 import api.predef.ext.*
 import engine.bot.speech.BotReactions
+import game.combat.npcHooks.CaveKrakens
 import game.content.wildernessGodWars.WildernessGodWars
 import game.content.ragAndBoneMan.RagAndBoneMan
 import game.content.treasureTrails.TreasureTrails
@@ -143,7 +144,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
     }
 
     /**
-     * Puts [rolled] on the ground where [victim] died. Only [owner] sees it at first, or everybody if that is no player.
+     * Puts [rolled] on the ground where [victim] died, or on the shore for a cave kraken. Only [owner] sees it at first, or everybody if that is no player.
      *
      * @return The items that were put there, which can be fewer than [rolled].
      */
@@ -152,6 +153,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
             ChunkUpdatableView.localView(owner)
         else
             ChunkUpdatableView.globalView()
+        val position = CaveKrakens.lootPosition(victim, owner)
 
         val placed = ArrayList<Item>()
         var reacted = false
@@ -167,7 +169,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
                 BotReactions.reactToRareDrop(owner, item)
                 reacted = true
             }
-            world.addItem(DeathGroundItem(ctx, item.id, item.amount, victim.position, view, victim))
+            world.addItem(DeathGroundItem(ctx, item.id, item.amount, position, view, victim))
             placed += item
             CollectionLog.looted(owner, victim, item)
         }

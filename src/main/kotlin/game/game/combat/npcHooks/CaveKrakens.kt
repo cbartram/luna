@@ -3,6 +3,8 @@ package game.combat.npcHooks
 import api.predef.*
 import api.predef.ext.contains
 import io.luna.game.model.EntityState
+import io.luna.game.model.Position
+import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
@@ -30,6 +32,14 @@ object CaveKrakens {
     const val SINK_TICKS = 50
 
     private val ARISE = ImportedNpcs.animation(7135)
+
+    /**
+     * Where the loot of [victim] for [owner] goes: below the owner for a cave kraken, whose own tile is under water, and
+     * where it died for everything else.
+     */
+    fun lootPosition(victim: Npc, owner: Mob?): Position =
+        if ((victim.id == KRAKEN || victim.id == WHIRLPOOL) && owner is Player &&
+            owner.position.isWithinDistance(victim.position, 2 * RANGE)) owner.position else victim.position
 
     /**
      * Brings the kraken of [whirlpool] up to fight [player].
