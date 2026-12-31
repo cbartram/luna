@@ -1,6 +1,7 @@
 package api.bot.script
 
 import api.bot.action.BotCombatActionHandler
+import api.bot.action.trading.BotExchangeKeep
 import api.predef.itemDef
 import api.predef.SKILL_FLETCHING
 import api.predef.SKILL_MAGIC
@@ -151,7 +152,9 @@ object AlchemyPolicy {
     fun margin(bot: Bot, id: Int, type: AlchemyType, fireStaffId: Int? = null,
                minimumPrices: Map<Int, Long> = emptyMap(), acquiredPrices: Map<Int, Long> = emptyMap()): Long {
         val base = baseId(id)
-        val target = if (quoted(base, minimumPrices, acquiredPrices) || !AlchemyWorth.covers(bot, base))
+        // What the bot holds back, such as gear that it has just bought, keeps its guide price.
+        val target = if (quoted(base, minimumPrices, acquiredPrices) || !AlchemyWorth.covers(bot, base) ||
+            base in BotExchangeKeep.reserve(bot))
             price(base, minimumPrices, acquiredPrices) else AlchemyWorth.otherwise(bot, base)
         var remaining = type.coinPayout(itemDef(base)).toLong() - target
         for (rune in runeCosts(bot, type, fireStaffId)) {

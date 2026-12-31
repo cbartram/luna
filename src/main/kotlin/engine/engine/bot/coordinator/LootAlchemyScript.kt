@@ -1,5 +1,6 @@
 package engine.bot.coordinator
 
+import api.attr.Attr
 import api.bot.script.AlchemyPolicy
 import api.bot.script.DynamicBotScript
 import engine.controllers.Controllers.inWilderness
@@ -23,22 +24,33 @@ internal class LootAlchemyScript(bot: Bot) : DynamicBotScript(bot) {
 
         private val STINT = 5.minutes
 
+        /** How long the habit rests after a stint that cast nothing, such as without coins for runes. */
+        private val REST_MILLIS = 30.minutes.inWholeMilliseconds
+
+        private val rest = Attr.long()
+
         /** Queues the habit behind the trip that the bot has just chosen. */
         fun followTrip(bot: Bot) {
-            if (AlchemyPolicy.canHighAlch(bot)) bot.scriptStack.push(LootAlchemyScript(bot))
+            // A player who automates the account chooses what is alched.
+            if (!bot.isConnectedPlayer && AlchemyPolicy.canHighAlch(bot) &&
+                System.currentTimeMillis() >= bot.attributes()[rest.attr]) bot.scriptStack.push(LootAlchemyScript(bot))
         }
     }
 
     override val actionSafety = ActionSafety.NON_COMBAT
-    private var cast = false
+    private var stint: AlchemyBotScript? = null
 
     override suspend fun run(): Boolean {
-        if (cast || bot.inWilderness() || !actionSafety.allows(bot) ||
+        stint?.let {
+            if (it.successfulCasts == 0) bot.attributes()[rest.attr] = System.currentTimeMillis() + REST_MILLIS
+            return true
+        }
+        if (bot.inWilderness() || !actionSafety.allows(bot) ||
             AlchemyBotScript.lootGain(bot) < LEAST_GAIN) return true
-        cast = true
-        val stint = AlchemyBotScript(bot, AlchemyType.HIGH, STINT, profit = true, lootOnly = true)
-        if (!stint.isEligible()) return true
-        bot.scriptStack.pushHead(stint)
+        val next = AlchemyBotScript(bot, AlchemyType.HIGH, STINT, profit = true, lootOnly = true)
+        if (!next.isEligible()) return true
+        stint = next
+        bot.scriptStack.pushHead(next)
         return false
     }
 }

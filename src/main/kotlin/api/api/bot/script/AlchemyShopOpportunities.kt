@@ -41,14 +41,17 @@ internal object AlchemyShopOpportunities {
         if (budget < 1L) return null
         val runes = AlchemyPolicy.runeCosts(bot, type, AlchemyPolicy.resolveFireStaff(bot))
         val direct = TradeBotScript.preparedSaleQuotes(bot, allowed + runes.map { it.id })
-        val inputs = allowed.asSequence().shuffled().filter { owned(it) == 0L && itemDef(it).value > 0 }
-        val offered = AlchemyWorth.cheapOffers(bot).filter { owned(it) == 0L }.mapNotNull { id ->
+        val inputs = allowed.asSequence().shuffled()
+            .filter { owned(it) == 0L && itemDef(it).value > 0 && !AlchemyKeep.wouldKeep(bot, it) }
+        // Nothing is bought that the bot would keep instead of casting on it.
+        val offered = AlchemyWorth.cheapOffers(bot).shuffled().asSequence()
+            .filter { owned(it) == 0L && !AlchemyKeep.wouldKeep(bot, it) }.mapNotNull { id ->
             val natures = runes.filter { it.id == Rune.NATURE.id }.sumOf { it.amount.toLong() }
             val most = type.coinPayout(itemDef(id)).toLong() - natures * bot.world.economy.getPrice(Rune.NATURE.id)
             // A bot that trains also buys what only pays for the spell.
             BotExchangeBook.onSale(bot, id, if (profit) most - 1L else most, batch)?.let { id to it }
-        }.shuffled().take(4).toMap()
-        val available = (offered.keys.asSequence() + (direct.keys.asSequence().filter { it in allowed && owned(it) == 0L } +
+        }.take(4).toMap()
+        val available = (offered.keys.asSequence() + (direct.keys.asSequence().filter { it in allowed && owned(it) == 0L && !AlchemyKeep.wouldKeep(bot, it) } +
             inputs.filterNot(direct::containsKey).filter { BotSupplySources.quote(bot, it, 1) != null })
             .filterNot(offered::containsKey).take(12))
         val plans = available.mapNotNull { target ->

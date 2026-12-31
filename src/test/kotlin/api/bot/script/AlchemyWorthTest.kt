@@ -1,6 +1,7 @@
 package api.bot.script
 
 import api.predef.SKILL_MAGIC
+import api.predef.SKILL_MINING
 import api.bot.action.trading.BotExchangeMerchant
 import api.bot.action.trading.BotExchangePricing
 import api.bot.action.trading.BotExchangeSelling
@@ -52,6 +53,7 @@ internal class AlchemyWorthTest {
         private const val DHIDE_BODY = 2503
         private const val RUNE_AXE = 1359
         private const val MIRROR_SHIELD = 4156
+        private const val RUNE_PICKAXE = 1275
         private const val PARTYHAT = 1038
         private const val NATURE = 561
         private const val FIRE = 554
@@ -293,6 +295,15 @@ internal class AlchemyWorthTest {
         assertEquals(2L, spare(bot))
         assertEquals(1L, AlchemyPolicy.spare(bot, ADAMANT_PLATEBODY, AlchemyType.HIGH))
         assertEquals(0L, AlchemyPolicy.spare(bot, DHIDE_BODY, AlchemyType.HIGH))
+    }
+
+    @Test
+    fun aToolIsKeptForTheLevelOfItsWorkHoweverWeakTheBot() {
+        worth(RUNE_PICKAXE, 32_000)
+        val miner = bot(Item(RUNE_PICKAXE, 1))
+        `when`(miner.skill(SKILL_MINING).staticLevel).thenReturn(60)
+
+        assertEquals(1, AlchemyKeep.kept(miner)[RUNE_PICKAXE])
     }
 
     @Test
