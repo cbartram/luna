@@ -217,11 +217,20 @@ public final class BotSettings {
         return pauses == null ? BotPauseSettings.DEFAULT : pauses;
     }
 
+    /**
+     * The raids of player killers on the lairs of the Wilderness bosses.
+     */
+    private final LairRaidSettings lairRaids;
+
+    public LairRaidSettings lairRaids() {
+        return lairRaids == null ? LairRaidSettings.DEFAULT : lairRaids;
+    }
+
     // Never called.
     private BotSettings(int baseOnlineCount, double newAccountLoginChance, int baseLoginHours,
                         int baseLogoutHours, int minimumLoginHours, int maximumLoginHours, int minimumLogoutHours,
                         int maximumLogoutHours, double highIntelligenceChance, double lowIntelligenceChance,
-                        int baseLootValue, BotPauseSettings pauses) {
+                        int baseLootValue, BotPauseSettings pauses, LairRaidSettings lairRaids) {
         this.baseOnlineCount = baseOnlineCount;
         this.newAccountLoginChance = newAccountLoginChance;
         this.baseLoginHours = baseLoginHours;
@@ -234,5 +243,6 @@ public final class BotSettings {
         this.lowIntelligenceChance = lowIntelligenceChance;
         this.baseLootValue = baseLootValue;
         this.pauses = pauses;
+        this.lairRaids = lairRaids;
     }
 }

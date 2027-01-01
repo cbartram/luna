@@ -2,6 +2,7 @@ package game.bot.scripts.combat.npc
 
 import api.bot.action.CombatLoadout
 import api.bot.script.ZonedBotScript
+import api.bot.script.lastEscape
 import api.bot.zone.SubZone
 import api.combat.death.PlayerDeathItems
 import api.predef.*
@@ -35,6 +36,9 @@ internal object LairTrips {
 
     /** How long a bot stays away after it died in a lair. */
     val DEATH_BREAK = 1.hours
+
+    /** How long a lair stays too dangerous for a bot that had enough of raids. */
+    val DANGER = 3.hours
 
     /** How long a bot that died in a lair takes less along than it could afford. */
     val CAUTION = 24.hours
@@ -79,15 +83,24 @@ internal object LairTrips {
     /**
      * Why [bot] stays out of the lair at [zone], or `null` if it may go.
      */
-    fun entryBlocker(bot: Bot, zone: SubZone): String? {
-        val lair = ZONES.getValue(zone)
-        return when {
-            !lair.isOpen -> "${lair.title} is not open yet"
-            diedRecently(bot) -> "the bot died in a Wilderness lair a short time ago"
-            lair.charges && !canSpareFee(bot) -> "the bot can't spare the fee of the Wilderness lairs"
-            else -> null
-        }
+    fun entryBlocker(bot: Bot, zone: SubZone): String? = entryBlocker(bot, ZONES.getValue(zone))
+
+    /**
+     * Why [bot] stays out of [lair], or `null` if it may go.
+     */
+    fun entryBlocker(bot: Bot, lair: WildernessLair): String? = when {
+        !lair.isOpen -> "${lair.title} is not open yet"
+        diedRecently(bot) -> "the bot died in a Wilderness lair a short time ago"
+        lair.charges && !canSpareFee(bot) -> "the bot can't spare the fee of the Wilderness lairs"
+        else -> null
     }
+
+    /**
+     * Whether [bot] goes back to the lair at [zone] although it remembers danger there. Every visitor is raided now and
+     * then, so that only what happened within [DANGER] keeps a bot away.
+     */
+    fun dares(bot: Bot, zone: SubZone): Boolean = zone in ZONES && !diedWithin(bot, DANGER) &&
+        bot.lastEscape.let { it == null || System.currentTimeMillis() - it.time >= DANGER.inWholeMilliseconds }
 
     /**
      * Whether the walker may take [bot] through a door into [lair]. Only a bot that is on its way there goes in, because the

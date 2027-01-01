@@ -200,6 +200,19 @@
       "long_break_chance": 0.15,
       // From 0 to 1. The chance that a click on a tree or a rock is preceded by a wrong one. At 0 no bot misclicks.
       "misclick_chance": 0.02
+    },
+    // Raids of player killers on the lairs of the Wilderness bosses. Boss kills, large drops and visitors make a lair more
+    // attractive to them. Players and bots are hunted alike, by one raid at a time.
+    "lair_raids": {
+      // How often raids come, where 1.0 is the normal rate and 0.0 is never. LUNA_BOTS_LAIR_RAIDS_FREQUENCY=0.0 switches
+      // them off on a server without a new image.
+      "frequency": 1.0,
+      // How many minutes a lair is left alone after a raid. It also takes another kill of its boss.
+      "pause_minutes": 20,
+      // From 0 to 1. The part of the raids on the large lairs that clans make. The others are single player killers.
+      "clan_share": 0.4,
+      // From 0 to 1. The part of the raids that wait on the way out instead of going into the lair.
+      "ambush_share": 0.3
     }
   },
   // The Grand Exchange, where buy and sell offers meet.

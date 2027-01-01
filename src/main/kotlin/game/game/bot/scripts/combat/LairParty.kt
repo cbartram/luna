@@ -48,6 +48,14 @@ object LairParty {
     }
 
     /**
+     * Whether [bot], with the others of its party where they can help it, takes a fight against [enemies].
+     */
+    fun canTake(bot: Bot, enemies: Collection<Player>): Boolean {
+        val mates = if (bot.inMultiArea()) near(bot).filter { together(bot, it) } else emptyList()
+        return isStronger(mates + bot, enemies, bot.personality.confidence)
+    }
+
+    /**
      * Whether [party] takes a fight against [enemies]. With full [confidence] it takes one that is a little uneven, and with
      * none it wants to be sure.
      */

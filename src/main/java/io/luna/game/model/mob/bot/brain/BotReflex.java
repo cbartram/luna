@@ -13,6 +13,7 @@ import game.bot.scripts.LogoutBotScript;
 import game.bot.scripts.WildernessScavengeBotScript;
 import game.bot.scripts.combat.CombatBotScript;
 import game.bot.scripts.combat.CombatBotScript.InitialState;
+import game.bot.scripts.combat.LairLookout;
 import game.bot.scripts.combat.PkBotScript;
 import game.bot.scripts.combat.WildernessDefence;
 import game.bot.scripts.skills.TeleOtherBotScript;
@@ -152,7 +153,8 @@ public final class BotReflex {
             return false;
         }
 
-        if (!bot.isEventBot() && (BossOutingDefence.respond(bot) || BotWildernessLures.defendFoiledLure(bot))) {
+        if (!bot.isEventBot() && (BossOutingDefence.respond(bot) || LairLookout.respond(bot) ||
+                BotWildernessLures.defendFoiledLure(bot))) {
             return false;
         }
 
