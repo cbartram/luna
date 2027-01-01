@@ -1,5 +1,6 @@
 package api.bot.script
 
+import engine.bot.coordinator.CampChoice
 import api.bot.script.AlchemyKeep
 import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.CALLS_REAL_METHODS
@@ -131,6 +132,17 @@ internal class AlchemyWorthTest {
         NATURE -> NATURE_GUIDE
         FIRE -> 5L
         else -> GUIDE
+    }
+
+    @Test
+    fun aCampCountsGearThatNobodyBuysAtWhatItBringsAndNotAtItsGuidePrice() {
+        val alcher = bot()
+        // Nobody bought one, so High Alchemy is what it brings, and not the guide price of 60,000.
+        assertEquals((65_000 * 0.6).toLong() - NATURE_GUIDE, CampChoice.price(alcher, PLATEBODY, true))
+
+        ItemSales.sold(PLATEBODY, System.currentTimeMillis())
+        AlchemyWorth.forget(server.world)
+        assertEquals(GUIDE, CampChoice.price(alcher, PLATEBODY, true))
     }
 
     private fun bot(vararg bank: Item, name: String = "alice", magic: Int = 70): Bot {

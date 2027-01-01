@@ -124,6 +124,28 @@ class TargetSearchRecoveryTest {
     }
 
     @Test
+    fun aWalkToAFarTargetDoesNotUseUpTheSearch() = runBlocking {
+        val bot = bot()
+        val script = SearchScript(bot)
+        var x = 3000
+        `when`(bot.position).thenAnswer { Position(x, 3243) }
+        `when`(script.target.position).thenReturn(Position(3248, 3244))
+        val interactions = mock(BotInteractionActionHandler::class.java) { call ->
+            if (call.method.name.startsWith("approach")) {
+                // Each approach runs out after 60 seconds, 60 tiles nearer than it began.
+                x = minOf(3248, x + 60)
+                script.now += 60L * 1_000_000_000
+                x == 3248
+            } else if (call.method.name.startsWith("interact")) true else RETURNS_DEFAULTS.answer(call)
+        }
+        `when`(bot.actionHandler.interactions).thenReturn(interactions)
+        script.accepted = true
+        script.attemptSeconds = 0
+
+        assertTrue(script.executeInZone())
+    }
+
+    @Test
     fun rejectedZoneDoesNotPoisonNextZone() = runBlocking {
         val script = SearchScript(bot())
         assertFalse(script.executeInZone())

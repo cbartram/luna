@@ -4,11 +4,13 @@ import api.bot.action.CombatLoadout
 import api.bot.action.food.BotFood
 import api.bot.combat.CampValue
 import api.bot.combat.KillValue
+import api.bot.script.AlchemyWorth
 import api.bot.zone.SubZone
 import api.predef.*
 import engine.bot.gear.BotCombatGearScore
 import engine.bot.gear.BotGearPurpose
 import engine.controllers.WildernessLocatableController
+import game.bot.scripts.combat.npc.CampRules
 import game.player.item.consume.food.Food
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.ItemDefinition
@@ -49,7 +51,8 @@ internal object CampChoice {
     /** The numbers of the NPCs of each name at [zone], with how many of each number stand there. */
     private fun spawns(zone: SubZone, now: Long): Map<String, Map<Int, Int>> =
         spawns[zone]?.takeIf { now < it.until }?.value
-            ?: world.npcs.filter { zone.area.contains(it.position) }.groupBy { it.def().name }
+            ?: world.npcs.filter { zone.area.contains(it.position) && CampRules.isSpawn(zone, it) }
+                .groupBy { it.def().name }
                 .mapValues { (_, npcs) -> npcs.groupingBy { it.id }.eachCount() }
                 .also { spawns[zone] = Kept(now + SPAWNS_MILLIS, it) }
 
@@ -60,12 +63,17 @@ internal object CampChoice {
         return if (zone.area.contains(bot.position)) crowd - 1 else crowd
     }
 
-    /** What a bot can get for one of an item: its price, or what High Alchemy gives for it when that is more. */
-    private fun price(bot: Bot, id: Int, alchemy: Boolean): Long {
+    /**
+     * What a bot can get for one of an item: what somebody pays for it ([AlchemyWorth]), or what High Alchemy gives for
+     * it when that is more.
+     */
+    internal fun price(bot: Bot, id: Int, alchemy: Boolean): Long {
         val definition = ItemDefinition.ALL.get(id).orElse(null) ?: return 0L
         if (!definition.isTradeable) return 0L
-        val sale = bot.world.economy.peekPrice(id)
-        if (!alchemy) return sale
+        val unsold = AlchemyWorth.covers(bot, id)
+        val sale = if (unsold) AlchemyWorth.otherwise(bot, id) else bot.world.economy.peekPrice(id)
+        // A bot below High Alchemy can still sell to one that casts it.
+        if (!alchemy) return if (unsold) max(sale, AlchemyWorth.alcherPrice(bot, id)?.toLong() ?: 0L) else sale
         return max(sale, (definition.value * 0.6).toLong() - bot.world.economy.peekPrice(NATURE_RUNE))
     }
 
