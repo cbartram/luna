@@ -166,7 +166,7 @@ internal class BotArmourStockTest {
     fun aPieceFromAnEarlierTripIsOfferedWithoutAShop() = withScreens {
         val shop = stock(RUNE_BODY, 80_000)
         val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
-        BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 80_000L)
+        BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
         val pick = BotArmourStock.pick(bot)!!
         assertNull(pick.shop)
         assertEquals(RUNE_BODY, pick.itemId)
@@ -178,7 +178,7 @@ internal class BotArmourStockTest {
     fun aPieceThatNobodyBoughtIsNotOfferedAgainAtOnce() = withScreens {
         stock(RUNE_BODY, 80_000)
         val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
-        BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 80_000L)
+        BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
         BotExchangeBuying.keepOff(bot, RUNE_BODY)
         assertNull(BotArmourStock.pick(bot))
     }
