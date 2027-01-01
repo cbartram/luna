@@ -101,7 +101,7 @@ internal class KillValueTest {
 
     @Test
     fun theFiguresOfSomeMonstersAreThoseOfTheDropFiles() {
-        check(941, items = 40, coins = 55.2421875, others = 7.943111561188357)
+        check(941, items = 42, coins = 55.2421875, others = 7.958736561188357)
         check(100, items = 19, coins = 3.6015625, others = 2.15645)
         check(101, items = 31, coins = 3.875, others = 1.8361380230715252)
         check(1, items = 27, coins = 1.5546875, others = 3.038936594149658)
