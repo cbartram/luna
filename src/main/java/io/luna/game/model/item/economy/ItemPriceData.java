@@ -228,6 +228,14 @@ public final class ItemPriceData {
      * snapshot.
      */
     ItemPriceData setCalculatedPrice(double tradePrice, SampleType type, long amount) {
+        return setCalculatedPrice(tradePrice, type, amount, 0);
+    }
+
+    /**
+     * The same for a trade that moves the price as strongly as at least {@code leastSamples} samples would. The lifetime
+     * sample count only grows by the samples of the amount.
+     */
+    ItemPriceData setCalculatedPrice(double tradePrice, SampleType type, long amount, long leastSamples) {
         checkState(Double.isFinite(tradePrice) && tradePrice > 0, "<tradePrice> must be finite and positive.");
         long additionalSamples = calculateSamplesFrom(amount);
         if (additionalSamples > 0L) {
@@ -235,7 +243,8 @@ public final class ItemPriceData {
             if (effectiveSamples < 1L) {
                 return this;
             }
-            double calculatedPrice = calculateNewPrice(price, tradePrice, effectiveSamples, samples);
+            double calculatedPrice = calculateNewPrice(price, tradePrice,
+                    Math.max(effectiveSamples, leastSamples), samples);
             checkState(Double.isFinite(calculatedPrice), "<price> must be finite.");
             boolean stackable = ItemDefinition.ALL.retrieve(id).isStackable();
             int minimumPrice = stackable ? Luna.settings().economy().minimumStackablePrice() :

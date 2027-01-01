@@ -271,6 +271,7 @@ internal class BotExchangeBookTest {
         }
         fun bids() = BotExchangeBuying.bids(bot, 8, share = 0.5, purchases = { wanted })
         assertTrue(bids().isEmpty())
+        assertTrue(BotExchangeNeeds.units(bot(Item(COINS, 1), name = "eve"), LOGS) > 0, "the need counts")
         offer(OfferType.SELL, LOGS, 50, 110)
 
         assertEquals(110, bids().single().price)
@@ -284,11 +285,11 @@ internal class BotExchangeBookTest {
         fun highest(usual: Long) = `when`(economy.usualPrice(LOGS)).thenReturn(usual)
             .let { BotExchangePricing.highest(bot, LOGS, GUIDE) to BotExchangeBook.most(bot, LOGS, GUIDE) }
 
-        assertEquals(80L to 90L, lowest(100))
-        assertEquals(95L to 95L, lowest(190))
-        assertEquals(100L to 100L, lowest(400))
-        assertEquals(120L to 110L, highest(100))
-        assertEquals(106L to 106L, highest(53))
+        assertEquals(20L to 90L, lowest(100))
+        assertEquals(80L to 90L, lowest(400))
+        assertEquals(100L to 100L, lowest(1_000))
+        assertEquals(500L to 110L, highest(100))
+        assertEquals(105L to 105L, highest(21))
         assertEquals(100L to 100L, highest(20))
     }
 

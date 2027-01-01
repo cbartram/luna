@@ -146,9 +146,8 @@ object BotExchangeMerchant {
      */
     private fun firstPrice(bot: Bot, itemId: Int, guide: Long, most: Long, shop: Long?): Int {
         if (most < 1) return 0
-        val remembered = BotExchangePricing.rememberedPercent(bot, OfferType.BUY, itemId)
-        val wanted = if (remembered != null) BotExchangePricing.at(guide, remembered) else
-            BotExchangePricing.at(most, -BotExchangePricing.SPREAD * BotExchangePricing.patience(bot, itemId))
+        val wanted = BotExchangePricing.rememberedPrice(bot, OfferType.BUY, itemId, guide)
+            ?: BotExchangePricing.at(most, -BotExchangePricing.SPREAD * BotExchangePricing.patience(bot, itemId))
         // No seller asks less than the steps of a sale lead to.
         val lowest = minOf(BotExchangePricing.lowest(guide), shop?.let(BotExchangePricing::below) ?: Long.MAX_VALUE)
         if (lowest > most) return 0

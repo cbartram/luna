@@ -224,8 +224,6 @@ object BotExchangeSelling {
         // An order that was cut off is settled first. Its item is left out, also if its offer has finished since.
         val answered = BotExchangeActionHandler(bot, bot.actionHandler).settleSavedOrder()
         val except = setOfNotNull(answered?.itemId)
-        // Its offer is there, so the price that a step led to has served.
-        answered?.let { BotExchangePricing.forget(bot, it.type, it.itemId) }
         BotExchangeBuying.prune(bot)
         if (BotExchangeMerchant.trades(bot)) BotExchangeMerchant.settle(bot)
         // What the bot shops for takes a while to work out, so it is done once for all that asks.
@@ -293,21 +291,45 @@ object BotExchangeSelling {
             }
             val guide = bot.world.economy.peekPrice(id)
             if (guide < 1) return@mapNotNull null
-            BotExchangeBook.saleMeeting(bot, id, guide, offer.price, offer.remaining)?.let { met ->
+            val due = BotExchangePricing.due(bot, offer, time)
+            val floor = BotExchangePricing.saleFloor(bot, id)
+            val shop = BotExchangePricing.shopAsks(bot, id, offer.remaining)?.let(BotExchangePricing::below)
+                ?: Long.MAX_VALUE
+            val lowest = maxOf(floor, minOf(BotExchangePricing.lowest(bot, id, guide), shop))
+            val demand = if (due) BotExchangePricing.demand(bot, id, guide) else null
+            val factor = demand?.market(offer.remaining)?.seller ?: 0.0
+            val band = demand?.askLimit(guide, offer.remaining,
+                BotExchangePricing.shift(bot, id, guide, demand, offer.remaining)) ?: 1L
+            val next = if (factor <= 0.0) offer.price.toLong() else maxOf(lowest, minOf(band, offer.price.toLong()),
+                BotExchangeRules.lower(offer.price.toLong(), BotExchangePricing.stepPercent(bot, id), factor,
+                    BotExchangePricing.steps(bot, offer, time)))
+            BotExchangeBook.saleMeeting(bot, id, guide, offer.price, offer.remaining, next)?.let { met ->
                 val lot = Lot(id, Int.MAX_VALUE / met, met, guide, offer.remaining)
                 return@mapNotNull ending("somebody pays $met coins for it now (guide $guide)", false, lot)
             }
-            if (!BotExchangePricing.due(bot, offer, time)) return@mapNotNull null
+            if (!due) return@mapNotNull null
+            // While more is wanted than is for sale, a seller waits for the buyers to come up.
+            if (factor <= 0.0) {
+                BotExchangePricing.hold(bot, offer, time)
+                return@mapNotNull null
+            }
             val minutes = (time - BotExchangePricing.movedAt(bot, offer, time)) / 60_000
-            val floor = BotExchangePricing.saleFloor(bot, id)
-            val shop = BotExchangePricing.shopAsks(bot, id)?.let(BotExchangePricing::below) ?: Long.MAX_VALUE
-            val lowest = maxOf(floor, minOf(BotExchangePricing.lowest(bot, id, guide), shop))
             if (offer.price <= lowest) {
                 return@mapNotNull ending("nobody has bought any for $minutes minutes, and $lowest coins is the " +
                     "least it takes (guide $guide, a shop or alchemy brings $floor)", true)
             }
-            val price = maxOf(lowest, offer.price - BotExchangePricing.step(bot, id, guide))
-                .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            // A balanced item stays at the edge of its band, for as long as an offer to buy stays at its most.
+            if (next >= offer.price) {
+                // A merchant does not wait there.
+                if (BotExchangeMerchant.trades(bot) ||
+                    time - BotExchangePricing.standingSince(bot, offer, time) >= BotExchangeBuying.AT_MOST_MILLIS) {
+                    return@mapNotNull ending("nobody has bought any for $minutes minutes, and it goes no lower " +
+                        "while as much is wanted as is for sale (guide $guide)", true)
+                }
+                BotExchangePricing.hold(bot, offer, time)
+                return@mapNotNull null
+            }
+            val price = next.coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
             // All that it can spare by then goes into the new offer.
             val lot = Lot(id, Int.MAX_VALUE / price, price, guide, offer.remaining)
             ending("nobody has bought any for $minutes minutes (guide $guide)", false, lot)
@@ -341,9 +363,9 @@ object BotExchangeSelling {
                 return@mapNotNull null
             }
             val guide = bot.world.economy.peekPrice(id)
-            val asked = askingPrice(bot, item, guide)
-            if (asked < 1) return@mapNotNull null
             val spare = spare(bot, quote.item, reserve[id] ?: 0)
+            val asked = askingPrice(bot, item, guide, spare)
+            if (asked < 1) return@mapNotNull null
             if (atOnce) {
                 val buyers = BotExchangeBook.wanted(bot, item, BotExchangeBook.least(bot, item, guide), spare)
                     ?: return@mapNotNull null
@@ -372,23 +394,30 @@ object BotExchangeSelling {
     }
 
     /**
-     * What a bot asks for one of an item: a little off the guide price, see [BotExchangePricing.firstSalePercent], or
-     * where the last step of its offer led to, less than a shop asks that sells it, and never less than a shop or high
-     * alchemy brings. Gear that does not sell, from a bot that cannot alch it, is asked no more than one that alchs it
-     * would pay, see [AlchemyWorth.alcherPrice]. 0 if that is more than any step leads to, so the bot keeps the item off
-     * the exchange. What others offer is not looked at here, see [BotExchangeBook] for that.
+     * What a bot asks for one of an item: a little off the guide price, see [BotExchangePricing.firstSalePercent], and
+     * more while it is wanted, or the price that it remembers, less than a shop asks that sells it, and never less than
+     * a shop or high alchemy brings. Gear that does not sell, from a bot that cannot alch it, is asked no more than one
+     * that alchs it would pay, see [AlchemyWorth.alcherPrice]. 0 if that is more than any step leads to, so the bot
+     * keeps the item off the exchange. What others offer is not looked at here, see [BotExchangeBook] for that.
      */
-    fun askingPrice(bot: Bot, itemId: Int, guide: Long = bot.world.economy.peekPrice(itemId)): Int {
+    fun askingPrice(bot: Bot, itemId: Int, guide: Long = bot.world.economy.peekPrice(itemId), lot: Int = 0): Int {
         if (guide < 1 || AlchemyWorth.alchRather(bot, itemId)) return 0
         val floor = BotExchangePricing.saleFloor(bot, itemId)
         if (floor > BotExchangePricing.highest(guide)) return 0
-        val percent = BotExchangePricing.rememberedPercent(bot, OfferType.SELL, itemId)
-            ?: BotExchangePricing.firstSalePercent(bot, itemId,
+        val demand = BotExchangePricing.demand(bot, itemId, guide)
+        val own = lot.coerceAtLeast(1)
+        val shift = BotExchangePricing.shift(bot, itemId, guide, demand, own)
+        val price = BotExchangePricing.rememberedPrice(bot, OfferType.SELL, itemId, guide) ?: run {
+            val percent = BotExchangePricing.firstSalePercent(bot, itemId,
                 bot.inventory.computeNonDynamicAmountForId(995).toLong() +
                     bot.bank.computeNonDynamicAmountForId(995) < BotExchangeBuying.KEPT_COINS)
+            val scarce = if (demand.market(own) == BotExchangeRules.Market.WANTED)
+                BotExchangeRules.SCARCE_PERCENT else 0.0
+            BotExchangePricing.at(guide, percent + scarce + shift)
+        }
         // Nobody pays more than a shop asks, so what one sells is asked for a little less.
-        val shop = BotExchangePricing.shopAsks(bot, itemId)?.let(BotExchangePricing::below) ?: Long.MAX_VALUE
-        val asked = BotExchangePricing.within(bot, itemId, guide, BotExchangePricing.at(guide, percent))
+        val shop = BotExchangePricing.shopAsks(bot, itemId, own)?.let(BotExchangePricing::below) ?: Long.MAX_VALUE
+        val asked = maxOf(BotExchangePricing.within(bot, itemId, guide, price), demand.askLimit(guide, own, shift))
         val alcher = AlchemyWorth.alcherPrice(bot, itemId)?.toLong() ?: Long.MAX_VALUE
         return maxOf(minOf(asked, shop, alcher), floor)
             .coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()

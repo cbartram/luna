@@ -69,6 +69,12 @@ public final class WorldEconomy extends AbstractScheduledService {
     }.getType();
 
     /**
+     * How many coins of a trade on the Grand Exchange weigh as much as one sample, so that one sale of something dear
+     * moves its price more than one sale of something cheap.
+     */
+    private static final double COINS_PER_SAMPLE = 5_000;
+
+    /**
      * The world that owns this economy service.
      */
     private final World world;
@@ -573,9 +579,9 @@ public final class WorldEconomy extends AbstractScheduledService {
 
         if (trade != null) {
             sampleSale(data, offerPrice, type, tradedItem.amount(), trade.getTraderA(), trade.getTraderB(),
-                    trade.getTimestamp());
+                    trade.getTimestamp(), 0);
         } else if (withinRange(offerPrice, data.price)) {
-            applyPriceSample(data, offerPrice, type, tradedItem.amount());
+            applyPriceSample(data, offerPrice, type, tradedItem.amount(), 0);
         }
     }
 
@@ -583,7 +589,7 @@ public final class WorldEconomy extends AbstractScheduledService {
      * Samples one sale between two accounts for coins, within the limits of the item's recent trades.
      */
     private void sampleSale(ItemPriceData data, double offerPrice, SampleType type, long amount, String traderA,
-                            String traderB, long timestamp) {
+                            String traderB, long timestamp, long leastSamples) {
         long now = currentTime.getAsLong();
         double realPrice = data.price;
         boolean extreme = offerPrice < realPrice / 8.0 || offerPrice > realPrice * 8.0;
@@ -593,7 +599,8 @@ public final class WorldEconomy extends AbstractScheduledService {
                 withinRange(offerPrice, realPrice) || window.corroborates(offerPrice, now);
         publishRecentReference(data.id, window, now);
         if (accepted) {
-            applyPriceSample(data, offerPrice, type, amount);
+            long weight = leastSamples > 0 && window.weighByValue(traderA, traderB, now) ? leastSamples : 0;
+            applyPriceSample(data, offerPrice, type, amount, weight);
         }
     }
 
@@ -605,7 +612,7 @@ public final class WorldEconomy extends AbstractScheduledService {
         ItemPriceData data = resolvePriceData(sample.itemId());
         if (data == null) return;
         sampleSale(data, sample.price(), SampleType.ITEM_FOR_COINS, sample.quantity(), sample.traderA(), sample.traderB(),
-                sample.time());
+                sample.time(), (long) (sample.price() * sample.quantity() / COINS_PER_SAMPLE));
     }
 
     /**
@@ -678,15 +685,16 @@ public final class WorldEconomy extends AbstractScheduledService {
         if (!Double.isFinite(tradePrice) || tradePrice <= 0) return;
         var window = recentTrades.computeIfAbsent(data.id, key -> new RecentTradeWindow());
         if (window.admit(trade.getTraderA(), trade.getTraderB(), trade.getTimestamp(), currentTime.getAsLong(), tradeCycle)) {
-            applyPriceSample(data, tradePrice, type, item.amount());
+            applyPriceSample(data, tradePrice, type, item.amount(), 0);
         }
     }
 
     /**
      * Applies a bounded observation without allowing many transactions to compound past the cycle's movement cap.
      */
-    private void applyPriceSample(ItemPriceData data, double tradePrice, SampleType type, long amount) {
-        var updated = data.setCalculatedPrice(tradePrice, type, amount);
+    private void applyPriceSample(ItemPriceData data, double tradePrice, SampleType type, long amount,
+                                  long leastSamples) {
+        var updated = data.setCalculatedPrice(tradePrice, type, amount, leastSamples);
         if (updated == data) return;
         double opening = cycleOpeningPrices.computeIfAbsent(data.id, key -> data.price);
         double movement = Math.max(0.0, Math.min(1.0, settings.maximumPriceMovement()));

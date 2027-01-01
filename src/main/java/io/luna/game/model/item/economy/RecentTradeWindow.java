@@ -56,6 +56,7 @@ final class RecentTradeWindow {
     private final Observation[] quarantined = new Observation[CAPACITY];
     private final Admission[] admissions = new Admission[CAPACITY];
     private final Set<Pair> cyclePairs = new HashSet<>();
+    private final Map<Pair, Long> weighed = new HashMap<>();
     private final Map<String, Integer> cycleActors = new HashMap<>();
     private long cycle = Long.MIN_VALUE;
     private long candidateCycle = Long.MIN_VALUE;
@@ -96,6 +97,19 @@ final class RecentTradeWindow {
         target[slot] = new Observation(pair, price, timestamp);
         refreshExtreme(now);
         return true;
+    }
+
+    /**
+     * If a trade of these two may weigh on the price by its value: once for each pair of traders in
+     * {@link #MAX_AGE_MILLIS}, so that two accounts can not move a price far by trading one thing back and forth.
+     */
+    boolean weighByValue(String traderA, String traderB, long now) {
+        String first = normalize(traderA);
+        String second = normalize(traderB);
+        if (first == null || second == null || first.equals(second)) return false;
+        weighed.values().removeIf(at -> now - at >= MAX_AGE_MILLIS);
+        Pair pair = first.compareTo(second) < 0 ? new Pair(first, second) : new Pair(second, first);
+        return weighed.putIfAbsent(pair, now) == null;
     }
 
     /**

@@ -1,5 +1,9 @@
 package api.bot.action.trading
 
+import io.luna.game.model.def.WantedItemDefinition.WantedItemPriority
+import io.luna.game.model.def.WantedItemDefinition
+import engine.exchange.OfferType
+import engine.exchange.ExchangeResult
 import api.bot.script.InventoryProductionFixtures
 import api.predef.world
 import engine.bot.gear.BotGearProgression
@@ -353,6 +357,152 @@ internal class BotSavingGoalTest {
         assertEquals(PLATEBODY, BotSavingGoal.current(bot)?.itemId)
         assertEquals(0L, BotGearDemand.priceCeiling(bot, PLATEBODY))
         assertEquals(Long.MAX_VALUE, BotGearDemand.priceCeiling(bot, RUNE_2H))
+    }
+
+    /** The guide price of the platebody, whatever else costs 40 coins. */
+    private fun guide(price: Long) {
+        `when`(economy.peekPrice(PLATEBODY)).thenReturn(price)
+        `when`(economy.getPrice(PLATEBODY)).thenReturn(price)
+    }
+
+    /** The offers of a bot that shops for nothing but the platebody. */
+    private fun bids(bot: Bot) = BotExchangeBuying.bids(bot, 20, share = 0.5, minimum = 1,
+        purchases = { listOf(WantedItemDefinition(PLATEBODY, -1, 1, -1, -1, WantedItemPriority.HIGH,
+            WantedItemDefinition.DEFAULT_TAGS)) })
+
+    private fun goalBid(bot: Bot) = bids(bot).single { it.itemId == PLATEBODY }
+
+    private fun offer(bot: Bot, bid: BotExchangeBuying.Bid) {
+        BotExchangeBuying.remember(bot, bid)
+        val session = server.service.open(bot)
+        session.setUp(OfferType.BUY)
+        session.itemId = bid.itemId
+        session.quantity = bid.quantity
+        session.price = bid.price
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+    }
+
+    @Test
+    fun aGoalPieceIsOfferedForOverTheShareOfOneItemAndOfAllBuyOffers() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        guide(80_000L)
+        assertNotNull(BotSavingGoal.review(bot))
+        assertEquals(90_000L, BotExchangeBuying.itemLimit(bot, PLATEBODY))
+
+        val bid = goalBid(bot)
+        assertTrue(bid.price > 50_000 && bid.price < PLATEBODY_PRICE, "$bid")
+        offer(bot, bid)
+
+        server.now += 60_000L
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+        // Supplies get their part of the coins that are left, as without the goal.
+        assertEquals((100_000L - bid.price) / 2, BotExchangeBuying.budget(bot, 0.5))
+    }
+
+    @Test
+    fun anOfferForAPieceThatIsNoGoalAnyMoreComesDownToTheShare() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        guide(80_000L)
+        assertNotNull(BotSavingGoal.review(bot))
+        offer(bot, goalBid(bot))
+
+        // The goal ends because the shop asks far more than the bot could ever save.
+        worth(PLATEBODY, 2_000_000)
+        BotSavingGoal.review(bot, later())
+        assertNull(BotSavingGoal.current(bot))
+
+        val ending = BotExchangeBuying.endings(bot, false).single()
+        assertTrue((ending.bid?.price ?: 0) <= 25_000, "$ending")
+    }
+
+    @Test
+    fun aStopgapHasItsPartOfTheSavedCoinsEvenBelowTheShareOfOneItem() = withScreens {
+        stock(PLATEBODY, 84_500)
+        stock(ADAMANT_PLATEBODY, 8_000)
+        val bot = bot(coins = 90_000)
+        assertNotNull(BotSavingGoal.review(bot))
+        assertNotNull(BotSavingGoal.stopgap(bot))
+
+        val limit = BotExchangeBuying.itemLimit(bot, ADAMANT_PLATEBODY)
+
+        assertEquals(BotSavingGoal.funds(bot) / 5, limit)
+        assertTrue(limit < 90_000L / 4, "$limit")
+    }
+
+    @Test
+    fun aGoalWithoutFreeCoinsIsNotOfferedFor() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot(coins = 1_000)
+        guide(200L)
+        assertNotNull(BotSavingGoal.review(bot))
+
+        assertEquals(0L, BotExchangeBuying.itemLimit(bot, PLATEBODY))
+        assertTrue(bids(bot).none { it.itemId == PLATEBODY })
+    }
+
+    @Test
+    fun aGoalPieceIsNotBidOverTwiceTheGuidePrice() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        guide(80_000L)
+        assertNotNull(BotSavingGoal.review(bot))
+        offer(bot, goalBid(bot).copy(price = 70_000))
+        guide(30_000L)
+
+        assertEquals(60_000, BotExchangeBuying.endings(bot, false).single().bid?.price)
+    }
+
+    /** No shop sells the platebody any more, and high alchemy brings next to nothing for it. */
+    private fun soldByPlayersAlone() {
+        shops.clear()
+        worth(PLATEBODY, 100)
+    }
+
+    @Test
+    fun aGoalThatCoversNoFirstBidIsNotOfferedFor() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot(coins = 22_223)
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot)?.itemId)
+        soldByPlayersAlone()
+        guide(67_000L)
+        assertEquals(20_000L, BotExchangeBuying.itemLimit(bot, PLATEBODY))
+
+        assertTrue(bids(bot).none { it.itemId == PLATEBODY })
+    }
+
+    @Test
+    fun anOpenGoalOfferEndsOnceItCoversNoFirstBid() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        assertNotNull(BotSavingGoal.review(bot))
+        soldByPlayersAlone()
+        guide(67_000L)
+        offer(bot, goalBid(bot))
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+
+        guide(150_000L)
+
+        val ending = BotExchangeBuying.endings(bot, false).single()
+        assertNull(ending.bid, ending.why)
+        assertFalse(ending.givesUp)
+    }
+
+    @Test
+    fun theGoalPieceComesBeforeTwoPiecesThatNobodyTraded() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        guide(80_000L)
+        assertNotNull(BotSavingGoal.review(bot))
+        val others = listOf(4587, 5662).map { WantedItemDefinition(it, -1, 1, -1, -1, WantedItemPriority.HIGH,
+            WantedItemDefinition.DEFAULT_TAGS) }
+
+        val bids = BotExchangeBuying.bids(bot, 20, share = 0.5, minimum = 1, purchases = { others })
+
+        assertEquals(listOf(PLATEBODY, 4587, 5662), bids.map { it.itemId })
     }
 
     @Test

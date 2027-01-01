@@ -13,8 +13,9 @@ import io.luna.game.model.mob.bot.Bot
  *
  * Offers of a buyer and a seller only trade when their prices meet, and both ask for a little more than they need. So a
  * bot whose price is close to what somebody offers already takes that offer, see [saleMeeting] and [bidMeeting]. It
- * goes [BotExchangePricing.SPREAD] percent off the guide price for that at most, which is as far as a first price goes,
- * and never below what else the goods would bring or above what else they would cost.
+ * goes [BotExchangePricing.SPREAD] percent off the guide price for that, which is as far as a first price goes, or as
+ * far as the next step of its own offer leads, and never below what else the goods would bring or above what else they
+ * would cost.
  *
  * Nothing here draws a random number, and all of it is empty while the exchange is closed to the bot or `exchange.bot_share`
  * keeps bots away from it.
@@ -62,11 +63,10 @@ object BotExchangeBook {
      * The price below [price] at which standing offers take at least half of a lot, or `null` if there are none or the
      * bot does not go so low. They pay what they bid, so the bot never gets less than this.
      */
-    fun saleMeeting(bot: Bot, itemId: Int, guide: Long, price: Int, quantity: Int): Int? {
-        val least = least(bot, itemId, guide)
+    fun saleMeeting(bot: Bot, itemId: Int, guide: Long, price: Int, quantity: Int, next: Long = price.toLong()): Int? {
+        val least = maxOf(minOf(least(bot, itemId, guide), next), BotExchangePricing.saleFloor(bot, itemId), 1L)
         if (guide < 1 || least >= price) return null
-        val depth = wanted(bot, itemId, least, quantity) ?: return null
-        return depth.worst.takeIf { it < price && depth.quantity >= quantity - quantity / 2 }
+        return BotExchangeRules.meetsBuyer(wanted(bot, itemId, least, quantity), price.toLong(), quantity)
     }
 
     /**
@@ -74,12 +74,13 @@ object BotExchangeBook {
      * none or they ask more than the bot pays. It pays what each of them asks, so it never pays more than this.
      *
      * @param ceiling The most that the bot pays for one, whatever is on sale.
+     * @param next What its offer moves to now, which it also pays to have the goods at once.
      */
-    fun bidMeeting(bot: Bot, itemId: Int, guide: Long, price: Int, ceiling: Long, quantity: Int): Int? {
-        val most = minOf(most(bot, itemId, guide), ceiling)
+    fun bidMeeting(bot: Bot, itemId: Int, guide: Long, price: Int, ceiling: Long, quantity: Int,
+                   next: Long = price.toLong()): Int? {
+        val most = minOf(maxOf(most(bot, itemId, guide), next), ceiling, BotExchangeRules.mostBid(guide))
         if (guide < 1 || most <= price) return null
-        val depth = onSale(bot, itemId, most, quantity) ?: return null
-        return depth.worst.takeIf { it > price && depth.quantity >= quantity - quantity / 2 }
+        return BotExchangeRules.meetsSeller(onSale(bot, itemId, most, quantity), price.toLong(), quantity)
     }
 
     /** The least that a bot takes for one of an item to sell it at once. */

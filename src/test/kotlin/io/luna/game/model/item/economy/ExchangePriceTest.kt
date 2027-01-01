@@ -194,6 +194,57 @@ internal class ExchangePriceTest {
         assertEquals(10_002, samples())
     }
 
+    private fun rare(price: Double = 67_000.0) {
+        economy.prices[PLATEBODY] = ItemPriceData(PLATEBODY, price, price, 1_000, 0)
+    }
+
+    @Test
+    fun twentySalesOfSomethingDearTakeItsPriceMostOfTheWayToWhatTheyPaid() {
+        rare()
+        repeat(20) {
+            sale("s$it", "b$it", 1, 100_000, PLATEBODY)
+            update()
+        }
+
+        assertTrue(price(PLATEBODY) in 90_000.0..100_000.0, "${price(PLATEBODY)}")
+        assertEquals(1_020, samples(PLATEBODY))
+    }
+
+    @Test
+    fun oneOddSaleOfSomethingDearMovesItsPriceByNoMoreThanASixthOfTheGap() {
+        rare()
+        sale("seller", "buyer", 1, 130_000, PLATEBODY)
+        update()
+
+        val moved = price(PLATEBODY) - 67_000
+        assertTrue(moved > 3_000 && moved <= 63_000 / 6.0, "$moved")
+    }
+
+    @Test
+    fun theValueOfTwoAccountsTradingBackAndForthCountsOnceADay() {
+        rare()
+        sale("seller", "buyer", 1, 100_000, PLATEBODY)
+        update()
+        val once = price(PLATEBODY)
+        repeat(3) {
+            sale("buyer", "seller", 1, 100_000, PLATEBODY)
+            update()
+            sale("seller", "buyer", 1, 100_000, PLATEBODY)
+            update()
+        }
+
+        assertTrue(price(PLATEBODY) - once < 6 * 33_000 / 154.0, "$once then ${price(PLATEBODY)}")
+    }
+
+    @Test
+    fun oneSaleOfSomethingCheapBarelyMovesItsPrice() {
+        economy.prices[LOGS] = ItemPriceData(LOGS, 86.0, 86.0, 1_000, 0)
+        sale("seller", "buyer", 1, 40)
+        update()
+
+        assertEquals(86.0 - 46 / 154.6, price(), 0.01)
+    }
+
     @Test
     fun aPairMovesAPriceExactlyAsFarAsByHand() {
         val hand = economy()
@@ -352,6 +403,7 @@ internal class ExchangePriceTest {
     private companion object {
         const val LOGS = 1511
         const val ARROWS = 882
+        const val PLATEBODY = 1127
         const val ARROWS_WITHOUT_PRICE = 884
         const val FIRE_CAPE = 6570
         const val GUIDE = 1000.0

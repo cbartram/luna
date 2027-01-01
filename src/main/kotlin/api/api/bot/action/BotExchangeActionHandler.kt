@@ -7,6 +7,8 @@ import api.bot.Suspendable.naturalDelay
 import api.bot.Suspendable.naturalMicroDelay
 import api.bot.Suspendable.waitFor
 import api.bot.action.trading.BotExchangeKeep
+import api.bot.action.trading.BotExchangeMerchant
+import api.bot.action.trading.BotExchangePricing
 import api.bot.script.BotScript.ActionSafety
 import engine.controllers.Controllers.inWilderness
 import api.bot.webwalk.plan.BankAccess
@@ -342,6 +344,13 @@ class BotExchangeActionHandler(private val bot: Bot, private val handler: BotAct
         val before = owned()
         val result = ask(session, click) { owned() != before }
         val gained = owned().mapValues { (id, amount) -> amount - before.getValue(id) }.filterValues { it > 0 }
+        // The next offer of the same side starts at what one that traded all of it was at.
+        // A merchant prices by what it sells for by hand, not by what it traded at here.
+        if (gained.isNotEmpty() && !BotExchangeMerchant.trades(bot)) {
+            for (offer in waiting) {
+                if (offer.remaining == 0) BotExchangePricing.traded(bot, offer.type, offer.itemId, offer.price)
+            }
+        }
         // What was bought stays off the exchange for a while. What an ended sale gives back was not bought.
         for (offer in waiting) {
             if (offer.type == OfferType.BUY && offer.readyItems > 0 &&

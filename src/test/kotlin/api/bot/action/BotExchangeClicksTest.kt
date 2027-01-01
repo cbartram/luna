@@ -1111,7 +1111,7 @@ internal class BotExchangeClicksTest {
         val bid = wantsLogs(quantity = 100, price = 100)
 
         conserved { buyer(bid).play() }
-        assertEquals(50, buys().single().quantity, "half of 10,000 coins")
+        assertEquals(25, buys().single().quantity, "a quarter of 10,000 coins")
 
         check(alice.bank.add(Item(FEATHER, 1)))
         conserved { buyer(wantsLogs()).play() }
@@ -2155,24 +2155,21 @@ internal class BotExchangeClicksTest {
     }
 
     @Test
-    fun afterAMoveThatWasPlacedTheNextOfferBeginsAtAFirstPriceAgain() = withDesk {
+    fun afterAMoveThatWasPlacedTheNextOfferBeginsAtThePriceThatItMovedTo() = withDesk {
         val ending = dueSale()
-        // A bot with coins is in no hurry, so its first price is the same before and after.
+        // A bot with coins is in no hurry.
         check(alice.bank.add(Item(COINS, 10_000)))
-        val first = BotExchangeSelling.askingPrice(alice, LOGS)
 
         mover(ending).play()
 
-        assertNull(BotExchangePricing.rememberedPercent(alice, OfferType.SELL, LOGS))
-        assertEquals(first, BotExchangeSelling.askingPrice(alice, LOGS))
+        assertEquals(21, BotExchangeSelling.askingPrice(alice, LOGS))
     }
 
     @Test
-    fun aSaleThatSoldOutBeforeItsStepLeavesNoPriceToRemember() = withDesk {
+    fun aSaleThatSoldOutBeforeItsStepIsRememberedAtWhatItTradedAt() = withDesk {
         val ending = dueSale()
-        // A bot with coins is in no hurry, so its first price is the same before and after.
+        // A bot with coins is in no hurry.
         check(alice.bank.add(Item(COINS, 10_000)))
-        val first = BotExchangeSelling.askingPrice(alice, LOGS)
         val buyer = server.create("zed", listOf(Item(COINS, 10_000)))
         val session = server.service.open(buyer)
         session.setUp(OfferType.BUY)
@@ -2185,14 +2182,13 @@ internal class BotExchangeClicksTest {
 
         conserved { mover(ending).play() }
 
-        assertNull(BotExchangePricing.rememberedPercent(alice, OfferType.SELL, LOGS))
-        assertEquals(first, BotExchangeSelling.askingPrice(alice, LOGS))
+        assertEquals(22, BotExchangeSelling.askingPrice(alice, LOGS))
     }
 
     @Test
-    fun aVisitThatGivesUpASaleLeavesTheItemAloneAndForgetsItsPrice() = withDesk {
+    fun aVisitThatGivesUpASaleLeavesTheItemAloneAndRemembersItsPrice() = withDesk {
         val ending = dueSale()
-        BotExchangePricing.remember(alice, OfferType.SELL, LOGS, 17, 20)
+        BotExchangePricing.remember(alice, OfferType.SELL, LOGS, 17)
 
         conserved {
             ExchangeVisitBotScript(alice, emptyList(), endings = listOf(ending.copy(givesUp = true, sale = null)))
@@ -2201,22 +2197,35 @@ internal class BotExchangeClicksTest {
 
         assertTrue(offers().isEmpty())
         assertTrue(LOGS in BotExchangeBuying.unsold(alice))
-        assertNull(BotExchangePricing.rememberedPercent(alice, OfferType.SELL, LOGS))
+        assertEquals(17, BotExchangePricing.rememberedPrice(alice, OfferType.SELL, LOGS, 20))
     }
 
     @Test
-    fun aVisitThatGivesUpABuyOfferLeavesTheItemAloneAndForgetsItsPrice() = withDesk {
+    fun aPriceIsKeptWhenTheBotCanNotPayForTheOfferThoughItStillWantsIt() = withDesk {
+        desk()
+        funded()
+        val bid = wantsLogs()
+        BotExchangePricing.remember(alice, OfferType.BUY, LOGS, 23)
+
+        conserved { buyer(bid.copy(price = 1_000_000)).play() }
+
+        assertTrue(buys().isEmpty())
+        assertEquals(23, BotExchangePricing.rememberedPrice(alice, OfferType.BUY, LOGS, 20))
+    }
+
+    @Test
+    fun aVisitThatGivesUpABuyOfferLeavesTheItemAloneAndRemembersItsPrice() = withDesk {
         desk()
         funded()
         buyer(wantsLogs()).play()
-        BotExchangePricing.remember(alice, OfferType.BUY, LOGS, 23, 20)
+        BotExchangePricing.remember(alice, OfferType.BUY, LOGS, 23)
         val ending = BotExchangeBuying.Ending(buys().single().id, LOGS, "nobody has sold it any", true)
 
         conserved { buyer(endings = listOf(ending)).play() }
 
         assertTrue(offers().isEmpty())
         assertTrue(BotExchangeBuying.gaveUp(alice, LOGS))
-        assertNull(BotExchangePricing.rememberedPercent(alice, OfferType.BUY, LOGS))
+        assertEquals(23, BotExchangePricing.rememberedPrice(alice, OfferType.BUY, LOGS, 20))
     }
 
     @Test
@@ -2291,11 +2300,11 @@ internal class BotExchangeClicksTest {
         check(alice.bank.add(Item(COINS, 3_000)))
         conserved { buyer(wantsLogs()).play() }
         trade(OfferType.SELL, 50, 20)
-        assertEquals(50, buys().single().readyItems)
+        assertEquals(37, buys().single().readyItems)
 
         conserved { buyer().play() }
 
-        assertEquals(50, inBank(LOGS))
+        assertEquals(37, inBank(LOGS))
         assertTrue(offers().isEmpty())
         assertTrue(LOGS in BotExchangeKeep.recentlyBought(alice))
     }

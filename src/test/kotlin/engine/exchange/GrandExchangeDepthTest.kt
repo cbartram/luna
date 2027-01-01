@@ -41,6 +41,18 @@ internal class GrandExchangeDepthTest {
     }
 
     @Test
+    fun anAccountCountsForNoMoreThanItCanBuyOfTheItem() {
+        val limit = checkNotNull(exchange.buyLimit(ITEM))
+        place("a", SELL, limit * 10, 100)
+        place("a", SELL, limit * 10, 101)
+        place("b", SELL, 3, 100)
+        place("c", BUY, limit * 10, 50)
+
+        assertEquals(limit + 3L, exchange.units(ITEM, SELL, "buyer", 200))
+        assertEquals(limit.toLong(), exchange.units(ITEM, BUY, "seller", 1))
+    }
+
+    @Test
     fun aSellerIsToldWhoPaysAtLeastItsLimit() {
         place("a", BUY, 5, 90)
         place("b", BUY, 2, 95)

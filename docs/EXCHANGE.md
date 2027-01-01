@@ -25,7 +25,9 @@ may still offer it when you talk to them.
 * An offer can trade a part at a time. It stays until you abort it or until it is done, and it keeps its slot until you
   have collected everything.
 * Selling below a tenth of the guide price asks you once more.
-* A trade changes the guide price of the item over time. An offer alone does not.
+* A trade changes the guide price of the item over time. An offer alone does not. A trade of something dear moves it
+  further than one of something cheap: once a day for each two accounts and item, it counts as one sample for every
+  5,000 coins, at most 32, where that is more than its units.
 
 **Limits and tax.**
 
@@ -67,10 +69,44 @@ the rest.
   other towns. Those are only used when the square is full, or while the exchange is closed.
 * A bot that is short of coins sells to whoever has an offer to buy there, and does not wait for a buyer.
 * Merchant bots buy stock of their trade on the exchange and sell it by hand.
-* A bot prices around the guide price. When somebody already offers the other side for up to 10 percent off the guide
-  price, the bot takes that offer. An offer that does not trade for about an hour is moved closer to the other side,
-  within limits, and ended in the end. No bot pushes a price further that is under half or over double of what the item
-  costs in a new world.
+* A first price is near the guide price. When somebody already offers the other side for up to 10 percent off the guide
+  price, the bot takes that offer.
+* An offer that does not trade for about an hour moves closer to the other side, from its own price, at the next visit.
+  A bot that was away takes the steps that it missed, up to `exchange.bot_price_catch_up`, and never more than 50 percent
+  up or 33 percent down at one visit.
+* The steps follow how much of the item others offer to buy (for at least half the guide price) and to sell (for at most
+  twice of it), with the bot's own lot counted on both sides. With more than twice as much wanted as for sale, buyers
+  raise twice as fast and sellers wait, and a new sale asks 10 percent more. With more than twice as much for sale as
+  wanted, sellers go down twice as fast and buyers raise half as fast.
+* What making an item costs only limits a bid when the materials for one batch are on sale, at the desks or in a shop
+  that the bot can reach, and then by those prices.
+* A sale that stays at the edge of its band for a day ends, and the item is left off for two hours, as an offer to buy
+  at its most does.
+* While neither side outweighs the other, no bid goes more than 10 percent over the guide price and no ask more than 10
+  percent under it. That band leans 3 percent towards what the item costs in a new world, so that a price with nothing to
+  hold it does not wander off. No bid goes beyond twice the guide price, however much an item is wanted, and only sales
+  move the guide price.
+* One account counts for at most the buy limit of an item on each side, whatever its offers hold.
+* What a bot needs right now and nobody sells counts as wanted for half an hour. No offer is placed for it, so no coins
+  wait for goods that would come too late.
+* A shop only limits a price when the shops have the whole lot between them and the bot can go in, such as the Fishing
+  Guild with Fishing 68.
+* A bot pays at most what a shop asks or making the item costs, and has at most `exchange.bot_item_share` of its coins in
+  its offer for one item. An offer to buy that pays the most of its bot stays for a day, then ends for two hours. A sale
+  at the least that the bot takes ends, and the item is left off for two hours.
+* No bot asks or bids more than `exchange.bot_price_limit` times what an item costs in a new world, or less than that
+  part of it, unless the guide price is already further.
+* At its next visit a bot replaces an offer to buy that is over what it pays by now, for one item by more than one
+  coin or 1 percent, or for all of the offer by more than 20 percent. It ends the offer if the price it pays is less than sellers take. The bot
+  also bids no more than what shops ask that have the quantity of its offer. Merchants keep their own rules.
+* For its saving goal or stopgap a bot offers what it may spend on that piece, in place of `exchange.bot_item_share` and
+  `exchange.bot_buy_share`. Twice the guide price, shops and making still limit the price. It offers only while that
+  covers a first bid, and an offer that it no longer covers ends. The goal piece comes before other wants.
+* A bot remembers the price that its offer had moved to for a week, and what it last traded at for a day.
+* A trade on the exchange weighs on the guide price by its units or its value, whichever is more: one sample for every
+  5,000 coins, at most 32. A single sale of a rare piece of armour counts for much, a single log for little.
+* A cook bids no more for raw fish than the meals bring.
+* Merchants price their stock by rules of their own.
 * Bots collect at every bank that they visit.
 * Bots work for the open offers to buy, those of players included. A bot that seeks profit, or that was short of coins
   a while ago, makes, buys in a shop, gathers or hunts what somebody offers to buy. An offer counts when it pays at least
@@ -128,6 +164,9 @@ outside with `LUNA_EXCHANGE_` and its name in upper case, such as `LUNA_EXCHANGE
 | `bot_buy_share` | 0.5 | 0 to 1. The part of its coins a bot can have in buy offers. 0 means no bot buys | 0.5 |
 | `bot_price_step` | 5 | 1 to 20. About how many percent a bot moves a price that does not trade | 5 |
 | `bot_price_wait_minutes` | 60 | Minutes without a trade after which a bot moves the price. At least 1 | 60 |
+| `bot_price_limit` | 5 | 2 to 100. How many times the price of a new world a bot goes to, up or down | 5 |
+| `bot_item_share` | 0.25 | Above 0, at most 1. The part of its coins a bot can have in its offer for one item | 0.25 |
+| `bot_price_catch_up` | 6 | 1 to 24. Missed price steps that a bot takes at one visit | 6 |
 
 Without the whole `exchange` section, or without `enabled` in it, the exchange is closed.
 

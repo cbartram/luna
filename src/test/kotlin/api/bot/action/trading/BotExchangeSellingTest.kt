@@ -284,6 +284,27 @@ internal class BotExchangeSellingTest {
     }
 
     @Test
+    fun aSellerThatCannotCastFallsInAGlutToItsShareOfWhatAlchemyBringsAndNoFurther() = withScreens {
+        worth(RUNE_AXE, 12_800)
+        val bot = bot(Item(COINS, 50_000), guide = 9_000L)
+        `when`(economy.peekPrice(NATURE_RUNE)).thenReturn(100L)
+        val floor = (ItemDefinition.ALL.retrieve(RUNE_AXE).value * 6L / 10 - 100) * 95 / 100
+        val others = server.create("carol", emptyList())
+        offerToSell(others, RUNE_AXE, 8_500, 20)
+        offerToSell(bot, RUNE_AXE, 8_500, 1)
+
+        server.now += 12 * turn
+        var price = checkNotNull(BotExchangeSelling.endings(bot).single().sale).price
+        assertTrue(price >= floor, "$price under $floor")
+        val other = bot(Item(COINS, 50_000), name = "bob", guide = 9_000L)
+        `when`(economy.peekPrice(NATURE_RUNE)).thenReturn(100L)
+        offerToSell(other, RUNE_AXE, floor.toInt() + 1, 1)
+        server.now += 12 * turn
+        price = checkNotNull(BotExchangeSelling.endings(other).single().sale).price
+        assertEquals(floor.toInt(), price)
+    }
+
+    @Test
     fun whatIsLeftAfterTheSalesTaxStaysAboveTheFloor() = withScreens {
         worth(RUNE_AXE, 12_800)
         val bot = bot(guide = 9_000L)
@@ -309,13 +330,84 @@ internal class BotExchangeSellingTest {
     }
 
     @Test
-    fun aRememberedPriceIsGoneAfterSixHours() = withScreens {
+    fun aPriceOfAStepIsRememberedForAWeekAndOneThatWasTradedAtForADay() = withScreens {
         val bot = bot()
-        BotExchangePricing.remember(bot, OfferType.SELL, LOGS, 90, 100, 1_000L)
+        fun at(time: Long) = BotExchangePricing.rememberedPrice(bot, OfferType.SELL, LOGS, 100, time)
 
-        val last = 1_000L + BotExchangePricing.MEMORY_MILLIS - 1
-        assertEquals(-10.0, BotExchangePricing.rememberedPercent(bot, OfferType.SELL, LOGS, last))
-        assertNull(BotExchangePricing.rememberedPercent(bot, OfferType.SELL, LOGS, last + 1))
+        BotExchangePricing.remember(bot, OfferType.SELL, LOGS, 90, 1_000L)
+        assertEquals(90, at(1_000L + BotExchangePricing.MEMORY_MILLIS - 1))
+        assertNull(at(1_000L + BotExchangePricing.MEMORY_MILLIS))
+        assertNull(BotExchangePricing.rememberedPrice(bot, OfferType.BUY, LOGS, 100, 1_000L))
+
+        BotExchangePricing.traded(bot, OfferType.SELL, LOGS, 70, 1_000L)
+        assertEquals(70, at(1_000L + BotExchangePricing.TRADED_MILLIS - 1))
+        assertNull(at(1_000L + BotExchangePricing.TRADED_MILLIS))
+
+        BotExchangePricing.forget(bot, OfferType.SELL, LOGS)
+        assertNull(at(1_000L))
+    }
+
+    @Test
+    fun aPercentOffTheGuidePriceThatWasSavedIsStillReadForSixHours() = withScreens {
+        val bot = bot()
+        bot.attributes()[BotExchangePricing.offsets] = "SELL,$LOGS,-100,1000"
+        fun at(time: Long) = BotExchangePricing.rememberedPrice(bot, OfferType.SELL, LOGS, 200, time)
+
+        assertEquals(180, at(1_000L + 6 * 60 * 60_000L - 1))
+        assertNull(at(1_000L + 6 * 60 * 60_000L))
+        BotExchangePricing.forget(bot, OfferType.SELL, LOGS)
+        assertNull(at(1_000L))
+    }
+
+    /** Another account offers [quantity] logs at [price], to buy them or to sell them. */
+    private fun other(type: OfferType, quantity: Int, price: Int) {
+        val noted = ItemDefinition.ALL.retrieve(LOGS).notedId.orElse(LOGS)
+        val account = server.create("other$type", listOf(
+            if (type == OfferType.SELL) Item(noted, quantity) else Item(COINS, quantity * price)))
+        val session = server.service.open(account)
+        session.setUp(type)
+        session.itemId = LOGS
+        session.quantity = quantity
+        session.price = price
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+    }
+
+    @Test
+    fun aSellerWaitsWhileTheItemIsWanted() = withScreens {
+        val bot = bot(guide = 1_000L)
+        offerToSell(bot, LOGS, 1_100)
+        other(OfferType.BUY, 100, 600)
+        server.now += turn
+
+        assertTrue(BotExchangeSelling.endings(bot).isEmpty())
+    }
+
+    @Test
+    fun aSellerGoesDownFasterWhenFarMoreIsForSaleThanIsWanted() = withScreens {
+        val bot = bot(guide = 1_000L)
+        offerToSell(bot, LOGS, 1_100)
+        other(OfferType.SELL, 1_000, 1_500)
+        server.now += turn
+
+        val next = checkNotNull(BotExchangeSelling.endings(bot).single().sale).price
+
+        val percent = BotExchangePricing.stepPercent(bot, LOGS)
+        assertEquals(BotExchangeRules.lower(1_100, percent, 2.0, 1), next.toLong())
+    }
+
+    @Test
+    fun aSaleThatWasMissedForLongGoesDownByAThirdAtMost() = withScreens {
+        val bot = bot(guide = 1_000L)
+        offerToSell(bot, LOGS, 3_000)
+        other(OfferType.SELL, 1_000, 2_000)
+        server.now += 20 * turn
+
+        val next = checkNotNull(BotExchangeSelling.endings(bot).single().sale).price
+
+        val percent = BotExchangePricing.stepPercent(bot, LOGS)
+        assertEquals(maxOf(2_010, BotExchangeRules.lower(3_000, percent, 2.0, 6)), next.toLong())
     }
 
     @Test
@@ -332,7 +424,7 @@ internal class BotExchangeSellingTest {
         assertEquals(visit.endings.single().sale, visit.sales.single(), "nothing new is offered")
         assertTrue(visit.buys.isEmpty())
 
-        offerToSell(bot, FEATHER, BotExchangePricing.lowest(1_000L).toInt())
+        offerToSell(bot, FEATHER, 1)
         server.now += turn
         val later = errand(200 * 60 * 60_000L)
         assertEquals(2, later.endings.size, "$later")
@@ -502,6 +594,15 @@ internal class BotExchangeSellingTest {
         }
         assertNotNull(buying(0.0))
         assertNotNull(buying(1.0))
+
+        fun refused(settings: ExchangeSettings) = assertThrows(IllegalArgumentException::class.java) {
+            ExchangeService.create(settings, ExchangeDisk.Nowhere) { 0L }
+        }
+        refused(ExchangeSettings(enabled = true, botPriceLimit = 1))
+        refused(ExchangeSettings(enabled = true, botPriceLimit = 101))
+        for (share in listOf(0.0, 1.1, Double.NaN)) refused(ExchangeSettings(enabled = true, botItemShare = share))
+        refused(ExchangeSettings(enabled = true, botPriceCatchUp = 0))
+        refused(ExchangeSettings(enabled = true, botPriceCatchUp = 25))
     }
 
     @Test
@@ -578,6 +679,46 @@ internal class BotExchangeSellingTest {
         BotTradeIntentions.clearProductionPlan(bot, plan)
 
         assertTrue(BotTradeIntentions.lapsedWants(bot, 0L).isEmpty())
+    }
+
+    @Test
+    fun aClosedExchangeDrawsNothingAndChangesNothingOfABot() = withScreens {
+        server.service.isEnabled = false
+        val bot = bot(Item(LOGS, 500), Item(COINS, 50_000))
+        val before = bot.attributes().save().keys
+        fun never(): Double = throw AssertionError("drawn while the exchange is closed")
+
+        assertTrue(BotExchangeSelling.plan(bot, 100 * 60 * 60_000L, ::never, ::never, ::never).isEmpty())
+        assertTrue(BotExchangeSelling.errand(bot, 100 * 60 * 60_000L, ::never, ::never, ::never).isEmpty())
+        assertNull(BotExchangeBook.saleMeeting(bot, LOGS, 40, 1_000, 10, 1L))
+        assertNull(BotExchangeBook.bidMeeting(bot, LOGS, 40, 1, 1_000, 10, 1_000))
+
+        assertEquals(before, bot.attributes().save().keys)
+    }
+
+    @Test
+    fun aBalancedSaleGoesNoFurtherThanTheBandUnderTheGuidePrice() = withScreens {
+        val bot = bot(guide = 1_000L)
+        offerToSell(bot, LOGS, 900)
+        other(OfferType.BUY, 10, 600)
+        server.now += turn
+
+        assertTrue(BotExchangeSelling.endings(bot).isEmpty())
+    }
+
+    @Test
+    fun aSaleThatStaysAtTheEdgeOfItsBandForADayEnds() = withScreens {
+        val bot = bot(guide = 1_000L)
+        offerToSell(bot, LOGS, 900)
+        other(OfferType.BUY, 10, 600)
+        server.now += turn
+        assertTrue(BotExchangeSelling.endings(bot).isEmpty())
+        server.now += BotExchangeBuying.AT_MOST_MILLIS
+
+        val ending = BotExchangeSelling.endings(bot).single()
+
+        assertTrue(ending.givesUp, ending.why)
+        assertNull(ending.sale)
     }
 
     /** A bot that has bought feathers from a shop. */

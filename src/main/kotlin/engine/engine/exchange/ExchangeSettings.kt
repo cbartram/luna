@@ -18,7 +18,10 @@ class ExchangeSettings(
     private val botBuyShare: Double = 0.5,
     private val botMinBid: Int = 25,
     private val botPriceStep: Int = 5,
-    private val botPriceWaitMinutes: Int = 60
+    private val botPriceWaitMinutes: Int = 60,
+    private val botPriceLimit: Int = 5,
+    private val botItemShare: Double = 0.25,
+    private val botPriceCatchUp: Int = 6
 ) {
 
     /**
@@ -73,7 +76,7 @@ class ExchangeSettings(
     fun botMinBid() = botMinBid
 
     /**
-     * By about how many percent of the guide price a bot changes the price of an offer that does not trade.
+     * By about how many percent of its own price a bot changes the price of an offer that does not trade.
      */
     fun botPriceStep() = botPriceStep
 
@@ -81,4 +84,19 @@ class ExchangeSettings(
      * After about how many minutes without a trade a bot changes the price of an offer.
      */
     fun botPriceWaitMinutes() = botPriceWaitMinutes
+
+    /**
+     * How many times what an item usually costs a bot asks or bids at most, and by how many times less at least.
+     */
+    fun botPriceLimit() = botPriceLimit
+
+    /**
+     * The part of the coins of a bot that can be in its offer to buy one item, above 0 and at most 1.
+     */
+    fun botItemShare() = botItemShare
+
+    /**
+     * How many missed steps a bot takes at most at one visit.
+     */
+    fun botPriceCatchUp() = botPriceCatchUp
 }

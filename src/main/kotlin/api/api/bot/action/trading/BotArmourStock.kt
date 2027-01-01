@@ -178,7 +178,9 @@ object BotArmourStock {
         val guide = bot.world.economy.peekPrice(itemId)
         val shop = BotExchangePricing.shopAsks(bot, itemId)
         if (guide < 1 || shop == null) return null
-        val price = minOf(BotExchangePricing.below(shop), BotExchangePricing.highest(bot, itemId, guide))
+        // Stock is not brought for more than a little over the guide, however far the steps of an offer can go.
+        val most = BotExchangePricing.within(bot, itemId, guide, BotExchangePricing.highest(guide))
+        val price = minOf(BotExchangePricing.below(shop), most)
         if (BotExchangePricing.saleFloor(bot, itemId) > price) return null
         return price.coerceAtMost(Int.MAX_VALUE.toLong()).toInt() to guide
     }

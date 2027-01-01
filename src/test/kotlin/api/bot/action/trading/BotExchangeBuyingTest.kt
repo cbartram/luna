@@ -1,7 +1,9 @@
 package api.bot.action.trading
 
 import api.bot.action.incomingAmount
+import api.bot.action.stockIdFor
 import api.bot.action.trading.BotExchangeBuying.Want
+import api.bot.script.BotCook
 import api.bot.script.InventoryProductionFixtures
 import api.predef.world
 import com.google.common.collect.Iterators
@@ -77,6 +79,8 @@ import kotlin.time.Duration.Companion.minutes
 internal class BotExchangeBuyingTest {
 
     companion object {
+        private const val RAW_LOBSTER = 377
+        private const val ARROW_SHAFT = 52
         private const val TINDERBOX = 590
         private const val CHISEL = 1755
         private const val COAL = 453
@@ -188,8 +192,8 @@ internal class BotExchangeBuyingTest {
 
     private val values = HashMap<Int, Int>()
 
-    private fun stock(id: Int, amount: Int, general: Boolean = false) {
-        val shop = Shop(server.world, "Shop", RestockPolicy.DEFAULT, BuyPolicy.ALL, Currency.COINS)
+    private fun stock(id: Int, amount: Int, general: Boolean = false, name: String = "Shop") {
+        val shop = Shop(server.world, name, RestockPolicy.DEFAULT, BuyPolicy.ALL, Currency.COINS)
         shop.isGeneralStore = general
         check(shop.items.add(Item(id, amount)))
         val seller = mock(Npc::class.java)
@@ -585,6 +589,133 @@ internal class BotExchangeBuyingTest {
         assertTrue(bids(bot).single { it.itemId == IRON_SCIMITAR }.price < asks, "also far under the guide price")
     }
 
+    /** A saved target of [target] logs with a standing offer of [price] for each of [quantity]. */
+    private fun standing(coins: Int, guide: Long, target: Int, quantity: Int, price: Int): Bot {
+        val bot = bot(coins = coins, guide = guide)
+        saved(bot, LOGS to target)
+        offer(bot, bids(bot).single { it.itemId == LOGS }.copy(quantity = quantity, price = price))
+        return bot
+    }
+
+    private fun moveGuide(guide: Long) {
+        `when`(economy.peekPrice(anyInt())).thenReturn(guide)
+    }
+
+    private fun ending(bot: Bot) = BotExchangeBuying.endings(bot, false).single()
+
+    @Test
+    fun aBidOverTwiceAFallenGuidePriceComesDownAtTheNextVisit() = withScreens {
+        val bot = standing(coins = 100_000, guide = 100L, target = 10, quantity = 10, price = 200)
+        moveGuide(60L)
+
+        val ending = ending(bot)
+
+        assertEquals(120 to 10, ending.bid?.let { it.price to it.quantity }, ending.why)
+    }
+
+    @Test
+    fun aBidAtTheMostThatItsBotPaysIsNotReplacedAtEveryVisit() = withScreens {
+        val bot = standing(coins = 100_000, guide = 60L, target = 10, quantity = 10, price = 120)
+        repeat(3) {
+            server.now += 60_000L
+            assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+        }
+    }
+
+    @Test
+    fun aBidThatIsOneCoinOverTheMostStands() = withScreens {
+        val bot = standing(coins = 100_000, guide = 100L, target = 10, quantity = 10, price = 121)
+        moveGuide(60L)
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+
+        moveGuide(59L)
+        assertEquals(118, ending(bot).bid?.price)
+    }
+
+    @Test
+    fun aBidForMoreCoinsThanTheShareIsNowKeepsItsPriceWithFewerItems() = withScreens {
+        val bot = standing(coins = 4_000, guide = 60L, target = 10, quantity = 10, price = 100)
+        check(bot.bank.removeExactly(Item(COINS, 1_000)))
+
+        val ending = ending(bot)
+
+        assertEquals(100 to 7, ending.bid?.let { it.price to it.quantity }, ending.why)
+    }
+
+    @Test
+    fun aBidForManyStaysWhileAllOfItIsAtMostAFifthOverTheShare() = withScreens {
+        val bot = standing(coins = 4_000, guide = 10L, target = 100, quantity = 100, price = 10)
+
+        check(bot.bank.removeExactly(Item(COINS, 200)))
+
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+    }
+
+    @Test
+    fun aBidForManyShrinksOnceAllOfItIsMoreThanAFifthOverTheShare() = withScreens {
+        val bot = standing(coins = 4_000, guide = 10L, target = 100, quantity = 100, price = 10)
+
+        check(bot.bank.removeExactly(Item(COINS, 800)))
+
+        val ending = ending(bot)
+        assertEquals(10 to 80, ending.bid?.let { it.price to it.quantity }, ending.why)
+    }
+
+    @Test
+    fun aBidEndsWhenAShopSellsForLessThanSellersTake() = withScreens {
+        // The safety limit keeps all bots at 48 coins or more.
+        `when`(economy.usualPrice(LOGS)).thenReturn(240L)
+        val bot = standing(coins = 100_000, guide = 60L, target = 10, quantity = 10, price = 60)
+        shopAt(amount = 100, price = 20)
+
+        val ending = ending(bot)
+
+        assertNull(ending.bid, ending.why)
+        assertTrue(ending.givesUp)
+    }
+
+    /** A shop that has [amount] logs and asks [price] for each. */
+    private fun shopAt(amount: Int, price: Int) {
+        stock(LOGS, amount)
+        // What a shop asks is kept for a while, so the value is found by asking the shop itself.
+        val shop = shops.last()
+        worth(LOGS, (1..1_000).first {
+            worth(LOGS, it)
+            shop.computeBuyValue(shop.stockIdFor(LOGS), 1).asInt == price
+        })
+    }
+
+    /** Somebody else asks [price] for each of [quantity] logs. */
+    private fun seller(quantity: Int, price: Int) {
+        val noted = ItemDefinition.ALL.retrieve(LOGS).notedId.orElse(LOGS)
+        val other = server.create("seller", listOf(Item(noted, quantity)))
+        place(other, OfferType.SELL, LOGS, quantity, price)
+    }
+
+    @Test
+    fun aNewBidComesDownToTheShopThatHasTheQuantityAtItsPrice() = withScreens {
+        val bot = bot(coins = 4_000, guide = 100L)
+        saved(bot, LOGS to 100)
+        BotExchangePricing.remember(bot, OfferType.BUY, LOGS, 10)
+        shopAt(amount = 60, price = 50)
+        seller(quantity = 250, price = 100)
+
+        val bid = bids(bot).single { it.itemId == LOGS }
+
+        assertEquals(48 to 20, bid.price to bid.quantity)
+    }
+
+    @Test
+    fun aRaisedBidComesDownToTheShopThatHasTheQuantityAtItsPrice() = withScreens {
+        val bot = standing(coins = 4_000, guide = 100L, target = 100, quantity = 100, price = 10)
+        shopAt(amount = 60, price = 50)
+        seller(quantity = 250, price = 100)
+
+        val ending = ending(bot)
+
+        assertEquals(48 to 20, ending.bid?.let { it.price to it.quantity }, ending.why)
+    }
+
     @Test
     fun aGeneralStoreOnlyKeepsABidLowWhenItSellsAllThatIsWanted() = withScreens {
         val bot = bot()
@@ -845,12 +976,12 @@ internal class BotExchangeBuyingTest {
     fun atMostItsShareOfTheCoinsIsInOffersOverAllVisits() = withScreens {
         val bot = bot(coins = 100_000)
         saved(bot, LOGS to 100_000)
-        val bid = bids(bot).single { it.itemId == LOGS }
-        assertTrue(bid.worth in 49_900L..50_000L, "${bid.worth}")
+        val bid = bids(bot, share = 0.2).single { it.itemId == LOGS }
+        assertTrue(bid.worth in 19_900L..20_000L, "${bid.worth}")
 
         offer(bot, bid)
 
-        assertTrue(BotExchangeBuying.budget(bot, 0.5) < 100)
+        assertTrue(BotExchangeBuying.budget(bot, 0.2) < 100)
         assertEquals(0L, BotExchangeBuying.budget(bot, 0.0))
     }
 
@@ -883,7 +1014,7 @@ internal class BotExchangeBuyingTest {
     /** A saved target of logs that is offered for at a guide price of 1,000 coins. */
     private fun offered(): Pair<Bot, BotExchangeBuying.Bid> {
         val bot = bot(guide = 1_000L)
-        saved(bot, LOGS to 100)
+        saved(bot, LOGS to 20)
         val bid = bids(bot).single { it.itemId == LOGS }
         offer(bot, bid)
         return bot to bid
@@ -903,17 +1034,20 @@ internal class BotExchangeBuyingTest {
         val next = checkNotNull(ending.bid) { ending.why }
 
         assertFalse(ending.givesUp)
-        assertTrue(next.price - bid.price in 30..70, "from ${bid.price} to ${next.price}")
+        assertTrue(next.price - bid.price in 30..160, "from ${bid.price} to ${next.price}")
         assertEquals(bid.quantity, next.quantity)
         assertEquals(bid.key, next.key)
     }
 
     @Test
-    fun aBuyOfferThatPaysTheMostItWillEndsAndTheItemIsLeftAlone() = withScreens {
+    fun aBuyOfferThatPaysTheMostItWillStaysForADayAndThenEnds() = withScreens {
         val bot = bot(guide = 1_000L)
-        saved(bot, LOGS to 100)
+        `when`(economy.usualPrice(LOGS)).thenReturn(240L)
+        saved(bot, LOGS to 20)
         offer(bot, bids(bot).single { it.itemId == LOGS }.copy(price = 1_200))
         server.now += turn
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+        server.now += BotExchangeBuying.AT_MOST_MILLIS
 
         val ending = BotExchangeBuying.endings(bot, false).single()
 
@@ -926,16 +1060,220 @@ internal class BotExchangeBuyingTest {
     }
 
     @Test
+    fun aBidRisesFromItsOwnPriceAndByMoreStepsAfterALongerTime() = withScreens {
+        val bot = bot(guide = 1_000L)
+        saved(bot, LOGS to 10)
+        offer(bot, bids(bot).single { it.itemId == LOGS }.copy(price = 1_500))
+        val percent = BotExchangePricing.stepPercent(bot, LOGS)
+        server.now += turn
+        assertEquals(BotExchangeRules.raise(1_500, percent, 1.0, 1),
+            BotExchangeBuying.endings(bot, false).single().bid?.price?.toLong())
+
+        server.now += 20 * turn
+
+        assertEquals(minOf(2_000, BotExchangeRules.raise(1_500, percent, 1.0, 6)),
+            BotExchangeBuying.endings(bot, false).single().bid?.price?.toLong())
+    }
+
+    @Test
+    fun aBidRisesFasterWhileOthersWantMuchAndNobodySells() = withScreens {
+        val bot = bot(guide = 1_000L)
+        saved(bot, LOGS to 10)
+        offer(bot, bids(bot).single { it.itemId == LOGS }.copy(price = 1_000))
+        place(server.create("eve", listOf(Item(COINS, 100_000))), OfferType.BUY, LOGS, 100, 600)
+        server.now += turn
+
+        val next = checkNotNull(BotExchangeBuying.endings(bot, false).single().bid)
+
+        assertEquals(BotExchangeRules.raise(1_000, BotExchangePricing.stepPercent(bot, LOGS), 2.0, 1),
+            next.price.toLong())
+    }
+
+    @Test
+    fun aBotHasAQuarterOfItsCoinsInAnOfferAndBuysFewerAsThePriceRises() = withScreens {
+        val bot = bot(guide = 1_000L)
+        saved(bot, LOGS to 100)
+        val bid = bids(bot).single { it.itemId == LOGS }
+        assertTrue(bid.worth <= 25_000 && bid.worth > 23_000, "$bid")
+        offer(bot, bid)
+        server.now += 20 * turn
+
+        val next = checkNotNull(BotExchangeBuying.endings(bot, false).single().bid)
+
+        assertTrue(next.price > bid.price && next.quantity < bid.quantity, "$bid then $next")
+        assertTrue(next.worth <= 25_000, "$next")
+    }
+
+    @Test
+    fun aCookNeverBidsMoreForRawFishThanTheMealsBring() = withScreens {
+        val name = (0..1_000).map { "cook$it" }.first(BotCook::chosen)
+        val bot = bot(name = name, guide = 1_000L)
+        `when`(bot.username).thenReturn(name)
+        `when`(bot.preferences.skills).thenReturn(setOf(Skill.COOKING))
+        val cooking = bot.skill(Skill.COOKING)
+        `when`(cooking.staticLevel).thenReturn(60)
+        `when`(cooking.level).thenReturn(60)
+        val most = BotCook.highestBid(bot, RAW_LOBSTER)
+        assertTrue(most < 900, "$most")
+        saved(bot, RAW_LOBSTER to 10)
+        BotExchangePricing.remember(bot, OfferType.BUY, RAW_LOBSTER, 2_000)
+
+        assertEquals(most, bids(bot).single { it.itemId == RAW_LOBSTER }.price.toLong())
+    }
+
+    @Test
+    fun aBalancedBidGoesNoFurtherThanTheBandOverTheGuidePrice() = withScreens {
+        val bot = bot(guide = 1_000L)
+        saved(bot, LOGS to 10)
+        offer(bot, bids(bot).single { it.itemId == LOGS }.copy(price = 1_080))
+        place(server.create("eve", listOf(Item(ItemDefinition.ALL.retrieve(LOGS).notedId.orElse(LOGS), 10))),
+            OfferType.SELL, LOGS, 10, 1_500)
+        server.now += 20 * turn
+
+        assertEquals(1_100, BotExchangeBuying.endings(bot, false).single().bid?.price)
+    }
+
+    @Test
+    fun aBidThatStaysAtTheEdgeOfItsBandForADayEnds() = withScreens {
+        val bot = bot(guide = 1_000L)
+        saved(bot, LOGS to 10)
+        offer(bot, bids(bot).single { it.itemId == LOGS }.copy(price = 1_100))
+        place(server.create("eve", listOf(Item(ItemDefinition.ALL.retrieve(LOGS).notedId.orElse(LOGS), 10))),
+            OfferType.SELL, LOGS, 10, 1_500)
+        server.now += turn
+        assertTrue(BotExchangeBuying.endings(bot, false).isEmpty())
+        server.now += BotExchangeBuying.AT_MOST_MILLIS
+
+        assertTrue(BotExchangeBuying.endings(bot, false).single().givesUp)
+    }
+
+    @Test
+    fun makingOnlyCostsSomethingWhileTheMaterialsAreOnSale() = withScreens {
+        val bot = bot()
+        val fletching = bot.skill(Skill.FLETCHING)
+        `when`(fletching.staticLevel).thenReturn(99)
+        `when`(fletching.level).thenReturn(99)
+        assertNull(BotExchangeBuying.makingCost(bot, ARROW_SHAFT))
+
+        place(server.create("eve", listOf(Item(ItemDefinition.ALL.retrieve(LOGS).notedId.orElse(LOGS), 10))),
+            OfferType.SELL, LOGS, 10, 300)
+
+        assertEquals(20L, BotExchangeBuying.makingCost(bot, ARROW_SHAFT))
+        worth(LOGS, 30)
+        stock(LOGS, 5)
+        assertTrue(checkNotNull(BotExchangeBuying.makingCost(bot, ARROW_SHAFT)) < 20L, "a shop asks less")
+    }
+
+    @Test
+    fun noBidGoesOverTwiceTheGuidePriceHoweverMuchIsWanted() = withScreens {
+        val bot = bot(guide = 100L)
+        place(server.create("eve", listOf(Item(COINS, 100_000))), OfferType.BUY, LOGS, 500, 100)
+        place(server.create("mal", listOf(Item(ItemDefinition.ALL.retrieve(LOGS).notedId.orElse(LOGS), 1))),
+            OfferType.SELL, LOGS, 1, 199)
+        saved(bot, LOGS to 10)
+        BotExchangePricing.remember(bot, OfferType.BUY, LOGS, 400)
+        assertEquals(200, BotExchangeBuying.biddingPrice(bot, LOGS))
+        assertNull(BotExchangeBook.bidMeeting(bot, LOGS, 40L, 80, 1_000L, 1))
+
+        val bid = bids(bot).single { it.itemId == LOGS }
+        offer(bot, bid.copy(price = 190))
+        server.now += 20 * turn
+
+        assertTrue(BotExchangeBuying.endings(bot, false).all { (it.bid?.price ?: 0) <= 200 })
+    }
+
+    @Test
+    fun aBotAsksTheShopsForAsManyAsItCanPayFor() = withScreens {
+        val bot = bot(coins = 2_000, guide = 100L)
+        worth(LOGS, 60)
+        stock(LOGS, 5)
+        saved(bot, LOGS to 100)
+        val shop = checkNotNull(BotExchangePricing.shopAsks(bot, LOGS, 5, reachable = true))
+
+        val bid = bids(bot).single { it.itemId == LOGS }
+
+        assertTrue(bid.price < shop, "$bid beside a shop that asks $shop")
+    }
+
+    @Test
+    fun aMerchantThatPaysItsMostDoesNotWaitWithItsOffer() = withScreens {
+        val bot = merchant()
+        offer(bot, bids(bot).single().copy(price = 95))
+        server.now += turn
+
+        assertTrue(BotExchangeBuying.endings(bot, false).single().givesUp)
+    }
+
+    @Test
+    fun aMerchantRemembersAPriceForSixHours() = withScreens {
+        val bot = merchant()
+        BotExchangePricing.remember(bot, OfferType.BUY, LOGS, 90, 1_000L)
+        fun at(time: Long) = BotExchangePricing.rememberedPrice(bot, OfferType.BUY, LOGS, 100, time)
+
+        assertEquals(90, at(1_000L + BotExchangePricing.MERCHANT_MILLIS - 1))
+        assertNull(at(1_000L + BotExchangePricing.MERCHANT_MILLIS))
+    }
+
+    @Test
+    fun aShopOnlyKeepsAPriceLowWhenTheShopsHaveTheAmount() = withScreens {
+        val bot = bot()
+        worth(LOGS, 100)
+        stock(LOGS, 5)
+        stock(LOGS, 3)
+
+        assertNotNull(BotExchangePricing.shopAsks(bot, LOGS, 8, reachable = true))
+        assertNull(BotExchangePricing.shopAsks(bot, LOGS, 9, reachable = true))
+        assertNotNull(BotExchangePricing.shopAsks(bot, LOGS, 8))
+        assertNull(BotExchangePricing.shopAsks(bot, LOGS, 9))
+    }
+
+    @Test
+    fun aShopThatTheBotCanNotGoIntoLimitsNoPrice() = withScreens {
+        val bot = bot()
+        worth(LOGS, 100)
+        stock(LOGS, 50, name = "Fishing Guild Shop.")
+        val fishing = bot.skill(Skill.FISHING)
+        `when`(fishing.level).thenReturn(67)
+        assertNull(BotExchangePricing.shopAsks(bot, LOGS, 1))
+
+        `when`(fishing.level).thenReturn(68)
+
+        assertNotNull(BotExchangePricing.shopAsks(bot, LOGS, 1))
+    }
+
+    @Test
+    fun whatIsNeededNowAndNobodySellsCountsAsWantedUntilItIsOfferedForOrOld() = withScreens {
+        val bot = bot()
+        val other = bot(name = "eve")
+        BotExchangeNeeds.note(bot, LOGS, 50, 1_000L)
+
+        assertEquals(50, BotExchangeNeeds.units(other, LOGS, now = 1_000L))
+        assertEquals(0, BotExchangeNeeds.units(bot, LOGS, now = 1_000L))
+        assertEquals(0, BotExchangeNeeds.units(other, LOGS, now = 1_000L + BotExchangeNeeds.MILLIS))
+        BotExchangeNeeds.note(bot, LOGS, 50, 1_000L)
+        BotExchangeNeeds.met(bot, LOGS)
+        assertEquals(0, BotExchangeNeeds.units(other, LOGS, now = 1_000L))
+    }
+
+    @Test
+    fun aBotStartsAtThePriceThatItRemembers() = withScreens {
+        val bot = bot(guide = 1_000L)
+        BotExchangePricing.remember(bot, OfferType.BUY, LOGS, 1_700)
+
+        assertEquals(1_700, BotExchangeBuying.biddingPrice(bot, LOGS))
+    }
+
+    @Test
     fun anOfferThatWasFilledPartlyCountsFromItsLastTrade() = withScreens {
         val (bot, bid) = offered()
         server.now += turn
-        fill(LOGS, 30)
+        fill(LOGS, 8)
         assertTrue(BotExchangeBuying.endings(bot, false).isEmpty(), "it has just traded")
         server.now += turn
 
         val next = checkNotNull(BotExchangeBuying.endings(bot, false).single().bid)
 
-        assertEquals(bid.quantity - 30, next.quantity)
+        assertEquals(bid.quantity - 8, next.quantity)
         assertTrue(next.price > bid.price)
     }
 
@@ -945,14 +1283,15 @@ internal class BotExchangeBuyingTest {
         var now = 100 * 60 * 60_000L
         BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.0 }, { 0.5 })
         now += 60 * 60_000L
-        assertTrue(BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.0 }, { 0.5 }).isEmpty(), "nothing is new")
+        val early = BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.0 }, { 0.5 })
+        assertTrue(early.endings.isEmpty(), "nothing is due: $early")
         server.now += turn
         now += 60 * 60_000L
 
         val visit = BotExchangeSelling.errand(bot, now, { 1.0 }, { 0.0 }, { 0.5 })
 
         assertEquals(1, visit.endings.size, "$visit")
-        assertEquals(listOf(visit.endings.single().bid), visit.buys)
+        assertEquals(visit.endings.single().bid, visit.buys.first())
     }
 
     @Test

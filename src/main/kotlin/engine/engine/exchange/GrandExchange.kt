@@ -430,6 +430,32 @@ class GrandExchange(
     }
 
     /**
+     * How many [depth] would find without a most, counting no account for more than it can buy of the item in one of
+     * its buy limit windows. It builds no levels, so that it stays quick for an item with thousands of offers.
+     */
+    fun units(itemId: Int, type: OfferType, account: String, limit: Long): Long {
+        val side = books[itemId]?.side(type) ?: return 0
+        val now = clock.asLong
+        val own = accounts[account]
+        val most = buyLimit(itemId)
+        val counted = if (most == null) null else HashMap<ExchangeAccount, Int>()
+        var units = 0L
+        for (entry in side) {
+            val price = entry.offer.price
+            if (if (type == OfferType.SELL) price > limit else price < limit) break
+            if (own != null && entry.owner === own) continue
+            var taken = tradeable(entry, now).coerceAtLeast(0)
+            if (counted != null) {
+                val before = counted[entry.owner] ?: 0
+                taken = minOf(taken, most!! - before)
+                counted[entry.owner] = before + taken
+            }
+            units += taken
+        }
+        return units
+    }
+
+    /**
      * The last 40 offers of an account that finished, or were aborted after a part had traded, the newest first. An
      * offer is as it was at that moment, so what has been collected since is still counted as ready in it.
      */

@@ -202,6 +202,10 @@ class ExchangeService internal constructor(
 
     fun book(itemId: Int, type: OfferType): List<ExchangeOffer> = grandExchange.book(itemId, type)
 
+    /** How many the standing offers of one side of an item hold up to a price, see [GrandExchange.units]. */
+    fun units(itemId: Int, type: OfferType, account: String, limit: Long): Long =
+        grandExchange.units(itemId, type, account, limit)
+
     /**
      * What an account could trade right now, see [GrandExchange.depth].
      */
@@ -338,6 +342,11 @@ class ExchangeService internal constructor(
                 require(settings.botMinBid() >= 1) { "exchange.bot_min_bid must be at least 1." }
                 require(settings.botPriceStep() in 1..20) { "exchange.bot_price_step must be from 1 to 20." }
                 require(settings.botPriceWaitMinutes() >= 1) { "exchange.bot_price_wait_minutes must be at least 1." }
+                require(settings.botPriceLimit() in 2..100) { "exchange.bot_price_limit must be from 2 to 100." }
+                require(settings.botItemShare() > 0.0 && settings.botItemShare() <= 1.0) {
+                    "exchange.bot_item_share must be above 0 and at most 1."
+                }
+                require(settings.botPriceCatchUp() in 1..24) { "exchange.bot_price_catch_up must be from 1 to 24." }
                 GrandExchange(settings, clock)
             } catch (e: IllegalArgumentException) {
                 if (settings.enabled() || disk.size(ExchangeStore.LOG) > 0 || disk.size(ExchangeStore.STATE) > 0) {

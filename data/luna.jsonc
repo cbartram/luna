@@ -226,13 +226,22 @@
     "bot_min_offer": 100,
     // What a buy offer of a bot has to be worth.
     "bot_min_bid": 25,
-    // From 1 to 20. By about how many percent of the guide price a bot changes the price of an offer that does not trade.
+    // From 1 to 20. By about how many percent of its own price a bot changes the price of an offer that does not trade.
+    // It moves faster the more one side of the item outweighs the other.
     "bot_price_step": 5,
     // After about how many minutes without a trade a bot changes the price of an offer, at its next visit.
     "bot_price_wait_minutes": 60,
     // From 0 to 1. The part of its coins that a bot can have in its buy offers. A tenth of its coins and at least 1,000
     // never go into one. At 0 no bot offers to buy.
-    "bot_buy_share": 0.5
+    "bot_buy_share": 0.5,
+    // From 2 to 100. No bot asks or bids more than this many times what an item costs in a new world, or less than that
+    // part of it, unless the guide price is already further.
+    "bot_price_limit": 5,
+    // Above 0 and at most 1. The part of its coins that a bot can have in its offer to buy one item.
+    "bot_item_share": 0.25,
+    // From 1 to 24. How many missed price steps a bot takes at most at one visit. One visit never takes a price more than
+    // 50 percent up or 33 percent down.
+    "bot_price_catch_up": 6
   },
   // A web page for admins that shows what every bot is doing. See docs/DASHBOARD.md.
   "dashboard": {

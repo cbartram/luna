@@ -10,6 +10,7 @@ import api.bot.action.trading.BotExchangeBuying
 import api.bot.action.trading.BotExchangeBuying.Bid
 import api.bot.action.trading.BotExchangeBuying.Ending
 import api.bot.action.trading.BotExchangeSelling
+import api.bot.action.trading.BotExchangeMerchant
 import api.bot.action.trading.BotExchangePricing
 import api.bot.action.trading.BotExchangeSelling.Lot
 import api.bot.script.DynamicBotScript
@@ -142,8 +143,7 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
             when (val result = handler.exchange.sell(lot.itemId, lot.quantity, lot.price)) {
                 is BotExchangeResult.Placed -> {
                     pending.removeAt(0)
-                    // What a step led to has served once the offer is there.
-                    BotExchangePricing.forget(bot, OfferType.SELL, lot.itemId)
+                    forgetMerchantPrice(OfferType.SELL, lot.itemId)
                     placed++
                     order?.let { sale ->
                         val filled = handler.exchange.offers().find { it.id == result.offer.id }?.filled
@@ -200,12 +200,12 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 continue
             }
             // Kept before the offer ends, so that a later visit goes on from it when this one is cut off.
-            next.next?.let { BotExchangePricing.remember(bot, next.type, next.itemId, it, guideOf(next)) }
+            next.next?.let { BotExchangePricing.remember(bot, next.type, next.itemId, it) }
             when (val result = handler.exchange.abort(offer.slot)) {
                 is BotExchangeResult.Finished -> {
                     ending.removeAt(0)
-                    // It sold or bought all of it, so the next offer starts at a first price again.
-                    BotExchangePricing.forget(bot, next.type, next.itemId)
+                    // It sold or bought all of it, so the next offer starts at what it traded at.
+                    BotExchangePricing.traded(bot, next.type, next.itemId, offer.price)
                 }
                 is BotExchangeResult.Aborted -> {
                     ending.removeAt(0)
@@ -217,7 +217,7 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                     if (result.reason == BotExchangeFailure.NOTHING_TO_DO) {
                         ending.removeAt(0)
                         if (handler.exchange.offers().any { it.id == next.offerId && it.remaining == 0 }) {
-                            BotExchangePricing.forget(bot, next.type, next.itemId)
+                            BotExchangePricing.traded(bot, next.type, next.itemId, offer.price)
                         }
                         continue
                     }
@@ -261,15 +261,18 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
             return
         }
         if (ending.givesUp) {
+            forgetMerchantPrice(ending.type, ending.itemId)
             if (ending.type == OfferType.BUY) BotExchangeBuying.giveUp(bot, ending.itemId)
             else BotExchangeBuying.keepOff(bot, ending.itemId)
-            BotExchangePricing.forget(bot, ending.type, ending.itemId)
         }
         bot.log("Grand Exchange: ended its offer $side ${name(ending.itemId)}, since ${ending.why}. It was at " +
             "${offer.price} coins.")
     }
 
-    private fun guideOf(ending: Ending): Long = ending.sale?.guide ?: ending.bid?.guide ?: 0L
+    /** A merchant keeps the price of a step only until its offer is placed. */
+    private fun forgetMerchantPrice(type: OfferType, itemId: Int) {
+        if (BotExchangeMerchant.trades(bot)) BotExchangePricing.forget(bot, type, itemId)
+    }
 
     /**
      * Places the offers to buy, one after the other.
@@ -282,7 +285,6 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 val still = BotExchangeBuying.stillWanted(bot, bids.first())
                 if (still == null) {
                     bot.log("Grand Exchange: does not offer for ${name(bids.first().itemId)} any more.")
-                    BotExchangePricing.forget(bot, OfferType.BUY, bids.first().itemId)
                     bids.removeAt(0)
                     continue
                 }
@@ -294,7 +296,7 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
             when (val result = handler.exchange.buy(bid.itemId, bid.quantity, bid.price)) {
                 is BotExchangeResult.Placed -> {
                     bids.removeAt(0)
-                    BotExchangePricing.forget(bot, OfferType.BUY, bid.itemId)
+                    forgetMerchantPrice(OfferType.BUY, bid.itemId)
                     asked = false
                     placed++
                     log(bid)
@@ -309,7 +311,6 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                     }
                     BotExchangeFailure.REFUSED -> {
                         BotExchangeBuying.forget(bot, bid)
-                        BotExchangePricing.forget(bot, OfferType.BUY, bid.itemId)
                         bids.removeAt(0)
                         asked = false
                         refused = "${name(bid.itemId)} was refused, ${result.refusal}"
