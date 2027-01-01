@@ -15,6 +15,7 @@ import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotGearSelector
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
+import game.bot.scripts.combat.npc.DefenderTrips
 import game.bot.scripts.skills.PrayerBoneStock
 import game.skill.prayer.Bone
 import io.luna.game.model.def.AmmoDefinition
@@ -84,6 +85,7 @@ object BotAimCombat {
             !BotScript.ActionSafety.COMBAT.allows(bot) || !BotCombatActionHandler.wantsToTrain(bot, skill)) return null
         if (skill == SKILL_PRAYER) return PrayerScriptFactory.getProductionScript(bot, duration, duration * 2 / 3)
         val purpose = discipline(bot, skill, basePurpose) ?: return null
+        if (purpose == BotGearPurpose.MELEE) DefenderTrips.training(bot, duration, skill)?.let { return it }
         val loadout = if (purpose == BotGearPurpose.MAGIC) {
             magicKit(bot) ?: if (canBuyStarterMagicKit(bot)) {
                 CombatLoadout(arrayOfNulls(14), CombatSpell.WIND_STRIKE.def)

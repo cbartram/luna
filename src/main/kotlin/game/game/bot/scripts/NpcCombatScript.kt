@@ -1706,6 +1706,13 @@ open class NpcCombatScript(bot: Bot,
     }
 
     /**
+     * Makes the shield or offhand [id], which the bot has put on during the trip, part of its loadout.
+     */
+    protected fun replaceShield(id: Int) {
+        loadout?.gear?.set(Equipment.SHIELD, id)
+    }
+
+    /**
      * Unowned ammunition lying in the camp, which may be picked up between kills.
      */
     private fun firedRounds(item: GroundItem): Boolean =

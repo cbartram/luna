@@ -84,7 +84,7 @@ class CommandInputTest {
         assertTrue(bronze == "Did you mean Bronze axe head, Bronze axe?" ||
                        bronze == "Did you mean Bronze axe, Bronze axe head?", bronze)
         val dragon = CommandInput.unknownItem("dragon d")
-        assertTrue(dragon.startsWith("4 items match, such as Dragon dagger"), dragon)
+        assertTrue(dragon.startsWith("5 items match, such as Dragon dagger"), dragon)
         for (text in listOf("dragon d", "rune", "coal", "a")) {
             val message = CommandInput.unknownItem(text)
             assertTrue(message.length <= 80, message)

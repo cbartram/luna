@@ -18,6 +18,7 @@ import game.bot.scripts.PlayerRuneRunnerBotScript;
 import game.bot.scripts.RandomEventReflexScript;
 import game.bot.scripts.RuneRunnerBotScript;
 import game.bot.scripts.RuneRunningWaitBotScript;
+import game.content.warriorsGuild.Defender;
 import io.luna.Luna;
 import io.luna.LunaContext;
 import io.luna.game.model.EntityState;
@@ -923,7 +924,7 @@ public final class Bot extends Player {
             for (EquipmentDefinition def : defList) {
                 // Older versions of the cache lack the items that were added to it later.
                 if (ItemDefinition.ALL.get(def.id()).isPresent() && !EquipmentDefinition.WITHOUT_SOURCE.contains(def.id())
-                        && !VoidKnightSet.PIECES.contains(def.id())
+                        && !VoidKnightSet.PIECES.contains(def.id()) && Defender.Companion.of(def.id()) == null
                         && !EquipmentDefinition.NOT_BOT_GEAR.contains(def.id())
                         && def.meetsAllRequirements(this) && filter.test(def)) {
                     eligible.add(def);

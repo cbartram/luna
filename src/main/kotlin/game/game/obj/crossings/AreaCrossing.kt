@@ -49,6 +49,11 @@ internal enum class AreaCrossing(private val objects: Set<Int>,
                                 Lane(Position(2837, 3549), Position(2838, 3549))),
                          CrossingRule.WARRIORS_GUILD, distance = 1),
 
+    // The doors of the two cyclops rooms, on its top floor and in its basement. They ask for no tokens.
+    WARRIORS_GUILD_CYCLOPES(setOf(24306, 24309),
+                            (3540..3541).map { Lane(Position(2846, it, 2), Position(2847, it, 2)) }, distance = 1),
+    WARRIORS_GUILD_BASEMENT(setOf(10043), listOf(Lane(Position(2911, 9968), Position(2912, 9968))), distance = 1),
+
     // The two shortcuts of the Iorwerth Dungeon.
     IORWERTH_WEST_GAP(setOf(36692, 36693), listOf(Lane(Position(2198, 9689), Position(2192, 9689))),
                       CrossingRule.agility(78), CrossingMove.SQUEEZE),

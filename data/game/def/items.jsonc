@@ -23631,5 +23631,45 @@
     "id": 8138, // Bracelet of ethereum
     "weight": 0.25,
     "tradeable": false
+  },
+  {
+    "id": 8139, // Bronze defender
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 8140, // Iron defender
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 8141, // Steel defender
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 8142, // Black defender
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 8143, // Mithril defender
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 8144, // Adamant defender
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 8145, // Rune defender
+    "weight": 0.453,
+    "tradeable": false
+  },
+  {
+    "id": 8146, // Dragon defender
+    "weight": 0.453,
+    "tradeable": false
   }
 ]

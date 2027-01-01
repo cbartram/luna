@@ -2636,5 +2636,13 @@
   8133, // Abyssal tentacle
   8134, // Mangled bones
   8135, // Chewed bones
-  8138 // Bracelet of ethereum
+  8138, // Bracelet of ethereum
+  8139, // Bronze defender
+  8140, // Iron defender
+  8141, // Steel defender
+  8142, // Black defender
+  8143, // Mithril defender
+  8144, // Adamant defender
+  8145, // Rune defender
+  8146 // Dragon defender
 ]

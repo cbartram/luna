@@ -5,6 +5,7 @@ import api.drops.GenericDropTables
 import api.drops.MergedDropTable
 import api.drops.SimpleDropTable
 import engine.combat.drops.StaticNpcDropRoll
+import game.content.warriorsGuild.DefenderDropTable
 import kotlin.math.roundToLong
 
 /**
@@ -55,7 +56,7 @@ object DropRates {
         val tableChance = outer * table.chance.coerceIn(0.0, 1.0)
         return when (table) {
             is MergedDropTable -> table.tableList.flatMap { collect(it, tableChance) }
-            is SimpleDropTable, is StaticNpcDropRoll -> items(table, tableChance)
+            is SimpleDropTable, is StaticNpcDropRoll, is DefenderDropTable -> items(table, tableChance)
             else -> listOf(Rate(-1, 0..0, tableChance, TABLE_NAMES[itemIds(table)] ?: "Special drop table"))
         }
     }

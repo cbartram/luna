@@ -3,13 +3,28 @@ package game.content.warriorsGuild
 import api.predef.*
 import game.npc.spawn.ImportedShop
 import game.npc.spawn.Townsfolk
+import game.obj.crossings.AreaCrossing
 import game.obj.crossings.ImportedObjects
 import io.luna.game.model.item.shop.Shop
 import io.luna.util.parser.impl.ImportedNpcs
 
-// TODO Add the minigames, their tokens and the defenders of the cyclopes. Their doors stay shut until then.
-for (id in listOf(10043, 15658, 15660, 24306, 24309, 24312, 24315)) {
-    object1(ImportedObjects.number(id)) { plr.sendMessage("This part of the Warriors' Guild is not open yet.") }
+/**
+ * What the doors of the minigames say.
+ */
+private val NOT_OPEN = "This part of the Warriors' Guild is not open yet."
+
+// TODO Add the minigames and their tokens. Their doors stay shut until then.
+for (id in listOf(15658, 15660, 24312, 24315)) {
+    object1(ImportedObjects.number(id)) { plr.sendMessage(NOT_OPEN) }
+}
+
+// The doors of the magical animators look like those of the cyclops room on the top floor.
+for (id in AreaCrossing.WARRIORS_GUILD_CYCLOPES.ids) {
+    object1(id, { _, _ -> AreaCrossing.WARRIORS_GUILD_CYCLOPES.policy }) {
+        if (gameObject.position.z == 0) {
+            plr.sendMessage(NOT_OPEN)
+        }
+    }
 }
 
 Townsfolk.talk(mapOf(
@@ -18,9 +33,7 @@ Townsfolk.talk(mapOf(
     13616 to "Ahhh, hello there. The shot put is a great test of strength.",
     2459 to "Ello there. I'm Gamfred, the engineer in this here guild.",
     2460 to "Greetings, fellow warrior. I am Ajjat, former black knight and now training officer here.",
-    2461 to "Why hello there! I'm Kamfreena. Like the look of my pets?",
     2462 to "Greetings. Welcome you are in the test of combat.",
-    2135 to "Hello! I'm Lorelai. Welcome to the Warriors' Guild basement!",
     2136 to "Mooom!",
     6072 to "Kegs are heavier than they look.",
     6073 to "I keep an eye on the throws.",

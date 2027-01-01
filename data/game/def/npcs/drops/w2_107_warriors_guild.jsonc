@@ -1,5 +1,6 @@
 /*
-  The cyclopes of the Warriors' Guild (#107) drop what the 377 cyclops (116) does. Defenders come with the minigames.
+  The cyclopes of the Warriors' Guild (#107) drop what the 377 cyclops (116) does. Their defenders are in
+  DefenderDropTable.kt, because each player gets another one.
  */
 [
   {

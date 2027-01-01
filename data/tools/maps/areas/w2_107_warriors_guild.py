@@ -7,7 +7,7 @@ AREAS = {"warriors_guild": {**block((44, 44), (55, 55)), **block((45, 45), (155,
 # Tenzing's two doors keep their numbers, which their script names.
 STAND_INS = {3745: 3745, 3746: 3746}
 
-# The doors into the guild, which have a level to meet, and those of the minigames and the cyclopes, which stay shut.
+# The doors into the guild, which have a level to meet, those of the cyclopes, and those of the minigames, which stay shut.
 SCRIPTED = {
     24318,  # The entrance
     24306, 24309, 24312, 24315, 15658, 15660, 10043,

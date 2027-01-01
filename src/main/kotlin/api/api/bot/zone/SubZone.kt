@@ -5,6 +5,7 @@ import api.bot.zone.Zone.*
 import api.predef.*
 import com.google.common.collect.HashMultimap
 import com.google.common.collect.ImmutableSetMultimap
+import game.bot.scripts.combat.npc.DefenderTrips
 import game.bot.scripts.combat.npc.RevenantTrips
 import game.item.teleport.SpadeDigSpot
 import game.obj.doors.BrassKeyDoor
@@ -223,6 +224,23 @@ enum class SubZone(
         inside = Position(2880, 3546),
         area = SimpleBoxArea.of(2877, 3540, 2884, 3552),
         parent = { BURTHORPE }),
+
+    /**
+     * The cyclopes on the top floor of the Warriors' Guild, without the corner where Kamfreena stands. Bots don't know
+     * the bank of the guild, so they use the one that is nearest to it outside.
+     */
+    WARRIORS_GUILD_CYCLOPES(
+        inside = Position(2850, 3541, 2),
+        area = SimpleBoxArea.of(2847, 3534, 2876, 3556, 2),
+        parent = { BURTHORPE }, bankZone = { TAVERLY }),
+
+    /**
+     * The cyclopes in the basement of the Warriors' Guild, without the room at the ladder where Lorelai stands.
+     */
+    WARRIORS_GUILD_BASEMENT(
+        inside = Position(2915, 9966),
+        area = SimpleBoxArea.of(2912, 9957, 2940, 9973),
+        parent = { BURTHORPE }, bankZone = { TAVERLY }),
 
     /**
      * Fountain room below the Heroes' Guild, used to restore glory charges. Shared travel handles its entrance.
@@ -4180,6 +4198,8 @@ enum class SubZone(
             else "Lava Maze equipment runs need a confident combat account"
 
         in RevenantTrips.ZONES -> RevenantTrips.entryBlocker(bot)
+
+        in DefenderTrips.ZONES -> DefenderTrips.entryBlocker(bot)
 
         EAST_WILDERNESS_HILL_GIANTS, LAVA_MAZE_HILL_GIANTS, DEEP_WILDERNESS_DUNGEON_HILL_GIANTS,
         DEEP_WILDERNESS_DUNGEON_FIRE_GIANTS, WILDERNESS_MOSS_GIANTS ->

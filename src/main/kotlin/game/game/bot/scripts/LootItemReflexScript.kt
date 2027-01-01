@@ -15,6 +15,7 @@ import game.bot.scripts.scams.MoleLureBotScript
 import game.bot.scripts.skills.MineBotScript
 import game.content.seasonalEvents.SeasonalEventGroundItem
 import game.player.item.consume.food.Food
+import game.bot.scripts.combat.npc.DefenderTrips
 import game.player.item.consume.potion.Potion
 import game.skill.fletching.attachArrow.Arrow
 import game.skill.magic.Rune
@@ -284,7 +285,7 @@ class LootItemReflexScript(bot: Bot) : ReflexBotScript(bot) {
         val item = groundItem.toItem()
         if (!bot.inventory.hasSpaceFor(item) && (isJunk(item) || droppedJunk)) return
         if (TreasureTrailBotScript.wantsClue(bot, item.id) || ChampionsChallengeBotScript.wantsScroll(bot, item.id) ||
-            handler.loot.isRecoveryOrSeasonalLoot(groundItem) ||
+            DefenderTrips.wantsDrop(bot, item.id) || handler.loot.isRecoveryOrSeasonalLoot(groundItem) ||
             handler.loot.meetsLootMinimum(groundItem, minimumLootValue())) {
             valuableItems += groundItem
         }

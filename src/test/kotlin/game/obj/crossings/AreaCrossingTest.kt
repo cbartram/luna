@@ -114,6 +114,19 @@ class AreaCrossingTest {
     }
 
     @Test
+    fun theCyclopsRoomsAreOpenToEverybodyInTheGuild() {
+        val player = InventoryProductionFixtures.bot()
+        for (crossing in listOf(AreaCrossing.WARRIORS_GUILD_CYCLOPES, AreaCrossing.WARRIORS_GUILD_BASEMENT)) {
+            assertTrue(crossing.rule.admit(player, true))
+            assertTrue(crossing.rule.admit(player, false))
+        }
+        val topFloor = AreaCrossing.WARRIORS_GUILD_CYCLOPES
+        assertEquals(Position(2846, 3541, 2) to Position(2847, 3541, 2), topFloor.nearest(Position(2845, 3541, 2)))
+        // The doors of the magical animators have the same numbers.
+        assertNull(topFloor.nearest(Position(2854, 3545)))
+    }
+
+    @Test
     fun levelsAreOnlyAskedForOnTheWayIn() {
         val player = InventoryProductionFixtures.bot()
         `when`(player.agility.level).thenReturn(9)

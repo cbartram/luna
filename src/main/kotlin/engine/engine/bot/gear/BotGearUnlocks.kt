@@ -2,6 +2,7 @@ package engine.bot.gear
 
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import game.content.quests.QuestGates
+import game.content.warriorsGuild.Defender
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.bot.Bot
@@ -93,7 +94,8 @@ class BotGearUnlocks internal constructor(gear: Collection<BotGearItem>) {
         setOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC, BotGearPurpose.SKILLING))
 
     private fun select(bot: Bot, items: Collection<Candidate>, purposes: Set<BotGearPurpose>): Set<Int> {
-        val eligible = items.filter { it.equippable(bot) }
+        // Nobody sells a defender, so bots hunt for it instead (see DefenderTrips). One they own still counts below.
+        val eligible = items.filter { it.equippable(bot) && it.gear.id !in Defender.IDS }
         if (eligible.isEmpty()) return emptySet()
         val owned = bot.itemTracker.elementSet().mapNotNull { byOwnedId[it] }.distinct()
             .filter { it.equippable(bot) }

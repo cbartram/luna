@@ -3,6 +3,7 @@ package api.bot.boss
 import api.bot.action.CombatLoadout
 import api.predef.*
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
+import game.content.warriorsGuild.Defender
 import game.npc.spawn.shantayPass.ShantayPass
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
@@ -37,13 +38,15 @@ internal object KalphiteQueenTrip {
             bot.hitpoints.staticLevel) >= combatFloor(group) && bot.prayer.staticLevel >= prayerFloor(group)
 
     /**
-     * Requires a strong melee weapon and substantial physical armour, independently of combat level.
+     * Requires a strong melee weapon and substantial physical armour, independently of combat level. A defender blocks
+     * less than a shield but ends the fight sooner, so a bot with one needs less armour.
      */
     fun gearReady(gear: Array<Int?>): Boolean {
         val weapon = gear[Equipment.WEAPON]?.let(::equipDef) ?: return false
         if ((0..2).maxOf { weapon.getBonus(it) } < 60 || weapon.getBonus(10) < 60) return false
         if (gear[Equipment.CHEST] == null || gear[Equipment.LEGS] == null) return false
-        return (5..7).minOf { bonus -> gear.filterNotNull().sumOf { equipDef(it).getBonus(bonus) } } >= 180
+        val needed = if (gear[Equipment.SHIELD] in Defender.IDS) 150 else 180
+        return (5..7).minOf { bonus -> gear.filterNotNull().sumOf { equipDef(it).getBonus(bonus) } } >= needed
     }
 
     /**

@@ -6,6 +6,8 @@ import api.drops.dsl.MergedDropTableReceiver
 import api.drops.dsl.SpecializedTableReceiver
 import api.predef.*
 import com.google.common.base.Preconditions.checkState
+import com.google.common.collect.ArrayListMultimap
+import com.google.common.collect.Multimap
 import io.luna.game.model.mob.Npc
 import io.luna.util.Rational
 import kotlin.reflect.KClass
@@ -37,6 +39,11 @@ object DropTableHandler {
      * The tables of [getFighterTable] by the ids of their NPCs.
      */
     private val npcFighterMap = hashMapOf<Int, MergedDropTable>()
+
+    /**
+     * The tables that [addToNpc] puts behind those of [npcIdMap], by the ids of their NPCs.
+     */
+    private val npcAdditions = ArrayListMultimap.create<Int, DropTable>()
 
     /**
      * Map of NPC types (classes) to their assigned [MergedDropTable] instances.
@@ -88,8 +95,20 @@ object DropTableHandler {
      * until something in it changes. Game thread only.
      */
     fun getNpcDropTables(): NpcDropTables =
-        npcTables ?: NpcDropTables(HashMap(npcIdMap), multipliers, chosenUniques, HashMap(npcFighterMap))
+        npcTables ?: NpcDropTables(withAdditions(npcIdMap, npcAdditions), multipliers, chosenUniques, HashMap(npcFighterMap))
             .also { npcTables = it }
+
+    /**
+     * A copy of [tables] with the [additions] to each NPC behind its other tables.
+     */
+    internal fun withAdditions(tables: Map<Int, MergedDropTable>,
+                               additions: Multimap<Int, DropTable>): Map<Int, MergedDropTable> {
+        val all = HashMap(tables)
+        for ((npc, added) in additions.asMap()) {
+            all[npc] = MergedDropTable(all[npc]?.tableList.orEmpty() + added)
+        }
+        return all
+    }
 
     /**
      * Constructs a generic drop table using a DSL-style builder.
@@ -166,6 +185,17 @@ object DropTableHandler {
                    "NPC ID $npcId already registered to a table.")
         npcTables = null
         return table
+    }
+
+    /**
+     * Gives an NPC one more roll, on [table], on top of the drop table it has or gets later.
+     *
+     * @param npcId The ID of the NPC.
+     * @param table The table that every kill also rolls on.
+     */
+    fun addToNpc(npcId: Int, table: DropTable) {
+        npcAdditions.put(npcId, table)
+        npcTables = null
     }
 
     /**

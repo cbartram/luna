@@ -232,3 +232,13 @@
 21817  # Bracelet of ethereum (uncharged)
 21818  # noted
 21816  # Bracelet of ethereum
+
+# Defenders of the cyclopes in the Warriors' Guild
+8844  # Bronze defender
+8845  # Iron defender
+8846  # Steel defender
+8847  # Black defender
+8848  # Mithril defender
+8849  # Adamant defender
+8850  # Rune defender
+12954  # Dragon defender

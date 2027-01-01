@@ -39,6 +39,7 @@ import api.bot.boss.DagannothKingsTrip
 import game.bot.scripts.SalarinBotScript
 import game.bot.scripts.combat.RockCrabBotScript
 import game.bot.scripts.combat.npc.CampRules
+import game.bot.scripts.combat.npc.DefenderTrips
 import game.bot.scripts.skills.HerbGatheringScript
 import game.skill.prayer.Bone
 import game.skill.slayer.SlayerTaskType
@@ -578,11 +579,17 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             bot.scriptStack.push(it)
             return
         }
+        val duration = sessionDuration(bot)
+        val defenderTrip = if (training && BotCombatActionHandler.trainingPurposeEligible(bot, BotGearPurpose.MELEE))
+            DefenderTrips.training(bot, duration) else DefenderTrips.forProfit(bot, duration)
+        if (defenderTrip != null) {
+            bot.scriptStack.push(defenderTrip)
+            return
+        }
         if (training) trainingMinigameScript(bot)?.let {
             bot.scriptStack.push(it)
             return
         }
-        val duration = sessionDuration(bot)
         SlayerScriptFactory.combatOuting(bot, duration, training)?.let {
             bot.scriptStack.push(it)
             return
