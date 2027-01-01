@@ -1,5 +1,6 @@
 package engine.bot.coordinator
 
+import api.bot.action.trading.BotExchangeBook
 import api.attr.Attr
 import api.bot.script.AlchemyPolicy
 import api.bot.script.DynamicBotScript
@@ -32,7 +33,7 @@ internal class LootAlchemyScript(bot: Bot) : DynamicBotScript(bot) {
         /** Queues the habit behind the trip that the bot has just chosen. */
         fun followTrip(bot: Bot) {
             // A player who automates the account chooses what is alched.
-            if (!bot.isConnectedPlayer && AlchemyPolicy.canHighAlch(bot) &&
+            if (!bot.isConnectedPlayer && BotExchangeBook.open(bot) && AlchemyPolicy.canHighAlch(bot) &&
                 System.currentTimeMillis() >= bot.attributes()[rest.attr]) bot.scriptStack.push(LootAlchemyScript(bot))
         }
     }

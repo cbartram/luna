@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.action.trading.BotExchangeBook
 import api.bot.action.sourcesForStock
 import api.predef.itemDef
 import engine.bot.economy.ItemSales
@@ -42,7 +43,7 @@ object AlchemyWorth {
      * does.
      */
     fun alchRather(bot: Bot, id: Int): Boolean =
-        id in noBotBuys && AlchemyPolicy.canHighAlch(bot) &&
+        BotExchangeBook.open(bot) && id in noBotBuys && AlchemyPolicy.canHighAlch(bot) &&
             wanted(bot, id, AlchemyType.HIGH.coinPayout(itemDef(id)) -
                 bot.world.economy.peekPrice(Rune.NATURE.id)) == 0L
 
@@ -65,9 +66,10 @@ object AlchemyWorth {
 
     /**
      * If the rule applies to an item: gear and crafted goods. Supplies, stacks and rarities are worth their guide
-     * price to a bot.
+     * price to a bot. It applies to no item of a bot that may not use the exchange.
      */
     fun covers(bot: Bot, id: Int): Boolean {
+        if (!BotExchangeBook.open(bot)) return false
         val definition = itemDef(id)
         if (definition.isStackable || !definition.isTradeable || definition.value <= 0) return false
         if (EquipmentDefinition.ALL.get(id).isEmpty && !AlchemyBotScript.supportsLiquidation(id)) return false

@@ -213,6 +213,17 @@ internal class BotSavingGoalTest {
     }
 
     @Test
+    fun aBotThatMayNotUseTheExchangeHasNoGoal() {
+        // Without the mocked screens the cache holds none, so the exchange is closed to the bot.
+        server = ExchangeWorld(folder)
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        assertNull(BotSavingGoal.review(bot))
+        assertNull(BotGearProgression.goalErrand(bot))
+        assertFalse(BotSavingGoal.unaffordable(bot))
+    }
+
+    @Test
     fun noGoalPointsToASellerWithoutARoute() = withScreens {
         stock(PLATEBODY, 84_500)
         val bot = bot()

@@ -4,7 +4,6 @@ import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
 import api.bot.action.BotSupplySources
-import api.bot.isRealBot
 import api.predef.ext.totalItemAmount
 import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearProgression
@@ -62,8 +61,8 @@ object BotSavingGoal {
     private var Bot.unsold by Attr.int()
     private var Bot.stuck by Attr.int()
 
-    private fun saves(bot: Bot): Boolean =
-        bot.isRealBot() && !bot.isTemporary && !bot.isEventBot && !bot.preferences.isSkiller
+    /** Saving is part of the Grand Exchange economy, so a bot that may not use the exchange chooses without a goal. */
+    private fun saves(bot: Bot): Boolean = BotExchangeBook.open(bot) && !bot.preferences.isSkiller
 
     private fun stored(bot: Bot): Goal? {
         val fields = bot.saved.split(',')

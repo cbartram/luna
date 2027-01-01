@@ -1,5 +1,11 @@
 package engine.bot.coordinator
 
+import org.mockito.Mockito.mockStatic
+import org.mockito.Mockito.CALLS_REAL_METHODS
+import io.luna.util.parser.impl.ImportedWidgets
+import engine.exchange.ExchangeOffersInterface
+import engine.exchange.ExchangeService
+import api.bot.action.trading.BotExchangeBook
 import engine.bot.gear.BotEquipmentPreferences
 import api.bot.action.trading.BotGearDemand
 import api.bot.script.BotScript
@@ -186,11 +192,25 @@ internal class GearErrandTest {
         `when`(bot.attributes()).thenReturn(AttributeMap())
         wantsWeapon(bot, 100L)
         sells(bot, IRON_SCIMITAR)
+        // The habit only comes to a bot that may use the exchange.
+        val exchange = mock(ExchangeService::class.java)
+        `when`(exchange.isEnabled).thenReturn(true)
+        val originalExchange = world.exchange
+        `when`(world.exchange).thenReturn(exchange)
+        try {
+            mockStatic(ImportedWidgets::class.java, CALLS_REAL_METHODS).use { widgets ->
+                widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) }.thenReturn(true)
+                widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS) }.thenReturn(true)
+                assertTrue(BotExchangeBook.open(bot))
 
-        CombatCoordinator(false).accept(bot)
+                CombatCoordinator(false).accept(bot)
 
-        val scripts = bot.scriptStack.scripts
-        assertEquals(2, scripts.size, scripts.map { it.javaClass.simpleName }.toString())
-        assertTrue(scripts.last() is AfterErrandScript, "the habit waits until the fight is planned")
+                val scripts = bot.scriptStack.scripts
+                assertEquals(2, scripts.size, scripts.map { it.javaClass.simpleName }.toString())
+                assertTrue(scripts.last() is AfterErrandScript, "the habit waits until the fight is planned")
+            }
+        } finally {
+            `when`(world.exchange).thenReturn(originalExchange)
+        }
     }
 }

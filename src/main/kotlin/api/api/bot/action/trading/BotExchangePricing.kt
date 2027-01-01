@@ -208,7 +208,7 @@ object BotExchangePricing {
     fun saleFloor(bot: Bot, itemId: Int): Long {
         // A seller that cannot cast High Alchemy leaves a part of what it brings to the one that does.
         val alchemy = alchemyValue(bot, itemId)
-        val own = if (AlchemyPolicy.canHighAlch(bot)) alchemy else alchemy * 95 / 100
+        val own = if (!BotExchangeBook.open(bot) || AlchemyPolicy.canHighAlch(bot)) alchemy else alchemy * 95 / 100
         val worth = maxOf(shopPayout(bot, itemId), own,
             BotExchangeMerchant.unitCost(bot, itemId))
         if (worth <= 0) return 0L
