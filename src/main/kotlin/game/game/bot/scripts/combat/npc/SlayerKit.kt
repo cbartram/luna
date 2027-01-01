@@ -161,7 +161,11 @@ internal object SlayerKit {
         if (targets.isNotEmpty()) {
             BotTradeIntentions.recordSupplies(bot, targets.map { (id, count) -> Item(id, count) })
             bot.actionHandler.shop.obtainWantedItems(targets)
-            if (targets.any { (id, _) -> !bot.itemTracker.contains(id) }) return false
+            if (targets.any { (id, _) -> !bot.itemTracker.contains(id) }) {
+                bot.log("Could not buy all of $targets for $task, carrying " +
+                    "${bot.inventory.computeAmountForId(995)} coins with ${bot.inventory.computeRemainingSize()} slots free.")
+                return false
+            }
         }
         if (isDark(task) && BotLightSources.owned(bot, sealed = true) == null) {
             BotLightSources.want(bot)
