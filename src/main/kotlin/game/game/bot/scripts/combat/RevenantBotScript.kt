@@ -5,10 +5,13 @@ import api.bot.bank.Supply
 import api.bot.zone.SubZone
 import api.predef.*
 import com.google.common.collect.SetMultimap
+import engine.bot.gear.BotGearLocator
 import engine.bot.gear.BotGearPurpose
+import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import game.bot.scripts.NpcCombatScript
 import game.bot.scripts.NpcCombatScript.Companion.NpcCombatData
 import game.bot.scripts.combat.npc.RevenantTrips
+import game.combat.npcHooks.revenants.EthereumBracelet
 import game.combat.npcHooks.revenants.RevenantWeapons
 import game.content.revenantCaves.RevenantCaves
 import game.player.item.consume.food.Food
@@ -16,6 +19,8 @@ import game.skill.slayer.Slayer.activeSlayerTask
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.Position
+import io.luna.game.model.item.Equipment
+import io.luna.game.model.item.GroundItem
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.combat.CombatSpell
@@ -93,11 +98,28 @@ class RevenantBotScript : NpcCombatScript {
 
     override val needsMonsterTrip: Boolean get() = true
 
+    private fun ownsBracelet(): Boolean = EthereumBracelet.IDS.any { bot.itemTracker.contains(it) }
+
     /**
-     * Ether only charges weapons that bots do not use. Every revenant drops it, so shops would pay the bots more for it
-     * than all other loot is worth.
+     * A bot takes ether for its bracelet and for nothing else, because it uses none of the weapons that ether charges.
+     * Every revenant drops it, so shops would pay the bots more for it than all other loot is worth.
      */
-    override val ignoredLoot: Set<Int> = setOf(RevenantWeapons.ETHER)
+    override val ignoredLoot: Set<Int> get() = if (ownsBracelet()) emptySet() else setOf(RevenantWeapons.ETHER)
+
+    override fun isLoot(item: GroundItem): Boolean = super.isLoot(item) ||
+        item.id == RevenantWeapons.ETHER && item.npcLootRecipient === bot && ownsBracelet()
+
+    /**
+     * The gear of an ordinary fight, with the bracelet of ethereum if the bot has ether for one.
+     */
+    override suspend fun equipment(): BotGearLocator {
+        val locator = super.equipment()
+        if (!EthereumBracelet.topUp(bot, bank = true)) return locator
+        // A copy, because the bot replaces what its loadout lists after a death, and nobody sells a charged bracelet.
+        val gear = locator.equipment.copyOf()
+        gear[Equipment.HANDS] = EthereumBracelet.CHARGED
+        return BotGearLocator(bot, gear, clearUnselected = true)
+    }
 
     override fun tripFood(): Supply = Supply.Food(fill = FOOD, minimumHeal = BotFood.leastHeal(bot), required = false,
         whenNone = Supply.WhenNone.Stop, mode = Supply.Mode.CARRIED)
@@ -113,6 +135,8 @@ class RevenantBotScript : NpcCombatScript {
 
     override suspend fun find(searchBase: Position, searchRadius: Int): MutableCollection<Npc> {
         if (bot.position in RevenantCaves.AREA) {
+            // Ether goes into the bracelet at once. A charged one can't be sold, so the bot keeps it.
+            if (bot.inventory.contains(RevenantWeapons.ETHER)) EthereumBracelet.topUp(bot, bank = false)
             val worth = carriedWorth()
             if (openingWorth < 0) openingWorth = worth
             if (worth - openingWorth >= LOOT_LIMIT) {
@@ -127,6 +151,13 @@ class RevenantBotScript : NpcCombatScript {
         if (onTask && bot.activeSlayerTask == null) {
             collectCreditedLoot()
             leaveCaves()
+        }
+        if (bot.position in RevenantCaves.AREA && !EthereumBracelet.protects(bot) &&
+            RevenantTrips.needsBracelet(bot, activeZone, purpose)) {
+            bot.log("Leaving the revenants, they are too strong without a charged bracelet.")
+            leaveCaves()
+            stop()
+            return true
         }
         return super.beforeZoneWork()
     }
@@ -146,7 +177,10 @@ class RevenantBotScript : NpcCombatScript {
         logLoot()
         goingHome = true
         try {
-            handler.banking.travelToNearestBank()
+            if (handler.banking.travelToNearestBank() != null) {
+                EthereumBracelet.topUp(bot, bank = true)
+                EthereumBracelet.store(bot)
+            }
         } finally {
             goingHome = false
         }
@@ -165,6 +199,7 @@ class RevenantBotScript : NpcCombatScript {
 
     override suspend fun onBankOpen(initial: Boolean) {
         openingWorth = -1L
+        EthereumBracelet.topUp(bot, bank = true)
         super.onBankOpen(initial)
     }
 }

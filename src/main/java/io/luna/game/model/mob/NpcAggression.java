@@ -1,4 +1,5 @@
 package io.luna.game.model.mob;
+import game.combat.npcHooks.revenants.EthereumBracelet;
 import game.content.mageArena.MageArenaCombat;
 import game.item.greegree.Greegree;
 
@@ -136,6 +137,7 @@ public class NpcAggression {
                 !isTolerantOf(victim) &&
                 checkPolicy(victim, policy) &&
                 !Greegree.disguises(victim) &&
+                !EthereumBracelet.calms(attacker, victim) &&
                 victim.isAlive() &&
                 !victim.isLocked() &&
                 (!profile.requiresLineOfSight() || attacker.getWorld().getCollisionManager()

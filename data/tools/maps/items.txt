@@ -227,3 +227,8 @@
 # Barbarian training, from the Ancient Cavern
 11337  # Mangled bones
 11338  # Chewed bones
+
+# The bracelet against revenants, which their ether charges
+21817  # Bracelet of ethereum (uncharged)
+21818  # noted
+21816  # Bracelet of ethereum

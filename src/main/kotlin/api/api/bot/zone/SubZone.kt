@@ -1251,6 +1251,9 @@ enum class SubZone(
     REVENANT_GOBLINS(
         inside = Position(3221, 10065), area = SimpleBoxArea.of(3193, 10062, 3232, 10081),
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    REVENANT_HOBGOBLINS(
+        inside = Position(3240, 10096), area = SimpleBoxArea.of(3230, 10088, 3256, 10112),
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
     REVENANT_PYREFIENDS(
         inside = Position(3184, 10151), area = SimpleBoxArea.of(3161, 10143, 3192, 10166),
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),

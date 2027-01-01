@@ -79,5 +79,14 @@
       { "name": "fire runes", "items": [554], "capacity": 12500, "per_use": 5 },
       { "name": "coins", "items": [995], "capacity": 25000, "per_use": 10 }
     ]
+  },
+  {
+    "empty_id": 8136, // Bracelet of ethereum (uncharged), worn on the hands
+    "charged_id": 8138,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "revenant ether", "items": [8127], "capacity": 16000 }
+    ]
   }
 ]
