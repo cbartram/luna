@@ -1,8 +1,10 @@
 package api.bot.script
 
-import api.bot.action.BotBankSpace
+import api.bot.action.BotCombatActionHandler
+import api.bot.action.trading.BotExchangeKeep
 import api.predef.itemDef
 import api.predef.SKILL_FLETCHING
+import api.predef.SKILL_MAGIC
 import api.predef.ext.totalItemAmount
 import game.bot.scripts.trading.TradeBotScript
 import game.skill.fletching.stringBow.Bow
@@ -40,7 +42,7 @@ object AlchemyPolicy {
      * become targets nor stand in for a reserved ordinary copy. Notes share their base item's reservation.
      * A pending production input stays wholly protected because its public reservation exposes ids, not amounts.
      */
-    fun surplus(bot: Bot, id: Int, retained: Map<Int, Int> = BotBankSpace.retainedStock(bot)): Long {
+    fun surplus(bot: Bot, id: Int, retained: Map<Int, Int> = AlchemyKeep.retained(bot)): Long {
         val base = baseId(id)
         if (bot.scriptStack.scripts.any { script ->
                 !script.isFinished() && !script.isTerminated() && when (script) {
@@ -93,7 +95,8 @@ object AlchemyPolicy {
         val payout = type.coinPayout(if (id == definition.id()) definition else itemDef(id)).toLong()
         if (payout <= 0L) return false
         val available = if (retained == null) surplus(bot, id) else surplus(bot, id, retained)
-        if (available < 1L) return false
+        val quoted = quoted(id, minimumPrices, acquiredPrices)
+        if (available < 1L || !quoted && available <= wantedElsewhere(bot, id, type, fireStaffId)) return false
         if (type == AlchemyType.HIGH) {
             val spellCost = runeCosts(bot, type, fireStaffId).fold(0L) { total, rune ->
                 val unit = price(rune.id, minimumPrices, acquiredPrices)
@@ -107,13 +110,41 @@ object AlchemyPolicy {
     }
 
     /**
+     * If a bot can cast High Alchemy: its level, and that its build lets it gain Magic experience. Runes are bought
+     * when they are needed.
+     */
+    fun canHighAlch(bot: Bot): Boolean =
+        bot.skill(SKILL_MAGIC).staticLevel >= AlchemyType.HIGH.level &&
+            BotCombatActionHandler.mayGainExperience(bot, SKILL_MAGIC)
+
+    /**
+     * The surplus of an owned item that alchemy may take: what open offers buy for more than the spell brings stays.
+     */
+    fun spare(bot: Bot, id: Int, type: AlchemyType, fireStaffId: Int? = null,
+              retained: Map<Int, Int> = AlchemyKeep.retained(bot)): Long =
+        (surplus(bot, id, retained) - wantedElsewhere(bot, id, type, fireStaffId)).coerceAtLeast(0L)
+
+    private fun wantedElsewhere(bot: Bot, id: Int, type: AlchemyType, fireStaffId: Int?): Long {
+        val base = baseId(id)
+        if (!AlchemyWorth.covers(bot, base)) return 0L
+        val net = runeCosts(bot, type, fireStaffId).fold(type.coinPayout(itemDef(base)).toLong()) { left, rune ->
+            left - ProductionEconomics.saturatingMultiply(price(rune.id, emptyMap(), emptyMap()), rune.amount.toLong())
+        }
+        return AlchemyWorth.wanted(bot, base, net.coerceAtLeast(0L))
+    }
+
+    private fun quoted(id: Int, minimumPrices: Map<Int, Long>, acquiredPrices: Map<Int, Long>): Boolean =
+        baseId(id).let { it in minimumPrices || it in acquiredPrices }
+
+    /**
      * Most bots need more coins than the spell costs. Dumb bots accept recovery of at least half the rune cost.
      */
     internal fun coversHighAlchemyCost(bot: Bot, payout: Long, spellCost: Long): Boolean =
         if (bot.personality.isDumb) payout >= spellCost / 2 + spellCost % 2 else payout > spellCost
 
     /**
-     * Prices the native alchemy proceeds after the target's guide opportunity cost and all consumed rune stacks.
+     * Prices the native alchemy proceeds after what the target would otherwise bring and all consumed rune stacks.
+     * Owned gear and crafted goods are worth what [AlchemyWorth] says somebody pays, other targets their guide.
      * Fractional observed guides round upward. Quoted purchase prices may raise either cost, but never discount
      * an owned item's current guide value. Invalid observed prices fall back to the configured or native value.
      * An explicit staff is a preparation estimate only; the default uses actual equipment for cast revalidation.
@@ -121,7 +152,10 @@ object AlchemyPolicy {
     fun margin(bot: Bot, id: Int, type: AlchemyType, fireStaffId: Int? = null,
                minimumPrices: Map<Int, Long> = emptyMap(), acquiredPrices: Map<Int, Long> = emptyMap()): Long {
         val base = baseId(id)
-        val target = price(base, minimumPrices, acquiredPrices)
+        // What the bot holds back, such as gear that it has just bought, keeps its guide price.
+        val target = if (quoted(base, minimumPrices, acquiredPrices) || !AlchemyWorth.covers(bot, base) ||
+            base in BotExchangeKeep.reserve(bot))
+            price(base, minimumPrices, acquiredPrices) else AlchemyWorth.otherwise(bot, base)
         var remaining = type.coinPayout(itemDef(base)).toLong() - target
         for (rune in runeCosts(bot, type, fireStaffId)) {
             val unit = price(rune.id, minimumPrices, acquiredPrices)

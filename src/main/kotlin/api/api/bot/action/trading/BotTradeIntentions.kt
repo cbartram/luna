@@ -343,7 +343,10 @@ object BotTradeIntentions {
 
     fun generatedEquipmentTargets(bot: Bot): Set<Int> {
         BotEquipmentPreferences.progressionCandidates(bot)
-        return BotGearDemand.targets(bot)
+        // The goal piece that the bot can pay for, or else its stopgap.
+        val goal = BotSavingGoal.current(bot)?.takeIf { it.price <= BotSavingGoal.funds(bot) }
+            ?: BotSavingGoal.stopgap(bot)
+        return if (goal == null) BotGearDemand.targets(bot) else setOf(goal.itemId) + BotGearDemand.targets(bot)
     }
 
     /**
@@ -380,7 +383,12 @@ object BotTradeIntentions {
             result[id] = definition(id, minOf(wanted.min, bot.totalItemAmount(id) + quote.item.amount),
                 bot.totalItemAmount(id) + quote.item.amount, wanted.priority)
         }
-        for (wanted in BotSeasonalItems.purchases(bot)) result.putIfAbsent(wanted.id, wanted)
+        val goal = BotSavingGoal.current(bot)
+        // Luxuries wait for a saving goal.
+        if (goal == null) for (wanted in BotSeasonalItems.purchases(bot)) result.putIfAbsent(wanted.id, wanted)
+        else if (goal.price <= BotSavingGoal.funds(bot)) {
+            result[goal.itemId] = definition(goal.itemId, -1, 1, WantedItemPriority.HIGH)
+        }
         val completion = BotEquipmentPreferences.completionCandidates(bot)
         val progression = BotEquipmentPreferences.progressionCandidates(bot)
         val progressionSlots = progression.mapTo(hashSetOf()) { equipDef(it).index }
@@ -389,6 +397,7 @@ object BotTradeIntentions {
         for (id in gear) {
             if (bot.totalItemAmount(id) > 0 || !bot.canUseWantedItem(id)) continue
             if (BotTradeBuyingPolicy.satisfiedEquipment(bot, id)) continue
+            if (goal != null && BotSavingGoal.delays(bot, id, bot.world.economy.getPrice(id))) continue
             val cosmetic = BotEquipmentPreferences.isCosmetic(id)
             val urgentUpgrade = id in progression &&
                 (bot.preferences.getWantedItem(id)?.priority == WantedItemPriority.URGENT ||

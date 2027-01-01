@@ -2,6 +2,7 @@ package engine.bot.coordinator
 
 import api.bot.action.trading.BotExchangeOrders
 import api.bot.action.trading.BotGearDemand
+import api.bot.action.trading.BotSavingGoal
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotStoreSales
 import api.bot.action.trading.NativeOutputDemand
@@ -41,7 +42,7 @@ internal object GoldAcquisitionCoordinator {
     fun jobs(bot: Bot, allowRunecrafting: Boolean): List<() -> BotScript?> {
         val duration = 48.minutes
         fun job(select: () -> BotScript?): () -> BotScript? = {
-            if (needsCoins(bot)) select() else null
+            if (needsCoins(bot) || BotSavingGoal.unaffordable(bot)) select() else null
         }
         val pickpocket = job { ThievingScriptFactory.goldScript(bot, duration) }
         val favorPickpocket = bot.skill(SKILL_THIEVING).staticLevel >= 55 && rand(0.7)
