@@ -194,13 +194,16 @@ object BotTradeBuyingPolicy {
     }
 
     /**
-     * Blocks duplicate optional equipment at the transaction boundary, including alternate forms.
+     * Blocks duplicate optional equipment at the transaction boundary, including alternate forms. An item that can't be
+     * traded can't be recorded as a supply demand and is never planned as an upgrade, so whoever asks for one needs
+     * that very item, such as a weapon that alone hurts a Slayer monster. It is only refused when owned.
      */
     fun allowsEquipmentPurchase(bot: Bot, id: Int, quantity: Int): Boolean {
         val base = ItemDefinition.ALL.get(id).map { it.unnotedId.orElse(id) }.orElse(id)
         if (!groupedEquipment(bot, base) || definitionIsStackable(base) ||
             BotTradeIntentions.hasLiteralSupplyDemand(bot, base)) return true
-        return quantity == 1 && !satisfiedEquipment(bot, base)
+        val tradeable = ItemDefinition.ALL.get(base).map { it.isTradeable }.orElse(true)
+        return quantity == 1 && if (tradeable) !satisfiedEquipment(bot, base) else bot.totalItemAmount(base) == 0
     }
 
     private fun definitionIsStackable(id: Int): Boolean =

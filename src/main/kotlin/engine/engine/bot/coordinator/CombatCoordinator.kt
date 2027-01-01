@@ -90,7 +90,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         private const val LEAST_WEIGHT = 0.01
         private const val UNKNOWN_WEIGHT = 0.2
         private const val HOPELESS_WEIGHT = 1e-9
-        private const val MOST_DEATHS_AN_HOUR = 0.5
+        internal const val MOST_DEATHS_AN_HOUR = 0.5
 
         /**
          * Shared Hill Giant destinations for training, Slayer, and drop gathering.
@@ -576,6 +576,10 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         }
         val duration = sessionDuration(bot)
         SlayerScriptFactory.combatOuting(bot, duration, training)?.let {
+            bot.scriptStack.push(it)
+            return
+        }
+        SlayerScriptFactory.huntOuting(bot, duration, training)?.let {
             bot.scriptStack.push(it)
             return
         }

@@ -98,13 +98,15 @@ class SlayerBotScript private constructor(
     }
 
     /**
-     * Pays points to drop a task the bot cannot do, which keeps the streak that Turael's replacement would end.
-     * A task the bot has no access to is left to Turael, who replaces it without ending the streak. So is a task
+     * Pays points to drop a task the bot cannot do, which keeps the streak that Turael's replacement would end, and
+     * one that is worth dropping ([SlayerScriptFactory.worthSkipping]). A task the bot has no access to is left to Turael, who replaces it without ending the streak. So is a task
      * whose outings keep failing, because a master could hand it straight back and Turael never does.
      */
     private fun skipWithPoints() {
         val task = bot.activeSlayerTask ?: return
-        if (SlayerScriptFactory.assignmentBlocked(bot, task.task, task.assignee.wilderness) && task.task.hasAccess(bot) &&
+        if (task.task.hasAccess(bot) &&
+            (SlayerScriptFactory.assignmentBlocked(bot, task.task, task.assignee.wilderness) ||
+                SlayerScriptFactory.worthSkipping(bot, task)) &&
             SlayerScriptFactory.hasLoadout(bot, readyOnly) && SlayerRewards.cancel(bot, task)) {
             bot.log("Paid Slayer points to skip ${task.task}.")
         }

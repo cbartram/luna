@@ -8,6 +8,9 @@ package game.skill.slayer
 class ActiveSlayerTask(val task: SlayerTaskType, val assignee: SlayerMaster, var remaining: Int,
                        var lastProgressAt: Long = System.currentTimeMillis(), var failedAttempts: Int = 0) {
 
+    /** Whether a bot has already decided if this task is worth keeping. It is not saved. */
+    var weighed: Boolean = false
+
     /**
      * Records a failed outing without changing the assignment's remaining kills.
      */
