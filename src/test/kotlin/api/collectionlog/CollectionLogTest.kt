@@ -52,6 +52,8 @@ class CollectionLogTest {
         private val WIKI = mapOf(
             CountedBoss.CHAOS_ELEMENTAL to listOf("Pet chaos elemental", "Dragon pickaxe", "Dragon 2h sword",
                                                   "Odium shard 1", "Malediction shard 1"),
+            CountedBoss.CHAOS_FANATIC to listOf("Pet chaos elemental", "Odium shard 1", "Malediction shard 1"),
+            CountedBoss.CRAZY_ARCHAEOLOGIST to listOf("Odium shard 2", "Malediction shard 2", "Fedora"),
             CountedBoss.DAGANNOTH_PRIME to DAGANNOTH_KINGS,
             CountedBoss.DAGANNOTH_REX to DAGANNOTH_KINGS,
             CountedBoss.DAGANNOTH_SUPREME to DAGANNOTH_KINGS,

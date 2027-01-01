@@ -45,12 +45,20 @@ internal object BossReadiness {
      */
     fun fightCompanions(bot: Bot, target: BossTarget): Int =
         if (target == BossTarget.SCURRIUS) 0
-        else minOf(requiredCompanions(bot.personality.confidence), target.companions - 1)
+        else minOf(requiredCompanions(bot.personality.confidence), target.companions - 1).coerceAtLeast(0)
+
+    private val ALL_STYLES = setOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
 
     /**
-     * The bosses that bots only fight with melee.
+     * The styles that bots fight a boss with. The Crazy archaeologist is guarded against arrows, and the Chaos Fanatic
+     * against everything else.
      */
-    val MELEE_ONLY = setOf(BossTarget.KBD, BossTarget.KALPHITE_QUEEN)
+    fun styles(target: BossTarget): Set<BotGearPurpose> = when (target) {
+        BossTarget.KBD, BossTarget.KALPHITE_QUEEN -> setOf(BotGearPurpose.MELEE)
+        BossTarget.CRAZY_ARCHAEOLOGIST -> setOf(BotGearPurpose.MELEE, BotGearPurpose.MAGIC)
+        BossTarget.CHAOS_FANATIC -> setOf(BotGearPurpose.RANGED)
+        BossTarget.MOLE, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> ALL_STYLES
+    }
 
     /**
      * The least Hitpoints level for a boss.
@@ -61,6 +69,8 @@ internal object BossReadiness {
         BossTarget.CHAOS_ELEMENTAL -> 80
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.combatFloor(group)
         BossTarget.SCURRIUS -> if (group) 50 else 65
+        BossTarget.CRAZY_ARCHAEOLOGIST -> 65
+        BossTarget.CHAOS_FANATIC -> 60
     }
 
     /**
@@ -74,6 +84,9 @@ internal object BossReadiness {
             BossTarget.CHAOS_ELEMENTAL -> 80
             BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.combatFloor(group)
             BossTarget.SCURRIUS -> if (group) 50 else 65
+            // Melee takes him twice as long as magic, for three times the food.
+            BossTarget.CRAZY_ARCHAEOLOGIST -> if (purpose == BotGearPurpose.MELEE) 80 else 65
+            BossTarget.CHAOS_FANATIC -> 60
         }
         return if (purpose == BotGearPurpose.MAGIC) minOf(floor + 10, 99) else floor
     }
@@ -86,6 +99,8 @@ internal object BossReadiness {
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL -> 70
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.combatFloor(group)
         BossTarget.SCURRIUS -> if (group) 45 else 55
+        BossTarget.CRAZY_ARCHAEOLOGIST -> 60
+        BossTarget.CHAOS_FANATIC -> 50
     }
 
     /**
@@ -95,6 +110,7 @@ internal object BossReadiness {
         BossTarget.MOLE -> if (group) CombatPrayer.PROTECT_FROM_MELEE.level else 60
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> CombatPrayer.PROTECT_FROM_MELEE.level
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.prayerFloor(group)
+        BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> CombatPrayer.PROTECT_FROM_MELEE.level
     }
 
     /**
@@ -105,7 +121,7 @@ internal object BossReadiness {
     fun weaponFloor(target: BossTarget, group: Boolean): Int = when (target) {
         BossTarget.MOLE -> if (group) 2_900 else 5_000
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.KALPHITE_QUEEN -> 3_500
-        BossTarget.SCURRIUS -> 2_900
+        BossTarget.SCURRIUS, BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> 2_900
     }
 
     /**
@@ -166,10 +182,7 @@ internal object BossReadiness {
      */
     fun levelsReady(bot: Bot, target: BossTarget, group: Boolean,
                     purpose: BotGearPurpose = BotGearPurpose.MELEE): Boolean {
-        if (bot.preferences.isSkiller || purpose !in setOf(BotGearPurpose.MELEE,
-                BotGearPurpose.RANGED, BotGearPurpose.MAGIC)) return false
-        if (target in MELEE_ONLY && purpose != BotGearPurpose.MELEE)
-            return false
+        if (bot.preferences.isSkiller || purpose !in styles(target)) return false
         val floor = (if (group) target.groupReadiness else target.soloReadiness) ?: return false
         val offence = when (purpose) {
             BotGearPurpose.MELEE -> minOf(bot.attack.staticLevel, bot.strength.staticLevel)
@@ -232,6 +245,8 @@ internal object BossReadiness {
             BossTarget.CHAOS_ELEMENTAL -> ChaosElementalTrip.ready(bot, group)
             // Levels, gear and food are all that he takes.
             BossTarget.SCURRIUS -> true
+            BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC ->
+                loadout(bot, target, group, purpose)?.let { WildernessBossTrip.ready(bot, it) } == true
             BossTarget.KALPHITE_QUEEN -> false
         }
     }

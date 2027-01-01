@@ -77,5 +77,20 @@
     "items": [
       7959 // Scurrius' spine
     ]
+  },
+  {
+    "old_school_ids": [6618], // Crazy archaeologist
+    "items": [
+      8055, // Fedora
+      8149, // Odium shard 2
+      8153 // Malediction shard 2
+    ]
+  },
+  {
+    "old_school_ids": [6619], // Chaos Fanatic
+    "items": [
+      8147, // Odium shard 1
+      8151 // Malediction shard 1
+    ]
   }
 ]

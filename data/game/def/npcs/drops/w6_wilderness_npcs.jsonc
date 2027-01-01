@@ -66,7 +66,9 @@
       {"id": 8057, "quantity": "75", "noted": false, "rarity": 0.0078125, "table": 1}, // Dragon arrow
       {"id": 8055, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 4}, // Fedora
       {"id": 1623, "quantity": "4", "noted": true, "rarity": 0.0390625, "table": 2}, // Uncut sapphire
-      {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 3} // Hard clue scroll
+      {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 3}, // Hard clue scroll
+      {"id": 8149, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 5}, // Odium shard 2
+      {"id": 8153, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 5} // Malediction shard 2
     ]
   }
 ]

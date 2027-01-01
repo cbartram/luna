@@ -142,6 +142,7 @@ import io.luna.util.GsonUtils
 import kotlinx.coroutines.isActive
 import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Duration.Companion.minutes
 
@@ -269,7 +270,20 @@ open class NpcCombatScript(bot: Bot,
         return BossEncounterLearning.canFinish(bot, boss, current)
     }
 
-    override val allowsCombatResponse: Boolean get() = !magicOnly
+    override val allowsCombatResponse: Boolean get() = !magicOnly && !isHoldingBoss()
+
+    override fun allowsLoot(item: GroundItem): Boolean = !isHoldingBoss()
+
+    /**
+     * Whether the bot is in the middle of a fight with a boss that it answers by itself ([BossFight.answersBoss]), and
+     * no player attacks it.
+     */
+    private fun isHoldingBoss(): Boolean {
+        val rules = bossFight?.takeIf { it.answersBoss && !forceBanking } ?: return false
+        val foe = bot.combat.target as? Npc ?: bot.combat.lastCombatWith as? Npc ?: return false
+        return foe.isAlive && bot.combat.inCombat() && rules.canAttack(foe, activeZone) == true &&
+            WildernessDefence.attackingPlayer(bot) == null
+    }
 
     /**
      * Finite owned-supply outings cannot request shopping, optional cannon stock or unrelated potion refills.
@@ -461,7 +475,7 @@ open class NpcCombatScript(bot: Bot,
      * Eats and prays the way a player watching their hitpoints and prayer would; the Kalphite Queen trip keeps its own
      * supply and prayer rules.
      */
-    protected val tactics = PvmTactics(bot)
+    protected val tactics = PvmTactics(bot, saves = { bossFight?.answersBoss != true })
 
     /**
      * Fires special attacks at the Kalphite Queen, whose fight looks after itself instead of [tactics].
@@ -1428,8 +1442,10 @@ open class NpcCombatScript(bot: Bot,
             }
             if (queenFight != null) {
                 bot.naturalDelay()
-            } else if (!tactics.watch()) {
-                retreatToBank("unsafe to keep fighting")
+            } else {
+                val fed = if (bossFight?.answersBoss == true) tactics.watch(600.milliseconds, 600.milliseconds)
+                    else tactics.watch()
+                if (!fed) retreatToBank("unsafe to keep fighting")
             }
         } else if (focus?.isAlive != true) {
             lootItems()
@@ -1589,6 +1605,10 @@ open class NpcCombatScript(bot: Bot,
         if (option == 3 && queenFight == null && zone != null &&
             purpose in setOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC) && zone != SubZone.KRAKEN_COVE) {
             safespotCombat.engage(target, zone, allowed)?.let { return it }
+        }
+        if (option == 3 && bossFight?.answersBoss == true && canAttack(target)) {
+            // The boss hits often enough that the bot has to eat and step aside before its next attack goes out.
+            return handler.interactions.interactUntil(option, target, allowed = allowed) { bot.combat.target === target }
         }
         if (slayerTask == null && !socialCamp) return super.interactWithTarget(option, target)
         if (slayerCamp?.projectileOnly == true) {
@@ -1917,13 +1937,25 @@ open class NpcCombatScript(bot: Bot,
         }
         if (forceBanking || !bot.isAlive || !isRunning()) safespotCombat.release()
         collectCreditedLoot()
+        if (boss != null && !forceBanking && !creditedLootPending && bossFight?.makesWay() == true) {
+            bot.log("Somebody else wants to fight ${boss.displayName}. Going home.")
+            bot.combat.target = null
+            bot.combat.autoRetaliateTarget = null
+            handler.webWalkTo(BossRecruitment.meetingBank(bot, boss), bank = BankAccess.NONE, fallback = false)
+            stop()
+            return true
+        }
         if (boss == null) recoverFiredAmmo()
         if (!assignment.isActive()) {
             bot.combat.target = null
             stop()
             return true
         }
-        if (!forceBanking && !redressForBoss()) return true
+        if (!forceBanking && !redressForBoss()) {
+            attend()
+            if (!forceBanking) bossFight?.react { isActionSafe() && !forceBanking }
+            return true
+        }
         if (queenFight == null) {
             campBehavior.tick(activeZone)
             if (campBehavior.holdingConversation && duration < 60.seconds) duration = 60.seconds
@@ -2078,8 +2110,17 @@ open class NpcCombatScript(bot: Bot,
         if (magicOnly && !ready) bot.combat.target = null
         // A missing weapon, ammunition or spell cost sends us to a non-combat bank operation.
         // Let the existing combat reflex take over if we are attacked during that preparation.
-        bot.reflex.isDisableCombatReflex = ready
+        bot.reflex.isDisableCombatReflex = ready || isDisarmed()
         return ready
+    }
+
+    /**
+     * Whether a boss took the weapon out of the bot's hands. It puts it back on where it stands, so that the combat
+     * reflex has nothing to do, which would fight on without it.
+     */
+    private fun isDisarmed(): Boolean {
+        val weapon = loadout?.gear?.get(Equipment.WEAPON) ?: return false
+        return bossFight?.disarms == true && !forceBanking && bot.equipment.weapon?.id != weapon && weapon in bot.inventory
     }
 
     override fun permitsMagicAttack(attack: CombatAttack<*>): Boolean {

@@ -2,6 +2,8 @@ package api.bot.boss
 
 import api.bot.isRealBot
 import api.bot.social.BotSocialInteractions
+import api.bot.script.findsDangerous
+import api.bot.script.recentEscape
 import api.bot.zone.SubZone
 import engine.bot.gear.BotGearPurpose
 import engine.bot.speech.BotChatHandler
@@ -31,6 +33,7 @@ object BossRecruitment : BotChatHandler {
         BossTarget.CHAOS_ELEMENTAL -> SubZone.EDGEVILLE_MAIN
         BossTarget.KALPHITE_QUEEN -> SubZone.AL_KHARID_BANK
         BossTarget.SCURRIUS -> SubZone.VARROCK_EAST_BANK
+        BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> SubZone.EDGEVILLE_MAIN
     }
 
     /**
@@ -46,6 +49,7 @@ object BossRecruitment : BotChatHandler {
     internal fun hostScript(bot: Bot, target: BossTarget, duration: Duration,
                             forceGroup: Boolean = false): NpcCombatScript? {
         if (!bot.isRealBot() || BossOutings.member(bot) != null || BotSocialInteractions.engaged(bot)) return null
+        if (target.groupReadiness == null) return if (forceGroup) null else soloScript(bot, target, duration)
         val styles = disciplines.shuffled()
         val ready = styles.firstOrNull { BossReadiness.ready(bot, target, true, it) }
         if (ready != null) return script(bot, target, ready, duration, group = true)
@@ -55,6 +59,24 @@ object BossRecruitment : BotChatHandler {
         } ?: disciplines.firstOrNull { BossReadiness.levelsReady(bot, target, true, it) } ?: return null
         val group = forceGroup || BossReadiness.loadout(bot, target, false, purpose) == null
         return script(bot, target, purpose, duration, group)
+    }
+
+    /**
+     * Builds an outing to a boss that bots only fight alone, either fully supplied or able to buy the food it lacks.
+     */
+    private fun soloScript(bot: Bot, target: BossTarget, duration: Duration): NpcCombatScript? {
+        val styles = disciplines.shuffled().filter { BossReadiness.levelsReady(bot, target, false, it) }
+        if (styles.isEmpty() || bot.recentEscape?.avoids(target.zone) == true || bot.findsDangerous(target.zone) ||
+            target.zone.entryBlocker(bot) != null || !WildernessBossTrip.isFree(bot, target)) return null
+        // Only food can be missing. A bot without the gear, or with gear it can't afford to lose, does not go shopping.
+        val purpose = styles.firstOrNull { BossReadiness.ready(bot, target, false, it) } ?: styles.firstOrNull {
+            BossReadiness.loadout(bot, target, false, it)?.let { outfit -> WildernessBossTrip.canRisk(bot, outfit) } == true
+        }?.takeIf { BossTripSupplies.mayStart(bot, target) } ?: return null
+        if (!WildernessBossTrip.hasPotions(bot)) {
+            WildernessBossTrip.wantPotions(bot)
+            return null
+        }
+        return script(bot, target, purpose, duration, group = false)
     }
 
     internal fun script(bot: Bot, target: BossTarget, purpose: BotGearPurpose, duration: Duration,

@@ -90,13 +90,29 @@ class BossReadinessTest {
     }
 
     @Test
-    fun onlyTheMoleAndScurriusAreFoughtAlone() {
-        val alone = setOf(BossTarget.MOLE, BossTarget.SCURRIUS)
+    fun someBossesAreFoughtAloneAndThoseOfTheOpenWildernessOnlySo() {
+        val alone = setOf(BossTarget.MOLE, BossTarget.SCURRIUS) + WildernessBossTrip.TARGETS
         val strongest = bot(99, prayer = 99, combat = 126)
         for (target in BossTarget.entries) {
-            assertEquals(target in alone, BossReadiness.levelsReady(strongest, target, false)) { "$target" }
-            assertTrue(BossReadiness.levelsReady(strongest, target, true)) { "$target" }
+            fun ready(group: Boolean) = BossReadiness.styles(target).any {
+                BossReadiness.levelsReady(strongest, target, group, it)
+            }
+            assertEquals(target in alone, ready(group = false)) { "$target" }
+            assertEquals(target !in WildernessBossTrip.TARGETS, ready(group = true)) { "$target" }
         }
+    }
+
+    @Test
+    fun aWildernessBossIsFoughtInTheStyleThatHurtsHim() {
+        fun styles(target: BossTarget) = listOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
+            .filter { BossReadiness.levelsReady(bot(80), target, false, it) }
+        assertEquals(listOf(BotGearPurpose.RANGED), styles(BossTarget.CHAOS_FANATIC))
+        assertEquals(listOf(BotGearPurpose.MELEE, BotGearPurpose.MAGIC), styles(BossTarget.CRAZY_ARCHAEOLOGIST))
+        assertTrue(BossReadiness.levelsReady(bot(60, defence = 50), BossTarget.CHAOS_FANATIC, false, BotGearPurpose.RANGED))
+        assertFalse(BossReadiness.levelsReady(bot(59), BossTarget.CHAOS_FANATIC, false, BotGearPurpose.RANGED))
+        assertTrue(BossReadiness.levelsReady(bot(75), BossTarget.CRAZY_ARCHAEOLOGIST, false, BotGearPurpose.MAGIC))
+        assertFalse(BossReadiness.levelsReady(bot(79), BossTarget.CRAZY_ARCHAEOLOGIST, false, BotGearPurpose.MELEE))
+        assertFalse(BossReadiness.levelsReady(bot(80, prayer = 42), BossTarget.CHAOS_FANATIC, false, BotGearPurpose.RANGED))
     }
 
     @Test

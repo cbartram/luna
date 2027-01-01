@@ -166,7 +166,7 @@ class BossOutingsTest {
 
     @Test
     fun thePartySizeBelongsToTheBossAndNotToTheConfidenceOfItsMembers() {
-        for (target in BossTarget.entries) {
+        for (target in BossTarget.entries.filter { it.groupReadiness != null }) {
             val session = BossOutings.joinOrCreate(bot("host $target", confidence = 0.9), target, bank)!!.session
             assertEquals(target.companions + 1, session.size)
             assertEquals(target.companions, session.openSlots)
@@ -191,7 +191,7 @@ class BossOutingsTest {
 
     @Test
     fun aFightOutlastsTheLossOfOneMember() {
-        for (target in BossTarget.entries) for (confidence in listOf(0.0, 0.5, 1.0)) {
+        for (target in BossTarget.entries.filter { it.groupReadiness != null }) for (confidence in listOf(0.0, 0.5, 1.0)) {
             val wanted = BossReadiness.fightCompanions(bot("member", confidence), target)
             // The last one holds out against Scurrius until the others are back.
             val least = if (target == BossTarget.SCURRIUS) 0 else 1

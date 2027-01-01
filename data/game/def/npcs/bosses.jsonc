@@ -19,6 +19,7 @@
   3836, // Kalphite Queen.
   { "old_school_id": 7221 }, // Scurrius.
   { "old_school_id": 6618 }, // Crazy archaeologist.
+  { "old_school_id": 6619 }, // Chaos Fanatic.
 
   // Notable quest / encounter bosses and attackable combat variants.
   221,  // Black Knight Titan.

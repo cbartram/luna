@@ -23671,5 +23671,25 @@
     "id": 8146, // Dragon defender
     "weight": 0.453,
     "tradeable": false
+  },
+  {
+    "id": 8147, // Odium shard 1
+    "weight": 0.907,
+    "tradeable": true
+  },
+  {
+    "id": 8149, // Odium shard 2
+    "weight": 0.907,
+    "tradeable": true
+  },
+  {
+    "id": 8151, // Malediction shard 1
+    "weight": 0.907,
+    "tradeable": true
+  },
+  {
+    "id": 8153, // Malediction shard 2
+    "weight": 0.907,
+    "tradeable": true
   }
 ]

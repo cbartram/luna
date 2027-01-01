@@ -5,6 +5,8 @@ import api.attr.getValue
 import api.bot.bank.BankFood
 import api.bot.isRealBot
 import api.predef.hitpoints
+import game.combat.npcHooks.chaosFanatic.ChaosFanaticAttack
+import game.combat.npcHooks.crazyArchaeologist.CrazyArchaeologistAttack
 import game.combat.npcHooks.scurrius.Scurrius
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Npc
@@ -57,6 +59,8 @@ object BossEncounterLearning {
         3200 -> BossTarget.CHAOS_ELEMENTAL
         1158, 1160, 3835, 3836 -> BossTarget.KALPHITE_QUEEN
         Scurrius.ID -> BossTarget.SCURRIUS
+        CrazyArchaeologistAttack.CRAZY_ARCHAEOLOGIST -> BossTarget.CRAZY_ARCHAEOLOGIST
+        ChaosFanaticAttack.CHAOS_FANATIC -> BossTarget.CHAOS_FANATIC
         else -> null
     }
 
@@ -133,6 +137,8 @@ object BossEncounterLearning {
             BossTarget.CHAOS_ELEMENTAL -> 28
             BossTarget.KALPHITE_QUEEN -> 31
             BossTarget.SCURRIUS -> Scurrius.BRICK_DAMAGE.last
+            BossTarget.CRAZY_ARCHAEOLOGIST -> CrazyArchaeologistAttack.RAIN_MAX_HIT
+            BossTarget.CHAOS_FANATIC -> ChaosFanaticAttack.EXPLOSION_MAX_HIT
         })
         val poison = bot.status.isPoisoned() && !bot.status.isAntiPoison()
         val reserve = maxOf(maximum + if (poison) 10 else 4, bot.hitpoints.staticLevel / 5)

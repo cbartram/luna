@@ -36,19 +36,9 @@ internal class ScurriusBotFight(private val bot: Bot, private val group: Boolean
         const val RAT_REACH = 2
 
         /**
-         * How far a bot steps to get out of a shadow, in tiles.
-         */
-        private const val STEP = 2
-
-        /**
          * How far away a bot sees a pile of food, in tiles, which is anywhere in the lair.
          */
         private const val PILE_DISTANCE = 20
-
-        /**
-         * How often the most and the least dexterous bots do not see a shadow in time.
-         */
-        private val OVERLOOKS = 0.05..0.25
 
         /**
          * Returns the tile next to [from] that is out of the [shadows]. Among those it is one that the bot can go on
@@ -58,15 +48,14 @@ internal class ScurriusBotFight(private val bot: Bot, private val group: Boolean
             fun away(tile: Position) = boss?.computeFootprintDistance(tile, 3, 1) ?: 0
             fun atCorner(tile: Position) = boss != null && tile.x !in boss.x..boss.x + 2 && tile.y !in boss.y..boss.y + 2
             return Scurrius.FLOOR.filter {
-                it !in shadows && it.computeLongestDistance(from) in 1..STEP && (boss == null || away(it) > 0)
+                it !in shadows && it.computeLongestDistance(from) in 1..BossDodge.STEP && (boss == null || away(it) > 0)
             }.minWithOrNull(compareBy({ it.computeLongestDistance(from) }, { atCorner(it) }, { away(it) }))
         }
     }
 
-    /**
-     * Where the bot stands under a shadow that it has not seen.
-     */
-    private var overlooked: Position? = null
+    private val shadows = BossDodge(bot, { Scurrius.shadows() }, { tiles, boss ->
+        refuge(bot.position, tiles, boss?.position)
+    })
 
     override fun canHelp(loadout: CombatLoadout): Boolean = canContinue()
 
@@ -76,29 +65,7 @@ internal class ScurriusBotFight(private val bot: Bot, private val group: Boolean
 
     override suspend fun react(allowed: () -> Boolean): Boolean {
         if (!ScurriusLair.AREA.contains(bot.position)) return false
-        return dodge(allowed) || eatFromPile(allowed) || killRat(allowed)
-    }
-
-    private fun endangered(): Boolean = bot.position in Scurrius.shadows() && bot.position != overlooked
-
-    private suspend fun dodge(allowed: () -> Boolean): Boolean {
-        val shadows = Scurrius.shadows()
-        if (bot.position !in shadows) {
-            overlooked = null
-            return false
-        }
-        if (bot.position == overlooked) return false
-        val clumsiness = 1.0 - bot.personality.dexterity.coerceIn(0.0, 1.0)
-        if (rand(OVERLOOKS.start + clumsiness * (OVERLOOKS.endInclusive - OVERLOOKS.start))) {
-            overlooked = bot.position
-            return false
-        }
-        val boss = bot.combat.target as? Npc
-        val refuge = refuge(bot.position, shadows, boss?.position) ?: return false
-        bot.combat.target = null
-        bot.navigator.navigate(refuge, true)
-        waitFor(3.seconds) { bot.position !in shadows || !allowed() }
-        return true
+        return shadows.dodge(allowed) || eatFromPile(allowed) || killRat(allowed)
     }
 
     private suspend fun eatFromPile(allowed: () -> Boolean): Boolean {
@@ -107,7 +74,7 @@ internal class ScurriusBotFight(private val bot: Bot, private val group: Boolean
         val pile = world.locator.findObjects(bot.position, PILE_DISTANCE) { it.id in piles }
             .minByOrNull { it.position.computeLongestDistance(bot.position) } ?: return false
         bot.combat.target = null
-        return bot.actionHandler.interactions.interact(1, pile, FoodPileMeal.REACH) { allowed() && !endangered() }
+        return bot.actionHandler.interactions.interact(1, pile, FoodPileMeal.REACH) { allowed() && !shadows.endangered() }
     }
 
     private suspend fun killRat(allowed: () -> Boolean): Boolean {
@@ -115,8 +82,8 @@ internal class ScurriusBotFight(private val bot: Bot, private val group: Boolean
             it.id == Scurrius.RAT && it.isAlive && it.combat.target === bot
         }.minByOrNull { it.position.computeLongestDistance(bot.position) } ?: return false
         val policy = bot.combat.getDefaultAttack(rat).interactionPolicy
-        if (!bot.actionHandler.interactions.interact(3, rat, policy) { allowed() && !endangered() }) return false
-        waitFor(3.seconds) { !rat.isAlive || endangered() || !allowed() }
+        if (!bot.actionHandler.interactions.interact(3, rat, policy) { allowed() && !shadows.endangered() }) return false
+        waitFor(3.seconds) { !rat.isAlive || shadows.endangered() || !allowed() }
         return true
     }
 }

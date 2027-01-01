@@ -2071,5 +2071,9 @@
   {"id": 8127, "limit": 30000}, // Revenant ether
   {"id": 8128, "limit": 8}, // Uncharged trident
   {"id": 8131, "limit": 70}, // Kraken tentacle
-  {"id": 8136, "limit": 10000} // Bracelet of ethereum (uncharged)
+  {"id": 8136, "limit": 10000}, // Bracelet of ethereum (uncharged)
+  {"id": 8147, "limit": 10000}, // Odium shard 1
+  {"id": 8149, "limit": 10000}, // Odium shard 2
+  {"id": 8151, "limit": 10000}, // Malediction shard 1
+  {"id": 8153, "limit": 10000} // Malediction shard 2
 ]

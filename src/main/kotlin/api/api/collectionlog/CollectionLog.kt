@@ -83,7 +83,10 @@ object CollectionLog {
     private fun pageOf(boss: CountedBoss): Page = when (boss) {
         CountedBoss.BARROWS -> Page("barrows", BarrowsRewardData.uniqueItems.values.flatten() + 4740) // Bolt rack
         CountedBoss.CHAOS_ELEMENTAL -> Page("chaos", listOf(7963, 7158)) // Dragon pickaxe, dragon 2h sword
-        CountedBoss.CRAZY_ARCHAEOLOGIST -> Page("archaeologist", listOf(8024)) // Rune crossbow
+        // Odium shard 2, malediction shard 2, fedora
+        CountedBoss.CRAZY_ARCHAEOLOGIST -> Page("archaeologist", listOf(8149, 8153, 8055))
+        // Odium shard 1, malediction shard 1
+        CountedBoss.CHAOS_FANATIC -> Page("fanatic", listOf(8147, 8151))
         // Seers ring, mud battlestaff, dragon axe
         CountedBoss.DAGANNOTH_PRIME -> Page("prime", listOf(6731, 6562, 6739))
         // Berserker ring, warrior ring, dragon axe

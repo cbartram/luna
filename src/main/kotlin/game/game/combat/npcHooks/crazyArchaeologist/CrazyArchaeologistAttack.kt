@@ -1,6 +1,7 @@
 package game.combat.npcHooks.crazyArchaeologist
 
 import api.predef.ext.scheduleOnce
+import game.combat.npcHooks.WarnedTiles
 import game.player.Sound
 import io.luna.game.model.EntityState
 import io.luna.game.model.LocalGraphic
@@ -69,6 +70,11 @@ class CrazyArchaeologistAttack(npc: Npc, target: Mob, val kind: Kind) :
         const val RAIN_TICKS = 4
         const val BOUNCE_TICKS = 2
 
+        /**
+         * How far around a book its explosion hurts, in tiles.
+         */
+        const val EXPLOSION_REACH = 1
+
         private const val BOOK_TICKS = 2
 
         /**
@@ -84,14 +90,25 @@ class CrazyArchaeologistAttack(npc: Npc, target: Mob, val kind: Kind) :
         private val BOOK = ImportedNpcs.graphic(1259)
         private val RAIN_BOOK = ImportedNpcs.graphic(1260)
 
-        private val SHOUTS = listOf("Hands off my dig site!", "These ruins are mine!", "You'll break something!",
-                                    "Thief! Come back here!")
-        private const val RAIN_SHOUT = "Study these!"
+        private val SHOUTS = listOf("You belong in a museum!", "I'm Bellock - respect me!", "Get off my site!",
+                                    "These ruins are mine!", "Taste my knowledge!",
+                                    "No-one messes with Bellock's dig!")
+        private const val RAIN_SHOUT = "Rain of knowledge!"
 
         /**
          * Whether a punch reaches from [from] to [to], which it does not diagonally.
          */
         fun isBeside(from: Position, to: Position) = abs(from.x - to.x) + abs(from.y - to.y) == 1
+
+        /**
+         * The style in which [npc] is more likely to hurt whoever he fights: his punches hit more often than his books,
+         * and he only punches who stands beside him.
+         */
+        fun style(npc: Npc): CombatDamageType {
+            val target = npc.combat.target
+            return if (target != null && isBeside(npc.position, target.position)) CombatDamageType.MELEE
+                else CombatDamageType.RANGED
+        }
 
         /**
          * Returns [amount] different tiles within two tiles of [centre], without [centre] itself.
@@ -138,6 +155,7 @@ class CrazyArchaeologistAttack(npc: Npc, target: Mob, val kind: Kind) :
                 val target = victim.position
                 val tiles = listOf(target) + tilesAround(target, 2, ThreadLocalRandom.current())
                 tiles.forEach { throwBook(attacker.position, it, LEAVES_AT, RAIN_TICKS) }
+                warn(tiles, RAIN_TICKS)
                 attacker.world.scheduleOnce(RAIN_TICKS) {
                     if (isFighting()) {
                         explode(tiles)
@@ -154,10 +172,14 @@ class CrazyArchaeologistAttack(npc: Npc, target: Mob, val kind: Kind) :
     private fun bounce(from: Position) {
         val tiles = tilesAround(from, 2, ThreadLocalRandom.current())
         tiles.forEach { throwBook(from, it, 0, BOUNCE_TICKS) }
+        warn(tiles, BOUNCE_TICKS)
         attacker.world.scheduleOnce(BOUNCE_TICKS) {
             if (isFighting()) explode(tiles)
         }
     }
+
+    private fun warn(tiles: List<Position>, ticks: Int) =
+        WarnedTiles.warn(tiles, EXPLOSION_REACH, attacker.world.currentTick, ticks)
 
     private fun throwBook(from: Position, to: Position, leavesAt: Int, ticks: Int) {
         LocalProjectile.followPath(attacker.context)
@@ -180,7 +202,7 @@ class CrazyArchaeologistAttack(npc: Npc, target: Mob, val kind: Kind) :
         for (tile in tiles) {
             LocalGraphic(attacker.context, EXPLOSION, 0, 0, tile, ChunkUpdatableView.globalView()).display()
         }
-        tiles.flatMap { tile -> attacker.world.locator.findPlayers(tile, 1) { mayHurt(it) } }.distinct().forEach {
+        tiles.flatMap { tile -> attacker.world.locator.findPlayers(tile, EXPLOSION_REACH) { mayHurt(it) } }.distinct().forEach {
             val damage = CombatDamageRequest.builder(attacker, it, CombatDamageType.RANGED)
                 .setBaseAccuracy(1.0)
                 .setBaseMaxHit(RAIN_MAX_HIT)

@@ -35,9 +35,11 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @param bot The bot to pray for.
  * @param boosts Whether the bot may spend points on boost prayers now, for scripts that have to make them last.
+ * @param saves Whether the bot holds back its last points, which a fight that can't go on without protection rules out.
  * @author lare96
  */
-class PvmPrayer(private val bot: Bot, private val boosts: () -> Boolean = { true }) {
+class PvmPrayer(private val bot: Bot, private val boosts: () -> Boolean = { true },
+                private val saves: () -> Boolean = { true }) {
 
     companion object {
 
@@ -212,7 +214,7 @@ class PvmPrayer(private val bot: Bot, private val boosts: () -> Boolean = { true
         val boss = fight.opponents.any { it.isBoss }
         val paysOff = protectionPaysOff(boss, danger, habit)
         val inDanger = paysOff && hp <= 2 * danger
-        val reserve = habit.reserve(prayerLevel)
+        val reserve = if (saves()) habit.reserve(prayerLevel) else 0
 
         // What the fight calls for, before thinking about the budget.
         val protection = if (paysOff) protectionFor(fight, habit, prayerLevel) else null

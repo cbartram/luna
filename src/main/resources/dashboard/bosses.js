@@ -17,6 +17,8 @@ const TRIPS = [
     'Karil the Tainted', 'Torag the Corrupted', 'Verac the Defiled']},
   {name: 'TzTok-Jad', bosses: ['TzTok-Jad']},
   {name: 'Scurrius', bosses: ['Scurrius']},
+  {name: 'Crazy archaeologist', bosses: ['Crazy archaeologist']},
+  {name: 'Chaos Fanatic', bosses: ['Chaos Fanatic']},
 ];
 
 /**

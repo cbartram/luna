@@ -16,9 +16,10 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * @param bot The bot to look after.
  * @param boosts Whether the bot may spend prayer points on boost prayers now, and not only on protection.
+ * @param saves Whether the bot holds back its last prayer points.
  * @author lare96
  */
-class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true }) {
+class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true }, saves: () -> Boolean = { true }) {
 
     /**
      * Eats for the bot.
@@ -28,7 +29,7 @@ class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true }) {
     /**
      * Prays for the bot.
      */
-    private val prayer = PvmPrayer(bot, boosts)
+    private val prayer = PvmPrayer(bot, boosts, saves)
 
     /**
      * Fires special attacks for the bot.

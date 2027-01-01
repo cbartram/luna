@@ -28,6 +28,8 @@ internal interface BossFight {
             SubZone.CHAOS_ELEMENTAL_WILDERNESS in zones -> ChaosElementalFight(bot)
             SubZone.KBD_LAIR in zones -> KingBlackDragonFight(bot, group)
             SubZone.SCURRIUS_LAIR in zones -> ScurriusBotFight(bot, group)
+            SubZone.CRAZY_ARCHAEOLOGIST_RUINS in zones -> WildernessBossFight(bot, BossTarget.CRAZY_ARCHAEOLOGIST)
+            SubZone.CHAOS_FANATIC_CAMP in zones -> WildernessBossFight(bot, BossTarget.CHAOS_FANATIC)
             else -> null
         }
     }
@@ -36,6 +38,12 @@ internal interface BossFight {
      * Whether the bot attacks nothing but the boss, even when something else attacks it.
      */
     val onlyBoss: Boolean get() = true
+
+    /**
+     * Whether the bot's script answers the boss from the first hit to the last. Neither loot on the ground nor the
+     * general response to an attacker interrupts such a fight.
+     */
+    val answersBoss: Boolean get() = false
 
     /**
      * Whether the bot works the lair like an ordinary camp, sharing it with others and chatting.
@@ -95,6 +103,11 @@ internal interface BossFight {
      * @return Whether there was something to do.
      */
     suspend fun react(allowed: () -> Boolean): Boolean = false
+
+    /**
+     * Whether the bot leaves the boss to somebody else now and ends its trip. It has picked up its loot by then.
+     */
+    fun makesWay(): Boolean = false
 
     /**
      * Whether the bot carries the tools that the fight can't go on without.

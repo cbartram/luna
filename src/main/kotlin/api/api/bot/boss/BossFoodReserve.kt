@@ -74,7 +74,7 @@ internal object BossFoodReserve {
     }
 
     /**
-     * @return What one group trip to [target] takes.
+     * @return What one trip to [target] takes, in a group where bots form one.
      */
     fun need(target: BossTarget): Need {
         val budget = BossFood.policy(target, true)
@@ -82,8 +82,8 @@ internal object BossFoodReserve {
         return Need(maxOf(budget.minimumBiteHealing, perSlot), budget.requiredHealing)
     }
 
-    private fun able(bot: Bot, target: BossTarget): Boolean = BossRecruitment.levelsQualify(bot, target) &&
-        styles.any { BossReadiness.loadout(bot, target, true, it) != null }
+    private fun able(bot: Bot, target: BossTarget): Boolean =
+        styles.any { BossReadiness.loadout(bot, target, target.groupReadiness != null, it) != null }
 
     /**
      * @return The healing of everything the bot owns that counts for the trips of [need].

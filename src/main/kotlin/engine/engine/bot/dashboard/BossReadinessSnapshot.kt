@@ -107,14 +107,23 @@ internal fun levelFloors(target: BossTarget, group: Boolean): List<LevelFloor>? 
     val floors = arrayListOf(
         LevelFloor("Combat level", readiness) { it.combatLevel },
         LevelFloor("Hitpoints", BossReadiness.hitpointsFloor(target, group)) { it.levels[Skill.HITPOINTS] })
-    floors += if (target in BossReadiness.MELEE_ONLY) {
+    val styles = BossReadiness.styles(target)
+    floors += if (styles == setOf(BotGearPurpose.MELEE)) {
         LevelFloor("Attack and Strength", offence, melee)
+    } else if (styles == setOf(BotGearPurpose.RANGED)) {
+        LevelFloor("Ranged", offence) { it.levels[Skill.RANGED] }
     } else {
         // Magic takes some levels more than the other styles, so it counts for that much less.
         val magicExtra = BossReadiness.offenceFloor(target, group, BotGearPurpose.MAGIC) -
             BossReadiness.offenceFloor(target, group)
         LevelFloor("Best attack style", offence) {
-            maxOf(melee(it), it.levels[Skill.RANGED], it.levels[Skill.MAGIC] - magicExtra)
+            styles.maxOf { style ->
+                when (style) {
+                    BotGearPurpose.MELEE -> melee(it)
+                    BotGearPurpose.RANGED -> it.levels[Skill.RANGED]
+                    else -> it.levels[Skill.MAGIC] - magicExtra
+                }
+            }
         }
     }
     floors += LevelFloor("Defence", BossReadiness.defenceFloor(target, group)) { it.levels[Skill.DEFENCE] }

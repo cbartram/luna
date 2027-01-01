@@ -10872,5 +10872,25 @@
     "id": 8136, // Bracelet of ethereum (uncharged)
     "initial_price": 43000,
     "initial_popularity": 10
+  },
+  {
+    "id": 8147, // Odium shard 1
+    "initial_price": 690000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8149, // Odium shard 2
+    "initial_price": 525000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8151, // Malediction shard 1
+    "initial_price": 840000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8153, // Malediction shard 2
+    "initial_price": 460000,
+    "initial_popularity": 10
   }
 ]

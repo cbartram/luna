@@ -22,6 +22,9 @@ object BotItemSpare {
     /** A piece that the bot can wear this many levels from now is kept. */
     private const val LEVELS_AHEAD = 5
 
+    /** The shards of the odium and the malediction ward, of which three different ones make a ward. */
+    private val wardShards = setOf(8147, 8149, 8151, 8153)
+
     /** Gear that a fight asks for, whatever else is better: dragon fire and Slayer protection. */
     private val protective = setOf(1540, 4156, 4158, 4164, 4166, 4168, 4170, 4551)
 
@@ -29,8 +32,8 @@ object BotItemSpare {
 
     /**
      * Unnoted item id to the copies that the bot keeps as gear. Worn copies count towards it. These are the best piece
-     * of each slot and combat style, the best one handed weapon, the best weapon with a special attack, protective gear, ammunition and the
-     * [BotSavingGoal] piece.
+     * of each slot and combat style, the best one handed weapon, the best weapon with a special attack, protective gear, ammunition, one of
+     * each ward shard and the [BotSavingGoal] piece.
      */
     @JvmStatic
     fun keptGear(bot: Bot): Map<Int, Int> {
@@ -60,6 +63,7 @@ object BotItemSpare {
                 kept[item.id] = owned.getValue(item.id)
             }
         }
+        for (shard in wardShards) if (shard in owned) kept[shard] = 1
         val worn = HashMap<Int, Int>()
         for (item in bot.equipment) if (item != null) worn.merge(unnoted(item.id), item.amount, Int::plus)
         for ((id, amount) in worn) kept.merge(id, amount, ::maxOf)

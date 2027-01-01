@@ -1,0 +1,42 @@
+/*
+  The drops of the Chaos Fanatic, from the Old School RuneScape wiki. Each table is a roll of its own. The uncut
+  sapphires belong to the emeralds and the bottom of the robe to its top, so they have the same chance. The looting bag
+  and the keys of Slayer tasks are left out, because Luna lacks them.
+ */
+[
+  {
+    "old_school_ids": [6619], // Chaos Fanatic
+    "name": "Chaos Fanatic",
+    "gem_chance": 0.03125,
+    "rare_chance": 0.03125,
+    "drops": [
+      {"id": 526, "quantity": "1", "noted": false, "rarity": 1, "table": 1}, // Bones
+      {"id": 1391, "quantity": "5", "noted": true, "rarity": 0.0390625, "table": 1}, // Battlestaff
+      {"id": 3387, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Splitbark body
+      {"id": 3389, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 1}, // Splitbark legs
+      {"id": 1035, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Zamorak robe, the top
+      {"id": 4675, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 1}, // Ancient staff
+      {"id": 554, "quantity": "250", "noted": false, "rarity": 0.03125, "table": 1}, // Fire rune
+      {"id": 4697, "quantity": "30", "noted": false, "rarity": 0.03125, "table": 1}, // Smoke rune
+      {"id": 562, "quantity": "175", "noted": false, "rarity": 0.03125, "table": 1}, // Chaos rune
+      {"id": 565, "quantity": "50", "noted": false, "rarity": 0.03125, "table": 1}, // Blood rune
+      {"id": 7946, "quantity": "3", "noted": false, "rarity": 0.0625, "table": 1}, // Monkfish
+      {"id": 385, "quantity": "1", "noted": false, "rarity": 0.0625, "table": 1}, // Shark
+      {"id": 2434, "quantity": "1", "noted": false, "rarity": 0.0625, "table": 1}, // Prayer potion(4)
+      {"id": 2297, "quantity": "8", "noted": true, "rarity": 0.03125, "table": 1}, // Anchovy pizza
+      {"id": 995, "quantity": "499-3998", "noted": false, "rarity": 0.140625, "table": 1}, // Coins
+      {"id": 2485, "quantity": "4", "noted": true, "rarity": 0.0625, "table": 1}, // Grimy lantadyme
+      {"id": 2570, "quantity": "1", "noted": false, "rarity": 0.0546875, "table": 1}, // Ring of life
+      {"id": 1452, "quantity": "1", "noted": false, "rarity": 0.046875, "table": 1}, // Chaos talisman
+      {"id": 245, "quantity": "10", "noted": true, "rarity": 0.046875, "table": 1}, // Wine of zamorak
+      {"id": 1621, "quantity": "6", "noted": true, "rarity": 0.0390625, "table": 1}, // Uncut emerald
+      {"id": 993, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 1}, // Sinister key
+      {"id": 7936, "quantity": "250", "noted": true, "rarity": 0.015625, "table": 1}, // Pure essence
+      {"id": 1623, "quantity": "4", "noted": true, "rarity": 0.0390625, "table": 2}, // Uncut sapphire
+      {"id": 1033, "quantity": "1", "noted": false, "rarity": 0.03125, "table": 3}, // Zamorak robe, the bottom
+      {"id": 2722, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 4}, // Hard clue scroll
+      {"id": 8147, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 5}, // Odium shard 1
+      {"id": 8151, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 5} // Malediction shard 1
+    ]
+  }
+]

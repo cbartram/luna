@@ -1,0 +1,17 @@
+/*
+  The Chaos Fanatic west of the Lava Maze, on the tile of the Old School RuneScape wiki.
+ */
+[
+  {
+    "old_school_id": 6619,
+    "position": {
+      "x": 2979,
+      "y": 3846,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  }
+]

@@ -1,0 +1,27 @@
+/*
+  The Chaos Fanatic of the Wilderness, with the levels, bonuses, maximum hit and speed of the Old School RuneScape wiki.
+  His maximum hit is the one of his standard attack. His Ranged defence is the one against arrows.
+ */
+[
+  {
+    "old_school_id": 6619, // Chaos Fanatic, level 202
+    "movement": {"max_range": 10, "attack_range": 7, "retreat_hitpoints": -1},
+    "respawn_ticks": 15,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10, "hunt_range": 7},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 225,
+    "maximum_hit": 21,
+    "attack_speed": 2,
+    "attack_animation": 811,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "defend_sound": 72,
+    "death_sound": 70,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 75,
+    "skills": [1, 1, 220, 1, 200],
+    "bonuses": [260, 260, 250, 280, 50, 0]
+  }
+]

@@ -39,6 +39,18 @@ class MonsterMemory(private val knowHow: BotKnowHowMemory) {
             get() = heldMonsterMemory ?: MonsterMemory(memory.knowHow).also { heldMonsterMemory = it }
 
         /**
+         * The biggest hit of monsters whose special attacks hit harder than their combat definition says, by NPC id.
+         */
+        private val specialHits = HashMap<Int, Int>()
+
+        /**
+         * Makes it known that a special attack of the NPC [id] hits up to [hit].
+         */
+        fun warnOfSpecial(id: Int, hit: Int) {
+            specialHits[id] = hit
+        }
+
+        /**
          * The kind each NPC id is, by the name and combat level a player sees.
          */
         private val kinds = ConcurrentHashMap<Int, Kind>()
@@ -116,5 +128,5 @@ class MonsterMemory(private val knowHow: BotKnowHowMemory) {
      * @return The expected maximum hit, at least `1`.
      */
     fun expectedMaxHit(npc: Npc, knowledge: Double): Int =
-        knowHow.expectedMaxHit(kind(npc), npc.combatDef().maximumHit, knowledge)
+        knowHow.expectedMaxHit(kind(npc), maxOf(npc.combatDef().maximumHit, specialHits[npc.id] ?: 0), knowledge)
 }

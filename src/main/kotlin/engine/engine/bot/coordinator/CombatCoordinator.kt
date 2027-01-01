@@ -30,6 +30,7 @@ import game.bot.scripts.CannonBotSupport
 import game.bot.scripts.NpcDropGatheringScript
 import game.bot.scripts.HerbloreSecondaryGathering
 import api.bot.boss.KalphiteQueenTrip
+import api.bot.boss.WildernessBossTrip
 import game.bot.scripts.BarrowsBotScript
 import game.bot.scripts.FightCaveBotScript
 import game.bot.scripts.PestControlBotScript
@@ -174,7 +175,9 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             Camp(SubZone.GIANT_MOLE_LAIR, 75, setOf("Giant Mole")),
             Camp(SubZone.CHAOS_ELEMENTAL_WILDERNESS, 95, setOf("Chaos Elemental")),
             Camp(SubZone.KALPHITE_QUEEN, 110, setOf("Kalphite Queen")),
-            Camp(SubZone.SCURRIUS_LAIR, 75, setOf("Scurrius"))
+            Camp(SubZone.SCURRIUS_LAIR, 75, setOf("Scurrius")),
+            Camp(SubZone.CRAZY_ARCHAEOLOGIST_RUINS, 70, setOf("Crazy archaeologist")),
+            Camp(SubZone.CHAOS_FANATIC_CAMP, 60, setOf("Chaos Fanatic"))
         ) + hillGiantCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HILL_GIANT)) } +
             hobgoblinCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HOBGOBLIN)) }
 
@@ -259,7 +262,9 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                 (!training || it.zone !in setOf(SubZone.LVL_12_WILDERNESS_CHAOS_TEMPLE,
                     SubZone.LVL_40_WILDERNESS_CHAOS_TEMPLE,
                     SubZone.DEEP_WILDERNESS_GREATER_DEMONS,
-                    SubZone.CHAOS_ELEMENTAL_WILDERNESS)) &&
+                    SubZone.CHAOS_ELEMENTAL_WILDERNESS,
+                    SubZone.CRAZY_ARCHAEOLOGIST_RUINS,
+                    SubZone.CHAOS_FANATIC_CAMP)) &&
                 (!training || (it.zone !in setOf(SubZone.KALPHITE_QUEEN, SubZone.GIANT_MOLE_LAIR) &&
                     (!CampRules.hasDragons(it.zone) ||
                         it.zone == SubZone.GREEN_DRAGONS && purpose == BotGearPurpose.MAGIC))) &&
@@ -497,7 +502,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                         when (boss) {
                             null -> CampRules.suppliesOwned(bot, camp.zone)
                             mole -> moleReady
-                            else -> BossReadiness.ready(bot, boss, false, purpose)
+                            else -> WildernessBossTrip.isFree(bot, boss) && BossReadiness.ready(bot, boss, false, purpose)
                         }
                 }
             val rangedTraining = training && purpose == BotGearPurpose.RANGED

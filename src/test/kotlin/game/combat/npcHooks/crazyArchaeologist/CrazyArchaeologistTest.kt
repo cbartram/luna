@@ -2,10 +2,16 @@ package game.combat.npcHooks.crazyArchaeologist
 
 import com.google.gson.JsonObject
 import io.luna.game.model.Position
+import io.luna.game.model.mob.Npc
+import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.util.GsonUtils
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.RETURNS_DEEP_STUBS
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 import java.nio.file.Path
 import java.util.Random
 
@@ -22,6 +28,8 @@ class CrazyArchaeologistTest {
         val PIRATES = 13489..13493
         const val ARCHAEOLOGIST = 6618
         const val RUNE_CROSSBOW = 8024
+        const val ODIUM_SHARD = 8149
+        const val MALEDICTION_SHARD = 8153
     }
 
     private fun read(path: Path) = GsonUtils.readAsType(path, Array<JsonObject>::class.java).toList()
@@ -58,6 +66,29 @@ class CrazyArchaeologistTest {
         val crossbow = drops(ARCHAEOLOGIST).single { it["id"].asInt == RUNE_CROSSBOW }
         assertEquals("2", crossbow["quantity"].asString)
         assertEquals(5 / 128.0, crossbow["rarity"].asDouble, 1e-6)
+    }
+
+    @Test
+    fun `the archaeologist drops the second shard of both wards`() {
+        for (shard in listOf(ODIUM_SHARD, MALEDICTION_SHARD)) {
+            val drop = drops(ARCHAEOLOGIST).single { it["id"].asInt == shard }
+            assertEquals(1 / 256.0, drop["rarity"].asDouble, 1e-9)
+            assertEquals("1", drop["quantity"].asString)
+        }
+    }
+
+    @Test
+    fun `he is watched for punches only by who stands beside him`() {
+        val npc = mock(Npc::class.java, RETURNS_DEEP_STUBS)
+        val target = mock(Player::class.java)
+        val tile = Position(2977, 3702)
+        `when`(npc.position).thenReturn(tile)
+        assertEquals(CombatDamageType.RANGED, CrazyArchaeologistAttack.style(npc))
+        `when`(npc.combat.target).thenReturn(target)
+        `when`(target.position).thenReturn(tile.translate(0, 1))
+        assertEquals(CombatDamageType.MELEE, CrazyArchaeologistAttack.style(npc))
+        `when`(target.position).thenReturn(tile.translate(1, 1))
+        assertEquals(CombatDamageType.RANGED, CrazyArchaeologistAttack.style(npc))
     }
 
     @Test

@@ -3228,6 +3228,22 @@ enum class SubZone(
         parent = { EDGEVILLE }),
 
     /**
+     * The ruins in the western Wilderness where the Crazy archaeologist walks.
+     */
+    CRAZY_ARCHAEOLOGIST_RUINS(
+        inside = Position(2977, 3697),
+        area = SimpleBoxArea.of(2963, 3688, 2991, 3716),
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+
+    /**
+     * The ground west of the Lava Maze where the Chaos Fanatic walks.
+     */
+    CHAOS_FANATIC_CAMP(
+        inside = Position(2979, 3840),
+        area = SimpleBoxArea.of(2965, 3832, 2993, 3860),
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+
+    /**
      * Deep-Wilderness ruins containing four native greater demon spawn anchors. Only dumb, confident bots
      * choose this exposed camp; ordinary Wilderness combat, travel risk and escape remain authoritative.
      */

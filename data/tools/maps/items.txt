@@ -242,3 +242,13 @@
 8849  # Adamant defender
 8850  # Rune defender
 12954  # Dragon defender
+
+# The shards of the two wards that the Chaos Fanatic and the Crazy archaeologist drop
+11928  # Odium shard 1
+11945  # noted
+11929  # Odium shard 2
+11946  # noted
+11931  # Malediction shard 1
+11948  # noted
+11932  # Malediction shard 2
+11949  # noted
