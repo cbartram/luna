@@ -1,8 +1,8 @@
 package game.bot.scripts.trading
 
 import api.bot.action.BotExchangeStock
+import api.bot.action.BotShopClaims
 import api.bot.script.DynamicBotScript
-import api.bot.action.BotSupplySources
 import api.predef.ext.totalItemAmount
 import api.bot.action.trading.BotGearDemand
 import api.bot.action.trading.BotSavingGoal
@@ -46,11 +46,16 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
             if (missing > 0 && ceiling > 0 && BotGearDemand.usableNow(bot, id) &&
                 (id in BotTradeIntentions.generatedEquipmentTargets(bot) ||
                     BotTradeIntentions.hasLiteralSupplyDemand(bot, id))) {
-                val quote = BotSupplySources.routedQuote(bot, id, missing)
+                val quote = BotShopClaims.quote(bot, id, missing)
                 if (quote != null && quote.quantity >= missing && quote.maximumUnitPrice <= ceiling &&
                     quote.totalCoins <= budget) {
-                    handler.shop.obtainWantedItems(mapOf(id to target), budget,
-                        mapOf(id to unitCeiling(quote.maximumUnitPrice, budget.toLong())))
+                    BotShopClaims.claim(bot, id, missing)
+                    try {
+                        handler.shop.obtainWantedItems(mapOf(id to target), budget,
+                            mapOf(id to unitCeiling(quote.maximumUnitPrice, budget.toLong())))
+                    } finally {
+                        BotShopClaims.release(bot, id)
+                    }
                     if (bot.totalItemAmount(id) < target) {
                         BotGearProgression.failedPurchase(bot, id)
                     } else {
@@ -69,11 +74,24 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
             val selected = (targets + missing.filter { BotTradeIntentions.hasLiteralSupplyDemand(bot, it) })
                 .filter { BotExchangeStock.lower(bot, it, 1) > 0 }.toSet()
             val coins = BotGearDemand.equipmentAllowance(bot)
-            val ceilings = selected.mapNotNull { id ->
+            val ceilings = selected.filter { BotShopClaims.claimed(bot, it) == 0 ||
+                BotShopClaims.quote(bot, it, 1) != null }.mapNotNull { id ->
                 val ceiling = minOf(coins.toLong(), BotGearDemand.priceCeiling(bot, id)).toInt()
-                BotGearDemand.sourcePrice(bot, id, ceiling)?.let { id to it }
+                BotGearDemand.sourcePrice(bot, id, ceiling)?.let { id to unitCeiling(it, ceiling.toLong()) }
             }.toMap()
-            if (ceilings.isNotEmpty()) handler.shop.obtainWantedItems(ceilings.keys.associateWith { 1 }, coins, ceilings)
+            if (ceilings.isNotEmpty()) {
+                val owned = ceilings.keys.associateWith { bot.totalItemAmount(it) }
+                ceilings.keys.forEach { BotShopClaims.claim(bot, it, 1) }
+                try {
+                    handler.shop.obtainWantedItems(ceilings.keys.associateWith { 1 }, coins, ceilings)
+                } finally {
+                    ceilings.keys.forEach { BotShopClaims.release(bot, it) }
+                }
+                for ((id, before) in owned) {
+                    bot.log(if (bot.totalItemAmount(id) > before) "Gear errand bought item $id."
+                        else "Gear errand came back without item $id.")
+                }
+            }
         }
         wanted.removeAll(attempt)
         return wanted.isEmpty()

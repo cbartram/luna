@@ -739,15 +739,25 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
             }.thenBy { it.second }).map { it.first }
         bot.actions.interruptWeak()
         bot.overlays.closeWindows()
+        fun gaveUp(shop: Shop, why: String) = bot.log("No purchase of item $id at the shop ${shop.name}: $why.")
         for (shop in shops) {
             while (owned() < amount && budget.remainingCoins > 0) {
                 if (!ActionSafety.NON_COMBAT.await(bot)) return false
                 val stockId = shop.stockIdFor(id)
-                if (shop.items.computeAmountForId(stockId) < 1) break
+                if (shop.items.computeAmountForId(stockId) < 1) {
+                    gaveUp(shop, "it is out of stock")
+                    break
+                }
                 val price = shop.computeBuyValue(stockId, 1).orElse(-1)
-                if (price < 1 || price.toLong() > ceiling || price > budget.remainingCoins) break
+                if (price < 1 || price.toLong() > ceiling || price > budget.remainingCoins) {
+                    gaveUp(shop, "it asks $price coins, over the limit of $ceiling or the ${budget.remainingCoins} left")
+                    break
+                }
                 val held = bot.inventory.computeAmountForId(coins)
-                if (held.toLong() + bot.bank.computeAmountForId(coins) < price) break
+                if (held.toLong() + bot.bank.computeAmountForId(coins) < price) {
+                    gaveUp(shop, "the bot has too few coins for $price")
+                    break
+                }
                 if (held < price || !bot.inventory.hasSpaceFor(Item(stockId))) {
                     if (budget.toolVisit != null) break
                     if (!handler.banking.travelToBankOpen() || !ActionSafety.NON_COMBAT.await(bot)) break
@@ -765,7 +775,10 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
                 val visit = budget.toolVisit
                 val window = if (visit == null) travelToShop(shop)
                     else visits.open(shop, visit::safe, onlySeller = visit.seller)
-                if (window == null) break
+                if (window == null) {
+                    gaveUp(shop, "no window was reached")
+                    break
+                }
                 val before = owned()
                 val production = BotTradeIntentions.productionLimit(bot, id)
                 val captured = budget.productionLimits[id]
@@ -782,6 +795,10 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
                 val wallet = minOf(budget.remainingCoins.toLong(), bot.inventory.computeAmountForId(coins).toLong(),
                     production?.maximumCoins ?: Long.MAX_VALUE,
                     if (foodIdentity == null) Long.MAX_VALUE else BotFoodDemand.allowance(bot).toLong()).toInt()
+                if (maximum < 1) {
+                    gaveUp(shop, "it sold out while the bot was on its way")
+                    break
+                }
                 var quantity = maximum
                 var quote = -1
                 while (quantity > 0) {
@@ -791,13 +808,19 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
                         bot.inventory.hasSpaceFor(Item(stockId, quantity))) break
                     quantity--
                 }
-                if (quantity < 1) break
+                if (quantity < 1) {
+                    gaveUp(shop, "one cannot be paid or carried, with $wallet coins in hand")
+                    break
+                }
                 val beforeCoins = bot.inventory.computeAmountForId(coins)
                 val bought = buyQuoted(shop, stockId, quantity, quote, captured ?: production)
                 val spent = (beforeCoins - bot.inventory.computeAmountForId(coins)).coerceAtLeast(0)
                 budget.remainingCoins = (budget.remainingCoins - spent).coerceAtLeast(0)
                 if (spent > 0) budget.recordSpending(spent)
-                if (!bought) break
+                if (!bought) {
+                    gaveUp(shop, "the shop did not sell it")
+                    break
+                }
                 if (!budget.bankSupplies && stockId != id && !withdrawWantedStock(id, amount, basket)) break
                 if (owned() <= before) break
                 delay(1.seconds)
