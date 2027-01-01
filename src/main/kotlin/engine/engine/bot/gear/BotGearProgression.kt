@@ -48,6 +48,12 @@ object BotGearProgression {
 
     private const val EMPTY_VISIT_PAUSE = 2 * 60 * 60_000L
 
+    /** How long an item waits after the first purchase of it that failed at a shop. */
+    private const val FAILED_PURCHASE_PAUSE = 10 * 60_000L
+
+    /** The items that a purchase at a shop has failed for once. */
+    private val Bot.failedPurchases by Attr.hashSet<Int>()
+
     /** If a visit came back without the item lately. */
     fun paused(bot: Bot, id: Int, now: Long = System.currentTimeMillis()): Boolean =
         (bot.emptyVisits[id] ?: 0L) > now
@@ -55,9 +61,19 @@ object BotGearProgression {
     /**
      * Leaves an item alone for some hours after a visit came back without it.
      */
-    fun emptyVisit(bot: Bot, id: Int, reason: String, now: Long = System.currentTimeMillis()) {
-        bot.emptyVisits[id] = now + EMPTY_VISIT_PAUSE
+    fun emptyVisit(bot: Bot, id: Int, reason: String, now: Long = System.currentTimeMillis(),
+                   pause: Long = EMPTY_VISIT_PAUSE) {
+        bot.emptyVisits[id] = now + pause
         bot.log("Gear errand came back without item $id: $reason.")
+    }
+
+    /**
+     * A shop had the item and the purchase failed all the same, which mostly passes, so the bot tries again soon. From
+     * the second time on it leaves the item alone like after an empty visit.
+     */
+    fun failedPurchase(bot: Bot, id: Int, now: Long = System.currentTimeMillis()) {
+        val pause = if (bot.failedPurchases.add(id)) FAILED_PURCHASE_PAUSE else EMPTY_VISIT_PAUSE
+        emptyVisit(bot, id, "the purchase at the shop failed", now, pause)
     }
 
     /**

@@ -305,6 +305,16 @@ internal class BotSavingGoalTest {
     }
 
     @Test
+    fun aFailedPurchaseIsTriedAgainSoonAndThenLeftAlone() = withScreens {
+        val bot = bot()
+        BotGearProgression.failedPurchase(bot, PLATEBODY, 0L)
+        assertTrue(BotGearProgression.paused(bot, PLATEBODY, 9 * 60_000L))
+        assertFalse(BotGearProgression.paused(bot, PLATEBODY, 11 * 60_000L))
+        BotGearProgression.failedPurchase(bot, PLATEBODY, 0L)
+        assertTrue(BotGearProgression.paused(bot, PLATEBODY, 11 * 60_000L))
+    }
+
+    @Test
     fun aRichBotSavesForNothing() = withScreens {
         stock(PLATEBODY, 84_500)
         assertNull(BotSavingGoal.review(bot(coins = 1_000_000)))

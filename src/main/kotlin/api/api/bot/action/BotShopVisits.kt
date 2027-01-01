@@ -48,6 +48,14 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
         /** How long the answer of the route planner about a seller is kept. */
         private val ROUTE_MEMORY = 60.minutes
 
+        /**
+         * If an answer of the planner that is [age] nanoseconds old still holds. [found] is `null` while the planner
+         * works. A way that was not found holds only as long as [NO_ROUTE_PAUSE], since the planner may have been
+         * asked from a place that the bot cannot walk out of, such as a minigame.
+         */
+        internal fun holds(found: Boolean?, age: Long): Boolean =
+            age < (if (found == false) NO_ROUTE_PAUSE else ROUTE_MEMORY).inWholeNanoseconds
+
         /** A planner that cannot be asked is no reason to give a shop up. */
         private fun planRoute(bot: Bot, seller: Position): CompletableFuture<Boolean> = runCatching {
             WebWalker.planAsync(bot, seller).handle { plan, failure -> failure != null || plan != null }
@@ -76,7 +84,8 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
      *
      * @author cbartram
      */
-    private class RouteAnswer(val until: Long, val answer: CompletableFuture<Boolean>, val before: Boolean?) {
+    private class RouteAnswer(val asked: Long, val answer: CompletableFuture<Boolean>, val before: Boolean?) {
+        fun holds(now: Long): Boolean = holds(if (answer.isDone) answer.getNow(false) else null, now - asked)
         fun value(): Boolean = answer.getNow(before ?: false)
         fun pending(): Boolean = before == null && !answer.isDone
     }
@@ -90,8 +99,8 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
         if (near(npc)) return true
         val now = System.nanoTime()
         val known = routes[npc]
-        val current = known?.takeIf { it.until - now > 0 } ?: RouteAnswer(now + ROUTE_MEMORY.inWholeNanoseconds,
-            route(bot, npc.position), known?.value()).also { routes[npc] = it }
+        val current = known?.takeIf { it.holds(now) }
+            ?: RouteAnswer(now, route(bot, npc.position), known?.value()).also { routes[npc] = it }
         return current.value()
     }
 
