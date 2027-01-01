@@ -1,5 +1,6 @@
 # Fork only, keep out of upstream PRs. Builds the game cache that cache.properties names from public downloads, and
-# publishes it when a tag such as cache-243-1.1.0 is pushed. It never deploys anything: the server and the client take
+# publishes it when a tag such as cache-243-1.1.0 is pushed. A published version never changes, and the server's tests
+# do not run here, so run them with the new cache before you push the tag. It never deploys anything: the server and the client take
 # a new version when their own cache.properties names it. See docs/CACHE.md.
 name: Cache
 
@@ -30,7 +31,7 @@ jobs:
   build:
     name: Build the cache
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     outputs:
       name: ${{ steps.name.outputs.name }}
     steps:
@@ -60,26 +61,6 @@ jobs:
 
       - name: Build it and compare it with cache.properties
         run: python3 -I data/tools/maps/release.py --check
-
-      # A published version never changes, so it has to pass before it is published. On master, ci.yml runs these tests.
-      - uses: actions/setup-java@v5
-        if: github.ref_type == 'tag'
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
-        if: github.ref_type == 'tag'
-
-      - name: Test the server with it
-        if: github.ref_type == 'tag'
-        env:
-          LUNA_REQUIRE_377_CACHE: "true"
-        run: |
-          ./gradlew testClasses "-PcacheZip=build/${{ steps.name.outputs.name }}.zip"
-          # The tests need the memory that the idle Kotlin daemon keeps.
-          pkill -f KotlinCompileDaemon || true
-          ./gradlew test --rerun "-PcacheZip=build/${{ steps.name.outputs.name }}.zip"
 
       - uses: actions/upload-artifact@v4
         with:

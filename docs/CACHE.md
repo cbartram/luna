@@ -79,7 +79,8 @@ bones that can be rummaged in the Ancient Cavern.
    ```
 
    The workflow **Cache** builds the zip again from the public downloads, stops unless it is the file that
-   `cache.properties` names, runs the server's tests with it, and uploads it. Nothing is deployed.
+   `cache.properties` names, and uploads it. It does not run the server's tests, so step 2 has to be green before the
+   tag. Nothing is deployed.
 4. Copy `cache.properties` to `luna-client`, push it, and give players the new client.
 5. Push `master` of this repository. That deploys the server with the new cache.
 
