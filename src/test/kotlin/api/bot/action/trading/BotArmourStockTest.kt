@@ -1,5 +1,6 @@
 package api.bot.action.trading
 
+import api.bot.script.AlchemyKeep
 import api.bot.script.InventoryProductionFixtures
 import api.predef.world
 import engine.exchange.ExchangeOffersInterface
@@ -190,6 +191,56 @@ internal class BotArmourStockTest {
         BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 80_000L)
         val pick = BotArmourStock.pick(bot)
         assertTrue(pick == null || pick.shop != null, "the worn piece is not taken off to be offered")
+    }
+
+    private fun saveFor(bot: Bot, itemId: Int, price: Long) {
+        val setter = BotSavingGoal::class.java.getDeclaredMethod("setSaved", Bot::class.java, String::class.java)
+        setter.isAccessible = true
+        setter.invoke(BotSavingGoal, bot, "$itemId,$price,1")
+    }
+
+    @Test
+    fun theCoinsOfASavingGoalAreNotSpentOnStock() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val bot = bot()
+        saveFor(bot, ADAMANT_BODY, 1_000_000)
+        assertNull(BotArmourStock.pick(bot))
+    }
+
+    @Test
+    fun thePieceThatIsTheGoalIsNotStocked() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val bot = bot(coins = 1_000_000)
+        saveFor(bot, RUNE_BODY, 84_000)
+        assertNull(BotArmourStock.pick(bot))
+    }
+
+    @Test
+    fun piecesThatWaitForABuyerCountAsOnSale() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        repeat(BotArmourStock.ON_SALE) {
+            val holder = bot(name = "holder$it", bank = listOf(Item(RUNE_BODY, 1)))
+            BotArmourStock.bought(holder, RUNE_BODY, 1, 80_000L)
+        }
+        assertNull(BotArmourStock.pick(bot()))
+    }
+
+    @Test
+    fun theStockOfAMerchantIsKeptFromAlchemy() = withScreens {
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
+        assertEquals(1, BotArmourStock.kept(bot)[RUNE_BODY])
+        assertTrue(AlchemyKeep.retained(bot, emptyMap()).getValue(RUNE_BODY) >= 1)
+    }
+
+    @Test
+    fun aPieceIsNotAskedForLessThanAlchemyBrings() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 40_000L)
+        `when`(economy.peekPrice(RUNE_BODY)).thenReturn(20_000L)
+        val pick = BotArmourStock.pick(bot)
+        assertTrue(pick == null || pick.price >= BotExchangePricing.alchemyValue(bot, RUNE_BODY) * 95 / 100)
     }
 
     @Test

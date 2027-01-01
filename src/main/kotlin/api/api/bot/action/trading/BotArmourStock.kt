@@ -4,6 +4,7 @@ import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
 import api.bot.action.stockIdFor
+import api.bot.script.AlchemyPolicy
 import api.bot.action.BotExchangeStock
 import api.bot.isRealBot
 import api.predef.*
@@ -19,11 +20,13 @@ import java.util.WeakHashMap
 /**
  * Keeps a few pieces of rune and adamant armour on sale at the Grand Exchange. A merchant buys one piece at a time in a
  * shop that it can reach and offers it, whether or not somebody has asked for it, while fewer than [ON_SALE] of that
- * piece are on sale. No shop is emptied, and the coins of the merchant are the other limit.
+ * piece are on sale or waiting for a buyer with a merchant, so that shops are only asked for what somebody takes. No
+ * shop is emptied. The merchant spends none of the coins that it saves for its own goal and does not stock the piece
+ * that is that goal. What it has stocked is not there for High Alchemy.
  *
  * A merchant asks what a bot bids at most: a little less than the shop asks, and no more than the price steps reach
- * above the guide price. It takes a loss of at most [LOSS] percent of what it paid for that. As pieces sell, the guide
- * price moves towards the shop price and the loss gets smaller.
+ * above the guide price, but never less than High Alchemy brings. It takes a loss of at most [LOSS] percent of what it paid for
+ * that. As pieces sell, the guide price moves towards the shop price and the loss gets smaller.
  *
  * All of it is used on the game thread only.
  *
@@ -53,6 +56,9 @@ object BotArmourStock {
 
     private var Bot.nextArmourTrip by Attr.long()
 
+    /** The pieces that a merchant has bought in a shop to offer, as a list of ids. */
+    private var Bot.stockedPieces by Attr.string().persist("bot_armour_stock")
+
     /** Who fetches what, and until when it counts. */
     private val fetching = WeakHashMap<World, MutableMap<Pair<String, Int>, Long>>()
 
@@ -74,26 +80,33 @@ object BotArmourStock {
         val listed = BotExchangeStock.offers(bot).filter { it.state == OfferState.OPEN }.mapTo(HashSet()) { it.itemId }
         // What nobody bought is left off for a while, like any other goods.
         val unsold = BotExchangeBuying.unsold(bot, now)
-        val open = PIECES.filter { it !in listed && it !in unsold && !BotExchangeMerchant.stopped(bot, it, now) }
+        val goal = BotSavingGoal.current(bot)
+        val open = PIECES.filter {
+            it != goal?.itemId && it !in listed && it !in unsold && !BotExchangeMerchant.stopped(bot, it, now)
+        }
         for (holding in BotExchangeMerchant.holdings(bot)) {
             val id = holding.itemId
             // A piece that the merchant wears is not on the shelf.
             val owned = minOf(holding.pieces, BotTradeManager.transferableAmount(bot, id))
             if (id !in open || owned < 1) continue
             val price = price(bot, id) ?: continue
+            if (price.first * 100L < BotExchangeMerchant.unitCost(bot, id, now) * (100L - LOSS)) continue
             return Pick(id, price.first, price.second, quantity = owned)
         }
         val coins = bot.inventory.computeNonDynamicAmountForId(Currency.COINS.id).toLong() +
             bot.bank.computeNonDynamicAmountForId(Currency.COINS.id)
+        // A saving goal keeps its price, or three quarters of the coins while they do not reach it.
+        val saved = goal?.let { minOf(it.price, coins - coins / 4) } ?: 0L
+        val budget = minOf(coins * SPEND / 100, coins - saved)
         // Each merchant starts at another piece, so that they do not all go for the same one.
         val start = Math.floorMod(bot.usernameHash + now / TRIP_MILLIS, PIECES.size.toLong()).toInt()
         for (offset in PIECES.indices) {
             val id = PIECES[(start + offset) % PIECES.size]
-            if (id !in open || bot.totalItemAmount(id) > 0 || onSale(bot, id, now) >= ON_SALE) continue
+            if (id !in open || bot.totalItemAmount(id) > 0) continue
             val price = price(bot, id) ?: continue
             val quote = quote(bot, id) ?: continue
             val cost = quote.second
-            if (cost > coins * SPEND / 100 || price.first * 100L < cost * (100L - LOSS)) continue
+            if (cost > budget || price.first * 100L < cost * (100L - LOSS) || onSale(bot, id, now) >= ON_SALE) continue
             fetching.getOrPut(bot.world) { HashMap() }[bot.username to id] = now + FETCH_MILLIS
             return Pick(id, price.first, price.second, quote.first, quote.first.stockIdFor(id), cost)
         }
@@ -104,6 +117,22 @@ object BotArmourStock {
     fun done(bot: Bot, itemId: Int) {
         fetching[bot.world]?.remove(bot.username to itemId)
     }
+
+    /** Notes a piece that a merchant has bought in a shop to offer. */
+    fun bought(bot: Bot, itemId: Int, quantity: Int, coins: Long) {
+        BotExchangeMerchant.stocked(bot, itemId, quantity, coins)
+        bot.stockedPieces = (stockedIds(bot) + itemId).joinToString(",")
+    }
+
+    /** How many of each piece a merchant still has to sell of what it bought in shops. */
+    fun kept(bot: Bot): Map<Int, Int> {
+        val ids = stockedIds(bot)
+        if (ids.isEmpty()) return emptyMap()
+        return BotExchangeMerchant.holdings(bot).filter { it.itemId in ids }.associate { it.itemId to it.pieces }
+    }
+
+    private fun stockedIds(bot: Bot): Set<Int> =
+        bot.stockedPieces.split(',').mapNotNullTo(LinkedHashSet()) { it.toIntOrNull() }
 
     /** What one of a piece costs in the shop now if it can be bought there without emptying it, or `null`. */
     fun cost(shop: Shop, stockId: Int): Int? {
@@ -119,7 +148,12 @@ object BotArmourStock {
             leases.keys.count { it.second == itemId }
         } ?: 0
         val depth = bot.world.exchange?.depth(itemId, OfferType.SELL, "", Int.MAX_VALUE.toLong())
-        return promised + (depth?.quantity ?: 0)
+        // What a merchant holds after nobody bought it still counts, so that no other one buys more of it.
+        val waiting = bot.world.playerMap.values.sumOf {
+            val pieces = if (it is Bot) kept(it)[itemId] ?: 0 else 0
+            if (pieces > 0) minOf(pieces, BotTradeManager.transferableAmount(it as Bot, itemId)) else 0
+        }
+        return promised + (depth?.quantity ?: 0) + waiting
     }
 
     /** What a merchant asks for a piece and its guide price, or `null` without a guide price or a shop that asks one. */
@@ -127,7 +161,12 @@ object BotArmourStock {
         val guide = bot.world.economy.peekPrice(itemId)
         val shop = BotExchangePricing.shopAsks(bot, itemId)
         if (guide < 1 || shop == null) return null
-        val price = minOf(BotExchangePricing.below(shop), BotExchangePricing.highest(bot, itemId, guide))
+        val highest = BotExchangePricing.highest(bot, itemId, guide)
+        // A seller that cannot cast High Alchemy leaves a part of what it brings to the one that does.
+        val alchemy = BotExchangePricing.alchemyValue(bot, itemId)
+        val floor = if (AlchemyPolicy.canHighAlch(bot)) alchemy else alchemy * 95 / 100
+        if (floor > highest) return null
+        val price = maxOf(minOf(BotExchangePricing.below(shop), highest), floor)
         return price.coerceAtMost(Int.MAX_VALUE.toLong()).toInt() to guide
     }
 

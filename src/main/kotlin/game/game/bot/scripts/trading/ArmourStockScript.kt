@@ -1,7 +1,6 @@
 package game.bot.scripts.trading
 
 import api.bot.action.trading.BotArmourStock
-import api.bot.action.trading.BotExchangeMerchant
 import api.bot.action.trading.BotExchangeSelling.Lot
 import api.bot.bank.BankFetch
 import api.bot.script.DynamicBotScript
@@ -51,7 +50,7 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
             val bought = bot.inventory.computeNonDynamicAmountForId(pick.stockId) - before
             val spent = cash - wallet()
             if (bought != 1 || spent !in 1..cost) return@withTimeoutOrNull
-            BotExchangeMerchant.stocked(bot, pick.itemId, bought, spent.toLong())
+            BotArmourStock.bought(bot, pick.itemId, bought, spent.toLong())
             bot.scriptStack.softPushHead(visit(bot, pick))
             transferred = true
         }
