@@ -346,6 +346,16 @@ internal class BotSavingGoalTest {
     }
 
     @Test
+    fun aGoalWithoutFreeCoinsStillLimitsItsPrice() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot(coins = 0)
+        BotSavingGoal.review(bot)
+        assertEquals(PLATEBODY, BotSavingGoal.current(bot)?.itemId)
+        assertEquals(0L, BotGearDemand.priceCeiling(bot, PLATEBODY))
+        assertEquals(Long.MAX_VALUE, BotGearDemand.priceCeiling(bot, RUNE_2H))
+    }
+
+    @Test
     fun aRichBotSavesForNothing() = withScreens {
         stock(PLATEBODY, 84_500)
         assertNull(BotSavingGoal.review(bot(coins = 1_000_000)))

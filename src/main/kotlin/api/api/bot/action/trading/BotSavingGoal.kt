@@ -117,10 +117,17 @@ object BotSavingGoal {
      * Cheap and without side effects.
      */
     @JvmStatic
-    fun spendingLimit(bot: Bot, itemId: Int): Long = when (itemId) {
-        current(bot)?.itemId -> funds(bot)
-        stopgap(bot)?.itemId -> funds(bot) / STOPGAP_PART
-        else -> 0L
+    fun spendingLimit(bot: Bot, itemId: Int): Long = limit(bot, itemId) ?: 0L
+
+    /**
+     * [spendingLimit], but `null` when the item is neither, so that a goal with no coins left still limits its price.
+     * Prices of many items are asked, so the coins are only counted for these two.
+     */
+    internal fun limit(bot: Bot, itemId: Int): Long? {
+        val goal = current(bot) ?: return null
+        if (goal.itemId == itemId) return funds(bot)
+        if (bot.pending?.itemId != itemId || stopgap(bot) == null) return null
+        return funds(bot) / STOPGAP_PART
     }
 
     /**
@@ -144,7 +151,8 @@ object BotSavingGoal {
 
     private fun chooseStopgap(bot: Bot, goal: Goal, now: Long): Goal? {
         val funds = funds(bot)
-        if (goal.price <= funds) return null
+        // While a route is unknown a better piece may be missing from the choice.
+        if (goal.price <= funds || bot.actionHandler.shop.routing()) return null
         val share = funds / STOPGAP_PART
         val done = slots(bot)
         return BotEquipmentPreferences.upgrades(bot)
@@ -152,9 +160,11 @@ object BotSavingGoal {
                 !BotGearProgression.paused(bot, it.item.id, now) }
             // The slot that matters most first, and in it the best piece that the share pays for.
             .sortedByDescending { slotWeights.getValue(it.item.index) * it.gain }
+            // Only what a shop sells, since a stopgap is not worth a wait at the desks.
             .firstNotNullOfOrNull { upgrade ->
-                price(bot, upgrade.item.id)?.takeIf { it <= share }?.let { Goal(upgrade.item.id, it, now) }
-            }
+                BotSupplySources.routedQuote(bot, upgrade.item.id, 1)?.takeIf { it.maximumUnitPrice <= share }
+                    ?.let { Goal(upgrade.item.id, it.totalCoins, now) }
+            }?.takeUnless { bot.actionHandler.shop.routing() }
     }
 
     /**

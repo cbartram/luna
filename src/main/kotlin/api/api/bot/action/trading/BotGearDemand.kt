@@ -300,7 +300,7 @@ object BotGearDemand {
 
     fun priceCeiling(bot: Bot, id: Int): Long {
         if (BotTradeIntentions.hasLiteralSupplyDemand(bot, id)) return Long.MAX_VALUE
-        BotSavingGoal.spendingLimit(bot, id).takeIf { it > 0L }?.let { return it }
+        BotSavingGoal.limit(bot, id)?.let { return it }
         val need = forItem(bot, id) ?: return Long.MAX_VALUE
         return if (need.key.startsWith("gear:")) equipmentPriceCeiling(bot, id)
         else minOf(need.maximumCoins.toLong(), sourcePrice(bot, id, need.maximumCoins) ?: Long.MAX_VALUE)
@@ -311,7 +311,7 @@ object BotGearDemand {
      */
     internal fun equipmentPriceCeiling(bot: Bot, id: Int): Long {
         val slot = BotGearSelector.ALL_GEAR_IDS.value[id]?.index ?: return 0L
-        BotSavingGoal.spendingLimit(bot, id).takeIf { it > 0L }?.let { return it }
+        BotSavingGoal.limit(bot, id)?.let { return it }
         val budget = minOf(equipmentAllowance(bot), equipmentSlotLimit(bot, slot))
         return minOf(budget.toLong(), sourcePrice(bot, id, budget) ?: Long.MAX_VALUE)
     }
