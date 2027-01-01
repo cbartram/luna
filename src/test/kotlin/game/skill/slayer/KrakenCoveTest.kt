@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 import java.nio.file.Path
@@ -114,7 +115,7 @@ class KrakenCoveTest {
         `when`(bot.combatLevel).thenReturn(126)
         `when`(bot.spellbook).thenReturn(Spellbook.REGULAR)
         `when`(bot.preferences.isSkiller).thenReturn(false)
-        `when`(bot.subZones).thenReturn(EnumSet.noneOf(SubZone::class.java))
+        doReturn(EnumSet.noneOf(SubZone::class.java)).`when`(bot).subZones
         for (skill in listOf(bot.magic, bot.slayer, bot.defence, bot.attack, bot.strength, bot.ranged)) {
             `when`(skill.level).thenReturn(99)
             `when`(skill.staticLevel).thenReturn(99)
