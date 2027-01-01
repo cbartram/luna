@@ -4,6 +4,9 @@ import api.bot.action.food.BotFood
 import api.bot.script.InventoryProductionFixtures
 import api.bot.zone.SubZone
 import api.predef.*
+import com.google.common.collect.ImmutableList
+import io.luna.game.model.def.NpcDefinition
+import engine.bot.coordinator.CampChoice
 import engine.bot.coordinator.skill.SlayerValue.Value
 import engine.bot.gear.BotGearPurpose
 import game.bot.scripts.combat.npc.SlayerKit
@@ -38,6 +41,8 @@ internal class SlayerTaskChoiceTest {
 
         private const val BRONZE_SCIMITAR = 1321
         private const val SHARK = 385
+        private const val SHRIMPS = 315
+        private const val LOBSTER = 379
 
         @JvmStatic
         @BeforeAll
@@ -136,6 +141,7 @@ internal class SlayerTaskChoiceTest {
         bot.slayerPoints = 30
         // It does not drop every poor task, but decides each time a new one comes.
         val dropped = (1..60).count {
+            SlayerScriptFactory.forgetWeighed(bot)
             bot.activeSlayerTask = ActiveSlayerTask(SlayerTaskType.SCORPION, SlayerMaster.TURAEL, 40)
             SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!)
         }
@@ -147,9 +153,46 @@ internal class SlayerTaskChoiceTest {
         judge(Value(1_000.0, 0.0, true), average = 100_000.0)
         val bot = bot(100)
         bot.slayerPoints = 30
-        bot.activeSlayerTask!!.weighed = true
+        SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!)
+        // A login reads the task anew, with as many kills left or fewer.
+        for (remaining in listOf(40, 25)) {
+            bot.activeSlayerTask = ActiveSlayerTask(SlayerTaskType.SCORPION, SlayerMaster.TURAEL, remaining)
+            repeat(20) { assertFalse(SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!)) }
+        }
+    }
 
-        assertFalse(SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!))
+    @Test
+    fun aTaskThatIsDeadlyInEveryStyleIsNotFought() {
+        byPurpose = mapOf(BotGearPurpose.MELEE to Value(0.0, 0.0, false))
+        judge(Value(0.0, 0.0, false))
+        val bot = bot(100)
+
+        assertTrue(SlayerScriptFactory.disciplineOrder(bot, bot.activeSlayerTask!!).isEmpty())
+    }
+
+    @Test
+    fun weakLeftoverFoodIsNotWhatAFightIsJudgedWith() {
+        val bot = bot(100)
+        InventoryProductionFixtures.bank(bot, Item(SHRIMPS, 5))
+        assertEquals(LOBSTER to 12, CampChoice.fightFood(bot))
+
+        InventoryProductionFixtures.bank(bot, Item(SHARK, 5))
+        assertEquals(SHARK to 20, CampChoice.fightFood(bot))
+    }
+
+    @Test
+    fun aHeldTaskNamesTheMonstersThatALevelAimIsTrainedOn() {
+        for (id in SlayerTaskType.FIRE_GIANT.npcs) {
+            if (NpcDefinition.ALL.get(id).isEmpty) {
+                NpcDefinition.ALL.storeDefinition(NpcDefinition(id, "Fire giant", "", 1, -1, -1, -1, -1, -1, 32,
+                    ImmutableList.of(), false, 1, null))
+            }
+        }
+        val giants = SlayerScriptFactory.taskTargets(bot(60, SlayerTaskType.FIRE_GIANT))
+        assertTrue(giants.values.any { "Fire giant" in it })
+        assertTrue(SlayerScriptFactory.taskTargets(bot(60, SlayerTaskType.KURASK)).isEmpty())
+        assertTrue(SlayerScriptFactory.taskTargets(bot(60, master = SlayerMaster.KRYSTILIA)).isEmpty())
+        assertTrue(SlayerScriptFactory.taskTargets(bot(60, task = null)).isEmpty())
     }
 
     @Test
@@ -200,7 +243,7 @@ internal class SlayerTaskChoiceTest {
         judge(Value(90_000.0, 0.0, true))
         val bot = bot(100)
 
-        assertEquals(listOf(BotGearPurpose.MELEE, BotGearPurpose.MAGIC, BotGearPurpose.RANGED),
+        assertEquals(listOf(BotGearPurpose.MELEE, BotGearPurpose.MAGIC),
             SlayerScriptFactory.disciplineOrder(bot, bot.activeSlayerTask!!))
     }
 

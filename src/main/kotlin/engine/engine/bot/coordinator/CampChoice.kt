@@ -130,6 +130,17 @@ internal object CampChoice {
     }
 
     /**
+     * The food a fight is judged with: the best the bot owns, and lobsters at the least. A bot buys food before it
+     * fights, so a few weak leftovers do not say what it would fight with.
+     *
+     * @return The id of the food and what one piece heals.
+     */
+    internal fun fightFood(bot: Bot): Pair<Int, Int> =
+        bot.bank.asSequence().plus(bot.inventory.asSequence()).filterNotNull()
+            .mapNotNull { item -> Food.ID_TO_FOOD[item.id]?.let { item.id to it.heal } }.maxByOrNull { it.second }
+            ?.takeIf { it.second >= Food.LOBSTER.heal } ?: (LOBSTER to Food.LOBSTER.heal)
+
+    /**
      * Works out what the bot brings to a fight once, for asking about many camps.
      *
      * @param alone Whether to leave out the way there and the others at the place, for a judgement that does not
@@ -146,10 +157,9 @@ internal object CampChoice {
         val armour = listOf(EquipmentBonus.STAB_DEFENCE, EquipmentBonus.SLASH_DEFENCE, EquipmentBonus.CRUSH_DEFENCE)
             .minOf { type -> worn.sumOf { it.getBonus(type.index) } }
         val alchemy = bot.skill(SKILL_MAGIC).staticLevel >= ALCHEMY_LEVEL
-        val food = bot.bank.asSequence().plus(bot.inventory.asSequence()).filterNotNull()
-            .mapNotNull { item -> Food.ID_TO_FOOD[item.id]?.let { item.id to it.heal } }.maxByOrNull { it.second }
+        val (food, heal) = fightFood(bot)
         val supplies = CampValue.Supplies(bot.skill(SKILL_HITPOINTS).staticLevel, BotFood.monsterTrip(bot),
-            food?.second ?: Food.LOBSTER.heal, bot.world.economy.peekPrice(food?.first ?: LOBSTER),
+            heal, bot.world.economy.peekPrice(food),
             loadout.runes.entries.sumOf { (rune, count) -> bot.world.economy.peekPrice(rune) * count }.toDouble() /
                 attack.speed)
         val kit = loadout.gear.filterNotNull().sumOf { bot.world.economy.peekPrice(it) }

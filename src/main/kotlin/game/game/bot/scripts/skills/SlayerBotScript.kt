@@ -108,6 +108,7 @@ class SlayerBotScript private constructor(
             (SlayerScriptFactory.assignmentBlocked(bot, task.task, task.assignee.wilderness) ||
                 SlayerScriptFactory.worthSkipping(bot, task)) &&
             SlayerScriptFactory.hasLoadout(bot, readyOnly) && SlayerRewards.cancel(bot, task)) {
+            SlayerScriptFactory.forgetWeighed(bot)
             bot.log("Paid Slayer points to skip ${task.task}.")
         }
     }
