@@ -170,22 +170,27 @@ object BotSavingGoal {
     private fun reach(bot: Bot): Long = maxOf(REACH_COINS, BotGearDemand.equipmentCash(bot) * REACH_WEALTH)
 
     /**
-     * Takes the piece that helps most for what it costs. There is no goal if the bot can pay for that piece from its
-     * ordinary gear budget, since it simply buys it.
+     * Takes the piece that helps most for what it costs. There is no goal if every piece that is for sale fits in the
+     * ordinary gear budget, since the bot simply buys them. While one is dearer, the goal is the piece that helps most,
+     * even one that the bot can pay for at once, so that it gets that first and then goes on to the dearer one.
      */
     private fun choose(bot: Bot, now: Long): Goal? {
         val upgrades = BotEquipmentPreferences.upgrades(bot).filter { it.gain >= MINIMUM_GAIN }
         if (upgrades.isEmpty()) return null
         val funds = funds(bot)
         val reach = reach(bot)
+        val allowance = BotGearDemand.equipmentAllowance(bot)
         var best: Goal? = null
         var bestValue = 0.0
+        var dear = false
         // The strongest first, so that the price of a piece that cannot win is never asked.
         for (upgrade in upgrades.sortedByDescending { slotWeights.getValue(it.item.index) * it.gain }) {
             val worth = slotWeights.getValue(upgrade.item.index) * upgrade.gain
-            if (worth / EFFORT <= bestValue) break
+            // A piece that cannot win is only priced to learn if anything is out of the ordinary budget.
+            if (dear && worth / EFFORT <= bestValue) break
             if (BotGearProgression.paused(bot, upgrade.item.id, now)) continue
             val price = price(bot, upgrade.item.id)?.takeIf { it <= reach } ?: continue
+            if (price > allowance) dear = true
             val value = worth / (EFFORT + (price - funds).coerceAtLeast(0L))
             if (value > bestValue) {
                 bestValue = value
@@ -194,7 +199,7 @@ object BotSavingGoal {
         }
         // A better piece may be behind a seller whose route is not known yet.
         if (bot.actionHandler.shop.routing()) return null
-        val goal = best?.takeIf { it.price > BotGearDemand.equipmentAllowance(bot) } ?: return null
+        val goal = best?.takeIf { dear } ?: return null
         store(bot, goal)
         bot.log("Saving goal set: item ${goal.itemId} for ${goal.price} coins, $funds coins free.")
         return goal

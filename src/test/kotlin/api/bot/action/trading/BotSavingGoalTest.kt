@@ -284,6 +284,18 @@ internal class BotSavingGoalTest {
     }
 
     @Test
+    fun aPieceWithinTheBudgetComesBeforeADearerOne() = withScreens {
+        stock(PLATEBODY, 84_500)
+        stock(RUNE_SCIMITAR, 100)
+        val bot = bot()
+        val goal = BotSavingGoal.review(bot)
+        assertEquals(RUNE_SCIMITAR, goal?.itemId)
+        // Once it owns that one, the dearer piece is next.
+        InventoryProductionFixtures.bank(bot, Item(RUNE_SCIMITAR))
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot)?.itemId)
+    }
+
+    @Test
     fun aRichBotSavesForNothing() = withScreens {
         stock(PLATEBODY, 84_500)
         assertNull(BotSavingGoal.review(bot(coins = 1_000_000)))
