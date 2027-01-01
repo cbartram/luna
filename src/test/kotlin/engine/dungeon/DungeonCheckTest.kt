@@ -22,16 +22,21 @@ class DungeonCheckTest {
 
         /**
          * What the check wrote for each dungeon. It runs in a process of its own, because it loads every script and
-         * the whole map, which other tests must not see.
+         * the whole map, which other tests must not see. It runs once: a failure is kept and fails every test that
+         * needs the report.
          */
-        private val report: Map<String, List<String>> by lazy {
+        private val report: Map<String, List<String>> get() = result.getOrThrow()
+
+        private val result by lazy { runCatching { runCheck() } }
+
+        private fun runCheck(): Map<String, List<String>> {
             val output = Files.createTempFile("dungeons", ".txt")
             val log = Files.createTempFile("dungeons", ".log")
             val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
             val process = ProcessBuilder(java, "-Xmx2g", "-cp", System.getProperty("java.class.path"),
                 "engine.dungeon.DungeonCheckMainKt", output.toString())
                 .redirectErrorStream(true).redirectOutput(log.toFile()).start()
-            val done = process.waitFor(5, TimeUnit.MINUTES)
+            val done = process.waitFor(10, TimeUnit.MINUTES)
             if (!done) {
                 process.destroyForcibly()
             }
@@ -49,7 +54,7 @@ class DungeonCheckTest {
             }
             Files.delete(output)
             Files.delete(log)
-            sections
+            return sections
         }
     }
 

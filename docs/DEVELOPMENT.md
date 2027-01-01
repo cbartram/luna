@@ -167,7 +167,7 @@ The HTML report is written to `build/reports/tests/test/index.html`, and the raw
 `build/test-results/test/`. Some tests decode world data and need the game cache, which the `test` task installs.
 Continuous integration runs the same `./gradlew test` on every pull request.
 
-When you add a test class, run it alone as well as in the full suite. Tests share one JVM, so a class that relies on
+When you add a test class, run it alone as well as in the full suite. Test classes share JVMs (three on a PC, one in CI), so a class that relies on
 data another class loaded passes in the suite and fails alone.
 
 ## Things that will trip you up
