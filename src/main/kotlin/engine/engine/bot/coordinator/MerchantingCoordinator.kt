@@ -13,6 +13,8 @@ import api.bot.isRealBot
 import api.bot.action.trading.BotMarketCooldown
 import api.bot.action.trading.HerbloreStock
 import api.bot.action.trading.MerchantStoreBargains
+import api.bot.action.trading.BotArmourStock
+import api.bot.action.trading.BotExchangeMerchant
 import api.bot.action.trading.BotMerchantCapital
 import api.attr.Attr
 import io.luna.game.model.mob.bot.brain.BotActivity
@@ -22,6 +24,7 @@ import api.predef.*
 import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotStoreSales
 import api.predef.ext.*
+import game.bot.scripts.trading.ArmourStockScript
 import game.bot.scripts.trading.BuyFromStoreBotScript
 import game.bot.scripts.trading.BuyStoreBargainBotScript
 import game.bot.scripts.ExchangeVisitBotScript
@@ -152,6 +155,20 @@ object MerchantingCoordinator : BotCoordinator {
         if (visit.isEmpty()) return null
         BotExchangeSelling.claimStart(bot)
         return script(bot, visit)
+    }
+
+    /**
+     * The trip of a merchant that buys armour to offer it, between two activities, or `null`, see [BotArmourStock]. A
+     * merchant that has to turn its stock into coins first makes none.
+     */
+    @JvmStatic
+    fun armourErrand(bot: Bot): BotScript? {
+        if (!BotExchangeMerchant.trades(bot) || !BotExchangeStock.usable(bot) ||
+            !ActionSafety.NON_COMBAT.allows(bot) || !BotArmourStock.due(bot) ||
+            !BotExchangeSelling.mayStart(bot)) return null
+        val capital = BotMerchantCapital.snapshot(bot)
+        if (capital.busy || capital.cashRecovery) return null
+        return ArmourStockScript.select(bot)?.also { BotExchangeSelling.claimStart(bot) }
     }
 
     /**

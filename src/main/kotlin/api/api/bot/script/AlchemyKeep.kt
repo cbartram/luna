@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.action.trading.BotArmourStock
 import api.bot.action.trading.BotExchangeBook
 import api.bot.action.BotBankSpace
 import api.bot.action.trading.BotExchangeMerchant
@@ -121,6 +122,8 @@ object AlchemyKeep {
         val retained = stock.toMutableMap()
         if (!BotExchangeBook.open(bot)) return retained
         for ((id, copies) in kept(bot)) retained.merge(id, copies, ::maxOf)
+        // The stock of a merchant is for sale and comes on top of what the bot keeps to wear.
+        for ((id, pieces) in BotArmourStock.kept(bot)) retained.merge(id, pieces, Int::plus)
         return retained
     }
 }

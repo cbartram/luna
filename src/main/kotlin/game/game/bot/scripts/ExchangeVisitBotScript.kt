@@ -45,6 +45,8 @@ import kotlin.time.Duration.Companion.seconds
  * Goods that were taken out and not offered go back into the bank. What was taken out is remembered with the bot, see
  * [BotExchangeGoods], for a visit that does not get as far as that.
  *
+ * With [stock] the lots are offered as they are, see [api.bot.action.trading.BotArmourStock].
+ *
  * A visit for a [BotExchangeOrders.Sale] offers no more than those goods, at a price that the offers to buy them pay now.
  *
  * @author cbartram
@@ -52,7 +54,8 @@ import kotlin.time.Duration.Companion.seconds
 class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.minutes,
                              buys: List<Bid> = emptyList(), endings: List<Ending> = emptyList(),
                              private val atOnce: Boolean = false,
-                             private val order: BotExchangeOrders.Sale? = null) :
+                             private val order: BotExchangeOrders.Sale? = null,
+                             private val stock: Boolean = false) :
     DynamicBotScript(bot) {
 
     /** What takes the place of an offer is only placed once that one has ended. */
@@ -122,7 +125,8 @@ class ExchangeVisitBotScript(bot: Bot, lots: List<Lot>, duration: Duration = 8.m
                 return
             }
             if (!endAndCollect()) return
-            if (pending.isNotEmpty() || bids.isNotEmpty() && BotExchangeOrders.held(bot) > 0) cutToSpare()
+            // Stock that was bought to be offered is not weighed against what the bot keeps for itself.
+            if (!stock && (pending.isNotEmpty() || bids.isNotEmpty() && BotExchangeOrders.held(bot) > 0)) cutToSpare()
             if (pending.isEmpty() && bids.isEmpty()) {
                 outcome = if (ended > 0) DONE else "nothing is left to spare"
                 return
