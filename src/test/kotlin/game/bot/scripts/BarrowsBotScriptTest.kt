@@ -1,15 +1,24 @@
 package game.bot.scripts
 
 import api.bot.action.food.BotFood
+import api.bot.boss.BossTripSupplies
 import api.bot.script.InventoryProductionFixtures
 import api.predef.*
 import game.content.barrows.*
+import io.luna.game.model.Position
+import io.luna.game.model.World
+import io.luna.game.model.def.NpcCombatDefinition
+import io.luna.util.parser.impl.NpcCombatDefinitionFileParser
 import io.luna.game.model.item.Item
+import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.varp.PersistentVarp
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.mockito.ArgumentMatchers.anyInt
+import org.mockito.Mockito.RETURNS_DEEP_STUBS
+import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 
 /**
@@ -19,7 +28,10 @@ import org.mockito.Mockito.`when`
  */
 class BarrowsBotScriptTest {
     companion object {
-        @JvmStatic @BeforeAll fun fixtures() = InventoryProductionFixtures.initializeCombat()
+        @JvmStatic @BeforeAll fun fixtures() {
+            InventoryProductionFixtures.initializeCombat()
+            if (NpcCombatDefinition.ALL.get(BarrowsBrother.AHRIM.npcId).isEmpty) NpcCombatDefinitionFileParser().run()
+        }
 
         const val SHARK = 385
         const val SWORDFISH = 373
@@ -27,6 +39,10 @@ class BarrowsBotScriptTest {
         const val TROUT = 333
         const val TUNA = 361
         const val JUG_OF_WINE = 1993
+        const val STAFF_OF_FIRE = 1387
+        const val AIR_RUNE = 556
+        const val DEATH_RUNE = 560
+        const val COINS = 995
 
         /** The outfit of the homelab's Barrows bots: a dragon scimitar and rune armour. */
         val OUTFIT = arrayOf(Item(4587), Item(1163), Item(1127), Item(1079), Item(4131))
@@ -220,6 +236,148 @@ class BarrowsBotScriptTest {
         }
         assertEquals(BotFood.BARROWS_TRIP, keep(bot()))
         assertEquals(BotFood.MONSTER_TRIP, keep(bot(combat = 69)))
+    }
+
+    private val layout = { tunnel: BarrowsBrother ->
+        BarrowsMaze.layout(tunnel.ordinal, BarrowsChamber.A, BarrowsDoor.A, BarrowsDoor.E) }
+
+    @Test
+    fun aRunAsksForWhatTheBrothersThatLiveTake() {
+        fun need(killed: Int): BarrowsBotScript.Companion.Need {
+            if (killed == 0) return BarrowsBotScript.need(bot())
+            return BarrowsBotScript.need(inRun(BarrowsBrother.VERAC, *all.take(killed).toTypedArray()))
+        }
+        assertEquals(BarrowsBotScript.Companion.Need(160, 4), need(0))
+        assertEquals(BarrowsBotScript.Companion.Need(149, 4), need(1))
+        assertEquals(BarrowsBotScript.Companion.Need(128, 3), need(3))
+        assertEquals(BarrowsBotScript.Companion.Need(128, 3), need(5))
+        assertEquals(BarrowsBotScript.Companion.Need(96, 0), need(6))
+    }
+
+    @Test
+    fun aRunWithEveryBrotherDeadSetsOffWithFoodForTheWayOnly() {
+        fun planned(sharks: Int): Boolean {
+            val bot = inRun(BarrowsBrother.KARIL, *all, points = 0)
+            bank(bot, *OUTFIT, Item(BarrowsBotScript.SPADE), Item(SHARK, sharks))
+            return BarrowsBotScript.plan(bot) != null
+        }
+        assertTrue(planned(5))
+        assertFalse(planned(4))
+    }
+
+    @Test
+    fun whatLetsABotSetOffAlsoLetsItGoOn() {
+        for (killed in 0..6) for (tunnel in BarrowsBrother.entries) for (doses in 0..4) for (sharks in listOf(5, 8, 12)) {
+            val dead = all.take(killed).toTypedArray()
+            val bot = if (killed == 0) bot(points = 0) else inRun(tunnel, *dead, points = 0)
+            val kit = arrayOf(Item(BarrowsBotScript.SPADE), *Array(sharks) { Item(SHARK) }, *Array(doses) { Item(143) })
+            InventoryProductionFixtures.inventory(bot, *OUTFIT, *kit)
+            if (BarrowsBotScript.plan(bot) == null) continue
+            assertTrue(BarrowsBotScript.readyFor(bot, BarrowsBotScript.nextBrother(bot)),
+                       "killed=$killed tunnel=$tunnel doses=$doses sharks=$sharks")
+        }
+    }
+
+    @Test
+    fun prayerPointsLeftCountInARunThatHasBegun() {
+        fun planned(points: Int): Boolean {
+            val bot = inRun(BarrowsBrother.KARIL, BarrowsBrother.GUTHAN, points = points)
+            bank(bot, *OUTFIT, Item(BarrowsBotScript.SPADE), Item(SHARK, 8), Item(143))
+            return BarrowsBotScript.plan(bot) != null
+        }
+        assertTrue(planned(90))
+        assertFalse(planned(30))
+    }
+
+    private fun mage(magic: Int = 75): Bot {
+        val bot = bot()
+        for (id in listOf(SKILL_ATTACK, SKILL_STRENGTH)) `when`(bot.skill(id).staticLevel).thenReturn(1)
+        `when`(bot.skill(SKILL_MAGIC).staticLevel).thenReturn(magic)
+        `when`(bot.skill(SKILL_MAGIC).level).thenReturn(magic)
+        `when`(bot.magic.staticLevel).thenReturn(magic)
+        `when`(bot.spellbook).thenReturn(Spellbook.REGULAR)
+        return bot
+    }
+
+    private fun magePlan(runes: Int, supplied: Boolean = true, bot: Bot = mage()) = bot.let {
+        bank(it, Item(STAFF_OF_FIRE), Item(1035), Item(1033), Item(BarrowsBotScript.SPADE), Item(SHARK, 16),
+            Item(2434, 4), Item(AIR_RUNE, runes * 4), Item(DEATH_RUNE, runes))
+        BarrowsBotScript.plan(it, supplied = supplied)
+    }
+
+    @Test
+    fun aMageNeedsTheCastsOfARunAndNoMore() {
+        val plan = checkNotNull(magePlan(450))
+        val casts = plan.runes.getValue(DEATH_RUNE)
+        assertTrue(casts in 100..499, "casts=$casts")
+        assertNotNull(magePlan(casts))
+        assertNull(magePlan(casts - 1))
+        // The runes that are missing can be bought, so the outfit does not depend on them.
+        assertEquals(casts, checkNotNull(magePlan(1, supplied = false)).runes.getValue(DEATH_RUNE))
+    }
+
+    @Test
+    fun fewerBrothersTakeFewerCasts() {
+        fun casts(bot: Bot) = checkNotNull(magePlan(1, supplied = false, bot = bot)).runes.getValue(DEATH_RUNE)
+        val done = mage()
+        `when`(done.varpManager.getValue(PersistentVarp.BARROWS)).thenReturn(layout(BarrowsBrother.KARIL))
+        `when`(done.varpManager.getValue(PersistentVarp.BARROWS_KILLS))
+            .thenReturn(all.fold(0) { value, brother -> brother.killed.write(value, 1) })
+        assertTrue(casts(done) < casts(mage()) / 3)
+    }
+
+    @Test
+    fun aMageWithoutARuneStillHasAnOutfitToShopFor() {
+        val bot = mage()
+        bank(bot, Item(STAFF_OF_FIRE), Item(1035), Item(1033), Item(BarrowsBotScript.SPADE), Item(SHARK, 16),
+             Item(2434, 4))
+        assertNull(BarrowsBotScript.plan(bot))
+        assertTrue(checkNotNull(BarrowsBotScript.plan(bot, supplied = false)).runes.isNotEmpty())
+    }
+
+    @Test
+    fun runesForAWeakSpellOnlyDoNotLoseAMageItsOutfit() {
+        val bot = mage()
+        bank(bot, Item(STAFF_OF_FIRE), Item(1035), Item(1033), Item(BarrowsBotScript.SPADE), Item(SHARK, 16),
+             Item(2434, 4), Item(AIR_RUNE, 100), Item(558, 100))
+        assertNotNull(BarrowsBotScript.plan(bot, supplied = false))
+    }
+
+    @Test
+    fun levelsWithoutTheGearForAnotherAttackLeaveAhrimToMagic() {
+        fun casts(bot: Bot) = checkNotNull(magePlan(1, supplied = false, bot = bot)).runes.getValue(DEATH_RUNE)
+        val fighter = mage()
+        for (id in listOf(SKILL_ATTACK, SKILL_STRENGTH)) `when`(fighter.skill(id).staticLevel).thenReturn(78)
+        assertEquals(casts(mage()), casts(fighter))
+    }
+
+    @Test
+    fun theChestIsSearchedFirstOnceEveryBrotherIsDead() {
+        fun ready(vararg killed: BarrowsBrother): Boolean {
+            val bot = inRun(BarrowsBrother.KARIL, *killed)
+            `when`(bot.position).thenReturn(BarrowsTunnels.Room.CHEST.centre)
+            return BarrowsBotScript(bot).rewardReady()
+        }
+        assertTrue(ready(*all))
+        // The chest is closed, and a brother whose crypt the bot has not seen to yet would be lost.
+        assertFalse(ready(*all.filter { it != BarrowsBrother.DHAROK }.toTypedArray()))
+    }
+
+    @Test
+    fun aVisitOnlyStartsWhenTheBotCanPayForWhatItLacks() {
+        fun pays(coins: Int, healing: Int = 160, doses: Int = 4): Boolean {
+            val bot = bot()
+            val world = mock(World::class.java, RETURNS_DEEP_STUBS)
+            `when`(world.economy.getPrice(anyInt())).thenReturn(200)
+            `when`(bot.world).thenReturn(world)
+            bank(bot, Item(COINS, coins))
+            return BossTripSupplies.canPayBarrows(bot, 9, healing, doses, mapOf(BarrowsBotScript.SPADE to 1))
+        }
+        assertFalse(pays(72))
+        assertTrue(pays(1_000_000))
+        // A bot that lacks the spade only needs the price of one.
+        assertTrue(pays(300, healing = 0, doses = 0))
+        assertFalse(pays(200, healing = 0, doses = 0))
     }
 
     @Test

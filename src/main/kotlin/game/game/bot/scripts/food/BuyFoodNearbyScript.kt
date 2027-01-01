@@ -1,5 +1,6 @@
 package game.bot.scripts.food
 
+import api.attr.Attr
 import engine.bot.coordinator.skill.OwnedRestock
 import api.bot.action.BotActionHandler
 import api.bot.action.BotSupplyPurchase
@@ -73,6 +74,34 @@ class BuyFoodNearbyScript(bot: Bot, private val needed: Int, private val bulk: B
          */
         private const val PRICE_FACTOR = 10L
 
+        /** How long a shop that the bot could not reach or open stays out of its choice. */
+        private val FAILED_MEMORY = 15.minutes
+
+        /** A failed shop counts again once the bot is this far from where it set off and from the shop. */
+        private const val FAILED_REACH = 150
+
+        private class Failure(val until: Long, val from: Position, val seller: Position)
+
+        private val failures = Attr.obj { HashMap<String, Failure>() }
+
+        /**
+         * Remembers that the bot set off [from] for the shop [name] and could not reach or open it.
+         */
+        internal fun failed(bot: Bot, name: String, from: Position, seller: Position,
+                            now: Long = System.currentTimeMillis()) {
+            bot.attributes()[failures.attr][name] = Failure(now + FAILED_MEMORY.inWholeMilliseconds, from, seller)
+        }
+
+        /**
+         * Whether the shop [name] failed the bot a short while ago, near where it is now. Whether a shop can be reached
+         * often depends on where the bot sets off.
+         */
+        internal fun skips(bot: Bot, name: String, now: Long = System.currentTimeMillis()): Boolean {
+            val failure = bot.attributes()[failures.attr][name] ?: return false
+            return now < failure.until && (bot.position.computeLongestDistance(failure.from) <= FAILED_REACH ||
+                bot.position.computeLongestDistance(failure.seller) <= FAILED_REACH)
+        }
+
         /**
          * One food a shop sells.
          *
@@ -104,13 +133,16 @@ class BuyFoodNearbyScript(bot: Bot, private val needed: Int, private val bulk: B
          * @return Whether it bought any.
          */
         suspend fun buy(bot: Bot, handler: BotActionHandler, needed: Int, allowed: () -> Boolean,
-                        bulk: Boolean = false, ids: Set<Int> = BotFood.countedIds(bot)): Boolean {
+                        bulk: Boolean = false, ids: Set<Int> = BotFood.countedIds(bot),
+                        maximumCoins: Long = Long.MAX_VALUE): Boolean {
             val trip = if (bulk) BULK else NEARBY
-            return withTimeoutOrNull(trip.visit) { visit(bot, handler, needed, allowed, trip, ids) } == true
+            return withTimeoutOrNull(trip.visit) {
+                visit(bot, handler, needed, allowed, trip, ids, maximumCoins)
+            } == true
         }
 
         private suspend fun visit(bot: Bot, handler: BotActionHandler, needed: Int, allowed: () -> Boolean,
-                                  trip: Trip, ids: Set<Int>): Boolean {
+                                  trip: Trip, ids: Set<Int>, maximumCoins: Long): Boolean {
             val purchase = BotSupplyPurchase(bot, handler)
             fun safe() = allowed() && purchase.safe()
             if (needed <= 0 || !safe()) return false
@@ -132,7 +164,7 @@ class BuyFoodNearbyScript(bot: Bot, private val needed: Int, private val bulk: B
                 return false
             }
             val shop = stall.shop
-            var budget = allowance(bot)
+            var budget = minOf(allowance(bot), maximumCoins)
             val wanted = minOf(budget, cost(shop, offers(bot, shop, ids, budget), needed))
             val carried = bot.inventory.computeAmountForId(Currency.COINS.id).toLong()
             if (carried < wanted || bot.inventory.computeRemainingSize() < minOf(needed, 27)) {
@@ -143,7 +175,12 @@ class BuyFoodNearbyScript(bot: Bot, private val needed: Int, private val bulk: B
                     bankRest()
                 }.fetched || !safe()) return false
             }
-            if (handler.shop.travelToShop(shop, ::safe) == null) return false
+            val from = bot.position
+            if (handler.shop.travelToShop(shop, ::safe) == null) {
+                // A trip that was called off says nothing about the shop.
+                if (safe()) failed(bot, shop.name, from, stall.seller)
+                return false
+            }
             var got = 0
             try {
                 for (offer in offers(bot, shop, ids, budget)) {
@@ -176,7 +213,7 @@ class BuyFoodNearbyScript(bot: Bot, private val needed: Int, private val bulk: B
             if (coins < 1) return emptyList()
             return bot.world.shops.values().asSequence()
                 .filter { it.currency == Currency.COINS && it.npcSellers.isNotEmpty() }
-                .filter { offers(bot, it, ids, coins, trip.stock).isNotEmpty() }
+                .filter { !skips(bot, it.name) && offers(bot, it, ids, coins, trip.stock).isNotEmpty() }
                 .mapNotNull { shop -> seller(bot, shop)?.let { Stall(shop, it, bot.position.computeLongestDistance(it)) } }
                 .filter { it.distance <= trip.reach }
                 .sortedBy { it.distance }.take(NEAREST).toList()

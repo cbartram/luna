@@ -32,7 +32,8 @@ import kotlin.time.Duration.Companion.minutes
  *
  * @author TheLining
  */
-class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick: Boolean, least: Int = 0) :
+class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick: Boolean, least: Int = 0,
+                            private val maximumCoins: Long = Long.MAX_VALUE) :
     DynamicBotScript(bot) {
 
     companion object {
@@ -125,6 +126,13 @@ class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick
      */
     private val visited = ArrayList<BotMarketplace>()
 
+    private val coinsBefore = BotSupplyPurchase(bot, bot.actionHandler).coins()
+
+    /** What is left of the [maximumCoins] that the errand may spend. */
+    internal fun coinsLeft(): Long =
+        (maximumCoins - (coinsBefore - BotSupplyPurchase(bot, bot.actionHandler).coins()).coerceAtLeast(0L))
+            .coerceAtLeast(0L)
+
     override suspend fun run(): Boolean {
         fun allowed() = !isPaused() && !isTerminated() && bot.scriptStack.current() === this
         val got = BotFood.count(bot, least) - had
@@ -186,15 +194,18 @@ class BuyFoodAtMarketScript(bot: Bot, private val needed: Int, private val quick
         }
         val id = seller.id
         val ceiling = BotFoodDemand.priceCeiling(bot, id, pieces(id, missing))
-        val price = maxOf(BotFood.bid(bot, id), seller.unitPrice).coerceAtMost(ceiling)
+        val left = coinsLeft()
+        val price = maxOf(BotFood.bid(bot, id), seller.unitPrice).coerceAtMost(minOf(ceiling, left))
         if (price < 1L) return null
         val now = System.currentTimeMillis()
         val stay = (walk * TICK).toLong().milliseconds + BANK_STOP + if (quick) QUICK_WAIT else WAIT
-        val amount = pieces(id, missing)
+        val amount = minOf(pieces(id, missing).toLong(), left / price).toInt()
         bot.log("Food: buying $amount ${itemName(id)} at ${market.name.lowercase()} for up to $price each.")
         return TradeBotScript(bot, BotTradePurpose.BUY, market, stay,
             purchaseTarget = Item(id, bot.totalItemAmount(id) + amount),
-            purchasePrice = price, purchaseDeadline = now + stay.inWholeMilliseconds)
+            purchasePrice = price, purchaseDeadline = now + stay.inWholeMilliseconds,
+            maximumPurchaseCoins = if (maximumCoins == Long.MAX_VALUE) null
+            else left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
     }
 
     private fun done(got: Int): Boolean {
