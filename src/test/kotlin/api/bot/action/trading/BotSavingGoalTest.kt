@@ -51,6 +51,7 @@ internal class BotSavingGoalTest {
 
     companion object {
         private const val PLATEBODY = 1127
+        private const val ADAMANT_PLATEBODY = 1123
         private const val PLATEBODY_PRICE = 84_500L
         private const val RUNE_SCIMITAR = 1333
         private const val ADAMANT_SCIMITAR = 1331
@@ -312,6 +313,36 @@ internal class BotSavingGoalTest {
         assertFalse(BotGearProgression.paused(bot, PLATEBODY, 11 * 60_000L))
         BotGearProgression.failedPurchase(bot, PLATEBODY, 0L)
         assertTrue(BotGearProgression.paused(bot, PLATEBODY, 11 * 60_000L))
+    }
+
+    @Test
+    fun aBotWithoutABodyThatIsLittleShortBuysAStopgapOnce() = withScreens {
+        stock(PLATEBODY, 84_500)
+        stock(ADAMANT_PLATEBODY, 8_000)
+        val bot = bot(coins = 90_000)
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot)?.itemId)
+        assertEquals(ADAMANT_PLATEBODY, BotSavingGoal.stopgap(bot)?.itemId)
+        // A fifth of the free coins at most, and the goal keeps the rest.
+        assertEquals(BotSavingGoal.funds(bot) / 5, BotSavingGoal.spendingLimit(bot, ADAMANT_PLATEBODY))
+        assertNotNull(BotGearProgression.goalErrand(bot))
+
+        InventoryProductionFixtures.bank(bot, Item(ADAMANT_PLATEBODY))
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot, later(1))?.itemId)
+        assertNull(BotSavingGoal.stopgap(bot))
+        // The slot gets no second one, also when the first is gone again.
+        bot.bank.remove(Item(ADAMANT_PLATEBODY))
+        BotSavingGoal.review(bot, later(2))
+        assertNull(BotSavingGoal.stopgap(bot))
+    }
+
+    @Test
+    fun aDearStopgapIsNoStopgap() = withScreens {
+        stock(PLATEBODY, 84_500)
+        stock(ADAMANT_PLATEBODY, 40_000)
+        val bot = bot(coins = 90_000)
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot)?.itemId)
+        assertNull(BotSavingGoal.stopgap(bot))
+        assertNull(BotGearProgression.goalErrand(bot))
     }
 
     @Test

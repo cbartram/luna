@@ -7,6 +7,7 @@ import api.bot.action.BotSupplySources
 import api.predef.ext.totalItemAmount
 import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearProgression
+import engine.bot.gear.BotGearSelector
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
 
@@ -48,6 +49,12 @@ object BotSavingGoal {
     /** The coins that a piece the bot can pay for at once still weighs, so that not only the price decides. */
     private const val EFFORT = 20_000.0
 
+    /** A stopgap costs at most this part of the coins that are free for the goal, such as a fifth. */
+    private const val STOPGAP_PART = 5L
+
+    /** The share of the best piece that a stopgap has to add, so that its slot is empty or far below the bot. */
+    private const val STOPGAP_GAIN = 0.5
+
     /** A smaller improvement than this is not saved for. */
     private const val MINIMUM_GAIN = 0.1
 
@@ -60,6 +67,10 @@ object BotSavingGoal {
     private var Bot.nextReview by Attr.long()
     private var Bot.unsold by Attr.int()
     private var Bot.stuck by Attr.int()
+
+    /** The piece that the bot buys while it saves for a dearer one, and the slots that it has done so for. */
+    private var Bot.pending by Attr.nullableObj(Goal::class)
+    private var Bot.stopgapSlots by Attr.string().persist("bot_saving_stopgaps")
 
     /** Saving is part of the Grand Exchange economy, so a bot that may not use the exchange chooses without a goal. */
     private fun saves(bot: Bot): Boolean = BotExchangeBook.open(bot) && !bot.preferences.isSkiller
@@ -102,12 +113,49 @@ object BotSavingGoal {
     fun unaffordable(bot: Bot): Boolean = current(bot)?.let { it.price > funds(bot) } == true
 
     /**
-     * How much the bot may spend on [itemId] because it is its goal piece, or 0 when it is not. Cheap and without side
-     * effects.
+     * How much the bot may spend on [itemId] because it is its goal piece or its stopgap, or 0 when it is neither.
+     * Cheap and without side effects.
      */
     @JvmStatic
-    fun spendingLimit(bot: Bot, itemId: Int): Long =
-        if (current(bot)?.itemId == itemId) funds(bot) else 0L
+    fun spendingLimit(bot: Bot, itemId: Int): Long = when (itemId) {
+        current(bot)?.itemId -> funds(bot)
+        stopgap(bot)?.itemId -> funds(bot) / STOPGAP_PART
+        else -> 0L
+    }
+
+    /**
+     * A clearly better piece that the bot buys at once while it saves for its goal, since it wears next to nothing in
+     * that slot. Once for each slot. Cheap and without side effects.
+     */
+    fun stopgap(bot: Bot): Goal? {
+        val goal = current(bot) ?: return null
+        return bot.pending?.takeIf { goal.price > funds(bot) && bot.totalItemAmount(it.itemId) < 1 }
+    }
+
+    /** Notes that the bot has got its stopgap, so that its slot gets no second one. */
+    fun bought(bot: Bot) {
+        val got = bot.pending?.takeIf { bot.totalItemAmount(it.itemId) > 0 } ?: return
+        val slot = BotGearSelector.ALL_GEAR_IDS.value[got.itemId]?.index ?: return
+        bot.stopgapSlots = (slots(bot) + slot).joinToString(",")
+        bot.pending = null
+    }
+
+    private fun slots(bot: Bot): Set<Int> = bot.stopgapSlots.split(',').mapNotNullTo(HashSet()) { it.toIntOrNull() }
+
+    private fun chooseStopgap(bot: Bot, goal: Goal, now: Long): Goal? {
+        val funds = funds(bot)
+        if (goal.price <= funds) return null
+        val share = funds / STOPGAP_PART
+        val done = slots(bot)
+        return BotEquipmentPreferences.upgrades(bot)
+            .filter { it.gain >= STOPGAP_GAIN && it.item.index !in done && it.item.id != goal.itemId &&
+                !BotGearProgression.paused(bot, it.item.id, now) }
+            // The slot that matters most first, and in it the best piece that the share pays for.
+            .sortedByDescending { slotWeights.getValue(it.item.index) * it.gain }
+            .firstNotNullOfOrNull { upgrade ->
+                price(bot, upgrade.item.id)?.takeIf { it <= share }?.let { Goal(upgrade.item.id, it, now) }
+            }
+    }
 
     /**
      * If a piece of gear that costs [coins] has to wait for the goal. A weapon for a bot that has none does not.
@@ -129,6 +177,7 @@ object BotSavingGoal {
     @JvmOverloads
     fun review(bot: Bot, now: Long = System.currentTimeMillis()): Goal? {
         if (!saves(bot)) return null
+        bought(bot)
         val goal = stored(bot)
         if (goal != null && bot.totalItemAmount(goal.itemId) > 0) {
             bot.log("Saving goal reached: item ${goal.itemId}.")
@@ -140,6 +189,7 @@ object BotSavingGoal {
         var open = stored(bot)
         if (open != null) open = keep(bot, open, now)
         if (open == null) open = choose(bot, now)
+        bot.pending = open?.let { chooseStopgap(bot, it, now) }
         // The route planner answers within moments, so the bot looks again then.
         if (bot.actionHandler.shop.routing()) bot.nextReview = now + ROUTING_MILLIS
         return open

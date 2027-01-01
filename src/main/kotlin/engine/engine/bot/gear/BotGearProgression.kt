@@ -51,8 +51,11 @@ object BotGearProgression {
     /** How long an item waits after the first purchase of it that failed at a shop. */
     private const val FAILED_PURCHASE_PAUSE = 10 * 60_000L
 
-    /** The items that a purchase at a shop has failed for once. */
-    private val Bot.failedPurchases by Attr.hashSet<Int>()
+    /** How long it waits after the second one. From the third on it waits as after an empty visit. */
+    private const val SECOND_PURCHASE_PAUSE = 30 * 60_000L
+
+    /** How many purchases of an item have failed at a shop since the bot last got one. */
+    private val Bot.failedPurchases by Attr.map<Int, Int>()
 
     /** If a visit came back without the item lately. */
     fun paused(bot: Bot, id: Int, now: Long = System.currentTimeMillis()): Boolean =
@@ -68,12 +71,22 @@ object BotGearProgression {
     }
 
     /**
-     * A shop had the item and the purchase failed all the same, which mostly passes, so the bot tries again soon. From
-     * the second time on it leaves the item alone like after an empty visit.
+     * A shop had the item and the purchase failed all the same, which mostly passes, so the bot tries again soon, and
+     * waits longer each time. A saving goal stays through all of this.
      */
     fun failedPurchase(bot: Bot, id: Int, now: Long = System.currentTimeMillis()) {
-        val pause = if (bot.failedPurchases.add(id)) FAILED_PURCHASE_PAUSE else EMPTY_VISIT_PAUSE
+        val pause = when (bot.failedPurchases.merge(id, 1, Int::plus)) {
+            1 -> FAILED_PURCHASE_PAUSE
+            2 -> SECOND_PURCHASE_PAUSE
+            else -> EMPTY_VISIT_PAUSE
+        }
         emptyVisit(bot, id, "the purchase at the shop failed", now, pause)
+    }
+
+    /** A purchase at a shop worked, so earlier failures no longer count. */
+    fun purchased(bot: Bot, id: Int) {
+        bot.failedPurchases.remove(id)
+        BotSavingGoal.bought(bot)
     }
 
     /**
@@ -118,19 +131,25 @@ object BotGearProgression {
         val now = System.currentTimeMillis()
         val attrs = bot.attributes()
         if (now < bot.nextGoalTry || attrs.has(nextEquipmentVisit.attr) && now < attrs[nextEquipmentVisit.attr]) return null
-        val goal = BotSavingGoal.review(bot, now) ?: return null
-        val funds = BotSavingGoal.funds(bot)
+        val saving = BotSavingGoal.review(bot, now) ?: return null
+        // While the goal is out of reach, the bot may buy a stopgap from a small part of its coins.
+        val stopgap = if (saving.price > BotSavingGoal.funds(bot)) BotSavingGoal.stopgap(bot) ?: return null else null
+        val goal = stopgap ?: saving
         val id = goal.itemId
+        val funds = BotSavingGoal.spendingLimit(bot, id)
         if (goal.price > funds || paused(bot, id, now) || !BotGearDemand.usableNow(bot, id) ||
             BotExchangeStock.lower(bot, id, 1) < 1 || BotExchangeSelling.leavingSoon(bot, now)) return null
         val budget = funds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         val shop = BotSupplySources.routedQuote(bot, id, 1)
         val errand = if (shop != null && shop.maximumUnitPrice <= funds) ObtainGearBotScript(bot, listOf(id), 1)
+            // A stopgap comes from a shop only, for it is not worth a wait at the desks.
+            else if (stopgap != null) null
             else TradeBotScript.buySpecific(bot, id, 1, now + 120_000L, maximumCoins = budget)
         if (errand != null) {
             attrs[nextEquipmentVisit.attr] = now + 10 * 60_000L
             bot.lastErrandItem = id
-            bot.log("Saving goal can be paid: going to buy item $id.")
+            bot.log(if (stopgap == null) "Saving goal can be paid: going to buy item $id."
+                else "Buying item $id for the time until the goal can be paid.")
         } else {
             // Nobody sells it just now, which is not worth asking at every turn.
             bot.nextGoalTry = now + 10 * 60_000L
