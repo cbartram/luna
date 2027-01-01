@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.`when`
+import java.util.EnumSet
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -61,6 +63,8 @@ internal class SlayerTaskChoiceTest {
         val bot = InventoryProductionFixtures.bot()
         // The wilderness check asks the bot as a player.
         `when`(bot.asPlr()).thenReturn(bot)
+        // Deep stubs can not make the set of places that the camp checks read.
+        doReturn(EnumSet.noneOf(SubZone::class.java)).`when`(bot).subZones
         `when`(bot.combatLevel).thenReturn(combat)
         for (id in listOf(SKILL_ATTACK, SKILL_STRENGTH, SKILL_DEFENCE, SKILL_HITPOINTS, SKILL_SLAYER)) {
             `when`(bot.skill(id).level).thenReturn(70)
