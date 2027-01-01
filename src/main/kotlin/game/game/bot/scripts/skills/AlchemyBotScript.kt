@@ -1,5 +1,6 @@
 package game.bot.scripts.skills
 
+import api.bot.action.trading.BotExchangeBook
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.BotBankSpace
 import api.bot.action.sourcesForStock
@@ -12,7 +13,9 @@ import api.bot.bank.BankFetch
 import api.bot.Suspendable.naturalDexterityDelay
 import api.bot.Suspendable.waitFor
 import api.bot.script.BotScriptData
+import api.bot.script.AlchemyKeep
 import api.bot.script.AlchemyPolicy
+import api.bot.script.AlchemyWorth
 import api.bot.script.AlchemyShopOpportunities
 import api.bot.script.ProductionPlan
 import api.bot.script.ProductionEconomics
@@ -72,6 +75,8 @@ import kotlin.time.Duration.Companion.seconds
  * Fire-rune readiness also counts base and fire-providing combination stocks with Long, including stock
  * split across inventory and bank, so large valid supplies cannot appear insufficient after overflow.
  *
+ * A stint after a combat trip casts only on the gear and goods that are worth more as coins, see [AlchemyWorth].
+ *
  * @property type Whether this script casts low or high alchemy.
  * @author lare96
  */
@@ -81,7 +86,8 @@ class AlchemyBotScript(
     duration: Duration,
     zones: MutableList<SubZone> = StationaryInventoryBotScript.zonesForSkill(SKILL_MAGIC),
     val profit: Boolean = false,
-    private val cashRecovery: Boolean = false
+    private val cashRecovery: Boolean = false,
+    private val lootOnly: Boolean = false
 ) : ZonedBotScript(bot, duration, (listOf(SubZone.VARROCK_HOME_GATHERING) + zones).distinct().toMutableList()),
     SocialBotScript {
 
@@ -193,6 +199,7 @@ class AlchemyBotScript(
              */
             var profit = false
             var cashRecovery = false
+            var lootOnly = false
             var castsRemaining = MAX_HIGH_CASTS
             var batchItem = -1
             var batchRemaining = 0
@@ -231,6 +238,7 @@ class AlchemyBotScript(
                 type = AlchemyType.valueOf(data.get("type").asString)
                 profit = data.get("profit")?.asBoolean ?: false
                 cashRecovery = profit && data.get("cash_recovery")?.asBoolean == true
+                lootOnly = data.get("loot_only")?.asBoolean == true
                 castsRemaining = if (cashRecovery) Int.MAX_VALUE else (data.get("casts_remaining")?.asInt ?: 100)
                     .coerceIn(0, if (type == AlchemyType.HIGH) MAX_HIGH_CASTS else MAX_LOW_CASTS)
                 batchItem = data.get("batch_item")?.asInt ?: -1
@@ -253,6 +261,7 @@ class AlchemyBotScript(
                 data.addProperty("type", type.name)
                 data.addProperty("profit", profit)
                 if (cashRecovery) data.addProperty("cash_recovery", true)
+                if (lootOnly) data.addProperty("loot_only", true)
                 data.addProperty("casts_remaining", castsRemaining)
                 data.addProperty("batch_item", batchItem)
                 data.addProperty("batch_remaining", batchRemaining)
@@ -277,9 +286,22 @@ class AlchemyBotScript(
             val targets = ownedTargets(bot, type)
             if (targets.isEmpty()) return false
             val staff = AlchemyPolicy.resolveFireStaff(bot)
-            val retained = BotBankSpace.retainedStock(bot).toMutableMap()
+            val retained = AlchemyKeep.retained(bot).toMutableMap()
             if (staff != null) retained[staff] = maxOf(retained[staff] ?: 0, 1)
             return targets.any { eligibleTarget(bot, it, type, profit, staff, retained = retained) }
+        }
+
+        /**
+         * What High Alchemy would bring now over what the bot's spare gear and goods are otherwise worth.
+         */
+        fun lootGain(bot: Bot): Long {
+            val staff = AlchemyPolicy.resolveFireStaff(bot)
+            val retained = AlchemyKeep.retained(bot)
+            return ownedTargets(bot, AlchemyType.HIGH).filter { AlchemyWorth.covers(bot, it) }.sumOf {
+                val margin = AlchemyPolicy.margin(bot, it, AlchemyType.HIGH, staff)
+                if (margin <= 0L) 0L
+                else margin * AlchemyPolicy.spare(bot, it, AlchemyType.HIGH, staff, retained)
+            }
         }
 
         /**
@@ -299,7 +321,7 @@ class AlchemyBotScript(
         internal fun validMarketPlan(plan: ProductionPlan, type: AlchemyType): Boolean {
             val recipe = plan.recipe
             val id = recipe.key.removePrefix("alchemy:${type.name}:").toIntOrNull() ?: return false
-            if (recipe.key != "alchemy:${type.name}:$id" || id !in ALCHABLE_IDS ||
+            if (recipe.key != "alchemy:${type.name}:$id" || id !in ALCHABLE_IDS && EquipmentDefinition.ALL.get(id).isEmpty ||
                 plan.recipes.size != 1 || plan.training || recipe.skill != SKILL_MAGIC || recipe.level != type.level ||
                 recipe.experience != type.xp || recipe.coinCost != 0L || recipe.productProbability != 1.0 ||
                 recipe.tools.isNotEmpty() || recipe.materials[id] != 1 ||
@@ -322,7 +344,7 @@ class AlchemyBotScript(
      * Recreates an alchemy script from persisted data.
      */
     constructor(bot: Bot, data: AlchemyData) : this(bot, data.type, data.duration, data.zones, data.profit,
-        data.cashRecovery) {
+        data.cashRecovery, data.lootOnly) {
         supplyDeadline = data.supplyDeadline
         tradedRunes.addAll(data.tradedRunes)
         runePrices.putAll(data.runePrices)
@@ -449,7 +471,8 @@ class AlchemyBotScript(
      * Leaves missing rune acquisition to initialization while checking the real owned target and account build.
      */
     fun isEligible(): Boolean {
-        if (!BotCombatActionHandler.mayGainExperience(bot, SKILL_MAGIC) || bot.magic.staticLevel < type.level) return false
+        if (type == AlchemyType.HIGH && !AlchemyPolicy.canHighAlch(bot) ||
+            !BotCombatActionHandler.mayGainExperience(bot, SKILL_MAGIC) || bot.magic.staticLevel < type.level) return false
         if (cashRecovery) {
             val staff = resolveFireStaff()
             return profit && ownsCast(staff, level = bot.magic.staticLevel) && eligibleTargets(staff).isNotEmpty()
@@ -457,6 +480,7 @@ class AlchemyBotScript(
         if (type == AlchemyType.LOW)
             return !profit && lowTrainingAllowed(bot) && ownsCast(resolveFireStaff(), level = bot.magic.staticLevel) &&
                 hasAlchableItems(bot, type, false)
+        if (lootOnly) return eligibleTargets(resolveFireStaff()).isNotEmpty()
         if (hasAlchableItems(bot, type, profit)) return true
         if (marketPlan == null) marketPlan = AlchemyShopOpportunities.select(bot, type, ALCHABLE_IDS, profit,
             maximumCasts = castsRemaining)
@@ -566,7 +590,7 @@ class AlchemyBotScript(
         handler.banking.clickBankingMode(notedId != null)
         val withdrawn = try {
             val amount = allocateTarget(baseId, minOf(bot.bank.computeAmountForId(baseId).toLong(), room.toLong(),
-                AlchemyPolicy.surplus(bot, baseId, retainedStock())))
+                spare(baseId, retainedStock())))
             amount > 0 && handler.banking.withdraw(Item(baseId, amount))
         } finally {
             handler.banking.clickBankingMode(false)
@@ -621,7 +645,7 @@ class AlchemyBotScript(
             return true
         }
 
-        if (allocateTarget(target, AlchemyPolicy.surplus(bot, target, retainedStock())) < 1) return true
+        if (allocateTarget(target, spare(target, retainedStock())) < 1) return true
         castingReady = true
         val before = bot.inventory.computeAmountForId(target)
 
@@ -669,6 +693,7 @@ class AlchemyBotScript(
         data.type = type
         data.profit = profit
         data.cashRecovery = cashRecovery
+        data.lootOnly = lootOnly
         data.castsRemaining = castsRemaining
         data.batchItem = batchItem
         data.batchRemaining = batchRemaining
@@ -1069,7 +1094,7 @@ class AlchemyBotScript(
      */
     private fun remainingAlchableCount(): Long {
         val retained = retainedStock()
-        return eligibleTargets(fireStaffId, retained = retained).sumOf { AlchemyPolicy.surplus(bot, it, retained) }
+        return eligibleTargets(fireStaffId, retained = retained).sumOf { spare(it, retained) }
     }
 
     private fun hasBankedAlchableItems(): Boolean {
@@ -1100,8 +1125,12 @@ class AlchemyBotScript(
     private fun eligible(id: Int, staffId: Int? = null, prices: Map<Int, Long> = emptyMap(),
                          retained: Map<Int, Int> = retainedStock()): Boolean {
         if (!marketTargetAllowed(id) || !supportsOwnedTarget(baseId(id), type)) return false
-        if (cashRecovery && (!supportsLiquidation(id) || EquipmentDefinition.ALL.get(baseId(id)).isEmpty)) return false
-        if (cashRecovery && AlchemyPolicy.margin(bot, id, type, staffId, priceFloors(prices), acquisitionPrices()) <= 0L)
+        // A bot that may not use the exchange recovers cash from the equipment that liquidation covers.
+        if (cashRecovery && !BotExchangeBook.open(bot)) {
+            if (!supportsLiquidation(id) || EquipmentDefinition.ALL.get(baseId(id)).isEmpty) return false
+        } else if ((cashRecovery || lootOnly) && !AlchemyWorth.covers(bot, baseId(id))) return false
+        // Loot and cash are only cast on for more coins than the item would otherwise bring.
+        if ((cashRecovery || lootOnly) && AlchemyPolicy.margin(bot, id, type, staffId, priceFloors(prices), acquisitionPrices()) <= 0L)
             return false
         return eligibleTarget(bot, id, type, profit, staffId, priceFloors(prices), retained, acquisitionPrices())
     }
@@ -1143,7 +1172,13 @@ class AlchemyBotScript(
             plan.recipe.key.substringAfterLast(':').toIntOrNull() == baseId(id)
     } ?: true
 
-    private fun retainedStock(): Map<Int, Int> = BotBankSpace.retainedStock(bot, this, marketPlan).withWorkingStaff()
+    private fun retainedStock(): Map<Int, Int> =
+        AlchemyKeep.retained(bot, BotBankSpace.retainedStock(bot, this, marketPlan)).withWorkingStaff()
+
+    /** The copies to cast on. Those that were bought to alch are not kept for a buyer. */
+    private fun spare(id: Int, retained: Map<Int, Int>): Long =
+        if (baseId(id) in acquisitionPrices()) AlchemyPolicy.surplus(bot, id, retained)
+        else AlchemyPolicy.spare(bot, id, type, fireStaffId, retained)
 
     private fun Map<Int, Int>.withWorkingStaff(): Map<Int, Int> {
         val staff = resolveFireStaff() ?: return this

@@ -233,7 +233,10 @@
       {"id": 5301, "quantity": "1", "noted": false, "rarity": 3.816793893129771e-05, "table": 1}, // Cadantine seed
       {"id": 5302, "quantity": "1", "noted": false, "rarity": 2.862595419847328e-05, "table": 1}, // Lantadyme seed
       {"id": 5303, "quantity": "1", "noted": false, "rarity": 1.9083969465648855e-05, "table": 1}, // Dwarf weed seed
-      {"id": 5304, "quantity": "1", "noted": false, "rarity": 9.541984732824428e-06, "table": 1} // Torstol seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 9.541984732824428e-06, "table": 1}, // Torstol seed
+      {"id": 1161, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 2}, // Adamant full helm
+      {"id": 1073, "quantity": "1", "noted": false, "rarity": 0.010416666666666666, "table": 2}, // Adamant platelegs
+      {"id": 1147, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 2} // Rune med helm
     ]
   },
   {

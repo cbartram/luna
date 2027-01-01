@@ -75,6 +75,14 @@ the rest.
 * Bots work for the open offers to buy, those of players included. A bot that seeks profit, or that was short of coins
   a while ago, makes, buys in a shop, gathers or hunts what somebody offers to buy. An offer counts when it pays at least
   half of the guide price and no less than a shop or high alchemy. Offers of the bot itself and paused offers never count.
+* A bot also picks up what lies on the ground for an offer, at the few reviewed spots that it may enter and reach, such
+  as the monk's robes of the monastery north of Edgeville. No more bots go for one item than it has spawns at a spot.
+* A thief of level 38 with food picks the pockets of the Master Farmers for the seeds that are wanted. One session of
+  15 minutes holds a share of each wanted seed that is worth it, and what it did not bring is given up.
+* Jewellery that is wanted enchanted is smithed, strung and enchanted when its parts can be had, even where the plain
+  piece itself would cost more than the offer pays.
+* Each kind of work is weighed by the coins that it brings for the time that it takes. A spot or the farmers are left
+  alone when the way there and the wait for the goods make it pay too little.
 * Such a bot looks for this work between two activities, and at the start of an outing when it is short of coins, and
   mostly takes what it finds. This look takes on one order at a time. No bot takes on an order without a slot for the
   sale, one that is free or only needs collecting, and it keeps that slot free until the sale. A bot that logs out soon

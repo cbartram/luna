@@ -32,16 +32,21 @@ internal object WorldSpawnActivities {
     /**
      * A collection location and the maximum amount of each item to pick up in one visit.
      *
+     * @param spawns How many spawns of each item the location has.
+     * @param respawnTicks How long a spawn takes to come back.
      * @author lare96
      */
-    private data class Camp(val zone: SubZone, val batches: Map<Int, Int>, val gearSet: BotGearSet? = null)
+    data class Camp(val zone: SubZone, val batches: Map<Int, Int>, val spawns: Map<Int, Int>,
+                    val gearSet: BotGearSet? = null, val respawnTicks: Int = PersistentGroundItem.DEFAULT_RESPAWN_TICKS)
 
-    private val camps = listOf(
+    val camps = listOf(
         Camp(SubZone.EDGEVILLE_MONASTERY_ROBES, BotGearSet.MONK_ROBES.equipment.associateWith { 2 },
-            BotGearSet.MONK_ROBES),
-        Camp(SubZone.LUMBRIDGE_CHICKEN_COOP, mapOf(1944 to 12)), // Egg
-        Camp(SubZone.VARROCK_SEWERS_RUNES, mapOf(558 to 8, 559 to 8)), // Mind and body runes
-        Camp(SubZone.LAVA_MAZE_STEEL_PLATEBODY, mapOf(STEEL_PLATEBODY to 1))
+            BotGearSet.MONK_ROBES.equipment.associateWith { 1 }, BotGearSet.MONK_ROBES),
+        Camp(SubZone.LUMBRIDGE_CHICKEN_COOP, mapOf(1944 to 12), mapOf(1944 to 2), respawnTicks = 25), // Egg
+        // Mind and body runes
+        Camp(SubZone.VARROCK_SEWERS_RUNES, mapOf(558 to 8, 559 to 8), mapOf(558 to 1, 559 to 1)),
+        Camp(SubZone.LAVA_MAZE_STEEL_PLATEBODY, mapOf(STEEL_PLATEBODY to 1), mapOf(STEEL_PLATEBODY to 1),
+            respawnTicks = 2000)
     )
 
     fun select(bot: Bot, duration: Duration): CollectGroundItemBotScript? {
@@ -59,7 +64,7 @@ internal object WorldSpawnActivities {
         return null
     }
 
-    private fun canCollectPlatebody(bot: Bot): Boolean {
+    fun canCollectPlatebody(bot: Bot): Boolean {
         val spawn = SubZone.LAVA_MAZE_STEEL_PLATEBODY.inside
         if (bot.world.locator.findItemsOnTile(spawn) {
                 it.id == STEEL_PLATEBODY && it is PersistentGroundItem && it.state == EntityState.ACTIVE

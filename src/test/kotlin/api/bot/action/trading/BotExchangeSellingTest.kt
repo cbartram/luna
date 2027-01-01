@@ -12,6 +12,7 @@ import io.luna.game.model.def.WantedItemDefinition
 import io.luna.game.model.mob.bot.schedule.BotScheduleService
 import java.time.Instant
 import api.bot.script.InventoryProductionFixtures
+import api.predef.SKILL_MAGIC
 import api.predef.herblore
 import api.predef.world
 import engine.exchange.ExchangeOffersInterface
@@ -256,6 +257,8 @@ internal class BotExchangeSellingTest {
     fun aSaleGoesNoLowerThanItsFloorAndIsThenKeptOffForAWhile() = withScreens {
         worth(RUNE_AXE, 12_800)
         val bot = bot(Item(COINS, 50_000), guide = 9_000L)
+        // One that casts High Alchemy itself takes no less than all of what it brings.
+        `when`(bot.skill(SKILL_MAGIC).staticLevel).thenReturn(55)
         // What is left of high alchemy after a cheap rune is more than the lowest step.
         `when`(economy.peekPrice(NATURE_RUNE)).thenReturn(100L)
         val floor = ItemDefinition.ALL.retrieve(RUNE_AXE).value * 6L / 10 - 100
@@ -267,6 +270,7 @@ internal class BotExchangeSellingTest {
         assertEquals(floor.toInt(), BotExchangeSelling.endings(bot).single().sale?.price)
 
         val other = bot(name = "bob", guide = 9_000L)
+        `when`(other.skill(SKILL_MAGIC).staticLevel).thenReturn(55)
         `when`(economy.peekPrice(NATURE_RUNE)).thenReturn(100L)
         offerToSell(other, RUNE_AXE, floor.toInt(), 1)
         server.now += turn

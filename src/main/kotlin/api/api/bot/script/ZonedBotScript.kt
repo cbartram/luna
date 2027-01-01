@@ -22,6 +22,7 @@ import engine.bot.gear.BotGearLocator
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotGearSelector
 import engine.bot.gear.BotEquipmentPreferences
+import engine.bot.gear.BotGearProgression
 import io.luna.game.model.item.Equipment.AMMUNITION
 import io.luna.game.model.item.Equipment.SHIELD
 import io.luna.game.model.item.Equipment.WEAPON
@@ -412,6 +413,7 @@ abstract class ZonedBotScript(bot: Bot, var duration: Duration, val zones: Mutab
 
             orderByRememberedPlaces()
             initialPreparationComplete = true
+            BotGearProgression.goalStop(bot, this)
         }
 
         bot.log("Initialization complete.")
@@ -1065,6 +1067,7 @@ abstract class ZonedBotScript(bot: Bot, var duration: Duration, val zones: Mutab
             BankTrip.Pass.Noted -> travelToZone(activeZone, BankAccess.NONE)
             BankTrip.Pass.Made -> {
                 creditWork()
+                if (BotGearProgression.goalStop(bot, this)) return
                 // Marketplace and portable work tiles are rejoined before the next activity by their own handlers.
                 if (BotMarketplace.forZone(activeZone) == null && activeZone !in ProductionZones.PORTABLE)
                     travelToZone(activeZone, BankAccess.COINS)

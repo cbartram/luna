@@ -5,6 +5,7 @@ import api.bot.script.BotScript.ActionSafety
 import api.bot.webwalk.walk.crossing.NativeDialogueControl
 import api.bot.zone.AreaStrength
 import api.predef.ext.get
+import api.bot.webwalk.walk.WebWalker
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.item.shop.Shop
@@ -18,6 +19,7 @@ import io.luna.game.model.mob.dialogue.OptionDialogue
 import io.luna.game.model.mob.dialogue.PlayerDialogue
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.WeakHashMap
+import java.util.concurrent.CompletableFuture
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -27,7 +29,8 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @author lare96
  */
-internal class BotShopVisits(private val bot: Bot, private val handler: BotActionHandler) {
+internal class BotShopVisits(private val bot: Bot, private val handler: BotActionHandler,
+                             private val route: (Bot, Position) -> CompletableFuture<Boolean> = ::planRoute) {
 
     companion object {
         /**
@@ -41,6 +44,28 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
          * How long the bot leaves a seller alone that it had no route to. What it carries or can do may change by then.
          */
         private val NO_ROUTE_PAUSE = 10.minutes
+
+        /** How long the answer of the route planner about a seller is kept. */
+        private val ROUTE_MEMORY = 60.minutes
+
+        /**
+         * If the bot can go on waiting for the window of a shopkeeper that it has clicked. The click stays a strong action
+         * until the server has run it, so strong actions do not count here, unlike in [ActionSafety.allows].
+         */
+        internal fun awaitsWindow(bot: Bot): Boolean = bot.health > 0 && !bot.isLocked && !bot.combat.inCombat()
+
+        /**
+         * If an answer of the planner that is [age] nanoseconds old still holds. [found] is `null` while the planner
+         * works. A way that was not found holds only as long as [NO_ROUTE_PAUSE], since the planner may have been
+         * asked from a place that the bot cannot walk out of, such as a minigame.
+         */
+        internal fun holds(found: Boolean?, age: Long): Boolean =
+            age < (if (found == false) NO_ROUTE_PAUSE else ROUTE_MEMORY).inWholeNanoseconds
+
+        /** A planner that cannot be asked is no reason to give a shop up. */
+        private fun planRoute(bot: Bot, seller: Position): CompletableFuture<Boolean> = runCatching {
+            WebWalker.planAsync(bot, seller).handle { plan, failure -> failure != null || plan != null }
+        }.getOrElse { CompletableFuture.completedFuture(true) }
     }
 
     /**
@@ -57,6 +82,34 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
      */
     private val unreachable = WeakHashMap<Npc, Long>()
 
+    /** What the route planner said about a seller, and until when that answer holds, by [System.nanoTime]. */
+    private val routes = WeakHashMap<Npc, RouteAnswer>()
+
+    /**
+     * The answer that the planner is working on, and the one before it, which holds until then.
+     *
+     * @author cbartram
+     */
+    private class RouteAnswer(val asked: Long, val answer: CompletableFuture<Boolean>, val before: Boolean?) {
+        fun holds(now: Long): Boolean = holds(if (answer.isDone) answer.getNow(false) else null, now - asked)
+        fun value(): Boolean = answer.getNow(before ?: false)
+        fun pending(): Boolean = before == null && !answer.isDone
+    }
+
+    /**
+     * Returns if the route planner finds a way to a seller of [shop]. It is asked off the game thread and its answer is
+     * kept. A seller does not count as reachable until the planner has said so.
+     */
+    fun routed(shop: Shop): Boolean {
+        val npc = reachableSellers(shop).firstOrNull()?.first ?: return false
+        if (near(npc)) return true
+        val now = System.nanoTime()
+        val known = routes[npc]
+        val current = known?.takeIf { it.holds(now) }
+            ?: RouteAnswer(now, route(bot, npc.position), known?.value()).also { routes[npc] = it }
+        return current.value()
+    }
+
     fun canTradeWith(shop: Shop): Boolean {
         val current = visit ?: return false
         return current.overlay.shop === shop && bot.overlays[ShopInterface::class] === current.overlay &&
@@ -64,6 +117,9 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
             current.seller.matches(current.npc) &&
             ActionSafety.NON_COMBAT.allows(bot)
     }
+
+    /** If the route planner has not yet answered about a seller that it was asked about. */
+    fun routing(): Boolean = routes.values.any { it.pending() }
 
     /**
      * Returns the distance to the nearest seller, or `null` if there is none, or none the bot had a route to lately.
@@ -101,7 +157,9 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
                             onNoRoute = { avoid(shop, npc) }, canContinue = ::canTravel)) break
                     if (travelSafety == ActionSafety.COMBAT && !ActionSafety.NON_COMBAT.await(bot)) return@withTimeoutOrNull null
                     if (!eligible()) return@withTimeoutOrNull null
-                    val overlay = openAtNpc(shop, npc, seller, ::eligible) ?: continue
+                    val overlay = openAtNpc(shop, npc, seller, ::eligible) {
+                        bot.state == EntityState.ACTIVE && awaitsWindow(bot) && canContinue()
+                    } ?: continue
                     if (!eligible() || !near(npc)) {
                         if (bot.overlays[ShopInterface::class] === overlay) bot.overlays.closeWindows()
                         continue
@@ -163,7 +221,8 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
             bot.position.isWithinDistance(npc.position, 3)
 
     private suspend fun openAtNpc(shop: Shop, npc: Npc, seller: Shop.NpcSeller,
-                                  eligible: () -> Boolean): ShopInterface? = NativeDialogueControl.own(bot) {
+                                  eligible: () -> Boolean,
+                                  waiting: () -> Boolean): ShopInterface? = NativeDialogueControl.own(bot) {
         val previousDialogue = bot.dialogues
         var handledPage: DialogueInterface? = null
         var chosen: OptionDialogue? = null
@@ -176,7 +235,7 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
                 }) return@own null
             val timeout = if (seller.dialogueOption() != null) 10.seconds else 4.seconds
             withTimeoutOrNull(timeout) {
-                while (eligible() && near(npc) && seller.matches(npc)) {
+                while (waiting() && near(npc) && seller.matches(npc)) {
                     val shopWindow = bot.overlays[ShopInterface::class]
                     if (shopWindow != null) {
                         if (shopWindow.shop === shop) return@withTimeoutOrNull shopWindow

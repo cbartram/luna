@@ -100,6 +100,12 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
 
     internal fun shopDistance(shop: Shop): Long? = visits.distance(shop)
 
+    /** If the route planner finds a way to the shop, see [BotShopVisits.routed]. */
+    internal fun routed(shop: Shop): Boolean = visits.routed(shop)
+
+    /** If the route planner is still at work, see [BotShopVisits.routing]. */
+    internal fun routing(): Boolean = visits.routing()
+
     /**
      * Tracks the last supply script queued for each item by the owning activity.
      */
