@@ -4,6 +4,7 @@ import api.bot.action.tools.BotTools
 import api.bot.action.trading.BotMarketplace
 import api.predef.world
 import engine.bot.coordinator.skill.BotAimJobs
+import game.bot.scripts.food.SellCatchScript
 import game.bot.scripts.tools.BuyToolAtShopScript
 import game.bot.scripts.trading.TradeBotScript
 import game.skill.cooking.cookFood.Food
@@ -117,8 +118,32 @@ class BotFoodMakersTest {
         assertTrue(trip.items.single() in BotFisher.FISH, "items=${trip.items}")
 
         assertFalse(Food.SHARK in BotCook.worthCooking(bot(cook, Skill.COOKING).level(Skill.COOKING, 79)))
-        prices[385] = 262
-        assertFalse(Food.SHARK in BotCook.worthCooking(bot), "Burnt fish would cost more than the rest brings.")
+    }
+
+    @Test
+    fun aCookGivesCoinsForTheExperienceWithinItsMeans() {
+        prices[383] = 266
+        prices[385] = 317
+        prices[371] = 162
+        prices[373] = 194
+        fun worth(coins: Int, level: Int) = BotCook.worthCooking(bot(cook, Skill.COOKING, coins).level(Skill.COOKING, level))
+        assertTrue(Food.SHARK in worth(coins = 100_000, level = 80))
+        assertTrue(Food.SWORDFISH in worth(coins = 100_000, level = 45))
+        assertFalse(Food.SHARK in worth(coins = 5_000, level = 80), "A poor cook cannot afford to lose on a lot.")
+        assertFalse(Food.SWORDFISH in worth(coins = 5_000, level = 45))
+
+        val rich = bot(cook, Skill.COOKING, coins = 10_000_000)
+        assertEquals(105.0, BotCook.experienceValue(rich, Food.SHARK), "Half a coin for each of its 210 points.")
+        assertEquals(20.0, BotCook.experienceValue(bot(cook, Skill.COOKING, coins = 20_000), Food.SHARK))
+        assertEquals(0.0, BotCook.experienceValue(bot("angler", Skill.FISHING, coins = 10_000_000), Food.SHARK))
+    }
+
+    @Test
+    fun aCookDoesNotSellTheFishRawThatItBoughtToCook() {
+        prices[383] = 266
+        prices[385] = 317
+        assertFalse(SellCatchScript.sellsRaw(bot(cook, Skill.COOKING).level(Skill.COOKING, 80), Food.SHARK))
+        assertTrue(SellCatchScript.sellsRaw(bot("angler", Skill.FISHING).level(Skill.COOKING, 80), Food.SHARK))
     }
 
     @Test
@@ -157,10 +182,10 @@ class BotFoodMakersTest {
     }
 
     @Test
-    fun aCookPaysLessThanTheMealsBring() {
+    fun aCookPaysForTheMealsAndTheExperience() {
         val bot = bot(cook, Skill.COOKING).level(Skill.COOKING, 85)
         val most = BotCook.highestBid(bot, RAW_LOBSTER)
-        assertTrue(most in 120L until 180L, "A cooked lobster brings 180, a raw one costs 120, the limit is $most.")
+        assertEquals(240L, most, "A cooked lobster brings 180, and its 120 points are worth 60.")
         assertEquals(most, BotHerbalist.highestBid(bot, RAW_LOBSTER, 120L, 500L))
         assertEquals(100L, BotHerbalist.highestBid(bot, RAW_LOBSTER, 120L, 100L))
 

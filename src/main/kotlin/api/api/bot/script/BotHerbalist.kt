@@ -265,7 +265,7 @@ object BotHerbalist {
     /**
      * The most a herbalist pays for an ingredient of its basket, and a herb farmer for a seed, so that it can afford what
      * herb merchants ask on top of the guide price. The seller's price counts in the end, this is only the limit. A cook
-     * pays no more for raw fish than the meals bring ([BotCook.highestBid]).
+     * pays no more for raw fish than the meals and the experience are worth to it ([BotCook.highestBid]).
      *
      * @param ordinary What the bot would pay for anything else.
      */

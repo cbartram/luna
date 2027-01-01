@@ -8,6 +8,7 @@ import api.bot.action.trading.BotMarketplace
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePrice
 import api.bot.action.trading.BotTradePurpose
+import api.bot.script.BotCook
 import api.bot.script.BotScript
 import api.bot.script.DynamicBotScript
 import api.predef.ext.totalItemAmount
@@ -67,13 +68,14 @@ class SellCatchScript(bot: Bot) : DynamicBotScript(bot) {
 
         /**
          * @return Whether the bot sells [recipe]'s fish raw: one raw fetches more at the guide price than one cooked
-         * does, counting the share the bot would burn on a range.
+         * does, counting the share the bot would burn on a range, and for a cook the experience.
          */
         fun sellsRaw(bot: Bot, recipe: RawFood): Boolean {
             val economy = bot.world.economy
             val cooking = bot.skill(Skill.COOKING)
             val unburnt = CookingSuccess.successRate(recipe, minOf(cooking.staticLevel, cooking.level), false)
-            return economy.getPrice(recipe.raw) > economy.getPrice(recipe.cooked) * unburnt
+            return economy.getPrice(recipe.raw) >
+                (economy.getPrice(recipe.cooked) + BotCook.experienceValue(bot, recipe)) * unburnt
         }
 
         /**

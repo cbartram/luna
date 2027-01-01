@@ -38,9 +38,15 @@ object BotCook {
     private const val LOT = 100
 
     /**
-     * What the meals have to bring for each coin spent on raw fish.
+     * What a cook gives for one experience point of a recipe, in coins. That makes raw fish worth more to it than the
+     * meals alone bring.
      */
-    private const val LEAST_RETURN = 1.05
+    private const val COINS_PER_EXPERIENCE = 0.5
+
+    /**
+     * The most of its coins that a cook gives for the experience of one lot.
+     */
+    private const val MOST_LOSS = 0.1
 
     /**
      * How many bots online have to be able to cook a fish before others catch it to sell.
@@ -115,31 +121,48 @@ object BotCook {
     }
 
     /**
-     * @return The fish worth buying raw at the guide prices, counting what the bot burns, the best return first.
+     * What the experience of cooking one [food] is worth to a cook, in coins. A cook with few coins pays less for it, so
+     * that a whole lot never costs it more than [MOST_LOSS] of what it owns.
+     *
+     * @return The coins, or `0.0` for everybody who is no cook.
+     */
+    fun experienceValue(bot: Bot, food: Food): Double =
+        if (!isCook(bot)) 0.0 else minOf(food.exp * COINS_PER_EXPERIENCE, BotTools.coins(bot) * MOST_LOSS / LOT)
+
+    /**
+     * @return What cooking one raw fish brings a cook at the guide price of the meal, counting what it burns and the
+     * experience it gains.
+     */
+    private fun value(bot: Bot, food: Food): Double {
+        val cooking = bot.skill(Skill.COOKING)
+        val level = minOf(cooking.level, cooking.staticLevel)
+        return (bot.world.economy.getPrice(food.cooked) + experienceValue(bot, food)) *
+            CookingSuccess.successRate(food, level, false)
+    }
+
+    /**
+     * @return The fish worth buying raw at the guide prices, the best return first.
      */
     internal fun worthCooking(bot: Bot): List<Food> {
         val cooking = bot.skill(Skill.COOKING)
         val level = minOf(cooking.level, cooking.staticLevel)
-        val economy = bot.world.economy
         return recipes.values.filter { it.lvl <= level }.mapNotNull { food ->
-            val raw = economy.getPrice(food.raw)
-            val gain = economy.getPrice(food.cooked) * CookingSuccess.successRate(food, level, false)
-            if (raw < 1L || gain < raw * LEAST_RETURN) null else food to gain / raw
+            val raw = bot.world.economy.getPrice(food.raw)
+            val value = value(bot, food)
+            if (raw < 1L || value < raw) null else food to value / raw
         }.sortedByDescending { it.second }.map { it.first }
     }
 
     /**
-     * @return The most a cook pays for one raw fish, so that the meals bring more than the fish cost after what it
-     * burns, or [Long.MAX_VALUE] for anything else and for anybody else.
+     * @return The most a cook pays for one raw fish: what the meals bring after what it burns, and what the experience is
+     * worth to it. [Long.MAX_VALUE] for anything else and for anybody else.
      */
     fun highestBid(bot: Bot, raw: Int): Long {
         val food = recipes[raw] ?: return Long.MAX_VALUE
         if (!isCook(bot)) return Long.MAX_VALUE
         val cooking = bot.skill(Skill.COOKING)
-        val level = minOf(cooking.level, cooking.staticLevel)
-        if (food.lvl > level) return Long.MAX_VALUE
-        return (bot.world.economy.getPrice(food.cooked) * CookingSuccess.successRate(food, level, false) /
-            LEAST_RETURN).toLong()
+        if (food.lvl > minOf(cooking.level, cooking.staticLevel)) return Long.MAX_VALUE
+        return value(bot, food).toLong()
     }
 
     /**
