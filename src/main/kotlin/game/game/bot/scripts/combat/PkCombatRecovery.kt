@@ -44,6 +44,9 @@ internal class PkCombatRecovery(private val bot: Bot) {
         }
     }
 
+    private var estimated: Player? = null
+    private var estimate = 0
+
     /**
      * Counts the focus and up to two additional active attackers inside native multi-combat.
      */
@@ -63,10 +66,17 @@ internal class PkCombatRecovery(private val bot: Bot) {
     fun pressureFrom(opponent: Player): Int {
         if (opponent.state != EntityState.ACTIVE || !opponent.isAlive || !opponent.isViewableFrom(bot)) return 0
         val combat = opponent.combat
-        if (combat.target !== bot || combat.isDisabled || combat.isEquipmentSwitching ||
-            combat.attackDelay > PRESSURE_TICKS || !canReachSoon(opponent, attackReach(opponent))) return 0
         val received = bot.combat.lastAttackReceived
-        val estimate = estimateCombatThreat(opponent, bot, capability = false).maximumHit
+        // How long the opponent rests is known from its last attack and the speed of its weapon.
+        val rest = if (received == null || received.attacker !== opponent || received.launchTick < 0) 0L else
+            received.launchTick + combat.weapon.styleDef.speed - bot.world.currentTick
+        if (combat.target !== bot || combat.isDisabled || rest > PRESSURE_TICKS ||
+            !canReachSoon(opponent, attackReach(opponent))) return 0
+        // What the opponent changes in this very tick is not on screen yet.
+        if (opponent !== estimated || opponent.look.isCurrent) {
+            estimated = opponent
+            estimate = estimateCombatThreat(opponent, bot, capability = false).maximumHit
+        }
         val observed = bot.combat.lastDamageReceived
         val recentHit = if (received != null && received.attacker === opponent && received.launchTick >= 0 &&
             observed != null && observed.attacker === opponent &&

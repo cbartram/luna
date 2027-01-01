@@ -152,7 +152,8 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         if (current != null && opponent != null && ancient) observePrayer(target, opponent)
         else prayerObservation = null
         if (nextDecision == null) nextDecision = now + reaction()
-        if (now < nextDecision!!) return if (current != null) Result.READY else Result.WAITING
+        // Nobody has seen yet what the opponent changes in this very tick, so the decision waits for the next one.
+        if (now < nextDecision!! || !target.look.isCurrent) return if (current != null) Result.READY else Result.WAITING
         nextDecision = now + reaction()
 
         val carried = listOf(MELEE, RANGED, MAGIC)
@@ -166,7 +167,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         pendingCounter = null
         if (carried.isEmpty()) return Result.UNAVAILABLE
         val frozen = bot.status.isImmobilized()
-        val projectileOpportunity = current != null && current.first != MELEE && target.status.isImmobilized()
+        val projectileOpportunity = current != null && current.first != MELEE && target.look.isHeld
         val currentReaches = (frozen || projectileOpportunity) && current != null &&
             reaches(target, current.first, current.second, worn = true)
         val keepSpacing = !frozen && projectileOpportunity && currentReaches
@@ -204,7 +205,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
             current.second.gear[Equipment.AMMUNITION] == selected.gear[Equipment.AMMUNITION] &&
             ready(purpose, current.second)) return Result.READY
         val outcome = switch(target, purpose, selected) {
-            val movingCanHelp = !bot.status.isImmobilized() && !(keepSpacing && target.status.isImmobilized())
+            val movingCanHelp = !bot.status.isImmobilized() && !(keepSpacing && target.look.isHeld)
             movingCanHelp || reaches(target, purpose, selected)
         }
         if (outcome != SwitchOutcome.APPLIED) {

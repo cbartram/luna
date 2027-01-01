@@ -43,7 +43,7 @@ internal class BossRedress(private val bot: Bot) {
         }
         val handler = bot.actionHandler
         val now = bot.world.currentTick
-        val ready = redressAt ?: (now + handler.combat.pkSwitchDelay().inWholeMilliseconds / 600)
+        val ready = redressAt ?: (now + handler.combat.switchDelay().inWholeMilliseconds / 600)
             .also { redressAt = it }
         if (now < ready) return false
         for (slot in slots) {

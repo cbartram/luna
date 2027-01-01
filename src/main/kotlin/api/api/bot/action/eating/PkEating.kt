@@ -31,18 +31,31 @@ class PkEating(private val bot: Bot, private val skill: PkFightSkill) {
      * Returns whether the bot eats now.
      *
      * @param needed Whether somebody who pays attention would eat.
+     * @param hasFood Whether there is anything to eat. Without it every bot goes by [needed], because it has to get away.
      */
-    fun wants(needed: Boolean): Boolean {
+    fun wants(needed: Boolean, hasFood: Boolean = true): Boolean {
         val now = bot.world.currentTick
         val hit = bot.combat.lastDamageReceived
         if (hit != null && hit.attacker is Player) worstHit = maxOf(worstHit, hit.rawAmount.toDouble())
-        if (bot.health >= bot.totalHealth || bot.health > worstHit * hits && !(careful && needed)) {
+        val alarmed = when {
+            bot.health >= bot.totalHealth -> false
+            !hasFood || careful && needed -> needed
+            else -> bot.health <= worstHit * hits
+        }
+        if (!alarmed) {
             readyAt = null
             return false
         }
         // The bot's own client shows a hit at the end of this tick, so the first answer to it comes in the next one.
         val ready = readyAt ?: (now + skill.reaction(Area.EATING)).also { readyAt = it }
         return now >= ready
+    }
+
+    /**
+     * Tells the bot that it is well, so that it needs time again to notice the next danger.
+     */
+    fun calmDown() {
+        readyAt = null
     }
 
     /**

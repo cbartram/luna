@@ -22,6 +22,8 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
     enum class Result { WON, LOST, LEFT, BROKEN_OFF }
 
     private var lastAttack: CombatAttackHistory? = bot.combat.lastAttackReceived
+    private val before = lastAttack
+    private val sentBefore = bot.combat.lastAttackSent
     private var energy = bot.combat.specialBar.energy
 
     /**
@@ -48,7 +50,7 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
     /**
      * Whether the two really fought.
      */
-    val isFight: Boolean get() = lastAttack?.attacker === opponent || bot.combat.lastAttackSent?.victim === opponent
+    val isFight: Boolean get() = lastAttack !== before || bot.combat.lastAttackSent.let { it !== sentBefore && it?.victim === opponent }
 
     /**
      * Takes in what happened since the last look, and returns whether the bot used a special attack.
@@ -75,8 +77,8 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
      * Returns how the fight ended.
      */
     fun result(): Result = when {
-        left -> Result.LEFT
         !bot.isAlive -> Result.LOST
+        left -> Result.LEFT
         !opponent.isAlive -> Result.WON
         else -> Result.BROKEN_OFF
     }

@@ -69,7 +69,7 @@ internal fun pkLoadoutPressure(bot: Bot, target: Player, purpose: BotGearPurpose
         val type = CombatDamageType.MAGIC
         val accuracy = CombatFormula.calculatePlayerHitChance(bot, target, type, CombatStance.ACCURATE,
             EquipmentBonus.MAGIC_ATTACK, bonus(EquipmentBonus.MAGIC_ATTACK)).coerceIn(0.0, 1.0)
-        val cap = protectedCap(spell.maxHit, target.prayerIcon, PrayerIcon.PROTECT_FROM_MAGIC)
+        val cap = protectedCap(spell.maxHit, target.look.overhead, PrayerIcon.PROTECT_FROM_MAGIC)
         return PkLoadoutPressure(accuracy * cap / 2.0, speed = 5, range = 10, availableLaunches = casts)
             .takeIf { casts > 0 && accuracy.isFinite() }
     }
@@ -87,7 +87,7 @@ internal fun pkLoadoutPressure(bot: Bot, target: Player, purpose: BotGearPurpose
     val strength = ammo?.first ?: bonus(EquipmentBonus.STRENGTH)
     val unprotected = CombatFormula.calculatePhysicalMaxHit(bot, physicalType, style.stance, strength)
     val protection = if (ranged) PrayerIcon.PROTECT_FROM_MISSILES else PrayerIcon.PROTECT_FROM_MELEE
-    val cap = protectedCap(unprotected, target.prayerIcon, protection)
+    val cap = protectedCap(unprotected, target.look.overhead, protection)
     val accuracy = CombatFormula.calculatePlayerHitChance(bot, target, type, style.stance, accuracyBonus,
         bonus(accuracyBonus)).coerceIn(0.0, 1.0)
     if (!accuracy.isFinite()) return null

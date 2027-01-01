@@ -1,6 +1,7 @@
 package game.bot.scripts.combat.arena
 
 import api.bot.action.PkFightSkill
+import api.bot.action.eating.PkEating
 import api.bot.action.prayer.PkProtection
 import api.predef.*
 import api.predef.ext.*
@@ -141,5 +142,66 @@ internal class PkSkillInFightsTest : PkScene() {
             return healths.map { (it - healths.average()) * (it - healths.average()) }.average()
         }
         assertTrue(lowest(LACKLUSTER) > lowest(MASTER), "A weak bot eats at more different moments than a master.")
+    }
+
+    @Test
+    fun aHealthBarIsOnlyKnownWhileItIsShown() {
+        val bot = fighter(kit(Styles.MELEE, rune, Item(385, 20)))
+        // Without food, because a bot that does nothing else still eats.
+        val enemy = fighter(kit(Styles.MELEE, rune), offset = 1)
+        PkArena.tick(2)
+        enemy.health = 20
+        assertEquals(100, enemy.look.healthPercent, "Nobody was hit, so nobody saw a health bar.")
+        val fight = PkArena.fight(bot, enemy)
+        until(20, "a health bar") { enemy.look.healthTick >= 0 }
+        assertTrue(enemy.look.healthPercent <= 25)
+        fight.stop()
+        bot.move(PkArena.rings[2])
+        PkArena.tick(16)
+        assertEquals(100, enemy.look.healthPercent)
+    }
+
+    @Test
+    fun theOutfitOnScreenIsThatOfTheLastTick() {
+        val enemy = fighter(kit(Styles.MELEE, rune, Item(385, 20)))
+        PkArena.tick(2)
+        assertTrue(enemy.look.isCurrent)
+        enemy.equipment.set(Equipment.WEAPON, Item(1333))
+        assertEquals(4587, enemy.look.getEquipment(Equipment.WEAPON))
+        assertEquals(false, enemy.look.isCurrent)
+        PkArena.tick()
+        assertEquals(1333, enemy.look.getEquipment(Equipment.WEAPON))
+        assertTrue(enemy.look.isCurrent)
+    }
+
+    @Test
+    fun aBotNeedsTimeForEveryNewDanger() {
+        val bot = fighter(kit(Styles.MELEE, rune), skill = LACKLUSTER)
+        PkArena.tick(2)
+        val eating = PkEating(bot, PkFightSkill(bot))
+        repeat(20) {
+            bot.health = 80
+            assertEquals(false, eating.wants(false))
+            bot.health = 5
+            var ticks = 0
+            while (!eating.wants(true) && ticks < 20) {
+                PkArena.tick()
+                ticks++
+            }
+            assertTrue(ticks in 4..8, "A weak bot ate after $ticks ticks.")
+            eating.ate()
+            assertTrue(eating.wants(true), "An alarmed bot goes on eating.")
+        }
+    }
+
+    @Test
+    fun aBotWithoutFoodGoesByTheDangerAlone() {
+        val bot = fighter(kit(Styles.MELEE, rune), skill = LACKLUSTER)
+        PkArena.tick(2)
+        bot.health = 23
+        val eating = PkEating(bot, PkFightSkill(bot))
+        repeat(9) { eating.wants(true, hasFood = false); PkArena.tick() }
+        assertTrue(eating.wants(true, hasFood = false))
+        assertEquals(false, eating.wants(false, hasFood = false))
     }
 }

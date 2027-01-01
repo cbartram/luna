@@ -44,7 +44,6 @@ import io.luna.game.model.mob.SkullIcon
 import io.luna.game.model.mob.bot.brain.BotPersonalityManager.PersonalityTemplateType
 import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
-import io.luna.game.model.mob.bot.brain.BotPkSkill.Area
 import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.combat.attack.CombatAttack
 import io.luna.game.model.mob.combat.attack.PlayerMagicCombatAttack
@@ -362,7 +361,7 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
      * Ties retain the patrol's existing ordering. This is a preference, not a win prediction or a legality bypass.
      */
     fun pkTargetVulnerability(target: Player, fleeing: Boolean): Int =
-        listOf(target.healthPercent < bot.healthPercent, target.combatLevel < bot.combatLevel,
+        listOf(target.look.healthPercent < bot.healthPercent, target.combatLevel < bot.combatLevel,
             wornCombatTier(target) < wornCombatTier(bot), fleeing).count { it }
 
     /**
@@ -457,9 +456,14 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
     }
 
     /**
-     * Rolls how long the bot takes to answer another player, by its hidden skill.
+     * How long the bot takes to change its gear apart from fights against players, which have [PkFightSkill]: one to six
+     * ticks, by its intelligence and dexterity.
      */
-    fun pkSwitchDelay(): Duration = (PkFightSkill(bot).reaction(Area.JUDGEMENT) * 600).milliseconds
+    fun switchDelay(): Duration {
+        val competence = (bot.personality.intelligence.coerceIn(0.0, 1.0) +
+                bot.personality.dexterity.coerceIn(0.0, 1.0)) / 2.0
+        return ((1 + ((1.0 - competence) * 5).roundToInt()) * 600).milliseconds
+    }
 
     /**
      * Determines whether a matchup is dangerous for the caller's purpose. Live decisions include current endurance

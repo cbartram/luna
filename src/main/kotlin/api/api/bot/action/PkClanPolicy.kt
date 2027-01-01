@@ -178,7 +178,7 @@ internal class PkClanPolicy(private val bot: Bot, private val purpose: Purpose? 
         fun selectFocus(current: Player?, candidates: Collection<Player>, support: Map<Player, Int>,
                         defending: (Player) -> Boolean): Player? {
             val best = candidates.asSequence().filter { it !== current }.maxWithOrNull(
-                compareBy<Player> { defending(it) }.thenBy { support[it] ?: 0 }.thenBy { -it.healthPercent }
+                compareBy<Player> { defending(it) }.thenBy { support[it] ?: 0 }.thenBy { -it.look.healthPercent }
             ) ?: return null
             if (current == null) return best
             val bestDefends = defending(best)
@@ -188,7 +188,7 @@ internal class PkClanPolicy(private val bot: Bot, private val purpose: Purpose? 
             val currentSupport = support[current] ?: 0
             return best.takeIf {
                 bestSupport > currentSupport || (bestSupport > 0 && bestSupport == currentSupport &&
-                    best.healthPercent <= 35 && current.healthPercent - best.healthPercent >= 20)
+                    best.look.healthPercent <= 35 && current.look.healthPercent - best.look.healthPercent >= 20)
             }
         }
 

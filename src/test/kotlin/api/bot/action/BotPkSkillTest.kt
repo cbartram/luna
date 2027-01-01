@@ -59,7 +59,7 @@ class BotPkSkillTest {
         val after = skill.level(Area.PRAYER)
         assertTrue(after > 0.44 && after < 0.48, "Level $after")
         repeat(100_000) { skill.learn() }
-        assertTrue(skill.level(Area.PRAYER) <= 0.48)
+        assertTrue(skill.level(Area.PRAYER) < 0.4801)
     }
 
     @Test

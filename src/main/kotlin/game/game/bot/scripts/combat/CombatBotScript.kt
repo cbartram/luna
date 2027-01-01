@@ -501,7 +501,8 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     }
 
     override suspend fun finish() {
-        if (!isPaused()) closeRecord()
+        // The reflex of a dead bot pauses this script, and by the time it goes on the bot is alive again.
+        if (!isPaused() || !bot.isAlive) closeRecord()
         tacticalWithdrawal?.clearObservation()
         pkSwitcher.clearStyleConfirmation()
         // A fight that ends any other way than by completing still gives the main weapon back.
@@ -629,7 +630,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             if (focus is Player && allowPlayerRetargeting && !usesPkSwitching && rand(1 of 5)) {
                 val local = world.locator.findViewablePlayers(bot) {
                     bot.combat.checkMultiCombat(it) &&
-                            it.healthPercent < 25 &&
+                            it.look.healthPercent < 25 &&
                             it.isWithinDistance(bot, 10)
                 }
 
@@ -685,12 +686,13 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private suspend fun eatFood(retarget: Boolean = true, spaced: Boolean = false) {
         val opponent = focus as? Player
         if (pkSession != null && opponent != null) {
+            if (bot.healthPercent > 75) eating.calmDown()
             if (bot.healthPercent > 75 || !isActionSafe()) return
             val incoming = pkRecovery.pressure(opponent)
             val emergency = bot.healthPercent < PkCombatRecovery.SURVIVAL_HEALTH_PERCENT
             val roomToEat = spaced && !world.collisionManager.reached(opponent, bot, PkCombatRecovery.attackReach(opponent))
             val needed = emergency || PkCombatRecovery.shouldEat(bot.health, bot.totalHealth, incoming, roomToEat)
-            if (!eating.wants(needed)) return
+            if (!eating.wants(needed, handler.inventory.hasAnyFood())) return
             val combines = ComboEating.skilledAgainstPlayers(bot)
             val food = CarriedFood.choose(ComboEating.choices(bot, CarriedFood.of(bot).filter { it.food.heal > 0 }, combines),
                 bot.totalHealth - bot.health, emergency || incoming >= bot.health, careful = true)

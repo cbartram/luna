@@ -58,8 +58,10 @@ class PkProtection(private val bot: Bot, private val skill: PkFightSkill) {
     private fun start(enemy: Player) {
         opponent = enemy
         weapon = NOT_SEEN
-        hit = bot.combat.lastAttackReceived
-        hitSeen = -1
+        // The attack that started the fight counts, and one from long ago does not.
+        val last = bot.combat.lastAttackReceived
+        hit = last
+        hitSeen = if (last?.attacker === enemy && bot.world.currentTick - last.launchTick <= RECENT_TICKS) bot.world.currentTick else -1
         threat = null
         prayer = null
         decision.clear()
@@ -101,6 +103,7 @@ class PkProtection(private val bot: Bot, private val skill: PkFightSkill) {
 
     companion object {
         private const val NOT_SEEN = -2
+        private const val RECENT_TICKS = 10
 
         /**
          * Returns the prayer against [type].

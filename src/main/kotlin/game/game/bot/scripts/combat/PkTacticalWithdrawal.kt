@@ -70,7 +70,7 @@ internal class PkTacticalWithdrawal(
         val pressured = bot.healthPercent <= 75 && target.combat.target === bot &&
             CarriedFood.of(bot).any { it.food.heal > 0 } &&
             PkCombatRecovery.shouldEat(bot.health, bot.totalHealth, recovery.pressureFrom(target), spaced = false)
-        if (!(projectile && target.status.isImmobilized()) && !(pressured && (projectile || thawed))) return false
+        if (!(projectile && target.look.isHeld) && !(pressured && (projectile || thawed))) return false
 
         val combat = bot.combat
         val hold = combat.beginTacticalWithdrawal() ?: return false

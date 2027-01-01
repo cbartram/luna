@@ -24,6 +24,11 @@ public final class PlayerLook {
     private static final int CONSUME_ANIMATION = 829;
 
     /**
+     * How many ticks clients show a health bar after a hit.
+     */
+    private static final int HEALTH_BAR_TICKS = 10;
+
+    /**
      * The number of equipment slots. Rings and ammunition are among them, but no client shows those on others.
      */
     private static final int SLOTS = Equipment.AMMUNITION + 1;
@@ -60,9 +65,7 @@ public final class PlayerLook {
             captured = true;
             int weapon = equipment[Equipment.WEAPON];
             for (int slot = 0; slot < equipment.length; slot++) {
-                Item item = slot == Equipment.RING || slot == Equipment.AMMUNITION ? null :
-                        player.getEquipment().get(slot);
-                equipment[slot] = item == null ? -1 : item.getId();
+                equipment[slot] = wornIn(slot);
             }
             if (equipment[Equipment.WEAPON] != weapon) {
                 weaponTick = tick;
@@ -75,12 +78,36 @@ public final class PlayerLook {
         if (flags.flagged(UpdateFlag.PRIMARY_HIT) || flags.flagged(UpdateFlag.SECONDARY_HIT)) {
             healthPercent = player.getHealthPercent();
             healthTick = tick;
+        } else if (tick - healthTick >= HEALTH_BAR_TICKS || healthPercent == 0 && player.isAlive()) {
+            // Without a bar nobody knows better than to expect a healthy player.
+            healthPercent = 100;
         }
         Animation animation = player.pendingBlockData.getAnimation();
         if (animation != null && animation.getId() == CONSUME_ANIMATION) {
             consumeTick = tick;
         }
         held = player.getStatus().isImmobilized();
+    }
+
+    private int wornIn(int slot) {
+        Item item = slot == Equipment.RING || slot == Equipment.AMMUNITION ? null : player.getEquipment().get(slot);
+        return item == null ? -1 : item.getId();
+    }
+
+    /**
+     * Returns whether clients show the gear and the prayer that the player has now. They do not in the tick in which it
+     * changes them.
+     */
+    public boolean isCurrent() {
+        if (overhead != player.getPrayerIcon()) {
+            return false;
+        }
+        for (int slot = 0; slot < equipment.length; slot++) {
+            if (equipment[slot] != wornIn(slot)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -112,8 +139,8 @@ public final class PlayerLook {
     }
 
     /**
-     * Returns the health percent on the bar over the head of the player. It only moves when the player is hit, so food
-     * eaten since is not in it.
+     * Returns the health percent on the bar over the head of the player, or 100 while none is shown. It only moves when the
+     * player is hit, so food eaten since is not in it.
      */
     public int getHealthPercent() {
         return healthPercent;

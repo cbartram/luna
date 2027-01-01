@@ -33,7 +33,7 @@ internal class PkAncientPrayer(private val bot: Bot) {
      */
     fun counter(target: Player, current: Pair<BotGearPurpose, CombatLoadout>,
                 choices: Map<BotGearPurpose, CombatLoadout>): BotGearPurpose? {
-        if (target.prayerIcon != PrayerIcon.PROTECT_FROM_MAGIC || bot.position == target.position) return null
+        if (target.look.overhead != PrayerIcon.PROTECT_FROM_MAGIC || bot.position == target.position) return null
         val stayingWithMagic = current.first == MAGIC
         val magic = if (stayingWithMagic) current.second else choices[MAGIC] ?: return null
         val magicPressure = pkLoadoutPressure(bot, target, MAGIC, magic, current = stayingWithMagic) ?: return null

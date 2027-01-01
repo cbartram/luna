@@ -59,7 +59,7 @@ class BotVenomCureTest {
     private fun BotPotionActionHandler.drinkNow(): Boolean {
         val last = BotPotionActionHandler::class.java.getDeclaredField("lastDrinkAt")
         last.isAccessible = true
-        last.setLong(this, 0L)
+        last.setLong(this, -10L)
         return drink(fighting = false, dragons = false)
     }
 
