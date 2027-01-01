@@ -59,6 +59,8 @@ internal class SlayerTaskChoiceTest {
     private fun bot(combat: Int, task: SlayerTaskType? = SlayerTaskType.SCORPION,
                     master: SlayerMaster = SlayerMaster.TURAEL): Bot {
         val bot = InventoryProductionFixtures.bot()
+        // The wilderness check asks the bot as a player.
+        `when`(bot.asPlr()).thenReturn(bot)
         `when`(bot.combatLevel).thenReturn(combat)
         for (id in listOf(SKILL_ATTACK, SKILL_STRENGTH, SKILL_DEFENCE, SKILL_HITPOINTS, SKILL_SLAYER)) {
             `when`(bot.skill(id).level).thenReturn(70)
