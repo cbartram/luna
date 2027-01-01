@@ -30,7 +30,7 @@ jobs:
   build:
     name: Build the cache
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     outputs:
       name: ${{ steps.name.outputs.name }}
     steps:
