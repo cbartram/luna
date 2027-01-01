@@ -1,7 +1,6 @@
 package game.player.command
 
 import api.combat.magic.CombatSpellHandler.resetAutocast
-import engine.combat.status.StatusEffectType
 import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerRights
@@ -39,8 +38,8 @@ object StaffTools {
         actor == PlayerRights.DEVELOPER || current < actor && wanted < actor
 
     /**
-     * Restores every drained skill of [plr] (hitpoints and prayer included) to its static level, cures poison, and
-     * fills run energy and special attack energy. Boosted skills keep their boost.
+     * Restores every drained skill of [plr] (hitpoints and prayer included) to its static level, cures poison and
+     * venom, and fills run energy and special attack energy. Boosted skills keep their boost.
      */
     fun heal(plr: Player) {
         for (skill in plr.skills) {
@@ -48,7 +47,7 @@ object StaffTools {
                 skill.level = skill.staticLevel
             }
         }
-        plr.status.remove(StatusEffectType.POISONED)
+        plr.status.curePoisonAndVenom()
         plr.runEnergy = 100.0
         plr.combat.specialBar.energy = 100
         plr.combat.specialBar.update()

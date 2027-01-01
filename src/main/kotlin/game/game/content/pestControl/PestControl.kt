@@ -9,7 +9,6 @@ import api.predef.*
 import api.predef.ext.*
 import engine.bot.event.BotEventLobby
 import engine.bot.event.canJoinEventMatch
-import engine.combat.status.StatusEffectType
 import game.player.Animations
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -292,7 +291,7 @@ object PestControl {
     }
 
     private fun restore(player: Player) {
-        player.status.remove(StatusEffectType.POISONED)
+        player.status.curePoisonAndVenom()
         player.combat.prayers.deactivateAll()
         player.skills.resetAll()
         player.runEnergy = 100.0

@@ -201,7 +201,7 @@ object Killerwatts {
                 bind(npc, state, recent, null)
                 quarry = recent
             } else {
-                if (npc.baseId == BALL && !npc.isLocked && !npc.status.isPoisoned() &&
+                if (npc.baseId == BALL && !npc.isLocked && !npc.status.isPoisoned() && !npc.status.isVenomed() &&
                     !npc.combat.isExecutionPending && !npc.combat.isAwaitingExecution && !npc.combat.isRetreating) {
                     clearTarget(npc)
                     npc.transformKeepingLevels(BALL)

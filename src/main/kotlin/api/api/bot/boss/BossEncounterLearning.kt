@@ -140,7 +140,7 @@ object BossEncounterLearning {
             BossTarget.CRAZY_ARCHAEOLOGIST -> CrazyArchaeologistAttack.RAIN_MAX_HIT
             BossTarget.CHAOS_FANATIC -> ChaosFanaticAttack.EXPLOSION_MAX_HIT
         })
-        val poison = bot.status.isPoisoned() && !bot.status.isAntiPoison()
+        val poison = bot.status.needsAntiPoison()
         val reserve = maxOf(maximum + if (poison) 10 else 4, bot.hitpoints.staticLevel / 5)
         if (bot.health <= reserve || poison && bot.health <= maximum * 2) return false
         val nativeDelay = if (target == BossTarget.KBD) 5.0 else 4.0

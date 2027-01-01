@@ -1,7 +1,6 @@
 package api.combat.death.dsl
 
 import api.predef.*
-import engine.combat.status.StatusEffectType
 
 /**
  * A receiver class used during the **pre-death stage** of a [DeathHookReceiver].
@@ -25,6 +24,6 @@ class PreDeathReceiver(val receiver: DeathHookReceiver<*>) {
         val victim = receiver.victim
         victim.hitpoints.level = 0
         victim.combat.damageStack.clear()
-        victim.status.remove(StatusEffectType.POISONED)
+        victim.status.curePoisonAndVenom()
     }
 }

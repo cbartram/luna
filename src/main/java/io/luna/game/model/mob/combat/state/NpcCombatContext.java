@@ -2,7 +2,6 @@ package io.luna.game.model.mob.combat.state;
 
 import api.combat.npc.NpcCombatHandler;
 import com.google.common.collect.ImmutableSet;
-import engine.combat.status.StatusEffectType;
 import io.luna.game.action.Action;
 import io.luna.game.action.impl.NpcRetreatAction;
 import io.luna.game.action.impl.NpcRetreatAction.RetreatPolicy;
@@ -85,7 +84,7 @@ public final class NpcCombatContext extends CombatContext<Npc> {
 
     /**
      * Distinguishes execution preparation from temporary combat restrictions such as a stun.
-     * Prepared NPCs reject poison so damage-over-time cannot bypass their finishing-item requirement.
+     * Prepared NPCs reject poison and venom so damage-over-time cannot bypass their finishing-item requirement.
      *
      * @return Whether this NPC is waiting for a validated finishing blow.
      */
@@ -305,8 +304,8 @@ public final class NpcCombatContext extends CombatContext<Npc> {
      * This state is used for NPCs that should not die from normal damage immediately, but instead must be finished
      * by a special execution action.
      * <p>
-     * Preparing for execution clears active poison, disables further combat processing, locks movement, and clears
-     * the current combat target. It does not modify health: the initiating hit must be delivered normally, capped to
+     * Preparing for execution clears active poison and venom, disables further combat processing, locks movement, and
+     * clears the current combat target. It does not modify health: the initiating hit must be delivered normally, capped to
      * leave at least one hitpoint, so its damage contribution and rewards are retained.
      * <p>
      * Preparation is idempotent and remains effective even if a temporary restriction already disables combat.
@@ -314,7 +313,7 @@ public final class NpcCombatContext extends CombatContext<Npc> {
     public void prepareForExecution() {
         if (!awaitingExecution) {
             awaitingExecution = true;
-            mob.getStatus().remove(StatusEffectType.POISONED);
+            mob.getStatus().curePoisonAndVenom();
             setDisabled(true);
             mob.getWalking().setLocked(true);
             setTarget(null);

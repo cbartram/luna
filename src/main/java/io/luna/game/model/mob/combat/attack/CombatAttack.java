@@ -7,6 +7,7 @@ import api.combat.player.PlayerCombatHandler;
 import game.player.Sound;
 import engine.combat.prayer.CombatPrayer;
 import engine.combat.status.hooks.PoisonStatusEffect;
+import engine.combat.status.hooks.VenomStatusEffect;
 import game.content.randomEvents.RandomEvents;
 import io.luna.game.model.mob.combat.CombatRestriction;
 import io.luna.game.model.mob.combat.CombatAttackHistory;
@@ -19,6 +20,7 @@ import io.luna.game.model.mob.combat.damage.CombatDamage;
 import io.luna.game.model.mob.combat.damage.CombatDamageAction;
 import io.luna.game.model.mob.interact.InteractionPolicy;
 import io.luna.net.msg.out.SoundMessageWriter;
+import io.luna.util.RandomUtils;
 
 import java.time.Instant;
 import java.util.IdentityHashMap;
@@ -111,6 +113,11 @@ public abstract class CombatAttack<T extends Mob> {
      * cannot change an already launched hit. Custom poison attacks leave this at zero in their NPC definition.
      */
     private int npcPoisonSeverity;
+
+    /**
+     * Chance in percent that an ordinary NPC hit inflicts venom, captured with {@link #npcPoisonSeverity}.
+     */
+    private int npcVenomChance;
 
     /**
      * Random event ownership at launch, retained even if the NPC leaves before delivery.
@@ -209,6 +216,7 @@ public abstract class CombatAttack<T extends Mob> {
         launchTick = attacker.getWorld().getCurrentTick();
         history = null;
         npcPoisonSeverity = attacker instanceof Npc npc ? npc.combatDef().getPoisonSeverity() : 0;
+        npcVenomChance = attacker instanceof Npc npc ? npc.combatDef().getVenomChance() : 0;
         randomEventAttack = attacker instanceof Npc npc && victim instanceof Player player &&
                 RandomEvents.isEncounterAttack(npc, player);
         smiteActive = attacker instanceof Player player && player.skill(Skill.PRAYER).getLevel() > 0 &&
@@ -381,13 +389,20 @@ public abstract class CombatAttack<T extends Mob> {
      * Every accurate positive hit poisons a surviving player, matching the reference's lack of an extra chance roll.
      * Status insertion handles antipoison and stronger-poison refresh without restarting the existing countdown.
      * Only the original NPC's delivered hits qualify; secondary recipients use their own applied damage.
+     * Configured venom follows the same rules, except that each hit rolls its own chance.
      *
      * @param damage The delivered hit, not the original launch roll.
      */
     public final void applyNpcPoison(CombatDamage damage) {
-        if (npcPoisonSeverity > 0 && damage.getAttacker() == attacker && damage.isAccurate() &&
+        if ((npcPoisonSeverity > 0 || npcVenomChance > 0) && damage.getAttacker() == attacker && damage.isAccurate() &&
                 damage.getRawAmount() > 0 && damage.getVictim() instanceof Player player && player.isAlive()) {
-            player.getStatus().add(new PoisonStatusEffect(player, npcPoisonSeverity, isRandomEventHit(damage)), false);
+            if (npcPoisonSeverity > 0) {
+                player.getStatus().add(
+                        new PoisonStatusEffect(player, npcPoisonSeverity, isRandomEventHit(damage)), false);
+            }
+            if (npcVenomChance > 0 && RandomUtils.inclusive(1, 100) <= npcVenomChance) {
+                player.getStatus().add(new VenomStatusEffect(player), false);
+            }
         }
     }
 

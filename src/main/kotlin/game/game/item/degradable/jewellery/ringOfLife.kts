@@ -16,10 +16,11 @@ import io.luna.game.model.mob.block.Hit.HitType
  */
 val RING_OF_LIFE = 2570
 
-// Activate ring of life when a hit leaves the player alive on a tenth of their hitpoints or less. Poison doesn't count.
+// Activate ring of life when a hit leaves the player alive on a tenth of their hitpoints or less. Poison and venom don't
+// count.
 on(DamageReceivedEvent::class) {
-    if (plr.equipment.ring?.id != RING_OF_LIFE || hit.type == HitType.POISON || !plr.isAlive ||
-        plr.health > plr.totalHealth / 10 || plr.wildernessLevel > 30 || plr.status.isTeleBlocked()) {
+    if (plr.equipment.ring?.id != RING_OF_LIFE || hit.type == HitType.POISON || hit.type == HitType.VENOM ||
+        !plr.isAlive || plr.health > plr.totalHealth / 10 || plr.wildernessLevel > 30 || plr.status.isTeleBlocked()) {
         return@on
     }
     val destination = findLandingTile(RespawnPoint.position(plr), 2)

@@ -36,13 +36,15 @@ object CombatPrayerEffects {
     }
 
     /**
-     * Handles Redemption after health loss, and permits poison deaths to trigger Retribution without treating
+     * Handles Redemption after health loss, and permits poison and venom deaths to trigger Retribution without treating
      * reflected or arbitrary environmental hits as combat kills. The strict ten-percent comparison avoids rounding
      * a 99-HP player's threshold to eight HP. Healing consumes all prayer before restoring health.
      */
     fun receivedHit(player: Player, hit: Hit) {
         if (!player.isAlive) {
-            if (hit.type == Hit.HitType.POISON) retribution(player, player.combat.lastCombatWith)
+            if (hit.type == Hit.HitType.POISON || hit.type == Hit.HitType.VENOM) {
+                retribution(player, player.combat.lastCombatWith)
+            }
             return
         }
         val prayers = player.combat.prayers

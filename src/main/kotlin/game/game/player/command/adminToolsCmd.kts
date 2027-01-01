@@ -1,6 +1,7 @@
 package game.player.command
 
 import api.predef.*
+import engine.combat.status.hooks.VenomStatusEffect
 import game.content.duelArena.DuelController
 import io.luna.game.model.WorldYell
 import io.luna.game.model.item.Item
@@ -59,7 +60,7 @@ cmd("give", RIGHTS_ADMIN) {
 }
 
 /**
- * Restores hitpoints, prayer, drained skills, run energy and special attack energy, and cures poison:
+ * Restores hitpoints, prayer, drained skills, run energy and special attack energy, and cures poison and venom:
  * `::heal [player]`.
  */
 cmd("heal", RIGHTS_ADMIN) {
@@ -74,6 +75,19 @@ cmd("heal", RIGHTS_ADMIN) {
     } else {
         plr.sendMessage("You healed ${target.username}.")
         target.sendMessage("You have been healed by ${plr.username}.")
+    }
+}
+
+/**
+ * Puts venom on a player: `::venom [player]`.
+ */
+cmd("venom", RIGHTS_ADMIN) {
+    val target = if (args.isEmpty()) plr else CommandInput.online(plr, getInputFrom(0)) ?: return@cmd
+    when {
+        !target.isAlive -> plr.sendMessage("${target.username} is dying.")
+        !target.status.add(VenomStatusEffect(target)) ->
+            plr.sendMessage("${target.username} has venom already or is immune to it.")
+        target != plr -> plr.sendMessage("You put venom on ${target.username}.")
     }
 }
 

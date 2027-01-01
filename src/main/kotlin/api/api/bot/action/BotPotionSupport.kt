@@ -16,6 +16,11 @@ import kotlin.math.ceil
  */
 object BotPotionSupport {
 
+    /**
+     * The antipoison doses for a fight against a monster with venom: two cures of two doses each.
+     */
+    private const val VENOM_DOSES = 4
+
     private val cures by lazy {
         listOf(Potion.ANTIPOISON_POTION to 150, Potion.SUPER_ANTIPOISON to 600,
             Potion.ANTIDOTE_PLUS to 1000, Potion.ANTIDOTE_PLUS_PLUS to 1200)
@@ -42,13 +47,15 @@ object BotPotionSupport {
     fun combatNeeds(bot: Bot, expectedTicks: Int, poison: Boolean, dragonfire: Boolean,
                     prayers: Set<CombatPrayer>, maximumCoins: Long, brews: Boolean = false,
                     prayerBonus: Int = bot.equipment.getBonus(EquipmentBonus.PRAYER),
-                    restoreStats: Boolean = true): List<BotPotionTrip.Need> {
+                    restoreStats: Boolean = true, venom: Boolean = false): List<BotPotionTrip.Need> {
         if (expectedTicks < 1) return emptyList()
         val budget = maximumCoins.coerceAtLeast(0)
         return buildList {
             val poisonTicks = expectedTicks - maxOf(bot.status.remainingTicks(StatusEffectType.ANTIPOISON),
                 bot.status.remainingTicks(StatusEffectType.FRUIT_ANTIPOISON))
-            if (poison && poisonTicks > 0) {
+            if (venom) {
+                add(BotPotionTrip.Need(cures.map { it.first }, VENOM_DOSES, budget / VENOM_DOSES))
+            } else if (poison && poisonTicks > 0) {
                 val tiers = cures.dropWhile { (_, ticks) -> ticks < poisonTicks.coerceAtMost(1200) }
                 val choices = (tiers + cures).distinctBy { it.first }.map { it.first }
                 val doses = ceil(poisonTicks.coerceAtMost(600) / 150.0).toInt()

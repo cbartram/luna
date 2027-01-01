@@ -40,16 +40,38 @@ class PoisonStatusEffect @JvmOverloads constructor(mob: Mob, severity: Int, rand
     companion object {
 
         /**
-         * The varp that tells the client its player is poisoned (`1`) or not (`0`), as in the newer game. The 377 cache
-         * defines it, and no interface script, varbit or object reads it.
+         * The varp that tells the client its player is poisoned (`1`), envenomed ([VENOM_VALUE]) or neither (`0`), as
+         * in the newer game. The 377 cache defines it, and no interface script, varbit or object reads it.
          */
         const val POISON_VARP = 102
+
+        /**
+         * The value of [POISON_VARP] while the player is envenomed, the lowest one that the newer game uses for venom.
+         */
+        const val VENOM_VALUE = 1_000_000
+
+        /**
+         * How many severities in a row deal the same damage.
+         */
+        private const val HITS_PER_DAMAGE = 5
+
+        /**
+         * @return The highest severity whose hit deals [damage].
+         */
+        fun severityOf(damage: Int): Int = damage * HITS_PER_DAMAGE
 
         /**
          * Shows [player]'s client whether the player is poisoned.
          */
         fun showPoisoned(player: Player, poisoned: Boolean) {
             player.sendVarp(Varp(POISON_VARP, if (poisoned) 1 else 0))
+        }
+
+        /**
+         * Shows [player]'s client that the player is envenomed.
+         */
+        fun showVenomed(player: Player) {
+            player.sendVarp(Varp(POISON_VARP, VENOM_VALUE))
         }
     }
 
@@ -79,6 +101,20 @@ class PoisonStatusEffect @JvmOverloads constructor(mob: Mob, severity: Int, rand
     }
 
     /**
+     * Whether a dose of antipoison made this poison out of venom. A logout forgets it.
+     */
+    var wasVenom = false
+        private set
+
+    /**
+     * Takes the place of [venom], whose next hit becomes the first poison hit.
+     */
+    fun replace(venom: VenomStatusEffect) {
+        countdown = venom.countdown
+        wasVenom = true
+    }
+
+    /**
      * @return The remaining poison damage before HP caps, assuming the poison runs to completion.
      */
     fun damageLeft(): Int {
@@ -86,7 +122,7 @@ class PoisonStatusEffect @JvmOverloads constructor(mob: Mob, severity: Int, rand
         return (1..strongest).sumOf(::damageAt)
     }
 
-    private fun damageAt(severity: Int): Int = if (severity > 0) 1 + (severity - 1) / 5 else 0
+    private fun damageAt(severity: Int): Int = if (severity > 0) 1 + (severity - 1) / HITS_PER_DAMAGE else 0
 
     override fun startEffect(restored: Boolean) {
         if (mob is Player) {

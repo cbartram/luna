@@ -13,7 +13,7 @@ import io.luna.game.persistence.PlayerData
  * ```
  * {"combatLevel": 58, "hitpoints": 31, "maximumHitpoints": 50, "prayerPoints": 12, "maximumPrayerPoints": 43,
  *  "runEnergy": 76, "specialEnergy": 100, "poisoned": true, "poisonDamage": 9,
- *  "skills": [{"name": "Attack", "level": 60, "currentLevel": 65, "experience": 273742}]}
+ *  "venomed": false, "skills": [{"name": "Attack", "level": 60, "currentLevel": 65, "experience": 273742}]}
  * ```
  *
  * @property hitpoints The hitpoints the bot has left. Above [maximumHitpoints] while boosted.
@@ -21,6 +21,7 @@ import io.luna.game.persistence.PlayerData
  * @property runEnergy How much run energy is left, from 0 to 100, rounded down as the game shows it.
  * @property specialEnergy How much special attack energy is left, from 0 to 100.
  * @property poisonDamage The damage the poison still deals if nothing cures it, 0 when the bot is not poisoned.
+ * @property venomed Whether the bot has venom, which never wears off by itself.
  * @property skills Every skill in the game's own order, starting with Attack.
  * @author cbartram
  */
@@ -33,6 +34,7 @@ data class BotStatsSnapshot(val combatLevel: Int,
                             val specialEnergy: Int,
                             val poisoned: Boolean,
                             val poisonDamage: Int,
+                            val venomed: Boolean,
                             val skills: List<SkillSnapshot>) {
     companion object {
 
@@ -52,6 +54,7 @@ data class BotStatsSnapshot(val combatLevel: Int,
                 specialEnergy = bot.combat.specialBar.energy,
                 poisoned = bot.status.isPoisoned(),
                 poisonDamage = bot.status.poisonDamageLeft(),
+                venomed = bot.status.isVenomed(),
                 skills = ImmutableList.copyOf(bot.skills.map {
                     SkillSnapshot(it.name, it.staticLevel, it.level, it.experience.toInt())
                 }))
@@ -72,6 +75,7 @@ data class BotStatsSnapshot(val combatLevel: Int,
                 specialEnergy = data.specialAttackEnergy,
                 poisoned = false,
                 poisonDamage = 0,
+                venomed = false,
                 skills = ImmutableList.copyOf(skills.mapIndexed { id, skill ->
                     SkillSnapshot(skill.name, skill.staticLevel, left(id), skill.experience.toInt())
                 }))

@@ -1,5 +1,6 @@
 package game.bot.scripts
 
+import api.bot.Suspendable.waitFor
 import api.bot.action.BotJungleCure
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.eating.PvmEating
@@ -11,12 +12,13 @@ import game.content.fightCave.FightCaveController
 import game.content.fightPit.FightPitController
 import game.content.pestControl.PestControl
 import io.luna.game.model.mob.bot.Bot
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Deals with poison the way a player does, whatever the bot is doing. It drinks a cure that it carries, once no window
- * is open, so it never breaks into banking or a dialogue. When it carries
- * none and the poison would outlast its health and food, it sends the bot to its bank for one, once for each poisoning
- * (see [FetchCureBotScript]).
+ * is open, so it never breaks into banking or a dialogue. Against venom it drinks the second dose right after the first.
+ * When it carries none and the poison would outlast its health and food, it sends the bot to its bank for one, once for
+ * each poisoning (see [FetchCureBotScript]).
  *
  * Fighting scripts drink their own cures, so the reflex waits until the bot is out of combat, and leaves a bot whose
  * script eats for itself alone, as [EatFoodReflexScript] does. Duel Arena, Fight Cave, Fight Pit and Pest Control
@@ -32,6 +34,11 @@ class PoisonReflexScript(bot: Bot) : ReflexBotScript(bot) {
          * The ticks between tries of a carried cure.
          */
         const val RETRY_TICKS = 10
+
+        /**
+         * The longest wait for the second dose against venom, which the potion delay holds back for three ticks.
+         */
+        val SECOND_DOSE_WAIT = 5.seconds
     }
 
     /**
@@ -48,7 +55,7 @@ class PoisonReflexScript(bot: Bot) : ReflexBotScript(bot) {
     override val keepsWalking get() = BotCombatActionHandler.isRuneRunner(bot) && BotJungleCure.carries(bot)
 
     override fun shouldReact(): Boolean {
-        if (!bot.status.isPoisoned() || bot.status.isAntiPoison()) {
+        if (!bot.status.needsAntiPoison()) {
             fetched = false
             return false
         }
@@ -70,11 +77,17 @@ class PoisonReflexScript(bot: Bot) : ReflexBotScript(bot) {
         if (!shouldReact()) return true
         if (BotJungleCure.carries(bot)) {
             drinkAt = world.currentTick + RETRY_TICKS
-            handler.potions.drink(fighting = false, dragons = false)
+            val venom = bot.status.isVenomed()
+            if (drink() && venom) {
+                // The bot finishes the cure before its work goes on, which may put the other doses in the bank.
+                waitFor(SECOND_DOSE_WAIT) { !bot.status.needsAntiPoison() || !BotJungleCure.carries(bot) || drink() }
+            }
         } else {
             fetched = true
             bot.scriptStack.pushHead(FetchCureBotScript(bot))
         }
         return true
     }
+
+    private fun drink(): Boolean = handler.potions.drink(fighting = false, dragons = false)
 }
