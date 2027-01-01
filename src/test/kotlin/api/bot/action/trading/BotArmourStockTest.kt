@@ -225,7 +225,7 @@ internal class BotArmourStockTest {
     fun piecesThatWaitForABuyerCountAsOnSale() = withScreens {
         stock(RUNE_BODY, 80_000)
         repeat(BotArmourStock.ON_SALE) {
-            val holder = bot(name = "holder$it", bank = listOf(Item(RUNE_BODY, 1)))
+            val holder = bot(name = "holder$it", bank = listOf(Item(RUNE_BODY, 1), Item(RUNE_BODY, 1)))
             BotArmourStock.bought(holder, RUNE_BODY, 1, 80_000L)
         }
         assertNull(BotArmourStock.pick(bot()))
@@ -317,6 +317,20 @@ internal class BotArmourStockTest {
         `when`(merchant.overlays).thenReturn(overlays)
         `when`(merchant.world.botManager.scheduleService.getLogoutRequest(anyLong())).thenReturn(Instant.now())
         assertNull(MerchantingCoordinator.armourErrand(merchant))
+    }
+
+    @Test
+    fun anUnsoldUpgradeIsKeptAndBlocksNobody() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val holders = (0 until BotArmourStock.ON_SALE).map {
+            bot(name = "keeper$it", bank = listOf(Item(RUNE_BODY, 1)))
+                .also { holder -> BotArmourStock.bought(holder, RUNE_BODY, 1, 80_000L) }
+        }
+        assertEquals(RUNE_BODY, BotArmourStock.pick(bot(name = "buyer"))?.itemId)
+        val holder = holders.first()
+        assertNull(BotArmourStock.pick(holder))
+        assertTrue(BotArmourStock.kept(holder).isEmpty())
+        assertNull(BotExchangeMerchant.holding(holder, RUNE_BODY))
     }
 
     @Test

@@ -334,6 +334,13 @@ object BotExchangeMerchant {
 
     fun holding(bot: Bot, itemId: Int): Holding? = holdings(bot).find { it.itemId == itemId }
 
+    /** Ends a holding without a sale or a loss, since the merchant keeps the piece for itself. */
+    fun keptForSelf(bot: Bot, itemId: Int) {
+        save(bot, holdings(bot).filter { it.itemId != itemId })
+        BotArmourStock.closed(bot, itemId)
+        bot.log("Merchant stock: keeps ${name(itemId)} for itself.")
+    }
+
     /** What a merchant has bought and not sold. An entry that can not be read, or with no pieces, is left out. */
     fun holdings(bot: Bot): List<Holding> = entries(bot, holdings).mapNotNull {
         val numbers = it.mapNotNull(String::toLongOrNull)

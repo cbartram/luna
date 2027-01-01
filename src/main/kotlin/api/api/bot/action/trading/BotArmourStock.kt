@@ -90,6 +90,12 @@ object BotArmourStock {
         val open = PIECES.filter {
             it != goal?.itemId && it !in listed && it !in unsold && !BotExchangeMerchant.stopped(bot, it, now)
         }
+        // A piece that did not sell and that the merchant keeps to wear is its own from then on.
+        for (id in kept(bot).keys) {
+            if (id !in listed && bot.totalItemAmount(id) > 0 && BotTradeManager.saleableAmount(bot, id) == 0) {
+                BotExchangeMerchant.keptForSelf(bot, id)
+            }
+        }
         // Only what came from a shop is stock. A piece that the merchant wears or keeps to wear is not on the shelf.
         for ((id, pieces) in kept(bot)) {
             val owned = minOf(pieces, BotTradeManager.saleableAmount(bot, id))
@@ -156,10 +162,10 @@ object BotArmourStock {
             leases.keys.count { it.second == itemId }
         } ?: 0
         val depth = bot.world.exchange?.depth(itemId, OfferType.SELL, "", Int.MAX_VALUE.toLong())
-        // What a merchant holds after nobody bought it still counts, so that no other one buys more of it.
+        // What a merchant can still spare after nobody bought it counts, so that no other one buys more of it.
         val waiting = bot.world.playerMap.values.sumOf {
             val pieces = if (it is Bot) kept(it)[itemId] ?: 0 else 0
-            if (pieces > 0) minOf(pieces, BotTradeManager.transferableAmount(it as Bot, itemId)) else 0
+            if (pieces > 0) minOf(pieces, BotTradeManager.saleableAmount(it as Bot, itemId)) else 0
         }
         return promised + (depth?.quantity ?: 0) + waiting
     }
