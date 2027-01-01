@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.bot.action.BotSupplySources
 import api.bot.action.food.BotFood
+import api.bot.boss.BossFoodReserve
 import api.predef.ext.allSuitableFood
 import api.predef.ext.canUseWantedItem
 import api.predef.ext.totalItemAmount
@@ -333,7 +334,7 @@ object BotFoodDemand {
 
     fun wouldRetain(bot: Bot, id: Int): Boolean {
         val ids = retentionIds(bot)
-        return id in ids && heldBites(bot, ids) < retentionTarget(bot)
+        return id in ids && heldBites(bot, ids) < retentionTarget(bot) || BossFoodReserve.wants(bot, id)
     }
 
     fun retainedStock(bot: Bot): Map<Int, Int> = buildMap {
@@ -346,21 +347,23 @@ object BotFoodDemand {
             if (held > 0) put(id, literal + held)
             remaining -= held * bites
         }
+        for ((id, pieces) in BossFoodReserve.retained(bot)) put(id, maxOf(pieces, this[id] ?: 0))
     }
 
     fun retained(bot: Bot, id: Int): Int = if (id in healingIds) retainedStock(bot)[id] ?: 0 else 0
 
     fun outgoingAllowed(bot: Bot, offered: Map<Int, Int>): Boolean {
         val ids = retentionIds(bot)
-        return offered.keys.none { it in ids } ||
-            heldBites(bot, ids) >= minOf(retentionTarget(bot).toLong(), heldBites(bot, ids, offered))
+        return BossFoodReserve.allows(bot, offered) && (offered.keys.none { it in ids } ||
+            heldBites(bot, ids) >= minOf(retentionTarget(bot).toLong(), heldBites(bot, ids, offered)))
     }
 
     fun saleableLimit(bot: Bot, id: Int, offered: Map<Int, Int> = emptyMap()): Long {
         if (id !in healingIds) return Long.MAX_VALUE
         val ids = retentionIds(bot)
-        return if (id !in ids) Long.MAX_VALUE else
+        val ordinary = if (id !in ids) Long.MAX_VALUE else
             ((heldBites(bot, ids, offered) - retentionTarget(bot)) / BotFood.bites(id)).coerceAtLeast(0L)
+        return minOf(ordinary, BossFoodReserve.saleable(bot, id, offered))
     }
 
     private fun receivingCapacity(bot: Bot, id: Int): Int {

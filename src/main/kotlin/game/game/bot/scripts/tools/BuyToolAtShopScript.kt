@@ -58,6 +58,13 @@ class BuyToolAtShopScript(bot: Bot, private val tool: Int, private val walk: Dou
         private class Stall(val shop: Shop, val seller: Position, val price: Long)
 
         /**
+         * @param prices What the tool costs at each shop within reach.
+         * @return The coins to take from the bank for it: enough for the dearest of them, since another shop may be nearer
+         * once the bot has been to a bank, and a little more, since every sale raises the price.
+         */
+        internal fun purse(prices: List<Long>): Long = prices.max().let { it + it / 5 + 10 }
+
+        /**
          * @return Where the shop's seller nearest the bot stands, or `null` if none is in the world.
          */
         fun seller(bot: Bot, shop: Shop): Position? {
@@ -132,8 +139,9 @@ class BuyToolAtShopScript(bot: Bot, private val tool: Int, private val walk: Dou
         chosen = stall
         val carried = bot.inventory.computeAmountForId(Currency.COINS.id).toLong()
         if (carried < stall.price || bot.inventory.computeRemainingSize() < 1) {
-            // As much of the price as the bot owns.
-            val coins = minOf(stall.price, carried + bot.bank.computeAmountForId(Currency.COINS.id)).toInt()
+            // As much of it as the bot owns.
+            val purse = purse(stalls(bot, tool, walk).map { it.price } + stall.price)
+            val coins = minOf(purse, carried + bot.bank.computeAmountForId(Currency.COINS.id)).toInt()
             if (!BankFetch.fetch(bot, BankFetch.Route.OrHome, allowed = ::safe) {
                 take(Currency.COINS.id, coins)
                 bankRest()

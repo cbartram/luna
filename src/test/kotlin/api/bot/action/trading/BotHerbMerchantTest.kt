@@ -34,7 +34,7 @@ class BotHerbMerchantTest {
     }
 
     /**
-     * The ranges without herb merchants. Their 32 to 39 come from the end of the general ones.
+     * The ranges without herb and food merchants. Their 24 to 39 come from the end of the general ones.
      */
     private fun withoutHerbs(roll: Int): BotMerchantSpecialty = when (roll) {
         in 0..39 -> GENERAL
@@ -54,7 +54,11 @@ class BotHerbMerchantTest {
         for (number in 0 until 5_000) {
             val name = "account$number"
             val roll = Math.floorMod(name.hashCode(), 100)
-            val expected = if (roll in 32..39) HERBS else withoutHerbs(roll)
+            val expected = when (roll) {
+                in 24..31 -> FOOD
+                in 32..39 -> HERBS
+                else -> withoutHerbs(roll)
+            }
             assertEquals(expected, BotMerchantSpecialty.forAccount(name), "roll=$roll")
             if (expected == HERBS) herbs++
         }

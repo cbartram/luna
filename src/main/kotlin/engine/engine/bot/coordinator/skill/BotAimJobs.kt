@@ -6,6 +6,8 @@ import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePurpose
 import api.bot.script.BotHerbFarmer
+import api.bot.script.BotCook
+import api.bot.script.BotFisher
 import api.bot.script.BotHerbalist
 import api.bot.script.BotScript
 import api.bot.script.ProductionRecipe
@@ -13,6 +15,7 @@ import api.bot.script.ProfitGatheringGoal
 import api.bot.script.VoidBotScript
 import api.bot.script.ZonedBotScript
 import api.predef.SKILL_AGILITY
+import api.predef.SKILL_COOKING
 import api.predef.SKILL_FARMING
 import api.predef.SKILL_FIREMAKING
 import api.predef.SKILL_FISHING
@@ -117,6 +120,10 @@ object BotAimJobs {
                 ?: BotProductionPlanner.select(bot, skill, level, true, duration, aimStock = AimStock.OWNED)
             skill == SKILL_SMITHING -> BotProductionPlanner.selectSmithing(bot, level, true, duration,
                 allowBlastFurnace = true, aimStock = AimStock.OWNED)
+            skill == SKILL_COOKING && BotCook.isCook(bot) -> BotCook.work(bot, level, duration)
+                ?: BotProductionPlanner.select(bot, skill, level, true, duration, aimStock = AimStock.OWNED)
+            skill == SKILL_FISHING && BotFisher.isFisher(bot) -> BotFisher.trip(bot, level, duration)
+                ?: FishingScriptFactory.getTrainingScript(bot, level, ArrayList())
             productionAim(skill) -> BotProductionPlanner.select(bot, skill, level, true, duration,
                 aimStock = AimStock.OWNED) ?: if (skill == SKILL_HERBLORE && !BotHerbalist.isHerbalist(bot)) ritual(bot, level) else null
             skill == SKILL_SLAYER -> SlayerBotScript(bot, duration).takeIf { ordinaryReadiness(bot, skill) > 0.0 }
@@ -140,6 +147,9 @@ object BotAimJobs {
         if (!productionAim(skill)) return null
         if (skill == SKILL_HERBLORE && BotHerbalist.brewsPrayer(bot) && randBoolean())
             herbalistTrip(bot, duration)?.let { return it }
+        if (skill == SKILL_COOKING && BotCook.isCook(bot)) BotCook.supply(bot, duration)?.let { trip ->
+            return Supply(bounded(trip.script, skill, duration) ?: return null, trip.items)
+        }
 
         val level = minOf(bot.skill(skill).staticLevel, bot.skill(skill).level)
         if (skill == SKILL_SMITHING) {

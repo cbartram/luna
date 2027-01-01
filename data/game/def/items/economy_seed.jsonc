@@ -797,12 +797,12 @@
   },
   {
     "id": 383, // Raw shark
-    "initial_price": 300,
+    "initial_price": 250,
     "initial_popularity": 80
   },
   {
     "id": 385, // Shark
-    "initial_price": 300,
+    "initial_price": 350,
     "initial_popularity": 120
   },
   {

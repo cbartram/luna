@@ -11,12 +11,13 @@ import io.luna.game.model.mob.bot.Bot
  *
  * @author TheLining
  */
-class CookOwnedFoodScript(bot: Bot, private val needed: Int) : DynamicBotScript(bot) {
+class CookOwnedFoodScript(bot: Bot, private val needed: Int, private val least: Int = BotFood.leastHeal(bot)) :
+    DynamicBotScript(bot) {
 
-    private val target = BotFood.count(bot) + needed
+    private val target = BotFood.count(bot, least) + needed
 
     override suspend fun run(): Boolean {
-        val remaining = target - BotFood.count(bot)
-        return remaining <= 0 || !OwnedRestock.food(bot, remaining)
+        val remaining = target - BotFood.count(bot, least)
+        return remaining <= 0 || !OwnedRestock.food(bot, remaining, least)
     }
 }

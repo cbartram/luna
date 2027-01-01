@@ -66,6 +66,7 @@ const RESOURCES = {
   CHESTS: 'chests',
   CROPS: 'crops',
   GROUND_ITEMS: 'items on the ground',
+  FISHING_SPOTS: 'fishing spots',
 };
 
 /**
