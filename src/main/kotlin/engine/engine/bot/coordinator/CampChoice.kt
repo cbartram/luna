@@ -2,13 +2,16 @@ package engine.bot.coordinator
 
 import api.bot.action.CombatLoadout
 import api.bot.action.food.BotFood
+import api.bot.action.trading.BotExchangeBook
 import api.bot.combat.CampValue
 import api.bot.combat.KillValue
+import api.bot.script.AlchemyWorth
 import api.bot.zone.SubZone
 import api.predef.*
 import engine.bot.gear.BotCombatGearScore
 import engine.bot.gear.BotGearPurpose
 import engine.controllers.WildernessLocatableController
+import game.bot.scripts.combat.npc.CampRules
 import game.player.item.consume.food.Food
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.ItemDefinition
@@ -44,12 +47,13 @@ internal object CampChoice {
 
     private val spawns = HashMap<SubZone, Kept<Map<String, Map<Int, Int>>>>()
     private val crowds = HashMap<SubZone, Kept<Int>>()
-    private val loot = HashMap<Pair<Int, Boolean>, Kept<Double>>()
+    private val loot = HashMap<Triple<Int, Boolean, Boolean>, Kept<Double>>()
 
     /** The numbers of the NPCs of each name at [zone], with how many of each number stand there. */
     private fun spawns(zone: SubZone, now: Long): Map<String, Map<Int, Int>> =
         spawns[zone]?.takeIf { now < it.until }?.value
-            ?: world.npcs.filter { zone.area.contains(it.position) }.groupBy { it.def().name }
+            ?: world.npcs.filter { zone.area.contains(it.position) && CampRules.isSpawn(zone, it) }
+                .groupBy { it.def().name }
                 .mapValues { (_, npcs) -> npcs.groupingBy { it.id }.eachCount() }
                 .also { spawns[zone] = Kept(now + SPAWNS_MILLIS, it) }
 
@@ -60,19 +64,26 @@ internal object CampChoice {
         return if (zone.area.contains(bot.position)) crowd - 1 else crowd
     }
 
-    /** What a bot can get for one of an item: its price, or what High Alchemy gives for it when that is more. */
-    private fun price(bot: Bot, id: Int, alchemy: Boolean): Long {
+    /**
+     * What a bot can get for one of an item: what somebody pays for it ([AlchemyWorth]), or what High Alchemy gives for
+     * it when that is more.
+     */
+    internal fun price(bot: Bot, id: Int, alchemy: Boolean): Long {
         val definition = ItemDefinition.ALL.get(id).orElse(null) ?: return 0L
         if (!definition.isTradeable) return 0L
-        val sale = bot.world.economy.peekPrice(id)
-        if (!alchemy) return sale
+        val unsold = AlchemyWorth.covers(bot, id)
+        val sale = if (unsold) AlchemyWorth.otherwise(bot, id) else bot.world.economy.peekPrice(id)
+        // A bot below High Alchemy can still sell to one that casts it.
+        if (!alchemy) return if (unsold) max(sale, AlchemyWorth.alcherPrice(bot, id)?.toLong() ?: 0L) else sale
         return max(sale, (definition.value * 0.6).toLong() - bot.world.economy.peekPrice(NATURE_RUNE))
     }
 
     private fun loot(bot: Bot, npc: Int, alchemy: Boolean, now: Long): Double {
-        loot[npc to alchemy]?.takeIf { now < it.until }?.let { return it.value }
+        // A bot that may not use the exchange takes guide prices, which the others must not be given.
+        val key = Triple(npc, alchemy, BotExchangeBook.open(bot))
+        loot[key]?.takeIf { now < it.until }?.let { return it.value }
         val value = KillValue.value(npc) { price(bot, it, alchemy) }
-        loot[npc to alchemy] = Kept(now + LOOT_MILLIS, value)
+        loot[key] = Kept(now + LOOT_MILLIS, value)
         return value
     }
 
@@ -130,6 +141,17 @@ internal object CampChoice {
     }
 
     /**
+     * The food a fight is judged with: the best the bot owns, and lobsters at the least. A bot buys food before it
+     * fights, so a few weak leftovers do not say what it would fight with.
+     *
+     * @return The id of the food and what one piece heals.
+     */
+    internal fun fightFood(bot: Bot): Pair<Int, Int> =
+        bot.bank.asSequence().plus(bot.inventory.asSequence()).filterNotNull()
+            .mapNotNull { item -> Food.ID_TO_FOOD[item.id]?.let { item.id to it.heal } }.maxByOrNull { it.second }
+            ?.takeIf { it.second >= Food.LOBSTER.heal } ?: (LOBSTER to Food.LOBSTER.heal)
+
+    /**
      * Works out what the bot brings to a fight once, for asking about many camps.
      *
      * @param alone Whether to leave out the way there and the others at the place, for a judgement that does not
@@ -146,10 +168,9 @@ internal object CampChoice {
         val armour = listOf(EquipmentBonus.STAB_DEFENCE, EquipmentBonus.SLASH_DEFENCE, EquipmentBonus.CRUSH_DEFENCE)
             .minOf { type -> worn.sumOf { it.getBonus(type.index) } }
         val alchemy = bot.skill(SKILL_MAGIC).staticLevel >= ALCHEMY_LEVEL
-        val food = bot.bank.asSequence().plus(bot.inventory.asSequence()).filterNotNull()
-            .mapNotNull { item -> Food.ID_TO_FOOD[item.id]?.let { item.id to it.heal } }.maxByOrNull { it.second }
+        val (food, heal) = fightFood(bot)
         val supplies = CampValue.Supplies(bot.skill(SKILL_HITPOINTS).staticLevel, BotFood.monsterTrip(bot),
-            food?.second ?: Food.LOBSTER.heal, bot.world.economy.peekPrice(food?.first ?: LOBSTER),
+            heal, bot.world.economy.peekPrice(food),
             loadout.runes.entries.sumOf { (rune, count) -> bot.world.economy.peekPrice(rune) * count }.toDouble() /
                 attack.speed)
         val kit = loadout.gear.filterNotNull().sumOf { bot.world.economy.peekPrice(it) }

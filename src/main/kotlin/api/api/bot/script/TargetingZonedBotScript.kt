@@ -117,6 +117,9 @@ abstract class TargetingZonedBotScript<E : Entity>(
     protected open fun targetSearchTimeNanos(): Long = System.nanoTime()
 
     private var searchStartedAt: Long? = null
+
+    /** The closest the bot has been to a target it set out for in this search. */
+    private var closestApproach = Int.MAX_VALUE
     private var searchZone: SubZone? = null
 
     private fun abandonExpiredSearch(): Boolean {
@@ -153,6 +156,7 @@ abstract class TargetingZonedBotScript<E : Entity>(
         if (invalidReason != null || refocus) {
             if (searchStartedAt == null) {
                 searchStartedAt = targetSearchTimeNanos()
+                closestApproach = Int.MAX_VALUE
             }
             if (abandonExpiredSearch()) {
                 return false
@@ -188,9 +192,15 @@ abstract class TargetingZonedBotScript<E : Entity>(
                 if (!targetActionReady(target)) return true
                 if (!accepted) continue
                 val needsApproach = target is Mob && !bot.position.isViewable(target.position)
+                if (needsApproach) {
+                    closestApproach = minOf(closestApproach, bot.position.computeLongestDistance(target.position))
+                }
                 val approached = approachTarget(target)
                 if (!targetActionReady(target)) return true
-                if (!approached) continue
+                if (!approached) {
+                    if (needsApproach) keepSearchingOnTheWay(target)
+                    continue
+                }
                 // Eligibility can change during travel (combat restrictions, inventory, etc.).
                 if (needsApproach) {
                     val stillAccepted = onAssignFocus(target)
@@ -249,6 +259,18 @@ abstract class TargetingZonedBotScript<E : Entity>(
 
         onExecuteInZone(false)
         return true
+    }
+
+    /**
+     * A target far across a large zone can take longer to reach than one approach lasts, above all for a bot that
+     * walks. The way there is not a fruitless search, so the budget starts over while the bot keeps getting closer.
+     */
+    private fun keepSearchingOnTheWay(target: E) {
+        val distance = bot.position.computeLongestDistance(target.position)
+        if (distance <= closestApproach - APPROACH_PROGRESS) {
+            closestApproach = distance
+            searchStartedAt = targetSearchTimeNanos()
+        }
     }
 
     /**
@@ -467,5 +489,11 @@ abstract class TargetingZonedBotScript<E : Entity>(
      */
     private fun describeTarget(target: Entity): String {
         return "${target::class.simpleName}@${target.position}"
+    }
+
+    private companion object {
+
+        /** How many tiles closer to a far target an approach has to get to count as progress. */
+        const val APPROACH_PROGRESS = 10
     }
 }

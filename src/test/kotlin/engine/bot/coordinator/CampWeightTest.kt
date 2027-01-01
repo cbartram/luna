@@ -1,9 +1,11 @@
 package engine.bot.coordinator
 
 import api.bot.combat.CampValue
+import api.bot.script.InventoryProductionFixtures
 import api.bot.zone.SubZone
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 
 /**
@@ -12,6 +14,13 @@ import org.junit.jupiter.api.Test
  * @author cbartram
  */
 internal class CampWeightTest {
+
+    companion object {
+
+        @JvmStatic
+        @BeforeAll
+        fun setUp() = InventoryProductionFixtures.initializeCombat()
+    }
 
     private fun worth(coins: Double, deaths: Double = 0.0) = CampValue.Worth(coins, 100.0, deaths)
 
