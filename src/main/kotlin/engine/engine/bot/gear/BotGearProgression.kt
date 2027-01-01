@@ -2,7 +2,7 @@ package engine.bot.gear
 
 import api.bot.action.BotExchangeStock
 import api.attr.Attr
-import api.bot.action.BotSupplySources
+import api.bot.action.BotShopClaims
 import api.attr.getValue
 import api.attr.setValue
 import api.bot.action.trading.BotExchangeSelling
@@ -140,8 +140,11 @@ object BotGearProgression {
         if (goal.price > funds || paused(bot, id, now) || !BotGearDemand.usableNow(bot, id) ||
             BotExchangeStock.lower(bot, id, 1) < 1 || BotExchangeSelling.leavingSoon(bot, now)) return null
         val budget = funds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        val shop = BotSupplySources.routedQuote(bot, id, 1)
-        val errand = if (shop != null && shop.maximumUnitPrice <= funds) ObtainGearBotScript(bot, listOf(id), 1)
+        val shop = BotShopClaims.quote(bot, id, 1)
+        val errand = if (shop != null && shop.maximumUnitPrice <= funds) {
+            BotShopClaims.claim(bot, id, 1)
+            ObtainGearBotScript(bot, listOf(id), 1)
+        }
             // A stopgap comes from a shop only, for it is not worth a wait at the desks.
             else if (stopgap != null) null
             else TradeBotScript.buySpecific(bot, id, 1, now + 120_000L, maximumCoins = budget)
@@ -196,10 +199,11 @@ object BotGearProgression {
             val missing = needed - bot.totalItemAmount(id)
             val ceiling = minOf(budget.toLong(), BotGearDemand.priceCeiling(bot, id))
             if (ceiling <= 0) continue
-            val shop = BotSupplySources.routedQuote(bot, id, missing)
+            val shop = BotShopClaims.quote(bot, id, missing)
             if (shop != null && shop.quantity >= missing && shop.maximumUnitPrice <= ceiling &&
                 shop.totalCoins <= budget) {
                 bot.lastErrandItem = id
+                BotShopClaims.claim(bot, id, missing)
                 return ObtainGearBotScript(bot, listOf(id), target)
             }
             TradeBotScript.buySpecific(bot, id, needed, now + 120_000L, maximumCoins = budget)?.let {

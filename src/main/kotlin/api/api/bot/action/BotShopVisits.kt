@@ -143,33 +143,49 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
         visit = null
         val candidates = if (onlySeller == null) reachableSellers(shop)
             else findSellers(shop).filter { it.first === onlySeller }
-        if (candidates.isEmpty()) return null
+        fun failed(why: String) = bot.log("Shop visit to ${shop.name} failed: $why. position=${bot.position}")
+        if (candidates.isEmpty()) {
+            failed("no seller that the bot may go to")
+            return null
+        }
 
         bot.overlays.closeWindows()
-        return withTimeoutOrNull(SUPPLY_TRIP_TIMEOUT) {
+        var timedOut = true
+        val window = withTimeoutOrNull(SUPPLY_TRIP_TIMEOUT) {
             for ((npc, seller) in candidates) {
                 for (attempt in 0 until MAX_OPEN_ATTEMPTS) {
                     if (!canTravel()) return@withTimeoutOrNull null
                     if (!seller.matches(npc) || !npc.isAlive || npc.state != EntityState.ACTIVE) break
-                    val travelTime = (bot.position.computeLongestDistance(npc.position).toLong() + 45)
-                        .coerceIn(60L, 240L).seconds
-                    if (!handler.interactions.approachReportingRoute(npc, travelTime,
-                            onNoRoute = { avoid(shop, npc) }, canContinue = ::canTravel)) break
+                    // The walk is often far longer than the straight line, so only the time of the whole trip ends it.
+                    if (!handler.interactions.approachReportingRoute(npc, SUPPLY_TRIP_TIMEOUT,
+                            onNoRoute = { avoid(shop, npc) }, canContinue = ::canTravel)) {
+                        failed("the seller at ${npc.position} was not reached")
+                        break
+                    }
                     if (travelSafety == ActionSafety.COMBAT && !ActionSafety.NON_COMBAT.await(bot)) return@withTimeoutOrNull null
                     if (!eligible()) return@withTimeoutOrNull null
                     val overlay = openAtNpc(shop, npc, seller, ::eligible) {
                         bot.state == EntityState.ACTIVE && awaitsWindow(bot) && canContinue()
-                    } ?: continue
+                    }
+                    if (overlay == null) {
+                        failed("no window opened, seller at ${npc.position}")
+                        continue
+                    }
                     if (!eligible() || !near(npc)) {
                         if (bot.overlays[ShopInterface::class] === overlay) bot.overlays.closeWindows()
+                        failed("the seller walked away from the window")
                         continue
                     }
                     visit = Visit(overlay, npc, bot.position, seller)
+                    timedOut = false
                     return@withTimeoutOrNull overlay
                 }
             }
+            timedOut = false
             null
         }
+        if (timedOut && canTravel()) failed("the time ran out or the bot was interrupted")
+        return window
     }
 
     private fun avoid(shop: Shop, npc: Npc) {

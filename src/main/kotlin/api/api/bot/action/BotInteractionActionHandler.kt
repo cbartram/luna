@@ -132,14 +132,24 @@ class BotInteractionActionHandler(private val bot: Bot, private val handler: Bot
     /**
      * Approaches like [approach], and calls [onNoRoute] when the web has no trip to any tile next to [target] for what
      * the bot carries. Other failures, such as an interrupted walk or a target that is gone, do not call it.
+     *
+     * An NPC that keeps strolling off also counts as approached once the bot can click it from where it is, as the
+     * server then walks the bot the rest of the way.
      */
     internal suspend fun approachReportingRoute(target: Entity, timeout: Duration, onNoRoute: () -> Unit,
-                                                canContinue: () -> Boolean): Boolean =
-        approach(target, InteractionPolicy.STANDARD_SIZE, timeout, allowOutOfView = true, canContinue) { stands ->
+                                                canContinue: () -> Boolean): Boolean {
+        var noRoute = false
+        val reached = approach(target, InteractionPolicy.STANDARD_SIZE, timeout, allowOutOfView = true,
+            canContinue) { stands ->
             val result = handler.webWalkToAnyResult(stands)
-            if (result.failure == WebWalkFailure.NO_ROUTE) onNoRoute()
+            if (result.failure == WebWalkFailure.NO_ROUTE) {
+                noRoute = true
+                onNoRoute()
+            }
             result.success
         }
+        return reached || !noRoute && target is Npc && canContinue() && canFollow(target)
+    }
 
     private suspend fun approach(target: Entity, policy: InteractionPolicy, timeout: Duration, allowOutOfView: Boolean,
                                  canContinue: () -> Boolean,
