@@ -17,6 +17,7 @@ import io.luna.game.model.EntityType
 import io.luna.game.model.Position
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
+import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.BotClanRegistry
 import io.luna.game.model.mob.bot.brain.BotBrain
@@ -46,7 +47,8 @@ internal object PkArena {
     /**
      * What a fighter is able to do and brings along.
      */
-    class Kit(val pk: BotPkPreference, val levels: Map<Int, Int>, val gear: Map<Int, Item>, val supplies: List<Item>)
+    class Kit(val pk: BotPkPreference, val levels: Map<Int, Int>, val gear: Map<Int, Item>, val supplies: List<Item>,
+              val spellbook: Spellbook = Spellbook.REGULAR)
 
     private class IdleBrain : BotBrain() {
         override fun process(bot: Bot): BotCoordinator? = null
@@ -131,6 +133,7 @@ internal object PkArena {
         val gear = kit.gear + (Equipment.CAPE to Item(cape))
         bot.loginForEvent {
             it.applyEventKit(BotEventParticipant(0, position) { true }, kit.levels, gear, kit.supplies, outfit = null)
+            it.spellbook = kit.spellbook
         }
         return bot
     }

@@ -62,6 +62,7 @@ internal object EquipmentDropSources {
         Review(ICE_GLOVES, SubZone.ICE_QUEEN_LAIR, setOf(795), 65),
         Review(ANCIENT_STAFF, SubZone.JALDRAOCHT_PYRAMID_MUMMIES,
             setOf(1961, 1962, 1963, 1964, 1965, 1967, 1968), 60),
+        Review(4153, SubZone.SLAYER_TOWER_SECOND_FLOOR, setOf(1610, 1611), 100, SlayerTaskType.GARGOYLE),
         Review(4129, SubZone.SLAYER_TOWER_SECOND_FLOOR, setOf(1610, 1611), 100, SlayerTaskType.GARGOYLE),
         Review(1079, SubZone.SLAYER_TOWER_SECOND_FLOOR, setOf(1610, 1611), 100, SlayerTaskType.GARGOYLE),
         Review(1163, SubZone.SLAYER_TOWER_SECOND_FLOOR, setOf(1610, 1611), 100, SlayerTaskType.GARGOYLE),

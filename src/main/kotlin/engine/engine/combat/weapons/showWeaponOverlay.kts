@@ -2,6 +2,7 @@ package engine.combat.weapons
 
 import api.combat.CombatHandler.display
 import api.combat.CombatHandler.updateModelAnimations
+import api.combat.specialAttack.SpecialAttackHandler.specialBarClicks
 import api.predef.*
 import io.luna.game.event.EventPriority
 import io.luna.game.event.impl.EquipmentChangeEvent
@@ -25,6 +26,9 @@ on(EquipmentChangeEvent::class, EventPriority.HIGH) {
             plr.combat.magic.refreshAutocast()
         }
         plr.combat.specialBar.toggleOff()
+        // A granite maul that is put away before its special attack does not strike with the next weapon.
+        plr.combat.specialBar.isForced = false
+        plr.specialBarClicks = 0
     }
 
     // Resolve new ammo, if applicable.

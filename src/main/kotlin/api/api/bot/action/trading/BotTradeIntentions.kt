@@ -13,6 +13,7 @@ import api.bot.action.BotPotionTrip
 import api.attr.Attr
 import game.bot.scripts.skills.AlchemyBotScript
 import api.bot.action.CombatLoadout
+import api.bot.action.PkSpecialWeapons
 import api.bot.script.BotHerbalist
 import api.bot.script.ProductionPlan
 import api.predef.ext.canUseWantedItem
@@ -356,6 +357,7 @@ object BotTradeIntentions {
     fun purchases(bot: Bot, now: Long = System.currentTimeMillis()): List<WantedItemDefinition> {
         BotHerbalist.remember(bot)
         BotHerbFarmer.remember(bot)
+        PkSpecialWeapons.remember(bot, now)
         val result = LinkedHashMap<Int, WantedItemDefinition>()
         for ((id, plan) in supplyPlans(bot, now)) {
             val owned = bot.totalItemAmount(id)
@@ -519,6 +521,7 @@ object BotTradeIntentions {
         for ((id, amount) in BotGearDemand.retained(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotPotionDemand.retainedStock(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
         for ((id, amount) in BotFoodDemand.retainedStock(bot)) retained[id] = maxOf(retained[id] ?: 0, amount)
+        for (id in PkSpecialWeapons.kept(bot)) retained[id] = maxOf(retained[id] ?: 0, 1)
         for (id in BotReusableItems.itemIds()) retained[id] = maxOf(retained[id] ?: 0, reusableReserve(bot, id))
         val combatSupplies = HashMap<Int, WantedItemDefinition>()
         addCombatSupplies(bot, BotEquipmentPreferences.progressionCandidates(bot), combatSupplies, includeSatisfied = true)

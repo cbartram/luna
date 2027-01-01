@@ -189,6 +189,11 @@ object PkSkillTuning {
      */
     const val NEEDLESS_SWITCH = 0.40
 
+    /**
+     * By how much the style in use counts as better than it is, because changing gear costs attacks.
+     */
+    const val SWITCH_GAIN = 1.15
+
     // Prayer.
 
     /**
@@ -220,7 +225,9 @@ object PkSkillTuning {
     /**
      * What a bot takes for the worst hit before it took one, as a share of its hitpoints.
      */
-    const val UNKNOWN_HIT = 0.20
+    private val UNKNOWN_HIT = Curve(0.30, 0.30, 0.30, 0.30)
+
+    fun unknownHit(level: Double): Double = UNKNOWN_HIT.at(level)
 
     /**
      * The level from which a bot eats two kinds of food at once.
@@ -283,6 +290,28 @@ object PkSkillTuning {
     }
 
     fun killChance(level: Double): Double = KILL_CHANCE.at(level)
+
+    /**
+     * The level from which a bot combines special attacks: two in a row, or a hit followed at once by the granite maul.
+     */
+    private const val COMBINES = 0.60
+
+    /**
+     * The health percent of an opponent up to which a bot goes on with its combo.
+     */
+    const val COMBO_HEALTH = 60
+
+    /**
+     * What a second special attack counts that leaves the opponent time to eat.
+     */
+    const val SECOND_SPECIAL = 0.50
+
+    /**
+     * What the chance to kill that a bot asks for is multiplied with, while its opponent is held or changed its prayer.
+     */
+    const val OPENING = 0.60
+
+    fun combines(level: Double): Boolean = level >= COMBINES
 
     /**
      * Rolls the health percent of an opponent at which [plan] uses the special attack.

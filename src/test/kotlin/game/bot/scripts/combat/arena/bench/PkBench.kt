@@ -24,7 +24,8 @@ internal abstract class PkBench(private val bracket: PkBracket) {
     /**
      * One fight that goes on in one of the rings.
      */
-    private class Duel(val better: Bot, val worse: Bot, val scripts: List<CombatBotScript>, val ring: Position) {
+    private class Duel(val better: Bot, val worse: Bot, val scripts: List<CombatBotScript>, val ring: Position,
+                       val kit: Int) {
         var ticks = 0
 
         /**
@@ -46,6 +47,14 @@ internal abstract class PkBench(private val bracket: PkBracket) {
         var draws = 0
         var ticks = 0L
         var deaths = 0
+        val winsOfKit = DoubleArray(4)
+        val fightsOfKit = IntArray(4)
+
+        /**
+         * The share of wins for each kit, in percent.
+         */
+        fun byKit(): String = fightsOfKit.indices.filter { fightsOfKit[it] > 0 }
+            .joinToString("/") { (100 * winsOfKit[it] / fightsOfKit[it]).toInt().toString() }
     }
 
     @Test
@@ -67,8 +76,8 @@ internal abstract class PkBench(private val bracket: PkBracket) {
             } else mapOf(better.name to BotPkSkill.uniform(PkSkillTuning.middleOf(better)))
             for ((name, skill) in skills) {
                 val tally = play(skill, BotPkSkill.uniform(PkSkillTuning.middleOf(worse)), count)
-                report.append(String.format(Locale.US, "%n  %-8s %-10s beats %-10s %5.1f%%  (%d fights, %d draws, %d deaths, %d ticks each)",
-                    bracket.label, name.lowercase(), worse.name.lowercase(), 100 * tally.wins / tally.fights,
+                report.append(String.format(Locale.US, "%n  %-8s %-10s beats %-10s %5.1f%%  by kit %s (%d fights, %d draws, %d deaths, %d ticks each)",
+                    bracket.label, name.lowercase(), worse.name.lowercase(), 100 * tally.wins / tally.fights, tally.byKit(),
                     tally.fights, tally.draws, tally.deaths, tally.ticks / tally.fights))
             }
         }
@@ -104,6 +113,8 @@ internal abstract class PkBench(private val bracket: PkBracket) {
                 val result = duel.result() ?: continue
                 tally.fights++
                 tally.wins += result
+                tally.winsOfKit[duel.kit] += result
+                tally.fightsOfKit[duel.kit]++
                 tally.ticks += duel.ticks
                 if (result == 0.5) tally.draws++
                 if (!duel.better.isAlive || !duel.worse.isAlive) tally.deaths++
@@ -116,9 +127,11 @@ internal abstract class PkBench(private val bracket: PkBracket) {
     }
 
     private fun start(better: BotPkSkill, worse: BotPkSkill, ring: Position, number: Int): Duel {
+        // Both have the same levels and gear, and each of the two kits of a bracket is played as often.
+        val kit = bracket.kits[number / 4 % bracket.kits.size]
         // Each fighter has a skill of its own, because it learns in its fights.
         fun bot(skill: BotPkSkill, offset: Int) =
-            PkArena.bot(bracket.kit, BotPkSkill.load(skill.save()), ring.translate(offset, 0))
+            PkArena.bot(kit, BotPkSkill.load(skill.save()), ring.translate(offset, 0))
         // Who is first in the list of players acts first in a tick, and that should not decide the fights.
         val first: Bot
         val second: Bot
@@ -131,7 +144,7 @@ internal abstract class PkBench(private val bracket: PkBracket) {
         }
         val scripts = if (number % 4 < 2) listOf(PkArena.fight(first, second), PkArena.fight(second, first))
             else listOf(PkArena.fight(second, first), PkArena.fight(first, second)).reversed()
-        return Duel(first, second, scripts, ring)
+        return Duel(first, second, scripts, ring, bracket.kits.indexOf(kit))
     }
 
     private companion object {

@@ -16,9 +16,13 @@ class PkArenaTest {
     @ParameterizedTest
     @EnumSource(PkBracket::class)
     internal fun twoBotsFightUntilOneDiesOrLeaves(bracket: PkBracket) {
+        for (kit in bracket.kits) fight(kit)
+    }
+
+    private fun fight(kit: PkArena.Kit) {
         val ring = PkArena.rings.first()
-        val one = PkArena.bot(bracket.kit, BotPkSkill.uniform(0.5), ring)
-        val two = PkArena.bot(bracket.kit, BotPkSkill.uniform(0.5), ring.translate(3, 0))
+        val one = PkArena.bot(kit, BotPkSkill.uniform(0.5), ring)
+        val two = PkArena.bot(kit, BotPkSkill.uniform(0.5), ring.translate(3, 0))
         try {
             PkArena.tick(2)
             val fights = listOf(PkArena.fight(one, two), PkArena.fight(two, one))

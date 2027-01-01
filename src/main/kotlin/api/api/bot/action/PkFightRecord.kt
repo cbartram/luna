@@ -6,6 +6,7 @@ import io.luna.game.model.mob.combat.CombatAttackHistory
 import engine.combat.prayer.CombatPrayer
 import api.bot.action.prayer.PkProtection
 import api.predef.prayer
+import api.predef.weapon
 
 /**
  * What a bot did in one fight against a player, for the log and for [PkFightStats].
@@ -43,6 +44,13 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
         private set
 
     /**
+     * The special attacks that came right after another attack: a second one, or the granite maul after a hit.
+     */
+    var combos = 0
+        private set
+    private var lastSpecial = -COMBO_TICKS - 1L
+
+    /**
      * Whether the bot left the fight to get away.
      */
     var left = false
@@ -73,8 +81,18 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
         energy = bot.combat.specialBar.energy
         if (energy >= before) return false
         specials++
+        val now = bot.world.currentTick
+        val instant = PkSpecial.of(bot.equipment.weapon?.id ?: -1)?.instant == true
+        val followsHit = instant && bot.combat.lastAttackSent.let { it != null && it !== sentBefore && now - it.launchTick <= INSTANT_TICKS }
+        if (now - lastSpecial <= COMBO_TICKS || followsHit) combos++
+        lastSpecial = now
         if (opponent.look.healthPercent <= 50) lowSpecials++
         return true
+    }
+
+    private companion object {
+        private const val COMBO_TICKS = 6L
+        private const val INSTANT_TICKS = 3L
     }
 
     /**

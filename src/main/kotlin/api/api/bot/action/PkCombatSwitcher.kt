@@ -62,9 +62,14 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
     private val outfits = HashMap<BotGearPurpose, Optional<CombatLoadout>>()
     private var outfitsOf: Pack? = null
     private var active: Pair<BotGearPurpose, CombatLoadout>? = null
+
+    /**
+     * Whether only the weapon was changed for a finisher, so that the rest of the melee outfit may still be missing.
+     */
+    private var weaponOnly = false
     private var nextDecision: Long? = null
     private var pendingCounter: StyleCounter? = null
-    private val choice = skill.sticky<BotGearPurpose, BotGearPurpose>(Area.SWITCHING)
+    private val choice = skill.sticky<List<BotGearPurpose>, BotGearPurpose>(Area.SWITCHING)
     private val magicTactics = BotCombatMagic(bot, handler)
     private val ancientPrayer = PkAncientPrayer(bot)
     private var prayerObservation: PrayerObservation? = null
@@ -183,7 +188,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         if (reachDriven) {
             prayerCounterOpponent = null
         }
-        val decision = combat.selectPkStyleDecision(target, choices.keys, choice, skill) ?: return Result.UNAVAILABLE
+        val decision = combat.selectPkStyleDecision(target, choices, current?.first, choice, skill) ?: return Result.UNAVAILABLE
         val prayerCounterActive = prayerCounterOpponent != null
         val protectionSustained = prayerObservation?.let { it.protecting && it.last > it.since } == true
         val prayerChoice = if (!reachDriven && ancient && current != null && current.first in choices && MAGIC in choices &&
@@ -200,7 +205,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
             }
         }
         val selected = choices.getValue(purpose)
-        if (current?.first == purpose && current.second.spell == selected.spell &&
+        if (!weaponOnly && current?.first == purpose && current.second.spell == selected.spell &&
             current.second.gear[Equipment.WEAPON] == selected.gear[Equipment.WEAPON] &&
             current.second.gear[Equipment.AMMUNITION] == selected.gear[Equipment.AMMUNITION] &&
             ready(purpose, current.second)) return Result.READY
@@ -213,6 +218,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
             return interruptedSwitch()
         }
         active = purpose to selected
+        weaponOnly = false
         prayerCounterOpponent = opponent.takeIf { prayerDriven && purpose != MAGIC }
         return Result.READY
     }
@@ -260,15 +266,16 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         val current = active
         if (current?.first == MELEE && current.second.gear[Equipment.WEAPON] == weapon &&
             ready(MELEE, current.second)) return Result.READY
-        val outfitted = carriedOutfit(MELEE) ?: return Result.WAITING
+        // Only the weapon changes, because the moment is short.
+        val outfitted = CombatLoadout(Array(Equipment.AMMUNITION + 1) { slot -> bot.equipment[slot]?.id })
         outfitted.gear[Equipment.WEAPON] = weapon
-        clan.cape?.let { outfitted.gear[Equipment.CAPE] = it }
         if (equipDef(weapon).isTwoHanded) outfitted.gear[Equipment.SHIELD] = null
         val outcome = switch(target, MELEE, outfitted) {
             canUseFinisherWeapon(target, weapon)
         }
         if (outcome != SwitchOutcome.APPLIED) return interruptedSwitch()
         active = MELEE to outfitted
+        weaponOnly = true
         return Result.READY
     }
 

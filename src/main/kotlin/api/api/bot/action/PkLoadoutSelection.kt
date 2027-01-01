@@ -188,7 +188,9 @@ internal class PkLoadoutSelection(private val bot: Bot) {
             if (purpose == BotGearPurpose.MAGIC) spellFor(it.id())?.maxHit ?: 0 else 0
         }.thenBy {
             when (purpose) {
-                BotGearPurpose.MELEE -> BotCombatGearScore.weapon(bot, it.id(), purpose)
+                // A weapon for special attacks only leads when there is nothing better to fight with.
+                BotGearPurpose.MELEE -> BotCombatGearScore.weapon(bot, it.id(), purpose) *
+                    if (PkFinisher.isFinisher(PkSpecial.of(it.id()))) SECOND_WEAPON_SHARE else 1.0
                 BotGearPurpose.RANGED -> BotCombatGearScore.weapon(bot, it.id(), purpose, ammo = ammunition(it.id()))
                 else -> bonus(it.id(), EquipmentBonus.MAGIC_ATTACK)
             }
@@ -211,6 +213,7 @@ internal class PkLoadoutSelection(private val bot: Bot) {
     companion object {
         const val MIN_CASTS = 50
         const val MIN_AMMUNITION = 20
+        private const val SECOND_WEAPON_SHARE = 0.6
         private val BOWS = Weapon.BOWS
     }
 }

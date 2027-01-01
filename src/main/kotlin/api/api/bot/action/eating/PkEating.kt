@@ -20,7 +20,7 @@ class PkEating(private val bot: Bot, private val skill: PkFightSkill) {
 
     private var careful = false
     private var hits = 0.0
-    private var worstHit = bot.totalHealth * PkSkillTuning.UNKNOWN_HIT
+    private var worstHit = bot.totalHealth * PkSkillTuning.unknownHit(skill.level(Area.EATING))
     private var readyAt: Long? = null
 
     init {

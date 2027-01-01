@@ -374,19 +374,16 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
                     switches.remove(slot)
                 }
             }
-            fillFood(FOOD_TARGET)
-            if (BotGearPurpose.MELEE in chosen) {
-                val dagger = PkFinisher.DRAGON_DAGGERS.firstOrNull { it in quantities || (stock[it] ?: 0) > 0 }
-                for (weapon in listOfNotNull(PkFinisher.WHIP, dagger)) {
-                    if (weapon !in quantities && (stock[weapon] ?: 0) > 0 &&
-                        EquipmentDefinition.ALL.retrieve(weapon).meetsAllRequirements(bot) &&
-                        BotCombatActionHandler.allowedStyles(bot, WeaponDefinition.ALL.retrieve(weapon).typeDef.styles)
-                            .any { style -> style.exp.none { it == io.luna.game.model.mob.Skill.MAGIC ||
-                                it == io.luna.game.model.mob.Skill.RANGED } }) {
-                        add(weapon)
-                    }
+            // The weapons for special attacks come before the rest of the food, which would fill every slot.
+            val second = PkSpecialWeapons.kept(bot).filter { PkFinisher.isFinisher(PkSpecial.of(it)) } + PkFinisher.WHIP
+            if (BotGearPurpose.MELEE in chosen) for (weapon in second) {
+                if (weapon !in quantities && (stock[weapon] ?: 0) > 0 &&
+                    EquipmentDefinition.ALL.retrieve(weapon).meetsAllRequirements(bot) &&
+                    BotCombatActionHandler.allowedStyles(bot, WeaponDefinition.ALL.retrieve(weapon).typeDef.styles).isNotEmpty()) {
+                    add(weapon)
                 }
             }
+            fillFood(FOOD_TARGET)
             fun extend(costs: Map<Int, Int>, limit: Int) {
                 if (costs.isEmpty()) return
                 val baseline = quantities.toMap()

@@ -7,6 +7,7 @@ import engine.bot.coordinator.PkCoverage
 import engine.bot.gear.BotGearPurpose
 import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.PrayerIcon
 import io.luna.util.RandomUtils
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -410,13 +411,14 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
      * Callers supply only disciplines whose owned equipment, ammunition and damage spells are usable.
      * This policy does not equip items, initiate fights, select targets, or authorize risk from bank stock.
      * Eligible, supplied Ancient Magicks receives a 95% preference before normal counter selection.
-     * Otherwise the lowest defence of the armour that a client shows wins; ties retain the current discipline to avoid
-     * pointless switching. The bot's [skill] decides how often it chooses another one, and [choice] keeps a decision,
-     * right or wrong, until the opponent looks different or the bot thinks again.
-     * The caller owns the reaction time.
+     * Otherwise the style wins that deals the most damage through the armour and the prayer a client shows. The bot's
+     * [skill] decides how often it gets that right, and [choice] keeps a decision, right or wrong, until the opponent looks
+     * different or the bot thinks again. The caller owns the reaction time.
+     *
+     * @param current The discipline whose gear the bot wears ready for use, if any.
      */
-    internal fun selectPkStyleDecision(target: Player, available: Set<BotGearPurpose>,
-                                      choice: PkFightSkill.Sticky<BotGearPurpose, BotGearPurpose>,
+    internal fun selectPkStyleDecision(target: Player, available: Map<BotGearPurpose, CombatLoadout>, current: BotGearPurpose?,
+                                      choice: PkFightSkill.Sticky<List<BotGearPurpose>, BotGearPurpose>,
                                       skill: PkFightSkill): BotGearPurpose? {
         if (bot.preferences.isSkiller) return null
         val styles = bot.preferences.pk?.styles() ?: return null
@@ -429,26 +431,28 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
                 else -> false
             }
         }
-        if (options.isEmpty()) return null
+        if (options.size < 2) return options.firstOrNull()
         if (BotGearPurpose.MAGIC in options && bot.spellbook == Spellbook.ANCIENT && canUseAncients(bot) &&
             !skill.roll(0.05)) return BotGearPurpose.MAGIC
-        val current = when {
-            bot.combat.magic.isAutocasting -> BotGearPurpose.MAGIC
-            bot.combat.weapon.isRanged -> BotGearPurpose.RANGED
-            else -> BotGearPurpose.MELEE
+
+        fun best(overhead: PrayerIcon): BotGearPurpose {
+            val rates = options.associateWith { purpose ->
+                val pressure = pkLoadoutPressure(bot, target, purpose, available.getValue(purpose), purpose == current,
+                    overhead = overhead, anySpellbook = true)
+                // Changing gear costs attacks, so another style has to be clearly better.
+                if (pressure == null) 0.0 else pressure.expectedDamagePerLaunch / pressure.speed *
+                    if (purpose == current) PkSkillTuning.SWITCH_GAIN else 1.0
+            }
+            return options.maxBy { rates.getValue(it) }
         }
-        fun defence(purpose: BotGearPurpose): Int = when (purpose) {
-            BotGearPurpose.MELEE -> listOf(EquipmentBonus.STAB_DEFENCE, EquipmentBonus.SLASH_DEFENCE,
-                EquipmentBonus.CRUSH_DEFENCE).minOf { PkSpecialTiming.shown(target, it) }
-            BotGearPurpose.RANGED -> PkSpecialTiming.shown(target, EquipmentBonus.RANGED_DEFENCE)
-            else -> PkSpecialTiming.shown(target, EquipmentBonus.MAGIC_DEFENCE)
-        }
-        val best = options.minWith(compareBy<BotGearPurpose> { defence(it) }.thenBy { it != current })
-        return choice.decide(best) { right ->
+        val best = best(target.look.overhead)
+        val withoutPrayer = best(PrayerIcon.NONE)
+        return choice.decide(listOf(best, withoutPrayer)) { right ->
             when {
                 right -> best
-                // Most mistakes are openings that the bot does not see. Now and then it changes for the worse.
-                best != current && current in options -> current
+                // Most mistakes are openings that the bot does not see, such as the prayer of its opponent.
+                best != withoutPrayer -> withoutPrayer
+                best != current && current != null && current in options -> current
                 skill.roll(PkSkillTuning.NEEDLESS_SWITCH) -> skill.pick(options.filter { it != best }) ?: best
                 else -> best
             }

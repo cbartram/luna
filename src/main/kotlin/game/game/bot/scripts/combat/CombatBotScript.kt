@@ -15,7 +15,10 @@ import api.bot.action.PkFightSkill
 import api.bot.action.PkFightStats
 import api.bot.action.PkFinisher
 import api.bot.action.PkRiskBudget
+import api.bot.action.PkSkillTuning
+import api.bot.action.PkSpecial
 import api.bot.action.PkSpecialTiming
+import api.bot.action.PkSpecialWeapons
 import api.bot.action.PvmFight
 import api.bot.action.PvmSpecial
 import api.bot.action.prayer.PkProtection
@@ -52,6 +55,7 @@ import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.brain.BotEmotion.EmotionType
 import io.luna.game.model.mob.bot.brain.BotPersonalityManager.PersonalityTemplateType
+import io.luna.game.model.mob.bot.brain.BotPkSkill.Area
 import io.luna.game.model.mob.combat.damage.CombatDamageType
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
@@ -100,6 +104,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private var finisherWeapon: Int? = null
     private var finisherArmedAt: Long? = null
     private var finisherExpiresAt = 0L
+    private var finisherHealth = 0
     private var nextFinisherAt = 0L
     private var acknowledgedExchange = false
     private var clanCall: Player? = null
@@ -211,6 +216,11 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
          * How many new routes a running bot may plan with its attacker still close behind before it stops running.
          */
         private const val MAX_CAUGHT_UP = 8
+
+        /**
+         * How much health percent an opponent may win back before the bot gives up on finishing it.
+         */
+        private const val FINISHER_HEALTH_MARGIN = 20
 
         /**
          * The health percent at which a reckless bot (dumb and confident) with no food decides whether to leave.
@@ -550,7 +560,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         skill.learn()
         if (!bot.isEventBot) PkFightStats.live.add(bot.combatLevel, skill.kind(), fight)
         bot.log("Fight against ${fight.opponent.username} ${fight.result()} as ${skill.kind()}: ${fight.specials} special " +
-            "attacks, ${fight.lowSpecials} at half health or less, prayed right ${fight.prayed} of ${fight.attacks} times.")
+            "attacks, ${fight.lowSpecials} at half health or less, ${fight.combos} in combos, prayed right ${fight.prayed} of ${fight.attacks} times.")
     }
 
     /**
@@ -1067,7 +1077,9 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         val weaponId = bot.equipment.weapon?.id
         if (usesPkSwitching) {
             if (finisherWeapon == null && weaponId != null && weaponId != PkFinisher.WHIP && !bot.combat.magic.isAutocasting) {
+                // Energy belongs to the weapon that was brought for it.
                 val wanted = PkFinisher.canSpec(weaponId, bot.combat.specialBar.energy) && special.canFire(weaponId) &&
+                    PkSpecialWeapons.carried(bot).none { it != weaponId && PkFinisher.isFinisher(PkSpecial.of(it)) } &&
                     specialTiming.wants(focus as Player, weaponId)
                 if (!wanted) bot.combat.specialBar.toggleOff()
                 else if (combatPolicy.prepareTrainingStyle()) bot.combat.specialBar.toggleOn()
@@ -1150,49 +1162,74 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             val attack = bot.combat.lastAttackSent
             val armedAt = finisherArmedAt
             if (armedAt != null && attack != null && attack.victim === target &&
-                attack.launchTick > armedAt) {
+                attack.launchTick >= armedAt) {
                 clearFinisher()
-                nextFinisherAt = now + 6
-            } else if (now <= finisherExpiresAt && finisherAvailable(target, weapon)) {
+                // A bot that combines special attacks is ready for the next one at once.
+                nextFinisherAt = if (combinesSpecials) now else now + 6
+            } else if (now <= finisherExpiresAt && canFinish(target, weapon) &&
+                target.look.healthPercent <= finisherHealth) {
                 return weapon
             } else {
                 clearFinisher()
                 nextFinisherAt = now + 2
             }
         }
-        if (now < nextFinisherAt || bot.combat.attackDelay > 2) return null
-        val carried = (bot.inventory.filterNotNull() + bot.equipment.filterNotNull()).map { it.id }
-        return PkFinisher.choose(finisherAvailable(target, PkFinisher.WHIP),
-            PkFinisher.DRAGON_DAGGERS.firstOrNull { it in carried && finisherAvailable(target, it) })?.also {
+        if (now < nextFinisherAt) return null
+        val rested = bot.combat.attackDelay <= 2
+        val special = PkSpecialWeapons.carried(bot).filter { weapon ->
+            val attack = PkSpecial.of(weapon)
+            attack != null && PkFinisher.isFinisher(attack) && finisherAvailable(target, weapon) &&
+                // One that is already in hand stays there for the next strike, and who knows combos strikes right after a hit.
+                (rested || attack.instant && combinesSpecials || weapon == bot.equipment.weapon?.id)
+        }.maxByOrNull { specialTiming.killChance(target, it) }
+        return PkFinisher.choose(rested && finisherAvailable(target, PkFinisher.WHIP), special)?.also {
             finisherWeapon = it
             finisherExpiresAt = now + 10
+            finisherHealth = target.look.healthPercent + FINISHER_HEALTH_MARGIN
+            if (combinesSpecials) finisherHealth = maxOf(finisherHealth, PkSkillTuning.COMBO_HEALTH)
         }
     }
 
-    private fun finisherAvailable(target: Player, weapon: Int): Boolean =
+    private fun finisherAvailable(target: Player, weapon: Int): Boolean = canFinish(target, weapon) &&
+        if (weapon == PkFinisher.WHIP) target.look.healthPercent <= 35 else specialTiming.wants(target, weapon)
+
+    private val combinesSpecials: Boolean get() = PkSkillTuning.combines(fightSkill.level(Area.SPECIALS))
+
+    /**
+     * Whether the bot can strike [target] with [weapon] at all. It does not ask again whether that is wise once it has begun.
+     */
+    private fun canFinish(target: Player, weapon: Int): Boolean =
         bot.healthPercent >= 35 && pkSwitcher.canUseFinisherWeapon(target, weapon) &&
-            if (weapon == PkFinisher.WHIP) target.look.healthPercent <= 35
-            else PkFinisher.canSpec(weapon, bot.combat.specialBar.energy) && specialTiming.wants(target, weapon)
+            (weapon == PkFinisher.WHIP || bot.combat.specialBar.isForced ||
+                PkFinisher.canSpec(weapon, bot.combat.specialBar.energy))
 
     private fun armFinisher(target: Player) {
         val weapon = finisherWeapon ?: return
-        if (!finisherAvailable(target, weapon) || bot.equipment.weapon?.id != weapon) {
+        if (!canFinish(target, weapon) || bot.equipment.weapon?.id != weapon) {
             clearFinisher()
             nextFinisherAt = world.currentTick + 2
             return
         }
-        if (finisherArmedAt != null) return
         val bar = bot.combat.specialBar
-        if (weapon in PkFinisher.DRAGON_DAGGERS && !bar.isActivated && !bar.toggleOn()) {
-            clearFinisher()
-            return
+        // The granite maul is paid for and strikes as soon as it can.
+        if (bar.isForced) return
+        // The second hit of a special attack switches the bar off a tick later, also when the next one is already chosen.
+        if (finisherArmedAt != null && (weapon == PkFinisher.WHIP || bar.isActivated || !combinesSpecials)) return
+        if (weapon != PkFinisher.WHIP) {
+            // The granite maul strikes at once, and only at somebody the bot already attacks.
+            if (PkSpecial.of(weapon)?.instant == true) bot.combat.attack(target)
+            if (!bar.isActivated && !bar.toggleOn()) {
+                clearFinisher()
+                return
+            }
         }
         if (weapon == PkFinisher.WHIP) bar.toggleOff()
+        else bot.log("Special attack with ${itemName(weapon)} at ${target.look.healthPercent}% health.")
         finisherArmedAt = world.currentTick
     }
 
     private fun clearFinisher() {
-        if (finisherArmedAt != null && finisherWeapon in PkFinisher.DRAGON_DAGGERS) bot.combat.specialBar.toggleOff()
+        if (finisherArmedAt != null && finisherWeapon != PkFinisher.WHIP) bot.combat.specialBar.toggleOff()
         finisherArmedAt = null
         finisherWeapon = null
     }

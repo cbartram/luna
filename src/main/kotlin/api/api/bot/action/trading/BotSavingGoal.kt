@@ -4,6 +4,7 @@ import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
 import api.bot.action.BotSupplySources
+import api.bot.action.PkSpecialWeapons
 import api.predef.ext.totalItemAmount
 import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearProgression
@@ -57,6 +58,11 @@ object BotSavingGoal {
 
     /** A smaller improvement than this is not saved for. */
     private const val MINIMUM_GAIN = 0.1
+
+    /**
+     * What the second weapon of a player killer is worth, compared with the gain of a better main weapon.
+     */
+    private const val SPECIAL_WEAPON_GAIN = 0.3
 
     /** While a goal is open, other gear is only bought when it costs no more than this or a fiftieth of the coins. */
     private const val SMALL_COINS = 1_000L
@@ -213,7 +219,8 @@ object BotSavingGoal {
             bot.stuck = 0
             return null
         }
-        if (BotEquipmentPreferences.upgrades(bot).none { it.item.id == goal.itemId }) return end("no upgrade any more")
+        if (BotEquipmentPreferences.upgrades(bot).none { it.item.id == goal.itemId } &&
+            PkSpecialWeapons.wanted(bot) != goal.itemId) return end("no upgrade any more")
         val price = price(bot, goal.itemId)
         if (price == null) {
             if (bot.actionHandler.shop.routing()) return goal
@@ -239,7 +246,8 @@ object BotSavingGoal {
      */
     private fun choose(bot: Bot, now: Long): Goal? {
         val upgrades = BotEquipmentPreferences.upgrades(bot).filter { it.gain >= MINIMUM_GAIN }
-        if (upgrades.isEmpty()) return null
+        val special = PkSpecialWeapons.wanted(bot)
+        if (upgrades.isEmpty() && special == null) return null
         val funds = funds(bot)
         val reach = reach(bot)
         val allowance = BotGearDemand.equipmentAllowance(bot)
@@ -258,6 +266,14 @@ object BotSavingGoal {
             if (value > bestValue) {
                 bestValue = value
                 best = Goal(upgrade.item.id, price, now)
+            }
+        }
+        // A player killer also saves for the second weapon of its build, which no upgrade of a slot would ask for.
+        if (special != null && !BotGearProgression.paused(bot, special, now)) {
+            val price = price(bot, special)?.takeIf { it <= reach }
+            if (price != null) {
+                if (price > allowance) dear = true
+                if (SPECIAL_WEAPON_GAIN / (EFFORT + (price - funds).coerceAtLeast(0L)) > bestValue) best = Goal(special, price, now)
             }
         }
         // A better piece may be behind a seller whose route is not known yet.

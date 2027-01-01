@@ -1,6 +1,7 @@
 package api.bot.action
 
 import api.bot.action.PkSkillTuning.SpecialPlan
+import api.combat.specialAttack.SpecialAttackHandler
 import api.predef.*
 import api.predef.ext.*
 import io.luna.game.model.def.EquipmentDefinition
@@ -30,6 +31,7 @@ class PkSpecialTiming(private val bot: Bot, private val skill: PkFightSkill) {
 
     private var plan = SpecialPlan.HEALTH_BAR
     private var health = 0
+    private var comboUntil = -1L
 
     init {
         think()
@@ -39,14 +41,35 @@ class PkSpecialTiming(private val bot: Bot, private val skill: PkFightSkill) {
      * Returns whether the bot would use the special attack of [weapon] on [target] now.
      */
     fun wants(target: Player, weapon: Int): Boolean {
+        if (now() <= comboUntil && target.look.healthPercent <= PkSkillTuning.COMBO_HEALTH) return true
         if (plan != SpecialPlan.KILL) return target.look.healthPercent <= health
-        return killChance(target, weapon) >= PkSkillTuning.killChance(skill.level(Area.SPECIALS))
+        val level = skill.level(Area.SPECIALS)
+        val needed = PkSkillTuning.killChance(level) * if (isOpen(target, weapon)) PkSkillTuning.OPENING else 1.0
+        return killChance(target, weapon) >= needed
     }
 
     /**
-     * Makes a new plan after a special attack.
+     * Makes a new plan after a special attack. A bot that knows combos goes on with the next one while it has the energy.
      */
-    fun used() = think()
+    fun used() {
+        think()
+        if (PkSkillTuning.combines(skill.level(Area.SPECIALS))) comboUntil = now() + COMBO_TICKS
+    }
+
+    private fun now(): Long = bot.world.currentTick
+
+    /**
+     * Whether [target] cannot answer well at the moment: it is held in place, or it just changed its prayer and that does not
+     * stop [weapon].
+     */
+    private fun isOpen(target: Player, weapon: Int): Boolean {
+        val look = target.look
+        if (look.isHeld) return true
+        return look.overheadTick >= 0 && now() - look.overheadTick <= OPENING_TICKS && !isStopped(target, PkSpecial.of(weapon) ?: return false)
+    }
+
+    private fun isStopped(target: Player, special: PkSpecial): Boolean = target.look.overhead ==
+        (if (special.type == CombatDamageType.RANGED) PrayerIcon.PROTECT_FROM_MISSILES else PrayerIcon.PROTECT_FROM_MELEE)
 
     private fun think() {
         plan = PkSkillTuning.specialPlan(skill.level(Area.SPECIALS), skill.random)
@@ -54,11 +77,31 @@ class PkSpecialTiming(private val bot: Bot, private val skill: PkFightSkill) {
     }
 
     /**
-     * Estimates the chance that the special attack of [weapon] kills [target].
+     * Estimates the chance that the special attack of [weapon] kills [target]. A bot that knows combos counts its own attack
+     * that is about to land, and a second special attack. An opponent may eat before that, unless it comes at once.
      */
     fun killChance(target: Player, weapon: Int): Double {
         val special = PkSpecial.of(weapon) ?: return 0.0
-        return chanceOfAtLeast(healthLeft(target), List(special.hits) { Hit(maximumHit(target, weapon, special), accuracy(target, weapon, special)) })
+        val combines = PkSkillTuning.combines(skill.level(Area.SPECIALS))
+        val hits = List(special.hits) { Hit(maximumHit(target, weapon, special), accuracy(target, weapon, special)) } +
+            if (combines && special.instant) listOfNotNull(landing(target)) else emptyList()
+        val health = healthLeft(target)
+        val once = chanceOfAtLeast(health, hits)
+        if (!combines || bot.combat.specialBar.energy < 2 * SpecialAttackHandler.getDrain(weapon)) return once
+        val twice = chanceOfAtLeast(health, hits + hits.take(special.hits))
+        return maxOf(once, twice * if (special.instant) 1.0 else PkSkillTuning.SECOND_SPECIAL)
+    }
+
+    /**
+     * Returns the bot's own melee attack of this tick or the last one, which no client has shown to land yet. The time until
+     * the next attack tells when it was.
+     */
+    private fun landing(target: Player): Hit? {
+        val since = bot.combat.weapon.styleDef.speed - bot.combat.attackDelay
+        if (since !in 0..1 || bot.combat.target !== target || bot.combat.weapon.isRanged || bot.combat.magic.isAutocasting) return null
+        val weapon = bot.equipment.weapon?.id ?: return null
+        val plain = PkSpecial.PLAIN
+        return Hit(maximumHit(target, weapon, plain), accuracy(target, weapon, plain))
     }
 
     /**
@@ -80,8 +123,7 @@ class PkSpecialTiming(private val bot: Bot, private val skill: PkFightSkill) {
             CombatFormula.calculatePhysicalMaxHit(bot, PhysicalType.MELEE, bot.combat.weapon.styleDef.stance,
                 with(weapon, EquipmentBonus.STRENGTH))
         val maximum = usual * special.damage
-        val stopped = target.look.overhead == (if (ranged) PrayerIcon.PROTECT_FROM_MISSILES else PrayerIcon.PROTECT_FROM_MELEE)
-        return (if (stopped) maximum * PROTECTED_SHARE else maximum).toInt().coerceAtLeast(1)
+        return (if (isStopped(target, special)) maximum * PROTECTED_SHARE else maximum).toInt().coerceAtLeast(1)
     }
 
     private fun accuracy(target: Player, weapon: Int, special: PkSpecial): Double {
@@ -110,6 +152,12 @@ class PkSpecialTiming(private val bot: Bot, private val skill: PkFightSkill) {
         private const val HEALTH_PER_LEVEL = 0.8
         private const val MEAL = 14
         private const val PROTECTED_SHARE = 0.6
+
+        /**
+         * How long a bot goes on with its combo, and how long a changed prayer counts as an opening.
+         */
+        private const val COMBO_TICKS = 6
+        private const val OPENING_TICKS = 3
         private val MELEE_ATTACKS = listOf(EquipmentBonus.STAB_ATTACK, EquipmentBonus.SLASH_ATTACK, EquipmentBonus.CRUSH_ATTACK)
         private val MELEE_DEFENCES = listOf(EquipmentBonus.STAB_DEFENCE, EquipmentBonus.SLASH_DEFENCE, EquipmentBonus.CRUSH_DEFENCE)
 

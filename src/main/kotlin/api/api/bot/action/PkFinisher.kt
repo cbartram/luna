@@ -13,9 +13,9 @@ internal object PkFinisher {
     const val WHIP = 4151
 
     /**
-     * All versions of the dragon dagger, the poisoned ones first.
+     * Whether a bot changes to the weapon of [special] only for its special attack, to finish somebody in reach.
      */
-    val DRAGON_DAGGERS = listOf(5698, 5680, 1231, 1215)
+    fun isFinisher(special: PkSpecial?): Boolean = special == PkSpecial.DRAGON_DAGGER || special == PkSpecial.GRANITE_MAUL
 
     fun canSpec(weapon: Int, energy: Int): Boolean =
         weapon != Pickaxe.DRAGON.id && weapon != Axe.DRAGON.id && weapon in SpecialAttackHandler.getAllWeaponIds() && energy >= SpecialAttackHandler.getDrain(weapon)
@@ -23,7 +23,7 @@ internal object PkFinisher {
     /**
      * Returns the weapon to finish an opponent with.
      *
-     * @param dagger The dragon dagger that is ready, if any.
+     * @param special The weapon whose special attack is ready, if any.
      */
-    fun choose(whipAvailable: Boolean, dagger: Int?): Int? = dagger ?: if (whipAvailable) WHIP else null
+    fun choose(whipAvailable: Boolean, special: Int?): Int? = special ?: if (whipAvailable) WHIP else null
 }

@@ -25,7 +25,12 @@ enum class PkSpecial(val weapons: Set<Int>, val type: CombatDamageType, val hits
     DRAGON_HALBERD(setOf(3204), CombatDamageType.MELEE, damage = 1.1),
     WHIP(setOf(4151), CombatDamageType.MELEE, accuracy = 1.25),
     MAGIC_SHORTBOW(setOf(861), CombatDamageType.RANGED, hits = 2),
-    DARK_BOW(setOf(8116), CombatDamageType.RANGED, hits = 2, damage = 1.3);
+    DARK_BOW(setOf(8116), CombatDamageType.RANGED, hits = 2, damage = 1.3),
+
+    /**
+     * An ordinary melee attack, to compare others with.
+     */
+    PLAIN(emptySet(), CombatDamageType.MELEE);
 
     companion object {
         private val byWeapon = entries.flatMap { special -> special.weapons.map { it to special } }.toMap()
