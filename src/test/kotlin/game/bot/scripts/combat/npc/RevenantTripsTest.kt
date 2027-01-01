@@ -89,7 +89,7 @@ class RevenantTripsTest {
         }
         val hunted = RevenantTrips.CAMPS.flatMap { it.names }.toSet()
         val kinds = SlayerTaskType.REVENANT.npcs.map { names[it] }.toSet()
-        assertEquals(setOf("Revenant hobgoblin", "Revenant cyclops", "Revenant hellhound", "Revenant demon", "Revenant ork",
+        assertEquals(setOf("Revenant cyclops", "Revenant hellhound", "Revenant demon", "Revenant ork",
                            "Revenant dark beast", "Revenant knight", "Revenant dragon"), kinds - hunted)
     }
 

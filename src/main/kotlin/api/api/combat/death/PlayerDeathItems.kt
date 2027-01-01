@@ -2,6 +2,7 @@ package api.combat.death
 
 import api.bot.isRealBot
 import api.item.charge.ChargedWeapons
+import game.combat.npcHooks.revenants.EthereumBracelet
 import api.predef.world
 import engine.combat.prayer.CombatPrayer
 import game.combat.npcHooks.KrakenWeapons
@@ -104,13 +105,15 @@ object PlayerDeathItems {
      * Empty stacks never consume a protection slot. Input items and containers are not mutated.
      * Protection is spent on individual units of the most valuable remaining stack before considering cheaper
      * items, matching repeated one-item selection in the reference death handler. Stacks are split by quantity
-     * without expanding them, so even maximum-size stacks need only one iteration each.
+     * without expanding them, so even maximum-size stacks need only one iteration each. A bracelet of ethereum is never
+     * kept.
      */
     fun select(items: Iterable<Item>, keepCount: Int): Selection {
         require(keepCount >= 0)
-        val sorted = items.filter { it.amount > 0 && canBeLost(it) }.sortedWith(ECONOMY_VALUE_COMPARATOR)
+        val (bracelets, others) = items.filter { it.amount > 0 && canBeLost(it) }.partition { it.id in EthereumBracelet.IDS }
+        val sorted = others.sortedWith(ECONOMY_VALUE_COMPARATOR)
         val kept = ArrayList<Item>()
-        val lost = ArrayList<Item>()
+        val lost = ArrayList<Item>(bracelets)
         var remaining = keepCount
         for (item in sorted) {
             val protectedAmount = minOf(item.amount, remaining)

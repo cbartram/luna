@@ -103,9 +103,11 @@ internal object OwnedRestock {
 
     /**
      * Food errands count bites. Generated market reserves count physical pieces across substitute foods.
+     *
+     * @param least The least a food has to heal to count.
      */
-    fun food(bot: Bot, bites: Int): Boolean =
-        start(bot, BotFood.countedIds(bot), bites, meals = true)
+    fun food(bot: Bot, bites: Int, least: Int = BotFood.leastHeal(bot)): Boolean =
+        start(bot, BotFood.countedIds(bot, least), bites, meals = true)
 
     /**
      * [missing] excludes delivered stock. Purchase targets are checked against the latest owned quantity.

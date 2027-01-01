@@ -2070,5 +2070,6 @@
   {"id": 8124, "limit": 8}, // Thammaron's sceptre (u)
   {"id": 8127, "limit": 30000}, // Revenant ether
   {"id": 8128, "limit": 8}, // Uncharged trident
-  {"id": 8131, "limit": 70} // Kraken tentacle
+  {"id": 8131, "limit": 70}, // Kraken tentacle
+  {"id": 8136, "limit": 10000} // Bracelet of ethereum (uncharged)
 ]

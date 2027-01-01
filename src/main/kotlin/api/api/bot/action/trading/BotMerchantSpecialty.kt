@@ -1,6 +1,7 @@
 package api.bot.action.trading
 
 import api.attr.Attr
+import game.player.item.consume.food.Food
 import game.skill.fishing.catchFish.Fish
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.ItemDefinition
@@ -32,7 +33,13 @@ enum class BotMerchantSpecialty(val advertisement: String, private val category:
      * Collects the handfuls that gatherers bring home into lots a brewer can use. The catalogue names what brewers
      * need first: the herbs and secondaries of prayer, energy and strength potions.
      */
-    HERBS("Buying all herbs and secondaries!", 256, listOf(207, 257, 231, 205, 255, 203, 253, 225, 221, 1975, 237));
+    HERBS("Buying all herbs and secondaries!", 256, listOf(207, 257, 231, 205, 255, 203, 253, 225, 221, 1975, 237)),
+
+    /**
+     * Collects cooked fish and meat from those who fish and cook, and offers it to fighters. The catalogue names the
+     * fish that fighters eat most.
+     */
+    FOOD("Buying all cooked fish!", 512, listOf(379, 373, 361, 385, 7946, 329, 333));
 
     /**
      * Accepts tradeable stock within this advertised category, normalizing notes to the actual commodity.
@@ -51,6 +58,13 @@ enum class BotMerchantSpecialty(val advertisement: String, private val category:
             .filter { it !in setOf(405, 407, 1061, 1059, 401) }.toSet() + setOf(389, 395)
 
         /**
+         * The least a cooked food heals to be worth collecting.
+         */
+        private const val LEAST_HEAL = 7
+        private val cooked = game.skill.cooking.cookFood.Food.entries.map { it.cooked }
+            .filter { id -> Food.ID_TO_FOOD[id].let { it != null && it.heal >= LEAST_HEAL } }.toSet()
+
+        /**
          * The exact loaded sources used by one cached classification. Missing definitions are never cached.
          *
          * @author lare96
@@ -66,13 +80,15 @@ enum class BotMerchantSpecialty(val advertisement: String, private val category:
         }
 
         /**
-         * Keeps about a third of accounts general, with rune, equipment, broad supply, herb and focused specialists.
+         * Keeps about a quarter of accounts general, with rune, equipment, broad supply, herb, food and focused
+         * specialists.
          */
         fun forAccount(username: String): BotMerchantSpecialty {
             val canonical = username.lowercase(Locale.ROOT).replace('_', ' ').trim().replace(spaces, " ")
             if (canonical.isEmpty()) return GENERAL
             return when (Math.floorMod(canonical.hashCode(), 100)) {
-                in 0..31 -> GENERAL
+                in 0..23 -> GENERAL
+                in 24..31 -> FOOD
                 in 32..39 -> HERBS
                 in 40..54 -> RUNES
                 in 55..69 -> EQUIPMENT
@@ -89,6 +105,14 @@ enum class BotMerchantSpecialty(val advertisement: String, private val category:
          * Applies the same account category to prepared catalogues, player advertisements, and direct trades.
          */
         fun accepts(bot: Bot, id: Int): Boolean = forBot(bot).accepts(id)
+
+        /**
+         * Whether the bot collects this item in small amounts from many sellers to offer it again as one lot.
+         */
+        fun collects(bot: Bot, id: Int): Boolean = when (val specialty = forBot(bot)) {
+            HERBS, FOOD -> specialty.accepts(id) && (specialty == FOOD || id in HerbloreStock)
+            else -> false
+        }
 
         /**
          * Resolves only the offered item. Source identity checks also handle definition reloads and local fixtures.
@@ -119,6 +143,7 @@ enum class BotMerchantSpecialty(val advertisement: String, private val category:
             if (name == "logs" || name.endsWith(" logs")) mask = mask or LOGS.category or SKILLING.category
             if (base in rawFish) mask = mask or RAW_FISH.category or SKILLING.category
             if (base in HerbloreStock) mask = mask or HERBS.category or SKILLING.category
+            if (base in cooked) mask = mask or FOOD.category
             categories[base] = Classification(item, wanted, equipment, mask)
             return mask
         }

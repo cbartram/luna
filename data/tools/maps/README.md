@@ -280,7 +280,7 @@ no part.
 
 ### Check a dungeon
 
-`DungeonCheckTest` walks through every dungeon on the installed cache. A dungeon enters by one file of its own,
+`./gradlew checkDungeons` walks through every dungeon on the installed cache. A dungeon enters by one file of its own,
 `src/test/kotlin/engine/dungeon/entries/<Name>.kt`, with an `object` of the same name, which the check finds by itself:
 
 ```kotlin
@@ -306,17 +306,17 @@ reached, floor without a floor texture, an NPC or item spawn off the floor, a ti
 option without a script, a square without music, and multi combat or Wilderness that the entry does not say. Each finding
 names its tile.
 
-Run it on the live cache. `--rerun` is needed, because Gradle does not see a change of the spawns or of the cache:
+It takes a few minutes and is not part of the tests. Run it after a change of a map, a dungeon or its spawns, on the live cache:
 
 ```bash
-./gradlew test --rerun --tests '*DungeonCheckTest'
+./gradlew checkDungeons
 ```
 
 For a new dungeon, run it on the trial cache and restore the number files afterwards:
 
 ```bash
 python -I data/tools/maps/trial.py
-./gradlew installCache -PcacheZip=build/luna-cache-trial.zip test --rerun --tests '*DungeonCheckTest'
+./gradlew installCache -PcacheZip=build/luna-cache-trial.zip checkDungeons
 python -I data/tools/maps/trial.py --restore
 ```
 
@@ -440,7 +440,7 @@ something in it is named:
 * A port of the charter ships needs an entry in `CharterPort.kt` (`src/main/kotlin/game/game/content/charterShips`) and
   both of Trader Stan's crew in `npc_spawns.jsonc`. Bots then sail to it and from it.
 * Corridors of more than 25 tiles without a waypoint need one in `data/game/bots/webwalk/waypoints_manual.json`.
-* `NewAreaRoutesTest.kt` walks from the 377 map into every area and out again, in four test classes. A new area gets an `AreaRoutes` object.
+* `./gradlew checkAreaRoutes` walks from the 377 map into every area and out again. It is not part of the tests, so run it after a change of a map. A new area gets an `AreaRoutes` object.
 * Trees, rocks, stalls, ranges, anvils and spinning wheels work by their name and option, see `ImportedObjects.named`. A
   tree or rock with a new name needs that name in `TreeStump.kt` or `Ore.kt`.
 * A place to work at needs a `SubZone` and an entry in its factory in

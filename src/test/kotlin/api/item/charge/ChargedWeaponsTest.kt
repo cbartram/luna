@@ -123,7 +123,7 @@ class ChargedWeaponsTest {
         val used = ArrayList<Item>()
         var count = 0
         while (true) {
-            used += ChargedWeapons.use(player, roll) ?: break
+            used += ChargedWeapons.use(player, roll = roll) ?: break
             count++
         }
         assertEquals(uses, count)

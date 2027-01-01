@@ -23621,5 +23621,15 @@
     "id": 8135, // Chewed bones
     "weight": 0.5,
     "tradeable": false
+  },
+  {
+    "id": 8136, // Bracelet of ethereum (uncharged)
+    "weight": 0.25,
+    "tradeable": true
+  },
+  {
+    "id": 8138, // Bracelet of ethereum
+    "weight": 0.25,
+    "tradeable": false
   }
 ]
