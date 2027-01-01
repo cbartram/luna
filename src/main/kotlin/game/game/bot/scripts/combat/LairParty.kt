@@ -38,6 +38,7 @@ object LairParty {
     fun answer(bot: Bot, attacker: Player): InitialState? {
         val mates = near(bot).filter { together(bot, it) }
         if (mates.isEmpty()) return null
+        if (bot.emotions.isNervousAboutHp && !bot.actionHandler.inventory.hasAnyFood()) return InitialState.RUN
         val party = mates + bot
         val enemies = (near(bot).filter { it.combat.target in party && it !in party } + attacker).distinct()
         return if (isStronger(party, enemies, bot.personality.confidence)) InitialState.ATTACK else InitialState.RUN

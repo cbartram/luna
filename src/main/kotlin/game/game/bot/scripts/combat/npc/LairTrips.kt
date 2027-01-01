@@ -10,6 +10,7 @@ import game.bot.scripts.combat.PkBotScript
 import game.content.wildernessLairs.LairFee
 import game.content.wildernessLairs.WildernessLair
 import game.content.wildernessLairs.WildernessLairs.lairDiedAt
+import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -118,7 +119,8 @@ internal object LairTrips {
         val atHome = HashSet<Int>()
         repeat(MOST_SWAPS) {
             val loadout = find(atHome) ?: return null
-            val worn = loadout.gear.filterNotNull().sortedByDescending { world.economy.getPrice(it) }
+            val worn = loadout.gear.filterIndexed { slot, _ -> slot != Equipment.AMMUNITION }.filterNotNull()
+                .sortedByDescending { world.economy.getPrice(it) }
             val valuables = worn.filter { world.economy.getPrice(it) >= VALUABLE }
             when {
                 valuables.size > most -> atHome += valuables.drop(most)

@@ -101,11 +101,15 @@ object WildernessLairs {
     /** When the player last died in a lair, in milliseconds. */
     internal var Player.lairDiedAt by Attr.long().persist("wilderness_lairs_died_at")
 
+    /** Whether the last death of the player was in a lair. */
+    internal var Player.diedInLair by Attr.boolean()
+
     /**
      * Registers the saved attributes of the lairs before any player is loaded.
      */
     fun initialize() {
         LairFee
+        EscapeCaves
     }
 
     /**
@@ -181,10 +185,11 @@ object WildernessLairs {
     private fun coins(amount: Int) = "${numF(amount)} coins"
 
     /**
-     * Notes the death of [victim] in a lair, and settles the fee with [source], who killed it.
+     * Notes whether the death of [victim] was in a lair, and settles the fee with [source], who killed it.
      */
     fun died(victim: Player, source: Mob?) {
-        if (WildernessLair.at(victim.position) != null) victim.lairDiedAt = System.currentTimeMillis()
+        victim.diedInLair = WildernessLair.at(victim.position) != null
+        if (victim.diedInLair) victim.lairDiedAt = System.currentTimeMillis()
         LairFee.died(victim, source)
     }
 

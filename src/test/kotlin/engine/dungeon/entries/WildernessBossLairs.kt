@@ -8,7 +8,7 @@ import io.luna.game.model.area.Area
 import game.content.wildernessLairs.WildernessLairs as Lairs
 
 /**
- * The lairs of the Wilderness bosses and the Escape Caves. Their entrances only let staff through.
+ * The lairs of the Wilderness bosses and the Escape Caves. A lair without its boss only lets staff through.
  *
  * @author cbartram
  */

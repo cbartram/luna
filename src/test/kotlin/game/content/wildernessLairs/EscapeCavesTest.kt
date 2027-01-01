@@ -60,6 +60,22 @@ class EscapeCavesTest {
     }
 
     @Test
+    fun aNewLoginDoesNotStartTheHalfMinuteAgain() {
+        val bot = bot(40)
+        EscapeCaves.fromSurface(bot)
+        EscapeCaves.enter(bot)
+        stay(bot, EscapeCaves.INTERVAL - 1)
+        EscapeCaves.enter(bot)
+        stay(bot, 1)
+        assertEquals(39, points)
+
+        EscapeCaves.exit(bot)
+        EscapeCaves.enter(bot)
+        stay(bot, EscapeCaves.GRACE - 1)
+        assertEquals(39, points)
+    }
+
+    @Test
     fun theLastPointTurnsThePrayersOff() {
         val bot = bot(2)
         EscapeCaves.fromSurface(bot)

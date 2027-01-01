@@ -143,7 +143,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
             val player = share.player
             val loot = ArrayList<Item>()
             if (player === top) loot += TreasureTrails.drop(player, victim)
-            val own = rolled.filterNot { it.id in uniques }.map { share.of(it) }
+            val own = rolled.filterNot { it.id in uniques }.mapNotNull { share.of(it, rand().nextDouble()) }
             loot += place(victim, player, if (player === winner) own + listOfNotNull(unique) else own)
             if (player === top || player === winner) BossLootBroadcast.announce(player, victim, loot)
         }

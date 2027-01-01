@@ -11,7 +11,8 @@ import io.luna.game.model.mob.controller.PlayerAreaListener
 
 /**
  * Wears down everybody who stays in the Escape Caves, a prayer point and a little run energy at a time. It starts at once
- * for a player who came in from the surface, and after [GRACE] ticks for one who escaped from a lair.
+ * for a player who came in from the surface, and after [GRACE] ticks for one who escaped from a lair. Logging out in the
+ * caves changes nothing.
  *
  * @author cbartram
  */
@@ -23,7 +24,8 @@ object EscapeCaves : PlayerAreaListener() {
     /** The ticks that a player has who did not come in from the surface, which are 30 seconds. */
     const val GRACE = 50
 
-    private var Player.drainTicks by Attr.int()
+    /** The ticks until the next drain, or 0 outside of the caves. */
+    private var Player.drainTicks by Attr.int().persist("escape_caves_drain_ticks")
     private var Player.cameFromSurface by Attr.boolean()
 
     /**
@@ -34,7 +36,7 @@ object EscapeCaves : PlayerAreaListener() {
     }
 
     override fun enter(plr: Player) {
-        plr.drainTicks = if (plr.cameFromSurface) INTERVAL else GRACE
+        if (plr.cameFromSurface) plr.drainTicks = INTERVAL else if (plr.drainTicks <= 0) plr.drainTicks = GRACE
         plr.cameFromSurface = false
     }
 

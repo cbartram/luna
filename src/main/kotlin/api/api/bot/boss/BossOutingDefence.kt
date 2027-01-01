@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.bot.action.BotCombatActionHandler
 import api.bot.script.BotScript.ActionSafety
+import api.bot.script.escapedFrom
 import engine.controllers.WildernessController
 import engine.controllers.WildernessLocatableController.levelAt
 import game.bot.scripts.combat.CombatBotScript
@@ -88,6 +89,8 @@ object BossOutingDefence {
         }
         if (LairParty.answer(bot, target) == InitialState.RUN) {
             forget(bot)
+            // Nobody chases this bot yet, but it must not go back in alone while the others keep away.
+            bot.escapedFrom(target, target.position, LairParty.targetOf(bot)?.zone)
             bot.scriptStack.pushHead(CombatBotScript(bot, target, InitialState.RUN))
             return true
         }

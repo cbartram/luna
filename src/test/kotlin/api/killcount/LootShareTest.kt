@@ -23,20 +23,29 @@ class LootShareTest {
         val (first, second, third) = players(3)
         val shares = rule.split(linkedMapOf(third to 100, first to 600, second to 300), 1000)
         assertEquals(listOf(first to 0.6, second to 0.3, third to 0.25), shares.map { it.player to it.part })
-        assertEquals(listOf(60, 30, 25), shares.map { it.of(Item(995, 100)).amount })
+        assertEquals(listOf(60, 30, 25), shares.map { it.of(Item(995, 100), 0.0)?.amount })
     }
 
     @Test
     fun aPlayerAloneGetsAll() {
         val player = players(1).single()
-        assertEquals(20_001, rule.split(mapOf(player to 255), 255).single().of(Item(995, 20_001)).amount)
+        assertEquals(20_001, rule.split(mapOf(player to 255), 255).single().of(Item(995, 20_001), 0.0)?.amount)
     }
 
     @Test
-    fun aShareIsNeverEmpty() {
+    fun aSingleItemIsAChanceOfThePart() {
         val (first, second) = players(2)
-        val shares = rule.split(linkedMapOf(first to 90, second to 10), 100)
-        assertEquals(listOf(1, 1), shares.map { it.of(Item(526, 1)).amount })
+        val (most, least) = rule.split(linkedMapOf(first to 90, second to 10), 100)
+        assertEquals(listOf(1, null), listOf(0.89, 0.91).map { most.of(Item(526, 1), it)?.amount })
+        assertEquals(listOf(1, null), listOf(0.24, 0.26).map { least.of(Item(526, 1), it)?.amount })
+        assertEquals(listOf(3, 2), listOf(0.49, 0.51).map { least.of(Item(526, 10), it)?.amount })
+    }
+
+    @Test
+    fun theTopFighterOfACrowdGetsLoot() {
+        val all = players(30)
+        val shares = rule.split(all.withIndex().associate { (index, player) -> player to if (index == 7) 11 else 10 }, 301)
+        assertEquals(listOf(all[7]), shares.map { it.player })
     }
 
     @Test
