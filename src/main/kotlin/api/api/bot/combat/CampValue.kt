@@ -44,7 +44,12 @@ object CampValue {
     data class Supplies(val hitpoints: Int, val bites: Int, val foodHeal: Int, val foodPrice: Long,
                         val coinsATick: Double = 0.0)
 
-    data class Worth(val coinsAnHour: Double, val killsAnHour: Double, val deathsAnHour: Double)
+    /**
+     * @property hitpointsAnHour The hitpoints of the monsters killed in an hour, which is what their Slayer experience
+     * comes from.
+     */
+    data class Worth(val coinsAnHour: Double, val killsAnHour: Double, val deathsAnHour: Double,
+                     val hitpointsAnHour: Double = 0.0)
 
     /**
      * @return The average damage one attack does that hits with [chance] up to [maximumHit] on [hitpoints].
@@ -105,6 +110,6 @@ object CampValue {
         val hours = max(whole / rate + (2.0 * travelTicks + ticks) / TICKS_AN_HOUR, 1.0 / TICKS_AN_HOUR)
         val eaten = if (whole > 0.0) whole * taken / heal else supplies.bites.toDouble()
         val value = whole * (loot - ticks * supplies.coinsATick) - eaten * supplies.foodPrice - risk * deathCost
-        return Worth(value / hours, whole / hours, risk / hours)
+        return Worth(value / hours, whole / hours, risk / hours, whole * average { it.hitpoints.toDouble() } / hours)
     }
 }

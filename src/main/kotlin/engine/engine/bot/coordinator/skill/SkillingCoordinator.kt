@@ -110,6 +110,8 @@ class SkillingCoordinator(private val training: Boolean) : BotCoordinator {
             bot.bank.any { it != null && it.id in Food.ID_TO_FOOD } ||
                 bot.inventory.any { it != null && it.id in Food.ID_TO_FOOD }
 
+        private const val STRONG_SLAYER_WEIGHT_MULTIPLIER = 3.0
+
         /**
          * Attribute representing if this coordinator was last in profit or training mode.
          */
@@ -160,6 +162,11 @@ class SkillingCoordinator(private val training: Boolean) : BotCoordinator {
             val level = bot.skill(skillId).staticLevel
             val levelFactor = if (training) 1.0 - (level / 100.0) else level / 100.0
             weights[skillId] = (levelFactor * LEVEL_WEIGHT) + 0.10
+        }
+
+        // Strong bots reach the monsters that pay, which mostly take a Slayer level.
+        if (SlayerValue.strong(bot)) {
+            weights.computeIfPresent(SKILL_SLAYER) { _, old -> old * STRONG_SLAYER_WEIGHT_MULTIPLIER }
         }
 
         for (skill in bot.preferences.skills) {
