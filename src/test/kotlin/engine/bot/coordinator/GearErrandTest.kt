@@ -1,5 +1,8 @@
 package engine.bot.coordinator
 
+import api.bot.action.trading.BotTradeIntentions
+import java.lang.ref.WeakReference
+import api.bot.action.BotExchangeStock
 import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.CALLS_REAL_METHODS
 import io.luna.util.parser.impl.ImportedWidgets
@@ -195,13 +198,16 @@ internal class GearErrandTest {
         // The habit only comes to a bot that may use the exchange.
         val exchange = mock(ExchangeService::class.java)
         `when`(exchange.isEnabled).thenReturn(true)
-        val originalExchange = world.exchange
-        `when`(world.exchange).thenReturn(exchange)
+        val originalExchange = bot.world.exchange
+        `when`(bot.world.exchange).thenReturn(exchange)
+        forgetScreens()
         try {
             mockStatic(ImportedWidgets::class.java, CALLS_REAL_METHODS).use { widgets ->
                 widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) }.thenReturn(true)
                 widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS) }.thenReturn(true)
                 assertTrue(BotExchangeBook.open(bot))
+                // A demand of the bot keeps the scimitar on its list with an open exchange too.
+                BotTradeIntentions.recordSupplies(bot, listOf(Item(IRON_SCIMITAR)), stockTarget = 1)
 
                 CombatCoordinator(false).accept(bot)
 
@@ -210,7 +216,14 @@ internal class GearErrandTest {
                 assertTrue(scripts.last() is AfterErrandScript, "the habit waits until the fight is planned")
             }
         } finally {
-            `when`(world.exchange).thenReturn(originalExchange)
+            `when`(bot.world.exchange).thenReturn(originalExchange)
+            forgetScreens()
         }
+    }
+
+    /** The exchange screens are looked up once for each world, and these tests share theirs. */
+    private fun forgetScreens() {
+        BotExchangeStock::class.java.getDeclaredField("checked").apply { isAccessible = true }
+            .set(null, WeakReference<World>(null))
     }
 }
