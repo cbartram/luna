@@ -12,6 +12,7 @@ import api.bot.Suspendable.waitFor
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.CombatLoadout
 import api.bot.action.PvmTactics
+import api.bot.combat.CampValue
 import api.bot.script.BotScript
 import api.bot.script.BotScriptData
 import api.bot.webwalk.plan.BankAccess
@@ -28,6 +29,7 @@ import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.def.EquipmentDefinition
+import io.luna.game.model.def.NpcCombatDefinition
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.item.GroundItem
@@ -45,6 +47,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.ceil
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -68,6 +71,7 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
                        private var runStarted: Boolean = false, private var previousRetaliate: Int? = null) : BotScript(bot) {
     companion object {
         const val SPADE = 952
+        private const val COINS = 995
         private const val CHEST = 10284
         private const val EMPTY_VIAL = 229
 
@@ -96,9 +100,30 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         private const val FOOD_WANTED = 320
 
         /**
-         * The hitpoints of food without which a visit is not worth the walk.
+         * The hitpoints of food without which a new run is not worth the walk.
          */
         private const val FOOD_NEEDED = 160
+
+        /**
+         * The hitpoints of food that the tunnels and the chest take once every brother is dead, the reserve included.
+         */
+        private const val FOOD_WAY = 96
+
+        /**
+         * The least hitpoints of food for a run with a brother left to fight: the reserve and one fight.
+         */
+        private const val FOOD_FIGHT = 128
+
+        /**
+         * The casts of a run are these many times what its fights take on average.
+         */
+        private const val CAST_MARGIN = 1.5
+
+        /**
+         * The hitpoints of the monsters that a run fights in the tunnels, and their Defence level.
+         */
+        private const val TUNNEL_HITPOINTS = 150
+        private const val TUNNEL_DEFENCE = 72
 
         /**
          * The hitpoints of food that are left for the way back.
@@ -201,7 +226,87 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
          * @author lare96
          */
         internal data class Plan(val base: Array<Int?>, val styles: Map<BotGearPurpose, CombatLoadout>,
-                                 val requirements: Map<Int, Int>, val foodSlots: Int, val food: BankFood.Budget)
+                                 val requirements: Map<Int, Int>, val foodSlots: Int, val food: BankFood.Budget,
+                                 val runes: Map<Int, Int> = emptyMap())
+
+        /**
+         * The food and the prayer potion doses that a run asks for before a bot sets off.
+         */
+        internal data class Need(val healing: Int, val doses: Int)
+
+        /**
+         * What a chest is worth on average at guide prices once all six brothers are dead, without the monsters of the
+         * tunnels, which add to it.
+         */
+        internal fun chestWorth(bot: Bot): Double {
+            fun guide(id: Int) = if (id == COINS) 1.0 else bot.world.economy.getPrice(id).coerceAtLeast(0L).toDouble()
+            var kills = 0
+            var score = 0
+            for (brother in BarrowsBrother.entries) {
+                kills = brother.killed.write(kills, 1)
+                score += brother.combatLevel
+            }
+            val chest = BarrowsRewardData.parameters(BarrowsVarbit.MONSTER_SCORE.write(kills, score))
+            val common = BarrowsRewardData.commonBands.sumOf { band ->
+                val rolls = (minOf(band.rolls.last, chest.potential) - band.rolls.first + 1).coerceAtLeast(0)
+                if (rolls == 0) return@sumOf 0.0
+                val quantity = BarrowsRewards.quantityRange(band, chest.potential)
+                rolls.toDouble() / (chest.potential + 1) * (quantity.first + quantity.last) / 2.0 *
+                    band.itemIds.sumOf(::guide) / band.itemIds.size
+            }
+            val piece = chest.uniquePool.sumOf(::guide) / chest.uniquePool.size
+            return chest.rolls * (piece / chest.uniqueDenominator + common * (1.0 - 1.0 / chest.uniqueDenominator))
+        }
+
+        /**
+         * Whether the runes of a run are worth buying: the bot owns them already, or those that its fights take on
+         * average cost no more than a chest brings.
+         */
+        internal fun runesWorthIt(bot: Bot, runes: Map<Int, Int>): Boolean =
+            runes.all { (id, amount) -> count(bot, id, false) >= amount } || runes.entries.sumOf { (id, amount) ->
+                bot.world.economy.getPrice(id).coerceAtLeast(0L) * (amount / CAST_MARGIN)
+            } <= chestWorth(bot)
+
+        /**
+         * The brothers that the run of the bot still has to kill.
+         */
+        internal fun livingBrothers(bot: Bot): List<BarrowsBrother> =
+            if (newRun(bot)) mounds.keys.toList() else mounds.keys.filterNot { BarrowsProgress.isKilled(bot, it) }
+
+        /**
+         * What the rest of the run takes. It is never less than what [readyFor] asks for, so that a bot that sets off
+         * with it doesn't turn straight back.
+         */
+        internal fun need(bot: Bot): Need {
+            val living = livingBrothers(bot).size
+            if (living == 0) return Need(FOOD_WAY, 0)
+            val all = mounds.size
+            return Need(maxOf(FOOD_FIGHT, FOOD_WAY + living * (FOOD_NEEDED - FOOD_WAY) / all),
+                        maxOf(DOSES_FOR_BROTHER, (living * DOSES_NEEDED + all - 1) / all))
+        }
+
+        /**
+         * The casts of [loadout] that the rest of the run takes, from the health of what magic is used on and the
+         * bot's chance to hit it.
+         *
+         * @param others Whether the bot has another attack, which it uses against Ahrim.
+         */
+        internal fun casts(bot: Bot, loadout: CombatLoadout, others: Boolean): Int {
+            val bonus = loadout.gear.filterNotNull()
+                .sumOf { equipDef(it).getBonus(EquipmentBonus.MAGIC_ATTACK.index) }
+            val attack = CampValue.roll(bot.magic.staticLevel, bonus)
+            val maximum = loadout.spell?.maxHit ?: 0
+            fun casts(hitpoints: Int, level: Int, defence: Int): Double = hitpoints /
+                CampValue.damagePerTick(attack, CampValue.roll(level + 1, defence), maximum, 1, hitpoints)
+                    .coerceAtLeast(0.1)
+            var total = casts(TUNNEL_HITPOINTS, TUNNEL_DEFENCE, 0)
+            for (brother in livingBrothers(bot)) {
+                if (others && brother == BarrowsBrother.AHRIM) continue
+                val npc = NpcCombatDefinition.ALL.get(brother.npcId).orElse(null)
+                total += casts(npc?.hitpoints ?: 100, npc?.magicLevel ?: 100, npc?.magicDefenceBonus ?: 100)
+            }
+            return ceil(total * CAST_MARGIN).toInt()
+        }
 
         /**
          * Requires permanent health, Defence and protection-prayer access. Levels that a fight has drained come back on
@@ -305,7 +410,7 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
             val pieces = BankFood.stock(bot.inventory, bot.bank).entries.sumOf { (id, amount) ->
                 if (BankFood.portion(id)!!.biteHealing >= LEAST_HEAL) minOf(amount, slots) else 0
             }
-            return healing >= FOOD_WANTED || healing >= FOOD_NEEDED && pieces >= slots
+            return healing >= FOOD_WANTED || healing >= need(bot).healing && pieces >= slots
         }
 
         /**
@@ -344,9 +449,15 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         internal fun plan(bot: Bot, carriedOnly: Boolean = false, supplied: Boolean = true): Plan? {
             if (!levelsReady(bot)) return null
             val choices = linkedMapOf<BotGearPurpose, CombatLoadout>()
+            var casts = 0
             for (purpose in STYLES) {
                 if (!styleReady(bot, purpose)) continue
-                var selected = CombatLoadout.find(bot, purpose, carriedOnly = carriedOnly) ?: continue
+                // A mage without the runes for a single cast still has an outfit, and buys them.
+                // A spell too weak for the brothers, from a few runes left over, doesn't count for an outfit to shop for.
+                var selected = CombatLoadout.find(bot, purpose, carriedOnly = carriedOnly)
+                    ?.takeUnless { !supplied && purpose == BotGearPurpose.MAGIC && (it.spell?.maxHit ?: 0) < 15 }
+                    ?: (if (supplied || purpose != BotGearPurpose.MAGIC) null
+                    else CombatLoadout.find(bot, purpose, requireRunes = false)) ?: continue
                 if (purpose == BotGearPurpose.MAGIC) selected = magicArmour(bot, selected, carriedOnly)
                 else if (choices.isNotEmpty()) {
                     // Compact switches reuse the primary legs instead of carrying another complete outfit.
@@ -360,8 +471,12 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
                 val weapon = selected.gear[Equipment.WEAPON] ?: continue
                 if (purpose == BotGearPurpose.MAGIC && (selected.spell?.maxHit ?: 0) < 15) continue
                 if (purpose == BotGearPurpose.MELEE && !meleeGearReady(selected.gear)) continue
-                val attacks = if (carriedOnly) 20 else 500
-                if (selected.runes.any { (id, amount) -> count(bot, id, carriedOnly) < amount * attacks }) continue
+                // At least this many, if another attack takes Ahrim on.
+                if (purpose == BotGearPurpose.MAGIC) casts = casts(bot, selected, others = true)
+                // Runes that the bot lacks can be bought, so they don't count against an outfit that it may shop for.
+                val attacks = if (carriedOnly) minOf(20, casts) else casts
+                if (supplied && selected.runes.any { (id, amount) -> count(bot, id, carriedOnly) < amount * attacks })
+                    continue
                 if (purpose == BotGearPurpose.RANGED && count(bot, selected.gear[Equipment.AMMUNITION] ?: weapon,
                         carriedOnly) < if (carriedOnly) 50 else 1000) continue
                 choices[purpose] = selected
@@ -384,13 +499,22 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
                 }
             }
             if (choices.isEmpty() || supplied && count(bot, SPADE, carriedOnly) == 0) return null
+            val magic = choices[BotGearPurpose.MAGIC]
+            if (magic != null && choices.size == 1) {
+                // Magic alone has to take Ahrim on as well.
+                casts = casts(bot, magic, others = false)
+                val attacks = if (carriedOnly) minOf(20, casts) else casts
+                if (supplied && magic.runes.any { (id, amount) -> count(bot, id, carriedOnly) < amount * attacks })
+                    return null
+            }
             base[Equipment.WEAPON] = choices.values.first().gear[Equipment.WEAPON]
             val required = linkedMapOf(SPADE to 1)
+            val runes = choices[BotGearPurpose.MAGIC]?.runes.orEmpty().mapValues { it.value * casts }
             choices.values.forEach { outfit ->
                 val weapon = outfit.gear[Equipment.WEAPON]!!
                 if (weapon != base[Equipment.WEAPON]) required[weapon] = 1
                 outfit.gear[Equipment.CHEST]?.takeIf { it != base[Equipment.CHEST] }?.let { required[it] = 1 }
-                outfit.runes.forEach { (id, amount) -> required[id] = maxOf(required[id] ?: 0, amount * 500) }
+                outfit.runes.forEach { (id, amount) -> required[id] = maxOf(required[id] ?: 0, amount * casts) }
             }
             choices[BotGearPurpose.RANGED]?.let { ranged ->
                 required[ranged.gear[Equipment.AMMUNITION] ?: ranged.gear[Equipment.WEAPON]!!] = 1000
@@ -409,10 +533,15 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
                 val packed = required.entries.sumOf { (id, amount) -> if (itemDef(id).isStackable) 1 else amount }
                 foodSlots = (bot.inventory.capacity() - packed).coerceIn(0, BankFood.HEALING_SLOTS)
                 healing = healing(bot, false, foodSlots)
-                if (supplied && (healing < FOOD_NEEDED ||
-                        doses < DOSES_NEEDED && openCrypts(bot).none { foodIsEnough(it, healing) })) return null
+                val need = need(bot)
+                // In a run that has begun, the prayer points that are left count like doses.
+                val points = if (!BarrowsRun.unfinished(bot)) 0
+                    else bot.prayer.level / Potion.prayerRestore(bot.prayer.staticLevel)
+                if (supplied && (healing < need.healing ||
+                        doses + points < need.doses && openCrypts(bot).none { foodIsEnough(it, healing) })) return null
             }
-            return Plan(base, choices, required, foodSlots, BankFood.Budget(LEAST_HEAL, minOf(healing, FOOD_WANTED)))
+            return Plan(base, choices, required, foodSlots, BankFood.Budget(LEAST_HEAL, minOf(healing, FOOD_WANTED)),
+                        runes)
         }
 
         /**
@@ -423,8 +552,28 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         /**
          * Whether the bot has the outfit for a visit and may go shopping for the rest.
          */
-        private fun canStock(bot: Bot): Boolean = ActionSafety.NON_COMBAT.allows(bot) &&
-            BossTripSupplies.mayStartBarrows(bot) && plan(bot, supplied = false) != null
+        private fun canStock(bot: Bot): Boolean {
+            if (!ActionSafety.NON_COMBAT.allows(bot) || !BossTripSupplies.mayStartBarrows(bot)) return false
+            val outfit = plan(bot, supplied = false) ?: return false
+            val need = need(bot)
+            val items = hashMapOf<Int, Int>()
+            if (count(bot, SPADE, false) == 0) items[SPADE] = 1
+            // A bot with another attack can go without the runes for its spells.
+            if (outfit.styles.keys.singleOrNull() == BotGearPurpose.MAGIC) {
+                if (!runesWorthIt(bot, outfit.runes)) return false
+                for ((id, amount) in outfit.runes) {
+                    val missing = amount - count(bot, id, false)
+                    if (missing > 0) items[id] = missing
+                }
+            }
+            // Food that does for a brother, or the points left in a run, go without doses, as in plan.
+            val healing = healing(bot, false, outfit.foodSlots)
+            val points = if (!BarrowsRun.unfinished(bot)) 0
+                else bot.prayer.level / Potion.prayerRestore(bot.prayer.staticLevel)
+            val doses = if (openCrypts(bot).any { foodIsEnough(it, healing) }) 0
+                else need.doses - points - prayerDoses(bot, false)
+            return BossTripSupplies.canPayBarrows(bot, LEAST_HEAL, need.healing - healing, doses, items)
+        }
 
         /**
          * Both minigame and profit selection offer a visit this way. A bot that has killed some of the brothers but not
@@ -489,7 +638,10 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
     internal var basket: BotExchangeBasket? = null
 
     private var selected: Plan? = null
-    private var supplies: BossTripSupplies? = null
+    internal var supplies: BossTripSupplies? = null
+
+    /** The coins that the shopping of this visit leaves, from its first shopping on. */
+    private var purseFloor: Long? = null
     private val tactics = PvmTactics(bot) { prayerDoses(bot, true) > DOSES_TO_SPARE }
     private var lastProgress = System.currentTimeMillis()
     private var observed: Pair<Npc, Int>? = null
@@ -548,7 +700,7 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
                 bankRest()
             }.fetched) return@withTimeoutOrNull false
             planned.requirements.all { (id, amount) -> CombatLoadout.carried(bot, id) >= amount } &&
-                healing(bot, true) >= FOOD_NEEDED
+                healing(bot, true) >= need(bot).healing
         } == true
         if (!success) return false
         selected = plan(bot, carriedOnly = true) ?: return false
@@ -562,17 +714,31 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
      * Shops for what the bot is short of. A bot with too little for a visit still ends it after this, but wants the rest
      * from then on.
      */
-    private suspend fun stock() {
-        val slots = plan(bot, supplied = false)?.foodSlots ?: return
-        if (bot.itemTracker.contains(SPADE) && fed(bot, slots) && prayerDoses(bot, false) >= DOSES_WANTED) return
-        val shopping = supplies ?: BossTripSupplies(bot).also { supplies = it }
-        shopping.prepareBarrows(BankFood.Budget(LEAST_HEAL, FOOD_WANTED), DOSES_WANTED, { fed(bot, slots) }) {
-            !isPaused() && !isTerminated()
+    internal suspend fun stock() {
+        val outfit = plan(bot, supplied = false)
+        // Runes that cost more than a chest brings are not bought: a bot with another attack goes without them.
+        val runes = outfit?.runes?.takeIf { runesWorthIt(bot, it) }.orEmpty()
+        if (outfit != null && !stocked(outfit, runes)) {
+            // A run that has begun only goes on shopping if the bot lacks something that it can't do without.
+            if (supplies == null && runStarted && plan(bot) != null) return
+            val shopping = supplies ?: BossTripSupplies(bot, purseFloor).also { supplies = it }
+            shopping.prepareBarrows(BankFood.Budget(LEAST_HEAL, FOOD_WANTED), need(bot).healing, DOSES_WANTED,
+                runes, { fed(bot, outfit.foodSlots) }) {
+                !isPaused() && !isTerminated()
+            }
+            // A purchase from a player pauses this script. It comes back here from init, and goes on shopping.
+            currentCoroutineContext().ensureActive()
         }
-        // A purchase from a player pauses this script. It comes back here from init, and goes on shopping.
-        currentCoroutineContext().ensureActive()
+        // Shopping that a pause interrupted is over too if the bot has everything when it goes on.
+        val done = supplies ?: return
+        purseFloor = done.floor
         supplies = null
+        if (plan(bot) != null) BossTripSupplies.barrowsSupplied(bot)
     }
+
+    private fun stocked(outfit: Plan, runes: Map<Int, Int>): Boolean = bot.itemTracker.contains(SPADE) && fed(bot, outfit.foodSlots) &&
+        prayerDoses(bot, false) >= DOSES_WANTED &&
+        runes.all { (id, amount) -> count(bot, id, false) >= amount }
 
     /**
      * Looks after prayer and food while a web-walker operation suspends. Only surface arrival permits the ordinary
@@ -785,8 +951,9 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
     /**
      * Whether the bot stands in the chest's room and only has to take the reward.
      */
-    private fun rewardReady(): Boolean = inRoom(BarrowsTunnels.Room.CHEST) && chestOpen() && !looted() &&
-        BarrowsRun.tunnelBrother(bot)?.let { BarrowsProgress.isKilled(bot, it) } == true
+    internal fun rewardReady(): Boolean = inRoom(BarrowsTunnels.Room.CHEST) && !looted() &&
+        BarrowsRun.tunnelBrother(bot)?.let { BarrowsProgress.isKilled(bot, it) } == true &&
+        (chestOpen() || livingBrothers(bot).isEmpty())
 
     /**
      * Searches the chest from anywhere in its room. The first search lets the last brother out; once he is dealt with,

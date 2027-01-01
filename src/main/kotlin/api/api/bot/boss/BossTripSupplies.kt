@@ -5,6 +5,7 @@ import api.bot.action.BotCombatActionHandler
 import api.bot.action.BotSupplyPurchase
 import api.bot.action.BotSupplySources
 import api.bot.action.CombatLoadout
+import api.bot.action.trading.BotExchangePricing
 import api.bot.action.trading.BotPotionDemand
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradePurpose
@@ -17,6 +18,7 @@ import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotGearSelector
 import game.bot.scripts.BarrowsBotScript
+import game.bot.scripts.food.BuyFoodAtMarketScript
 import game.bot.scripts.food.BuyFoodNearbyScript
 import game.content.dragonSlayer.DragonSlayer
 import game.player.item.consume.food.Food
@@ -40,11 +42,15 @@ import kotlin.time.Duration.Companion.minutes
  *
  * @author lare96
  */
-internal class BossTripSupplies(private val bot: Bot) {
+internal class BossTripSupplies(private val bot: Bot, private val visitFloor: Long? = null) {
     companion object {
         const val CANDLE_LANTERN = 4531
         private val RETRY = 20.minutes
         private val SHOPPING_TIME = 8.minutes
+
+        /** The hitpoints that a piece of the food sold at markets heals, about. */
+        private const val MARKET_BITE = 12
+
         private val meals = listOf(Food.PLAIN_PIZZA, Food.APPLE_PIE, Food.MEAT_PIZZA, Food.PINEAPPLE_PIZZA,
             Food.BASS, Food.TUNA, Food.LOBSTER, Food.SWORDFISH, Food.CHOCOLATE_BOMB, Food.MONKFISH, Food.KARAMBWAN,
             Food.SHARK, Food.SEA_TURTLE, Food.MANTA_RAY, Food.TUNA_POTATO).map { it.id }
@@ -76,6 +82,34 @@ internal class BossTripSupplies(private val bot: Bot) {
             BotSupplyPurchase(bot, bot.actionHandler).safe()
 
         /**
+         * The shopping for a visit got the bot what it needs, so it may shop again at once, for example in the middle
+         * of the run.
+         */
+        fun barrowsSupplied(bot: Bot) {
+            bot.attributes()[barrowsRetryAt.attr] = 0L
+        }
+
+        /**
+         * Whether the bot's shopping allowance pays at guide prices for [healing] hitpoints of food that heals [least] a
+         * bite, [doses] of prayer potions and [items]. Anything without a guide price counts as free.
+         */
+        fun canPayBarrows(bot: Bot, least: Int, healing: Int, doses: Int, items: Map<Int, Int>): Boolean {
+            fun guide(id: Int) = bot.world.economy.getPrice(id).coerceAtLeast(0L)
+            var cost = items.entries.sumOf { (id, amount) -> guide(id) * amount }
+            if (healing > 0) cost += meals.mapNotNull { id ->
+                val portion = BankFood.portion(id)?.takeIf { it.biteHealing >= least } ?: return@mapNotNull null
+                guide(id).takeIf { it > 0 }?.times((healing + portion.healing - 1) / portion.healing)
+            }.minOrNull() ?: 0L
+            if (doses > 0) cost += prayerPotions.flatMap { family ->
+                family.ids.mapNotNull { id ->
+                    val each = family.doses(id)
+                    guide(id).takeIf { it > 0 }?.times((doses + each - 1) / each)
+                }
+            }.minOrNull() ?: 0L
+            return cost <= 0L || cost <= shoppingAllowance(bot, BotSupplyPurchase(bot, bot.actionHandler).coins())
+        }
+
+        /**
          * Quotes the missing Mole travel tools within the normal boss shopping allowance.
          */
         fun canBuyMoleTools(bot: Bot): Boolean {
@@ -90,7 +124,12 @@ internal class BossTripSupplies(private val bot: Bot) {
 
     private val purchase = BotSupplyPurchase(bot, bot.actionHandler)
     private var deadline = 0L
-    private var purseFloor = 0L
+    private var purseFloor = visitFloor ?: 0L
+
+    /** The coins that the shopping must leave, once it has started. A later shopping of the visit leaves them too. */
+    val floor: Long? get() = visitFloor ?: purseFloor.takeIf { deadline != 0L }
+    private var marketSince = 0L
+    private var visitedMarket = false
     private val attempts = mutableMapOf<Pair<Int, Boolean>, Int>()
 
     suspend fun prepare(target: BossTarget, group: Boolean, purpose: BotGearPurpose, allowed: () -> Boolean) {
@@ -135,42 +174,130 @@ internal class BossTripSupplies(private val bot: Bot) {
     private fun open() {
         deadline = System.currentTimeMillis() + SHOPPING_TIME.inWholeMilliseconds
         val coins = purchase.coins()
-        purseFloor = coins - shoppingAllowance(bot, coins)
+        if (visitFloor == null) purseFloor = coins - shoppingAllowance(bot, coins)
     }
 
     /**
-     * Buys what a visit to the Barrows lacks: food for [food] from other players or else at a shop that is not too far
-     * off, [doses] of prayer potions as far as other players sell them, since no shop does, and a spade. What stays
-     * short is wanted from then on, so that the bot buys or makes it when it comes by.
+     * Buys what a visit to the Barrows lacks: food for [food] from other players, at a market or at a shop that is not
+     * too far off, [doses] of prayer potions as far as other players sell them, since no shop does, [runes] and a
+     * spade. Food, doses and the spade that stay short are wanted from then on, so that the bot buys or makes them when
+     * it comes by.
      *
-     * Buying from a player hands over to a trade, which pauses the script that shops. It calls this again on the same
-     * object when it goes on, until [allowed] still holds at the end.
+     * Buying from a player hands over to a trade, and a market to a script of its own, which pause the script that
+     * shops. It calls this again on the same object when it goes on, until [allowed] still holds at the end.
      *
+     * @param needed The hitpoints of food without which the visit does not set off.
+     * @param runes How many of each rune the bot has to own.
      * @param fed Whether the bot owns enough food, and needs none to be bought.
      */
-    suspend fun prepareBarrows(food: BankFood.Budget, doses: Int, fed: () -> Boolean, allowed: () -> Boolean) {
+    suspend fun prepareBarrows(food: BankFood.Budget, needed: Int, doses: Int, runes: Map<Int, Int>,
+                               fed: () -> Boolean, allowed: () -> Boolean) {
         if (deadline == 0L) {
             if (!mayStartBarrows(bot)) return
             open()
             bot.attributes()[barrowsRetryAt.attr] = System.currentTimeMillis() + RETRY.inWholeMilliseconds
         }
+        // The time at a market does not count against the time for shopping.
+        backFromMarket()
+        keepSupplies(food, doses, runes)
         bankNotes(notes(meals + prayerPotions.flatMap { it.ids } + BarrowsBotScript.SPADE))
         if (!allowed()) return
         fun shopping() = allowed() && purchase.safe() && System.currentTimeMillis() < deadline
         if (!fed()) buyFood(food, sellers = true, allowed = ::shopping)
+        buyPrayer(doses, ::shopping)
+        buyOne(listOf(BarrowsBotScript.SPADE), ::shopping)
+        buyRunes(runes, ::shopping)
+        keepSupplies(food, doses, runes)
+        val missing = needed - BankFood.availableHealing(BankFood.stock(bot.inventory, bot.bank), food)
+        if (!fed() && missing > 0 && shopping() && goToMarket(missing, food.minimumBiteHealing)) return
         for (bulk in listOf(false, true)) {
             if (!fed() && shopping()) {
                 BuyFoodNearbyScript.buy(bot, bot.actionHandler, BankFood.HEALING_SLOTS, ::shopping, bulk,
-                    BankFood.ids(food.minimumBiteHealing).filterTo(HashSet()) { BankFood.portion(it) != null })
+                    BankFood.ids(food.minimumBiteHealing).filterTo(HashSet()) { BankFood.portion(it) != null },
+                    allowance())
             }
         }
-        buyPrayer(doses, ::shopping)
-        buyOne(listOf(BarrowsBotScript.SPADE), ::shopping)
+        keepSupplies(food, doses, runes)
         if (!allowed()) return
         if (bot.totalItemAmount(BarrowsBotScript.SPADE) == 0) {
             BotTradeIntentions.recordStockTarget(bot, BarrowsBotScript.SPADE, 1)
         }
         if (prayerDoses() < doses) BotPotionDemand.request(bot, Potion.PRAYER_POTION)
+    }
+
+    /**
+     * Notes the supplies of the visit as stock that the bot needs, so that it doesn't sell them again before the run:
+     * [runes], and of what it owns the food for [food] and the bottles for [doses]. The notes run out on their own.
+     */
+    internal fun keepSupplies(food: BankFood.Budget, doses: Int, runes: Map<Int, Int>) {
+        for ((id, amount) in runes) BotTradeIntentions.recordStockTarget(bot, id, amount)
+        var healing = food.requiredHealing
+        for (id in meals) {
+            val portion = BankFood.portion(id)?.takeIf { it.biteHealing >= food.minimumBiteHealing } ?: continue
+            val pieces = minOf(bot.totalItemAmount(id), (healing + portion.healing - 1) / portion.healing)
+            if (pieces <= 0) continue
+            BotTradeIntentions.recordStockTarget(bot, id, pieces)
+            healing -= pieces * portion.healing
+        }
+        var wanted = doses
+        for (family in prayerPotions) for (id in family.ids) {
+            val each = family.doses(id)
+            val bottles = minOf(bot.totalItemAmount(id), (wanted + each - 1) / each)
+            if (bottles <= 0) continue
+            BotTradeIntentions.recordStockTarget(bot, id, bottles)
+            wanted -= bottles * each
+        }
+    }
+
+    /**
+     * @return The coins that the shopping may still spend.
+     */
+    private fun allowance(): Long = (purchase.coins() - purseFloor).coerceAtLeast(0L)
+
+    /**
+     * Sends the bot to buy food from the traders of a market for [missing] hitpoints, once in a shopping, within the
+     * coins that the shopping may still spend.
+     *
+     * @return Whether it set off, which pauses the script that shops.
+     */
+    internal fun goToMarket(missing: Int, least: Int, now: Long = System.currentTimeMillis(),
+                            sells: () -> Boolean = { BuyFoodAtMarketScript.mayTry(bot, false, least) }): Boolean {
+        if (visitedMarket || !sells()) return false
+        visitedMarket = true
+        marketSince = now
+        val bites = ((missing + MARKET_BITE - 1) / MARKET_BITE).coerceIn(1, BankFood.HEALING_SLOTS)
+        bot.scriptStack.pushHead(BuyFoodAtMarketScript(bot, bites, false, least, allowance()))
+        return true
+    }
+
+    /**
+     * Gives the shopping back the time that the bot spent at a market.
+     */
+    internal fun backFromMarket(now: Long = System.currentTimeMillis()) {
+        if (marketSince <= 0L) return
+        deadline += now - marketSince
+        marketSince = 0L
+    }
+
+    /**
+     * Buys the runes that the bot lacks from shops or other players, at no more than the exchange's highest price.
+     */
+    internal suspend fun buyRunes(runes: Map<Int, Int>, allowed: () -> Boolean,
+                                  offers: (Int, Int) -> List<BotSupplyPurchase.Quote> = { id, amount ->
+                                      largestQuotes(id, amount) },
+                                  pay: suspend (BotSupplyPurchase.Quote) -> Unit = { buy(it, allowed) }) {
+        for ((id, amount) in runes) {
+            val guide = bot.world.economy.getPrice(id)
+            if (guide < 1L) continue
+            for (attempt in 0 until 4) {
+                val owned = bot.totalItemAmount(id)
+                if (owned >= amount || !allowed()) break
+                val quote = offers(id, amount - owned)
+                    .filter { it.unitPrice <= BotExchangePricing.highest(guide) && it.coins <= allowance() }
+                    .minByOrNull { it.coins.toDouble() / it.item.amount } ?: break
+                pay(quote)
+            }
+        }
     }
 
     private fun prayerDoses(): Int = prayerPotions.sumOf { family ->
