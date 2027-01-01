@@ -115,7 +115,7 @@ While you work, run only the tests that cover what you changed, never the full s
 * `CommandEvent.getInputFrom(index)` throws when there are no arguments at or after `index`; check `args.size` first.
 * Only one server can run per checkout (`data/net/ip-address-migration.lock`). Use a second clone or Docker for a second world.
 * Build one worktree at a time. Kotlin compiles in a daemon that the builds of all worktrees can share (`gradle.properties`, up to 12 GB, about 7 GB after one full compile). Do not pass your own `kotlin.daemon.jvmargs`, which can start a second one.
-* Keep a compiled worktree and switch branches in it instead of making a new one, which has to compile everything first.
+* Take a free compiled worktree instead of making a new one, which has to compile everything first. See "Instructions" below.
 * Keep `kotlin.compiler.execution.strategy=in-process`, which upstream uses, out of `gradle.properties`. It compiles all of Kotlin again after every change.
 * On Windows, Ctrl+C on `./gradlew run` kills the server without the final save. Use `::shutdown` or `::saveall` first.
 
@@ -154,16 +154,28 @@ git -C C:/Users/cbart/IdeaProjects/rsps/luna pull --ff-only --autostash origin m
 * `--autostash` keeps local edits that are not committed. Check with `git status` afterwards that they are still there. If they conflict with the pull, git keeps them in `git stash`: do not drop that entry, and tell Christian.
 * If the checkout is not on `master` or has commits of its own, leave it alone and tell Christian. Never reset or clean it.
 
-Once the work is on `master` and the main checkout has it, remove the worktree yourself, without asking:
+Keep compiled worktrees for the next task, because the first compile in a new one takes about 9 minutes. A worktree that nobody uses is locked with the reason `free since <date>`. Before you make a new one, look for a free one and take it:
 
 ```bash
-git -C <worktree> status --short --ignored                              # only build output may be listed
-git -C <worktree> merge-base --is-ancestor HEAD origin/master && echo merged
-git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree remove <worktree>
+git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree list -v              # "locked: free since ..." may be taken
+git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree unlock <worktree>    # fails if another agent was faster: take another one
+git -C <worktree> fetch origin
+git -C <worktree> switch --detach origin/master
 ```
 
-* Remove only the worktree of your own task. The others in `git worktree list` belong to other agents, also when they look finished.
-* If something in it is not committed, or its last commit is not on `master`, keep it and tell Christian. Never use `--force`. Ignored files are deleted without a warning, so move out what is still needed first.
+Once the work is on `master` and the main checkout has it, free the worktree yourself, without asking, instead of removing it:
+
+```bash
+git -C <worktree> status --short                                           # nothing may be listed
+git -C <worktree> merge-base --is-ancestor HEAD origin/master && echo merged
+git -C <worktree> switch --detach origin/master
+git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree lock --reason "free since <date>" <worktree>
+```
+
+* Free only the worktree of your own task. One that is not locked as free belongs to another agent, also when it looks finished.
+* If something in it is not committed, or its last commit is not on `master`, do not free it and tell Christian.
+* Stop servers and clients that you started from it, and delete the players, bots and logs of your own tests under `data/`. Leave `build/`, `.gradle/` and `data/game/cache` as they are.
+* Remove a worktree only when Christian asks for it, and never with `--force`.
 
 ### Project board
 
