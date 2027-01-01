@@ -1,5 +1,6 @@
 package game.bot.scripts.trading
 
+import api.bot.action.BotShopClaims
 import api.bot.action.trading.BotArmourStock
 import api.bot.action.trading.BotExchangeSelling.Lot
 import api.bot.bank.BankFetch
@@ -28,6 +29,8 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
     override suspend fun run(): Boolean {
         val shop = pick.shop ?: return true
         var bought = 0
+        // Gear errands leave this piece to the merchant while it is on its way.
+        BotShopClaims.claim(bot, pick.itemId, 1)
         bot.log("Merchant stock: going to buy item ${pick.stockId} at ${shop.name} for about ${pick.cost} coins, " +
             "to ask ${pick.price}.")
         withTimeoutOrNull(8.minutes) {
@@ -68,6 +71,7 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
     override suspend fun finish() {
         // A piece that was bought counts with the merchant from then on.
         BotArmourStock.done(bot, pick.itemId)
+        BotShopClaims.release(bot, pick.itemId)
         if (opened != null && bot.overlays[ShopInterface::class] === opened) bot.overlays.closeWindows()
         opened = null
     }

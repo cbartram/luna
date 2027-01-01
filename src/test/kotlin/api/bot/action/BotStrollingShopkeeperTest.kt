@@ -18,6 +18,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.mockito.Answers.RETURNS_DEEP_STUBS
 import org.mockito.Mockito.anyCollection
@@ -35,16 +36,24 @@ import kotlin.time.Duration.Companion.seconds
  */
 internal class BotStrollingShopkeeperTest {
 
+    companion object {
+        @JvmStatic
+        @BeforeAll
+        fun bindings() {
+            PluginBootstrap::class.java.getDeclaredMethod("setBindings", LunaContext::class.java)
+                .apply { isAccessible = true }.invoke(null, mock(LunaContext::class.java, RETURNS_DEEP_STUBS))
+        }
+    }
+
     private val bot: Bot
     private val npc = mock(Npc::class.java)
     private val actions = mock(BotActionHandler::class.java)
     private var noRoute = 0
 
     init {
-        PluginBootstrap::class.java.getDeclaredMethod("setBindings", LunaContext::class.java)
-            .apply { isAccessible = true }.invoke(null, mock(LunaContext::class.java, RETURNS_DEEP_STUBS))
+        val shared = world
         bot = mock(Bot::class.java, RETURNS_DEEP_STUBS)
-        `when`(bot.world).thenReturn(world)
+        `when`(bot.world).thenReturn(shared)
         `when`(bot.state).thenReturn(EntityState.ACTIVE)
         `when`(bot.isAlive).thenReturn(true)
         `when`(bot.position).thenReturn(Position(3200, 3200))
@@ -71,7 +80,7 @@ internal class BotStrollingShopkeeperTest {
 
     @Test
     fun aShopkeeperWhoKeepsStrollingIsApproached() {
-        assertTrue(approach(WebWalkResult(true, null)))
+        assertTrue(approach(WebWalkResult(true, "walked")))
     }
 
     @Test
@@ -80,12 +89,18 @@ internal class BotStrollingShopkeeperTest {
         `when`(walls.get(org.mockito.Mockito.anyInt(), org.mockito.Mockito.anyInt(), org.mockito.Mockito.anyInt()))
             .thenReturn(CollisionFlag.LOC)
         `when`(world.collisionManager.view(true)).thenReturn(walls)
-        assertFalse(approach(WebWalkResult(true, null)))
+        try {
+            assertFalse(approach(WebWalkResult(true, "walked")))
+        } finally {
+            // The collision map is shared with the other tests.
+            `when`(walls.get(org.mockito.Mockito.anyInt(), org.mockito.Mockito.anyInt(), org.mockito.Mockito.anyInt()))
+                .thenReturn(0)
+        }
     }
 
     @Test
     fun aShopkeeperWithoutARouteIsNot() {
-        assertFalse(approach(WebWalkResult(false, WebWalkFailure.NO_ROUTE)))
+        assertFalse(approach(WebWalkResult(false, "no route", failure = WebWalkFailure.NO_ROUTE)))
         assertEquals(1, noRoute)
     }
 }

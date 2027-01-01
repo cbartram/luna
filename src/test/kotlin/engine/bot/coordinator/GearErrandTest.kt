@@ -27,6 +27,8 @@ import io.luna.game.model.item.shop.RestockPolicy
 import io.luna.game.model.item.shop.Shop
 import io.luna.game.model.item.shop.ShopManager
 import io.luna.game.model.mob.bot.Bot
+import api.bot.action.BotShopClaims
+import api.bot.action.BotSupplySources
 import io.luna.game.model.mob.bot.brain.BotActivity
 import io.luna.game.model.mob.bot.brain.BotPkPreference
 import io.luna.game.model.mob.bot.script.BotScriptManager
@@ -44,6 +46,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.mockingDetails
 import org.mockito.Mockito.RETURNS_DEEP_STUBS
 import org.mockito.Mockito.`when`
 
@@ -171,6 +174,38 @@ internal class GearErrandTest {
         shops.register(shop)
         `when`(bot.actionHandler.shop.shopDistance(shop)).thenReturn(1L)
         `when`(bot.actionHandler.shop.routed(shop)).thenReturn(true)
+    }
+
+    @Test
+    fun theStockThatOthersAreOnTheirWayForIsNotSoldTwice() {
+        val first = bot(coins = 100_000)
+        sells(first, IRON_SCIMITAR)
+        val second = bot(coins = 100_000)
+        val sellers = first.world
+        `when`(second.world).thenReturn(sellers)
+        `when`(second.actionHandler.shop.routed(sellers.shops.values().single())).thenReturn(true)
+
+        assertEquals(10, BotShopClaims.quote(second, IRON_SCIMITAR, 10)?.quantity)
+        BotShopClaims.claim(first, IRON_SCIMITAR, 9)
+        assertEquals(1, BotShopClaims.quote(second, IRON_SCIMITAR, 10)?.quantity)
+        BotShopClaims.claim(first, IRON_SCIMITAR, 10)
+        assertNull(BotShopClaims.quote(second, IRON_SCIMITAR, 1))
+        BotShopClaims.release(first, IRON_SCIMITAR)
+        assertEquals(1, BotShopClaims.quote(second, IRON_SCIMITAR, 1)?.quantity)
+    }
+
+    @Test
+    fun anErrandForUpgradesPaysATenthOverTheQuoteAsOthersBuyFromTheSameStock(): Unit = runBlocking {
+        val bot = bot(coins = 100_000)
+        sells(bot, IRON_SCIMITAR)
+        wantsWeapon(bot, 100)
+        val quoted = BotSupplySources.reachableQuote(bot, IRON_SCIMITAR, 1)!!.totalCoins
+
+        ObtainGearBotScript(bot, listOf(IRON_SCIMITAR)).run()
+
+        val purchase = mockingDetails(bot.actionHandler.shop).invocations
+            .single { it.method.name.startsWith("obtainWantedItems") }
+        assertEquals(mapOf(IRON_SCIMITAR to quoted + quoted / 10), purchase.arguments[2])
     }
 
     @Test
