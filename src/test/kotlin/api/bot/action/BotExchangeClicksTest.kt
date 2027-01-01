@@ -168,6 +168,7 @@ internal class BotExchangeClicksTest {
         const val SHAFT = 52
         const val SWORDFISH = 371
         const val TUNA = 359
+        const val VIAL = 229
         const val LOBSTER = 379
         const val KNIFE = 946
         const val BRONZE_AXE = 1351
@@ -1683,8 +1684,8 @@ internal class BotExchangeClicksTest {
         sellAndCheck(LOGS, 5, 30)
     }
 
-    /** A shop that sells logs at 20, and a bot that is at it. */
-    private fun shopping(): Shop {
+    /** A shop that sells an item, and a bot that is at it. */
+    private fun shopping(item: Int = LOGS): Shop {
         worker(Item(COINS, 100_000))
         val price = ItemPriceData(LOGS, 25.0, 25.0, 1L, 1L)
         val prices = mock(Map::class.java) as Map<Int, ItemPriceData>
@@ -1694,12 +1695,12 @@ internal class BotExchangeClicksTest {
         val shop = mock(Shop::class.java, RETURNS_DEEP_STUBS)
         `when`(shop.name).thenReturn("Logs")
         `when`(shop.computeBuyValue(anyInt(), anyInt())).thenAnswer { OptionalInt.of(10 * it.getArgument<Int>(1)) }
-        `when`(shop.items.computeIndexForId(LOGS)).thenReturn(0)
+        `when`(shop.items.computeIndexForId(item)).thenReturn(0)
         `when`(shop.items[0]!!.isDynamic).thenReturn(false)
         `when`(shop.originalStock(0)).thenReturn(10)
         `when`(shop.items.computeAmountForIndex(0)).thenReturn(10)
         val shops = mock(ShopManager::class.java)
-        `when`(shops.catalogueSources(LOGS)).thenAnswer { setOf(shop) }
+        `when`(shops.catalogueSources(item)).thenAnswer { setOf(shop) }
         `when`(shops.lookup("Logs")).thenReturn(Optional.of(shop))
         `when`(server.world.shops).thenReturn(shops)
         val visits = mock(BotShopActionHandler::class.java) { call ->
@@ -1709,8 +1710,8 @@ internal class BotExchangeClicksTest {
                 "buyQuoted" -> {
                     val quantity = call.getArgument<Int>(2)
                     check(alice.inventory.remove(Item(COINS, call.getArgument<Int>(3))))
-                    check(alice.inventory.add(Item(LOGS, quantity)))
-                    BotExchangeKeep.bought(alice, LOGS)
+                    check(alice.inventory.add(Item(item, quantity)))
+                    BotExchangeKeep.bought(alice, item)
                     true
                 }
 
@@ -1761,6 +1762,94 @@ internal class BotExchangeClicksTest {
         drain()
 
         sellAndCheck(LOGS, checkNotNull(queuedSale()).snapshot().remaining, 30)
+    }
+
+    /** A general store script of a bot that looks for stock of [item], of which five are wanted. */
+    private fun storeVisit(item: Int, merchant: Boolean): GeneralStoreShoppingScript {
+        val shop = shopping(item)
+        check(alice.inventory.add(Item(COINS, 99_000)))
+        `when`(alice.preferences.isMerchant).thenReturn(merchant)
+        `when`(alice.preferences.likesActivity(BotActivity.MERCHANTING)).thenReturn(true)
+        val stock = Item(item, 10)
+        `when`(shop.items.iterator()).thenAnswer { mutableListOf(stock).iterator() }
+        wants(item, 5, 30)
+        val constructor = GeneralStoreShoppingScript::class.java.declaredConstructors
+            .single { it.parameterCount == 3 }.apply { isAccessible = true }
+        return constructor.newInstance(alice, shop, 2) as GeneralStoreShoppingScript
+    }
+
+    private fun visitStore(script: GeneralStoreShoppingScript) {
+        `when`(alice.scriptStack.current()).thenReturn(script)
+        clearInvocations(alice.scriptStack)
+        assertTrue(script.start())
+        drain()
+    }
+
+    private suspend fun storeGoodsAreSold(item: Int, merchant: Boolean) {
+        visitStore(storeVisit(item, merchant))
+
+        sellAndCheck(item, checkNotNull(queuedSale()) { lines("") }.snapshot().remaining, 30)
+    }
+
+    @Test
+    fun vialsOfAGeneralStoreAreSoldByABotThatKeepsVials() = live { storeGoodsAreSold(VIAL, merchant = false) }
+
+    @Test
+    fun vialsOfAGeneralStoreAreSoldByAMerchant() = live { storeGoodsAreSold(VIAL, merchant = true) }
+
+    @Test
+    fun vialsOfAShopAreSoldAndThoseOwnedBeforeStay() = live {
+        shopping(VIAL)
+        check(alice.bank.add(Item(VIAL, 3)))
+        wants(VIAL, 5, 30)
+        val deal = checkNotNull(NativeShopOpportunities.preview(alice, listOf(VIAL), System.currentTimeMillis(),
+            catalogue = false))
+        val script = NativeShopProfitScript(alice, checkNotNull(NativeShopOpportunities.admit(alice, deal)))
+
+        `when`(alice.scriptStack.current()).thenReturn(script)
+        clearInvocations(alice.scriptStack)
+        assertTrue(script.start())
+        drain()
+        sellAndCheck(VIAL, deal.quantity, 30)
+
+        assertEquals(3, inBank(VIAL))
+    }
+
+    @Test
+    fun aStoreSellsNothingToABotThatCouldNotSellIt() = live {
+        val script = storeVisit(VIAL, merchant = false)
+        // A bot with an offer of its own to buy vials offers none to others.
+        val session = server.service.open(alice)
+        session.setUp(OfferType.BUY)
+        session.itemId = VIAL
+        session.quantity = 10
+        session.price = 10
+        assertTrue(session.confirm() is ExchangeResult.Placed)
+        session.close()
+        server.settle()
+        val before = coins()
+
+        visitStore(script)
+
+        assertNull(queuedSale())
+        assertEquals(before, coins(), lines("").toString())
+    }
+
+    @Test
+    fun goodsThatDidNotGetToTheirOfferAreNotBoughtAgain() = live {
+        visitStore(storeVisit(VIAL, merchant = false))
+        val sale = checkNotNull(queuedSale())
+        // The desks are not reached in time.
+        sale.finish()
+        assertEquals(1, lines("Exchange order: gave up").size)
+        alice.inventory.filterNotNull().filter { it.id == VIAL }.forEach { check(alice.inventory.remove(it)) }
+        val before = coins()
+
+        visitStore(GeneralStoreShoppingScript::class.java.declaredConstructors
+            .single { it.parameterCount == 3 }.apply { isAccessible = true }
+            .newInstance(alice, server.world.shops.lookup("Logs").get(), 2) as GeneralStoreShoppingScript)
+
+        assertEquals(before, coins(), lines("").toString())
     }
 
     /** A made up source is not found by its key, so a hunt of an earlier test would keep its camp. */

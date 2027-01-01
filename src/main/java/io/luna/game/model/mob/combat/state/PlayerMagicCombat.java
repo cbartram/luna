@@ -6,6 +6,7 @@ import game.content.duelArena.DuelController;
 import game.content.duelArena.DuelRules;
 import game.skill.magic.Magic;
 import game.skill.magic.Staff;
+import game.combat.npcHooks.KrakenWeapons;
 import io.luna.game.model.def.CombatSpellDefinition;
 import io.luna.game.model.item.Item;
 import io.luna.game.model.item.Equipment;
@@ -251,11 +252,12 @@ public class PlayerMagicCombat {
     /**
      * Checks whether the equipped staff supports autocasting on the current spellbook.
      *
-     * @return Whether a staff is equipped and, for Ancient Magicks, belongs to the supported staff set.
+     * @return Whether a staff is equipped that has no spell of its own and, for Ancient Magicks, belongs to the supported staff set.
      */
     public boolean canUseAutocastStaff() {
         int weaponId = player.getEquipment().computeIdForIndex(Equipment.WEAPON);
-        return weaponId >= 0 && player.getCombat().getWeapon().getType() == Weapon.STAFF &&
+        return weaponId >= 0 && weaponId != KrakenWeapons.TRIDENT &&
+                player.getCombat().getWeapon().getType() == Weapon.STAFF &&
                 (player.getSpellbook() != Spellbook.ANCIENT ||
                         Staff.Companion.getAUTOCAST_ANCIENTS().contains(weaponId));
     }

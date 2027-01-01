@@ -846,5 +846,15 @@
         "next_id": 4207 // Crystal seed
       }
     ]
+  },
+  {
+    "type": "ABYSSAL_TENTACLE",
+    "items": [
+      {
+        "prev_id": -1,
+        "id": 8133, // Abyssal tentacle
+        "next_id": 8131 // Kraken tentacle
+      }
+    ]
   }
 ]

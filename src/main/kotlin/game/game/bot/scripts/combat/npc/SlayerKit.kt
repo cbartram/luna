@@ -80,6 +80,16 @@ internal object SlayerKit {
         SlayerTaskType.CAVE_HORROR)
 
     /**
+     * Tasks whose monsters no blade reaches and arrows barely hurt.
+     */
+    private val MAGIC_ONLY = setOf(SlayerTaskType.CAVE_KRAKEN)
+
+    /**
+     * Tasks whose monsters arrows and spells do little to.
+     */
+    private val MELEE_ONLY = setOf(SlayerTaskType.WATERFIEND)
+
+    /**
      * Tasks in the Fremennik Slayer Dungeon, whose loadout must hold a weapon that the bot owns and can use.
      */
     private val FREMENNIK = setOf(SlayerTaskType.CAVE_CRAWLER, SlayerTaskType.ROCKSLUG,
@@ -180,6 +190,8 @@ internal object SlayerKit {
      */
     fun accepts(bot: Bot, purpose: BotGearPurpose, task: SlayerTaskType?,
                 loadout: CombatLoadout, nativeRules: Boolean = false): Boolean {
+        if (task in MAGIC_ONLY && purpose != BotGearPurpose.MAGIC) return false
+        if (task in MELEE_ONLY && purpose != BotGearPurpose.MELEE) return false
         if (task == SlayerTaskType.ZYGOMITE && !ownsFungicide(bot)) return false
         if (gear(task, nativeRules).any { (slot, id) -> loadout.gear[slot] != id ||
                 !bot.itemTracker.contains(id) || !equipDef(id).meetsAllRequirements(bot) }) return false

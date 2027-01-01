@@ -159,6 +159,11 @@ object DwarfMulticannon {
     private val FREMENNIK_SLAYER_DUNGEON = Zone(2685, 9949, 2815, 10047)
 
     /**
+     * The Slayer Tower on all of its floors, without the basement.
+     */
+    private val SLAYER_TOWER = Zone(3405, 3535, 3452, 3580, 0..2)
+
+    /**
      * The tiles, relative to the player, that the player may step to before setting up.
      */
     private val SETUP_STEPS = listOf(
@@ -183,8 +188,8 @@ object DwarfMulticannon {
                 "The air is too dank for you to set up a cannon here."
             // The Ancient Cavern.
             pos.x in 1728..1791 && pos.y in 5248..5375 -> "It's far too damp for you to set up a cannon here."
-            // The basement of the Slayer Tower, on floor 3 of square 53,155.
-            pos.z == 3 && pos.x shr 6 == 53 && pos.y shr 6 == 155 ->
+            // The Slayer Tower, and its basement on floor 3 of square 53,155.
+            SLAYER_TOWER.contains(pos) || pos.z == 3 && pos.x shr 6 == 53 && pos.y shr 6 == 155 ->
                 "A strange magical force won't let you set up a cannon here."
             isOccupied(pos.translate(-1, -1)) -> "There isn't enough space to set up here."
             !hasSpace(pos) -> "There isn't enough space to set up here."

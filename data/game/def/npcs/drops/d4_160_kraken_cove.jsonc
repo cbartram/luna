@@ -1,7 +1,7 @@
 /*
   The drops of the cave krakens of the Kraken Cove (#160), from the Old School RuneScape wiki (Cave kraken). The herbs
-  and seeds have the shares of the herb and rare seed tables. Left out, because Luna lacks them: the uncharged trident,
-  the kraken tentacle, the elite clue scroll and the brimstone key. The waterfiends have their drops in drops.jsonc.
+  and seeds have the shares of the herb and rare seed tables. Left out, because Luna lacks them: the elite clue
+  scroll and the brimstone key. The waterfiends have their drops in drops.jsonc.
  */
 [
   {
@@ -9,6 +9,8 @@
     "name": "Cave kraken",
     "gem_chance": 0.03,
     "drops": [
+      {"id": 8128, "quantity": "1", "noted": false, "rarity": 0.005, "table": 1}, // Uncharged trident
+      {"id": 8131, "quantity": "1", "noted": false, "rarity": 0.000833, "table": 1}, // Kraken tentacle
       {"id": 1383, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Staff of water
       {"id": 1147, "quantity": "1", "noted": false, "rarity": 0.0325, "table": 1}, // Rune med helm
       {"id": 1245, "quantity": "1", "noted": false, "rarity": 0.02, "table": 1}, // Adamant spear

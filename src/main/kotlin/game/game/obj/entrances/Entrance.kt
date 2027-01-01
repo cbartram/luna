@@ -9,6 +9,7 @@ import game.obj.entrances.EntranceLanding.Companion.shift
 import game.obj.entrances.EntranceLanding.Companion.tile
 import io.luna.game.model.Direction
 import io.luna.game.model.Position
+import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * Cave and dungeon entrances and exits that take the player somewhere when clicked. Entrances that need an item, a
@@ -651,7 +652,8 @@ enum class Entrance(val id: Int,
     // The Ancient Cavern: the whirlpool in the Baxtorian Falls, the logs out by the river and the steps to the forge. Old
     // School asks for barbarian training, which Luna lacks.
     ANCIENT_CAVERN_WHIRLPOOL(id = ImportedObjects.number(25274), landing = tile(1768, 5366, 1),
-                             message = "You dive into the swirling whirlpool...", delay = 2),
+                             message = "You dive into the swirling whirlpool...", delay = 6,
+                             animation = ImportedNpcs.animation(6723)),
     ANCIENT_CAVERN_LOG(id = ImportedObjects.number(25216), landing = tile(2531, 3446),
                        message = "You ride the log down the underground river...", delay = 2),
     ANCIENT_CAVERN_STEPS_UP(id = ImportedObjects.number(32212), landing = tile(1744, 5321, 1)),
