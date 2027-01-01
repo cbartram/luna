@@ -1,5 +1,7 @@
 package game.bot.scripts.skills
 
+import api.bot.action.trading.BotExchangeBasket
+import api.bot.script.BotAim
 import api.bot.Suspendable.waitFor
 import api.bot.bank.plus
 import api.bot.bank.Supplies
@@ -22,6 +24,7 @@ import engine.controllers.Controllers.inWilderness
 import game.skill.thieving.pickpocketNpc.PickpocketAction
 import game.skill.thieving.pickpocketNpc.PickpocketAction.Companion.lastPickpocketTick
 import game.skill.thieving.pickpocketNpc.ThievingNpcType
+import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Npc
 import kotlin.time.Duration
@@ -86,17 +89,20 @@ class PickpocketBotScript(
              * Whether a completed profit outing should offer its surplus for sale.
              */
             var sellOnCompletion = false
+            var basket: JsonObject? = null
 
             override fun load(data: JsonObject) {
                 super.load(data)
                 npcs = loadEnumSet("npcs", data) { ThievingNpcType.valueOf(it) }
                 sellOnCompletion = data.get("sell_on_completion")?.asBoolean ?: false
+                basket = data.getAsJsonObject("order_basket")
             }
 
             override fun save(data: JsonObject) {
                 super.save(data)
                 saveEnumSet("npcs", data, npcs)
                 data.addProperty("sell_on_completion", sellOnCompletion)
+                basket?.let { data.add("order_basket", it) }
             }
         }
     }
@@ -108,9 +114,18 @@ class PickpocketBotScript(
      * @param data The saved pickpocket script settings.
      */
     constructor(bot: Bot, data: PickpocketData) : this(bot, data.npcs, data.duration, data.zones,
-        data.sellOnCompletion)
+        data.sellOnCompletion) {
+        basket = data.basket?.let(BotExchangeBasket::load)
+    }
+
+    /** The seeds that the session is for, when it is for open buy offers. */
+    internal var basket: BotExchangeBasket? = null
 
     override suspend fun onExecuteSkilling(searching: Boolean) {
+        if (basket?.let { it.over() || it.reached(bot) } == true) {
+            stop()
+            return
+        }
         if (!waitFor(10.seconds) { !bot.status.isStunned() }) return
         if (bot.emotions.isNervousAboutHp && !handler.inventory.eatAnyFood()) {
             bot.log("No food in inventory, banking for more.")
@@ -171,6 +186,11 @@ class PickpocketBotScript(
             super.travelToWorkZone(zone, bank)
 
     override suspend fun beforeZoneWork(): Boolean {
+        if (basket?.over() == true) {
+            stop()
+            return true
+        }
+        basket?.keep(bot)
         if (ThievingNpcType.ROGUE in npcs && bot.inWilderness() && !handler.combat.pkRiskBudget().withinBudget) {
             handler.combat.fleeWilderness()
             stop()
@@ -179,7 +199,13 @@ class PickpocketBotScript(
         return false
     }
 
+    override fun abandoned() {
+        basket?.sell(bot, bot.state == EntityState.ACTIVE && !bot.client.isPendingLogout && !BotAim.isLeaving(bot))
+        super.abandoned()
+    }
+
     override suspend fun completed() {
+        basket?.sell(bot)
         if (sellOnCompletion) {
             MerchantingCoordinator.getSellingScript(bot)?.let { bot.scriptStack.softPushHead(it) }
         }
@@ -189,6 +215,7 @@ class PickpocketBotScript(
         val data = PickpocketData()
         data.npcs = npcs
         data.sellOnCompletion = sellOnCompletion
+        data.basket = basket?.save()
         data.duration = duration
         data.zones = originalZones.toMutableList()
         return data
