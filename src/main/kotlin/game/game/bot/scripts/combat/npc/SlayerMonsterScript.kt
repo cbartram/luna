@@ -34,6 +34,7 @@ internal class SlayerMonsterScript(bot: Bot, val hunt: Hunt, private val duratio
         val loadout = SlayerKit.ownedLoadout(bot, hunt.purpose, hunt.monster, nativeRules = true) ?: return true
         val names = HashMultimap.create<SubZone, String>()
         names.putAll(hunt.zone, hunt.names)
+        bot.log("Hunting ${hunt.monster} at ${hunt.zone} without a task.")
         bot.scriptStack.softPushHead(NpcCombatScript(bot, duration, mutableListOf(hunt.zone), names, hunt.purpose,
             loadout.spell?.spell, monsterRequirement = hunt.monster).also { if (training) it.trainingGoal = -1 })
         return true

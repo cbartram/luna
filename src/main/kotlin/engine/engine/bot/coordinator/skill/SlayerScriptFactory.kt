@@ -110,6 +110,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      * names so the same target remains eligible through its native transformation.
      * Fremennik assignments share the supplied dungeon footprint and keep their individual readiness thresholds.
      * The shared combat preparation policy requires owned protection, finishing supplies and specialist weapons.
+     * The monsters that pay behind a Slayer level are open from readiness 80 to 85: few bots are stronger, and a bot
+     * is not sent where it would likely die ([SlayerValue]).
      */
     private val assignmentCamps: List<Camp> by lazy { listOf(
         Camp(SubZone.SLAYER_TOWER_GROUND, 15, setOf("Crawling Hand")),
@@ -117,9 +119,9 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         Camp(SubZone.SLAYER_TOWER_FIRST_FLOOR, 75, setOf("Infernal Mage")),
         Camp(SubZone.SLAYER_TOWER_FIRST_FLOOR, 80, setOf("Bloodveld")),
         Camp(SubZone.SLAYER_TOWER_FIRST_FLOOR, 90, setOf("Aberrant specter")),
-        Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 100, setOf("Gargoyle")),
-        Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 110, setOf("Nechryael")),
-        Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 110, setOf("Abyssal demon")),
+        Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 80, setOf("Gargoyle")),
+        Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 85, setOf("Nechryael")),
+        Camp(SubZone.SLAYER_TOWER_SECOND_FLOOR, 85, setOf("Abyssal demon")),
         taskCamp(SubZone.CANIFIS_MAIN, 80, SlayerTaskType.WEREWOLF),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 40, setOf("Cave crawler")),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 45, setOf("Rockslug")),
@@ -128,7 +130,7 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 70, setOf("Basilisk")),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 80, setOf("Jelly")),
         Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 90, setOf("Turoth")),
-        Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 100, setOf("Kurask")),
+        Camp(SubZone.FREMENNIK_SLAYER_DUNGEON, 80, setOf("Kurask")),
         Camp(SubZone.LEGENDS_GUILD_MINE, 25, setOf("Bear")),
         Camp(SubZone.YANILLE_DUNGEON_CHAOS_DRUIDS, 30, setOf("Giant bat")),
         Camp(SubZone.CHAOS_DRUID_TOWER_DUNGEON, 55, setOf("Giant bat")),
@@ -171,7 +173,7 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         taskCamp(SubZone.MORTTON_SURFACE, 30, SlayerTaskType.SHADE),
         taskCamp(SubZone.KILLERWATT_REALM, 85, SlayerTaskType.KILLERWATT),
         taskCamp(SubZone.BRAINDEATH_FEVER, 80, SlayerTaskType.FEVER_SPIDER),
-        taskCamp(SubZone.SMOKE_DUNGEON, 100, SlayerTaskType.DUST_DEVIL),
+        taskCamp(SubZone.SMOKE_DUNGEON, 80, SlayerTaskType.DUST_DEVIL),
         taskCamp(SubZone.ASGARNIAN_WYVERNS, 115, SlayerTaskType.SKELETAL_WYVERN),
         taskCamp(SubZone.DARK_BEAST_CAVE, 120, SlayerTaskType.DARK_BEAST),
         taskCamp(SubZone.DARK_BEAST_CAVE_EAST, 120, SlayerTaskType.DARK_BEAST),
@@ -198,6 +200,12 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
 
     private fun namesOf(npcs: Collection<Int>): Set<String> =
         npcs.mapNotNull { NpcDefinition.ALL.get(it).orElse(null)?.name }.toSet()
+
+    /**
+     * @return The readiness from which bots go to the Slayer camp of [zone].
+     */
+    internal fun campMinimum(zone: SubZone, name: String? = null): Int? =
+        assignmentCamps.filter { it.zone == zone && (name == null || name in it.names) }.minOfOrNull { it.minimum }
 
     /**
      * Applies every native master's combat and Slayer thresholds before considering travel or dialogue.

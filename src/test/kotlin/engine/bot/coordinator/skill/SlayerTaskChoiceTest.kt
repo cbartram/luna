@@ -169,6 +169,15 @@ internal class SlayerTaskChoiceTest {
     }
 
     @Test
+    fun theMonstersThatPayAreOpenToTheStrongBotsThereAre() {
+        for (name in listOf("Kurask", "Gargoyle", "Nechryael", "Abyssal demon")) {
+            val zone = if (name == "Kurask") SubZone.FREMENNIK_SLAYER_DUNGEON else SubZone.SLAYER_TOWER_SECOND_FLOOR
+            assertTrue(SlayerScriptFactory.campMinimum(zone, name)!! <= 85, name)
+        }
+        assertTrue(SlayerScriptFactory.campMinimum(SubZone.SMOKE_DUNGEON)!! <= 80)
+    }
+
+    @Test
     fun aTasksPlacesAreThoseTheBotIsStrongEnoughFor() {
         fun zones(combat: Int) = SlayerScriptFactory.valueCamps(bot(combat), SlayerTaskType.SCORPION,
             BotGearPurpose.MELEE, hasDragonShield = false, wilderness = false).map { it.first }
