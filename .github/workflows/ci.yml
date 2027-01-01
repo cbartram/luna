@@ -84,7 +84,10 @@ jobs:
 
     # Without Gradle's own build cache, which would bring back the classes that a clean run is meant to replace.
     - name: Compile
-      run: ./gradlew installDist testClasses --no-build-cache
+      run: |
+        ./gradlew installDist testClasses --no-build-cache
+        # The tests need the memory that the idle Kotlin daemon keeps.
+        pkill -f KotlinCompileDaemon || true
 
     - name: Save this build for the next run
       if: github.ref == 'refs/heads/master'
