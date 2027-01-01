@@ -163,6 +163,13 @@ object BotExchangeSelling {
         return visit
     }
 
+    /**
+     * If a bot can set off for the desks now on a trip that [errand] does not choose: it has no PIN, does not log out
+     * soon, and no other bot has just set off. Whoever sets off then calls [claimStart].
+     */
+    internal fun mayStart(bot: Bot, now: Long = System.currentTimeMillis()): Boolean =
+        bot.bankPin.isEmpty() && !leavingSoon(bot, now) && now >= startAfter(bot) && mayChoose(bot)
+
     /** If another visit of the world of this bot can be worked out in this tick. */
     private fun mayChoose(bot: Bot): Boolean {
         val tick = bot.world.currentTick

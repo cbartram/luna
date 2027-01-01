@@ -223,7 +223,10 @@ object BotExchangeMerchant {
      */
     fun unitCost(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()): Long {
         val holding = holding(bot, itemId) ?: return 0
-        return if (stopped(bot, itemId, now)) 0 else (holding.cost + holding.pieces - 1) / holding.pieces
+        if (stopped(bot, itemId, now)) return 0
+        val cost = (holding.cost + holding.pieces - 1) / holding.pieces
+        // Armour stock is offered below what the shop asked for it, see [BotArmourStock].
+        return if (itemId in BotArmourStock.kept(bot)) cost * (100 - BotArmourStock.LOSS) / 100 else cost
     }
 
     fun stopped(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()): Boolean =
@@ -259,10 +262,15 @@ object BotExchangeMerchant {
         else sold(bot, offer.itemId, count, coins, "on the exchange", now)
     }
 
-    private fun bought(bot: Bot, itemId: Int, quantity: Int, coins: Long, now: Long) {
+    /** Notes pieces that a merchant bought in a shop to offer on the exchange. */
+    fun stocked(bot: Bot, itemId: Int, quantity: Int, coins: Long, now: Long = System.currentTimeMillis()) {
+        if (quantity > 0) bought(bot, itemId, quantity, coins, now, "in a shop")
+    }
+
+    private fun bought(bot: Bot, itemId: Int, quantity: Int, coins: Long, now: Long, where: String = "on the exchange") {
         val old = holding(bot, itemId) ?: Holding(itemId, 0, 0, now)
         val holding = old.copy(pieces = old.pieces + quantity, cost = old.cost + coins)
-        bot.log("Merchant stock: bought $quantity x ${name(itemId)} for $coins coins on the exchange, and has " +
+        bot.log("Merchant stock: bought $quantity x ${name(itemId)} for $coins coins $where, and has " +
             "${holding.pieces} to sell that cost ${holding.cost}.")
         keep(bot, holding)
     }
@@ -307,6 +315,7 @@ object BotExchangeMerchant {
             return
         }
         save(bot, holdings(bot).filter { it.itemId != holding.itemId })
+        BotArmourStock.closed(bot, holding.itemId)
         bot.log("Merchant stock: closed ${name(holding.itemId)}, having sold ${holding.sold} for " +
             "${holding.brought} coins which cost ${holding.spent}, with ${holding.gone} gone.")
         if (holding.sold < 1 || holding.brought >= holding.spent) return
@@ -324,6 +333,13 @@ object BotExchangeMerchant {
     }
 
     fun holding(bot: Bot, itemId: Int): Holding? = holdings(bot).find { it.itemId == itemId }
+
+    /** Ends a holding without a sale or a loss, since the merchant keeps the piece for itself. */
+    fun keptForSelf(bot: Bot, itemId: Int) {
+        save(bot, holdings(bot).filter { it.itemId != itemId })
+        BotArmourStock.closed(bot, itemId)
+        bot.log("Merchant stock: keeps ${name(itemId)} for itself.")
+    }
 
     /** What a merchant has bought and not sold. An entry that can not be read, or with no pieces, is left out. */
     fun holdings(bot: Bot): List<Holding> = entries(bot, holdings).mapNotNull {
