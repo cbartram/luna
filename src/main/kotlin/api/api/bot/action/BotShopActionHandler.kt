@@ -796,7 +796,8 @@ class BotShopActionHandler(private val bot: Bot, private val handler: BotActionH
                     production?.maximumCoins ?: Long.MAX_VALUE,
                     if (foodIdentity == null) Long.MAX_VALUE else BotFoodDemand.allowance(bot).toLong()).toInt()
                 if (maximum < 1) {
-                    gaveUp(shop, "it sold out while the bot was on its way")
+                    if (shop.items.computeAmountForId(stockId) < 1)
+                        gaveUp(shop, "it sold out while the bot was on its way")
                     break
                 }
                 var quantity = maximum

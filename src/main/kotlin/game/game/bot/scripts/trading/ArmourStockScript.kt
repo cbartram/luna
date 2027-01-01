@@ -29,6 +29,9 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
     override suspend fun run(): Boolean {
         val shop = pick.shop ?: return true
         var bought = 0
+        // A bot that wants to wear the piece goes first, and the merchant never takes the last one.
+        val claimed = BotShopClaims.claimed(bot, pick.itemId)
+        if (claimed > 0 && shop.items.computeAmountForId(pick.stockId) - claimed <= 1) return true
         // Gear errands leave this piece to the merchant while it is on its way.
         BotShopClaims.claim(bot, pick.itemId, 1)
         bot.log("Merchant stock: going to buy item ${pick.stockId} at ${shop.name} for about ${pick.cost} coins, " +

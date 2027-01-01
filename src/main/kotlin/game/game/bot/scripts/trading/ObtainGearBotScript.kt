@@ -32,6 +32,11 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
         wanted.addAll(ids)
     }
 
+    /** An errand that ends without a purchase no longer keeps stock from others. */
+    override suspend fun finish() {
+        wanted.forEach { BotShopClaims.release(bot, it) }
+    }
+
     override suspend fun run(): Boolean {
         if (bot.inWilderness()) return true
         val attempt = wanted.toSet()
@@ -74,10 +79,12 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
             val selected = (targets + missing.filter { BotTradeIntentions.hasLiteralSupplyDemand(bot, it) })
                 .filter { BotExchangeStock.lower(bot, it, 1) > 0 }.toSet()
             val coins = BotGearDemand.equipmentAllowance(bot)
-            val ceilings = selected.filter { BotShopClaims.claimed(bot, it) == 0 ||
-                BotShopClaims.quote(bot, it, 1) != null }.mapNotNull { id ->
+            val ceilings = selected.mapNotNull { id ->
                 val ceiling = minOf(coins.toLong(), BotGearDemand.priceCeiling(bot, id)).toInt()
-                BotGearDemand.sourcePrice(bot, id, ceiling)?.let { id to unitCeiling(it, ceiling.toLong()) }
+                // Stock that others are on their way for is gone, so the price is the one of what they leave.
+                val price = if (BotShopClaims.claimed(bot, id) == 0) BotGearDemand.sourcePrice(bot, id, ceiling)
+                    else BotShopClaims.quote(bot, id, 1)?.maximumUnitPrice?.takeIf { it <= ceiling }
+                price?.let { id to unitCeiling(it, ceiling.toLong()) }
             }.toMap()
             if (ceilings.isNotEmpty()) {
                 val owned = ceilings.keys.associateWith { bot.totalItemAmount(it) }

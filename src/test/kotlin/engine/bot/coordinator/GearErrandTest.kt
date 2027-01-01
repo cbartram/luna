@@ -209,6 +209,19 @@ internal class GearErrandTest {
     }
 
     @Test
+    fun anErrandThatEndsWithoutAPurchaseKeepsNoStockFromOthers(): Unit = runBlocking {
+        val bot = bot(coins = 0)
+        val other = bot(coins = 0)
+        val sellers = bot.world
+        `when`(other.world).thenReturn(sellers)
+        BotShopClaims.claim(bot, IRON_SCIMITAR, 1)
+
+        ObtainGearBotScript(bot, listOf(IRON_SCIMITAR), 1).finish()
+
+        assertEquals(0, BotShopClaims.claimed(other, IRON_SCIMITAR))
+    }
+
+    @Test
     fun aCombatSessionKeepsTheFightBehindItsGearErrand() {
         val bot = bot(coins = 100_000)
         wantsWeapon(bot, 100L)

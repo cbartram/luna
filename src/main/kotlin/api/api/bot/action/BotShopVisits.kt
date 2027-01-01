@@ -184,7 +184,7 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
             timedOut = false
             null
         }
-        if (timedOut && canTravel()) failed("the time ran out")
+        if (timedOut && canTravel()) failed("the time ran out or the bot was interrupted")
         return window
     }
 
