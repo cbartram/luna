@@ -8,11 +8,17 @@ import api.bot.action.BotPotionSupport
 import api.bot.action.PkPotionUse
 import api.bot.action.eating.CarriedFood
 import api.bot.action.eating.ComboEating
+import api.bot.action.eating.PkEating
 import api.bot.action.PkCombatSwitcher
+import api.bot.action.PkFightRecord
+import api.bot.action.PkFightSkill
+import api.bot.action.PkFightStats
 import api.bot.action.PkFinisher
 import api.bot.action.PkRiskBudget
+import api.bot.action.PkSpecialTiming
 import api.bot.action.PvmFight
 import api.bot.action.PvmSpecial
+import api.bot.action.prayer.PkProtection
 import api.bot.action.prayer.PvmPrayer
 import api.bot.action.prayer.PvpOverheadStrategy
 import api.combat.death.PlayerDeathItems
@@ -48,7 +54,6 @@ import io.luna.game.model.mob.bot.brain.BotEmotion.EmotionType
 import io.luna.game.model.mob.bot.brain.BotPersonalityManager.PersonalityTemplateType
 import io.luna.game.model.mob.combat.damage.CombatDamageType
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.Instant
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -81,14 +86,19 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     /**
      * One fight-owned switch controller retains decision timing across repeated attack and eating checks.
      */
-    private val pkSwitcher = PkCombatSwitcher(bot, handler,
+    private val fightSkill = PkFightSkill(bot)
+    private val protection = PkProtection(bot, fightSkill)
+    private val eating = PkEating(bot, fightSkill)
+    private val specialTiming = PkSpecialTiming(bot, fightSkill)
+    private var record: PkFightRecord? = null
+    private val pkSwitcher = PkCombatSwitcher(bot, handler, skill = fightSkill,
         acceptsTarget = { targetAllowed() && pkSession?.allowsPursuit(it) != false },
         acceptsPurpose = { pkSession?.allowsCombatPurpose(it) != false },
-        ownsFight = { isRunning() && !isTerminated() && bot.scriptStack.current() === this })
+        ownsFight = { isRunning() && !isTerminated() && bot.scriptStack.current() === this && !starves() })
     private val combatPolicy = BotCombatActionHandler(bot, handler)
     private val pkRecovery = PkCombatRecovery(bot)
     private var finisherWeapon: Int? = null
-    private var finisherArmedAt: Instant? = null
+    private var finisherArmedAt: Long? = null
     private var finisherExpiresAt = 0L
     private var nextFinisherAt = 0L
     private var acknowledgedExchange = false
@@ -179,12 +189,12 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         /**
          * How long a fight may go on without any of the bot's attacks landing before the bot runs instead.
          */
-        private val STALLED_FIGHT = 12.seconds
+        private const val STALLED_FIGHT_TICKS = 20
 
         /**
          * Allows initial equipment switches before abandoning a PK target that receives no attack attempts.
          */
-        private val STALLED_PK_FIGHT = 30.seconds
+        private const val STALLED_PK_FIGHT_TICKS = 50
 
         /**
          * The least run energy a bot needs to get away. Walking is no faster than an NPC's chase.
@@ -276,7 +286,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private var caughtUp = 0
 
     /**
-     * When this script last started or resumed, in milliseconds.
+     * The tick at which this script last started or resumed.
      */
     private var startedAt = 0L
 
@@ -376,7 +386,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     /**
      * Fight-owned tactical overhead choices, sharing the native overhead slot with ordinary protection.
      */
-    private val playerOverhead = PvpOverheadStrategy(bot)
+    private val playerOverhead = PvpOverheadStrategy(bot, fightSkill)
 
     /**
      * Whether the bot has prayed against a monster in this fight.
@@ -389,7 +399,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private var savingPrayer = false
 
     override suspend fun init(resumed: Boolean): Boolean {
-        startedAt = System.currentTimeMillis()
+        startedAt = world.currentTick
         if (running) {
             // Whatever paused this script may have moved the bot or left its own walk in the queue.
             escapeTile = null
@@ -422,6 +432,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     }
 
     override suspend fun run(): Boolean {
+        observeFight()
         if (running) {
             if (focus is Player && bot.combat.inCombat()) activatePlayerPrayer()
             return runAway()
@@ -490,6 +501,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     }
 
     override suspend fun finish() {
+        if (!isPaused()) closeRecord()
         tacticalWithdrawal?.clearObservation()
         pkSwitcher.clearStyleConfirmation()
         // A fight that ends any other way than by completing still gives the main weapon back.
@@ -513,6 +525,55 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         special.giveBack()
     }
 
+    /**
+     * Keeps the record of the fight against the player the bot fights now.
+     */
+    private fun observeFight() {
+        val opponent = focus as? Player
+        if (record?.opponent !== opponent) {
+            closeRecord()
+            record = opponent?.let { PkFightRecord(bot, it) }
+        }
+        if (record?.observe() == true) specialTiming.used()
+    }
+
+    /**
+     * Counts a finished fight and lets the bot learn from it.
+     */
+    private fun closeRecord() {
+        val fight = record ?: return
+        record = null
+        fight.observe()
+        if (!fight.isFight) return
+        val skill = PkFightSkill.of(bot)
+        skill.learn()
+        if (!bot.isEventBot) PkFightStats.live.add(bot.combatLevel, skill.kind(), fight)
+        bot.log("Fight against ${fight.opponent.username} ${fight.result()} as ${skill.kind()}: ${fight.specials} special " +
+            "attacks, ${fight.lowSpecials} at half health or less, prayed right ${fight.prayed} of ${fight.attacks} times.")
+    }
+
+    /**
+     * Whether the bot noticed that it has to eat before it changes the rest of its gear.
+     */
+    private fun starves(): Boolean = bot.healthPercent < PkCombatRecovery.SURVIVAL_HEALTH_PERCENT &&
+        handler.inventory.hasAnyFood() && eating.wants(true)
+
+    /**
+     * Whether the bot is on its way out of a fight against a player.
+     */
+    internal var leavesPlayer = false
+        private set
+
+    /**
+     * Whether this fight decides itself when to eat, so that no reflex does.
+     */
+    internal val eatsForItself: Boolean get() = focus is Player && pkSession != null && !running
+
+    /**
+     * Whether the bot, interrupted by its need to eat, has noticed that in time. Only fights against players ask for it.
+     */
+    internal fun noticesHunger(): Boolean = focus !is Player || eating.wants(bot.emotions.isNervousAboutHp)
+
     private fun ownsTacticalTurn(): Boolean =
         isRunning() && !isTerminated() && bot.scriptStack.current() === this && isActionSafe()
 
@@ -529,7 +590,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         }
         focus = next
         focusSpawn = null
-        startedAt = System.currentTimeMillis()
+        startedAt = world.currentTick
         acknowledgedExchange = false
         clanCall = next
     }
@@ -628,8 +689,10 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             val incoming = pkRecovery.pressure(opponent)
             val emergency = bot.healthPercent < PkCombatRecovery.SURVIVAL_HEALTH_PERCENT
             val roomToEat = spaced && !world.collisionManager.reached(opponent, bot, PkCombatRecovery.attackReach(opponent))
-            if (!emergency && !PkCombatRecovery.shouldEat(bot.health, bot.totalHealth, incoming, roomToEat)) return
-            val food = CarriedFood.choose(ComboEating.choices(bot, CarriedFood.of(bot).filter { it.food.heal > 0 }),
+            val needed = emergency || PkCombatRecovery.shouldEat(bot.health, bot.totalHealth, incoming, roomToEat)
+            if (!eating.wants(needed)) return
+            val combines = ComboEating.skilledAgainstPlayers(bot)
+            val food = CarriedFood.choose(ComboEating.choices(bot, CarriedFood.of(bot).filter { it.food.heal > 0 }, combines),
                 bot.totalHealth - bot.health, emergency || incoming >= bot.health, careful = true)
             if (food == null) {
                 if (emergency) {
@@ -639,13 +702,17 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
                 return
             }
             if (!bot.canEat(food.food)) return
-            if (ComboEating.eat(bot, food, bot.health) && retarget) targetEnemy()
+            if (!ComboEating.eat(bot, food, bot.health, combines)) return
+            eating.ate()
+            if (retarget) targetEnemy()
             return
         }
 
         val nervous = if (pkSession == null) bot.emotions.isNervousAboutHp
             else bot.healthPercent < PkCombatRecovery.SURVIVAL_HEALTH_PERCENT
-        if (nervous && (comboEat() || handler.inventory.eatAnyFood())) {
+        val hungry = if (opponent != null) eating.wants(nervous) else nervous
+        if (hungry && (comboEat() || handler.inventory.eatAnyFood())) {
+            eating.ate()
             if (retarget) targetEnemy()
             return
         }
@@ -668,13 +735,16 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
      */
     private suspend fun comboEat(): Boolean {
         if (focus !is Player && (focus as? Npc)?.isBoss != true) return false
-        if (!ComboEating.skilled(bot) || !bot.inventory.contains(Food.KARAMBWAN.id)) return false
+        val skilled = if (focus is Player) ComboEating.skilledAgainstPlayers(bot) else ComboEating.skilled(bot)
+        if (!skilled || !bot.inventory.contains(Food.KARAMBWAN.id)) return false
         val food = CarriedFood.choose(CarriedFood.of(bot).filter { it.food != Food.KARAMBWAN && it.food.heal > 0 },
             bot.totalHealth - bot.health, inDanger = true, careful = true) ?: return false
-        return ComboEating.worthIt(bot, food.food, bot.health) && ComboEating.eat(bot, food, bot.health)
+        return ComboEating.worthIt(bot, food.food, bot.health) && ComboEating.eat(bot, food, bot.health, skilled)
     }
 
     private suspend fun fleePkFight() {
+        leavesPlayer = true
+        record?.left = true
         val inWilderness = bot.inWilderness()
         handler.combat.fleeCombat()
         if (inWilderness && !bot.inWilderness()) BotReactions.reactToEscape(bot)
@@ -798,7 +868,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
                     bot.log("${stuck ?: "Nowhere to run from $threat"}, fighting back.")
                     bot.combat.isDisabled = false
                     running = false
-                    startedAt = System.currentTimeMillis()
+                    startedAt = world.currentTick
                     focus = threat
                     focusSpawn = (threat as? Npc)?.spawnCount
                     return false
@@ -872,7 +942,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             fleeingPlayer = false
             bot.combat.isDisabled = false
             running = false
-            startedAt = System.currentTimeMillis()
+            startedAt = world.currentTick
             focus = chaser
             focusSpawn = null
             answered = chaser
@@ -903,6 +973,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
      * included, keeps it away from where it was attacked for a while.
      */
     private fun escapedPlayer() {
+        record?.left = true
         BotReactions.reactToEscape(bot)
         val attacker = chasedBy ?: return
         val zone = bot.scriptStack.findActive(ZonedBotScript::class.java).orElse(null)?.interruptedZone
@@ -929,20 +1000,20 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
      * @return `true` if the fight has stalled.
      */
     private fun isStalled(): Boolean {
-        val lastAttack = bot.combat.lastAttackSent?.timestamp?.toEpochMilli() ?: 0
+        val lastAttack = bot.combat.lastAttackSent?.launchTick ?: 0
         return combatPolicy.opponent() != null &&
-            System.currentTimeMillis() - maxOf(lastAttack, startedAt) > STALLED_FIGHT.inWholeMilliseconds
+            world.currentTick - maxOf(lastAttack, startedAt) > STALLED_FIGHT_TICKS
     }
 
     /**
      * Bounds pursuit even before an unreachable player has established a native combat opponent.
      * Launched attacks count as progress regardless of damage. A threatened bot enters ordinary escape handling.
      */
-    internal fun stopStalledPkFight(now: Long = System.currentTimeMillis()): Boolean {
+    internal fun stopStalledPkFight(): Boolean {
         if (!usesPkSwitching) return false
-        val lastAttack = bot.combat.lastAttackSent?.timestamp?.toEpochMilli() ?: 0
-        if (now - maxOf(lastAttack, startedAt) <= STALLED_PK_FIGHT.inWholeMilliseconds) return false
-        pkSession?.avoidStalledTarget(focus as Player, now)
+        val lastAttack = bot.combat.lastAttackSent?.launchTick ?: 0
+        if (world.currentTick - maxOf(lastAttack, startedAt) <= STALLED_PK_FIGHT_TICKS) return false
+        pkSession?.avoidStalledTarget(focus as Player, System.currentTimeMillis())
         if (bot.combat.target === focus) bot.combat.target = null
         if (bot.navigator.currentTarget === focus) {
             bot.navigator.cancel()
@@ -993,10 +1064,12 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private suspend fun useSpecialAttack() {
         val weaponId = bot.equipment.weapon?.id
         if (usesPkSwitching) {
-            if (finisherWeapon == null && weaponId != null && weaponId != PkFinisher.WHIP &&
-                weaponId != PkFinisher.DRAGON_DAGGER_S && !bot.combat.magic.isAutocasting &&
-                PkFinisher.canSpec(weaponId, bot.combat.specialBar.energy) && special.canFire(weaponId) &&
-                combatPolicy.prepareTrainingStyle()) bot.combat.specialBar.toggleOn()
+            if (finisherWeapon == null && weaponId != null && weaponId != PkFinisher.WHIP && !bot.combat.magic.isAutocasting) {
+                val wanted = PkFinisher.canSpec(weaponId, bot.combat.specialBar.energy) && special.canFire(weaponId) &&
+                    specialTiming.wants(focus as Player, weaponId)
+                if (!wanted) bot.combat.specialBar.toggleOff()
+                else if (combatPolicy.prepareTrainingStyle()) bot.combat.specialBar.toggleOn()
+            }
             return
         }
         if (focus is Npc) {
@@ -1014,7 +1087,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         }
 
         if (bot.combat.specialBar.energy < SpecialAttackHandler.getDrain(specialWeapon!!) ||
-            !special.canFire(specialWeapon!!)) {
+            !special.canFire(specialWeapon!!) || !specialTiming.wants(focus as Player, specialWeapon!!)) {
             special.giveBack()
             return
         }
@@ -1075,7 +1148,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             val attack = bot.combat.lastAttackSent
             val armedAt = finisherArmedAt
             if (armedAt != null && attack != null && attack.victim === target &&
-                !attack.timestamp.isBefore(armedAt)) {
+                attack.launchTick > armedAt) {
                 clearFinisher()
                 nextFinisherAt = now + 6
             } else if (now <= finisherExpiresAt && finisherAvailable(target, weapon)) {
@@ -1086,16 +1159,18 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             }
         }
         if (now < nextFinisherAt || bot.combat.attackDelay > 2) return null
+        val carried = (bot.inventory.filterNotNull() + bot.equipment.filterNotNull()).map { it.id }
         return PkFinisher.choose(finisherAvailable(target, PkFinisher.WHIP),
-            finisherAvailable(target, PkFinisher.DRAGON_DAGGER_S))?.also {
+            PkFinisher.DRAGON_DAGGERS.firstOrNull { it in carried && finisherAvailable(target, it) })?.also {
             finisherWeapon = it
             finisherExpiresAt = now + 10
         }
     }
 
     private fun finisherAvailable(target: Player, weapon: Int): Boolean =
-        target.healthPercent <= 35 && bot.healthPercent >= 35 && pkSwitcher.canUseFinisherWeapon(target, weapon) &&
-            (weapon == PkFinisher.WHIP || PkFinisher.canSpec(weapon, bot.combat.specialBar.energy))
+        bot.healthPercent >= 35 && pkSwitcher.canUseFinisherWeapon(target, weapon) &&
+            if (weapon == PkFinisher.WHIP) target.look.healthPercent <= 35
+            else PkFinisher.canSpec(weapon, bot.combat.specialBar.energy) && specialTiming.wants(target, weapon)
 
     private fun armFinisher(target: Player) {
         val weapon = finisherWeapon ?: return
@@ -1106,16 +1181,16 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         }
         if (finisherArmedAt != null) return
         val bar = bot.combat.specialBar
-        if (weapon == PkFinisher.DRAGON_DAGGER_S && !bar.isActivated && !bar.toggleOn()) {
+        if (weapon in PkFinisher.DRAGON_DAGGERS && !bar.isActivated && !bar.toggleOn()) {
             clearFinisher()
             return
         }
         if (weapon == PkFinisher.WHIP) bar.toggleOff()
-        finisherArmedAt = Instant.now()
+        finisherArmedAt = world.currentTick
     }
 
     private fun clearFinisher() {
-        if (finisherArmedAt != null && finisherWeapon == PkFinisher.DRAGON_DAGGER_S) bot.combat.specialBar.toggleOff()
+        if (finisherArmedAt != null && finisherWeapon in PkFinisher.DRAGON_DAGGERS) bot.combat.specialBar.toggleOff()
         finisherArmedAt = null
         finisherWeapon = null
     }
@@ -1136,12 +1211,12 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     /**
      * Activates defensive and offensive prayers in a fight against a player.
      *
-     * The bot mirrors its protection prayer against the last received damage type. It also keeps low-cost defensive
+     * [PkProtection] chooses the protection prayer, as well as the bot's hidden skill allows. The bot also keeps low-cost defensive
      * prayers active and uses melee offensive prayers when not ranging or autocasting. Once it is under
      * [SAVE_PRAYER_SHARE] of its prayer points, it keeps only Steel Skin and Protect Item on until a restore brings it
      * back to [RESUME_PRAYER_SHARE]. The gap keeps it from switching its other prayers off and on every cycle. Prayers
      * the bot doesn't have the level for are left alone.
-     * Intelligent bots may replace the protection overhead through [PvpOverheadStrategy]; survival choices are
+     * Good ones may replace the protection overhead through [PvpOverheadStrategy]; survival choices are
      * checked before an empty-handed escape, while Smite respects the saving state and its own reaction window.
      */
     private fun activatePlayerPrayer() {
@@ -1161,13 +1236,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
 
             val tactical = (focus as? Player)?.let { playerOverhead.select(it, savingPrayer, running) }
             playerOverhead.deactivateUnused(tactical)
-            val protectionPrayer = tactical ?: if (savingPrayer) null else
-                when (bot.combat.lastDamageReceived?.type) {
-                    CombatDamageType.MELEE -> CombatPrayer.PROTECT_FROM_MELEE
-                    CombatDamageType.RANGED -> CombatPrayer.PROTECT_FROM_MISSILES
-                    CombatDamageType.MAGIC -> CombatPrayer.PROTECT_FROM_MAGIC
-                    else -> null
-                }
+            val protectionPrayer = tactical ?: if (savingPrayer) null else (focus as? Player)?.let(protection::select)
 
             if (protectionPrayer != null) {
                 activateIfAble(protectionPrayer)

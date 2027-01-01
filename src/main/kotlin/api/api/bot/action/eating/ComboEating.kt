@@ -1,5 +1,8 @@
 package api.bot.action.eating
 
+import api.bot.action.PkFightSkill
+import api.bot.action.PkSkillTuning
+import io.luna.game.model.mob.bot.brain.BotPkSkill.Area
 import api.bot.Suspendable.waitFor
 import api.bot.action.trading.BotTradeIntentions
 import api.predef.*
@@ -13,7 +16,7 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * Combo eating: a skilled bot that is really low clicks its food and a cooked karambwan in the same tick.
  *
- * A skilled bot is dextrous and not dumb. The karambwan costs it more attack time on top of the food, so it is only
+ * A skilled bot is dextrous and not dumb. In a fight against a player its hidden skill counts instead. The karambwan costs it more attack time on top of the food, so it is only
  * added while both heal in full and the bot is in the lower part of its hitpoints. Skilled bots also pack a few for
  * boss trips and player fights, from their bank or the market.
  *
@@ -44,10 +47,15 @@ object ComboEating {
     fun skilled(bot: Bot): Boolean = bot.personality.isDextrous && !bot.personality.isDumb
 
     /**
+     * Whether the bot eats two kinds of food at once in a fight against a player.
+     */
+    fun skilledAgainstPlayers(bot: Bot): Boolean = PkSkillTuning.comboEats(PkFightSkill.of(bot).level(Area.EATING))
+
+    /**
      * What a bot picks its next food from: a skilled one saves its karambwans for a combo while it has other food.
      */
-    fun choices(bot: Bot, foods: List<CarriedFood>): List<CarriedFood> =
-        if (!skilled(bot)) foods else foods.filter { it.food != Food.KARAMBWAN }.ifEmpty { foods }
+    fun choices(bot: Bot, foods: List<CarriedFood>, skilled: Boolean = skilled(bot)): List<CarriedFood> =
+        if (!skilled) foods else foods.filter { it.food != Food.KARAMBWAN }.ifEmpty { foods }
 
     /**
      * Whether a karambwan right after [first] would be used in full by a bot at [health].
@@ -62,11 +70,12 @@ object ComboEating {
      * Eats [food], with a karambwan in the same tick when that helps a skilled bot that carries one.
      *
      * @param health The hitpoints the bot believes it has.
+     * @param skilled Whether the bot knows how to do that.
      * @return `true` if the bot ate [food].
      */
-    suspend fun eat(bot: Bot, food: CarriedFood, health: Int): Boolean {
+    suspend fun eat(bot: Bot, food: CarriedFood, health: Int, skilled: Boolean = skilled(bot)): Boolean {
         val inventory = bot.actionHandler.inventory
-        val karambwan = if (skilled(bot) && worthIt(bot, food.food, health) && bot.canEat(food.food) &&
+        val karambwan = if (skilled && worthIt(bot, food.food, health) && bot.canEat(food.food) &&
             bot.canEat(Food.KARAMBWAN)) bot.inventory.computeIndexForId(Food.KARAMBWAN.id) else -1
         if (karambwan < 0) return inventory.eat(food.index, food.id)
         bot.log("Eating ${food.food.formattedName} and a karambwan at once, at $health hitpoints.")

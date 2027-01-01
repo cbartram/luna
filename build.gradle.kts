@@ -109,6 +109,41 @@ tasks.named<Test>("test") {
     maxParallelForks = providers.gradleProperty("testForks").map { it.toInt() }.getOrElse(3)
     // -Dexchange.longTests=true runs the Grand Exchange's crash and random tests in full.
     System.getProperty("exchange.longTests")?.let { systemProperty("exchange.longTests", it) }
+    // The fights between bots load the whole server, which works only once per process: see pkFights.
+    filter { excludeTestsMatching("game.bot.scripts.combat.arena.*") }
+}
+
+// Fights between bots with the real combat code, without a network and faster than real time. pkFights tests what bots do
+// in a fight. pkBench measures who beats whom: -PpkFights=1000 plays that many for each pair of skills in each bracket.
+fun Test.playFights(pattern: String) {
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform()
+    filter { includeTestsMatching("game.bot.scripts.combat.arena.$pattern") }
+    // Development mode refills special attack energy every few ticks.
+    environment("LUNA_GAME_RUNTIME_MODE", "PRODUCTION")
+    environment("LUNA_BOTS_BASE_ONLINE_COUNT", "0")
+    // The loaded world alone takes 1.6 GB. It needs little more than one processor, which leaves the rest of the PC to others.
+    maxHeapSize = "3500m"
+    jvmArgs("-XX:ActiveProcessorCount=3", "-XX:+UseParallelGC", "-Xmn1200m")
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen { false }
+}
+tasks.register<Test>("pkFights") {
+    description = "Tests what bots do in a fight against a player."
+    playFights("*")
+    filter { excludeTestsMatching("game.bot.scripts.combat.arena.bench.*") }
+}
+tasks.register<Test>("pkBench") {
+    description = "Measures which skill wins how often, with the same levels and gear."
+    playFights("bench.*")
+    // Each combat bracket is a class of its own, so that two processes can share the work.
+    maxParallelForks = 2
+    systemProperty("pkBench", providers.gradleProperty("pkFights").getOrElse("200"))
+    // Other numbers than those of PkSkillTuning, and only some pairs, such as -PpkTune="RIGHT=0.5,0.6,0.7,0.8" -PpkPairs=ML,MO.
+    // -PpkAreas=true makes the better one better in one area at a time, which shows what each of them is worth.
+    listOf("pkTune", "pkPairs", "pkAreas").forEach { name -> providers.gradleProperty(name).orNull?.let { systemProperty(name, it) } }
 }
 
 tasks.register<JavaExec>("migrateIpAddresses") {

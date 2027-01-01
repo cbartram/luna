@@ -14,6 +14,8 @@ author lare96). The client lives in a separate repo, `luna-client`, usually clon
 ./gradlew test                    # full suite, about 3,800 tests. Not while you work, see "Run only related tests"
 ./gradlew test --tests "*PlayerTradeCashAndBuyingTest"          # one class
 ./gradlew test --tests api.bot.action.trading.SomeTest          # one class by full name
+./gradlew pkFights                # tests of bots that fight players, in a real world without a network (40 seconds)
+./gradlew pkBench -PpkFights=1000 # who beats whom with the same gear, for each skill and combat bracket (200 fights if not told)
 ./gradlew installCache            # install the cache of cache.properties into data/game/cache (run, test and renderWebWalkMap depend on it)
 ./gradlew installCache -PcacheZip=path/to/cache.zip              # a cache of your own, or offline
 python -I data/tools/maps/release.py 1.1.0                       # build the next version of the cache, see docs/CACHE.md
@@ -71,6 +73,7 @@ closest existing plugin and read it.
 * Weights come from the personality templates in `data/game/bots/personalities.jsonc`, plus memory and goals. Chat comes from phrase pools in `data/game/bots/speech/`.
 * Bot wants: `addWantedItem` is a temporary want that `rebalanceWantedItems` sweeps away once owned; `raiseWantedItemTarget` is a saved explicit target restocked forever; `BotTradeIntentions.recordStockTarget` is an activity need that expires after 30 minutes (2 hours for some personalities). A script that needs an item for one activity should use `recordStockTarget`.
 * When bots are enabled (`bots.base_online_count` above 0), `webWalkGenerate.kts` rebuilds the web walk graph from the cache on `ServerReadyEvent`, so it delays going online. The output in `data/game/bots/webwalk/` is gitignored; only the hand written `waypoints_manual.json` and `fairy_rings.json` are tracked. Planning is Dijkstra in `api/bot/webwalk/plan/WebWalkPlanner.kt`.
+* How well a bot fights players is a hidden skill of its account (`BotPkSkill`, `BotPreference.getPkSkill()`), apart from its personality. Every number behind it is in `PkSkillTuning`. After a change there, run `pkBench`: a master should beat a lackluster bot in 80 to 90% of the fights and an ordinary one in 65 to 75%. Bots judge an opponent by `Player.getLook()`, which is what other clients show, never by its live state.
 * In development mode each bot logs its decisions to `data/game/bots/logs/`. That is the first place to look when a bot misbehaves.
 
 ### Data and settings

@@ -583,6 +583,7 @@ public final class World {
         // Reset data related to player updating.
         for (Player player : playerList) {
             try {
+                player.getLook().capture(getCurrentTick());
                 player.resetFlags();
                 player.clearCachedBlock();
                 player.getClient().flush();

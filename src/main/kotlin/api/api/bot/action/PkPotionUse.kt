@@ -1,8 +1,10 @@
 package api.bot.action
 
 import api.attr.Attr
+import api.predef.prayer
 import engine.combat.prayer.CombatPrayer
 import game.player.item.consume.potion.Potion
+import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.bot.Bot
 
 /**
@@ -39,10 +41,22 @@ internal object PkPotionUse {
         if (poisoned) seen.poisonUntil = expires
     }
 
+    /**
+     * The prayers that a bot without a recent fight will use in the next one, as far as its level allows them.
+     */
+    private fun usual(bot: Bot): Set<CombatPrayer> {
+        val level = bot.prayer.staticLevel
+        val protection = CombatPrayer.PROTECT_FROM_MELEE.takeIf { level >= it.level }
+        val melee = if (bot.preferences.pk?.styles()?.uses(Skill.ATTACK) == true)
+            listOf(CombatPrayer.ULTIMATE_STRENGTH, CombatPrayer.INCREDIBLE_REFLEXES) else emptyList()
+        return (listOfNotNull(protection, CombatPrayer.STEEL_SKIN, CombatPrayer.PROTECT_ITEM) + melee)
+            .filterTo(linkedSetOf()) { level >= it.level }
+    }
+
     fun needs(bot: Bot, prayerBonus: Int, maximumCoins: Long, now: Long = System.currentTimeMillis()):
             List<BotPotionTrip.Need> {
         val seen = bot.attributes()[memory.attr]
-        val prayers = if (seen.prayersUntil > now) seen.prayers else emptySet()
+        val prayers = if (seen.prayersUntil > now) seen.prayers else usual(bot)
         val poison = seen.poisonUntil > now
         if (!poison && prayers.isEmpty()) return emptyList()
         return BotPotionSupport.combatNeeds(bot, EXPECTED_FIGHT_TICKS, poison, dragonfire = false,

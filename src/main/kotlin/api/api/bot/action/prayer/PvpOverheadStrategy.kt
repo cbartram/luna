@@ -1,5 +1,7 @@
 package api.bot.action.prayer
 
+import api.bot.action.PkFightSkill
+import api.bot.action.PkSkillTuning
 import api.combat.death.PlayerDeathItems
 import api.predef.prayer
 import engine.combat.prayer.CombatPrayer
@@ -9,6 +11,7 @@ import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PrayerIcon
 import io.luna.game.model.mob.SkullIcon
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.bot.brain.BotPkSkill.Area
 import kotlin.math.roundToInt
 
 /**
@@ -19,7 +22,7 @@ import kotlin.math.roundToInt
  *
  * Smite trades protection for pressure only at seventy percent health or more, with at least thirty percent Prayer,
  * a confident personality and a last observed hit no larger than ten percent of maximum health. It reacts after
- * one to six ticks according to intelligence/dexterity. Emergencies do not wait for that offensive reaction window.
+ * the reaction time of its prayer skill. Emergencies do not wait for that offensive reaction window.
  * Redemption requires no food and a repeated observed hit that would leave the bot alive below ten percent health.
  * It is rejected if spending all Prayer would sacrifice an additional tradeable item protected by Protect Item.
  * Retribution is a last resort for a confident bot still fighting an adjacent opponent whose observed hit could kill
@@ -28,7 +31,7 @@ import kotlin.math.roundToInt
  * @property bot The bot whose fight owns this temporary decision state.
  * @author lare96
  */
-class PvpOverheadStrategy(private val bot: Bot) {
+class PvpOverheadStrategy(private val bot: Bot, private val skill: PkFightSkill = PkFightSkill(bot)) {
 
     companion object {
         /**
@@ -58,7 +61,7 @@ class PvpOverheadStrategy(private val bot: Bot) {
      */
     fun select(opponent: Player, savingPrayer: Boolean, retreating: Boolean): CombatPrayer? {
         if (bot.state != EntityState.ACTIVE || bot.health <= 0 || bot.prayer.level <= 0 || bot.preferences.isSkiller ||
-            !bot.personality.isIntelligent || opponent.state != EntityState.ACTIVE || !opponent.isAlive ||
+            !PkSkillTuning.praysTactically(skill.level(Area.PRAYER)) || opponent.state != EntityState.ACTIVE || !opponent.isAlive ||
             !opponent.isViewableFrom(bot)) {
             resetDecision()
             return null
@@ -87,7 +90,7 @@ class PvpOverheadStrategy(private val bot: Bot) {
         val comfortable = !savingPrayer && !retreating && usable(CombatPrayer.SMITE) &&
             bot.personality.confidence >= 0.5 && health.toLong() * 10 >= maximumHp.toLong() * 7 &&
             bot.prayer.level >= maxOf(5, (bot.prayer.staticLevel * 0.3).roundToInt()) &&
-            opponent.prayerIcon != PrayerIcon.NONE && hit > 0 && hit.toLong() * 10 <= maximumHp
+            opponent.look.overhead != PrayerIcon.NONE && hit > 0 && hit.toLong() * 10 <= maximumHp
         if (!comfortable) {
             resetDecision()
             return null
@@ -95,10 +98,7 @@ class PvpOverheadStrategy(private val bot: Bot) {
         if (bot.combat.prayers.isActive(CombatPrayer.SMITE)) return CombatPrayer.SMITE
         if (pendingOpponent !== opponent || smiteAt == null) {
             pendingOpponent = opponent
-            val intelligence = bot.personality.intelligence.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.5
-            val dexterity = bot.personality.dexterity.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.5
-            val ticks = (1 + (5 * (1 - (intelligence + dexterity) / 2)).roundToInt()).coerceIn(1, 6)
-            smiteAt = bot.world.currentTick + ticks
+            smiteAt = bot.world.currentTick + skill.reaction(Area.PRAYER)
         }
         return if (bot.world.currentTick >= smiteAt!!) CombatPrayer.SMITE else null
     }

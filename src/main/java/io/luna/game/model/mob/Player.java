@@ -147,6 +147,11 @@ public class Player extends Mob {
     private final Equipment equipment = new Equipment(this);
 
     /**
+     * What the clients of other players show of this player.
+     */
+    private final PlayerLook look = new PlayerLook(this);
+
+    /**
      * The bank container for this player.
      */
     private final Bank bank = new Bank(this);
@@ -1789,6 +1794,13 @@ public class Player extends Mob {
             privacyOptions = new PlayerPrivacy();
         }
         return privacyOptions;
+    }
+
+    /**
+     * Returns what the clients of other players show of this player, which is one tick behind what it does now.
+     */
+    public PlayerLook getLook() {
+        return look;
     }
 
     /**

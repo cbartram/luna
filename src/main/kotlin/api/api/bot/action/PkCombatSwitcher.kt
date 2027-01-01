@@ -12,11 +12,14 @@ import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.MobReference
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PrayerIcon
+import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.bot.brain.BotPkSkill.Area
 import io.luna.game.model.mob.combat.CombatAction
 import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.mob.interact.InteractionType
+import java.util.Optional
 import java.util.function.BooleanSupplier
 
 /**
@@ -25,14 +28,16 @@ import java.util.function.BooleanSupplier
  * No supplies are created or withdrawn. The combat script remains the only owner of attack initiation.
  *
  * @property acceptsTarget Owning-session policy rechecked after every suspension, including patrol boundaries.
- * @property nanoTime Monotonic clock used for decision deadlines rather than wall-clock time.
+ * @property tick The game tick that decision deadlines count in.
+ * @property skill How good the bot is in this fight: it sets the time between decisions and how many of them are right.
  * @author lare96
  */
 internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotActionHandler,
                               private val acceptsTarget: (Player) -> Boolean = { true },
-                              private val nanoTime: () -> Long = System::nanoTime,
+                              private val tick: () -> Long = { bot.world.currentTick },
                               private val acceptsPurpose: (BotGearPurpose) -> Boolean = { true },
-                              private val ownsFight: () -> Boolean = { true }) {
+                              private val ownsFight: () -> Boolean = { true },
+                              private val skill: PkFightSkill = PkFightSkill(bot)) {
     /**
      * Whether the caller can attack, should wait for its reaction window, or must abandon an unusable fight.
      *
@@ -54,13 +59,25 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
     private val clan = PkClanPolicy(bot)
     private val selection = PkLoadoutSelection(bot)
     private val failed = mutableSetOf<BotGearPurpose>()
+    private val outfits = HashMap<BotGearPurpose, Optional<CombatLoadout>>()
+    private var outfitsOf: Pack? = null
     private var active: Pair<BotGearPurpose, CombatLoadout>? = null
     private var nextDecision: Long? = null
     private var pendingCounter: StyleCounter? = null
+    private val choice = skill.sticky<BotGearPurpose, BotGearPurpose>(Area.SWITCHING)
     private val magicTactics = BotCombatMagic(bot, handler)
     private val ancientPrayer = PkAncientPrayer(bot)
     private var prayerObservation: PrayerObservation? = null
     private var prayerCounterOpponent: MobReference? = null
+
+    /**
+     * Everything that decides which outfits a bot can wear.
+     */
+    private data class Pack(val items: Map<Int, Int>, val levels: List<Int>, val spellbook: Spellbook)
+
+    private companion object {
+        private const val ENOUGH = 20
+    }
 
     /**
      * A counter awaiting a second scheduled check against the same opponent for the same kind of evidence.
@@ -92,6 +109,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         nextDecision = null
         clearStyleConfirmation()
         prayerCounterOpponent = null
+        choice.clear()
         failed.clear()
         clearMagic()
     }
@@ -106,7 +124,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
 
     /**
      * Waits one reaction window before the first switch and reconsiders counters at that same cadence.
-     * A usable loadout stays active until an armour or prayer counter wins two consecutive scheduled checks.
+     * A usable loadout stays active until another style, right or wrong, wins two consecutive scheduled checks.
      * Supply loss interrupts attacks immediately; a replacement is chosen at the next decision deadline.
      * A frozen bot can use a carried style that reaches, or wait with its current style ready for thaw.
      * An explicitly chosen finisher can equip immediately while that weapon can reach.
@@ -120,7 +138,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         if (pendingCounter?.opponent != opponent) pendingCounter = null
         val ancient = bot.spellbook == Spellbook.ANCIENT && BotCombatActionHandler.canUseAncients(bot)
         if (prayerCounterOpponent != opponent || !ancient) prayerCounterOpponent = null
-        val now = nanoTime()
+        val now = tick()
         val current = active?.takeIf { acceptsPurpose(it.first) && ready(it.first, it.second) }
         if (forcedMeleeWeapon != null && canUseFinisherWeapon(target, forcedMeleeWeapon)) {
             return prepareFinisher(target, forcedMeleeWeapon, now)
@@ -133,13 +151,13 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         }
         if (current != null && opponent != null && ancient) observePrayer(target, opponent)
         else prayerObservation = null
-        if (nextDecision == null) nextDecision = now + combat.pkSwitchDelay().inWholeNanoseconds
+        if (nextDecision == null) nextDecision = now + reaction()
         if (now < nextDecision!!) return if (current != null) Result.READY else Result.WAITING
-        nextDecision = now + combat.pkSwitchDelay().inWholeNanoseconds
+        nextDecision = now + reaction()
 
         val carried = listOf(MELEE, RANGED, MAGIC)
             .filter { it !in failed && acceptsPurpose(it) }.mapNotNull { purpose ->
-                selection.select(purpose, carriedOnly = true)?.also { outfit ->
+                carriedOutfit(purpose)?.also { outfit ->
                     clan.cape?.let { outfit.gear[Equipment.CAPE] = it }
                 }?.takeIf { it.gear[Equipment.WEAPON] != null }
                     ?.let { purpose to it }
@@ -164,18 +182,17 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         if (reachDriven) {
             prayerCounterOpponent = null
         }
-        val decision = combat.selectPkStyleDecision(target, choices.keys) ?: return Result.UNAVAILABLE
+        val decision = combat.selectPkStyleDecision(target, choices.keys, choice, skill) ?: return Result.UNAVAILABLE
         val prayerCounterActive = prayerCounterOpponent != null
         val protectionSustained = prayerObservation?.let { it.protecting && it.last > it.since } == true
         val prayerChoice = if (!reachDriven && ancient && current != null && current.first in choices && MAGIC in choices &&
-            (prayerCounterActive || decision.purpose == BotGearPurpose.MAGIC &&
+            (prayerCounterActive || decision == BotGearPurpose.MAGIC &&
                 current.first == BotGearPurpose.MAGIC && protectionSustained)) {
             ancientPrayer.counter(target, current, choices)
         } else null
-        val purpose = prayerChoice ?: decision.purpose
+        val purpose = prayerChoice ?: decision
         val prayerDriven = prayerChoice != null || prayerCounterActive
-        if (!reachDriven && (decision.armourDriven || prayerDriven) && current != null && current.first != purpose &&
-            current.first in choices) {
+        if (!reachDriven && current != null && current.first != purpose && current.first in choices) {
             if (previousCounter?.purpose != purpose || previousCounter.prayerDriven != prayerDriven) {
                 if (opponent != null) pendingCounter = StyleCounter(opponent, purpose, prayerDriven)
                 return Result.READY
@@ -199,6 +216,28 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
         return Result.READY
     }
 
+    private fun reaction(): Int = skill.reaction(Area.SWITCHING)
+
+    /**
+     * Returns the best outfit for [purpose] among what the bot carries. Choosing one looks at all equipment there is, so
+     * the choice stays until the pack or the levels change.
+     */
+    private fun carriedOutfit(purpose: BotGearPurpose): CombatLoadout? {
+        val items = HashMap<Int, Int>()
+        for (item in bot.inventory + bot.equipment) {
+            // More of a stack than this changes nothing, and arrows and runes would change it with every attack.
+            if (item != null) items.merge(item.id, item.amount) { some, more -> minOf(some + more, ENOUGH) }
+        }
+        val pack = Pack(items.mapValues { minOf(it.value, ENOUGH) }, (Skill.ATTACK..Skill.MAGIC).map { bot.skill(it).level },
+            bot.spellbook)
+        if (pack != outfitsOf) {
+            outfitsOf = pack
+            outfits.clear()
+        }
+        return outfits.getOrPut(purpose) { Optional.ofNullable(selection.select(purpose, carriedOnly = true)) }
+            .map { CombatLoadout(it.gear.copyOf(), it.spell) }.orElse(null)
+    }
+
     /**
      * Checks the actual carried finisher, the native melee stance and the present target before any equip.
      */
@@ -214,13 +253,13 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
      * Applies the carried melee setup and can be cancelled as soon as a now-unreachable opponent moves away.
      */
     private suspend fun prepareFinisher(target: Player, weapon: Int, now: Long): Result {
-        nextDecision = now + combat.pkSwitchDelay().inWholeNanoseconds
+        nextDecision = now + reaction()
         clearStyleConfirmation()
         prayerCounterOpponent = null
         val current = active
         if (current?.first == MELEE && current.second.gear[Equipment.WEAPON] == weapon &&
             ready(MELEE, current.second)) return Result.READY
-        val outfitted = selection.select(MELEE, carriedOnly = true) ?: return Result.WAITING
+        val outfitted = carriedOutfit(MELEE) ?: return Result.WAITING
         outfitted.gear[Equipment.WEAPON] = weapon
         clan.cape?.let { outfitted.gear[Equipment.CAPE] = it }
         if (equipDef(weapon).isTwoHanded) outfitted.gear[Equipment.SHIELD] = null
@@ -274,7 +313,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
      */
     private fun observePrayer(target: Player, opponent: MobReference) {
         val tick = bot.world.currentTick
-        val protecting = target.prayerIcon == PrayerIcon.PROTECT_FROM_MAGIC
+        val protecting = target.look.overhead == PrayerIcon.PROTECT_FROM_MAGIC
         val previous = prayerObservation
         if (previous != null && previous.opponent == opponent && previous.protecting == protecting &&
             tick in previous.last..previous.last + 1) {

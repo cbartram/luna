@@ -44,6 +44,7 @@ import io.luna.game.model.mob.SkullIcon
 import io.luna.game.model.mob.bot.brain.BotPersonalityManager.PersonalityTemplateType
 import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.bot.brain.BotPkSkill.Area
 import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.combat.attack.CombatAttack
 import io.luna.game.model.mob.combat.attack.PlayerMagicCombatAttack
@@ -406,23 +407,18 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
     }
 
     /**
-     * Identifies a chosen discipline and whether it came from the ordinary armour comparison.
-     *
-     * @author lare96
-     */
-    internal data class PkStyleDecision(val purpose: BotGearPurpose, val armourDriven: Boolean)
-
-    /**
-     * Chooses a discipline and classifies the decision for the fight's equipment switcher.
+     * Chooses a discipline for the fight's equipment switcher.
      * Callers supply only disciplines whose owned equipment, ammunition and damage spells are usable.
      * This policy does not equip items, initiate fights, select targets, or authorize risk from bank stock.
      * Eligible, supplied Ancient Magicks receives a 95% preference before normal counter selection.
-     * Otherwise lowest armour defence wins; ties retain the current discipline to avoid pointless switching.
-     * Intelligence and dexterity reduce the chance of choosing a weaker available counter.
-     * Reaction timing is supplied separately by [pkSwitchDelay].
+     * Otherwise the lowest defence of the armour that a client shows wins; ties retain the current discipline to avoid
+     * pointless switching. The bot's [skill] decides how often it chooses another one, and [choice] keeps a decision,
+     * right or wrong, until the opponent looks different or the bot thinks again.
+     * The caller owns the reaction time.
      */
     internal fun selectPkStyleDecision(target: Player, available: Set<BotGearPurpose>,
-                                      mistakeRoll: Double = RandomUtils.nextDouble()): PkStyleDecision? {
+                                      choice: PkFightSkill.Sticky<BotGearPurpose, BotGearPurpose>,
+                                      skill: PkFightSkill): BotGearPurpose? {
         if (bot.preferences.isSkiller) return null
         val styles = bot.preferences.pk?.styles() ?: return null
         val options = listOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC).filter { purpose ->
@@ -436,7 +432,7 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
         }
         if (options.isEmpty()) return null
         if (BotGearPurpose.MAGIC in options && bot.spellbook == Spellbook.ANCIENT && canUseAncients(bot) &&
-            mistakeRoll >= 0.05) return PkStyleDecision(BotGearPurpose.MAGIC, armourDriven = false)
+            !skill.roll(0.05)) return BotGearPurpose.MAGIC
         val current = when {
             bot.combat.magic.isAutocasting -> BotGearPurpose.MAGIC
             bot.combat.weapon.isRanged -> BotGearPurpose.RANGED
@@ -444,27 +440,26 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
         }
         fun defence(purpose: BotGearPurpose): Int = when (purpose) {
             BotGearPurpose.MELEE -> listOf(EquipmentBonus.STAB_DEFENCE, EquipmentBonus.SLASH_DEFENCE,
-                EquipmentBonus.CRUSH_DEFENCE).minOf { target.equipment.getBonus(it) }
-            BotGearPurpose.RANGED -> target.equipment.getBonus(EquipmentBonus.RANGED_DEFENCE)
-            else -> target.equipment.getBonus(EquipmentBonus.MAGIC_DEFENCE)
+                EquipmentBonus.CRUSH_DEFENCE).minOf { PkSpecialTiming.shown(target, it) }
+            BotGearPurpose.RANGED -> PkSpecialTiming.shown(target, EquipmentBonus.RANGED_DEFENCE)
+            else -> PkSpecialTiming.shown(target, EquipmentBonus.MAGIC_DEFENCE)
         }
         val best = options.minWith(compareBy<BotGearPurpose> { defence(it) }.thenBy { it != current })
-        val intelligence = bot.personality.intelligence.coerceIn(0.0, 1.0)
-        val dexterity = bot.personality.dexterity.coerceIn(0.0, 1.0)
-        val errorChance = 0.30 * (1.0 - intelligence) * (1.0 - dexterity / 2.0)
-        val selected = if (mistakeRoll < errorChance) options.filter { it != best }.randomOrNull() ?: best else best
-        return PkStyleDecision(selected, armourDriven = selected == best)
+        return choice.decide(best) { right ->
+            when {
+                right -> best
+                // Most mistakes are openings that the bot does not see. Now and then it changes for the worse.
+                best != current && current in options -> current
+                skill.roll(PkSkillTuning.NEEDLESS_SWITCH) -> skill.pick(options.filter { it != best }) ?: best
+                else -> best
+            }
+        }.takeIf { it in options } ?: best
     }
 
     /**
-     * Proposed decision cadence: one to six native 600-ms ticks, scaled by intelligence and dexterity.
-     * The session controller must retain the current choice until this reaction delay has elapsed.
+     * Rolls how long the bot takes to answer another player, by its hidden skill.
      */
-    fun pkSwitchDelay(): Duration {
-        val competence = (bot.personality.intelligence.coerceIn(0.0, 1.0) +
-                bot.personality.dexterity.coerceIn(0.0, 1.0)) / 2.0
-        return ((1 + ((1.0 - competence) * 5).roundToInt()) * 600).milliseconds
-    }
+    fun pkSwitchDelay(): Duration = (PkFightSkill(bot).reaction(Area.JUDGEMENT) * 600).milliseconds
 
     /**
      * Determines whether a matchup is dangerous for the caller's purpose. Live decisions include current endurance

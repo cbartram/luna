@@ -17,7 +17,9 @@ import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.bot.brain.BotPkSkill.Area
 import io.luna.game.model.mob.combat.CombatSpell
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -100,18 +102,17 @@ internal class BotCombatMagic(private val bot: Bot, private val handler: BotActi
         }
         var choice = offensive?.takeIf { castable(it, target) } ?: selected
         if (!tactical) choice = selected
-        if (nextDecision == 0L) nextDecision = now + handler.combat.pkSwitchDelay().inWholeMilliseconds / 600
+        if (nextDecision == 0L) nextDecision = now + reaction(target)
         if (tactical && now >= nextDecision) {
-            nextDecision = now + handler.combat.pkSwitchDelay().inWholeMilliseconds / 600
-            val intelligence = bot.personality.intelligence.coerceIn(0.0, 1.0)
-            val dexterity = bot.personality.dexterity.coerceIn(0.0, 1.0)
-            if (rand((intelligence + dexterity) / 2)) {
+            nextDecision = now + reaction(target)
+            val competence = competence(target)
+            if (rand(competence)) {
                 choice = CombatSpellDefinition.getSpells().values.filter {
                     it.maxHit > 0 && supportedDamage(bot, it.spell, targetSpecific = true) && castable(it, target)
                 }.maxByOrNull { bot.combat.magic.getMaxHit(it) } ?: selected
             }
             offensive = choice
-            if (now >= nextUtility && rand((intelligence + dexterity) * 0.35)) {
+            if (now >= nextUtility && rand(competence * 0.70)) {
                 val utility = utilities.firstOrNull { useful(it, target) && castable(it.def, target) }
                 if (utility != null) {
                     choice = utility.def
@@ -125,6 +126,15 @@ internal class BotCombatMagic(private val bot: Bot, private val handler: BotActi
         }
         return true
     }
+
+    /**
+     * How well the bot uses its spells: by its hidden skill against a player, and by its personality against a monster.
+     */
+    private fun competence(target: Mob): Double = if (target is Player) PkFightSkill.of(bot).level(Area.FREEZING) else
+        (bot.personality.intelligence.coerceIn(0.0, 1.0) + bot.personality.dexterity.coerceIn(0.0, 1.0)) / 2
+
+    private fun reaction(target: Mob): Int = if (target is Player) PkFightSkill(bot).reaction(Area.FREEZING) else
+        1 + ((1 - competence(target)) * 5).roundToInt()
 
     private fun useful(spell: CombatSpell, target: Mob): Boolean {
         if (target is Npc && target.id in 1532..1535) return false

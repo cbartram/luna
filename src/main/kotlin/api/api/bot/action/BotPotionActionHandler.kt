@@ -79,7 +79,7 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
         /**
          * The three-tick potion delay, during which another drink would be ignored.
          */
-        private const val DRINK_DELAY_MS = 1800L
+        private const val DRINK_DELAY_TICKS = 3
 
         /**
          * Whether a whole prayer potion dose fits under [staticLevel] from [level].
@@ -121,9 +121,9 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
     private val remindAt = EnumMap<Need, Long>(Need::class.java)
 
     /**
-     * When the last dose was drunk, in milliseconds.
+     * The tick at which the last dose was drunk.
      */
-    private var lastDrinkAt = 0L
+    private var lastDrinkAt = -DRINK_DELAY_TICKS.toLong()
 
     /**
      * The share of a full boost left when the bot drinks again, decided anew after each boost dose.
@@ -258,7 +258,7 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
      * a karambwan puts on potions.
      */
     private fun canDrink(): Boolean = ActionSafety.COMBAT.allows(bot) && !bot.overlays.hasWindow() &&
-        System.currentTimeMillis() - lastDrinkAt >= DRINK_DELAY_MS && !bot.karambwanBlocks()
+        bot.world.currentTick - lastDrinkAt >= DRINK_DELAY_TICKS && !bot.karambwanBlocks()
 
     /**
      * Withdraws one antifire dose for a dragon trip, if the bot has none on it and one is banked.
@@ -316,7 +316,7 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
             for (id in potion.doses) {
                 val index = bot.inventory.computeIndexForId(id)
                 if (index != -1 && handler.inventory.clickItem(1, id, index)) {
-                    lastDrinkAt = System.currentTimeMillis()
+                    lastDrinkAt = bot.world.currentTick
                     return true
                 }
             }

@@ -343,7 +343,7 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
             fillFood(FOOD_TARGET / 2)
             // A skilled bot takes a few karambwans among its food, to eat right after another bite.
             val karambwan = Food.KARAMBWAN.id
-            if (ComboEating.skilled(bot) && karambwan in foods) {
+            if (ComboEating.skilledAgainstPlayers(bot) && karambwan in foods) {
                 while (foodCount < FOOD_TARGET && (quantities[karambwan] ?: 0) < ComboEating.PACKED && add(karambwan)) {
                     foodCount++
                 }
@@ -376,7 +376,8 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
             }
             fillFood(FOOD_TARGET)
             if (BotGearPurpose.MELEE in chosen) {
-                for (weapon in listOf(PkFinisher.WHIP, PkFinisher.DRAGON_DAGGER_S)) {
+                val dagger = PkFinisher.DRAGON_DAGGERS.firstOrNull { it in quantities || (stock[it] ?: 0) > 0 }
+                for (weapon in listOfNotNull(PkFinisher.WHIP, dagger)) {
                     if (weapon !in quantities && (stock[weapon] ?: 0) > 0 &&
                         EquipmentDefinition.ALL.retrieve(weapon).meetsAllRequirements(bot) &&
                         BotCombatActionHandler.allowedStyles(bot, WeaponDefinition.ALL.retrieve(weapon).typeDef.styles)

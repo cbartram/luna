@@ -390,6 +390,11 @@ public final class BotPreference {
     private BotPkPreference pk;
 
     /**
+     * How well this bot fights players. Drawn once, when it is first asked for, and saved with the account.
+     */
+    private BotPkSkill pkSkill;
+
+    /**
      * The native minigame this account regularly returns to.
      */
     private Minigame favoriteMinigame;
@@ -461,6 +466,24 @@ public final class BotPreference {
      */
     public BotPkPreference getPk() {
         return pk;
+    }
+
+    /**
+     * Returns how well this bot fights players. Every bot has such a skill, since any of them can be attacked, but those
+     * without a PK profile are mostly poor at it.
+     */
+    public synchronized BotPkSkill getPkSkill() {
+        if (pkSkill == null) {
+            pkSkill = BotPkSkill.draw(pk != null, ThreadLocalRandom.current());
+        }
+        return pkSkill;
+    }
+
+    /**
+     * Replaces the skill at fighting players, for benches and staged fights.
+     */
+    public synchronized void setPkSkill(BotPkSkill skill) {
+        pkSkill = java.util.Objects.requireNonNull(skill);
     }
 
     /**
@@ -577,6 +600,7 @@ public final class BotPreference {
         preferences.add("gear", gearJson);
 
         preferences.add("pk", pk == null ? com.google.gson.JsonNull.INSTANCE : pk.save());
+        preferences.add("pkSkill", getPkSkill().save());
         preferences.add("scavenging", scavenging.save());
         preferences.add("runeRunning", runeRunning.save());
         if (favoriteMinigame != null) {
@@ -639,6 +663,8 @@ public final class BotPreference {
                     BotPkPreference.generate(bot) : null;
         }
         enforceSkiller();
+        pkSkill = object.has("pkSkill") && object.get("pkSkill").isJsonObject() ?
+                BotPkSkill.load(object.getAsJsonObject("pkSkill")) : null;
     }
 
     /**
