@@ -109,7 +109,7 @@ class KrakenCoveTest {
     @Test
     fun aMageWithRunesAndFoodIsReadyForKrakens() {
         val bot = InventoryProductionFixtures.bot()
-        InventoryProductionFixtures.bank(bot, Item(1387), Item(556, 5_000), Item(554, 5_000), Item(560, 5_000), Item(562, 5_000),
+        InventoryProductionFixtures.bank(bot, Item(772), Item(1387), Item(556, 5_000), Item(554, 5_000), Item(560, 5_000), Item(562, 5_000),
                                          Item(565, 5_000), Item(4091), Item(4093), Item(385, 500))
         `when`(bot.combatLevel).thenReturn(126)
         `when`(bot.spellbook).thenReturn(Spellbook.REGULAR)
