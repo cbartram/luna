@@ -72,6 +72,9 @@ object BotArmourStock {
     data class Pick(val itemId: Int, val price: Int, val guide: Long, val shop: Shop? = null, val stockId: Int = 0,
                     val cost: Int = 0, val quantity: Int = 1)
 
+    /** If it is time for the bot to look for armour to put on sale again. */
+    fun due(bot: Bot, now: Long = System.currentTimeMillis()): Boolean = now >= bot.nextArmourTrip
+
     /**
      * What the merchant puts on sale now, or `null`. A piece that it has from an earlier trip goes first. Asking again
      * within half an hour of a look gives `null`, or within a minute if the way to a shop was not known yet.

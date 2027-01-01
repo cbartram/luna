@@ -3,6 +3,7 @@ package api.bot.action.trading
 import api.bot.script.AlchemyKeep
 import api.bot.script.InventoryProductionFixtures
 import api.predef.world
+import engine.bot.coordinator.MerchantingCoordinator
 import engine.exchange.ExchangeOffersInterface
 import engine.exchange.ExchangeWorld
 import engine.exchange.Items
@@ -21,6 +22,7 @@ import io.luna.game.model.mob.bot.Bot
 import io.luna.util.parser.impl.ImportedWidgets
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -261,6 +263,13 @@ internal class BotArmourStockTest {
         val now = System.currentTimeMillis()
         assertNull(BotArmourStock.pick(bot, now))
         assertEquals(RUNE_BODY, BotArmourStock.pick(bot, now + 2 * 60_000L)!!.itemId)
+    }
+
+    @Test
+    fun aMerchantGoesForArmourBetweenActivities() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        assertNotNull(MerchantingCoordinator.armourErrand(bot()))
+        assertNull(MerchantingCoordinator.armourErrand(bot(name = "bob", merchant = false)))
     }
 
     @Test
