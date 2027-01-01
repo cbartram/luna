@@ -21,6 +21,7 @@ import io.luna.game.model.mob.attr.AttributeMap
 import io.luna.game.model.mob.bot.Bot
 import io.luna.util.parser.impl.ImportedWidgets
 import game.bot.scripts.LogoutBotScript
+import game.bot.scripts.NpcCombatScript
 import io.luna.game.model.mob.bot.script.BotScriptManager
 import io.luna.game.model.mob.bot.script.BotScriptStack
 import org.junit.jupiter.api.AfterAll
@@ -207,6 +208,14 @@ internal class BotSavingGoalTest {
         assertTrue(BotGearProgression.goalStop(bot, session))
         assertTrue(stack.scripts.first() is ObtainGearBotScript)
         assertEquals(session, stack.scripts.last())
+        // A member of a boss party stays with it.
+        val party = BotScriptStack(bot, mock(BotScriptManager::class.java))
+        `when`(bot.scriptStack).thenReturn(party)
+        val fight = mock(NpcCombatScript::class.java)
+        `when`(fight.groupBoss).thenReturn(true)
+        party.push(fight)
+        assertFalse(BotGearProgression.goalStop(bot, fight))
+        `when`(bot.scriptStack).thenReturn(stack)
         // Nothing is queued on top of an errand.
         assertFalse(BotGearProgression.goalStop(bot, stack.scripts.first()))
         assertEquals(2, stack.size())

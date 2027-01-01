@@ -36,7 +36,7 @@ object AlchemyWorth {
      * Gear that no bot wears or buys, so that no price of it is ever one that a bot pays: whoever can cast alchs it,
      * and whoever cannot asks what an alcher pays.
      */
-    internal val noBotBuys = HashSet<Int>()
+    internal val noBotBuys = hashSetOf(8118, 8121, 8124) // The Wilderness weapons of the revenants.
 
     /**
      * If a bot keeps a piece off the exchange to alch it: no bot buys it, and no open offer pays more than High Alchemy
@@ -55,6 +55,8 @@ object AlchemyWorth {
 
     /** The gear and goods that somebody offers on the Grand Exchange for less than High Alchemy brings. */
     fun cheapOffers(bot: Bot): List<Int> {
+        // The list is shared by all bots, so a bot without the exchange neither reads nor writes it.
+        if (!BotExchangeBook.open(bot)) return emptyList()
         val now = System.currentTimeMillis()
         cheap[bot.world]?.takeIf { now - it.first < KEEP_MILLIS }?.let { return it.second }
         val ids = bot.world.exchange?.offers().orEmpty().asSequence()

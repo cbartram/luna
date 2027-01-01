@@ -110,11 +110,14 @@ object BotSavingGoal {
         if (current(bot)?.itemId == itemId) funds(bot) else 0L
 
     /**
-     * If a piece of gear that costs [coins] has to wait for the goal.
+     * If a piece of gear that costs [coins] has to wait for the goal. A weapon for a bot that has none does not.
      */
     fun delays(bot: Bot, itemId: Int, coins: Long): Boolean {
         val goal = current(bot) ?: return false
         if (goal.itemId == itemId) return false
+        val need = BotGearDemand.forItem(bot, itemId)
+        if (need != null && need.fallback == null && need.key.startsWith("gear:") &&
+            need.key.endsWith(":${Equipment.WEAPON}")) return false
         return coins > maxOf(SMALL_COINS, BotGearDemand.equipmentCash(bot) / 50L)
     }
 

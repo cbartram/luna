@@ -14,6 +14,7 @@ import api.predef.*
 import api.predef.ext.totalItemAmount
 import com.google.common.collect.ImmutableSet
 import engine.controllers.Controllers.inWilderness
+import game.bot.scripts.NpcCombatScript
 import game.bot.scripts.trading.ObtainGearBotScript
 import game.bot.scripts.trading.TradeBotScript
 import io.luna.game.model.def.WantedItemDefinition
@@ -84,9 +85,12 @@ object BotGearProgression {
      * afterwards. A long session thus does not keep the bot from its goal. Returns if the errand was queued.
      */
     fun goalStop(bot: Bot, current: BotScript): Boolean {
-        // A script that trades or shops is an errand of its own, and one that is not at the head is paused.
-        if (bot.scriptStack.current() !== current ||
-            bot.scriptStack.scripts.any { it is TradeBotScript || it is ObtainGearBotScript }) return false
+        // A script that trades or shops is an errand of its own, and one that is not at the head is paused. A boss
+        // party waits for each of its members, so none of them leaves it to shop.
+        if (bot.scriptStack.current() !== current || bot.scriptStack.scripts.any {
+                it is TradeBotScript || it is ObtainGearBotScript ||
+                    it is NpcCombatScript && (it.groupBoss || it.outingMembership != null)
+            }) return false
         val errand = errandForGoal(bot) ?: return false
         bot.scriptStack.pushHead(errand)
         return true

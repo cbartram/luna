@@ -4,6 +4,7 @@ import api.bot.script.AlchemyKeep
 import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.CALLS_REAL_METHODS
 import org.mockito.MockedStatic
+import io.luna.game.model.def.EquipmentDefinition
 import io.luna.util.parser.impl.ImportedWidgets
 import api.predef.SKILL_MAGIC
 import api.predef.SKILL_MINING
@@ -327,6 +328,12 @@ internal class AlchemyWorthTest {
         assertEquals(2L, spare(bot))
         assertEquals(1L, AlchemyPolicy.spare(bot, ADAMANT_PLATEBODY, AlchemyType.HIGH))
         assertEquals(0L, AlchemyPolicy.spare(bot, DHIDE_BODY, AlchemyType.HIGH))
+    }
+
+    @Test
+    fun theWeaponsOfTheRevenantsAreBoughtByNoBot() {
+        assertTrue(AlchemyWorth.noBotBuys.containsAll(listOf(8118, 8121, 8124)))
+        assertTrue(EquipmentDefinition.NOT_BOT_GEAR.containsAll(AlchemyWorth.noBotBuys))
     }
 
     @Test
