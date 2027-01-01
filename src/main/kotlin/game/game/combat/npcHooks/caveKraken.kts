@@ -22,7 +22,8 @@ playerStopAttack { attack ->
         sendMessage("You can't reach the kraken with that. Use magic.")
         true
     } else {
-        if (TaskOnlyAreas.permits(this, npc) && SlayerLevels.failureMessage(this, npc) == null) {
+        if (TaskOnlyAreas.permits(this, npc) && SlayerLevels.failureMessage(this, npc) == null &&
+            KrakenWeapons.tridentRefusal(this, npc) == null) {
             CaveKrakens.wake(npc, this)
         }
         false

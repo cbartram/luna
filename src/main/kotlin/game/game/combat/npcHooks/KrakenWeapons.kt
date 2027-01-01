@@ -109,6 +109,9 @@ object KrakenWeapons {
      * Wears the whip below the tentacle that [plr] wields by one attack. After the last one only the tentacle is left.
      */
     fun wear(plr: Player) {
+        if (plr.equipment.weapon !is DynamicItem) {
+            plr.equipment[Equipment.WEAPON] = DynamicItem(ABYSSAL_TENTACLE).also { it.charges = TENTACLE_ATTACKS }
+        }
         val worn = DegradableEquipmentHandler.degrade(
             plr, Equipment.WEAPON, TENTACLE_ATTACKS,
             { it == DegradableItemType.ABYSSAL_TENTACLE }, { --it.charges <= 0 },

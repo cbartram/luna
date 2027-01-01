@@ -290,7 +290,7 @@ enum class SlayerTaskType(val level: Int = 1,
                  tip = "Black Dragons are the strongest dragons and very\n" +
                        "fierce, watch out for their fiery breath."),
     IRON_DRAGON(plural = "iron dragons",
-                npcs = setOf(1591) + imported(2919), // Any metal dragon counts, so a mithril dragon too
+                npcs = setOf(1591) + imported(2919), // A mithril dragon counts for both tasks of metal dragons
                 difficulty = { combatLevel >= 80 },
                 tip = "Iron Dragons are some of the weaker metallic\n" +
                       "dragons, their iron scales are far thicker than\n" +

@@ -144,7 +144,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
     }
 
     /**
-     * Puts [rolled] on the ground where [victim] died, or on the shore for a cave kraken. Only [owner] sees it at first, or everybody if that is no player.
+     * Puts [rolled] on the ground where [victim] died, or at the feet of an [owner] nearby for a cave kraken. Only [owner] sees it at first, or everybody if that is no player.
      *
      * @return The items that were put there, which can be fewer than [rolled].
      */

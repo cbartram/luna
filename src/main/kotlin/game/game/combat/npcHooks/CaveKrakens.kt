@@ -35,7 +35,8 @@ object CaveKrakens {
 
     /**
      * Where the loot of [victim] for [owner] goes: below the owner for a cave kraken, whose own tile is under water, and
-     * where it died for everything else.
+     * where it died for everything else. An owner more than twice the range away, who left the fight, gets nothing on the
+     * shore.
      */
     fun lootPosition(victim: Npc, owner: Mob?): Position =
         if ((victim.id == KRAKEN || victim.id == WHIRLPOOL) && owner is Player &&

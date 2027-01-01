@@ -53,7 +53,8 @@ object ChargedWeaponActions {
 
     /**
      * Puts the items at [itemIndex] into the weapon at [weaponIndex]. It asks for the amount when the player has more
-     * than one of them.
+     * than one of them. A weapon whose attacks take something from several holds asks for a number of charges instead, and
+     * takes the items of all holds.
      */
     fun charge(plr: Player, weaponIndex: Int, itemIndex: Int) {
         val weapon = plr.inventory[weaponIndex] ?: return
