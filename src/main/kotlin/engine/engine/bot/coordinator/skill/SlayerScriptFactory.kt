@@ -345,6 +345,7 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      */
     internal fun valueCamps(bot: Bot, task: SlayerTaskType, purpose: BotGearPurpose, hasDragonShield: Boolean,
                             wilderness: Boolean): List<Pair<SubZone, Set<String>>> {
+        if (!SlayerKit.suits(task, purpose)) return emptyList()
         val readiness = CombatCoordinator.combatReadiness(bot, purpose)
         fun open(zone: SubZone, minimum: Int) = minimum <= readiness && zone !in BossTarget.ZONES &&
             CombatCoordinator.canUseCamp(zone, purpose, hasDragonShield) && zone.entryBlocker(bot) == null

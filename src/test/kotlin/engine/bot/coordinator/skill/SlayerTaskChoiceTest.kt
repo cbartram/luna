@@ -5,6 +5,7 @@ import api.bot.zone.SubZone
 import api.predef.*
 import engine.bot.coordinator.skill.SlayerValue.Value
 import engine.bot.gear.BotGearPurpose
+import game.bot.scripts.combat.npc.SlayerKit
 import game.skill.slayer.ActiveSlayerTask
 import game.skill.slayer.Slayer.activeSlayerTask
 import game.skill.slayer.SlayerMaster
@@ -151,6 +152,14 @@ internal class SlayerTaskChoiceTest {
     @Test
     fun aWeakBotGetsNoNewTaskFromOrdinaryCombat() {
         assertNull(SlayerScriptFactory.combatOuting(bot(60, task = null), 30.minutes, training = false))
+    }
+
+    @Test
+    fun aTaskThatRulesOutAStyleHasNoPlaceForIt() {
+        assertFalse(SlayerKit.suits(SlayerTaskType.WATERFIEND, BotGearPurpose.RANGED))
+        assertTrue(SlayerKit.suits(SlayerTaskType.CAVE_KRAKEN, BotGearPurpose.MAGIC))
+        assertTrue(SlayerScriptFactory.valueCamps(bot(126), SlayerTaskType.CAVE_KRAKEN, BotGearPurpose.MELEE,
+            hasDragonShield = false, wilderness = false).isEmpty())
     }
 
     @Test

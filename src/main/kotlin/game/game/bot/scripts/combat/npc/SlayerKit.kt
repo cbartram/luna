@@ -185,13 +185,20 @@ internal object SlayerKit {
     }
 
     /**
+     * Whether [task]'s monster can be fought with [purpose] at all, whatever the gear. This is the one place where a
+     * task rules out a combat style.
+     */
+    fun suits(task: SlayerTaskType?, purpose: BotGearPurpose): Boolean =
+        !(task in MAGIC_ONLY && purpose != BotGearPurpose.MAGIC ||
+            task in MELEE_ONLY && purpose != BotGearPurpose.MELEE)
+
+    /**
      * Whether the bot can hunt [task]'s monster in [loadout], with supplies that it owns. This never changes the
      * loadout, so a two-handed weapon fails where a shield is needed.
      */
     fun accepts(bot: Bot, purpose: BotGearPurpose, task: SlayerTaskType?,
                 loadout: CombatLoadout, nativeRules: Boolean = false): Boolean {
-        if (task in MAGIC_ONLY && purpose != BotGearPurpose.MAGIC) return false
-        if (task in MELEE_ONLY && purpose != BotGearPurpose.MELEE) return false
+        if (!suits(task, purpose)) return false
         if (task == SlayerTaskType.ZYGOMITE && !ownsFungicide(bot)) return false
         if (gear(task, nativeRules).any { (slot, id) -> loadout.gear[slot] != id ||
                 !bot.itemTracker.contains(id) || !equipDef(id).meetsAllRequirements(bot) }) return false
