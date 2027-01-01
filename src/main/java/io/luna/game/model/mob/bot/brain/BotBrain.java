@@ -213,6 +213,10 @@ public class BotBrain {
             if (goalErrand != null) {
                 return owner -> owner.getScriptStack().push(goalErrand);
             }
+            BotScript armourErrand = MerchantingCoordinator.armourErrand(bot);
+            if (armourErrand != null) {
+                return owner -> owner.getScriptStack().push(armourErrand);
+            }
             BotScript exchangeErrand = MerchantingCoordinator.exchangeErrand(bot);
             if (exchangeErrand != null) {
                 return owner -> owner.getScriptStack().push(exchangeErrand);
