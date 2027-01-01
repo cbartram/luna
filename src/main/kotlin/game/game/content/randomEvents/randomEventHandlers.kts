@@ -229,7 +229,7 @@ fun consumeFruit(player: Player, slot: Int) {
             player.animation(Animation(829))
             player.playSound(Sound.EAT)
             player.increaseRunEnergy(30.0)
-            player.status.remove(StatusEffectType.POISONED)
+            player.status.curePoisonAndVenom()
             player.status.add(BasicStatusEffect(player, StatusEffectType.FRUIT_ANTIPOISON, 30.ticks,
                                                 persistent = true, refreshable = true))
             player.combat.addFoodDelay(3)

@@ -5,7 +5,6 @@ import api.bot.script.InventoryProductionFixtures
 import api.bot.zone.SubZone
 import api.predef.*
 import game.bot.scripts.NpcCombatScript
-import game.bot.scripts.combat.LairHunts
 import game.content.wildernessLairs.LairFee
 import game.content.wildernessLairs.LairFee.lairFeePaid
 import game.content.wildernessLairs.WildernessLair
@@ -130,13 +129,13 @@ class LairTripsTest {
     }
 
     @Test
-    fun aPkerVisitsALairThatNobodyElseHunts() {
+    fun aRaidedBotComesBackAfterAWhile() {
         val bot = bot(1_000_000)
-        assertNull(LairHunts.destination(bot, tempted = false))
-        val lairs = LairTrips.ZONES.keys.map { it.inside }
-        assertTrue(LairHunts.destination(bot, tempted = true) in lairs)
-
-        `when`(bot.combatLevel).thenReturn(LairHunts.LEAST_LEVEL - 1)
-        assertNull(LairHunts.destination(bot, tempted = true))
+        assertTrue(LairTrips.dares(bot, SubZone.VETION_LAIR))
+        died(bot, 179)
+        assertFalse(LairTrips.dares(bot, SubZone.VETION_LAIR))
+        died(bot, 181)
+        assertTrue(LairTrips.dares(bot, SubZone.VETION_LAIR))
+        assertFalse(LairTrips.dares(bot, SubZone.KBD_LAIR))
     }
 }

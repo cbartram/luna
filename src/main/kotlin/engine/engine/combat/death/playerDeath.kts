@@ -27,6 +27,7 @@ import io.luna.game.model.chunk.ChunkUpdatableView
 import io.luna.game.model.item.DeathGroundItem
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation.AnimationPriority
+import game.bot.scripts.combat.LairRaids
 import io.luna.game.model.mob.bot.Bot
 
 /**
@@ -56,6 +57,7 @@ DeathHookHandler.setDefaultHook(Player::class) {
     death {
         RevenantCaves.died(victim, source)
         WildernessLairs.died(victim, source)
+        LairRaids.live.died(victim, source)
 
         // Admin+ don't lose any items in production mode.
         if (!PlayerDeathItems.losesItems(victim, Luna.settings().game().betaMode())) {

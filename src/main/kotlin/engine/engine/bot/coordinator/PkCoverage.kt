@@ -1,5 +1,6 @@
 package engine.bot.coordinator
 
+import api.bot.action.PkClanPolicy
 import api.bot.boss.BossCalls
 import api.bot.isRealBot
 import api.bot.script.BotScript
@@ -91,6 +92,12 @@ internal class PkCoverage(
         private fun trip(bot: Bot): PkBotScript? = bot.scriptStack.current() as? PkBotScript
             ?: bot.scriptStack.findActive(PkBotScript::class.java).orElse(null)
 
+        /**
+         * Whether [bot] is out to hunt and can take part in a raid on a Wilderness lair. Once the raid has [begun] that
+         * ends with a break for supplies.
+         */
+        internal fun staysOnRaid(bot: Bot, begun: Boolean): Boolean = trip(bot)?.staysOnRaid(begun) == true
+
         private fun cape(bot: Bot): Int? = bot.world.botManager.clanRegistry.capeFor(bot.username)
     }
 
@@ -167,6 +174,36 @@ internal class PkCoverage(
         if (vacancies[purpose.ordinal] > 0) vacancies[purpose.ordinal]--
         startsLeft[purpose.ordinal]--
         return script
+    }
+
+    /**
+     * Whether [bot] can go on a raid of a Wilderness lair now, on its own or with a [clan]. It is out on such a trip
+     * already, or free to start one.
+     */
+    internal fun canRaid(bot: Bot, clan: Boolean, now: Long): Boolean {
+        if (!eligible(bot)) return false
+        trip(bot)?.let { return it.canJoinRaid(clan) }
+        return recruitable(bot, now) && if (clan) PkClanPolicy(bot, Purpose.CLAN).onlineMembers(activePkOnly = false).isNotEmpty()
+            else bot.preferences.pk?.purpose() != Purpose.SKILL
+    }
+
+    /**
+     * Sends [bot] out for a raid if it is not hunting yet, whether the ordinary patrols are full or not.
+     *
+     * @return Whether the bot is out.
+     */
+    internal fun sendToRaid(bot: Bot, clan: Boolean, now: Long): Boolean {
+        if (trip(bot) != null) return true
+        val purpose = when {
+            clan -> Purpose.CLAN
+            bot.preferences.pk?.purpose() == Purpose.GENERIC -> Purpose.GENERIC
+            else -> Purpose.VALUE
+        }
+        retryAt[bot] = now + 60_000L
+        val script = dispatch(bot, purpose) ?: return false
+        incoming[script] = now + arrivalWindow(purpose)
+        bot.scriptStack.pushHead(script)
+        return true
     }
 
     fun recordFailure(bot: Bot, failure: Failure) {

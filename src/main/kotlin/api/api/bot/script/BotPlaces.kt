@@ -2,6 +2,7 @@ package api.bot.script
 
 import api.bot.zone.SubZone
 import api.predef.*
+import game.bot.scripts.combat.npc.LairTrips
 import io.luna.game.model.Position
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.memory.BotPlacesMemory.Event
@@ -9,9 +10,10 @@ import io.luna.game.model.mob.bot.memory.BotPlacesMemory.Resource
 import kotlin.math.ln
 
 /**
- * Whether the bot stays away from [zone] because it died or nearly died there.
+ * Whether the bot stays away from [zone] because it died or nearly died there. In the lair of a Wilderness boss only what
+ * happened a short time ago counts.
  */
-fun Bot.findsDangerous(zone: SubZone): Boolean = memory.places.dangerous(zone.name)
+fun Bot.findsDangerous(zone: SubZone): Boolean = memory.places.dangerous(zone.name) && !LairTrips.dares(this, zone)
 
 /**
  * Whether others took the [resource] at [zone] so recently that the bot skips it while it has somewhere else to go.

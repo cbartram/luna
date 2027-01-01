@@ -58,6 +58,22 @@ public final class NpcCombatDefinition implements Definition {
     private final boolean immunePoison;
 
     /**
+     * Whether this NPC can inflict venom, which tells bots to carry a cure.
+     */
+    private final boolean venomous;
+
+    /**
+     * The chance in percent that an ordinary positive hit inflicts venom, or zero when absent or handled by a custom
+     * attack.
+     */
+    private final int venomChance;
+
+    /**
+     * Whether this NPC is immune to venom. One that is immune to venom alone is poisoned instead.
+     */
+    private final boolean immuneVenom;
+
+    /**
      * The NPC's hitpoints value.
      */
     private final int hitpoints;
@@ -296,8 +312,33 @@ public final class NpcCombatDefinition implements Definition {
                                int magicBonus, int rangedBonus, int[] skills, int[] bonuses,
                                NpcCombatMovement movement, int poisonSeverity, String attackOption,
                                int attackSound, int rangedAttackSound, int deathSound, int defendSound) {
+        this(id, respawnTime, aggression, poisonous, immunePoison, hitpoints, maximumHit, attackSpeed,
+                attackAnimation, defenceAnimation, deathAnimation, attackBonus, magicBonus, rangedBonus,
+                skills, bonuses, movement, poisonSeverity, attackOption, attackSound, rangedAttackSound,
+                deathSound, defendSound, false, 0, immunePoison);
+    }
+
+    /**
+     * Creates a combat definition with explicit venom rules. The other constructors make an NPC that cannot inflict
+     * venom and is immune to it when it is immune to poison.
+     *
+     * @param venomous Whether this NPC can inflict venom.
+     * @param venomChance The chance in percent that an ordinary positive hit inflicts venom; zero disables shared
+     * delivery.
+     * @param immuneVenom Whether this NPC is immune to venom.
+     */
+    public NpcCombatDefinition(int id, int respawnTime, NpcAggressionProfile aggression, boolean poisonous,
+                               boolean immunePoison, int hitpoints, int maximumHit, int attackSpeed,
+                               int attackAnimation, int defenceAnimation, int deathAnimation, int attackBonus,
+                               int magicBonus, int rangedBonus, int[] skills, int[] bonuses,
+                               NpcCombatMovement movement, int poisonSeverity, String attackOption,
+                               int attackSound, int rangedAttackSound, int deathSound, int defendSound,
+                               boolean venomous, int venomChance, boolean immuneVenom) {
         if (poisonSeverity < 0 || (poisonSeverity > 0 && !poisonous)) {
             throw new IllegalArgumentException("Invalid poison severity for NPC " + id + ": " + poisonSeverity);
+        }
+        if (venomChance < 0 || venomChance > 100 || (venomChance > 0 && !venomous)) {
+            throw new IllegalArgumentException("Invalid venom chance for NPC " + id + ": " + venomChance);
         }
         if (attackSound < -1 || attackSound > 65535 || rangedAttackSound < -1 || rangedAttackSound > 65535 ||
                 deathSound < -1 || deathSound > 65535 || defendSound < -1 || defendSound > 65535) {
@@ -314,6 +355,9 @@ public final class NpcCombatDefinition implements Definition {
         this.poisonous = poisonous;
         this.poisonSeverity = poisonSeverity;
         this.immunePoison = immunePoison;
+        this.venomous = venomous;
+        this.venomChance = venomChance;
+        this.immuneVenom = immuneVenom;
         this.hitpoints = hitpoints;
         this.maximumHit = maximumHit;
         this.attackSpeed = attackSpeed;
@@ -376,6 +420,27 @@ public final class NpcCombatDefinition implements Definition {
      */
     public boolean isImmunePoison() {
         return immunePoison;
+    }
+
+    /**
+     * @return {@code true} if this NPC can inflict venom.
+     */
+    public boolean isVenomous() {
+        return venomous;
+    }
+
+    /**
+     * @return The chance in percent that an ordinary positive hit inflicts venom.
+     */
+    public int getVenomChance() {
+        return venomChance;
+    }
+
+    /**
+     * @return {@code true} if this NPC is immune to venom.
+     */
+    public boolean isImmuneVenom() {
+        return immuneVenom;
     }
 
     /**

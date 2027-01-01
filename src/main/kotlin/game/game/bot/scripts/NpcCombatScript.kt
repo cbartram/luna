@@ -512,9 +512,13 @@ open class NpcCombatScript(bot: Bot,
      */
     private val requiredSlayerItems get() = assignment.items
 
+    /**
+     * Whether the bot must carry a cure: for its task or camp, or because it has venom or its poison, which makes it
+     * leave for the bank when it has no dose left. Boss trips bring their own supplies.
+     */
     private val needsAntipoison: Boolean
         get() = SlayerKit.isPoisonous(slayerTask) || SlayerKit.isPoisonous(monsterRequirement) ||
-            toolReadyZones.any(CampRules::isPoisonous)
+            toolReadyZones.any(CampRules::isPoisonous) || bossTarget == null && bot.status.isVenomUncured()
 
     /**
      * Access equipment is retained through initial gearing, bank deposits and saved-session restoration.
@@ -1055,7 +1059,8 @@ open class NpcCombatScript(bot: Bot,
         val poison = needsAntipoison || BotPotionActionHandler.inflictsPoison(target)
         val fire = BotPotionActionHandler.breathesFire(target) || CampRules.hasDragons(camp)
         val supports = BotPotionSupport.combatNeeds(bot, ticks, poison, fire, forecast, budget,
-            brews = bossTarget != null || CampRules.needsStrongFood(camp))
+            brews = bossTarget != null || CampRules.needsStrongFood(camp),
+            venom = BotPotionActionHandler.inflictsVenom(target))
         val boosts = NpcPotionPolicy.boosts(bot, purpose, target, ticks, trainingGoal != null, healingValue, budget) { id ->
             if (this is NpcDropGatheringScript) id == itemId else id in ALL_LOOT_ITEMS.value
         }

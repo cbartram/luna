@@ -2,7 +2,6 @@ package game.content.feroxEnclave
 
 import api.predef.*
 import api.predef.ext.*
-import engine.combat.status.StatusEffectType
 import game.player.Sound
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
@@ -20,13 +19,13 @@ object RefreshmentPool {
     private const val DRINK = 829
 
     /**
-     * Restores hitpoints, prayer, stats and run energy, cures poison and ends all prayers. Special attack energy
-     * stays as it is.
+     * Restores hitpoints, prayer, stats and run energy, cures poison and venom and ends all prayers. Special attack
+     * energy stays as it is.
      */
     fun drink(plr: Player) {
         plr.animation(Animation(DRINK))
         plr.playSound(Sound.PRAYER_RECHARGE)
-        plr.status.remove(StatusEffectType.POISONED)
+        plr.status.curePoisonAndVenom()
         plr.combat.prayers.deactivateAll()
         plr.skills.resetAll()
         plr.runEnergy = 100.0

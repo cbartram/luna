@@ -154,7 +154,7 @@ object BotConditions {
                 BrimhavenDungeonAccess.passages.filter { it.needsAbility }.associate { passage ->
                     BrimhavenCrossing.flag(passage) to { bot: Bot -> BrimhavenDungeonAccess.canTraverse(bot, passage) }
                 } +
-                WildernessLair.BOSS_LAIRS.associate { lair ->
+                WildernessLair.entries.associate { lair ->
                     LairTrips.entryFlag(lair) to { bot: Bot -> LairTrips.mayEnter(bot, lair) }
                 } +
                 AreaPassageSpec.rules.mapValues { (_, crossing) ->

@@ -22,7 +22,6 @@ import game.content.godWars.GodWarsDungeon
 import game.content.mosLeHarmless.MosLeHarmlessCave
 import game.bot.scripts.combat.npc.LairTrips
 import game.content.revenantCaves.RevenantCaves
-import game.content.wildernessLairs.WildernessLair
 import game.content.wildernessLairs.WildernessLairs
 import game.content.wildernessGodWars.WildernessGodWars
 import game.obj.entrances.ScurriusLair
@@ -165,10 +164,11 @@ internal object AreaPassageSpec {
     }
 
     /**
-     * The doors of the Wilderness lairs, in and out. Bots have no reason to go into the Escape Caves from the surface.
+     * The doors of the Wilderness lairs, in and out. Only a player killer that waits for people in the Escape Caves goes in
+     * there from the surface.
      */
     private fun lairs(): List<Passage> =
-        WildernessLairs.ENTRANCES.filter { it.lair in WildernessLair.BOSS_LAIRS }.map {
+        WildernessLairs.ENTRANCES.filter { it.lair != null }.map {
             Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to,
                     requirements = Requirements(flags = setOf(LairTrips.entryFlag(it.lair!!))), extraTicks = FEE_TICKS)
         } + WildernessLairs.EXITS.filter { it.lair != null }.map {

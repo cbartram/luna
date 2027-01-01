@@ -3,7 +3,6 @@ package game.content.mageTrainingArena
 import api.combat.death.DeathHookHandler
 import api.predef.*
 import api.predef.ext.*
-import engine.combat.status.StatusEffectType
 import game.content.mageTrainingArena.MageTrainingArena.arenaRoom
 import game.player.Animations
 import io.luna.game.event.EventPriority
@@ -86,7 +85,7 @@ DeathHookHandler.addPlayerHook(ArenaController::class.java) {
     postDeath {
         if (victim.arenaRoom === CreatureGraveyard) CreatureGraveyard.died(victim)
         MageTrainingArena.leave(victim, false)
-        victim.status.remove(StatusEffectType.POISONED)
+        victim.status.curePoisonAndVenom()
         victim.combat.prayers.deactivateAll()
         victim.skills.resetAll()
     }

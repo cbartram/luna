@@ -113,6 +113,12 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
          * Whether a mob has verified native poison on ordinary strikes or King Black Dragon's custom attack.
          */
         fun inflictsPoison(mob: Mob?) = mob is Npc && (mob.id == 50 || mob.combatDef().poisonSeverity > 0)
+
+        /**
+         * Whether [mob] can inflict venom. A bot carries cures for it, but does not drink one before it has venom,
+         * because antipoison does not prevent that.
+         */
+        fun inflictsVenom(mob: Mob?) = mob is Npc && mob.combatDef().isVenomous
     }
 
     /**
@@ -144,7 +150,7 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
               preemptPoison: Boolean = false, respectStyle: Boolean = planned != null): Boolean {
         if (!canDrink()) return false
         val cures = if (planned == null) ANTIPOISONS else ANTIPOISONS.sortedBy { it !in planned }
-        if ((bot.status.isPoisoned() || preemptPoison) && !bot.status.isAntiPoison() &&
+        if ((bot.status.needsAntiPoison() || preemptPoison && !bot.status.isAntiPoison()) &&
             drinkFor(Need.ANTIPOISON, cures)) {
             return true
         }
@@ -223,7 +229,7 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
      */
     fun drinkSupport(skillId: Int? = null): Boolean {
         if (!ActionSafety.NON_COMBAT.allows(bot) || bot.actions.size() > 0 || !canDrink()) return false
-        if (bot.status.isPoisoned() && !bot.status.isAntiPoison() && drinkFor(Need.ANTIPOISON, ANTIPOISONS)) return true
+        if (bot.status.needsAntiPoison() && drinkFor(Need.ANTIPOISON, ANTIPOISONS)) return true
         if (skillId != null) {
             val skill = bot.skill(skillId)
             if (skill.level < skill.staticLevel && drinkFor(Need.RESTORE, listOf(Potion.SUPER_RESTORE))) return true
@@ -294,11 +300,13 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
 
     /**
      * Rolls whether the bot thinks of [need] now. A bot that forgets doesn't think of it again for a while, but fear
-     * keeps antipoison, antifire, and prayer potions in mind.
+     * keeps antipoison, antifire, and prayer potions in mind. No bot forgets venom, whose every hit is harder than the
+     * one before, or the second dose that cures it.
      */
     private fun remembers(need: Need): Boolean {
         val now = System.currentTimeMillis()
         if (need.defensive && bot.emotions.isFeeling(EmotionType.SCARED)) return true
+        if (need == Need.ANTIPOISON && bot.status.isVenomUncured()) return true
         if (now < (remindAt[need] ?: 0L)) return false
         if (rand(forgetChance(bot.personality.intelligence))) {
             remindAt[need] = now + rand(20, 60) * 1000L

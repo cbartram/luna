@@ -52,6 +52,9 @@ public final class NpcCombatDefinitionFileParser extends JsonFileParser<NpcComba
         boolean poisonous = token.get("poisonous").getAsBoolean();
         int poisonSeverity = token.has("poison_severity") ? token.get("poison_severity").getAsInt() : 0;
         boolean immunePoison = token.get("immune_poison").getAsBoolean();
+        boolean venomous = token.has("venomous") && token.get("venomous").getAsBoolean();
+        int venomChance = token.has("venom_chance") ? token.get("venom_chance").getAsInt() : 0;
+        boolean immuneVenom = token.has("immune_venom") ? token.get("immune_venom").getAsBoolean() : immunePoison;
         int hitpoints = token.get("hitpoints").getAsInt();
         int maximumHit = token.get("maximum_hit").getAsInt();
         int attackSpeed = token.get("attack_speed").getAsInt();
@@ -72,7 +75,7 @@ public final class NpcCombatDefinitionFileParser extends JsonFileParser<NpcComba
                 attackSpeed, attackAnimation, defenceAnimation, deathAnimation, attackBonus, magicBonus,
                 rangedBonus, skills, bonuses, rules, poisonSeverity, attackOption,
                 readSound(token, "attack_sound"), readSound(token, "ranged_attack_sound"), readSound(token, "death_sound"),
-                readSound(token, "defend_sound"));
+                readSound(token, "defend_sound"), venomous, venomChance, immuneVenom);
     }
 
     /**

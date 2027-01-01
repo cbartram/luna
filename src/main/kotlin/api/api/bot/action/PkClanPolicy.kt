@@ -2,6 +2,7 @@ package api.bot.action
 
 import api.bot.isRealBot
 import api.bot.social.BotWildernessLures
+import game.bot.scripts.combat.LairRaids
 import game.bot.scripts.combat.PkBotScript
 import engine.controllers.MultiCombatAreaListener
 import engine.controllers.WildernessLocatableController.levelAt
@@ -57,9 +58,11 @@ internal class PkClanPolicy(private val bot: Bot, private val purpose: Purpose? 
 
     /**
      * Worn capes retain their ordinary disguise behavior. Wilderness lure travellers have temporary recognition
-     * across clans, while a revealed victim can be challenged regardless of its worn cape.
+     * across clans, while a revealed victim can be challenged regardless of its worn cape. Everybody on the same raid of a
+     * Wilderness lair is an ally, whatever the cape.
      */
     fun apparentAlly(player: Player): Boolean {
+        if (LairRaids.live.together(bot, player)) return true
         val ownCape = cape ?: return false
         return !BotWildernessLures.isHunted(player) &&
             (BotWildernessLures.isTravelling(player) || player.equipment[Equipment.CAPE]?.id == ownCape)
@@ -67,15 +70,16 @@ internal class PkClanPolicy(private val bot: Bot, private val purpose: Purpose? 
 
     /**
      * Confirms membership for coordination and spell safety. The other bot must be on an active group outing,
-     * wearing its actual assignment and on the same Wilderness multi plane.
+     * wearing its actual assignment or on the same raid, and on the same Wilderness multi plane.
      */
     fun combatAlly(player: Player): Boolean {
         val id = cape ?: return false
+        val raids = LairRaids.live.together(bot, player)
         return player !== bot && player.isRealBot() && player.state == EntityState.ACTIVE && player.isAlive &&
             !BotWildernessLures.isHunted(player) &&
             player.position.z == bot.position.z && levelAt(player.position) > 0 &&
-            MultiCombatAreaListener.inside(player.position) && player.equipment[Equipment.CAPE]?.id == id &&
-            bot.world.botManager.clanRegistry.capeFor(player.username) == id &&
+            MultiCombatAreaListener.inside(player.position) && (raids || player.equipment[Equipment.CAPE]?.id == id &&
+            bot.world.botManager.clanRegistry.capeFor(player.username) == id) &&
             player.scriptStack.findActive(PkBotScript::class.java).orElse(null)?.isGroupOuting() == true
     }
 
@@ -104,10 +108,11 @@ internal class PkClanPolicy(private val bot: Bot, private val purpose: Purpose? 
 
     /**
      * Formation members must actually be on a surface clan patrol, wearing their assigned cape.
-     * Solo, expired and resupplying sessions cannot lead a group away from its hunting area.
+     * Solo, expired and resupplying sessions cannot lead a group away from its hunting area, and neither can members who
+     * are on a raid of their own.
      */
     fun patrolMembers(): List<Bot> = onlineMembers().filter {
-        apparentAlly(it) &&
+        apparentAlly(it) && LairRaids.live.raidOf(it) === LairRaids.live.raidOf(bot) &&
             it.scriptStack.findActive(PkBotScript::class.java).orElse(null)?.readyForClanPatrol() == true
     }
 

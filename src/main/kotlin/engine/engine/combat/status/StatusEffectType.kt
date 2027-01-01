@@ -5,6 +5,7 @@ import engine.combat.status.hooks.PoisonStatusEffect
 import engine.combat.status.hooks.DiseaseStatusEffect
 import engine.combat.status.hooks.SkullStatusEffect
 import engine.combat.status.hooks.TeleBlockStatusEffect
+import engine.combat.status.hooks.VenomStatusEffect
 import game.combat.specialAttacks.DragonScimitar
 import game.combat.spells.ChargeStatusEffect
 import io.luna.game.model.mob.Mob
@@ -35,6 +36,11 @@ enum class StatusEffectType(val loadFunction: (Player) -> StatusEffect<out Mob>?
      * Poison damage over time.
      */
     POISONED({ PoisonStatusEffect(it) }),
+
+    /**
+     * Venom damage over time, which takes the place of poison.
+     */
+    VENOMED({ VenomStatusEffect(it) }),
 
     /**
      * Prevents movement for a fixed duration.

@@ -11,7 +11,7 @@ import io.luna.game.model.mob.Player;
  * </p>
  * <ul>
  *     <li>The damage amount inflicted.</li>
- *     <li>A visual style that describes how the hit occurred (blocked, normal, poison, disease).</li>
+ *     <li>A visual style that describes how the hit occurred (blocked, normal, poison, venom, disease).</li>
  *     <li>The mob's current and maximum health after the hit is applied, for updating the HP bar.</li>
  *     <li>Who dealt and who took the hit, and whether it was a max hit, which decide how each viewer sees it.</li>
  * </ul>
@@ -44,7 +44,12 @@ public final class Hit {
         /**
          * Disease damage over time, yellow hitsplat.
          */
-        DISEASE(3);
+        DISEASE(3),
+
+        /**
+         * Venom damage over time. Clients that draw {@link Hit#VENOM} show it dark green, others like poison.
+         */
+        VENOM(2);
 
         /**
          * Internal opcode sent to the client when encoding this hitsplat type.
@@ -67,7 +72,8 @@ public final class Hit {
 
     /**
      * The virtual button a client clicks after login to say that it draws {@link #TINTED_BLOCKED},
-     * {@link #TINTED_NORMAL} and {@link #MAXIMUM}. Other clients are only ever sent the {@link HitType} opcodes.
+     * {@link #TINTED_NORMAL}, {@link #MAXIMUM} and {@link #VENOM}. Other clients are only ever sent the
+     * {@link HitType} opcodes.
      */
     public static final int CLIENT_BUTTON = 20090;
 
@@ -85,6 +91,11 @@ public final class Hit {
      * A max hit that the viewer dealt.
      */
     public static final int MAXIMUM = 7;
+
+    /**
+     * A venom hit, whoever took it.
+     */
+    public static final int VENOM = 8;
 
     /**
      * The virtual button a client clicks after login to say that it reads {@link #EXACT_HEALTH} hits.
@@ -111,7 +122,7 @@ public final class Hit {
     private final int damage;
 
     /**
-     * The visual style of the hitsplat (blocked, normal, poison, disease).
+     * The visual style of the hitsplat (blocked, normal, poison, venom, disease).
      */
     private final HitType type;
 
@@ -211,7 +222,7 @@ public final class Hit {
     /**
      * Returns the hitsplat number that a viewer is sent. Viewers whose client does not draw the extra splats get the
      * number of the {@link HitType}. Others see blocked and normal hits tinted when they neither dealt nor took them,
-     * and their own max hits as {@link #MAXIMUM}. Poison and disease look the same to everyone.
+     * and their own max hits as {@link #MAXIMUM}. Poison, venom and disease look the same to all of them.
      *
      * @param viewer The player who is sent the hit.
      * @return The hitsplat number.
@@ -219,6 +230,9 @@ public final class Hit {
     public int getOpcode(Player viewer) {
         if (!viewer.drawsViewerHitsplats()) {
             return type.getOpcode();
+        }
+        if (type == HitType.VENOM) {
+            return VENOM;
         }
         if (maximum && source == viewer && type == HitType.NORMAL) {
             return MAXIMUM;

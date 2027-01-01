@@ -60,6 +60,14 @@ final class HitsplatEncodingTest {
     }
 
     @Test
+    void venomHasItsOwnNumberAndLooksLikePoisonToAnOldClient() {
+        Hit venom = hit(6, HitType.VENOM, null, viewer(true), false);
+        assertEquals(Hit.VENOM, venom.getOpcode(ATTACKER));
+        assertEquals(Hit.VENOM, venom.getOpcode(ONLOOKER));
+        assertEquals(HitType.POISON.getOpcode(), venom.getOpcode(OLD_CLIENT));
+    }
+
+    @Test
     void npcViewersShareOneBlockWithoutSharingTheAttackersOrAnOldClients() {
         Npc npc = npc();
         hitOn(npc, hit(20, HitType.NORMAL, ATTACKER, npc, true), hit(0, HitType.BLOCKED, ONLOOKER, npc, false));

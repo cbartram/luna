@@ -13,6 +13,7 @@ import api.killcount.LootShare
 import api.predef.*
 import api.predef.ext.*
 import engine.bot.speech.BotReactions
+import game.bot.scripts.combat.LairRaids
 import game.combat.npcHooks.CaveKrakens
 import game.content.wildernessGodWars.WildernessGodWars
 import game.content.ragAndBoneMan.RagAndBoneMan
@@ -200,6 +201,7 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
             }
             world.addItem(DeathGroundItem(ctx, item.id, item.amount, position, view, victim))
             placed += item
+            LairRaids.live.dropped(position, item)
             CollectionLog.looted(owner, victim, item)
         }
         return placed

@@ -64,7 +64,7 @@ class BotStatsSnapshotTest {
         `when`(bot.status.isPoisoned()).thenReturn(true)
         `when`(bot.status.poisonDamageLeft()).thenReturn(9)
 
-        assertEquals(BotStatsSnapshot(58, 31, 50, 12, 43, 76, 40, true, 9, emptyList()),
+        assertEquals(BotStatsSnapshot(58, 31, 50, 12, 43, 76, 40, true, 9, false, emptyList()),
             snapshot().copy(skills = emptyList()))
     }
 

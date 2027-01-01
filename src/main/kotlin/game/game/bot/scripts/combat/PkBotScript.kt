@@ -156,6 +156,36 @@ class PkBotScript(bot: Bot, val duration: Duration,
 
     internal var patrolArea: PkPatrolArea? = null
 
+    /**
+     * The raid on a Wilderness lair that the bot takes part in, which decides where it goes.
+     */
+    private val raid: LairRaid? get() = if (event == null) LairRaids.live.raidOf(bot) else null
+
+    /**
+     * Whether this trip can turn into a raid, with a [group] or alone.
+     */
+    internal fun canJoinRaid(group: Boolean): Boolean = patrolArea == null && !isSkillSession && staysOnRaid(begun = false) &&
+        preparationState != PreparationState.RESTOCKING && group == (clan.clanOuting && !soloClanOuting)
+
+    /**
+     * Whether the bot can go on with a raid. Once that has [begun], a bot that needs supplies is out of it.
+     */
+    internal fun staysOnRaid(begun: Boolean): Boolean = event == null && !isTerminated() && !isFinished() &&
+        System.currentTimeMillis() < expireAt &&
+        if (begun) preparationState == PreparationState.READY else preparationState != PreparationState.LEAVING
+
+    /**
+     * Whether the bot looks for players although an NPC attacks it, such as the boss of the lair that it raids. The rules of
+     * single combat still decide whom it can attack.
+     */
+    private fun raidsPastNpcs(): Boolean = raid != null && bot.combat.lastCombatWith is Npc
+
+    /**
+     * Whether the boss of a Wilderness lair attacks the bot in there. It walks on, because stepping aside does not help.
+     */
+    private fun isHitByLairBoss(): Boolean = event == null && bot.combat.lastCombatWith is Npc &&
+        WildernessLair.at(bot.position) != null
+
     internal fun coveragePurpose(): Purpose? = purpose.takeUnless { it == Purpose.CLAN && soloClanOuting }
 
     internal fun readyForClanPatrol(): Boolean = isGroupOuting() && preparationState == PreparationState.READY &&
@@ -623,6 +653,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
 
     internal fun insidePatrolArea(position: Position): Boolean {
         if (purpose != Purpose.CLAN) return allowsHuntingAt(position)
+        if (raid?.covers(position) == true) return true
         if (position.z != 0 || position.y >= 6400) return false
         val depth = levelAt(position)
         return depth >= clanDepth && (depth >= 30 || MultiCombatAreaListener.inside(position))
@@ -737,7 +768,8 @@ class PkBotScript(bot: Bot, val duration: Duration,
     /**
      * Clanmates may be anywhere online. A solo decision belongs to this outing and never changes saved allegiance.
      */
-    internal fun clanCanHunt(): Boolean = !clan.clanOuting || soloClanOuting || clan.onlineMembers(activePkOnly = false).isNotEmpty()
+    internal fun clanCanHunt(): Boolean = !clan.clanOuting || soloClanOuting || raid != null ||
+        clan.onlineMembers(activePkOnly = false).isNotEmpty()
 
     /**
      * Excludes independent, departing and resupplying trips from group leadership and following.
@@ -750,7 +782,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
 
     internal fun hasNearbyClanSupport(): Boolean = isGroupOuting() && clan.inFormation()
 
-    private fun clanReadyToHunt(): Boolean = soloClanOuting || hasNearbyClanSupport() || clan.hasOutingSupport()
+    private fun clanReadyToHunt(): Boolean = soloClanOuting || raid?.isClan == true || hasNearbyClanSupport() || clan.hasOutingSupport()
 
     /**
      * Ends a clan outing after five minutes without nearby company or another member on the outing.
@@ -779,6 +811,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
     fun avoidNpcCombat(npc: Npc) {
         if (bot.combat.target is Player) return
         if (bot.combat.target is Npc) bot.combat.target = null
+        if (isHitByLairBoss()) return
         combatPolicy.stepAwayFrom(npc) { allowsHuntingAt(it) && levelAt(it) > 0 }
     }
 
@@ -843,7 +876,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
      */
     internal fun orderTargets(targets: List<Player>): List<Player> = when {
         clan.clanOuting -> {
-            val assisting = clan.onlineMembers().filter { clan.apparentAlly(it) }
+            val assisting = (raid?.members ?: clan.onlineMembers()).filter { clan.apparentAlly(it) }
                 .mapNotNull { it.combat.target as? Player }.groupingBy { it }.eachCount()
             targets.sortedWith(compareByDescending<Player> { observations.canDefendClanAgainst(it) }
                 .thenByDescending { assisting[it] ?: 0 })
@@ -944,8 +977,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
             val anchors = groups[index % groups.size]
             return if (members.isEmpty()) anchors[index / groups.size % anchors.size] else anchors.randomOrNull()
         }
-        val lair = if (event == null && !isSkillSession && patrolArea == null) LairHunts.destination(bot) else null
-        return lair ?: patrolAnchors().randomOrNull()
+        return patrolAnchors().randomOrNull()
     }
 
     /**
@@ -1136,7 +1168,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
             return handler.combat.fleeWilderness()
         }
         val now = System.currentTimeMillis()
-        if (clan.clanOuting && !soloClanOuting && now >= nextClanCallAt) {
+        if (clan.clanOuting && !soloClanOuting && raid == null && now >= nextClanCallAt) {
             nextClanCallAt = now + 1.minutes.inWholeMilliseconds
             PkCoverage.live.requestClanmates(bot, this, now)
         }
@@ -1209,6 +1241,12 @@ class PkBotScript(bot: Bot, val duration: Duration,
     }
 
     private suspend fun patrol(): Boolean {
+        val raid = raid
+        if (raid != null) {
+            patrolDestination = raid.goal()
+        } else if (patrolDestination?.let { WildernessLair.at(it) } != null) {
+            patrolDestination = null
+        }
         if (checkCombat()) {
             bot.log("checkCombat handled current state.")
             delay(1.seconds, 3.seconds)
@@ -1271,7 +1309,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
                 return true
             } else if (attacker is Npc) {
                 avoidNpcCombat(attacker)
-                return allowsHuntingAt(bot.position)
+                return !raidsPastNpcs() && !isHitByLairBoss() && allowsHuntingAt(bot.position)
             } else if (attacker is Player) {
                 if (event != null && (!mayStartFight() || !checkTarget(attacker))) return true
                 bot.log("Player attacker detected. Pushing CombatBotScript for $attacker")
@@ -1301,7 +1339,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
     fun searchAndAttack(): Boolean {
         if (!mayStartFight()) return false
 
-        if (bot.combat.inCombat()) {
+        if (bot.combat.inCombat() && !raidsPastNpcs()) {
             bot.log("Skipping target search because bot is already in combat.")
             return false
         }
@@ -1350,6 +1388,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
      * Active walking/navigation is never replaced. Nearby opponents are searched before this travel begins.
      */
     internal suspend fun travelToNewArea() {
+        raid?.let { return travelWithRaid(it) }
         if (isGroupOuting() && !bot.combat.inCombat() && bot.inWilderness() &&
             !bot.navigator.isActive && bot.walking.isEmpty) {
             val members = clan.patrolMembers()
@@ -1375,7 +1414,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
                 return
             }
         }
-        if (!bot.combat.inCombat() &&
+        if ((!bot.combat.inCombat() || isHitByLairBoss()) &&
             bot.inWilderness() &&
             !bot.navigator.isActive &&
             bot.walking.isEmpty && bot.cycles >= nextPatrolCycle
@@ -1390,12 +1429,23 @@ class PkBotScript(bot: Bot, val duration: Duration,
                 walkHuntingRoute(anchor, fallback = event == null)
             if (reached && bot.position.z == anchor.z && bot.position.computeLongestDistance(anchor) <= 2) {
                 patrolDestination = null
-                nextPatrolCycle = bot.cycles + if (WildernessLair.at(anchor) != null) rand(LairHunts.STAY) else rand(8, 20)
+                nextPatrolCycle = bot.cycles + rand(8, 20)
             } else {
                 if (!huntingTravelInterrupted && (!isGroupOuting() || !clanTravelInterrupted)) patrolDestination = null
                 nextPatrolCycle = bot.cycles + 8
             }
         }
+    }
+
+    /**
+     * Goes where [raid] goes. Every raider walks there alone, so that a door which moves one of them far away does not
+     * break up the others.
+     */
+    private suspend fun travelWithRaid(raid: LairRaid) {
+        if (bot.combat.inCombat() && !raidsPastNpcs() || bot.navigator.isActive || !bot.walking.isEmpty) return
+        val goal = raid.goal()
+        patrolDestination = goal
+        if (!raid.isNear(bot.position, goal)) walkHuntingRoute(goal, LairRaid.NEAR, fallback = false)
     }
 
     /**
@@ -1429,8 +1479,9 @@ class PkBotScript(bot: Bot, val duration: Duration,
             patrolDestination = anchor
 
             bot.log("Bot is outside hunting area. Walking to entry anchor $anchor")
-            val radius = if (isGroupOuting()) PkClanPolicy.FOLLOW_RADIUS else 0
-            var reached = if (isGroupOuting()) walkHuntingRoute(anchor, radius, fallback = false)
+            val grouped = isGroupOuting() || raid != null
+            val radius = if (grouped) PkClanPolicy.FOLLOW_RADIUS else 0
+            var reached = if (grouped) walkHuntingRoute(anchor, radius, fallback = false)
                 else walkHuntingRoute(anchor, fallback = event == null)
             if (!reached && !huntingTravelInterrupted && !bot.inWilderness()) {
                 // The hunting route spends only carried coins, so a bot that banked them behind a paid exit (the Shilo

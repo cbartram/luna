@@ -129,7 +129,7 @@ object MorttonShades {
         life.activeTurns++
         (npc.combat.target as? Player)?.takeIf { liveOwner(npc, it) }?.let { life.owner = WeakReference(it) }
         // Poison immunity is configured natively. A forced or saved poison must not die as an uncredited shadow.
-        if (npc.status.isPoisoned()) return
+        if (npc.status.isPoisoned() || npc.status.isVenomed()) return
         if (life.activeTurns >= TRANSFORM_TURNS && npc.index >= 0) {
             restoreWalking(npc, life)
             npc.despawn()

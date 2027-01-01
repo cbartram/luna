@@ -2,7 +2,6 @@ package game.combat.npcHooks.scurrius
 
 import api.predef.*
 import api.predef.ext.*
-import engine.combat.status.StatusEffectType
 import io.luna.game.action.impl.NpcRetreatAction.RetreatPolicy
 import io.luna.game.model.EntityState
 import io.luna.game.model.LocalGraphic
@@ -367,7 +366,7 @@ class ScurriusFight(val boss: Npc) {
     private fun recover() {
         boss.combat.target = null
         boss.combat.damageStack.clear()
-        boss.status.remove(StatusEffectType.POISONED)
+        boss.status.curePoisonAndVenom()
         boss.resetLevels()
         boss.setRouteStrategy(RouteStrategy.NORMAL)
         boss.navigator.navigate(boss.basePosition, false)

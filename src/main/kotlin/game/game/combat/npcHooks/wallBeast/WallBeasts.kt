@@ -145,7 +145,8 @@ object WallBeasts {
         val now = npc.world.currentTick
         if (state.idleSince == Long.MIN_VALUE) state.idleSince = now
         if (now - state.idleSince + 1 >= RESET_TICKS && !npc.isLocked && !npc.status.isPoisoned() &&
-            !npc.combat.isExecutionPending && !npc.combat.isAwaitingExecution && !npc.combat.isRetreating) {
+            !npc.status.isVenomed() && !npc.combat.isExecutionPending && !npc.combat.isAwaitingExecution &&
+            !npc.combat.isRetreating) {
             npc.navigator.cancel()
             npc.walking.clear()
             npc.combat.target = null

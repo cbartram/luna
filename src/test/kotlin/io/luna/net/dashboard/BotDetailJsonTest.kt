@@ -29,7 +29,7 @@ class BotDetailJsonTest {
                 BankEntrySnapshot(0, 1, BankEntryKind.ITEM, 995, "Coins", 900, 1, 900),
                 BankEntrySnapshot(1, 1, BankEntryKind.PLACEHOLDER, 379, "Lobster"),
                 BankEntrySnapshot(2, 0, BankEntryKind.FILLER)), 900), 28_900),
-        stats = BotStatsSnapshot(3, 10, 10, 1, 1, 76, 100, false, 0,
+        stats = BotStatsSnapshot(3, 10, 10, 1, 1, 76, 100, false, 0, false,
             ImmutableList.of(SkillSnapshot("Attack", 60, 65, 273_742))),
         doing = BotDoingSnapshot(ActivitySnapshot("TRAINING_SKILLS", "Mining", 340_000), ImmutableList.of(
             ScriptSnapshot("MineBotScript", ScriptStatus.RUNNING, time),
@@ -91,7 +91,7 @@ class BotDetailJsonTest {
 
     @Test fun statsListTheSkills() = expect("""{"combatLevel": 3, "hitpoints": 10, "maximumHitpoints": 10,
         "prayerPoints": 1, "maximumPrayerPoints": 1, "runEnergy": 76, "specialEnergy": 100, "poisoned": false,
-        "poisonDamage": 0, "skills": [{"name": "Attack", "level": 60, "currentLevel": 65, "experience": 273742}]}""",
+        "poisonDamage": 0, "venomed": false, "skills": [{"name": "Attack", "level": 60, "currentLevel": 65, "experience": 273742}]}""",
         json()["stats"])
 
     @Test fun behaviorLeavesOutWhatTheBotLacks() {

@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.bot.isRealBot
 import api.predef.*
+import game.bot.scripts.combat.LairRaids
 import game.content.wildernessLairs.LairFee
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Mob
@@ -109,6 +110,7 @@ object KillCounts {
      */
     fun killed(npc: Npc, source: Mob?) {
         val boss = CountedBoss.of(npc.id) ?: return
+        LairRaids.live.killed(boss)
         val owner = source as? Player
         if (owner != null) {
             record(owner, boss)

@@ -39,13 +39,18 @@ object BotJungleCure {
     private val grounds = ConcurrentHashMap<Int, AvoidedGround>()
 
     /**
-     * Every dose that cures poison, the weakest potion and the fewest doses first, so a bot takes what it can best
-     * spare.
+     * The doses that each item that cures poison holds, the weakest potion and the fewest doses first, so a bot takes
+     * what it can best spare.
      */
-    private val cures by lazy {
+    private val doses: Map<Int, Int> by lazy {
         listOf(Potion.ANTIPOISON_POTION, Potion.SUPER_ANTIPOISON, Potion.ANTIDOTE_PLUS, Potion.ANTIDOTE_PLUS_PLUS)
-            .flatMap { it.doses }
+            .flatMap { it.doses.mapIndexed { index, id -> id to index + 1 } }.toMap()
     }
+
+    /**
+     * Every item that cures poison, in the order of [doses].
+     */
+    private val cures get() = doses.keys
 
     /**
      * The cure a bot wants when it owns none.
@@ -73,9 +78,15 @@ object BotJungleCure {
     fun carries(bot: Bot): Boolean = cures.any { it in bot.inventory }
 
     /**
-     * @return The cure the bot would take from its bank, or `null` if it has none there.
+     * @param needed How many doses the bot needs: one against poison, two against venom.
+     * @return The cures the bot would take from its bank, a single one if that holds enough. They hold fewer doses
+     * than [needed] when the bank does, and the list is empty when it has none.
      */
-    fun banked(bot: Bot): Int? = cures.firstOrNull { it in bot.bank }
+    fun banked(bot: Bot, needed: Int = 1): List<Int> {
+        val enough = cures.firstOrNull { doses.getValue(it) >= needed && it in bot.bank }
+        if (enough != null) return listOf(enough)
+        return cures.flatMap { id -> List(bot.bank.computeAmountForId(id).coerceAtMost(needed)) { id } }.take(needed)
+    }
 
     /**
      * Forgets the ground of each combat level, once the spawns have loaded (see [BotRoadDanger.installSpawns]).

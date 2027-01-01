@@ -518,7 +518,7 @@ object DuelArena {
             if (started) player.move(LOBBY)
             if (started) player.skills.resetAll()
             if (started) {
-                player.status.remove(StatusEffectType.POISONED)
+                player.status.curePoisonAndVenom()
                 player.status.remove(StatusEffectType.IMMOBILIZED)
                 player.runEnergy = 100.0
                 player.combat.prayers.deactivateAll()
