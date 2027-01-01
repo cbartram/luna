@@ -49,6 +49,12 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
         private val ROUTE_MEMORY = 60.minutes
 
         /**
+         * If the bot can go on waiting for the window of a shopkeeper that it has clicked. The click stays a strong action
+         * until the server has run it, so strong actions do not count here, unlike in [ActionSafety.allows].
+         */
+        internal fun awaitsWindow(bot: Bot): Boolean = bot.health > 0 && !bot.isLocked && !bot.combat.inCombat()
+
+        /**
          * If an answer of the planner that is [age] nanoseconds old still holds. [found] is `null` while the planner
          * works. A way that was not found holds only as long as [NO_ROUTE_PAUSE], since the planner may have been
          * asked from a place that the bot cannot walk out of, such as a minigame.
@@ -151,7 +157,9 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
                             onNoRoute = { avoid(shop, npc) }, canContinue = ::canTravel)) break
                     if (travelSafety == ActionSafety.COMBAT && !ActionSafety.NON_COMBAT.await(bot)) return@withTimeoutOrNull null
                     if (!eligible()) return@withTimeoutOrNull null
-                    val overlay = openAtNpc(shop, npc, seller, ::eligible) ?: continue
+                    val overlay = openAtNpc(shop, npc, seller, ::eligible) {
+                        bot.state == EntityState.ACTIVE && awaitsWindow(bot) && canContinue()
+                    } ?: continue
                     if (!eligible() || !near(npc)) {
                         if (bot.overlays[ShopInterface::class] === overlay) bot.overlays.closeWindows()
                         continue
@@ -213,7 +221,8 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
             bot.position.isWithinDistance(npc.position, 3)
 
     private suspend fun openAtNpc(shop: Shop, npc: Npc, seller: Shop.NpcSeller,
-                                  eligible: () -> Boolean): ShopInterface? = NativeDialogueControl.own(bot) {
+                                  eligible: () -> Boolean,
+                                  waiting: () -> Boolean): ShopInterface? = NativeDialogueControl.own(bot) {
         val previousDialogue = bot.dialogues
         var handledPage: DialogueInterface? = null
         var chosen: OptionDialogue? = null
@@ -226,7 +235,7 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
                 }) return@own null
             val timeout = if (seller.dialogueOption() != null) 10.seconds else 4.seconds
             withTimeoutOrNull(timeout) {
-                while (eligible() && near(npc) && seller.matches(npc)) {
+                while (waiting() && near(npc) && seller.matches(npc)) {
                     val shopWindow = bot.overlays[ShopInterface::class]
                     if (shopWindow != null) {
                         if (shopWindow.shop === shop) return@withTimeoutOrNull shopWindow
