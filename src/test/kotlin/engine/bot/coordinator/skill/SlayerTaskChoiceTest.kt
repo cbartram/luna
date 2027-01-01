@@ -1,5 +1,6 @@
 package engine.bot.coordinator.skill
 
+import api.bot.action.food.BotFood
 import api.bot.script.InventoryProductionFixtures
 import api.bot.zone.SubZone
 import api.predef.*
@@ -35,6 +36,7 @@ internal class SlayerTaskChoiceTest {
     companion object {
 
         private const val BRONZE_SCIMITAR = 1321
+        private const val SHARK = 385
 
         @JvmStatic
         @BeforeAll
@@ -175,6 +177,16 @@ internal class SlayerTaskChoiceTest {
             assertTrue(SlayerScriptFactory.campMinimum(zone, name)!! <= 85, name)
         }
         assertTrue(SlayerScriptFactory.campMinimum(SubZone.SMOKE_DUNGEON)!! <= 80)
+    }
+
+    @Test
+    fun aHuntStartsWithFoodAsAnyFightDoes() {
+        val bot = bot(100, task = null)
+        `when`(bot.slayer.level).thenReturn(85)
+
+        assertFalse(SlayerScriptFactory.mayHunt(bot))
+        InventoryProductionFixtures.bank(bot, Item(SHARK, BotFood.MONSTER_TRIP))
+        assertTrue(SlayerScriptFactory.mayHunt(bot))
     }
 
     @Test

@@ -8,6 +8,7 @@ import engine.bot.economy.BotProductionMetrics
 import engine.bot.economy.BotProductionMetrics.SlayerStage
 import api.bot.action.CombatLoadout
 import api.bot.action.BotSupplySources
+import api.bot.action.food.BotFood
 import api.bot.action.trading.BotCashBudget
 import api.bot.boss.BossReadiness
 import api.bot.boss.BossTarget
@@ -318,7 +319,9 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         val judge = SlayerValue.appraise(bot)
         val value = judge.task(task.task)
         val chance = SlayerValue.firstChance(value, if (value?.safe == true) judge.ordinaryCoins() else null)
-        return chance >= 1.0 || chance > 0.0 && rand(chance)
+        val first = chance >= 1.0 || chance > 0.0 && rand(chance)
+        if (!first) bot.log("${task.task} pays too little to go before other combat.")
+        return first
     }
 
     /**
@@ -368,12 +371,18 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
     }
 
     /**
+     * Whether [bot] is in a position to hunt Slayer monsters without a task: it is strong and has the level for one,
+     * and like any other fight it starts with enough food.
+     */
+    internal fun mayHunt(bot: Bot): Boolean = SlayerValue.strong(bot) && HUNTED.any { bot.slayer.level >= it.level } &&
+        canStartGeneral(bot) && !coolingDown(bot) && BotFood.count(bot) >= BotFood.MONSTER_TRIP
+
+    /**
      * Sends a strong bot without a task for them to the Slayer monsters it has the level for, as often as their place
      * is worth as much as the best ordinary one. It buys what it lacks for them first.
      */
     internal fun huntOuting(bot: Bot, duration: Duration, training: Boolean): SlayerMonsterScript? {
-        if (duration <= Duration.ZERO || !SlayerValue.strong(bot) ||
-            HUNTED.none { bot.slayer.level >= it.level } || !canStartGeneral(bot) || coolingDown(bot)) return null
+        if (duration <= Duration.ZERO || !mayHunt(bot)) return null
         val hunts = HashMap<SlayerMonsterScript.Hunt, Double>()
         // The coins of the best hunt as if the bot were alone there, as the other places it could go are judged.
         var best = 0.0
@@ -407,7 +416,10 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         val richest = hunts.values.maxOrNull() ?: return null
         val chance = SlayerValue.firstChance(SlayerValue.Value(best, 0.0, true),
             SlayerValue.appraise(bot).ordinaryCoins())
-        if (chance < 1.0 && !(chance > 0.0 && rand(chance))) return null
+        val taken = chance >= 1.0 || chance > 0.0 && rand(chance)
+        bot.log("Slayer monsters pay up to ${best.toLong()} coins an hour: a ${(chance * 100).toInt()}% chance to " +
+            "hunt them, ${if (taken) "taken" else "left"}.")
+        if (!taken) return null
         return SlayerMonsterScript(bot, RandomUtils.weightedRoll(hunts.mapValues { (_, coins) ->
             (coins / richest).pow(3) }), duration, training)
     }
