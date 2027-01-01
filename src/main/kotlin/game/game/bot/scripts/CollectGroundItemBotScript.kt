@@ -2,6 +2,8 @@ package game.bot.scripts
 
 import engine.bot.coordinator.MerchantingCoordinator
 import io.luna.game.model.mob.bot.memory.BotPlacesMemory
+import api.bot.action.trading.BotExchangeBasket
+import api.bot.script.BotAim
 import api.bot.script.TargetingZonedBotScript
 import api.bot.script.ZonedBotScript.Companion.ZonedBotScriptData
 import api.bot.action.trading.BotMarketCooldown
@@ -89,6 +91,7 @@ class CollectGroundItemBotScript(
          */
         var sellOnCompletion = false
         var persistentOnly = false
+        var basket: JsonObject? = null
 
         override fun load(data: JsonObject) {
             super.load(data)
@@ -97,6 +100,7 @@ class CollectGroundItemBotScript(
                 ?: mapOf((data.get("item_id")?.asInt ?: -1) to (data.get("stock_target")?.asInt ?: 0))
             sellOnCompletion = data.get("sell_on_completion")?.asBoolean ?: false
             persistentOnly = data.get("persistentOnly")?.asBoolean ?: false
+            basket = data.getAsJsonObject("order_basket")
         }
 
         override fun save(data: JsonObject) {
@@ -112,6 +116,7 @@ class CollectGroundItemBotScript(
             }
             data.addProperty("sell_on_completion", sellOnCompletion)
             if (persistentOnly) data.addProperty("persistentOnly", true)
+            basket?.let { data.add("order_basket", it) }
         }
     }
 
@@ -119,7 +124,12 @@ class CollectGroundItemBotScript(
      * Restores the same owned-stock goal and candidate fields after persistence.
      */
     constructor(bot: Bot, data: CollectionData) : this(bot, data.stockTargets, data.duration,
-        data.zones, data.sellOnCompletion, data.persistentOnly)
+        data.zones, data.sellOnCompletion, data.persistentOnly) {
+        basket = data.basket?.let(BotExchangeBasket::load)
+    }
+
+    /** What the outing brings for open buy offers, if it is for any. */
+    internal var basket: BotExchangeBasket? = null
 
     private val lavaMazeTrip = SubZone.LAVA_MAZE_STEEL_PLATEBODY in zones
     private val remote = zones.any { it in REMOTE }
@@ -174,7 +184,17 @@ class CollectGroundItemBotScript(
         needs(item.id) && (!persistentOnly ||
             item is PersistentGroundItem && activeZone?.area?.contains(item.position) == true)
 
+    override fun abandoned() {
+        basket?.sell(bot, bot.state == EntityState.ACTIVE && !bot.client.isPendingLogout && !BotAim.isLeaving(bot))
+        super.abandoned()
+    }
+
     override suspend fun beforeZoneWork(): Boolean {
+        if (basket?.over() == true) {
+            stop()
+            return true
+        }
+        basket?.keep(bot)
         if (!goalReached()) return false
         if (carryingResource()) {
             bankToUnload()
@@ -233,6 +253,7 @@ class CollectGroundItemBotScript(
     override suspend fun refocus(): Boolean = true
 
     override suspend fun completed() {
+        basket?.sell(bot)
         queueSale()
     }
 
@@ -251,5 +272,6 @@ class CollectGroundItemBotScript(
         it.persistentOnly = persistentOnly
         it.duration = duration
         it.zones = originalZones.toMutableList()
+        it.basket = basket?.save()
     }
 }

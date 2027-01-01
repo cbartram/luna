@@ -53,6 +53,10 @@ internal object MerchantWork {
 
     /** The part of the outings of a bot that needs coins that go to a buy offer, while it has work for one. */
     private const val ORDER_SHARE = 0.8
+    /** How long a rune crafting trip and a hunt for a buy offer take, in ticks. */
+    private const val RUNE_TRIP_TICKS = 1_000.0
+    private const val HUNT_TRIP_TICKS = 1_000.0
+
     private var Bot.nextProfitCheck by Attr.long()
 
     /** When the bot looks for work for buy offers of the exchange again. */
@@ -106,7 +110,7 @@ internal object MerchantWork {
 
     /**
      * Work for a buy offer of the exchange, for the start of an outing of a bot that takes part: something it can make,
-     * buy in a shop or gather for an offer. A bot takes on one at a time. Without such work, or while the exchange is
+     * buy in a shop, gather, pick up from the ground or steal for an offer. What each brings for its time weighs it. A bot takes on one at a time. Without such work, or while the exchange is
      * closed, it draws no random number and changes nothing.
      */
     fun orderScript(bot: Bot, now: Long = System.currentTimeMillis()): BotScript? {
@@ -131,7 +135,11 @@ internal object MerchantWork {
         val runes = if (canSkill) CraftableRune.entries.filter { it.id in orders } else emptyList()
         val drops = if (bot.preferences.isSkiller) emptyList()
             else EquipmentDropSources.all().map { it.itemId }.filter { it in orders }
-        if (hint <= 0.0 && gathering == null && shopItems.isEmpty() && runes.isEmpty() && drops.isEmpty()) return null
+        val keeps = OrderOutings.Keeps(bot)
+        val outings = OrderOutings.pickups(bot, orders, keeps) +
+            listOfNotNull(if (canSkill) OrderOutings.pickpocket(bot, orders, keeps) else null)
+        if (hint <= 0.0 && gathering == null && shopItems.isEmpty() && runes.isEmpty() && drops.isEmpty() &&
+            outings.isEmpty()) return null
         val capital = BotMerchantCapital.snapshot(bot)
         if (capital.busy) return null
         val work = linkedMapOf<() -> BotScript?, Double>()
@@ -153,17 +161,18 @@ internal object MerchantWork {
         fun worth(id: Int): Double = bids[id]?.let { it.price.toDouble() * it.quantity } ?: 0.0
         for (rune in runes) {
             if (NativeOutputDemand.orders(bot, rune.id) == null) continue
-            add(worth(rune.id)) {
+            add(worth(rune.id) / RUNE_TRIP_TICKS) {
                 BotProductionPlanner.fundedRune(bot, bot.runecrafting.staticLevel, 10.minutes, rune,
                     buys = !capital.cashRecovery && !capital.stockHeavy)?.also { bot.profitMode = true }
             }
         }
         drops.filter { NativeOutputDemand.orders(bot, it) != null }.maxOfOrNull(::worth)?.let { value ->
-            add(value) { EquipmentDropJobs.customerHunt(bot, now)?.also { bot.profitMode = true } }
+            add(value / HUNT_TRIP_TICKS) { EquipmentDropJobs.customerHunt(bot, now)?.also { bot.profitMode = true } }
         }
         if (gathering != null) add(gathering.quote.score) {
             gathering.start(ArrayList(), 20.minutes).also { bot.profitMode = true }
         }
+        for (outing in outings) add(outing.rate) { outing.start()?.also { bot.profitMode = true } }
         if (work.isEmpty() || !rand(ORDER_SHARE)) return null
         while (work.isNotEmpty()) {
             val start = RandomUtils.weightedRoll(work) ?: break
