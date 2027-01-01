@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.action.tools.BotTools
 import api.bot.isRealBot
 import engine.bot.coordinator.skill.FishingScriptFactory
 import game.skill.fishing.catchFish.Fish
@@ -36,6 +37,11 @@ object BotFisher {
         Skill.FISHING in bot.preferences.skills && chosen(bot.username.orEmpty())
 
     internal fun chosen(username: String): Boolean = stableShare("fishing", username, "fisher") < SHARE
+
+    /**
+     * @return Whether the bot is a fisher that can go out for the fish that fighters eat.
+     */
+    fun isReady(bot: Bot): Boolean = isFisher(bot) && BotTools.fishesForFood(bot)
 
     /**
      * @return The next milestone, or `null` past the last one.

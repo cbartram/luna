@@ -487,7 +487,7 @@ object BotGoals {
     /**
      * What a herbalist or herb farmer still has to learn before it aims for anything else. For a bot that is both, the
      * first herb comes first, because its patches then teach it Farming while it learns to brew. If it makes no headway
-     * there, it goes on with Herblore.
+     * there, it goes on with Herblore. After that, a fisher or a cook that has what it needs lives from its trade.
      *
      * @return The skill, or `null` for everybody else.
      */
@@ -496,6 +496,8 @@ object BotGoals {
             !(learnsHerblore(bot) && bot.memory.goals.recentlyDropped(Skill.FARMING)) -> Skill.FARMING
         learnsHerblore(bot) -> Skill.HERBLORE
         BotHerbFarmer.isLearning(bot) && canAim(bot, Skill.FARMING) -> Skill.FARMING
+        BotFisher.isReady(bot) && canAim(bot, Skill.FISHING) -> Skill.FISHING
+        BotCook.isReady(bot) && canAim(bot, Skill.COOKING) -> Skill.COOKING
         else -> null
     }
 

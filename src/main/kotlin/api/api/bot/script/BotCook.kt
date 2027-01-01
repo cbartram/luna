@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.action.tools.BotTools
 import api.bot.action.trading.BotSupplyLots
 import api.bot.isRealBot
 import api.predef.ext.canUseWantedItem
@@ -78,6 +79,17 @@ object BotCook {
         Skill.COOKING in bot.preferences.skills && chosen(bot.username.orEmpty()) && !BotFisher.isFisher(bot)
 
     internal fun chosen(username: String): Boolean = stableShare("cooking", username, "cook") < SHARE
+
+    /**
+     * @return Whether the bot is a cook with a lot of raw fish that is worth cooking, or with the coins for one.
+     */
+    fun isReady(bot: Bot): Boolean {
+        if (!isCook(bot)) return false
+        val worth = worthCooking(bot)
+        val best = worth.firstOrNull() ?: return false
+        return worth.any { bot.totalItemAmount(it.raw) >= BotSupplyLots.minimumLot(it.raw) } ||
+            BotTools.coins(bot) >= bot.world.economy.getPrice(best.raw) * BotSupplyLots.minimumLot(best.raw)
+    }
 
     /**
      * @return The next milestone, or `null` past the last one.

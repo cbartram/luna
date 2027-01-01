@@ -11,6 +11,7 @@ import io.luna.game.model.item.Item
 import io.luna.game.model.item.economy.WorldEconomy
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.bot.brain.BotActivity
 import io.luna.game.model.mob.bot.memory.BotMemory
 import io.luna.game.model.mob.controller.PlayerController
 import org.junit.jupiter.api.AfterEach
@@ -34,6 +35,7 @@ class BotFoodMakersTest {
         private const val HARPOON = 311
         private const val RAW_LOBSTER = 377
         private const val RAW_SHARK = 383
+        private val fisher = (0..1_000).map { "fisher$it" }.first(BotFisher::chosen)
         private val cook = (0..1_000).map { "cook$it" }.first { BotCook.chosen(it) && !BotFisher.chosen(it) }
 
         @JvmStatic
@@ -117,6 +119,41 @@ class BotFoodMakersTest {
         assertFalse(Food.SHARK in BotCook.worthCooking(bot(cook, Skill.COOKING).level(Skill.COOKING, 79)))
         prices[385] = 262
         assertFalse(Food.SHARK in BotCook.worthCooking(bot), "Burnt fish would cost more than the rest brings.")
+    }
+
+    @Test
+    fun aFisherNeedsItsToolAndACookItsFishOrCoins() {
+        fun fisher(level: Int, vararg owned: Int) = bot(fisher, Skill.FISHING).level(Skill.FISHING, level).also {
+            owned.forEach { id -> InventoryProductionFixtures.bank(it, Item(id)) }
+        }
+        assertFalse(BotFisher.isReady(fisher(60)))
+        assertTrue(BotFisher.isReady(fisher(60, POT)))
+        assertFalse(BotFisher.isReady(fisher(39, POT)))
+        assertTrue(BotFisher.isReady(fisher(39, HARPOON)))
+
+        fun cook(coins: Int, raw: Int = 0) = bot(cook, Skill.COOKING, coins).level(Skill.COOKING, 60).also {
+            if (raw > 0) InventoryProductionFixtures.bank(it, Item(RAW_LOBSTER, raw))
+        }
+        assertFalse(BotCook.isReady(cook(coins = 500)))
+        assertFalse(BotCook.isReady(cook(coins = 500, raw = 20)))
+        assertTrue(BotCook.isReady(cook(coins = 500, raw = 60)))
+        assertTrue(BotCook.isReady(cook(coins = 100_000)))
+    }
+
+    @Test
+    fun theirTradeReplacesWhateverElseTheyAimFor() {
+        fun calling(name: String, skill: Int, vararg owned: Int): Int? {
+            val bot = bot(name, skill).level(skill, 60)
+            owned.forEach { InventoryProductionFixtures.bank(bot, Item(it)) }
+            `when`(bot.preferences.activities).thenReturn(mapOf(BotActivity.TRAINING_SKILLS to 0.5))
+            `when`(bot.preferences.canChooseActivity(any())).thenReturn(true)
+            return BotGoals.calling(bot)
+        }
+        assertEquals(Skill.FISHING, calling(fisher, Skill.FISHING, POT))
+        assertNull(calling(fisher, Skill.FISHING), "It has to get a tool first.")
+        assertEquals(Skill.COOKING, calling(cook, Skill.COOKING))
+        val other = (0..1_000).map { "fisher$it" }.first { !BotFisher.chosen(it) }
+        assertNull(calling(other, Skill.FISHING, POT))
     }
 
     @Test

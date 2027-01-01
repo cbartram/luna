@@ -288,6 +288,14 @@ object BotTools {
     }
 
     /**
+     * @return Whether the bot owns the tool of a method for the fish that fighters eat, and its level allows it.
+     */
+    fun fishesForFood(bot: Bot): Boolean {
+        val level = bot.skill(Skill.FISHING).staticLevel
+        return methods.any { it.level <= level && bot.totalItemAmount(it.id) > 0 }
+    }
+
+    /**
      * Called by a tool script when it comes to its own end, whether or not it got the tool.
      */
     fun concluded(bot: Bot) {
