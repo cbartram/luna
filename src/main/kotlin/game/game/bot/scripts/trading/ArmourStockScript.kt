@@ -24,7 +24,6 @@ import kotlin.time.Duration.Companion.minutes
 internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick) : DynamicBotScript(bot) {
 
     private var opened: ShopInterface? = null
-    private var transferred = false
 
     override suspend fun run(): Boolean {
         val shop = pick.shop ?: return true
@@ -41,8 +40,8 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
             opened = handler.shop.travelToShop(shop, ::current) ?: return@withTimeoutOrNull
             // The stock and the price can have changed on the way.
             val cost = BotArmourStock.cost(shop, pick.stockId)
-            if (!current() || cost == null || cost > limit || pick.price * 100L < cost * (100L - BotArmourStock.LOSS) ||
-                wallet() < cost ||
+            if (!current() || cost == null || cost > limit || !BotArmourStock.covers(bot, pick.itemId, pick.price, cost) ||
+                cost > BotArmourStock.budget(bot) || wallet() < cost ||
                 !bot.inventory.hasSpaceFor(Item(pick.stockId, 1))) return@withTimeoutOrNull
             val before = bot.inventory.computeNonDynamicAmountForId(pick.stockId)
             val cash = wallet()
@@ -52,7 +51,6 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
             if (bought != 1 || spent !in 1..cost) return@withTimeoutOrNull
             BotArmourStock.bought(bot, pick.itemId, bought, spent.toLong())
             bot.scriptStack.softPushHead(visit(bot, pick))
-            transferred = true
         }
         return true
     }
@@ -64,7 +62,8 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
         bot.scriptStack.current() === this
 
     override suspend fun finish() {
-        if (!transferred) BotArmourStock.done(bot, pick.itemId)
+        // A piece that was bought counts with the merchant from then on.
+        BotArmourStock.done(bot, pick.itemId)
         if (opened != null && bot.overlays[ShopInterface::class] === opened) bot.overlays.closeWindows()
         opened = null
     }

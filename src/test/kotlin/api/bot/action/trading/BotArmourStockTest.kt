@@ -244,6 +244,15 @@ internal class BotArmourStockTest {
     }
 
     @Test
+    fun theLeastThatIsTakenForStockLeavesRoomForTheLoss() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
+        assertEquals(72_000L, BotExchangeMerchant.unitCost(bot, RUNE_BODY))
+        assertTrue(BotExchangePricing.saleFloor(bot, RUNE_BODY) <= BotArmourStock.pick(bot)!!.price)
+    }
+
+    @Test
     fun anOutgrownBodyIsSpareAndTheBetterOneIsNot() = withScreens {
         val bot = bot(merchant = false, bank = listOf(Item(RUNE_BODY, 1), Item(ADAMANT_BODY, 1)))
         assertEquals(1, BotTradeManager.saleableAmount(bot, ADAMANT_BODY))

@@ -4,7 +4,6 @@ import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
 import api.bot.action.stockIdFor
-import api.bot.script.AlchemyPolicy
 import api.bot.action.BotExchangeStock
 import api.bot.isRealBot
 import api.predef.*
@@ -25,8 +24,9 @@ import java.util.WeakHashMap
  * that is that goal. What it has stocked is not there for High Alchemy.
  *
  * A merchant asks what a bot bids at most: a little less than the shop asks, and no more than the price steps reach
- * above the guide price, but never less than High Alchemy brings. It takes a loss of at most [LOSS] percent of what it paid for
- * that. As pieces sell, the guide price moves towards the shop price and the loss gets smaller.
+ * above the guide price. It takes a loss of at most [LOSS] percent of what it paid, after the sales tax, and never asks
+ * less than a shop or High Alchemy brings. As pieces sell, the guide price moves towards the shop price and the loss
+ * gets smaller.
  *
  * All of it is used on the game thread only.
  *
@@ -90,14 +90,9 @@ object BotArmourStock {
             val owned = minOf(holding.pieces, BotTradeManager.transferableAmount(bot, id))
             if (id !in open || owned < 1) continue
             val price = price(bot, id) ?: continue
-            if (price.first * 100L < BotExchangeMerchant.unitCost(bot, id, now) * (100L - LOSS)) continue
             return Pick(id, price.first, price.second, quantity = owned)
         }
-        val coins = bot.inventory.computeNonDynamicAmountForId(Currency.COINS.id).toLong() +
-            bot.bank.computeNonDynamicAmountForId(Currency.COINS.id)
-        // A saving goal keeps its price, or three quarters of the coins while they do not reach it.
-        val saved = goal?.let { minOf(it.price, coins - coins / 4) } ?: 0L
-        val budget = minOf(coins * SPEND / 100, coins - saved)
+        val budget = budget(bot)
         // Each merchant starts at another piece, so that they do not all go for the same one.
         val start = Math.floorMod(bot.usernameHash + now / TRIP_MILLIS, PIECES.size.toLong()).toInt()
         for (offset in PIECES.indices) {
@@ -106,7 +101,7 @@ object BotArmourStock {
             val price = price(bot, id) ?: continue
             val quote = quote(bot, id) ?: continue
             val cost = quote.second
-            if (cost > budget || price.first * 100L < cost * (100L - LOSS) || onSale(bot, id, now) >= ON_SALE) continue
+            if (cost > budget || !covers(bot, id, price.first, cost) || onSale(bot, id, now) >= ON_SALE) continue
             fetching.getOrPut(bot.world) { HashMap() }[bot.username to id] = now + FETCH_MILLIS
             return Pick(id, price.first, price.second, quote.first, quote.first.stockIdFor(id), cost)
         }
@@ -156,18 +151,32 @@ object BotArmourStock {
         return promised + (depth?.quantity ?: 0) + waiting
     }
 
-    /** What a merchant asks for a piece and its guide price, or `null` without a guide price or a shop that asks one. */
+    /**
+     * What a merchant asks for a piece and its guide price, or `null` without a guide price or a shop that asks one, and
+     * when the least that the bot takes for it is more than that, see [BotExchangePricing.saleFloor].
+     */
     private fun price(bot: Bot, itemId: Int): Pair<Int, Long>? {
         val guide = bot.world.economy.peekPrice(itemId)
         val shop = BotExchangePricing.shopAsks(bot, itemId)
         if (guide < 1 || shop == null) return null
-        val highest = BotExchangePricing.highest(bot, itemId, guide)
-        // A seller that cannot cast High Alchemy leaves a part of what it brings to the one that does.
-        val alchemy = BotExchangePricing.alchemyValue(bot, itemId)
-        val floor = if (AlchemyPolicy.canHighAlch(bot)) alchemy else alchemy * 95 / 100
-        if (floor > highest) return null
-        val price = maxOf(minOf(BotExchangePricing.below(shop), highest), floor)
+        val price = minOf(BotExchangePricing.below(shop), BotExchangePricing.highest(bot, itemId, guide))
+        if (BotExchangePricing.saleFloor(bot, itemId) > price) return null
         return price.coerceAtMost(Int.MAX_VALUE.toLong()).toInt() to guide
+    }
+
+    /** If a sale at [price] brings back all but [LOSS] percent of [cost] after the sales tax. */
+    fun covers(bot: Bot, itemId: Int, price: Int, cost: Int): Boolean {
+        val tax = bot.world.exchange?.saleTax(itemId, price, 1) ?: 0L
+        return (price - tax.toLong()) * 100L >= cost * (100L - LOSS)
+    }
+
+    /** What the bot may spend on stock now: a part of its coins, and none of what it saves for its goal. */
+    fun budget(bot: Bot): Long {
+        val coins = bot.inventory.computeNonDynamicAmountForId(Currency.COINS.id).toLong() +
+            bot.bank.computeNonDynamicAmountForId(Currency.COINS.id)
+        // A saving goal keeps its price, or three quarters of the coins while they do not reach it.
+        val saved = BotSavingGoal.current(bot)?.let { minOf(it.price, coins - coins / 4) } ?: 0L
+        return minOf(coins * SPEND / 100, coins - saved)
     }
 
     /** The cheapest shop with a piece to spare that the bot has a way to, and what it asks. */

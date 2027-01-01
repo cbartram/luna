@@ -223,7 +223,10 @@ object BotExchangeMerchant {
      */
     fun unitCost(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()): Long {
         val holding = holding(bot, itemId) ?: return 0
-        return if (stopped(bot, itemId, now)) 0 else (holding.cost + holding.pieces - 1) / holding.pieces
+        if (stopped(bot, itemId, now)) return 0
+        val cost = (holding.cost + holding.pieces - 1) / holding.pieces
+        // Armour stock is offered below what the shop asked for it, see [BotArmourStock].
+        return if (itemId in BotArmourStock.kept(bot)) cost * (100 - BotArmourStock.LOSS) / 100 else cost
     }
 
     fun stopped(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()): Boolean =
