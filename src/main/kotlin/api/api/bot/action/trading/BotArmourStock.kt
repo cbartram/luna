@@ -51,6 +51,9 @@ object BotArmourStock {
 
     private const val TRIP_MILLIS = 30 * 60_000L
 
+    /** How soon a merchant looks again when the way to a shop was not known yet. */
+    private const val ROUTING_MILLIS = 60_000L
+
     /** How long a piece that a merchant is fetching counts as on sale. */
     private const val FETCH_MILLIS = 10 * 60_000L
 
@@ -71,7 +74,7 @@ object BotArmourStock {
 
     /**
      * What the merchant puts on sale now, or `null`. A piece that it has from an earlier trip goes first. Asking again
-     * within half an hour of a look gives `null`.
+     * within half an hour of a look gives `null`, or within a minute if the way to a shop was not known yet.
      */
     fun pick(bot: Bot, now: Long = System.currentTimeMillis()): Pick? {
         if (!bot.isRealBot() || !BotExchangeMerchant.trades(bot) || !BotExchangeBook.open(bot) ||
@@ -105,6 +108,8 @@ object BotArmourStock {
             fetching.getOrPut(bot.world) { HashMap() }[bot.username to id] = now + FETCH_MILLIS
             return Pick(id, price.first, price.second, quote.first, quote.first.stockIdFor(id), cost)
         }
+        // A shop does not count as reachable until the route planner has answered.
+        if (bot.actionHandler.shop.routing()) bot.nextArmourTrip = now + ROUTING_MILLIS
         return null
     }
 

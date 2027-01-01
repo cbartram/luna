@@ -253,6 +253,17 @@ internal class BotArmourStockTest {
     }
 
     @Test
+    fun aMerchantLooksAgainSoonWhenTheWayToTheShopIsNotKnownYet() = withScreens {
+        val shop = stock(RUNE_BODY, 80_000)
+        val bot = bot()
+        `when`(bot.actionHandler.shop.routed(shop)).thenReturn(false, true)
+        `when`(bot.actionHandler.shop.routing()).thenReturn(true)
+        val now = System.currentTimeMillis()
+        assertNull(BotArmourStock.pick(bot, now))
+        assertEquals(RUNE_BODY, BotArmourStock.pick(bot, now + 2 * 60_000L)!!.itemId)
+    }
+
+    @Test
     fun anOutgrownBodyIsSpareAndTheBetterOneIsNot() = withScreens {
         val bot = bot(merchant = false, bank = listOf(Item(RUNE_BODY, 1), Item(ADAMANT_BODY, 1)))
         assertEquals(1, BotTradeManager.saleableAmount(bot, ADAMANT_BODY))
