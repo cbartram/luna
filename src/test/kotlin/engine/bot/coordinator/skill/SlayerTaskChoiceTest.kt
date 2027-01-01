@@ -12,6 +12,7 @@ import engine.bot.gear.BotGearPurpose
 import game.bot.scripts.combat.npc.SlayerKit
 import game.skill.slayer.ActiveSlayerTask
 import game.skill.slayer.Slayer.activeSlayerTask
+import game.skill.slayer.Slayer.completedSlayerTasks
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerRewards.slayerPoints
 import game.skill.slayer.SlayerTaskType
@@ -162,6 +163,20 @@ internal class SlayerTaskChoiceTest {
     }
 
     @Test
+    fun theSameMonstersAreWeighedAgainAfterATaskWasFinished() {
+        judge(Value(1_000.0, 0.0, true), average = 100_000.0)
+        val bot = bot(100)
+        bot.slayerPoints = 30
+        // Each finished task makes the next one a new decision, without anything being forgotten by hand.
+        val dropped = (1..40).count {
+            bot.completedSlayerTasks++
+            SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!)
+        }
+
+        assertTrue(dropped > 10, "$dropped")
+    }
+
+    @Test
     fun aTaskThatIsDeadlyInEveryStyleIsNotFought() {
         byPurpose = mapOf(BotGearPurpose.MELEE to Value(0.0, 0.0, false))
         judge(Value(0.0, 0.0, false))
@@ -188,11 +203,11 @@ internal class SlayerTaskChoiceTest {
                     ImmutableList.of(), false, 1, null))
             }
         }
-        val giants = SlayerScriptFactory.taskTargets(bot(60, SlayerTaskType.FIRE_GIANT))
+        val giants = SlayerScriptFactory.taskTargets(bot(60, SlayerTaskType.FIRE_GIANT), BotGearPurpose.MELEE)
         assertTrue(giants.values.any { "Fire giant" in it })
-        assertTrue(SlayerScriptFactory.taskTargets(bot(60, SlayerTaskType.KURASK)).isEmpty())
-        assertTrue(SlayerScriptFactory.taskTargets(bot(60, master = SlayerMaster.KRYSTILIA)).isEmpty())
-        assertTrue(SlayerScriptFactory.taskTargets(bot(60, task = null)).isEmpty())
+        assertTrue(SlayerScriptFactory.taskTargets(bot(60, SlayerTaskType.KURASK), BotGearPurpose.MELEE).isEmpty())
+        assertTrue(SlayerScriptFactory.taskTargets(bot(60, master = SlayerMaster.KRYSTILIA), BotGearPurpose.MELEE).isEmpty())
+        assertTrue(SlayerScriptFactory.taskTargets(bot(60, task = null), BotGearPurpose.MELEE).isEmpty())
     }
 
     @Test

@@ -2,6 +2,7 @@ package engine.bot.coordinator
 
 import api.bot.action.CombatLoadout
 import api.bot.action.food.BotFood
+import api.bot.action.trading.BotExchangeBook
 import api.bot.combat.CampValue
 import api.bot.combat.KillValue
 import api.bot.script.AlchemyWorth
@@ -46,7 +47,7 @@ internal object CampChoice {
 
     private val spawns = HashMap<SubZone, Kept<Map<String, Map<Int, Int>>>>()
     private val crowds = HashMap<SubZone, Kept<Int>>()
-    private val loot = HashMap<Pair<Int, Boolean>, Kept<Double>>()
+    private val loot = HashMap<Triple<Int, Boolean, Boolean>, Kept<Double>>()
 
     /** The numbers of the NPCs of each name at [zone], with how many of each number stand there. */
     private fun spawns(zone: SubZone, now: Long): Map<String, Map<Int, Int>> =
@@ -78,9 +79,11 @@ internal object CampChoice {
     }
 
     private fun loot(bot: Bot, npc: Int, alchemy: Boolean, now: Long): Double {
-        loot[npc to alchemy]?.takeIf { now < it.until }?.let { return it.value }
+        // A bot that may not use the exchange takes guide prices, which the others must not be given.
+        val key = Triple(npc, alchemy, BotExchangeBook.open(bot))
+        loot[key]?.takeIf { now < it.until }?.let { return it.value }
         val value = KillValue.value(npc) { price(bot, it, alchemy) }
-        loot[npc to alchemy] = Kept(now + LOOT_MILLIS, value)
+        loot[key] = Kept(now + LOOT_MILLIS, value)
         return value
     }
 

@@ -533,7 +533,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                 // For profit the bot goes to the place its choice fell on, not to any of the next best.
                 else otherGroups.filter { it.first().zone !in BossTarget.ZONES }.take(if (training) 4 else 1).flatten()
             // A level aim is trained on the monsters of a held Slayer task, where one of the camps has them.
-            val task = if (aimSkill != null) SlayerScriptFactory.taskTargets(bot) else emptyMap()
+            val task = if (aimSkill != null && !cannonFirst) SlayerScriptFactory.taskTargets(bot, purpose)
+                else emptyMap()
             val ofTask = otherGroups.flatten().filter { it.zone !in BossTarget.ZONES }.mapNotNull { camp ->
                 val wanted = camp.names.intersect(task[camp.zone].orEmpty())
                 if (wanted.isEmpty()) null else camp.copy(names = wanted)

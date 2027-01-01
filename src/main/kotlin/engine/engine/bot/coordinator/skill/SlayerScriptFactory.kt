@@ -39,6 +39,7 @@ import game.bot.scripts.combat.npc.SlayerMonsterScript
 import game.bot.scripts.combat.npc.SlayerTargetCamp
 import game.skill.slayer.ActiveSlayerTask
 import game.skill.slayer.Slayer.activeSlayerTask
+import game.skill.slayer.Slayer.completedSlayerTasks
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerRewards
 import game.skill.slayer.SlayerRewards.slayerPoints
@@ -349,16 +350,18 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         val best = eligibleMasters(bot.combatLevel, bot.slayer.level)
             .filter { it in masterZones && !it.wilderness }
             .maxOfOrNull(judge::master) ?: return false
-        bot.weighedSlayerTask = "${key(task)}:${task.remaining}"
+        bot.weighedSlayerTask = "${key(bot, task)}:${task.remaining}"
         return SlayerValue.poor(value, task.remaining, best) && rand(SlayerValue.SKIP_CHANCE)
     }
 
-    private fun key(task: ActiveSlayerTask) = "${task.assignee.name}:${task.task.name}"
+    /** The finished tasks are part of it, so that the same monsters assigned again later are weighed again. */
+    private fun key(bot: Bot, task: ActiveSlayerTask) =
+        "${task.assignee.name}:${task.task.name}:${bot.completedSlayerTasks}"
 
     /** Kills only go down, so a task with more of them left than were weighed is a new one. */
     private fun weighed(bot: Bot, task: ActiveSlayerTask): Boolean {
         val saved = bot.weighedSlayerTask
-        return saved.substringBeforeLast(':') == key(task) &&
+        return saved.substringBeforeLast(':') == key(bot, task) &&
             task.remaining <= (saved.substringAfterLast(':').toIntOrNull() ?: 0)
     }
 
@@ -369,13 +372,14 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
 
     /**
      * @return The places where the bot's task can be done outside the Wilderness, each with the names of its monsters.
-     * Empty without a task, for revenants, for a task of a Wilderness master and for monsters that need special gear.
+     * Empty without a task, for one likely to kill the bot when fought with [purpose], for revenants, for a task of a Wilderness master and for monsters that need special gear.
      */
-    internal fun taskTargets(bot: Bot): Map<SubZone, Set<String>> {
+    internal fun taskTargets(bot: Bot, purpose: BotGearPurpose): Map<SubZone, Set<String>> {
         val task = bot.activeSlayerTask ?: return emptyMap()
         if (task.remaining <= 0 || task.assignee.wilderness || task.task == SlayerTaskType.REVENANT ||
             bot.slayer.level < task.task.level || SlayerKit.gear(task.task).isNotEmpty() ||
-            SlayerKit.items(task.task).isNotEmpty() || SlayerKit.needsLeafWeapon(task.task)) return emptyMap()
+            SlayerKit.items(task.task).isNotEmpty() || SlayerKit.needsLeafWeapon(task.task) ||
+            SlayerValue.appraise(bot).task(task.task, purpose)?.safe == false) return emptyMap()
         return ordinaryCamps(task.task, wilderness = false).associate { (camp, names) -> camp.zone to names }
     }
 
@@ -475,6 +479,10 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
             return false
         if (training && disciplines.none { BotCombatActionHandler.trainingPurposeEligible(bot, it) }) return false
         if (shouldReplaceAtTurael(bot, task)) return hasLoadout(bot, readyOnly = true)
+        // A level aim must not pick a task whose only safe disciplines train something else.
+        if (training && disciplineOrder(bot, task).none { BotCombatActionHandler.trainingPurposeEligible(bot, it) }) {
+            return false
+        }
         if (task.task == SlayerTaskType.REVENANT && RevenantTrips.diedRecently(bot)) return false
         return hasReadyCamp(bot, task.task, training, task.assignee.wilderness) || hasLoadout(bot, readyOnly = true)
     }
