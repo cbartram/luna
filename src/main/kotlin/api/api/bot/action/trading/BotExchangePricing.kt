@@ -1,5 +1,6 @@
 package api.bot.action.trading
 
+import api.bot.script.AlchemyPolicy
 import api.attr.Attr
 import io.luna.game.model.mob.attr.Attribute
 import api.bot.action.stockIdFor
@@ -205,7 +206,10 @@ object BotExchangePricing {
      * [BotExchangeMerchant.unitCost]. 0 if none of these brings anything.
      */
     fun saleFloor(bot: Bot, itemId: Int): Long {
-        val worth = maxOf(shopPayout(bot, itemId), alchemyValue(bot, itemId),
+        // A seller that cannot cast High Alchemy leaves a part of what it brings to the one that does.
+        val alchemy = alchemyValue(bot, itemId)
+        val own = if (AlchemyPolicy.canHighAlch(bot)) alchemy else alchemy * 95 / 100
+        val worth = maxOf(shopPayout(bot, itemId), own,
             BotExchangeMerchant.unitCost(bot, itemId))
         if (worth <= 0) return 0L
         var price = worth.coerceAtMost(Int.MAX_VALUE.toLong())

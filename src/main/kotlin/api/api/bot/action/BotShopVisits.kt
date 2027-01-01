@@ -5,6 +5,7 @@ import api.bot.script.BotScript.ActionSafety
 import api.bot.webwalk.walk.crossing.NativeDialogueControl
 import api.bot.zone.AreaStrength
 import api.predef.ext.get
+import api.bot.webwalk.walk.WebWalker
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.item.shop.Shop
@@ -18,6 +19,7 @@ import io.luna.game.model.mob.dialogue.OptionDialogue
 import io.luna.game.model.mob.dialogue.PlayerDialogue
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.WeakHashMap
+import java.util.concurrent.CompletableFuture
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -27,7 +29,8 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @author lare96
  */
-internal class BotShopVisits(private val bot: Bot, private val handler: BotActionHandler) {
+internal class BotShopVisits(private val bot: Bot, private val handler: BotActionHandler,
+                             private val route: (Bot, Position) -> CompletableFuture<Boolean> = ::planRoute) {
 
     companion object {
         /**
@@ -41,6 +44,14 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
          * How long the bot leaves a seller alone that it had no route to. What it carries or can do may change by then.
          */
         private val NO_ROUTE_PAUSE = 10.minutes
+
+        /** How long the answer of the route planner about a seller is kept. */
+        private val ROUTE_MEMORY = 60.minutes
+
+        /** A planner that cannot be asked is no reason to give a shop up. */
+        private fun planRoute(bot: Bot, seller: Position): CompletableFuture<Boolean> = runCatching {
+            WebWalker.planAsync(bot, seller).handle { plan, failure -> failure != null || plan != null }
+        }.getOrElse { CompletableFuture.completedFuture(true) }
     }
 
     /**
@@ -57,6 +68,33 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
      */
     private val unreachable = WeakHashMap<Npc, Long>()
 
+    /** What the route planner said about a seller, and until when that answer holds, by [System.nanoTime]. */
+    private val routes = WeakHashMap<Npc, RouteAnswer>()
+
+    /**
+     * The answer that the planner is working on, and the one before it, which holds until then.
+     *
+     * @author cbartram
+     */
+    private class RouteAnswer(val until: Long, val answer: CompletableFuture<Boolean>, val before: Boolean?) {
+        fun value(): Boolean = answer.getNow(before ?: false)
+        fun pending(): Boolean = before == null && !answer.isDone
+    }
+
+    /**
+     * Returns if the route planner finds a way to a seller of [shop]. It is asked off the game thread and its answer is
+     * kept. A seller does not count as reachable until the planner has said so.
+     */
+    fun routed(shop: Shop): Boolean {
+        val npc = reachableSellers(shop).firstOrNull()?.first ?: return false
+        if (near(npc)) return true
+        val now = System.nanoTime()
+        val known = routes[npc]
+        val current = known?.takeIf { it.until - now > 0 } ?: RouteAnswer(now + ROUTE_MEMORY.inWholeNanoseconds,
+            route(bot, npc.position), known?.value()).also { routes[npc] = it }
+        return current.value()
+    }
+
     fun canTradeWith(shop: Shop): Boolean {
         val current = visit ?: return false
         return current.overlay.shop === shop && bot.overlays[ShopInterface::class] === current.overlay &&
@@ -64,6 +102,9 @@ internal class BotShopVisits(private val bot: Bot, private val handler: BotActio
             current.seller.matches(current.npc) &&
             ActionSafety.NON_COMBAT.allows(bot)
     }
+
+    /** If the route planner has not yet answered about a seller that it was asked about. */
+    fun routing(): Boolean = routes.values.any { it.pending() }
 
     /**
      * Returns the distance to the nearest seller, or `null` if there is none, or none the bot had a route to lately.

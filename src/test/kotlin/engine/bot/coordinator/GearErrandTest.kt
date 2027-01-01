@@ -4,6 +4,7 @@ import engine.bot.gear.BotEquipmentPreferences
 import api.bot.action.trading.BotGearDemand
 import api.bot.script.BotScript
 import api.bot.script.InventoryProductionFixtures
+import api.predef.SKILL_MAGIC
 import api.predef.world
 import game.bot.scripts.LogoutBotScript
 import game.bot.scripts.trading.ObtainGearBotScript
@@ -20,6 +21,7 @@ import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotActivity
 import io.luna.game.model.mob.bot.brain.BotPkPreference
 import io.luna.game.model.mob.bot.script.BotScriptManager
+import io.luna.game.model.mob.attr.AttributeMap
 import io.luna.game.model.mob.bot.script.BotScriptStack
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
@@ -159,6 +161,7 @@ internal class GearErrandTest {
         shop.registerNpcSeller(Shop.NpcSeller(522, 2, null, null))
         shops.register(shop)
         `when`(bot.actionHandler.shop.shopDistance(shop)).thenReturn(1L)
+        `when`(bot.actionHandler.shop.routed(shop)).thenReturn(true)
     }
 
     @Test
@@ -173,5 +176,21 @@ internal class GearErrandTest {
         assertEquals(2, scripts.size, scripts.map { it.javaClass.simpleName }.toString())
         assertTrue(scripts.first() is ObtainGearBotScript, "the errand runs first")
         assertTrue(scripts.last() is AfterErrandScript, "the fight is planned after it")
+    }
+
+    @Test
+    fun theAlchemyHabitIsNotQueuedAheadOfAFightThatWaitsForItsErrand() {
+        val bot = bot(coins = 100_000)
+        `when`(bot.skill(SKILL_MAGIC).staticLevel).thenReturn(70)
+        `when`(bot.preferences.pk).thenReturn(null)
+        `when`(bot.attributes()).thenReturn(AttributeMap())
+        wantsWeapon(bot, 100L)
+        sells(bot, IRON_SCIMITAR)
+
+        CombatCoordinator(false).accept(bot)
+
+        val scripts = bot.scriptStack.scripts
+        assertEquals(2, scripts.size, scripts.map { it.javaClass.simpleName }.toString())
+        assertTrue(scripts.last() is AfterErrandScript, "the habit waits until the fight is planned")
     }
 }

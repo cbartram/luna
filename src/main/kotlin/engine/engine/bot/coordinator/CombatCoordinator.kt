@@ -512,10 +512,16 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         if (bot.personality.type == PersonalityTemplateType.SKILLER) {
             if (training) BotActivity.TRAINING_SKILLS.coordinator.accept(bot)
             else skillerProfit.getScript(bot, allowRunecrafting = false)?.let { bot.scriptStack.push(it) }
-            return
+            return LootAlchemyScript.followTrip(bot)
         }
-        if (training && BotCombatActionHandler.wantedCombatSkills(bot).isEmpty()) return
-        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot)) { fight(bot) }
+        if (training && BotCombatActionHandler.wantedCombatSkills(bot).isEmpty()) {
+            return LootAlchemyScript.followTrip(bot)
+        }
+        // The alchemy habit is queued with the trip, so that behind an errand it still comes after the fight.
+        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot)) {
+            fight(bot)
+            LootAlchemyScript.followTrip(bot)
+        }
     }
 
     /**
