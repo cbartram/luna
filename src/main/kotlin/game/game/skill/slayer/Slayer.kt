@@ -288,8 +288,10 @@ object Slayer {
                 dialogue.npc(master.id, Expression.DEFAULT,
                     "I can give you an easier assignment.", consequence)
                     .options(TURAEL_BOT_REPLACEMENT, {
+                        val judge = SlayerValue.appraise(plr)
                         val replacement = replaceBotAssignment(plr, assignment, remaining) { type ->
-                            type != assignment.task && SlayerScriptFactory.hasReadyCamp(plr, type)
+                            type != assignment.task && SlayerScriptFactory.hasReadyCamp(plr, type) &&
+                                judge.task(type)?.safe != false
                         }
                         showAssignment(plr.newDialogue(), replacement)
                     }, "No, thanks.", { it.overlays.closeWindows() })

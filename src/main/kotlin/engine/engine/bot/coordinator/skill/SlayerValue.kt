@@ -33,6 +33,9 @@ internal object SlayerValue {
     /** A task worth less than this share of what a master gives on average is worth paying to drop. */
     private const val POOR_SHARE = 0.5
 
+    /** How often a strong bot pays to drop a poor task, decided once for each. */
+    const val SKIP_CHANCE = 0.8
+
     /** Fewer kills than this are done faster than another task is worth paying for. */
     private const val LEAST_KILLS_TO_SKIP = 15
 
@@ -126,7 +129,8 @@ internal object SlayerValue {
 
     /**
      * Judges tasks and masters for one bot at one moment. It looks at the bot's gear once, however many places it is
-     * asked about.
+     * asked about. Places are judged as if the bot were there alone, so that a task it survives at the master is not
+     * one that would kill it after the walk.
      */
     class Judge(private val bot: Bot) : Appraisal {
 
@@ -136,7 +140,7 @@ internal object SlayerValue {
         private val disciplines by lazy {
             listOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC).mapNotNull { purpose ->
                 val loadout = CombatLoadout.find(bot, purpose) ?: return@mapNotNull null
-                val worth = CampChoice.judge(bot, purpose, loadout) ?: return@mapNotNull null
+                val worth = CampChoice.judge(bot, purpose, loadout, alone = true) ?: return@mapNotNull null
                 Discipline(purpose, CampRules.ownsDragonShield(bot, loadout), worth)
             }
         }

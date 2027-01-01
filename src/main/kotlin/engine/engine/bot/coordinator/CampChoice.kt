@@ -132,11 +132,13 @@ internal object CampChoice {
     /**
      * Works out what the bot brings to a fight once, for asking about many camps.
      *
+     * @param alone Whether to leave out the way there and the others at the place, for a judgement that does not
+     * change as the bot and others move about.
      * @return The worth of the monsters of some names at a place, `null` if none of them is in the world. `null`
      * instead of the function if the loadout can't attack.
      */
-    fun judge(bot: Bot, purpose: BotGearPurpose,
-              loadout: CombatLoadout): ((SubZone, Set<String>) -> CampValue.Worth?)? {
+    fun judge(bot: Bot, purpose: BotGearPurpose, loadout: CombatLoadout,
+              alone: Boolean = false): ((SubZone, Set<String>) -> CampValue.Worth?)? {
         val now = System.currentTimeMillis()
         val worn = loadout.gear.filterNotNull().mapNotNull { EquipmentDefinition.ALL.get(it).orElse(null) }
         val attack = attack(bot, purpose, loadout, worn) ?: return null
@@ -167,7 +169,7 @@ internal object CampChoice {
             // Dungeons lie 6,400 squares south of the ground above them, which is no way to walk.
             val way = abs(bot.position.x - zone.inside.x) + abs(bot.position.y % 6400 - zone.inside.y % 6400)
             val wilderness = WildernessLocatableController.levelAt(zone.inside) > 0
-            CampValue.worth(supplies, foes, others(bot, zone, now), way / 2,
+            CampValue.worth(supplies, foes, if (alone) 0 else others(bot, zone, now), if (alone) 0 else way / 2,
                 if (wilderness) kit + DEATH_COST else DEATH_COST)
         }
     }

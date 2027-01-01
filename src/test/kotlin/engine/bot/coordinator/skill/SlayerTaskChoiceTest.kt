@@ -121,7 +121,22 @@ internal class SlayerTaskChoiceTest {
 
         assertFalse(SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!))
         bot.slayerPoints = 30
-        assertTrue(SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!))
+        // It does not drop every poor task, but decides each time a new one comes.
+        val dropped = (1..60).count {
+            bot.activeSlayerTask = ActiveSlayerTask(SlayerTaskType.SCORPION, SlayerMaster.TURAEL, 40)
+            SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!)
+        }
+        assertTrue(dropped > 20, "$dropped")
+    }
+
+    @Test
+    fun aTaskTheBotKeptIsNotWeighedAgain() {
+        judge(Value(1_000.0, 0.0, true), average = 100_000.0)
+        val bot = bot(100)
+        bot.slayerPoints = 30
+        bot.activeSlayerTask!!.weighed = true
+
+        assertFalse(SlayerScriptFactory.worthSkipping(bot, bot.activeSlayerTask!!))
     }
 
     @Test

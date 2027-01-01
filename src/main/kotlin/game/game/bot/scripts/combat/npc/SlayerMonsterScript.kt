@@ -3,6 +3,8 @@ package game.bot.scripts.combat.npc
 import api.bot.script.DynamicBotScript
 import api.bot.zone.SubZone
 import com.google.common.collect.HashMultimap
+import engine.bot.coordinator.skill.SlayerScriptFactory
+import engine.bot.economy.BotProductionMetrics.SlayerStage
 import engine.bot.gear.BotGearPurpose
 import game.bot.scripts.NpcCombatScript
 import game.skill.slayer.SlayerTaskType
@@ -24,7 +26,11 @@ internal class SlayerMonsterScript(bot: Bot, val hunt: Hunt, private val duratio
                     val purpose: BotGearPurpose)
 
     override suspend fun run(): Boolean {
-        if (!SlayerKit.prepare(bot, hunt.monster)) return true
+        if (!SlayerKit.prepare(bot, hunt.monster)) {
+            // The errands get what is missing before the next try.
+            SlayerScriptFactory.delayRetry(bot, SlayerStage.MISSING_KIT)
+            return true
+        }
         val loadout = SlayerKit.ownedLoadout(bot, hunt.purpose, hunt.monster, nativeRules = true) ?: return true
         val names = HashMultimap.create<SubZone, String>()
         names.putAll(hunt.zone, hunt.names)

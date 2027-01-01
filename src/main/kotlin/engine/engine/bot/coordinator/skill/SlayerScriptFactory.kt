@@ -320,7 +320,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
 
     /**
      * Whether the bot would pay points to be rid of [task]: it is likely to die doing it, or it trains Slayer and the
-     * task is worth much less than what a master it can ask gives on average.
+     * task is worth much less than what a master it can ask gives on average. A poor task is weighed once, and most
+     * are dropped then.
      */
     internal fun worthSkipping(bot: Bot, task: ActiveSlayerTask): Boolean {
         if (task.assignee.wilderness || task.task == SlayerTaskType.REVENANT ||
@@ -328,11 +329,12 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         val judge = SlayerValue.appraise(bot)
         val value = judge.task(task.task) ?: return false
         if (!value.safe) return true
-        if (!SlayerValue.trains(bot)) return false
+        if (!SlayerValue.trains(bot) || task.weighed) return false
         val best = eligibleMasters(bot.combatLevel, bot.slayer.level)
             .filter { it in masterZones && !it.wilderness }
             .maxOfOrNull(judge::master) ?: return false
-        return SlayerValue.poor(value, task.remaining, best)
+        task.weighed = true
+        return SlayerValue.poor(value, task.remaining, best) && rand(SlayerValue.SKIP_CHANCE)
     }
 
     /**
@@ -360,8 +362,10 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      */
     internal fun huntOuting(bot: Bot, duration: Duration, training: Boolean): SlayerMonsterScript? {
         if (duration <= Duration.ZERO || !SlayerValue.strong(bot) ||
-            HUNTED.none { bot.slayer.level >= it.level } || !canStartGeneral(bot)) return null
+            HUNTED.none { bot.slayer.level >= it.level } || !canStartGeneral(bot) || coolingDown(bot)) return null
         val hunts = HashMap<SlayerMonsterScript.Hunt, Double>()
+        // The coins of the best hunt as if the bot were alone there, as the other places it could go are judged.
+        var best = 0.0
         for (purpose in disciplines) {
             if (training && !BotCombatActionHandler.trainingPurposeEligible(bot, purpose)) continue
             val readiness = CombatCoordinator.combatReadiness(bot, purpose)
@@ -379,19 +383,22 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
                             affordable(bot, monster)
                     } ?: continue
                 val judge = CampChoice.judge(bot, purpose, loadout) ?: continue
+                val alone = CampChoice.judge(bot, purpose, loadout, alone = true) ?: continue
                 for ((camp, names) in open) {
-                    val worth = judge(camp.zone, names) ?: continue
-                    if (worth.deathsAnHour > CombatCoordinator.MOST_DEATHS_AN_HOUR || worth.coinsAnHour <= 0.0) continue
-                    hunts[SlayerMonsterScript.Hunt(monster, camp.zone, names, purpose)] = worth.coinsAnHour
+                    val there = alone(camp.zone, names) ?: continue
+                    if (there.deathsAnHour > CombatCoordinator.MOST_DEATHS_AN_HOUR || there.coinsAnHour <= 0.0) continue
+                    val worth = judge(camp.zone, names)?.coinsAnHour?.takeIf { it > 0.0 } ?: continue
+                    hunts[SlayerMonsterScript.Hunt(monster, camp.zone, names, purpose)] = worth
+                    best = maxOf(best, there.coinsAnHour)
                 }
             }
         }
-        val best = hunts.values.maxOrNull() ?: return null
+        val richest = hunts.values.maxOrNull() ?: return null
         val chance = SlayerValue.firstChance(SlayerValue.Value(best, 0.0, true),
             SlayerValue.appraise(bot).ordinaryCoins())
         if (chance < 1.0 && !(chance > 0.0 && rand(chance))) return null
         return SlayerMonsterScript(bot, RandomUtils.weightedRoll(hunts.mapValues { (_, coins) ->
-            (coins / best).pow(3) }), duration, training)
+            (coins / richest).pow(3) }), duration, training)
     }
 
     /**
@@ -400,7 +407,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
     private fun affordable(bot: Bot, task: SlayerTaskType): Boolean {
         if (SlayerKit.gear(task).values.any { !equipDef(it).meetsAllRequirements(bot) }) return false
         val targets = SlayerKit.missing(bot, task)
-        if (targets.isEmpty()) return false
+        if (targets.isEmpty() || SlayerKit.needsLeafWeapon(task) && LEAF_SPEAR in targets &&
+            !equipDef(LEAF_SPEAR).meetsAllRequirements(bot)) return false
         var cash = BotCashBudget.optionalCoins(bot)
         for (id in targets.keys) {
             val quote = BotSupplySources.reachableQuote(bot, id, 1) ?: return false
@@ -626,6 +634,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      * How often ordinary combat of a strong bot without a task starts with a visit to a master.
      */
     private const val NEW_TASK_CHANCE = 0.4
+
+    private const val LEAF_SPEAR = 4158
 
     /**
      * The monsters with a Slayer level that pay well enough for bots to hunt them without a task too.
