@@ -27,6 +27,9 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
 
     override suspend fun run(): Boolean {
         val shop = pick.shop ?: return true
+        var bought = 0
+        bot.log("Merchant stock: going to buy item ${pick.stockId} at ${shop.name} for about ${pick.cost} coins, " +
+            "to ask ${pick.price}.")
         withTimeoutOrNull(8.minutes) {
             val coins = Currency.COINS.id
             // The price can rise on the way, so the bot takes a little more than the last one that it saw.
@@ -46,12 +49,13 @@ internal class ArmourStockScript(bot: Bot, private val pick: BotArmourStock.Pick
             val before = bot.inventory.computeNonDynamicAmountForId(pick.stockId)
             val cash = wallet()
             handler.shop.buyQuoted(shop, pick.stockId, 1, cost)
-            val bought = bot.inventory.computeNonDynamicAmountForId(pick.stockId) - before
+            bought = bot.inventory.computeNonDynamicAmountForId(pick.stockId) - before
             val spent = cash - wallet()
             if (bought != 1 || spent !in 1..cost) return@withTimeoutOrNull
             BotArmourStock.bought(bot, pick.itemId, bought, spent.toLong())
             bot.scriptStack.softPushHead(visit(bot, pick))
         }
+        if (bought != 1) bot.log("Merchant stock: came back from ${shop.name} without item ${pick.stockId}.")
         return true
     }
 
