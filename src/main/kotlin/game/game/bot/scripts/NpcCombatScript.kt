@@ -1587,7 +1587,7 @@ open class NpcCombatScript(bot: Bot,
         }
         val zone = activeZone
         if (option == 3 && queenFight == null && zone != null &&
-            purpose in setOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC)) {
+            purpose in setOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC) && zone != SubZone.KRAKEN_COVE) {
             safespotCombat.engage(target, zone, allowed)?.let { return it }
         }
         if (slayerTask == null && !socialCamp) return super.interactWithTarget(option, target)

@@ -2,21 +2,15 @@ package game.npc.spawn.slayerTower
 
 import api.predef.*
 import api.predef.ext.*
-import io.luna.game.model.item.Equipment
-import io.luna.util.parser.impl.ImportedNpcs
-
-/**
- * The ghostspeak amulets, plain and charged.
- */
-val GHOSTSPEAK_AMULETS = setOf(552, 4250)
+import game.skill.slayer.GuardianWords
 
 /**
  * Raulyn, the ghost who watches the basement of the Slayer Tower. Only the ghostspeak amulet makes him understood.
  */
-val RAULYN = ImportedNpcs.npc(5790)
+val RAULYN = GuardianWords.RAULYN
 
 npc1(RAULYN) {
-    if (plr.equipment[Equipment.AMULET]?.id !in GHOSTSPEAK_AMULETS) {
+    if (!GuardianWords.understandsGhosts(plr)) {
         plr.newDialogue()
             .npc(RAULYN, "Wooooo! Ooooooooooohh!")
             .player("Hmm, I wonder if there's something I could use to",

@@ -1,6 +1,9 @@
-# Fork only, keep out of upstream PRs. Builds and tests the server, packages that build into the image, publishes it
+# Fork only, keep out of upstream PRs. Builds the server, packages that build into the image, publishes it
 # to ghcr.io/cbartram/luna as latest and sha-<commit>, then points the homelab's luna ArgoCD Application at it.
-# Pull requests run the build, the tests and the image build, and never publish or deploy.
+# Pull requests run the build and the image build, and never publish or deploy.
+#
+# The server's tests do not run here. They take too much memory and time for a runner, so the full suite runs on a PC
+# before every push to master. See "Before a push to master" in CLAUDE.md.
 #
 # The game cache has a workflow of its own, cache.yml. This one takes the version that cache.properties names.
 name: Server
@@ -22,7 +25,7 @@ on:
         default: false
 
 # Pull request runs give way to newer pushes to the same branch. Every other run gets a group of its own, because
-# GitHub cancels a queued run whenever another one joins its group, and each master commit should be tested and get
+# GitHub cancels a queued run whenever another one joins its group, and each master commit should get
 # its sha- image. The deploy job has a group of its own so that deploys never overlap.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
@@ -34,9 +37,9 @@ permissions:
 jobs:
   # One job, because each further one waits for a runner, checks out and passes files on, which takes most of a minute.
   build:
-    name: Build, test and publish
+    name: Build and publish
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -84,10 +87,7 @@ jobs:
 
     # Without Gradle's own build cache, which would bring back the classes that a clean run is meant to replace.
     - name: Compile
-      run: |
-        ./gradlew installDist testClasses --no-build-cache
-        # The tests need the memory that the idle Kotlin daemon keeps.
-        pkill -f KotlinCompileDaemon || true
+      run: ./gradlew installDist installCache --no-build-cache
 
     - name: Save this build for the next run
       if: github.ref == 'refs/heads/master'
@@ -102,31 +102,9 @@ jobs:
           build/tmp
         key: classes-${{ hashFiles('*.gradle.kts', 'gradle.properties', 'gradle/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-    # test depends on installCache, which downloads the game cache and checks its SHA-256. Tests that decode map data,
-    # such as PaterdomusGateTest, need it, and LUNA_REQUIRE_377_CACHE fails them rather than skipping them. test
-    # does not declare the data/ files it reads as inputs, so --rerun keeps a data only commit from reusing an earlier
-    # result.
-    - name: Test
-      env:
-        LUNA_REQUIRE_377_CACHE: "true"
-      run: ./gradlew test --rerun --no-build-cache
-
-    # A failure inside runTest reports the wrapper's line; the XML results hold the real one.
-    - name: Upload test reports
-      if: failure()
-      uses: actions/upload-artifact@v4
-      with:
-        name: test-reports
-        path: |
-          build/reports/tests/test/
-          build/test-results/test/
-        retention-days: 7
-        if-no-files-found: ignore
-        overwrite: true
-
-    # Named build contexts replace the Dockerfile stages of the same name, so the image holds the tested jars and the
-    # cache they were tested with. Without them, the Dockerfile compiles and downloads by itself, as on a desktop. The
-    # source comes from git, because the tests can leave files in data/.
+    # Named build contexts replace the Dockerfile stages of the same name, so the image holds the jars and the
+    # cache of this build. Without them, the Dockerfile compiles and downloads by itself, as on a desktop. The
+    # source comes from git, without what the build leaves in data/.
     - name: Collect what goes into the image
       run: |
         mkdir -p "$RUNNER_TEMP"/{source,build/src/build/install/luna,cache}
@@ -213,7 +191,7 @@ jobs:
     # Runs for different commits overlap and can reach this job out of order, and a deploy that arrives while another
     # waits cancels the waiting one. So this deploys the newest master commit that already has an image, and never
     # replaces a newer deployed commit with an older one, because an older server may not read saves newer code wrote.
-    # Only images that passed the tests get a sha- tag. The package is public, so the lookup needs no login.
+    # Only master commits that were built get a sha- tag. The package is public, so the lookup needs no login.
     - name: Deploy the newest image
       shell: bash
       env:

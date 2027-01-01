@@ -53,11 +53,16 @@ object ChargedWeaponActions {
 
     /**
      * Puts the items at [itemIndex] into the weapon at [weaponIndex]. It asks for the amount when the player has more
-     * than one of them.
+     * than one of them. A weapon whose attacks take something from several holds asks for a number of charges instead, and
+     * takes the items of all holds.
      */
     fun charge(plr: Player, weaponIndex: Int, itemIndex: Int) {
         val weapon = plr.inventory[weaponIndex] ?: return
         val id = plr.inventory[itemIndex]?.id ?: return
+        if (takesSets(weapon)) {
+            chargeSets(plr, weapon, weaponIndex)
+            return
+        }
         val hold = acceptingHold(plr, weapon, id) ?: return
         if (plr.inventory.computeAmountForId(id) == 1) {
             load(plr, weaponIndex, id, 1)
@@ -123,6 +128,67 @@ object ChargedWeaponActions {
         plr.inventory[index] = result.weapon
         plr.inventory.addAll(result.items)
         plr.sendMessage("You uncharge your ${result.weapon.itemDef.name}.")
+    }
+
+    /**
+     * Whether every attack of [weapon] takes something from several holds, so that they are only filled together.
+     */
+    private fun takesSets(weapon: Item): Boolean {
+        val holds = ChargedWeaponDefinition.get(weapon.id).orElse(null)?.holds() ?: return false
+        return holds.size > 1 && holds.none { it.ammo() } && holds.all { it.items().size == 1 }
+    }
+
+    /**
+     * How many more attacks the inventory of [plr] can put into [weapon], which takes several items for each.
+     */
+    private fun setsToLoad(plr: Player, weapon: Item): Int {
+        val contents = ChargedWeapons.contents(weapon)
+        return ChargedWeaponDefinition.get(weapon.id).orElseThrow().holds().minOf { hold ->
+            val id = hold.items().first()
+            val free = hold.capacity() - contents.filter { it.id == id }.sumOf { it.amount }
+            minOf(free, plr.inventory.computeAmountForId(id)) / hold.perUse()
+        }
+    }
+
+    /**
+     * Asks [plr] how many charges to put into [weapon], and takes the items of all of its holds for them.
+     */
+    private fun chargeSets(plr: Player, weapon: Item, weaponIndex: Int) {
+        val holds = ChargedWeaponDefinition.get(weapon.id).orElseThrow().holds()
+        if (setsToLoad(plr, weapon) == 0) {
+            if (holds.any { it.capacity() / it.perUse() <= ChargedWeapons.chargesLeft(weapon) }) {
+                plr.sendMessage("Your ${weapon.itemDef.name} can not hold any more charges.")
+            } else {
+                val costs = holds.map { "${it.perUse()} x ${itemDef(it.items().first()).name}" }
+                plr.sendMessage("Each charge of your ${weapon.itemDef.name} takes ${costs.joinToString(", ")}.")
+            }
+            return
+        }
+        plr.overlays.open(object : NumberInput() {
+            override fun input(player: Player, value: Int) {
+                if (value <= 0) return
+                val index = find(player, weapon, weaponIndex) ?: return
+                val sets = minOf(value, setsToLoad(player, weapon))
+                if (sets <= 0) {
+                    player.sendMessage("You no longer have what a charge takes.")
+                    return
+                }
+                loadSets(player, index, holds.associate { it.items().first() to it.perUse() * sets })
+            }
+        })
+    }
+
+    /**
+     * Moves [amounts], by item id, from the inventory of [plr] into the weapon in slot [index].
+     */
+    private fun loadSets(plr: Player, index: Int, amounts: Map<Int, Int>) {
+        var weapon = plr.inventory[index] ?: return
+        for ((id, amount) in amounts) {
+            val result = ChargedWeapons.load(weapon, id, amount)
+            if (result.loaded > 0 && plr.inventory.remove(Item(id, result.loaded))) weapon = result.weapon
+        }
+        plr.inventory[index] = weapon
+        plr.sendMessage("Your ${weapon.itemDef.name} now has ${charges(weapon)}.")
     }
 
     private fun onOption(slot: Int, weaponId: Int, action: (Player, Int) -> Unit) {

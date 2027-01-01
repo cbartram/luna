@@ -75,13 +75,19 @@ object TaskOnlyAreas {
     )
 
     /**
-     * Returns the message for [player] if they may not attack [npc] without a task for it, otherwise `null`.
+     * Returns the place that holds [npc] back from [player], who has no task for it, otherwise `null`.
      */
-    fun failureMessage(player: Player, npc: Npc): String? {
+    fun closedPlace(player: Player, npc: Npc): Place? {
         val place = PLACES.firstOrNull { it.holds(npc.id, npc.position) } ?: return null
         val task = player.activeSlayerTask?.task?.npcs
-        if (task != null && place.opens(npc.id, task)) return null
-        return "${place.guardian} only lets you attack the monsters of your Slayer task here."
+        return if (task != null && place.opens(npc.id, task)) null else place
+    }
+
+    /**
+     * Returns the message for [player] if they may not attack [npc] without a task for it, otherwise `null`.
+     */
+    fun failureMessage(player: Player, npc: Npc): String? = closedPlace(player, npc)?.let {
+        "${it.guardian} only lets you attack the monsters of your Slayer task here."
     }
 
     /**

@@ -62,7 +62,8 @@ internal object NativeShopOpportunities {
             val forms = stockForms(id)
             val shops = forms.asSequence().flatMap { bot.world.shops.catalogueSources(it) }
                 .distinct().take(MAX_SHOPS_PER_ITEM).toList()
-            if (shops.isEmpty() || protected(bot, balance, id) || BotShopResale.remainingStock(bot, id) < 1) continue
+            if (shops.isEmpty() || protected(bot, balance, id) || BotExchangeOrders.unsoldLately(bot, id) ||
+                BotShopResale.remainingStock(bot, id) < 1) continue
             val depth = NativeOutputDemand.depth(bot, id, now)
             val quiet = BotShopResale.quietBatch(id, bot.preferences.isMerchant)
             val guide = BotShopResale.guide(bot.world, id)

@@ -1719,5 +1719,17 @@
   {
     "id": 8126,
     "type": "STAFF"
+  },
+  {
+    "id": 8128,
+    "type": "STAFF"
+  },
+  {
+    "id": 8130,
+    "type": "STAFF"
+  },
+  {
+    "id": 8133,
+    "type": "WHIP"
   }
 ]

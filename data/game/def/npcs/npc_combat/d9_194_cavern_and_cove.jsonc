@@ -1,0 +1,50 @@
+/*
+  The skeletons that a rummage in the bones of the Ancient Cavern raises (#194), from the Old School RuneScape wiki
+  (Skeleton heavy, Skeleton hero). They only come up against the player who searched, and leave with the bones.
+ */
+[
+  {
+    "old_school_id": 1537, // Skeleton hero
+    "movement": {"max_range": 12, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 114,
+    "maximum_hit": 18,
+    "attack_speed": 4,
+    "attack_animation": 2067,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [130, 130, 125, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  },
+  {
+    "old_school_id": 1540, // Skeleton heavy
+    "movement": {"max_range": 12, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": {
+      "policy": "COMBAT_LEVEL",
+      "tolerance_minutes": 10
+    },
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 114,
+    "maximum_hit": 15,
+    "attack_speed": 4,
+    "attack_animation": 406,
+    "defence_animation": 424,
+    "death_animation": 836,
+    "attack_bonus": 9,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [115, 114, 110, 1, 1],
+    "bonuses": [0, 3, 2, -3, 2, 0]
+  }
+]

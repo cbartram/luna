@@ -2631,5 +2631,9 @@
   8115, // Blurite bar
   8120, // Craw's bow
   8123, // Viggora's chainmace
-  8126 // Thammaron's sceptre
+  8126, // Thammaron's sceptre
+  8130, // Trident of the Seas
+  8133, // Abyssal tentacle
+  8134, // Mangled bones
+  8135 // Chewed bones
 ]

@@ -2,6 +2,7 @@ package game.bot.scripts.combat.npc
 
 import api.bot.zone.SubZone
 import api.bot.zone.SubZone.*
+import game.combat.npcHooks.CaveKrakens
 import game.skill.slayer.SlayerTaskType
 import game.skill.slayer.SlayerTaskType.*
 import io.luna.game.model.area.SimpleBoxArea
@@ -52,6 +53,8 @@ internal class SlayerTargetCamp(
             SlayerTargetCamp(VARROCK_SEWERS_SPIDERS, 50, SPIDER, 60, 61),
             SlayerTargetCamp(TAVERLEY_POISON_SPIDERS, 85, SPIDER, 134),
             SlayerTargetCamp(LUMBRIDGE_RIVER, 3, BIRD, 44, 45, projectileOnly = true),
+            SlayerTargetCamp(KRAKEN_COVE, 100, CAVE_KRAKEN, CaveKrakens.KRAKEN, CaveKrakens.WHIRLPOOL,
+                projectileOnly = true),
             SlayerTargetCamp(MUDSKIPPER_MOGRES, 65, OGRE, 2801, encounter = MOGRE),
             SlayerTargetCamp(BRAINDEATH_FEVER, 80, SPIDER, 2850, encounter = FEVER_SPIDER)
         ).groupBy { it.task }

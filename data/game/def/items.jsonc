@@ -23591,5 +23591,35 @@
     "id": 8127, // Revenant ether
     "weight": 0.0,
     "tradeable": true
+  },
+  {
+    "id": 8128, // Uncharged trident
+    "weight": 1.814,
+    "tradeable": true
+  },
+  {
+    "id": 8130, // Trident of the Seas
+    "weight": 1.814,
+    "tradeable": false
+  },
+  {
+    "id": 8131, // Kraken tentacle
+    "weight": 0.5,
+    "tradeable": true
+  },
+  {
+    "id": 8133, // Abyssal tentacle
+    "weight": 0.45,
+    "tradeable": false
+  },
+  {
+    "id": 8134, // Mangled bones
+    "weight": 0.5,
+    "tradeable": false
+  },
+  {
+    "id": 8135, // Chewed bones
+    "weight": 0.5,
+    "tradeable": false
   }
 ]

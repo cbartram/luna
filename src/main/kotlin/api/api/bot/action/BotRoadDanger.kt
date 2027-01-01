@@ -9,6 +9,7 @@ import api.bot.webwalk.plan.AvoidedGround
 import api.bot.zone.Zone
 import api.predef.*
 import engine.spawn.PersistentNpc
+import game.combat.npcHooks.CaveKrakens
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.NpcAggression
@@ -169,6 +170,7 @@ object BotRoadDanger {
         val why = when {
             bot.personality.type == PersonalityTemplateType.SKILLER || !npc.combat.isAttackable ->
                 "the bot doesn't fight"
+            npc.id == CaveKrakens.KRAKEN -> "it can't follow the bot out of the water"
             diedTo(bot, MonsterMemory.kind(npc)) -> "one of its kind killed the bot before"
             bot.actionHandler.combat.isThreat(npc) -> "it is a threat"
             joinedBy(bot, npc) -> "others nearby would join in"

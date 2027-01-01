@@ -586,5 +586,9 @@
   {
     "id": 6597, // White dagger(s)
     "severity": 30
+  },
+  {
+    "id": 8133, // Abyssal tentacle
+    "severity": 20
   }
 ]

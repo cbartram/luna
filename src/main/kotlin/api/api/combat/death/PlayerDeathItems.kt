@@ -4,6 +4,7 @@ import api.bot.isRealBot
 import api.item.charge.ChargedWeapons
 import api.predef.world
 import engine.combat.prayer.CombatPrayer
+import game.combat.npcHooks.KrakenWeapons
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.PlayerRights
@@ -25,18 +26,27 @@ object PlayerDeathItems {
      * A [Comparator] that sorts items by economy value.
      */
     val ECONOMY_VALUE_COMPARATOR =
-        Comparator.comparingLong<Item> { world.economy.getPrice(ChargedWeapons.unload(it).weapon.id) }.reversed()
+        Comparator.comparingLong<Item> { item ->
+            if (item.id == KrakenWeapons.ABYSSAL_TENTACLE) {
+                world.economy.getPrice(KrakenWeapons.ABYSSAL_WHIP) + world.economy.getPrice(KrakenWeapons.KRAKEN_TENTACLE)
+            } else {
+                world.economy.getPrice(ChargedWeapons.unload(item).weapon.id)
+            }
+        }.reversed()
 
     /**
-     * Whether a death can take [item] from its owner. A charged weapon goes by its empty weapon.
+     * Whether a death can take [item] from its owner. A charged weapon goes by its empty weapon, and an abyssal tentacle
+     * by the kraken tentacle that is left of it.
      */
-    fun canBeLost(item: Item): Boolean = ChargedWeapons.unload(item).weapon.itemDef.isTradeable
+    fun canBeLost(item: Item): Boolean = item.id == KrakenWeapons.ABYSSAL_TENTACLE ||
+        ChargedWeapons.unload(item).weapon.itemDef.isTradeable
 
     /**
      * What [item] turns into when it is lost. A charged weapon gives the empty weapon and each kind of item inside,
-     * any other item is itself.
+     * an abyssal tentacle only the kraken tentacle, and any other item is itself.
      */
     fun fallApart(item: Item): List<Item> {
+        if (item.id == KrakenWeapons.ABYSSAL_TENTACLE) return listOf(Item(KrakenWeapons.KRAKEN_TENTACLE))
         val (weapon, contents) = ChargedWeapons.unload(item)
         return listOf(weapon) + contents
     }

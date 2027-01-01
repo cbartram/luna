@@ -204,7 +204,16 @@ public enum SpecialAttackType {
      * <p>Description: Holds a vampyre juvinate with less than half of its health still for 30 seconds, using one of
      * the rod's charges. This attack deals no damage.
      */
-    ROD_OF_IVANDIS(7639, 7640, 7641, 7642, 7643, 7644, 7645, 7646, 7647, 7648);
+    ROD_OF_IVANDIS(7639, 7640, 7641, 7642, 7643, 7644, 7645, 7646, 7647, 7648),
+
+    /**
+     * Name: Binding Tentacle
+     *
+     * <p>Energy Used: 50%
+     *
+     * <p>Description: Holds the target still for about 5 seconds, and has an even chance to poison it.
+     */
+    ABYSSAL_TENTACLE(8133);
 
     /**
      * A map of all weapon IDs to their special attack types.

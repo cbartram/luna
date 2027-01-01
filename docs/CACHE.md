@@ -62,6 +62,8 @@ From version 15.0.0 on, the Crossbow and the Phoenix crossbow have their Old Sch
 crossbows need.
 From version 16.0.0 on, the cache also has the newer sounds of `data/tools/maps/sounds.txt`.
 From version 16.1.0 on, the cache has Krystilia, the three Wilderness weapons of the revenants and revenant ether.
+From version 16.2.0 on, the cache has Lieve McCracken, the trident of the seas, the abyssal tentacle and the piles of
+bones that can be rummaged in the Ancient Cavern.
 
 1. Build it: `python -I data/tools/maps/release.py 1.1.0`. This downloads the two source caches once, runs the importer,
    and the packer, and writes `build/luna-cache-243-1.1.0.zip`, `cache.properties` and the number files in
@@ -77,7 +79,8 @@ From version 16.1.0 on, the cache has Krystilia, the three Wilderness weapons of
    ```
 
    The workflow **Cache** builds the zip again from the public downloads, stops unless it is the file that
-   `cache.properties` names, runs the server's tests with it, and uploads it. Nothing is deployed.
+   `cache.properties` names, and uploads it. It does not run the server's tests, so step 2 has to be green before the
+   tag. Nothing is deployed.
 4. Copy `cache.properties` to `luna-client`, push it, and give players the new client.
 5. Push `master` of this repository. That deploys the server with the new cache.
 

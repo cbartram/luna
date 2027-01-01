@@ -2,10 +2,12 @@ package game.skill.slayer
 
 import api.bot.zone.SubZone
 import engine.obj.SpecialLadder
+import game.content.darkness.DarkArea
 import game.content.dwarfMulticannon.DwarfMulticannon
 import io.luna.game.model.Position
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -59,5 +61,21 @@ class SlayerTowerBasementTest {
     @Test
     fun noCannonCanBeSetUpInTheBasement() {
         assertNotNull(DwarfMulticannon.checkSetUp(Position(3427, 9950, 3)))
+    }
+
+    @Test
+    fun noCannonCanBeSetUpOnAnyFloorOfTheTower() {
+        val refusal = "A strange magical force won't let you set up a cannon here."
+        for (level in 0..2) {
+            assertEquals(refusal, DwarfMulticannon.checkSetUp(Position(3427, 3550, level)))
+        }
+    }
+
+    @Test
+    fun theBasementIsDimButNotTooDarkToFight() {
+        val area = DarkArea.forPosition(Position(3427, 9950, 3))
+        assertEquals(DarkArea.SLAYER_TOWER_BASEMENT, area)
+        assertTrue(area!!.darkness < DarkArea.PITCH_DARK)
+        assertNull(DarkArea.forPosition(Position(3427, 3550, 0)))
     }
 }
