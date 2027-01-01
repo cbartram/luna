@@ -63,7 +63,8 @@ public final class ItemIconRenderer {
     private final Cache cache;
 
     /**
-     * The looks of every item by its id.
+     * The looks of every item by its id. Behind the items that players can own are others that only have a look, such as
+     * the larger stacks of newer items.
      */
     private final List<ItemLook> looks;
 
@@ -94,7 +95,7 @@ public final class ItemIconRenderer {
     private static List<ItemLook> readLooks(ByteBuf data, ByteBuf index) {
         ImmutableList.Builder<ItemLook> looks = ImmutableList.builder();
         int start = Short.BYTES;
-        for (int left = Math.min(index.readUnsignedShort(), ItemDefinition.SIZE); left > 0; left--) {
+        for (int left = index.readUnsignedShort(); left > 0; left--) {
             data.readerIndex(start);
             looks.add(ItemLook.read(data));
             start += index.readUnsignedShort();
@@ -110,11 +111,12 @@ public final class ItemIconRenderer {
     }
 
     /**
-     * @return The icons of larger amounts by item, from the smallest amount up. Other items always have the same icon.
+     * @return The icons of larger amounts by the items that players can own, from the smallest amount up. Other items
+     * always have the same icon.
      */
     public Map<Integer, List<Stack>> stacks() {
         ImmutableMap.Builder<Integer, List<Stack>> stacks = ImmutableMap.builder();
-        for (int id = 0; id < looks.size(); id++) {
+        for (int id = 0; id < Math.min(looks.size(), ItemDefinition.SIZE); id++) {
             List<ItemLook.Stack> larger = looks.get(id).stacks;
             if (!larger.isEmpty()) {
                 stacks.put(id, larger.stream().map(stack -> new Stack(stack.amount(), stack.item())).toList());

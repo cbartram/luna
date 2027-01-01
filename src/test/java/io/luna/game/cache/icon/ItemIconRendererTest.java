@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,11 +32,7 @@ final class ItemIconRendererTest {
     private static final int ADAMANT_HELM = 1161;
     private static final int RUNE_HELM_NOTE = 1164;
     private static final int ADAMANT_HELM_NOTE = 1162;
-
-    /**
-     * The last item of the cache.
-     */
-    private static final int LAST_ITEM = 7955;
+    private static final int REVENANT_ETHER = 8127;
 
     private static final int OUTLINE = 0xff000001;
     private static final int SHADOW = 0xff302020;
@@ -100,14 +97,14 @@ final class ItemIconRendererTest {
 
     @Test
     void everyItemHasAnIcon() throws IOException {
-        for (int id = 0; id <= LAST_ITEM; id++) {
+        for (int id = 0; id < ItemDefinition.SIZE; id++) {
             assertTrue(icons.draw(id).isPresent(), "item " + id);
         }
     }
 
     @Test
     void otherIdsHaveNoIcon() throws IOException {
-        for (int id : new int[]{-1, ItemDefinition.SIZE, Integer.MAX_VALUE}) {
+        for (int id : new int[]{-1, 99999, Integer.MAX_VALUE}) {
             assertTrue(icons.draw(id).isEmpty(), "item " + id);
         }
     }
@@ -136,6 +133,17 @@ final class ItemIconRendererTest {
                 new Stack(10000, 1004)), icons.stacks().get(COINS));
         assertFalse(icons.stacks().containsKey(RUNE_HELM));
         assertTrue(shapeOf(draw(1004)).size() > shapeOf(draw(COINS)).size());
+    }
+
+    @Test
+    void everyStackHasAnIcon() throws IOException {
+        Map<Integer, List<Stack>> stacks = icons.stacks();
+        assertTrue(stacks.containsKey(REVENANT_ETHER));
+        for (var entry : stacks.entrySet()) {
+            for (Stack stack : entry.getValue()) {
+                assertTrue(icons.draw(stack.item()).isPresent(), stack.amount() + " of item " + entry.getKey());
+            }
+        }
     }
 
     @Test

@@ -31,13 +31,14 @@ let sheet;
 let asking;
 
 /**
- * Asks the server for its list and the sheet with the skills, if they are still missing.
+ * Asks the server for its list and the sheet with the skills.
  *
- * @param again Whether to ask again after the server refused, which it does once the session has ended.
+ * @param again Whether to ask although there was an answer before. A server with another game cache draws other icons,
+ * and no longer has those of the old list. It also refuses to answer once the session has ended.
  * @returns {Promise<boolean>} Whether icons that were shown before have to be shown again.
  */
 export async function loadIcons(again) {
-  if (listing && sheet || listing !== undefined && !again) {
+  if (listing !== undefined && !again) {
     return false;
   }
   asking ??= askForList().finally(() => asking = undefined);
@@ -45,20 +46,26 @@ export async function loadIcons(again) {
 }
 
 /**
- * @returns {Promise<boolean>} Whether the server answered.
+ * @returns {Promise<boolean>} Whether there is something new.
  */
 async function askForList() {
+  let answer;
   try {
     const response = await fetch('/api/icons');
-    listing = response.ok ? await response.json() : null;
+    answer = response.ok ? await response.json() : null;
   } catch {
     return false;
   }
-  if (listing?.skills) {
-    const address = `/api/icons/${listing.skills.file}`;
-    sheet = await loads(address) ? address : undefined;
+  if (answer === null && listing) {
+    return false;
   }
-  return true;
+  const before = [JSON.stringify(listing), sheet];
+  listing = answer;
+  const address = listing?.skills && `/api/icons/${listing.skills.file}`;
+  if (address !== sheet) {
+    sheet = address && await loads(address) ? address : undefined;
+  }
+  return JSON.stringify(listing) !== before[0] || sheet !== before[1];
 }
 
 /**
@@ -82,8 +89,10 @@ export class ItemIcon {
 
   #address;
 
+  #item;
+
   constructor() {
-    this.element.addEventListener('error', () => this.#showMissing(true));
+    this.element.addEventListener('error', () => this.#tryAgain());
   }
 
   /**
@@ -93,6 +102,7 @@ export class ItemIcon {
    * @param name What the picture stands for, if nothing beside it says so.
    */
   show(item, name = '') {
+    this.#item = item;
     const address = item && listing ? addressOfItem(item) : undefined;
     this.element.hidden = address === undefined;
     this.element.alt = name;
@@ -105,6 +115,17 @@ export class ItemIcon {
       this.element.removeAttribute('src');
     } else {
       this.element.src = address;
+    }
+  }
+
+  /**
+   * Asks for the picture once more if the server has another list by now, as after an update while the page was open.
+   */
+  async #tryAgain() {
+    this.#showMissing(true);
+    await loadIcons(true);
+    if (this.#item && listing && addressOfItem(this.#item) !== this.#address) {
+      this.show(this.#item, this.element.alt);
     }
   }
 
@@ -128,14 +149,13 @@ export class NpcIcon {
    */
   #failed = false;
 
+  #id;
+
   // It is only asked for once it is about to be seen, because a list can have hundreds.
   element = create('img', {className: 'boss-icon', loading: 'lazy', width: 128, height: 128, alt: '', hidden: true});
 
   constructor() {
-    this.element.addEventListener('error', () => {
-      this.#failed = true;
-      this.element.hidden = true;
-    });
+    this.element.addEventListener('error', () => this.#tryAgain());
   }
 
   /**
@@ -144,17 +164,31 @@ export class NpcIcon {
    * @param id The id of the NPC, or undefined for nothing.
    */
   show(id) {
-    const npcs = listing?.npcs;
-    if (id === undefined || !npcs) {
+    this.#id = id;
+    this.#update();
+  }
+
+  #update() {
+    if (this.#id === undefined || !listing?.npcs) {
       this.element.hidden = true;
       return;
     }
-    const address = `/api/icons/npc-${id}-${npcs.version}.png`;
+    const address = `/api/icons/npc-${this.#id}-${listing.npcs.version}.png`;
     if (this.element.getAttribute('src') !== address) {
       this.#failed = false;
       this.element.src = address;
     }
     this.element.hidden = this.#failed;
+  }
+
+  /**
+   * As for an {@link ItemIcon}.
+   */
+  async #tryAgain() {
+    this.#failed = true;
+    this.element.hidden = true;
+    await loadIcons(true);
+    this.#update();
   }
 }
 

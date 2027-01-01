@@ -786,7 +786,8 @@ in larger stacks, and the image with the skills.
 
 A stack of 10,000 coins, which are item 995, therefore has the icon `1004-35129547.png`. The example leaves out the
 other items and the steps between 2 and 10,000 coins. The version changes with the item definitions in the cache, and with the
-way icons are drawn (`DRAWING` in `ItemIconRenderer`).
+way icons are drawn (`DRAWING` in `ItemIconRenderer`). An open page asks for the list again when it shows another view and
+when an icon is gone, so it follows a server that was updated.
 
 The skills are beside each other in the order of their ids, starting with Attack, each in a square of `size` pixels. The
 version of that image is a checksum of its pixels. `skills` is left out if the cache has no such sprites.
