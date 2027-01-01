@@ -51,6 +51,7 @@ class ObtainWantedItemsTest {
     private lateinit var previousShops: ShopManager
     private var routeExists = true
     private var approaches = 0
+    private var approachTime = 0L
 
     @BeforeEach
     fun installShopRegistry() {
@@ -98,6 +99,9 @@ class ObtainWantedItemsTest {
                 any<() -> Boolean>() ?: { true }
             )).thenAnswer {
                 approaches++
+                approachTime = kotlin.time.Duration::class.java.getDeclaredField("rawValue")
+                    .apply { isAccessible = true }.let { field -> it.getArgument<Any>(1).let { time ->
+                        if (time is Long) time else field.getLong(time) } }
                 if (!routeExists) it.getArgument<() -> Unit>(2)()
                 routeExists
             }
@@ -150,6 +154,20 @@ class ObtainWantedItemsTest {
         assertEquals(setOf(1755, 946), shopping.obtainWantedItems(listOf(1755, 946)))
         verify(shop).buy(bot, 0, 1)
         verify(shop).buy(bot, 1, 1)
+    }
+
+    @Test
+    fun theWalkToASellerHasTheTimeOfTheWholeTrip(): Unit = runBlocking {
+        val bot = bot()
+        InventoryProductionFixtures.bank(bot, Item(995, 10_000))
+        withdrawNormally(bot)
+        val shop = shop(bot, 1755)
+
+        BotShopActionHandler(bot, bot.actionHandler).travelToShop(shop)
+
+        val wholeTrip = kotlin.time.Duration::class.java.getDeclaredField("rawValue")
+            .apply { isAccessible = true }.getLong(SUPPLY_TRIP_TIMEOUT)
+        assertEquals(wholeTrip, approachTime)
     }
 
     @Test
