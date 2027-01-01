@@ -96,11 +96,11 @@ While you work, run only the tests that cover what you changed, never the full s
 * Name them all in one build: `./gradlew test --tests "*BotExchangeBuyingTest" --tests "api.bot.action.trading.*"`. For a change without tests, `./gradlew classes` is enough.
 * Do not run `./gradlew test` without `--tests` to be safe before a push. CI runs the full suite on every push to `master` that changes more than documentation, and deploys nothing that fails it. Look at its result after your push, and fix what your change broke.
 * If a test fails that has nothing to do with your change, tell Christian about it and leave it alone.
-* Run the full suite yourself only when Christian asks for it, or once at the end of a change that reaches every test: an upstream sync, the build files, or the shared fixtures. `-PtestForks=1` runs it in one process, as CI does.
+* Run the full suite yourself only when Christian asks for it, or once at the end of a change that reaches every test: an upstream sync, the build files, or the shared fixtures. `-PtestForks=1` runs it in one process, which shows tests that leak memory.
 
 ### Writing tests
 
-* The full suite runs in three processes on a PC and in one in CI, with no `forkEvery`, so test classes share a JVM. A class that relies on definitions another class loaded passes in the suite and fails alone, so run every new class alone too. Gradle runs last run's failures first, so one broken isolated run can reorder the next full run.
+* The full suite runs in three processes on a PC and in two in CI, with no `forkEvery`, so test classes share a JVM. A class that relies on definitions another class loaded passes in the suite and fails alone, so run every new class alone too. Gradle runs last run's failures first, so one broken isolated run can reorder the next full run.
 * Fixtures: `ScriptFixtures.initialize()` injects a mocked `LunaContext` into `PluginBootstrap` so `api.predef` works without a server; `InventoryProductionFixtures.initialize()`, `initializeCombat()` (needed for anything touching `BotGearSelector`) and `bot()` build mocked bots with real inventories and banks.
 * Tests that need map data call `TestCache.require377()`: skipped locally when the cache is missing, failed in CI (`LUNA_REQUIRE_377_CACHE=true`).
 * Write `= runBlocking<Unit> { ... }`. A test whose body returns a value is silently skipped by JUnit.
