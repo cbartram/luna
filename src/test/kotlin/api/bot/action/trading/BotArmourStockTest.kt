@@ -19,6 +19,7 @@ import io.luna.game.model.item.shop.Shop
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.overlay.AbstractOverlaySet
 import io.luna.util.parser.impl.ImportedWidgets
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
@@ -268,7 +269,10 @@ internal class BotArmourStockTest {
     @Test
     fun aMerchantGoesForArmourBetweenActivities() = withScreens {
         stock(RUNE_BODY, 80_000)
-        assertNotNull(MerchantingCoordinator.armourErrand(bot()))
+        val merchant = bot()
+        val overlays = AbstractOverlaySet(merchant)
+        `when`(merchant.overlays).thenReturn(overlays)
+        assertNotNull(MerchantingCoordinator.armourErrand(merchant))
         assertNull(MerchantingCoordinator.armourErrand(bot(name = "bob", merchant = false)))
     }
 
