@@ -25,12 +25,14 @@ import engine.bot.gear.BotGearLocator
 import engine.bot.gear.BotGearPurpose
 import engine.bot.coordinator.EquipmentDropJobs
 import engine.bot.coordinator.EquipmentDropSources
+import engine.bot.coordinator.HuntValue
 import game.bot.scripts.trading.NativeProductionSaleScript
 import game.bot.scripts.NpcCombatScript.Companion.NpcCombatData
 import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerTaskType
 import game.player.item.consume.food.Food
 import game.obj.entrances.BrimhavenDungeonAccess
+import io.luna.game.model.EntityState
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.item.GroundItem
 import io.luna.game.model.item.Item
@@ -135,7 +137,13 @@ open class NpcDropGatheringScript(
     override val exclusiveNpcIds: Set<Int>? get() = equipmentPlan?.takeIf { itemId == EquipmentDropSources.ICE_GLOVES }
         ?.let { EquipmentDropSources.find(it.sourceKey)?.npcIds }
 
-    override val targetSearchTimeout: Duration get() = if (equipmentPlan != null) 45.seconds else super.targetSearchTimeout
+    /**
+     * A hunt of one trip gives up soon on a camp without a target. One of several trips has the time of other combat, as
+     * the way across a large dungeon is longer than that.
+     */
+    override val targetSearchTimeout: Duration
+        get() = if (equipmentPlan?.let { it.maxKills == EquipmentDropPlan.TRIP_KILLS } == true) 45.seconds
+            else super.targetSearchTimeout
 
     override suspend fun travelToWorkZone(zone: SubZone, bank: BankAccess): Boolean {
         val plan = equipmentPlan
@@ -149,7 +157,10 @@ open class NpcDropGatheringScript(
         if (remaining <= 0L || !EquipmentDropJobs.valid(bot, plan)) return false
         return withTimeoutOrNull(remaining) {
             handler.webWalkTo(zone, bank = BankAccess.NONE, fallback = false)
-        } == true
+        }.let { reached ->
+            if (reached == true) plan.arrive(System.currentTimeMillis())
+            reached == true
+        }
     }
 
     internal fun observeEquipmentSupplies() {
@@ -266,7 +277,7 @@ open class NpcDropGatheringScript(
             val source = EquipmentDropSources.find(plan.sourceKey) ?: return false
             observeEquipmentSupplies()
             if (plan.itemId != itemId || plan.stockTarget != stockTarget || originalZones != listOf(source.zone) ||
-                plan.supplies.size != 1 || plan.supplies.values.any { it !in 1..20 } ||
+                plan.supplies.size != 1 || plan.supplies.values.any { it !in 1..20 * EquipmentDropPlan.TRIPS } ||
                 plan.supplies.keys.any { (Food.ID_TO_FOOD[it]?.heal ?: 0) < source.minimumFoodHeal } ||
                 monsterRequirement != source.monster || slayerTask != null || slayerMaster != null ||
                 targetNames[source.zone].toSet() != source.names || !EquipmentDropJobs.acquire(bot, plan, source)) return false
@@ -305,9 +316,26 @@ open class NpcDropGatheringScript(
     override fun wildernessNotingItems(): Set<Int> = setOf(itemId)
 
     override fun isLoot(item: GroundItem): Boolean =
-        (item.id == itemId || item.id == notedItemId) && !goalReached() &&
+        ((item.id == itemId || item.id == notedItemId) && !goalReached() || worthCarrying(item)) &&
             (equipmentPlan == null || handler.loot.isNearbyPublicNpcDrop(item) ||
                 !item.view.isGlobal && item.view.any { it === bot })
+
+    /** A hunt leaves the drops that it does not take ([HuntValue.takes]), also when a reflex of the bot wants them. */
+    override fun leavesLoot(item: GroundItem): Boolean = equipmentPlan != null && !HuntValue.takes(item.id)
+
+    override fun allowsLoot(item: GroundItem): Boolean = super.allowsLoot(item) && !leavesLoot(item)
+
+    /**
+     * If a hunt for buy offers of the exchange picks up another drop of its monsters, which counted for its choice.
+     */
+    private fun worthCarrying(item: GroundItem): Boolean {
+        val plan = equipmentPlan ?: return false
+        if (plan.personal || item.id == itemId || item.id == notedItemId ||
+            BotExchangeOrders.work(bot, itemId) == null) return false
+        val id = item.def().unnotedId.orElse(item.id)
+        if (!HuntValue.takes(id)) return false
+        return HuntValue.unit(bot, id, HuntValue.bids(bot)) * item.amount >= HuntValue.LEAST_LOOT
+    }
 
     override fun buryLootedBones(): Boolean = false
 
@@ -317,7 +345,7 @@ open class NpcDropGatheringScript(
             val source = EquipmentDropSources.find(plan.sourceKey) ?: return false
             if (newFocus.id !in source.npcIds || newFocus.basePosition !in source.zone.area ||
                 !combatActivityAllowed() || engagedLives[newFocus] != newFocus.spawnCount &&
-                plan.engagements >= EquipmentDropPlan.MAX_KILLS) return false
+                plan.engagements >= plan.maxKills) return false
         }
         if (bot.inventory.isFull || goalReached()) {
             bankToUnload()
@@ -334,6 +362,9 @@ open class NpcDropGatheringScript(
         }
         val plan = equipmentPlan
         if (plan != null) {
+            if (EquipmentDropSources.find(plan.sourceKey)?.zone?.let { it in bot.subZones } == true) {
+                plan.arrive(System.currentTimeMillis())
+            }
             observeEquipmentSupplies()
             // Give a final real kill its ordinary pickup pass before the saved cap ends combat.
             if (finalLootPending && bot.isAlive && System.currentTimeMillis() < plan.deadline) {
@@ -341,7 +372,7 @@ open class NpcDropGatheringScript(
                 lootItems()
             }
             if (!goalReached() && (!EquipmentDropJobs.valid(bot, plan) ||
-                    plan.engagements >= EquipmentDropPlan.MAX_KILLS && !bot.combat.inCombat())) {
+                    plan.engagements >= plan.maxKills && !bot.combat.inCombat())) {
                 bot.combat.target = null
                 stop()
                 return true
@@ -426,7 +457,8 @@ open class NpcDropGatheringScript(
         if (!BotExchangeBook.open(bot) || BotExchangeOrders.work(bot, itemId) == null) return false
         val sale = NativeProductionSaleScript.createForOutput(bot, UUID.randomUUID().toString(), itemId,
             bot.totalItemAmount(itemId) - plan.startingStock, NativeOutputDemand.floor(bot, itemId),
-            System.currentTimeMillis() + 600_000L) ?: return false
+            // Got for the offers, as bought goods are, so the bot does not hold it back for itself.
+            System.currentTimeMillis() + 600_000L, bought = true) ?: return false
         bot.scriptStack.softPushHead(sale)
         orderSaleQueued = true
         return true
@@ -439,8 +471,23 @@ open class NpcDropGatheringScript(
         }
     }
 
+    /**
+     * A hunt for buy offers is stopped by its own rules once it has the item, as the fight ends there. What it got
+     * still goes to the desks.
+     */
     override fun abandoned() {
         super.abandoned()
+        val plan = equipmentPlan
+        if (plan != null && !plan.personal && bot.isAlive && bot.state == EntityState.ACTIVE &&
+            bot.totalItemAmount(itemId) > plan.startingStock) queueOrderSale(plan)
+        giveUpOrder()
+    }
+
+    /** A hunt that is stopped while it does not run gives up its camp and its offer as well. */
+    override fun dropped() {
+        val plan = equipmentPlan ?: return
+        plan.end()
+        EquipmentDropJobs.release(bot, plan)
         giveUpOrder()
     }
 

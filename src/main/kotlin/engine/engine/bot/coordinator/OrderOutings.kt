@@ -109,11 +109,12 @@ internal object OrderOutings {
      * If the bot may sell the item to the desks, and owns what it keeps of it for itself: otherwise what it got for
      * the offers would stay with it.
      */
-    private fun forSale(bot: Bot, id: Int, keeps: Keeps): Boolean {
-        if (!BotExchangeOrders.canSell(bot, id)) return false
-        val kept = maxOf(keeps.reserve[id] ?: 0, keeps.retained[id] ?: 0, if (wears(bot, id)) 1 else 0)
-        return kept <= ProfitGatheringGoal.physical(bot, id)
-    }
+    fun forSale(bot: Bot, id: Int, keeps: Keeps = Keeps(bot)): Boolean =
+        BotExchangeOrders.canSell(bot, id) && kept(bot, id, keeps) <= ProfitGatheringGoal.physical(bot, id)
+
+    /** How many of the item the bot keeps for itself: what it holds back, and one of the gear that it likes. */
+    fun kept(bot: Bot, id: Int, keeps: Keeps = Keeps(bot)): Int =
+        maxOf(keeps.reserve[id] ?: 0, keeps.retained[id] ?: 0, if (wears(bot, id)) 1 else 0)
 
     /** If the item is gear that the bot likes to have. */
     private fun wears(bot: Bot, id: Int): Boolean =

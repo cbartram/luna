@@ -512,7 +512,8 @@ open class NpcCombatScript(bot: Bot,
     private val requiredSlayerItems get() = assignment.items
 
     private val needsAntipoison: Boolean
-        get() = SlayerKit.isPoisonous(slayerTask) || toolReadyZones.any(CampRules::isPoisonous)
+        get() = SlayerKit.isPoisonous(slayerTask) || SlayerKit.isPoisonous(monsterRequirement) ||
+            toolReadyZones.any(CampRules::isPoisonous)
 
     /**
      * Access equipment is retained through initial gearing, bank deposits and saved-session restoration.
@@ -1678,10 +1679,15 @@ open class NpcCombatScript(bot: Bot,
     }
 
     /**
+     * If the activity must not have [item], whatever makes it worth picking up.
+     */
+    protected open fun leavesLoot(item: GroundItem): Boolean = false
+
+    /**
      * Applies the activity's post-fight item filters to private and nearby public monster drops.
      */
     protected fun eligibleCombatLoot(item: GroundItem): Boolean =
-        handler.loot.isPriorityNpcDrop(item, includePublic = true) || isLoot(item)
+        !leavesLoot(item) && (handler.loot.isPriorityNpcDrop(item, includePublic = true) || isLoot(item))
 
     /**
      * Fired projectiles are collected only by their own PvM visit, between fights and within the camp.

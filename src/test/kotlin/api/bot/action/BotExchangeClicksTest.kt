@@ -14,6 +14,8 @@ import game.skill.fishing.catchFish.Tool
 import game.bot.scripts.trading.TradeBotScript
 import game.bot.scripts.skills.FishBotScript
 import engine.bot.coordinator.GoldAcquisitionCoordinator
+import api.bot.boss.BossOutings
+import api.bot.boss.BossCalls
 import api.bot.script.ProfitGatheringGoal
 import api.bot.action.trading.BotTradeItem
 import api.bot.action.trading.BotMarketplace
@@ -49,6 +51,33 @@ import io.luna.game.model.item.shop.ShopInterface
 import engine.bot.coordinator.skill.WoodcuttingScriptFactory
 import engine.bot.coordinator.skill.BotProductionPlanner
 import engine.bot.coordinator.EquipmentDropSources
+import engine.bot.coordinator.CombatCoordinator
+import engine.bot.gear.BotGearPurpose
+import engine.bot.gear.BotItemTracker.Companion.itemTracker
+import game.bot.scripts.combat.npc.CampRules
+import game.bot.scripts.combat.npc.SlayerKit
+import api.bot.script.BotScript.ActionSafety
+import java.util.EnumSet
+import api.predef.SKILL_MAGIC
+import api.predef.SKILL_RANGED
+import api.predef.SKILL_PRAYER
+import api.predef.SKILL_HITPOINTS
+import api.predef.SKILL_DEFENCE
+import api.predef.SKILL_STRENGTH
+import api.predef.SKILL_ATTACK
+import io.luna.util.parser.impl.NpcCombatDefinitionFileParser
+import io.luna.util.parser.AreaFiles
+import io.luna.game.model.def.NpcCombatDefinition
+import game.bot.scripts.BarrowsBotScript
+import engine.bot.coordinator.HuntValue
+import game.bot.scripts.NpcCombatScript
+import api.drops.SimpleDropTable
+import api.drops.DropTableItem
+import api.drops.DropTableHandler
+import api.drops.DropTable
+import api.bot.combat.KillValue
+import engine.bot.coordinator.CampChoice
+import engine.bot.coordinator.BarrowsOrders
 import engine.bot.coordinator.EquipmentDropJobs
 import api.predef.itemDef
 import api.predef.gameService
@@ -121,6 +150,7 @@ import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.VarpDefinition
 import io.luna.game.model.def.WidgetDefinition
 import io.luna.game.model.mob.attr.AttributeMap
+import io.luna.game.model.item.GroundItem
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.bot.Bot
@@ -146,16 +176,10 @@ import org.junit.jupiter.api.io.TempDir
 import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.Mockito.CALLS_REAL_METHODS
-import org.mockito.Mockito.RETURNS_DEEP_STUBS
-import org.mockito.Mockito.doAnswer
-import org.mockito.Mockito.doNothing
-import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.never
-import org.mockito.Mockito.spy
 import org.mockito.Mockito.verify
-import org.mockito.Mockito.RETURNS_DEFAULTS
 import org.mockito.Mockito.`when`
 import java.nio.file.Path
 import java.util.function.Predicate
@@ -2020,6 +2044,403 @@ internal class BotExchangeClicksTest {
         }
 
         sellAndCheck(LOGS, 5, 150)
+    }
+
+    /** The outfit, supplies and levels of a bot that can fight at a camp and do the Barrows. */
+    private fun fighter(vararg spare: Item) {
+        outingWorker(Item(4587), Item(1163), Item(1127), Item(1079), Item(4131), Item(952), Item(2434, 4),
+            Item(385, 100), Item(954), Item(COINS, 100_000),
+            *spare)
+        `when`(alice.preferences.isSkiller).thenReturn(false)
+        for (id in listOf(SKILL_ATTACK, SKILL_STRENGTH, SKILL_DEFENCE, SKILL_HITPOINTS, SKILL_PRAYER, SKILL_RANGED,
+            SKILL_MAGIC)) {
+            val level = if (id == SKILL_RANGED || id == SKILL_MAGIC) 1 else 80
+            val skill = alice.skill(id)
+            `when`(skill.level).thenReturn(level)
+            `when`(skill.staticLevel).thenReturn(level)
+            `when`(alice.skills.getSkill(id)).thenReturn(skill)
+        }
+        doReturn(EnumSet.noneOf(SubZone::class.java)).`when`(alice).subZones
+        `when`(alice.combatLevel).thenReturn(100)
+        `when`(alice.healthPercent).thenReturn(100)
+    }
+
+    /** Puts hand made sources in place of the reviewed ones, and their monsters into the world. */
+    private fun camps(vararg sources: EquipmentDropSources.Source): () -> Unit {
+        freeHuntingGrounds()
+        val entries = EquipmentDropSources::class.java.getDeclaredField("entries").apply { isAccessible = true }
+        val before = entries.get(EquipmentDropSources)
+        entries.set(EquipmentDropSources, sources.toList())
+        for (name in listOf("spawns", "loot", "crowds")) {
+            val kept = CampChoice::class.java.getDeclaredField(name).apply { isAccessible = true }
+            (kept.get(CampChoice) as MutableMap<*, *>).clear()
+        }
+        val npcs = sources.map { source ->
+            val id = source.npcIds.single()
+            if (NpcCombatDefinition.ALL.get(id).isEmpty) {
+                val entry = AreaFiles.read(Path.of("data/game/def/npcs/npc_combat.jsonc")).map { it.asJsonObject }
+                    .first { it["id"].asInt == id }
+                NpcCombatDefinition.ALL.storeDefinition(NpcCombatDefinitionFileParser().convert(entry))
+            }
+            mock(Npc::class.java, RETURNS_DEEP_STUBS).also {
+                `when`(it.id).thenReturn(id)
+                `when`(it.position).thenReturn(source.zone.inside)
+                `when`(it.basePosition).thenReturn(source.zone.inside)
+                `when`(it.def().name).thenReturn(source.names.single())
+            }
+        }
+        `when`(server.world.npcs.iterator()).thenAnswer { npcs.toMutableList().iterator() }
+        return { entries.set(EquipmentDropSources, before) }
+    }
+
+    private fun campOf(item: Int, zone: SubZone, chance: Double = 0.5) =
+        EquipmentDropSources.Source(item, zone, setOf(110), setOf("Fire giant"), chance, 40, null, 10, 111, 11)
+
+    @Test
+    fun aHuntForAnOfferGoesTheWholeWayFromTheChoice() = live {
+        fighter()
+        val back = camps(campOf(LOGS, SubZone.WATERFALL_FIRE_GIANTS_WEST))
+        try {
+            wants(LOGS, 1, 20_000)
+            `when`(server.world.economy.peekPrice(LOGS)).thenReturn(30_000L)
+            val source = EquipmentDropSources.all().single()
+            val loadout = checkNotNull(EquipmentDropJobs.loadout(alice, source)) {
+                "loadout ${source.zone.entryBlocker(alice)} ${CombatCoordinator.combatReadiness(alice, BotGearPurpose.MELEE)} " +
+                "${CampRules.suppliesOwned(alice, source.zone)} ${SlayerKit.loadout(alice, BotGearPurpose.MELEE, null, nativeRules = true)} " +
+                CampRules.missingTravelTools(alice, source.zone, want = true) + alice.itemTracker.contains(4587)
+            }
+            val trip = checkNotNull(HuntValue.trip(alice, source, loadout, 20_000, 20, 20)) { "trip" }
+            assertTrue(trip.bites < 20 && trip.coins > 5_000, trip.toString())
+            val script = chosenOrderWork()
+            assertTrue(script is NpcDropGatheringScript, script.javaClass.name)
+            val plan = checkNotNull((script as NpcDropGatheringScript).equipmentPlan)
+            assertEquals(EquipmentDropPlan.MAX_KILLS, plan.maxKills, "It goes on for more than one trip.")
+            assertEquals(20, plan.supplies.values.single(), "Food for the trips, as far as it is likely to eat.")
+
+            // It picks up the other drops that bring something, and leaves what nothing takes.
+            val carries = NpcDropGatheringScript::class.java
+                .getDeclaredMethod("worthCarrying", GroundItem::class.java).apply { isAccessible = true }
+            fun ground(id: Int, amount: Int) = mock(GroundItem::class.java, RETURNS_DEEP_STUBS).also {
+                `when`(it.id).thenReturn(id)
+                `when`(it.amount).thenReturn(amount)
+            }
+            assertEquals(true, carries.invoke(script, ground(COINS, 100)))
+            assertEquals(false, carries.invoke(script, ground(COINS, 5)))
+
+            // It goes on while it is hurt and has food to eat, and not without.
+            val food = plan.supplies.keys.single()
+            `when`(alice.healthPercent).thenReturn(29)
+            alice.inventory.add(Item(food))
+            assertTrue(EquipmentDropJobs.valid(alice, plan))
+            alice.inventory.remove(Item(food))
+            assertFalse(EquipmentDropJobs.valid(alice, plan))
+            `when`(alice.healthPercent).thenReturn(100)
+
+            // A monster that attacks it on the way does not end a hunt of several trips.
+            val crawler = mock(Npc::class.java, RETURNS_DEEP_STUBS).also { `when`(it.id).thenReturn(1600) }
+            `when`(alice.combat.lastCombatWith).thenReturn(crawler)
+            inCombat = true
+            assertTrue(EquipmentDropJobs.valid(alice, plan))
+            inCombat = false
+
+            run(script) { _, _ -> chop(1) }
+
+            sellAndCheck(LOGS, 1, 20_000)
+        } finally {
+            back()
+        }
+    }
+
+    @Test
+    fun aBotWithoutBootsHuntsThemForAnOfferAndSellsThem() = live {
+        fighter()
+        val back = camps(campOf(4121, SubZone.WATERFALL_FIRE_GIANTS_WEST))
+        try {
+            // The bot has no boots that are better, but it does not ask to wear these.
+            alice.bank.remove(Item(4131))
+            wants(4121, 1, 20_000)
+            `when`(server.world.economy.peekPrice(4121)).thenReturn(30_000L)
+            val script = chosenOrderWork()
+
+            run(script) { _, _ -> alice.inventory.add(Item(4121)) }
+
+            sellAndCheck(4121, 1, 20_000)
+        } finally {
+            back()
+        }
+    }
+
+    @Test
+    fun aCampTakesAsManyHuntersAsItsMonstersFeed() = live {
+        freeHuntingGrounds()
+        worker()
+        wants(LOGS, 5, 150)
+        val carol = player("carol")
+        `when`(carol.preferences.isMerchant).thenReturn(true)
+        fun hunter(bot: Bot, source: EquipmentDropSources.Source): Boolean {
+            val plan = EquipmentDropPlan(source.key, LOGS, false, 0, System.currentTimeMillis() + 500_000L, 0,
+                mapOf(LOBSTER to 1), mapOf(LOBSTER to 0L), 0, lastOwned = mapOf(LOBSTER to 0), minimumBid = 10)
+            return EquipmentDropJobs.acquire(bot, plan, source)
+        }
+        fun camp(spawns: Int) = EquipmentDropSources.Source(LOGS, SubZone.ICE_QUEEN_LAIR, setOf(795),
+            setOf("Ice Queen"), 1.0, 0, null, spawns, 10, 1)
+
+        assertTrue(hunter(alice, camp(2)))
+        assertFalse(hunter(carol, camp(2)), "Two monsters feed one hunter.")
+        assertTrue(hunter(carol, camp(4)))
+        freeHuntingGrounds()
+    }
+
+    @Test
+    fun aPartyOfBotsDoesNotCallAHunterAway() = live {
+        freeHuntingGrounds()
+        worker()
+        wants(LOGS, 1, 150)
+        val source = EquipmentDropSources.Source(LOGS, SubZone.ICE_QUEEN_LAIR, setOf(795), setOf("Ice Queen"), 1.0, 0,
+            null, 1, 10, 1)
+        val plan = EquipmentDropPlan(source.key, LOGS, false, 0, System.currentTimeMillis() + 500_000L, 0,
+            mapOf(LOBSTER to 1), mapOf(LOBSTER to 0L), 0, lastOwned = mapOf(LOBSTER to 0), minimumBid = 10)
+        val session = mock(BossOutings.Session::class.java, RETURNS_DEEP_STUBS)
+        `when`(session.group).thenReturn(null)
+        assertFalse(BossCalls.staysOnHunt(alice, session))
+        assertTrue(EquipmentDropJobs.acquire(alice, plan, source))
+        val script = NpcDropGatheringScript(alice, LOGS, 1, 10.minutes, mutableListOf(), ImmutableSetMultimap.of(),
+            equipmentPlan = plan)
+        EquipmentDropJobs.attach(alice, script)
+        assertTrue(BossCalls.staysOnHunt(alice, session))
+        EquipmentDropJobs.release(alice, plan)
+        assertFalse(BossCalls.staysOnHunt(alice, session))
+    }
+
+    @Test
+    fun aHunterGoesOnWhileAnyOfTheOffersIsLeftForIt() = live {
+        fighter()
+        val source = campOf(LOGS, SubZone.WATERFALL_FIRE_GIANTS_WEST)
+        val back = camps(source)
+        try {
+            wants(LOGS, 1, 20_000)
+            val carl = player("carl", inventory = listOf(Item(COINS, 19_000)))
+            server.service.open(carl).also {
+                it.setUp(OfferType.BUY)
+                it.itemId = LOGS
+                it.quantity = 1
+                it.price = 19_000
+                assertTrue(it.confirm() is ExchangeResult.Placed)
+                it.close()
+            }
+            server.settle()
+            `when`(server.world.economy.peekPrice(LOGS)).thenReturn(30_000L)
+            val plan = checkNotNull((chosenOrderWork() as NpcDropGatheringScript).equipmentPlan)
+            assertEquals(19_000, plan.minimumBid)
+            // Another hunter takes the share of one offer.
+            NativeOutputDemand.mark(player("dora"), "other", LOGS, 1L, plan.deadline)
+            NativeOutputDemand.track(player("dora"), "other", mapOf(LOGS to 1L), plan.deadline,
+                mapOf(LOGS to 1L))
+            assertTrue(EquipmentDropJobs.valid(alice, plan))
+        } finally {
+            back()
+        }
+    }
+
+    @Test
+    fun aHuntThatIsStoppedWithItsItemStillSellsIt() = live {
+        freeHuntingGrounds()
+        worker()
+        val source = EquipmentDropSources.Source(LOGS, SubZone.ICE_QUEEN_LAIR, setOf(795), setOf("Ice Queen"), 1.0, 0,
+            null, 1, 10, 1)
+        val plan = EquipmentDropPlan(source.key, LOGS, false, 0, System.currentTimeMillis() + 600_000L, 0,
+            mapOf(LOBSTER to 1), mapOf(LOBSTER to 0L), 0, lastOwned = mapOf(LOBSTER to 0), minimumBid = 10)
+        wants(LOGS, 1, 150)
+        assertTrue(EquipmentDropJobs.acquire(alice, plan, source))
+        val script = NpcDropGatheringScript(alice, LOGS, 1, 10.minutes, mutableListOf(), ImmutableSetMultimap.of(),
+            sellOnCompletion = true, equipmentPlan = plan)
+
+        // The next fight is refused once the item is there, which stops the hunt.
+        run(script) { it, _ ->
+            chop(1)
+            it.prepareCombat()
+            false
+        }
+
+        sellAndCheck(LOGS, 1, 150)
+    }
+
+    @Test
+    fun ofTwoHuntsTheOneThatBringsMoreIsTheRateOfTheLook() = live {
+        fighter()
+        val back = camps(campOf(LOGS, SubZone.WATERFALL_FIRE_GIANTS_WEST, chance = 0.001),
+            campOf(FEATHER, SubZone.WATERFALL_FIRE_GIANTS_EAST, chance = 0.5))
+        try {
+            wants(LOGS, 1, 20_000)
+            wants(FEATHER, 1, 20_000)
+            `when`(server.world.economy.peekPrice(LOGS)).thenReturn(30_000L)
+            `when`(server.world.economy.peekPrice(FEATHER)).thenReturn(30_000L)
+            val both = checkNotNull(EquipmentDropJobs.customerRate(alice))
+            assertTrue(both > 2.0, both.toString())
+        } finally {
+            back()
+        }
+    }
+
+    @Test
+    fun aHunterLeavesTheFoodThatItsMonstersDrop() = live {
+        fighter()
+        val back = camps(campOf(LOGS, SubZone.WATERFALL_FIRE_GIANTS_WEST))
+        try {
+            val wine = 1993
+            wants(LOGS, 1, 20_000)
+            wants(wine, 5, 150)
+            `when`(alice.actionHandler).thenReturn(mock(BotActionHandler::class.java, RETURNS_DEEP_STUBS))
+            `when`(server.world.economy.peekPrice(LOGS)).thenReturn(30_000L)
+            `when`(server.world.economy.peekPrice(wine)).thenReturn(150L)
+            val script = chosenOrderWork() as NpcDropGatheringScript
+            assertFalse(wine in checkNotNull(script.equipmentPlan).supplies)
+            val drop = mock(GroundItem::class.java, RETURNS_DEEP_STUBS).also {
+                `when`(it.id).thenReturn(wine)
+                `when`(it.amount).thenReturn(1)
+                `when`(it.view.isGlobal).thenReturn(false)
+                `when`(it.view.iterator()).thenAnswer { mutableListOf(alice).iterator() }
+            }
+            fun ask(type: Class<*>, name: String, vararg parameter: Class<*>) =
+                type.getDeclaredMethod(name, *parameter).apply { isAccessible = true }
+            val eligible = ask(NpcCombatScript::class.java, "eligibleCombatLoot", GroundItem::class.java)
+            val allowed = ask(NpcDropGatheringScript::class.java, "combatActivityAllowed")
+
+            // The looting after a kill takes what is eligible.
+            if (eligible.invoke(script, drop) == true) alice.inventory.add(Item(wine))
+
+            assertFalse(wine in alice.inventory.filterNotNull().map { it.id }, "The food stays on the ground.")
+            assertFalse(script.allowsLoot(drop), "No reflex takes it either.")
+            assertEquals(true, allowed.invoke(script), "The hunt goes on.")
+        } finally {
+            back()
+        }
+    }
+
+    @Test
+    fun aRareDropDoesNotPayForAHunt() = live {
+        fighter()
+        val back = camps(campOf(LOGS, SubZone.WATERFALL_FIRE_GIANTS_WEST, chance = 0.001))
+        val additions = DropTableHandler::class.java.getDeclaredField("npcAdditions").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val kept = additions.get(DropTableHandler) as Multimap<Int, DropTable>
+        val before = ArrayList(kept.get(110))
+        try {
+            // Food counts for nothing, also while an offer takes it, as a hunt leaves it.
+            wants(1993, 50, 150)
+            `when`(server.world.economy.peekPrice(1993)).thenReturn(150L)
+            DropTableHandler.addToNpc(110, SimpleDropTable(listOf(DropTableItem(1993, 1..1, 1.0))))
+            DropTableHandler.addToNpc(110, SimpleDropTable(listOf(DropTableItem(COINS, 100..100, 1.0))))
+            DropTableHandler.addToNpc(110, SimpleDropTable(listOf(DropTableItem(COINS, 100_000..100_000, 0.001))))
+            val source = EquipmentDropSources.all().single()
+            val loadout = checkNotNull(EquipmentDropJobs.loadout(alice, source))
+            val trip = checkNotNull(HuntValue.trip(alice, source, loadout, 0L, 20, 20))
+            val certain = KillValue.likely(110, trip.expected).getValue(COINS)
+
+            assertTrue(KillValue.amounts(110).getValue(COINS) >= certain + 100.0, "The rare coins are a drop.")
+            assertEquals(certain * trip.expected, trip.coins, 1e-6)
+        } finally {
+            kept.replaceValues(110, before)
+            DropTableHandler.multipliers = DropTableHandler.multipliers
+            back()
+        }
+    }
+
+    @Test
+    fun aDropThatNothingTakesCountsForNothing() = live {
+        fighter()
+        wants(LOGS, 5, 150)
+        `when`(server.world.economy.peekPrice(FEATHER)).thenReturn(500L)
+        assertEquals(1L, HuntValue.price(alice, COINS))
+        assertEquals(20L, HuntValue.unit(alice, LOGS, HuntValue.bids(alice)), "No more than the guide price.")
+        // Without the Magic level there is no alchemy, and no shop pays 500 for a feather.
+        assertTrue(HuntValue.price(alice, FEATHER) < 500L)
+    }
+
+    @Test
+    fun anOfferPaysForNoMoreDropsThanItWants() = live {
+        fighter()
+        wants(LOGS, 3, 150)
+        `when`(server.world.economy.peekPrice(LOGS)).thenReturn(150L)
+        val bids = HuntValue.bids(alice)
+        assertEquals(3L, bids.getValue(LOGS).free)
+        val drops = HuntValue.drops(alice, LOGS, 40.0, bids)
+        assertEquals(listOf(3.0, 37.0), drops.map { it.units })
+        assertEquals(150L, drops.first().price)
+        assertEquals(HuntValue.price(alice, LOGS), drops.last().price)
+        assertTrue(drops.last().price < 150L)
+    }
+
+    @Test
+    fun aStopOfAScriptThatDoesNotRunReleasesWhatItHolds() = live {
+        fighter()
+        wants(4708, 1, 20_000)
+        `when`(server.world.economy.peekPrice(4708)).thenReturn(20_000L)
+        val visit = BarrowsBotScript.visit(alice)
+        assertEquals(1L, NativeOutputDemand.deskPromised(server.world, 4708, System.currentTimeMillis()))
+        visit.stop()
+        assertEquals(0L, NativeOutputDemand.deskPromised(server.world, 4708, System.currentTimeMillis()))
+
+        freeHuntingGrounds()
+        wants(LOGS, 1, 150)
+        val source = EquipmentDropSources.Source(LOGS, SubZone.ICE_QUEEN_LAIR, setOf(795), setOf("Ice Queen"), 1.0, 0,
+            null, 1, 10, 1)
+        val plan = EquipmentDropPlan(source.key, LOGS, false, 0, System.currentTimeMillis() + 500_000L, 0,
+            mapOf(LOBSTER to 1), mapOf(LOBSTER to 0L), 0, lastOwned = mapOf(LOBSTER to 0), minimumBid = 10)
+        assertTrue(EquipmentDropJobs.acquire(alice, plan, source))
+        val hunt = NpcDropGatheringScript(alice, LOGS, 1, 10.minutes, mutableListOf(), ImmutableSetMultimap.of(),
+            equipmentPlan = plan)
+        assertEquals(1, EquipmentDropJobs.hunters(source))
+        hunt.stop()
+        assertEquals(0, EquipmentDropJobs.hunters(source))
+        assertEquals(0L, NativeOutputDemand.deskPromised(server.world, LOGS, System.currentTimeMillis()))
+    }
+
+    @Test
+    fun aBarrowsPieceGoesTheWholeWayFromTheChoice() = live {
+        fighter()
+        wants(4708, 1, 20_000)
+        `when`(server.world.economy.peekPrice(4708)).thenReturn(20_000L)
+        val script = checkNotNull(BarrowsBotScript.select(alice) { true }) { lines("") }
+        assertNotNull(script.basket, lines("").toString())
+
+        run(script) { _, _ -> alice.inventory.add(Item(4708)) }
+
+        sellAndCheck(4708, 1, 20_000)
+    }
+
+    @Test
+    fun aBarrowsVisitGoesMoreOftenWhileAPieceIsWanted() = live {
+        fighter()
+        val chances = ArrayList<Double>()
+        val roll = { chance: Double -> chances.add(chance); false }
+        BarrowsBotScript.select(alice, roll)
+        wants(4708, 1, 20_000)
+        `when`(server.world.currentTick).thenReturn(1L)
+        `when`(server.world.economy.peekPrice(4708)).thenReturn(20_000L)
+        BarrowsBotScript.select(alice, roll)
+        assertTrue(BarrowsBotScript.eligible(alice), "ready ${BarrowsBotScript.plan(alice)} " +
+            ActionSafety.NON_COMBAT.allows(alice))
+        assertEquals(listOf(0.20, 0.60), chances)
+        // A bot that likes to wear the piece and has none keeps what it finds.
+        wants(4745, 1, 20_000)
+        `when`(server.world.economy.peekPrice(4745)).thenReturn(20_000L)
+        `when`(server.world.currentTick).thenReturn(2L)
+        assertEquals(listOf(4708), BarrowsOrders.wanted(alice))
+    }
+
+    @Test
+    fun aBarrowsPieceThatIsTakenOnIsNotAPullForAnotherBot() = live {
+        fighter()
+        wants(4708, 1, 20_000)
+        `when`(server.world.economy.peekPrice(4708)).thenReturn(20_000L)
+        assertEquals(listOf(4708), BarrowsOrders.wanted(alice))
+        val script = BarrowsBotScript.visit(alice)
+        assertNotNull(script.basket)
+        assertEquals(1L, NativeOutputDemand.deskPromised(server.world, 4708, System.currentTimeMillis()))
+        assertEquals(emptyList<Int>(), BarrowsOrders.wanted(alice))
+        script.basket!!.sell(alice, staying = false)
+        assertEquals(0L, NativeOutputDemand.deskPromised(server.world, 4708, System.currentTimeMillis()))
     }
 
     @Test

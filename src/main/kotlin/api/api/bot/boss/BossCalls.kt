@@ -1,5 +1,6 @@
 package api.bot.boss
 
+import engine.bot.coordinator.EquipmentDropJobs
 import api.attr.Attr
 import api.bot.action.MagicOnlyCombat
 import api.bot.isRealBot
@@ -89,7 +90,7 @@ object BossCalls {
             if (checks[0] <= 0) break
             if (gathering.any { it.target == target } || (nextHostAt[target] ?: 0L) > now) continue
             val hosts = ready.filter {
-                it.bossHostAt <= now && BossOutings.member(it) == null &&
+                it.bossHostAt <= now && BossOutings.member(it) == null && !EquipmentDropJobs.huntingForOffer(it) &&
                     ready.size > target.companions && interruptible(it)
             }.sortedBy { it.position.computeLongestDistance(BossRecruitment.meetingBank(it, target).inside) }
             for (bot in hosts) {
@@ -207,11 +208,16 @@ object BossCalls {
         return script
     }
 
+    /** If the bot goes on with a hunt for buy offers: the party of a player calls it away, one of bots does not. */
+    internal fun staysOnHunt(bot: Bot, session: BossOutings.Session): Boolean =
+        session.group == null && EquipmentDropJobs.huntingForOffer(bot)
+
     private fun joinScript(bot: Bot, session: BossOutings.Session, now: Long): NpcCombatScript? {
         val target = session.target
         if (!willing(bot) || onBossOuting(bot) || checkAt(bot, target) > now ||
             !BossRecruitment.levelsQualify(bot, target) || !BossOutings.canJoin(bot, session) ||
-            BotSocialInteractions.engaged(bot)) return null
+            BotSocialInteractions.engaged(bot) ||
+            staysOnHunt(bot, session)) return null
         val purpose = BossRecruitment.recruitPurpose(bot, target)
         if (purpose == null) {
             bot.attributes()[nextCheck.attr][target] = now + RECHECK_MILLIS

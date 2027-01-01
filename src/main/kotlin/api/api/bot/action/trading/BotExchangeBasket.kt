@@ -53,8 +53,11 @@ internal class BotExchangeBasket(val parts: List<Part>, val deadline: Long) {
     /**
      * Takes what was gained to the desks and gives up the rest. A bot that leaves gives up all of it. It only does this
      * once.
+     *
+     * @param forThem Whether the outing only got the goods for the offers. A bot keeps what it wants for itself of
+     * what it did not get that way.
      */
-    fun sell(bot: Bot, staying: Boolean = bot.state == EntityState.ACTIVE) {
+    fun sell(bot: Bot, staying: Boolean = bot.state == EntityState.ACTIVE, forThem: Boolean = true) {
         if (settled) return
         settled = true
         val now = System.currentTimeMillis()
@@ -63,7 +66,7 @@ internal class BotExchangeBasket(val parts: List<Part>, val deadline: Long) {
             val amount = if (staying) gained(bot, part) else 0
             val sale = if (amount < 1) null else NativeProductionSaleScript.createForOutput(bot, part.identity,
                 // Got for the offers, as bought goods are, so the bot does not hold it back for itself.
-                part.itemId, amount, part.least, now + SALE_TIME.inWholeMilliseconds, bought = true)
+                part.itemId, amount, part.least, now + SALE_TIME.inWholeMilliseconds, bought = forThem)
             if (sale != null) {
                 bot.scriptStack.softPushHead(sale)
             } else {

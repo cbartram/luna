@@ -117,6 +117,21 @@ the rest.
   15 minutes holds a share of each wanted seed that is worth it, and what it did not bring is given up.
 * Jewellery that is wanted enchanted is smithed, strung and enchanted when its parts can be had, even where the plain
   piece itself would cost more than the offer pays.
+* A bot hunts a wanted drop when the trip pays: the wanted item at what is offered for it and the other drops that it is
+  likely to see and that fit in its bag, less the food that it is likely to eat. It leaves food on the ground. A drop
+  counts at what an offer pays for as many as it wants, and beyond that at what a shop or high alchemy gives a bot that
+  can cast it, never over the guide price. The hunt ends at the wanted drop, so the other loot counts up to then. Among
+  the hunts that pay, the better ones are the more likely. A bot that likes to wear the item and has none does not hunt
+  it. While the offers stand and it kills something, the bot goes on for up to three trips of 10 minutes from its
+  arrival, and banks for more food between them. At one place there are as many hunters as its monsters feed, one for
+  every two of them and at most six. A party of bots does not call a hunter away, the party of a player does. Hunts
+  reach, among others, iron boots from cockatrice and cave slime, steel boots, rune boots, rune full helms and the
+  abyssal whip. A trip to the Slayer Tower or the Fremennik dungeon needs the Slayer level of the monster and what
+  protects against it.
+* Bots that can do the Barrows go more often while Barrows pieces have offers to buy, and buy their food and potions
+  as for any visit. Such a bot holds a share of the wanted pieces for its visit. It offers a piece that it gained at
+  the desks, unless it wants to wear it. While it looks for work for offers, a bot only picks the Barrows when it has
+  its supplies already.
 * Each kind of work is weighed by the coins that it brings for the time that it takes. A spot or the farmers are left
   alone when the way there and the wait for the goods make it pay too little.
 * Such a bot looks for this work between two activities, and at the start of an outing when it is short of coins, and

@@ -111,7 +111,7 @@ object AlchemyWorth {
     }
 
     /** The most that a shop pays for one piece now. */
-    private fun shopPays(bot: Bot, id: Int): Long {
+    internal fun shopPays(bot: Bot, id: Int): Long {
         val general = itemDef(id).value / 10L
         val stocking = bot.world.shops.sourcesForStock(id)
             .filter { it.currency.id == 995 && it.npcSellers.isNotEmpty() }

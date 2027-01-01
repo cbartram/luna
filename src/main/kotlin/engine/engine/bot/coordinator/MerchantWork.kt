@@ -25,6 +25,7 @@ import engine.bot.coordinator.skill.SkillingCoordinator.Companion.profitMode
 import engine.bot.coordinator.skill.SkillingScriptFactory
 import engine.bot.coordinator.skill.WoodcuttingScriptFactory
 import engine.controllers.Controllers.inWilderness
+import game.bot.scripts.BarrowsBotScript
 import game.bot.scripts.trading.NativeShopProfitScript
 import io.luna.game.model.EntityState
 import io.luna.game.model.World
@@ -53,9 +54,8 @@ internal object MerchantWork {
 
     /** The part of the outings of a bot that needs coins that go to a buy offer, while it has work for one. */
     private const val ORDER_SHARE = 0.8
-    /** How long a rune crafting trip and a hunt for a buy offer take, in ticks. */
+    /** How long a rune crafting trip for a buy offer takes, in ticks. */
     private const val RUNE_TRIP_TICKS = 1_000.0
-    private const val HUNT_TRIP_TICKS = 1_000.0
 
     private var Bot.nextProfitCheck by Attr.long()
 
@@ -135,11 +135,14 @@ internal object MerchantWork {
         val runes = if (canSkill) CraftableRune.entries.filter { it.id in orders } else emptyList()
         val drops = if (bot.preferences.isSkiller) emptyList()
             else EquipmentDropSources.all().map { it.itemId }.filter { it in orders }
+        // A visit to the Barrows for the offers goes only with supplies that the bot has.
+        val pieces = if (BarrowsBotScript.strongEnough(bot)) BarrowsOrders.wanted(bot, now)
+            .takeIf { it.isNotEmpty() && BarrowsBotScript.eligible(bot) }.orEmpty() else emptyList()
         val keeps = OrderOutings.Keeps(bot)
         val outings = OrderOutings.pickups(bot, orders, keeps) +
             listOfNotNull(if (canSkill) OrderOutings.pickpocket(bot, orders, keeps) else null)
         if (hint <= 0.0 && gathering == null && shopItems.isEmpty() && runes.isEmpty() && drops.isEmpty() &&
-            outings.isEmpty()) return null
+            outings.isEmpty() && pieces.isEmpty()) return null
         val capital = BotMerchantCapital.snapshot(bot)
         if (capital.busy) return null
         val work = linkedMapOf<() -> BotScript?, Double>()
@@ -166,8 +169,13 @@ internal object MerchantWork {
                     buys = !capital.cashRecovery && !capital.stockHeavy)?.also { bot.profitMode = true }
             }
         }
-        drops.filter { NativeOutputDemand.orders(bot, it) != null }.maxOfOrNull(::worth)?.let { value ->
-            add(value / HUNT_TRIP_TICKS) { EquipmentDropJobs.customerHunt(bot, now)?.also { bot.profitMode = true } }
+        if (drops.any { NativeOutputDemand.orders(bot, it) != null }) {
+            EquipmentDropJobs.customerRate(bot, now)?.let { rate ->
+                add(rate) { EquipmentDropJobs.customerHunt(bot, now)?.also { bot.profitMode = true } }
+            }
+        }
+        if (pieces.isNotEmpty()) add(BarrowsOrders.rate(bot, pieces)) {
+            BarrowsBotScript.visit(bot, pieces).also { bot.profitMode = true }
         }
         if (gathering != null) add(gathering.quote.score) {
             gathering.start(ArrayList(), 20.minutes).also { bot.profitMode = true }

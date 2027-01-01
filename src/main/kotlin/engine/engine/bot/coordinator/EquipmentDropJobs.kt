@@ -5,6 +5,8 @@ import api.bot.action.BotPyramidTravel
 import api.bot.action.CombatLoadout
 import api.bot.isRealBot
 import api.bot.script.BotScript.ActionSafety
+import api.bot.action.trading.BotExchangeOrders
+import api.bot.action.trading.BotExchangeSelling
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradeManager
 import api.bot.action.trading.BotTradePurpose
@@ -33,7 +35,9 @@ import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.task.Task
+import io.luna.util.RandomUtils
 import java.util.IdentityHashMap
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.pow
 import kotlin.time.Duration.Companion.milliseconds
@@ -47,14 +51,26 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 internal object EquipmentDropJobs {
 
+    /** The ticks of one trip, which the worth of a hunt is spread over. */
+    private const val TRIP_TICKS = 1_000.0
+
+    private const val TICK_MILLIS = 600L
+
+    /** The time that the sale after a hunt takes. */
+    private const val SALE_MILLIS = 10 * 60_000L
+
     /**
      * A camp reservation limits added supplier activity without reserving native NPCs from other players.
      *
+     * @property desks Whether the hunt is for buy offers of the exchange, which share a camp.
+     *
      * @author lare96
      */
-    private data class Lease(val owner: String, val plan: String, val until: Long)
+    private data class Lease(val owner: String, val until: Long, val zone: SubZone, val npcIds: Set<Int>,
+                             val desks: Boolean)
 
-    private val leases = HashMap<SubZone, Lease>()
+    /** The camp reservations, by the identity of their plan. */
+    private val leases = HashMap<String, Lease>()
     private val active = IdentityHashMap<Bot, NpcDropGatheringScript>()
     private val watchdogs = IdentityHashMap<Bot, Task>()
     private const val ICE_QUEEN_GUARD = 145
@@ -85,10 +101,64 @@ internal object EquipmentDropJobs {
     fun customerHunt(bot: Bot, now: Long = System.currentTimeMillis()): NpcDropGatheringScript? =
         candidate(bot, now, personalOnly = false, ancientStaffOnly = false, customerOnly = true)
 
+    /** A hunt that the bot could start, with what it brings in coins a tick. */
+    private class Offer(val source: EquipmentDropSources.Source, val plan: () -> EquipmentDropPlan, val rate: Double)
+
+    /**
+     * What the best hunt for buy offers of the exchange brings in coins a tick, or `null` if the bot has none. It books
+     * nothing.
+     */
+    fun customerRate(bot: Bot, now: Long = System.currentTimeMillis()): Double? {
+        if (bot.preferences.isSkiller || !bot.isAlive || bot.combat.inCombat()) return null
+        expire(now)
+        return offers(bot, now, personalOnly = false, ancientStaffOnly = false, customerOnly = true) { null }
+            .second.maxOfOrNull { it.rate }
+    }
+
     private fun candidate(bot: Bot, now: Long, personalOnly: Boolean,
                           ancientStaffOnly: Boolean, customerOnly: Boolean = false): NpcDropGatheringScript? {
         if (bot.preferences.isSkiller || !bot.isAlive || bot.combat.inCombat()) return null
         expire(now)
+        val (started, desk) = offers(bot, now, personalOnly, ancientStaffOnly, customerOnly) {
+            start(bot, it, now, ancientStaffOnly)
+        }
+        if (started != null) return started
+        // Hunts for the desks are drawn by what they bring, so bots do not all take the same one.
+        val left = desk.associateWithTo(LinkedHashMap()) { it.rate }
+        while (left.isNotEmpty()) {
+            val offer = RandomUtils.weightedRoll(left) ?: break
+            start(bot, offer, now, ancientStaffOnly)?.let { return it }
+            left.remove(offer)
+        }
+        return null
+    }
+
+    /** The ticks of the way to a camp and back for a bot that runs, by its entrance when it lies below ground. */
+    private fun wayTicks(bot: Bot, zone: SubZone): Int {
+        val to = zone.entrance(bot) ?: zone.inside
+        // Dungeons lie 6,400 squares south of the ground above them, which is no way to walk.
+        return maxOf(abs(bot.position.x - to.x), abs(bot.position.y % 6400 - to.y % 6400))
+    }
+
+    private fun start(bot: Bot, offer: Offer, now: Long, ancientStaffOnly: Boolean): NpcDropGatheringScript? {
+        val source = offer.source
+        val plan = offer.plan()
+        if (!acquire(bot, plan, source, now)) return null
+        if (ancientStaffOnly) return AncientStaffHuntBotScript(bot, plan)
+        val names = ImmutableSetMultimap.builder<SubZone, String>()
+            .putAll(source.zone, source.names).build()
+        return NpcDropGatheringScript(bot, source.itemId, plan.stockTarget,
+            (plan.deadline - now).milliseconds, mutableListOf(source.zone), names,
+            sellOnCompletion = !plan.personal, equipmentPlan = plan, monsterRequirement = source.monster)
+    }
+
+    /**
+     * Looks through the sources. Hunts for the bot itself, and for those who buy by hand, go to [first] in turn, and
+     * the first that it starts ends the look. Hunts for buy offers of the exchange are gathered with their worth.
+     */
+    private fun offers(bot: Bot, now: Long, personalOnly: Boolean, ancientStaffOnly: Boolean, customerOnly: Boolean,
+                       first: (Offer) -> NpcDropGatheringScript?): Pair<NpcDropGatheringScript?, List<Offer>> {
+        val desk = ArrayList<Offer>()
         val personalTargets = BotTradeIntentions.generatedEquipmentAspirations(bot)
         val retained = BotTradeIntentions.retainedStock(bot)
         val purse = bot.totalItemAmount(995).toLong()
@@ -96,9 +166,11 @@ internal object EquipmentDropJobs {
             BotTradeIntentions.budgetFraction(bot, BotTradePurpose.BUY)).toLong()
         val candidates = EquipmentDropSources.all()
             .filter { (it.itemId == EquipmentDropSources.ANCIENT_STAFF) == ancientStaffOnly }
+            // Taken out before the shuffle, so a closed exchange leaves the random draws as they are.
+            .filter { !it.ordersOnly || NativeOutputDemand.orders(bot, it.itemId) != null }
             .shuffled().sortedByDescending { it.itemId in personalTargets }
         for (source in candidates) {
-            if (source.zone in leases) continue
+            if (!room(source, NativeOutputDemand.orders(bot, source.itemId) != null)) continue
             val owned = bot.totalItemAmount(source.itemId)
             if (owned == Int.MAX_VALUE) continue
             val personal = when {
@@ -107,11 +179,15 @@ internal object EquipmentDropJobs {
                 else -> source.itemId in personalTargets ||
                     BotTradeIntentions.hasUnmetPersonalSupplyDemand(bot, source.itemId)
             }
-            if (personalOnly && !personal || customerOnly && personal ||
+            if (personalOnly && !personal || (customerOnly || source.ordersOnly) && personal ||
                 source.itemId == EquipmentDropSources.ICE_GLOVES && !personal) continue
-            val reserve = maxOf(retained[source.itemId] ?: 0,
+            val atDesks = !personal && NativeOutputDemand.orders(bot, source.itemId) != null
+            // For buy offers the rule of all work for them holds: a bot that likes to wear the item and has none does
+            // not go. Who buys by hand only gets what the bot would not keep as its first piece.
+            val reserve = if (atDesks) OrderOutings.kept(bot, source.itemId) else maxOf(retained[source.itemId] ?: 0,
                 if (BotTradeIntentions.wouldRetainFirstEquipment(bot, source.itemId)) 1 else 0)
             if (!personal && owned != reserve) continue
+            if (atDesks && !BotExchangeOrders.canSell(bot, source.itemId)) continue
             val loadout = loadout(bot, source) ?: continue
             if (!personal && loadout.gear.filterNotNull().any {
                     game.item.degradable.DegradableEquipmentHandler.getDegradable(it) != null ||
@@ -132,35 +208,58 @@ internal object EquipmentDropJobs {
                     BotPyramidTravel.PASS_BUDGET.toLong() else 0L
                 else -> 0L
             }
-            val cost = price * foodCount + travelCoins
-            if (travelCoins > allowance || cost > allowance) continue
+            if (travelCoins > allowance) continue
+            if (!atDesks && price * foodCount + travelCoins > allowance) continue
             var minimumBid = 0
+            var supplies = foodCount
+            var length = EquipmentDropPlan.TRIP_MILLIS
+            var rate = 0.0
             if (!personal) {
-                val bid = NativeOutputDemand.depth(bot, source.itemId, now).firstOrNull {
+                val asked = NativeOutputDemand.depth(bot, source.itemId, now).filter {
                     it.unitPrice in 1L..Int.MAX_VALUE.toLong()
-                } ?: continue
-                val averageHit = maxOf(1.0, bot.strength.level / 16.0)
-                val ticks = ceil(source.hitpoints / averageHit) * 4.0 + 12.0
-                val kills = minOf(EquipmentDropPlan.MAX_KILLS, (900.0 / ticks).toInt()).coerceAtLeast(1)
+                }
+                val bid = asked.firstOrNull() ?: continue
                 // Food goes only into what would still pay without the offers, which can be gone on arrival.
-                val price = NativeOutputDemand.huntPrice(bot, source.itemId, bid.unitPrice)
-                val expected = (1.0 - (1.0 - source.chance).pow(kills)) * price
-                if (expected <= cost + 500L) continue
-                minimumBid = bid.unitPrice.toInt()
+                val wanted = NativeOutputDemand.huntPrice(bot, source.itemId, bid.unitPrice)
+                if (atDesks) {
+                    val trip = HuntValue.trip(bot, source, loadout, wanted, food.heal, foodCount) ?: continue
+                    // A bot that would run out of food within one trip stays away.
+                    if (trip.bites > foodCount) continue
+                    val cost = price * ceil(trip.bites * trip.share).toLong() + travelCoins
+                    if (cost > allowance || trip.coins <= cost + 500.0) continue
+                    val way = wayTicks(bot, source.zone)
+                    rate = (trip.coins - cost) / (TRIP_TICKS * trip.share + way)
+                    // A bot that stays long enough goes on for a few trips while the offers stand.
+                    if (!BotExchangeSelling.leavingSoon(bot,
+                            now + way * TICK_MILLIS + EquipmentDropPlan.MAX_MILLIS + SALE_MILLIS)) {
+                        length = EquipmentDropPlan.MAX_MILLIS
+                        supplies = minOf(bot.totalItemAmount(food.id),
+                            maxOf(foodCount, trip.bites * EquipmentDropPlan.TRIPS), 20 * EquipmentDropPlan.TRIPS)
+                    }
+                } else {
+                    val averageHit = maxOf(1.0, bot.strength.level / 16.0)
+                    val ticks = ceil(source.hitpoints / averageHit) * 4.0 + 12.0
+                    val kills = minOf(EquipmentDropPlan.TRIP_KILLS, (900.0 / ticks).toInt()).coerceAtLeast(1)
+                    val expected = (1.0 - (1.0 - source.chance).pow(kills)) * wanted
+                    if (expected <= price * foodCount + travelCoins + 500L) continue
+                }
+                // Hunters that share a camp take the best offers between them, so each goes on while any of the
+                // offers that counted at its choice is left for it.
+                minimumBid = (if (atDesks) asked.last() else bid).unitPrice.toInt()
             }
-            val plan = EquipmentDropPlan(source.key, source.itemId, personal, owned,
-                now + EquipmentDropPlan.MAX_MILLIS, allowance, mapOf(food.id to foodCount),
-                mapOf(food.id to price), purse, lastOwned = mapOf(food.id to bot.totalItemAmount(food.id)),
-                minimumBid = minimumBid)
-            if (!acquire(bot, plan, source, now)) continue
-            if (ancientStaffOnly) return AncientStaffHuntBotScript(bot, plan)
-            val names = ImmutableSetMultimap.builder<SubZone, String>()
-                .putAll(source.zone, source.names).build()
-            return NpcDropGatheringScript(bot, source.itemId, plan.stockTarget,
-                EquipmentDropPlan.MAX_MILLIS.milliseconds, mutableListOf(source.zone), names,
-                sellOnCompletion = !personal, equipmentPlan = plan, monsterRequirement = source.monster)
+            val supplyCount = supplies
+            val duration = length
+            // A hunt for the desks has its time from the arrival.
+            val longest = if (atDesks) duration + EquipmentDropPlan.MAX_WAY_MILLIS else duration
+            val offer = Offer(source, {
+                EquipmentDropPlan(source.key, source.itemId, personal, owned,
+                    now + longest, allowance, mapOf(food.id to supplyCount),
+                    mapOf(food.id to price), purse, lastOwned = mapOf(food.id to bot.totalItemAmount(food.id)),
+                    startedAt = now, minimumBid = minimumBid, length = duration)
+            }, rate)
+            if (atDesks) desk.add(offer) else first(offer)?.let { return it to desk }
         }
-        return null
+        return null to desk
     }
 
     /**
@@ -200,16 +299,39 @@ internal object EquipmentDropJobs {
     fun acquire(bot: Bot, plan: EquipmentDropPlan, source: EquipmentDropSources.Source,
                 now: Long = System.currentTimeMillis()): Boolean {
         expire(now)
-        if (plan.ended || now >= plan.deadline || plan.deadline - now > EquipmentDropPlan.MAX_MILLIS ||
+        if (plan.ended || now >= plan.deadline ||
+            plan.deadline - now > EquipmentDropPlan.MAX_MILLIS + EquipmentDropPlan.MAX_WAY_MILLIS ||
             plan.sourceKey != source.key || plan.itemId != source.itemId) return false
-        val current = leases[source.zone]
         val owner = bot.username.orEmpty()
-        if (current != null && (current.owner != owner || current.plan != plan.identity)) return false
+        val desks = !plan.personal && NativeOutputDemand.orders(bot, plan.itemId) != null
+        val current = leases[plan.identity]
+        if (current != null && current.owner != owner || !room(source, desks, plan.identity)) return false
         if (!plan.personal && !NativeOutputDemand.reserve(bot, plan.identity,
                 mapOf(plan.itemId to 1L), plan.deadline, mapOf(plan.itemId to plan.minimumBid.toLong()))) return false
-        leases[source.zone] = Lease(owner, plan.identity, plan.deadline)
+        leases[plan.identity] = Lease(owner, plan.deadline, source.zone, source.npcIds, desks)
         return true
     }
+
+    /**
+     * If the camp of [source] has room for one more hunt. Hunts for buy offers of the exchange share it, as many as its
+     * monsters feed ([EquipmentDropSources.Source.hunters]). Any other hunt has its zone to itself.
+     *
+     * @param plan The identity of the hunt that asks, which does not count.
+     */
+    private fun room(source: EquipmentDropSources.Source, desks: Boolean, plan: String? = null): Boolean {
+        val here = leases.filter { it.key != plan && it.value.zone == source.zone }.values
+        if (!desks) return here.isEmpty()
+        val camp = here.filter { lease -> lease.npcIds.any { it in source.npcIds } }
+        return camp.all { it.desks } && camp.size < source.hunters
+    }
+
+    /** How many hunts hold a place at the camp of [source]. */
+    fun hunters(source: EquipmentDropSources.Source): Int = leases.values.count { lease ->
+        lease.zone == source.zone && lease.npcIds.any { it in source.npcIds }
+    }
+
+    /** If the bot is on a hunt for buy offers of the exchange, which parties of bots do not call it away from. */
+    fun huntingForOffer(bot: Bot): Boolean = active[bot]?.equipmentPlan?.personal == false
 
     fun attach(bot: Bot, script: NpcDropGatheringScript) {
         active[bot] = script
@@ -236,9 +358,7 @@ internal object EquipmentDropJobs {
     }
 
     fun release(bot: Bot, plan: EquipmentDropPlan) {
-        val zone = EquipmentDropSources.find(plan.sourceKey)?.zone
-        if (zone != null && leases[zone]?.let { it.owner == bot.username.orEmpty() && it.plan == plan.identity } == true)
-            leases.remove(zone)
+        if (leases[plan.identity]?.owner == bot.username.orEmpty()) leases.remove(plan.identity)
         if (!plan.personal) NativeOutputDemand.release(plan.identity)
         if (active[bot]?.equipmentPlan === plan) {
             active.remove(bot)
@@ -248,15 +368,15 @@ internal object EquipmentDropJobs {
 
     fun valid(bot: Bot, plan: EquipmentDropPlan, now: Long = System.currentTimeMillis()): Boolean {
         val source = EquipmentDropSources.find(plan.sourceKey) ?: return false
-        if (leases[source.zone]?.let { it.owner == bot.username.orEmpty() && it.plan == plan.identity && it.until > now } != true)
-            return false
+        if (leases[plan.identity]?.let { it.owner == bot.username.orEmpty() && it.until > now } != true) return false
         val opponent = bot.combat.lastCombatWith
         val defendingAgainstGuard = source.zone == SubZone.ICE_QUEEN_LAIR && opponent is Npc &&
             opponent.id == ICE_QUEEN_GUARD && opponent.basePosition in source.zone.area
+        // A hunt of several trips goes on after a monster of the way has been fought off.
         // The combat timer outlives an NPC's last-opponent reference and its delayed drop callback.
         val fightingOtherOpponent = bot.combat.inCombat() && opponent != null && !defendingAgainstGuard &&
-            (opponent !is Npc || opponent.id !in source.npcIds)
-        if (!plan.mayContinue(now) || !bot.isAlive || bot.healthPercent < 35.0 || fightingOtherOpponent ||
+            (opponent !is Npc || opponent.id !in source.npcIds && plan.maxKills == EquipmentDropPlan.TRIP_KILLS)
+        if (!plan.mayContinue(now) || !bot.isAlive || tooHurt(bot, plan) || fightingOtherOpponent ||
             source.zone.entryBlocker(bot) != null ||
             CombatCoordinator.combatReadiness(bot, BotGearPurpose.MELEE) < source.minimumReadiness ||
             source.monster?.let { bot.slayer.level < it.level } == true) return false
@@ -275,6 +395,14 @@ internal object EquipmentDropJobs {
         return source.itemId in BotTradeIntentions.generatedEquipmentAspirations(bot) ||
             BotTradeIntentions.hasUnmetPersonalSupplyDemand(bot, source.itemId) || bot.totalItemAmount(source.itemId) >= plan.stockTarget
     }
+
+    /**
+     * If the bot is too low on health to go on. A hunt of several trips goes on while the bot has food to eat, as other
+     * combat does.
+     */
+    private fun tooHurt(bot: Bot, plan: EquipmentDropPlan): Boolean = bot.healthPercent < 35.0 &&
+        (plan.maxKills == EquipmentDropPlan.TRIP_KILLS ||
+            plan.supplies.keys.none { bot.inventory.computeAmountForId(it) > 0 })
 
     fun creditedKill(bot: Bot, npc: Npc) { active[bot]?.creditedEquipmentKill(npc) }
 

@@ -91,6 +91,17 @@ internal class KillValueTest {
     }
 
     @Test
+    fun aDropThatTheKillsAreUnlikelyToSeeIsLeftOut() {
+        val drops = table(listOf(item(BONES, 1.0), item(FEATHER, 0.1, 10..10), item(COINS, 0.5, 10..10)),
+            listOf(item(COINS, 0.01, 3000..3000)))
+
+        // Ten kills see a feather with a chance of 65 percent, and the coins of the second table with one of 10.
+        assertEquals(mapOf(BONES to 1.0, FEATHER to 1.0, COINS to 5.0), KillValue.likely(drops, 10.0))
+        assertEquals(mapOf(BONES to 1.0, COINS to 5.0), KillValue.likely(drops, 3.0))
+        assertEquals(mapOf(BONES to 1.0, FEATHER to 1.0, COINS to 35.0), KillValue.likely(drops, 100.0))
+    }
+
+    @Test
     fun theSharedTablesCount() {
         val drops = MergedDropTable(listOf(GenericDropTables.gemDropTable(1.0)))
 

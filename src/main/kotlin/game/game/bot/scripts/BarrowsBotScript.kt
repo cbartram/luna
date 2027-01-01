@@ -6,6 +6,8 @@ import api.bot.boss.BossTripSupplies
 import api.bot.zone.SubZone
 
 import api.bot.Suspendable.delay
+import api.bot.action.trading.BotExchangeBasket
+import engine.bot.coordinator.BarrowsOrders
 import api.bot.Suspendable.waitFor
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.CombatLoadout
@@ -73,7 +75,10 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
          * How long a visit may take in all, in milliseconds. The way there takes seven minutes from Varrock, and most
          * bots have to go back for more food once.
          */
-        private const val VISIT_TIME = 4_500_000L
+        const val VISIT_TIME = 4_500_000L
+
+        /** How often a bot that is ready goes while Barrows pieces have buy offers that it can take on. */
+        private const val WANTED_CHANCE = 0.60
 
         /**
          * How far from the bank an altar may be for the bot to pray there before it sets off, in tiles.
@@ -423,14 +428,22 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
 
         /**
          * Both minigame and profit selection offer a visit this way. A bot that has killed some of the brothers but not
-         * emptied the chest yet is keener on going back, since its run is saved.
+         * emptied the chest yet is keener on going back, since its run is saved. While the exchange has buy offers for
+         * pieces, a bot goes more often, buys its supplies as for any visit, and holds its share of them.
          *
          * @return The visit, or `null` if the bot can't make one or doesn't feel like it.
          */
         fun select(bot: Bot, roll: (Double) -> Boolean = { rand(it) }): BarrowsBotScript? {
-            if (!strongEnough(bot) || !roll(if (BarrowsRun.unfinished(bot)) 0.60 else 0.20)) return null
-            return if (eligible(bot) || canStock(bot)) BarrowsBotScript(bot) else null
+            if (!strongEnough(bot)) return null
+            val usual = if (BarrowsRun.unfinished(bot)) 0.60 else 0.20
+            val wanted = BarrowsOrders.wanted(bot)
+            if (!roll(if (wanted.isEmpty()) usual else maxOf(usual, WANTED_CHANCE))) return null
+            return if (eligible(bot) || canStock(bot)) visit(bot, wanted) else null
         }
+
+        /** A visit that holds the share of the bot in the offers for [wanted]. */
+        internal fun visit(bot: Bot, wanted: List<Int> = BarrowsOrders.wanted(bot)): BarrowsBotScript =
+            BarrowsBotScript(bot).apply { if (wanted.isNotEmpty()) basket = BarrowsOrders.take(bot, wanted) }
 
         internal fun forEvent(bot: Bot, participant: BotEventParticipant): BarrowsBotScript =
             BarrowsBotScript(bot).apply { event = participant }
@@ -448,7 +461,9 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         var returning = false
         var runStarted = false
         var previousRetaliate: Int? = null
+        var basket: JsonObject? = null
         override fun load(data: JsonObject) {
+            basket = data.getAsJsonObject("basket")
             attempted = data.get("attempted").asBoolean
             deadline = data.get("deadline").asLong
             failures = data.get("failures").asInt
@@ -461,11 +476,17 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
             data.addProperty("failures", failures); data.addProperty("returning", returning)
             data.addProperty("runStarted", runStarted)
             previousRetaliate?.let { data.addProperty("previousRetaliate", it) }
+            basket?.let { data.add("basket", it) }
         }
     }
 
     constructor(bot: Bot, data: BarrowsData) : this(bot, data.attempted, data.deadline, data.failures,
-        data.returning, data.runStarted, data.previousRetaliate)
+        data.returning, data.runStarted, data.previousRetaliate) {
+        basket = data.basket?.let(BotExchangeBasket::load)
+    }
+
+    /** The share of the bot in the buy offers for Barrows pieces, if it holds one for this visit. */
+    internal var basket: BotExchangeBasket? = null
 
     private var selected: Plan? = null
     private var supplies: BossTripSupplies? = null
@@ -478,6 +499,7 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
     override fun allowsLoot(item: GroundItem): Boolean = false
 
     override suspend fun init(resumed: Boolean): Boolean {
+        basket?.keep(bot)
         if (System.currentTimeMillis() >= deadline || !levelsReady(bot)) {
             returning = BarrowsAreaListener.inside(bot.position)
             return !returning
@@ -869,8 +891,22 @@ class BarrowsBotScript(bot: Bot, private var attempted: Boolean = false,
         }
     }
 
+    /** A piece that the bot would wear stays with it. */
+    override suspend fun completed() {
+        basket?.sell(bot, forThem = false)
+    }
+
+    override fun abandoned() {
+        basket?.sell(bot, staying = false)
+    }
+
+    override fun dropped() {
+        basket?.sell(bot, staying = false)
+    }
+
     override fun snapshot() = BarrowsData().also {
         it.attempted = attempted; it.deadline = deadline; it.failures = failures
         it.returning = returning; it.runStarted = runStarted; it.previousRetaliate = previousRetaliate
+        it.basket = basket?.save()
     }
 }

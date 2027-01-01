@@ -259,6 +259,12 @@ abstract class BotScript(bot: Bot) : AbstractBotScript(bot) {
     open suspend fun completed() {}
 
     /**
+     * Called by [stop] while the coroutine does not run, so that [abandoned] does not follow: the script was paused or
+     * never started. It gives up what the script holds for others, and may be called more than once.
+     */
+    protected open fun dropped() {}
+
+    /**
      * Called after [finish] when this script was stopped for good, so that [completed] does not follow. A gathering
      * trip for a buy offer of the exchange still sells what it brought, unless the bot is leaving.
      */
@@ -420,6 +426,7 @@ abstract class BotScript(bot: Bot) : AbstractBotScript(bot) {
      */
     fun stop(): Boolean {
         releaseProfitGathering()
+        if (!isRunning()) dropped()
         if (isRunning() || isPaused()) {
             bot.log("Terminating script {${javaClass.name}}.")
             terminated = true

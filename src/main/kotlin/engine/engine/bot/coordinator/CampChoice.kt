@@ -50,14 +50,15 @@ internal object CampChoice {
     private val loot = HashMap<Triple<Int, Boolean, Boolean>, Kept<Double>>()
 
     /** The numbers of the NPCs of each name at [zone], with how many of each number stand there. */
-    private fun spawns(zone: SubZone, now: Long): Map<String, Map<Int, Int>> =
+    private fun spawns(bot: Bot, zone: SubZone, now: Long): Map<String, Map<Int, Int>> =
         spawns[zone]?.takeIf { now < it.until }?.value
-            ?: world.npcs.filter { zone.area.contains(it.position) && CampRules.isSpawn(zone, it) }
+            ?: bot.world.npcs.filter { zone.area.contains(it.position) && CampRules.isSpawn(zone, it) }
                 .groupBy { it.def().name }
                 .mapValues { (_, npcs) -> npcs.groupingBy { it.id }.eachCount() }
                 .also { spawns[zone] = Kept(now + SPAWNS_MILLIS, it) }
 
-    private fun others(bot: Bot, zone: SubZone, now: Long): Int {
+    /** How many others are at the zone, counted at most once in a while. */
+    fun others(bot: Bot, zone: SubZone, now: Long): Int {
         val crowd = crowds[zone]?.takeIf { now < it.until }?.value
             ?: world.players.count { zone.area.contains(it.position) }
                 .also { crowds[zone] = Kept(now + CROWD_MILLIS, it) }
@@ -128,6 +129,36 @@ internal object CampChoice {
     }
 
     /**
+     * The monsters of [names] at [zone] as the bot meets them in [loadout], with what [loot] makes of one kill. It is
+     * empty if none of them is in the world or the loadout has no attack.
+     */
+    fun foes(bot: Bot, purpose: BotGearPurpose, loadout: CombatLoadout, zone: SubZone, names: Set<String>,
+             loot: (Int) -> Double): List<CampValue.Foe> {
+        val worn = loadout.gear.filterNotNull().mapNotNull { EquipmentDefinition.ALL.get(it).orElse(null) }
+        val attack = attack(bot, purpose, loadout, worn) ?: return emptyList()
+        return foes(bot, attack, worn, zone, names, System.currentTimeMillis(),
+            bot.skill(SKILL_HITPOINTS).staticLevel, loot)
+    }
+
+    private fun foes(bot: Bot, attack: Attack, worn: List<EquipmentDefinition>, zone: SubZone, names: Set<String>,
+                     now: Long, hitpoints: Int, loot: (Int) -> Double): List<CampValue.Foe> {
+        val defence = bot.skill(SKILL_DEFENCE).staticLevel
+        val armour = listOf(EquipmentBonus.STAB_DEFENCE, EquipmentBonus.SLASH_DEFENCE, EquipmentBonus.CRUSH_DEFENCE)
+            .minOf { type -> worn.sumOf { it.getBonus(type.index) } }
+        val present = spawns(bot, zone, now)
+        return names.flatMap { present[it].orEmpty().entries }.mapNotNull { (id, count) ->
+            val npc = NpcCombatDefinition.ALL.get(id).orElse(null) ?: return@mapNotNull null
+            // Magic is resisted with the Magic level, everything else with the Defence level.
+            val level = if (attack.bonus == EquipmentBonus.MAGIC_DEFENCE) npc.magicLevel else npc.defenceLevel
+            val dealt = CampValue.damagePerTick(attack.roll, CampValue.roll(level + 1,
+                defenceOf(npc, attack.bonus)), attack.maximumHit, attack.speed, npc.hitpoints)
+            val taken = CampValue.damagePerTick(CampValue.roll(npc.attackLevel + 1, npc.attackBonus),
+                CampValue.roll(defence, armour), npc.maximumHit, npc.attackSpeed, hitpoints)
+            CampValue.Foe(npc.hitpoints, dealt, taken, npc.respawnTime, count, loot(id))
+        }
+    }
+
+    /**
      * The worth of each of [camps] to the bot, by its place. A camp whose monsters are not in the world is left out.
      *
      * @param camps The places with the names of the monsters fought there.
@@ -164,9 +195,6 @@ internal object CampChoice {
         val now = System.currentTimeMillis()
         val worn = loadout.gear.filterNotNull().mapNotNull { EquipmentDefinition.ALL.get(it).orElse(null) }
         val attack = attack(bot, purpose, loadout, worn) ?: return null
-        val defence = bot.skill(SKILL_DEFENCE).staticLevel
-        val armour = listOf(EquipmentBonus.STAB_DEFENCE, EquipmentBonus.SLASH_DEFENCE, EquipmentBonus.CRUSH_DEFENCE)
-            .minOf { type -> worn.sumOf { it.getBonus(type.index) } }
         val alchemy = bot.skill(SKILL_MAGIC).staticLevel >= ALCHEMY_LEVEL
         val (food, heal) = fightFood(bot)
         val supplies = CampValue.Supplies(bot.skill(SKILL_HITPOINTS).staticLevel, BotFood.monsterTrip(bot),
@@ -175,17 +203,7 @@ internal object CampChoice {
                 attack.speed)
         val kit = loadout.gear.filterNotNull().sumOf { bot.world.economy.peekPrice(it) }
         return camp@{ zone, names ->
-            val present = spawns(zone, now)
-            val foes = names.flatMap { present[it].orEmpty().entries }.mapNotNull { (id, count) ->
-                val npc = NpcCombatDefinition.ALL.get(id).orElse(null) ?: return@mapNotNull null
-                // Magic is resisted with the Magic level, everything else with the Defence level.
-                val level = if (attack.bonus == EquipmentBonus.MAGIC_DEFENCE) npc.magicLevel else npc.defenceLevel
-                val dealt = CampValue.damagePerTick(attack.roll, CampValue.roll(level + 1,
-                    defenceOf(npc, attack.bonus)), attack.maximumHit, attack.speed, npc.hitpoints)
-                val taken = CampValue.damagePerTick(CampValue.roll(npc.attackLevel + 1, npc.attackBonus),
-                    CampValue.roll(defence, armour), npc.maximumHit, npc.attackSpeed, supplies.hitpoints)
-                CampValue.Foe(npc.hitpoints, dealt, taken, npc.respawnTime, count, loot(bot, id, alchemy, now))
-            }
+            val foes = foes(bot, attack, worn, zone, names, now, supplies.hitpoints) { loot(bot, it, alchemy, now) }
             if (foes.isEmpty()) return@camp null
             // Dungeons lie 6,400 squares south of the ground above them, which is no way to walk.
             val way = abs(bot.position.x - zone.inside.x) + abs(bot.position.y % 6400 - zone.inside.y % 6400)

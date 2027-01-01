@@ -17,7 +17,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * @author lare96
  */
 class AncientStaffHuntBotScript(bot: Bot, private val plan: EquipmentDropPlan) : NpcDropGatheringScript(
-    bot, EquipmentDropSources.ANCIENT_STAFF, 1, EquipmentDropPlan.MAX_MILLIS.milliseconds,
+    bot, EquipmentDropSources.ANCIENT_STAFF, 1, EquipmentDropPlan.TRIP_MILLIS.milliseconds,
     mutableListOf(SubZone.JALDRAOCHT_PYRAMID_MUMMIES),
     ImmutableSetMultimap.of(SubZone.JALDRAOCHT_PYRAMID_MUMMIES, "Mummy"),
     sellOnCompletion = false, equipmentPlan = plan

@@ -23,20 +23,30 @@ internal object EquipmentDropSources {
      */
     data class Source(val itemId: Int, val zone: SubZone, val npcIds: Set<Int>, val names: Set<String>,
                       val chance: Double, val minimumReadiness: Int, val monster: SlayerTaskType?,
-                      val spawnCount: Int, val hitpoints: Int, val maximumHit: Int) {
+                      val spawnCount: Int, val hitpoints: Int, val maximumHit: Int,
+                      val ordersOnly: Boolean = false) {
         val key: String get() = "${zone.name}:$itemId"
-        val minimumFoodHeal: Int get() = when (zone) {
-            SubZone.ASGARNIAN_WYVERNS -> 16
-            SubZone.ICE_QUEEN_LAIR -> 10
+
+        /** How many hunts for buy offers the spawns of the camp feed at once. */
+        val hunters: Int get() = (spawnCount / 2).coerceIn(1, MOST_HUNTERS)
+        /** A monster that bots of a low level fight, whose small hits little food makes up for. */
+        private val weak: Boolean get() = monster == SlayerTaskType.CAVE_SLIME ||
+            monster == SlayerTaskType.COCKATRICE || monster == SlayerTaskType.PYREFIEND
+        val minimumFoodHeal: Int get() = when {
+            zone == SubZone.ASGARNIAN_WYVERNS -> 16
+            zone == SubZone.ICE_QUEEN_LAIR -> 10
+            weak -> 9
             else -> 14
         }
-        val minimumFoodCount: Int get() = when (zone) {
-            SubZone.ASGARNIAN_WYVERNS -> 20
-            SubZone.ICE_QUEEN_LAIR, SubZone.JALDRAOCHT_PYRAMID_MUMMIES -> 10
+        val minimumFoodCount: Int get() = when {
+            zone == SubZone.ASGARNIAN_WYVERNS -> 20
+            zone == SubZone.ICE_QUEEN_LAIR || zone == SubZone.JALDRAOCHT_PYRAMID_MUMMIES || weak -> 10
             else -> 14
         }
     }
 
+    /** The most hunts at one camp, however many monsters it has. */
+    private const val MOST_HUNTERS = 6
     const val ICE_GLOVES = 1580
     const val ANCIENT_STAFF = 4675
 
@@ -46,7 +56,7 @@ internal object EquipmentDropSources {
      * @author lare96
      */
     private data class Review(val item: Int, val zone: SubZone, val npcs: Set<Int>, val minimum: Int,
-                              val monster: SlayerTaskType? = null)
+                              val monster: SlayerTaskType? = null, val ordersOnly: Boolean = false)
 
     private val reviews by lazy { listOf(
         Review(ICE_GLOVES, SubZone.ICE_QUEEN_LAIR, setOf(795), 65),
@@ -73,7 +83,19 @@ internal object EquipmentDropSources {
         Review(1361, SubZone.EDGEVILLE_DUNGEON, setOf(84, 677), 110),
         Review(1333, SubZone.BRIMHAVEN_DUNGEON_FIRE_GIANTS, setOf(110, 1582, 1583, 1584, 1585, 1586), 65),
         Review(1333, SubZone.WATERFALL_FIRE_GIANTS_WEST, setOf(110, 1582, 1583, 1584, 1585, 1586), 65),
-        Review(1333, SubZone.WATERFALL_FIRE_GIANTS_EAST, setOf(110, 1582, 1583, 1584, 1585, 1586), 65)
+        Review(1333, SubZone.WATERFALL_FIRE_GIANTS_EAST, setOf(110, 1582, 1583, 1584, 1585, 1586), 65),
+        // Only hunted for buy offers of the exchange. Iron boots: Cockatrice take a mirror shield, the cave slime
+        // of the swamp caves a light and a spiny helmet.
+        Review(4121, SubZone.FREMENNIK_SLAYER_DUNGEON, setOf(1620, 1621), 50, SlayerTaskType.COCKATRICE, ordersOnly = true),
+        Review(4121, SubZone.LUMBRIDGE_SWAMP_CAVES, setOf(1831), 45, SlayerTaskType.CAVE_SLIME, ordersOnly = true),
+        Review(4123, SubZone.FREMENNIK_SLAYER_DUNGEON, (1633..1636).toSet(), 55, SlayerTaskType.PYREFIEND, ordersOnly = true),
+        Review(1161, SubZone.FREMENNIK_SLAYER_DUNGEON, setOf(1616, 1617), 70, SlayerTaskType.BASILISK, ordersOnly = true),
+        Review(1197, SubZone.FREMENNIK_SLAYER_DUNGEON, (1637..1642).toSet(), 80, SlayerTaskType.JELLY, ordersOnly = true),
+        Review(1199, SubZone.BRIMHAVEN_DUNGEON_FIRE_GIANTS, setOf(110, 1582, 1583, 1584, 1585, 1586), 65, ordersOnly = true),
+        Review(1199, SubZone.WATERFALL_FIRE_GIANTS_WEST, setOf(110, 1582, 1583, 1584, 1585, 1586), 65, ordersOnly = true),
+        Review(1199, SubZone.WATERFALL_FIRE_GIANTS_EAST, setOf(110, 1582, 1583, 1584, 1585, 1586), 65, ordersOnly = true),
+        Review(1073, SubZone.SLAYER_TOWER_SECOND_FLOOR, setOf(1610, 1611), 100, SlayerTaskType.GARGOYLE, ordersOnly = true),
+        Review(1123, SubZone.TAVERLY_HELLHOUND, setOf(49), 85, ordersOnly = true)
     ) }
     private var tables: Map<Int, StaticNpcDropTable>? = null
     private var spawns: List<Installed>? = null
@@ -115,7 +137,7 @@ internal object EquipmentDropSources {
             if (camp.any { it.id !in probabilities }) return@mapNotNull null
             Source(review.item, review.zone, probabilities.keys, camp.mapTo(HashSet()) { it.name },
                 probabilities.values.minOrNull() ?: return@mapNotNull null, review.minimum, review.monster,
-                camp.size, camp.maxOf { it.hitpoints }, camp.maxOf { it.maximumHit })
+                camp.size, camp.maxOf { it.hitpoints }, camp.maxOf { it.maximumHit }, review.ordersOnly)
         }
         indexed = true
         tables = null
