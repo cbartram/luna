@@ -105,6 +105,9 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
     // Decoding the cache's map data, which some tests do, needs more than the default heap.
     maxHeapSize = "4g"
+    // CI runs all tests in one process, which is where a test that leaks memory shows up.
+    maxParallelForks = providers.gradleProperty("testForks").map { it.toInt() }
+        .orElse(providers.environmentVariable("CI").map { 1 }).getOrElse(3)
     // -Dexchange.longTests=true runs the Grand Exchange's crash and random tests in full.
     System.getProperty("exchange.longTests")?.let { systemProperty("exchange.longTests", it) }
 }

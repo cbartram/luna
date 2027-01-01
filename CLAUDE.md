@@ -10,8 +10,8 @@ author lare96). The client lives in a separate repo, `luna-client`, usually clon
 
 ```bash
 ./gradlew run                     # compile and start the server on 127.0.0.1:43594
-./gradlew classes                 # compile check only (a full Kotlin compile takes about 3.5 minutes)
-./gradlew test                    # full suite, about 1,160 tests and 6 minutes
+./gradlew classes                 # compile check only (about 30 seconds after a small change, 9 minutes in a new worktree)
+./gradlew test                    # full suite, about 3,800 tests. Not while you work, see "Run only related tests"
 ./gradlew test --tests "*PlayerTradeCashAndBuyingTest"          # one class
 ./gradlew test --tests api.bot.action.trading.SomeTest          # one class by full name
 ./gradlew installCache            # install the cache of cache.properties into data/game/cache (run, test and renderWebWalkMap depend on it)
@@ -88,7 +88,19 @@ closest existing plugin and read it.
 
 JUnit 5, Mockito and kotlinx coroutines test, in `src/test/java` and `src/test/kotlin`.
 
-* All test classes share one JVM with no `forkEvery`. A class that relies on definitions another class loaded passes in the suite and fails alone, so run every new class alone too. Gradle runs last run's failures first, so one broken isolated run can reorder the next full run.
+### Run only related tests
+
+While you work, run only the tests that cover what you changed, never the full suite. This keeps a task small and in scope. The full suite takes many times longer and says nothing useful about code that you did not touch.
+
+* Related tests are the ones you added or changed, and the ones that use the classes you changed: `grep -rlE "ClassA|ClassB" src/test`.
+* Name them all in one build: `./gradlew test --tests "*BotExchangeBuyingTest" --tests "api.bot.action.trading.*"`. For a change without tests, `./gradlew classes` is enough.
+* Do not run `./gradlew test` without `--tests` to be safe before a push. CI runs the full suite on every push to `master` that changes more than documentation, and deploys nothing that fails it. Look at its result after your push, and fix what your change broke.
+* If a test fails that has nothing to do with your change, tell Christian about it and leave it alone.
+* Run the full suite yourself only when Christian asks for it, or once at the end of a change that reaches every test: an upstream sync, the build files, or the shared fixtures. `-PtestForks=1` runs it in one process, as CI does.
+
+### Writing tests
+
+* The full suite runs in three processes on a PC and in one in CI, with no `forkEvery`, so test classes share a JVM. A class that relies on definitions another class loaded passes in the suite and fails alone, so run every new class alone too. Gradle runs last run's failures first, so one broken isolated run can reorder the next full run.
 * Fixtures: `ScriptFixtures.initialize()` injects a mocked `LunaContext` into `PluginBootstrap` so `api.predef` works without a server; `InventoryProductionFixtures.initialize()`, `initializeCombat()` (needed for anything touching `BotGearSelector`) and `bot()` build mocked bots with real inventories and banks.
 * Tests that need map data call `TestCache.require377()`: skipped locally when the cache is missing, failed in CI (`LUNA_REQUIRE_377_CACHE=true`).
 * Write `= runBlocking<Unit> { ... }`. A test whose body returns a value is silently skipped by JUnit.
@@ -102,7 +114,9 @@ JUnit 5, Mockito and kotlinx coroutines test, in `src/test/java` and `src/test/k
 * Name lookups (`Item.findId`, the shop DSL's `"Name" x n`) only match tradeable items. Use ids for untradeable items, or plugin loading fails at boot. CI only runs tests, so it never catches a boot failure; run the server after changing items or shops.
 * `CommandEvent.getInputFrom(index)` throws when there are no arguments at or after `index`; check `args.size` first.
 * Only one server can run per checkout (`data/net/ip-address-migration.lock`). Use a second clone or Docker for a second world.
-* Do not build several worktrees at once: Kotlin compiles inside the Gradle daemon (`gradle.properties`), so every build that runs takes up to 7 GB of its own.
+* Build one worktree at a time. Kotlin compiles in a daemon that the builds of all worktrees can share (`gradle.properties`, up to 12 GB, about 7 GB after one full compile). Do not pass your own `kotlin.daemon.jvmargs`, which can start a second one.
+* Take a free compiled worktree instead of making a new one, which has to compile everything first. See "Instructions" below.
+* Keep `kotlin.compiler.execution.strategy=in-process`, which upstream uses, out of `gradle.properties`. It compiles all of Kotlin again after every change.
 * On Windows, Ctrl+C on `./gradlew run` kills the server without the final save. Use `::shutdown` or `::saveall` first.
 
 ## Git workflow
@@ -140,16 +154,28 @@ git -C C:/Users/cbart/IdeaProjects/rsps/luna pull --ff-only --autostash origin m
 * `--autostash` keeps local edits that are not committed. Check with `git status` afterwards that they are still there. If they conflict with the pull, git keeps them in `git stash`: do not drop that entry, and tell Christian.
 * If the checkout is not on `master` or has commits of its own, leave it alone and tell Christian. Never reset or clean it.
 
-Once the work is on `master` and the main checkout has it, remove the worktree yourself, without asking:
+Keep compiled worktrees for the next task, because the first compile in a new one takes about 9 minutes. A worktree that nobody uses is locked with the reason `free since <date>`. Before you make a new one, look for a free one and take it:
 
 ```bash
-git -C <worktree> status --short --ignored                              # only build output may be listed
-git -C <worktree> merge-base --is-ancestor HEAD origin/master && echo merged
-git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree remove <worktree>
+git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree list -v              # "locked: free since ..." may be taken
+git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree unlock <worktree>    # fails if another agent was faster: take another one
+git -C <worktree> fetch origin
+git -C <worktree> switch --detach origin/master
 ```
 
-* Remove only the worktree of your own task. The others in `git worktree list` belong to other agents, also when they look finished.
-* If something in it is not committed, or its last commit is not on `master`, keep it and tell Christian. Never use `--force`. Ignored files are deleted without a warning, so move out what is still needed first.
+Once the work is on `master` and the main checkout has it, free the worktree yourself, without asking, instead of removing it:
+
+```bash
+git -C <worktree> status --short                                           # nothing may be listed
+git -C <worktree> merge-base --is-ancestor HEAD origin/master && echo merged
+git -C <worktree> switch --detach origin/master
+git -C C:/Users/cbart/IdeaProjects/rsps/luna worktree lock --reason "free since <date>" <worktree>
+```
+
+* Free only the worktree of your own task. One that is not locked as free belongs to another agent, also when it looks finished.
+* If something in it is not committed, or its last commit is not on `master`, do not free it and tell Christian.
+* Stop servers and clients that you started from it, and delete the players, bots and logs of your own tests under `data/`. Leave `build/`, `.gradle/` and `data/game/cache` as they are.
+* Remove a worktree only when Christian asks for it, and never with `--force`.
 
 ### Project board
 
