@@ -190,6 +190,7 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
          * Task constraints restrict selection before scoring, so required shields never replace a two-handed weapon
          * after it was chosen. Magic Dart is considered only when explicitly requested and with its native staff.
          * An explicit spellbook projects the available gear without changing the bot's live spellbook.
+         * Items that are excluded stay where they are, such as those that a bot can't afford to lose.
          * Disabling requireRunes is for shortage planning only; normal admission always checks real rune ownership.
          */
         fun find(bot: Bot, purpose: BotGearPurpose, requested: CombatSpell? = null,
@@ -199,7 +200,7 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
                  spellbook: Spellbook = bot.spellbook, minimumCasts: Int = 1,
                  requireRunes: Boolean = true, trainingSkill: Int? = null, minimumSpellHit: Int = 0,
                  magicScore: ((CombatSpellDefinition, Int) -> Double)? = null,
-                 allowUnarmed: Boolean = false): CombatLoadout? {
+                 allowUnarmed: Boolean = false, excluded: Set<Int> = emptySet()): CombatLoadout? {
             if (minimumCasts < 1) return null
             if (purpose !in setOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC)) return null
             if (bot.preferences.isSkiller) return null
@@ -223,7 +224,7 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
                 // Only staffs that the gear selector can pick count. A Dramen staff or a trident in the bank would win here
                 // and leave the bot without a weapon.
                 stock.map { it.id }.distinct().filter { id ->
-                    BotGearSelector.ALL_GEAR_IDS.value[id]?.let { BotEquipmentPreferences.supports(it, setOf(purpose)) } == true &&
+                    id !in excluded && BotGearSelector.ALL_GEAR_IDS.value[id]?.let { BotEquipmentPreferences.supports(it, setOf(purpose)) } == true &&
                         (allowedWeapons.isEmpty() || id in allowedWeapons) &&
                         requiredEquipment[Equipment.WEAPON]?.let { it == id } != false &&
                         WeaponDefinition.ALL.get(id).orElse(null)?.type == Weapon.STAFF &&
@@ -241,7 +242,7 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
                         if (purpose == BotGearPurpose.RANGED) ammunition(bot, item.id, carriedOnly, requiredAmmo) else null)
                 else BotEquipmentPreferences.score(bot, item, purpose)
             }) reject@{ item ->
-                if (carriedOnly && carried(bot, item.id) == 0) true
+                if (item.id in excluded || carriedOnly && carried(bot, item.id) == 0) true
                 else if (requiredEquipment[item.index]?.let { it != item.id } == true) true
                 else if (item.index != Equipment.WEAPON) false else {
                     if (allowedWeapons.isNotEmpty() && item.id !in allowedWeapons) return@reject true
@@ -278,7 +279,7 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
                 selected.equipment[Equipment.AMMUNITION] = ammunition(bot, weapon, carriedOnly, requiredAmmo) ?: return null
             }
             val spell = if (purpose == BotGearPurpose.MAGIC) spellFor(weapon!!) ?: return null else null
-            MageArena.God.entries.firstOrNull { it.spell == spell?.spell }?.let { god ->
+            MageArena.God.entries.firstOrNull { it.spell == spell?.spell && it.cape !in excluded }?.let { god ->
                 if ((if (carriedOnly) carried(bot, god.cape) > 0 else bot.itemTracker.contains(god.cape)) &&
                     equipDef(god.cape).meetsAllRequirements(bot)) selected.equipment[Equipment.CAPE] = god.cape
             }

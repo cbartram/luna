@@ -136,12 +136,14 @@ internal object RevenantTrips {
 
     /**
      * Whether [bot] can afford to lose [outfit], with the share of its wealth that its personality risks.
+     *
+     * @param part The part of that share that the bot risks this time.
      */
-    fun canRisk(bot: Bot, outfit: CombatLoadout): Boolean {
+    fun canRisk(bot: Bot, outfit: CombatLoadout, part: Double = 1.0): Boolean {
         val share = PkRiskBudget.basisPoints(bot.personality.confidence, bot.personality.intelligence,
             bot.preferences.activities[BotActivity.PKING] ?: 0.0)
         val losesItems = PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode())
-        return PkRiskBudget.assessor(bot, losesItems, share)(
+        return PkRiskBudget.assessor(bot, losesItems, (share * part).toInt())(
             emptyList(), outfit.gear.filterNotNull().map { Item(it) }, false).withinBudget
     }
 

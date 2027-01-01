@@ -8,8 +8,11 @@ import api.bot.script.BotScript.ActionSafety
 import engine.controllers.WildernessController
 import engine.controllers.WildernessLocatableController.levelAt
 import game.bot.scripts.combat.CombatBotScript
+import game.bot.scripts.combat.CombatBotScript.InitialState
+import game.bot.scripts.combat.LairParty
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.MobReference
+import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.combat.state.CombatContext.COMBAT_TIMER_TICKS
@@ -38,16 +41,15 @@ object BossOutingDefence {
     @JvmStatic
     fun observeAttack(attacker: Player, victim: Player) {
         val member = victim as? Bot ?: return
-        if (!BossOutings.isWildernessMember(member) || BossOutings.allies(attacker, victim) ||
+        if (partyOf(member) == null || allies(attacker, victim) ||
             !inWilderness(attacker) || !inWilderness(victim)) return
         val attackerRef = attacker.reference ?: return
         val victimRef = victim.reference ?: return
         for (player in victim.world.locator.findViewablePlayers(victim)) {
             val observer = player as? Bot ?: continue
-            if (observer === victim || !BossOutings.isWildernessMember(observer) ||
-                !BossOutings.allies(observer, victim) || !inWilderness(observer) ||
+            if (observer === victim || !allies(observer, victim) || !inWilderness(observer) ||
                 !attacker.isViewableFrom(observer) || !victim.isViewableFrom(observer)) continue
-            val membership = BossOutings.member(observer) ?: continue
+            val membership = partyOf(observer) ?: continue
             observer.outingThreat = Threat(membership, attackerRef, victimRef, observer.world.currentTick)
         }
     }
@@ -71,16 +73,23 @@ object BossOutingDefence {
 
     /**
      * Handles a teammate's witnessed attack before unrelated witnessed-fight escape. Personal combat, low-health
-     * survival, strong actions and an already active escape keep their normal priority.
+     * survival, strong actions and an already active escape keep their normal priority. In a lair a fight with the boss
+     * does not keep a bot from helping, and a party that is too weak gets away together.
      */
     @JvmStatic
     fun respond(bot: Bot): Boolean {
         val target = pendingTarget(bot) ?: return false
         val parent = bot.scriptStack.current() ?: return false
-        if (bot.combat.inCombat() || parent is CombatBotScript || !parent.allowsCombatResponse ||
+        val fightsBoss = bot.combat.lastCombatWith is Npc && LairParty.targetOf(bot) != null
+        if (bot.combat.inCombat() && !fightsBoss || parent is CombatBotScript || !parent.allowsCombatResponse ||
             bot.emotions.isNervousAboutHp || !ActionSafety.COMBAT.allows(bot) ||
             bot.actionHandler.combat.isFleeingWilderness || BotCombatActionHandler.hasWitnessedEscapeOwner(bot)) {
             return false
+        }
+        if (LairParty.answer(bot, target) == InitialState.RUN) {
+            forget(bot)
+            bot.scriptStack.pushHead(CombatBotScript(bot, target, InitialState.RUN))
+            return true
         }
         bot.scriptStack.pushHead(CombatBotScript(bot, target,
             targetAllowed = { permits(bot, target) }, onCombatFinished = { forget(bot) },
@@ -96,13 +105,22 @@ object BossOutingDefence {
         bot.outingThreat = null
     }
 
+    /**
+     * The party that [bot] stands by: that of its outing on the way, or the bots that are after the same boss in a lair.
+     */
+    private fun partyOf(bot: Bot): Any? =
+        BossOutings.member(bot)?.takeIf { BossOutings.isWildernessMember(bot) } ?: LairParty.targetOf(bot)
+
+    private fun allies(first: Player, second: Player): Boolean =
+        BossOutings.allies(first, second) || LairParty.together(first, second)
+
     private fun currentThreat(bot: Bot): Threat? {
         val threat = bot.outingThreat ?: return null
         val attacker = threat.attacker.resolve() as? Player
         val victim = threat.victim.resolve() as? Bot
-        if (threat.membership !== BossOutings.member(bot) || !BossOutings.isWildernessMember(bot) ||
+        if (threat.membership !== partyOf(bot) ||
             !inWilderness(bot) || attacker == null || victim == null || !inWilderness(attacker) ||
-            !inWilderness(victim) || !BossOutings.allies(bot, victim) || BossOutings.allies(bot, attacker) ||
+            !inWilderness(victim) || !allies(bot, victim) || allies(bot, attacker) ||
             !attacker.isViewableFrom(bot) || !victim.isViewableFrom(bot) ||
             bot.world.currentTick - threat.tick !in 0 until COMBAT_TIMER_TICKS.toLong() ||
             (attacker.combat.target !== victim && attacker.combat.target !== bot &&

@@ -28,6 +28,7 @@ import com.google.gson.JsonObject
 import engine.controllers.Controllers.inWilderness
 import engine.controllers.MultiCombatAreaListener
 import engine.controllers.WildernessLocatableController.levelAt
+import game.content.wildernessLairs.WildernessLair
 import io.luna.game.model.EntityState
 import io.luna.game.model.LocatableDistanceComparator
 import io.luna.game.model.Position
@@ -943,7 +944,8 @@ class PkBotScript(bot: Bot, val duration: Duration,
             val anchors = groups[index % groups.size]
             return if (members.isEmpty()) anchors[index / groups.size % anchors.size] else anchors.randomOrNull()
         }
-        return patrolAnchors().randomOrNull()
+        val lair = if (event == null && !isSkillSession && patrolArea == null) LairHunts.destination(bot) else null
+        return lair ?: patrolAnchors().randomOrNull()
     }
 
     /**
@@ -1388,7 +1390,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
                 walkHuntingRoute(anchor, fallback = event == null)
             if (reached && bot.position.z == anchor.z && bot.position.computeLongestDistance(anchor) <= 2) {
                 patrolDestination = null
-                nextPatrolCycle = bot.cycles + rand(8, 20)
+                nextPatrolCycle = bot.cycles + if (WildernessLair.at(anchor) != null) rand(LairHunts.STAY) else rand(8, 20)
             } else {
                 if (!huntingTravelInterrupted && (!isGroupOuting() || !clanTravelInterrupted)) patrolDestination = null
                 nextPatrolCycle = bot.cycles + 8

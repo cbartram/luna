@@ -100,7 +100,10 @@ object AreaPassageCrossing : CrossingHandler {
         val target = context.find(position, id) ?: return "there is no object $id at $position"
         if (!world.collisionManager.reached(bot, target, passage.policy)) return "object $id is out of reach of ${leg.from}"
         if (!bot.output.sendObjectInteraction(passage.option, target)) return "could not click object $id"
-        return if (context.awaitArrival(leg, 0, TIMEOUT)) null else "object $id did not lead to ${leg.to}"
+        // A way can let out at one of several places. The walk goes on from there.
+        val arrived = if (passage.landings.size == 1) context.awaitArrival(leg, 0, TIMEOUT) else
+            waitFor(TIMEOUT) { bot.position in passage.landings && !bot.isLocked }
+        return if (arrived) null else "object $id did not lead to ${leg.to}"
     }
 
     /**

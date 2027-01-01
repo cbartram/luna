@@ -20,7 +20,10 @@ import game.content.dorgeshKaan.DorgeshKaan
 import game.obj.entrances.TarnsLair
 import game.content.godWars.GodWarsDungeon
 import game.content.mosLeHarmless.MosLeHarmlessCave
+import game.bot.scripts.combat.npc.LairTrips
 import game.content.revenantCaves.RevenantCaves
+import game.content.wildernessLairs.WildernessLair
+import game.content.wildernessLairs.WildernessLairs
 import game.content.wildernessGodWars.WildernessGodWars
 import game.obj.entrances.ScurriusLair
 import io.luna.game.model.Position
@@ -50,7 +53,8 @@ internal object AreaPassageSpec {
      */
     class Passage(val objectIds: Set<Int>, val from: Position, val to: Position, val option: Int = 1,
                   val policy: InteractionPolicy = InteractionPolicy.STANDARD_SIZE,
-                  val requirements: Requirements = Requirements.NONE, val extraTicks: Int = 0) {
+                  val requirements: Requirements = Requirements.NONE, val extraTicks: Int = 0,
+                  val landings: Set<Position> = setOf(to)) {
 
         /**
          * Finds the nearest of [objects] that a click from [from] reaches.
@@ -155,10 +159,24 @@ internal object AreaPassageSpec {
                 Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to,
                         requirements = Requirements(flags = setOf(RevenantCaves.ENTRY_FLAG)),
                         extraTicks = FEE_TICKS)
-            } + RevenantCaves.EXITS.map { Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to) } + TarnsLair.JUMPS.map {
+            } + RevenantCaves.EXITS.map { Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to) } + lairs() + TarnsLair.JUMPS.map {
                 Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to, option = 5, policy = TarnsLair.POLICY)
             }
     }
+
+    /**
+     * The doors of the Wilderness lairs, in and out. Bots have no reason to go into the Escape Caves from the surface.
+     */
+    private fun lairs(): List<Passage> =
+        WildernessLairs.ENTRANCES.filter { it.lair in WildernessLair.BOSS_LAIRS }.map {
+            Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to,
+                    requirements = Requirements(flags = setOf(LairTrips.entryFlag(it.lair!!))), extraTicks = FEE_TICKS)
+        } + WildernessLairs.EXITS.filter { it.lair != null }.map {
+            Passage(setOf(ImportedObjects.number(it.id)), it.from, it.to)
+        } + WildernessLairs.DEN_EXITS.map {
+            Passage(setOf(ImportedObjects.number(it.id)), it.from, WildernessLairs.ESCAPE_POINTS.first(),
+                    landings = WildernessLairs.ESCAPE_POINTS.toSet())
+        }
 
     /**
      * The numbers of all objects that lead through.

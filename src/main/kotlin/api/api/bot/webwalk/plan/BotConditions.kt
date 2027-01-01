@@ -50,7 +50,9 @@ import game.obj.entrances.IceQueenRockSlide
 import game.npc.spawn.alKharid.BorderGate
 import game.skill.thieving.lockedDoor.ArdougneHouseDoorAction
 import game.content.revenantCaves.RevenantCaves
+import game.bot.scripts.combat.npc.LairTrips
 import game.bot.scripts.combat.npc.RevenantTrips
+import game.content.wildernessLairs.WildernessLair
 import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.bot.Bot
 
@@ -151,6 +153,9 @@ object BotConditions {
                               bot.inventory.contains(1523) }) +
                 BrimhavenDungeonAccess.passages.filter { it.needsAbility }.associate { passage ->
                     BrimhavenCrossing.flag(passage) to { bot: Bot -> BrimhavenDungeonAccess.canTraverse(bot, passage) }
+                } +
+                WildernessLair.BOSS_LAIRS.associate { lair ->
+                    LairTrips.entryFlag(lair) to { bot: Bot -> LairTrips.mayEnter(bot, lair) }
                 } +
                 AreaPassageSpec.rules.mapValues { (_, crossing) ->
                     { bot: Bot -> crossing.first.rule.allows(bot, crossing.second) }

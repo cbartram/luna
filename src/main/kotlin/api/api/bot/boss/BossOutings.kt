@@ -3,6 +3,7 @@ package api.bot.boss
 import api.bot.isRealBot
 import api.bot.social.BotFriendships
 import api.bot.zone.SubZone
+import game.bot.scripts.combat.npc.LairTrips
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Player
@@ -302,8 +303,9 @@ object BossOutings {
      * Identifies temporary Wilderness parties without relying on cape disguises or permanent PK preferences.
      */
     @JvmStatic
-    fun isWildernessMember(bot: Bot): Boolean = member(bot)?.target in
-        setOf(BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL)
+    fun isWildernessMember(bot: Bot): Boolean = member(bot)?.target?.let {
+        it == BossTarget.KBD || it == BossTarget.CHAOS_ELEMENTAL || it.zone in LairTrips.ZONES
+    } == true
 
     private fun active(bot: Bot): Boolean = bot.isRealBot() && bot.state == EntityState.ACTIVE && bot.isAlive
 

@@ -6,6 +6,8 @@ import api.predef.*
 import com.google.common.collect.HashMultimap
 import com.google.common.collect.ImmutableSetMultimap
 import game.bot.scripts.combat.npc.DefenderTrips
+import game.bot.scripts.combat.npc.LairTrips
+import game.content.wildernessLairs.WildernessLair
 import game.bot.scripts.combat.npc.RevenantTrips
 import game.item.teleport.SpadeDigSpot
 import game.obj.doors.BrassKeyDoor
@@ -1261,6 +1263,31 @@ enum class SubZone(
     DEEP_WILDERNESS_DUNGEON_FIRE_GIANTS(
         inside = Position(3048, 10339),
         area = SimpleBoxArea.of(3041, 10332, 3058, 10352),
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+
+    /**
+     * The lairs of the Wilderness bosses. Bots arrive where the door lets them in.
+     */
+    SCORPIA_LAIR(
+        inside = Position(3233, 10332), area = WildernessLair.SCORPIA.area,
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    VETION_LAIR(
+        inside = Position(3295, 10193, 1), area = WildernessLair.VETION.area,
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    CALLISTO_LAIR(
+        inside = Position(3359, 10317), area = WildernessLair.CALLISTO.area,
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    VENENATIS_LAIR(
+        inside = Position(3423, 10185, 2), area = WildernessLair.VENENATIS.area,
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    CALVARION_LAIR(
+        inside = Position(1887, 11536, 1), area = WildernessLair.CALVARION.area,
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    ARTIO_LAIR(
+        inside = Position(1759, 11533), area = WildernessLair.ARTIO.area,
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    SPINDEL_LAIR(
+        inside = Position(1631, 11529, 2), area = WildernessLair.SPINDEL.area,
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
 
     /**
@@ -4216,6 +4243,8 @@ enum class SubZone(
         in RevenantTrips.ZONES -> RevenantTrips.entryBlocker(bot)
 
         in DefenderTrips.ZONES -> DefenderTrips.entryBlocker(bot)
+
+        in LairTrips.ZONES -> LairTrips.entryBlocker(bot, this)
 
         EAST_WILDERNESS_HILL_GIANTS, LAVA_MAZE_HILL_GIANTS, DEEP_WILDERNESS_DUNGEON_HILL_GIANTS,
         DEEP_WILDERNESS_DUNGEON_FIRE_GIANTS, WILDERNESS_MOSS_GIANTS ->

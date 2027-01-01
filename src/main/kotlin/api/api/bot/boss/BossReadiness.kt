@@ -7,6 +7,7 @@ import engine.bot.gear.BotCombatGearScore
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import engine.combat.prayer.CombatPrayer
+import game.bot.scripts.combat.npc.LairTrips
 import game.content.dragonSlayer.DragonSlayer
 import io.luna.game.model.def.AmmoDefinition
 import io.luna.game.model.def.EquipmentDefinition
@@ -212,8 +213,11 @@ internal object BossReadiness {
         if (!levelsReady(bot, target, group, purpose)) return null
         val required = if (target == BossTarget.KBD) mapOf(Equipment.SHIELD to DragonSlayer.ANTI_DRAGON_SHIELD)
             else emptyMap()
-        fun find(ammo: Int? = null) = CombatLoadout.find(bot, purpose, requiredEquipment = required,
-            requiredAmmo = ammo, minimumCasts = if (purpose == BotGearPurpose.MAGIC) 100 else 1)
+        fun find(ammo: Int?, excluded: Set<Int>) = CombatLoadout.find(bot, purpose, requiredEquipment = required,
+            requiredAmmo = ammo, minimumCasts = if (purpose == BotGearPurpose.MAGIC) 100 else 1, excluded = excluded)
+        // Player killers come to the lairs, so a bot leaves at home what it can't afford to lose.
+        fun find(ammo: Int? = null) = if (target.zone in LairTrips.ZONES) LairTrips.outfit(bot) { find(ammo, it) }
+            else find(ammo, emptySet())
         var selected = find() ?: return null
         if (purpose == BotGearPurpose.RANGED) {
             val ammo = selected.gear[Equipment.AMMUNITION] ?: selected.gear[Equipment.WEAPON]

@@ -89,10 +89,16 @@ object WildernessDefence {
      * - PKers came out to fight.
      * - A bot that can't outrun its attacker (frozen, or out of run energy) fights unless the attacker is a threat.
      * - A bot already nervous about its health with no food runs.
+     *
+     * A party in a lair of a Wilderness boss answers together instead, see [LairParty].
      */
     @JvmStatic
     fun respond(bot: Bot, attacker: Player): InitialState {
         if (!canFightBack(bot, attacker)) return InitialState.RUN
+        LairParty.answer(bot, attacker)?.let {
+            bot.log("Attacked by ${attacker.username} in a boss lair party: ${if (it == InitialState.ATTACK) "fighting" else "getting away"}.")
+            return it
+        }
         val chance = fightChance(bot, attacker)
         val fights = rand(chance)
         bot.log("Attacked by ${attacker.username} in the Wilderness: " +

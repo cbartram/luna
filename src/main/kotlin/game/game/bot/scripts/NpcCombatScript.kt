@@ -4,6 +4,7 @@ import api.bot.bank.BankFetch
 import api.bot.bank.Supply.WhenNone
 import api.bot.bank.Supplies
 import api.bot.boss.KingBlackDragonFight
+import game.bot.scripts.combat.npc.LairTrips
 import game.content.demonSlayer.Delrith
 import game.content.dragonSlayer.DragonSlayer.ANTI_DRAGON_SHIELD
 import game.content.dwarfMulticannon.DwarfMulticannon
@@ -1299,6 +1300,10 @@ open class NpcCombatScript(bot: Bot,
             }
         if (gone.isEmpty()) return
         val names = gone.joinToString { itemName(it) }
+        if (LairTrips.diedRecently(bot)) {
+            bot.log("Lost $names in a Wilderness lair. Going on with cheaper gear.")
+            return
+        }
         val personality = bot.personality
         if (!personality.isIntelligent && (personality.isDumb || !rand(personality.intelligence))) {
             bot.log("Lost $names in the death without noticing. Fighting in what is left.")
