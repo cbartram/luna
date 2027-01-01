@@ -94,8 +94,9 @@ internal class KillValueTest {
     fun theSharedTablesCount() {
         val drops = MergedDropTable(listOf(GenericDropTables.gemDropTable(1.0)))
 
-        // The gem table gives an uncut sapphire 32 times in 128, when the mega rare table is not rolled instead.
-        assertEquals(127.0 / 128 * 32 / 128, KillValue.amounts(drops).getValue(1623), DELTA)
+        // The weights of the gem table add up to 130, so the server gives an uncut sapphire 32 times in 130, when the
+        // mega rare table is not rolled instead.
+        assertEquals(127.0 / 128 * 32 / 130, KillValue.amounts(drops).getValue(1623), DELTA)
     }
 
     @Test
