@@ -334,6 +334,19 @@ internal class BotArmourStockTest {
     }
 
     @Test
+    fun stockIsNeverAskedBelowTheShopPriceLessTheLoss() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
+        `when`(economy.peekPrice(RUNE_BODY)).thenReturn(50_000L)
+        val floor = BotExchangePricing.saleFloor(bot, RUNE_BODY)
+        val tax = bot.world.exchange!!.saleTax(RUNE_BODY, floor.toInt(), 1) ?: 0L
+        assertTrue(floor - tax >= 72_000L, "floor $floor, tax $tax")
+        val asked = BotExchangeSelling.askingPrice(bot, RUNE_BODY)
+        assertTrue(asked == 0 || asked >= floor, "asked $asked")
+    }
+
+    @Test
     fun anOutgrownBodyIsSpareAndTheBetterOneIsNot() = withScreens {
         val bot = bot(merchant = false, bank = listOf(Item(RUNE_BODY, 1), Item(ADAMANT_BODY, 1)))
         assertEquals(1, BotTradeManager.saleableAmount(bot, ADAMANT_BODY))
