@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.bot.isRealBot
 import api.predef.*
+import game.content.wildernessLairs.LairFee
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
@@ -39,6 +40,11 @@ object KillCounts {
     private var Npc.fighters by Attr.obj { emptyList<Player>() }
 
     /**
+     * What each of [fighters] gets of a boss whose loot is split by damage.
+     */
+    private var Npc.shares by Attr.obj { emptyList<LootShare.Share>() }
+
+    /**
      * Returns how often [player] has killed [boss].
      */
     fun get(player: Player, boss: CountedBoss): Int = player.savedCounts.bosses[boss.key] ?: 0
@@ -58,14 +64,28 @@ object KillCounts {
 
     /**
      * Notes who is fighting [npc] as its death starts, which is when its record of damage is cleared. Does nothing
-     * unless the boss shares its count.
+     * unless the boss shares its count or its loot.
      */
     fun noteFighters(npc: Npc) {
-        if (CountedBoss.of(npc.id)?.sharedByFighters != true) return
-        npc.fighters = npc.combat.damageStack.contributors.filter {
-            it.isAlive && it.position.isWithinDistance(npc.position, SHARE_RADIUS)
+        val boss = CountedBoss.of(npc.id) ?: return
+        val record = npc.combat.damageStack
+        if (boss.loot != null) {
+            val near = record.damageByPlayer.filterKeys { isFighting(it, npc) && !it.isEventBot }
+            npc.shares = boss.loot.split(near, record.totalDamage)
+            npc.fighters = npc.shares.map { it.player }
+        } else if (boss.sharedByFighters) {
+            npc.fighters = record.contributors.filter { isFighting(it, npc) }
         }
     }
+
+    private fun isFighting(player: Player, npc: Npc): Boolean =
+        player.isAlive && player.position.isWithinDistance(npc.position, SHARE_RADIUS)
+
+    /**
+     * Returns what each player gets of [npc], the top fighter first. Empty for a boss whose loot has one owner, and once its
+     * death is over.
+     */
+    fun shares(npc: Npc): List<LootShare.Share> = npc.shares.filter { it.player.state == EntityState.ACTIVE }
 
     /**
      * Returns the players who share the kill of [npc] with [owner], who owns the loot. Empty for a boss that does not
@@ -78,7 +98,8 @@ object KillCounts {
      * Forgets who was fighting [npc], at the end of its death.
      */
     fun forgetFighters(npc: Npc) {
-        if (CountedBoss.of(npc.id)?.sharedByFighters == true) npc.fighters = emptyList()
+        if (npc.fighters.isNotEmpty()) npc.fighters = emptyList()
+        if (npc.shares.isNotEmpty()) npc.shares = emptyList()
     }
 
     /**
@@ -89,7 +110,10 @@ object KillCounts {
     fun killed(npc: Npc, source: Mob?) {
         val boss = CountedBoss.of(npc.id) ?: return
         val owner = source as? Player
-        if (owner != null) record(owner, boss)
+        if (owner != null) {
+            record(owner, boss)
+            LairFee.killed(owner, boss)
+        }
         othersWhoFought(npc, owner).forEach { record(it, boss) }
     }
 }

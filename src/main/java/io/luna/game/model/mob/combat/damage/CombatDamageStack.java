@@ -74,6 +74,25 @@ public final class CombatDamageStack {
     }
 
     /**
+     * Returns the damage of every online player who has damaged the mob, in the order they first hit it.
+     */
+    public Map<Player, Integer> getDamageByPlayer() {
+        Map<Player, Integer> damage = new LinkedHashMap<>();
+        if (damageByPlayer != null) {
+            damageByPlayer.forEach((hash, amount) ->
+                    mob.getWorld().getPlayer(hash).ifPresent(player -> damage.put(player, amount)));
+        }
+        return damage;
+    }
+
+    /**
+     * Returns the damage of all players together, also of those who are offline.
+     */
+    public int getTotalDamage() {
+        return damageByPlayer == null ? 0 : damageByPlayer.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    /**
      * Clears every recorded player.
      */
     public void clear() {

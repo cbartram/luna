@@ -59,6 +59,21 @@ class CombatDamageStackTest {
     }
 
     @Test
+    void theTotalCountsWhoIsOfflineAndTheListDoesNot() {
+        Player first = player(1);
+        Player second = player(2);
+        hit(first, 30);
+        hit(second, 20);
+        when(npc.getWorld().getPlayer(1)).thenReturn(Optional.empty());
+        assertEquals(Map.of(second, 20), stack.getDamageByPlayer());
+        assertEquals(50, stack.getTotalDamage());
+
+        stack.clear();
+        assertEquals(Map.of(), stack.getDamageByPlayer());
+        assertEquals(0, stack.getTotalDamage());
+    }
+
+    @Test
     void theCopyDoesNotChangeWithTheRecord() {
         Player player = player(1);
         hit(player, 10);

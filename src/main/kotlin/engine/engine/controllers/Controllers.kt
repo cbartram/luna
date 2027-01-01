@@ -12,6 +12,7 @@ import game.content.barrows.BarrowsAreaListener
 import game.content.monkeyMadness.ApeAtollAreaListener
 import game.content.undergroundPass.PassAreaListener
 import game.content.templeOfIkov.IkovBridge
+import game.content.wildernessLairs.EscapeCaves
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 
@@ -34,7 +35,8 @@ object Controllers {
         BarrowsAreaListener,
         PassAreaListener,
         IkovBridge,
-        ApeAtollAreaListener
+        ApeAtollAreaListener,
+        EscapeCaves
     )
 
     /**

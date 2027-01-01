@@ -6,12 +6,10 @@ import api.attr.setValue
 import api.bot.isRealBot
 import api.predef.*
 import api.predef.ext.*
-import engine.coins.CoinLedger
-import engine.coins.CoinSource
+import engine.coins.CoinFees
 import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 import io.luna.game.model.area.Area
-import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Player
 
@@ -32,8 +30,6 @@ object RevenantCaves {
      * The flag of a bot that may take a way into the caves, see [game.bot.scripts.combat.npc.RevenantTrips.mayEnter].
      */
     const val ENTRY_FLAG = "revenant_caves_entry"
-
-    private const val COINS = 995
 
     /**
      * The floor of the caves.
@@ -76,8 +72,7 @@ object RevenantCaves {
     /**
      * The coins that [plr] carries and has in the bank, which the fee is taken from.
      */
-    fun ownedCoins(plr: Player): Long =
-        plr.inventory.computeAmountForId(COINS).toLong() + plr.bank.computeAmountForId(COINS)
+    fun ownedCoins(plr: Player): Long = CoinFees.owned(plr)
 
     private fun canAfford(plr: Player) = ownedCoins(plr) >= FEE
 
@@ -86,12 +81,8 @@ object RevenantCaves {
      */
     internal fun pay(plr: Player): Boolean {
         if (plr.revenantFeePaid) return true
-        if (!canAfford(plr)) return false
-        val carried = minOf(plr.inventory.computeAmountForId(COINS), FEE)
-        if (carried > 0 && !plr.inventory.remove(Item(COINS, carried))) return false
-        if (carried < FEE && !plr.bank.remove(Item(COINS, FEE - carried))) return false
+        if (!CoinFees.take(plr, FEE)) return false
         plr.revenantFeePaid = true
-        CoinLedger.live.removed(plr, CoinSource.FEES, FEE.toLong())
         return true
     }
 
@@ -134,12 +125,7 @@ object RevenantCaves {
         if (victim.position !in AREA || !victim.revenantFeePaid) return
         victim.revenantFeePaid = false
         victim.revenantFeeLostAt = System.currentTimeMillis()
-        if (source is Player && source !== victim) {
-            world.addItem(Item(COINS, FEE), victim.position, source)
-            // The fee was counted as removed, and picking it up counts for nothing, so the coins are made again here.
-            CoinLedger.live.observed(source, FEE.toLong())
-            CoinLedger.live.made(source, CoinSource.FEES, FEE.toLong())
-        }
+        if (source is Player && source !== victim) CoinFees.drop(source, victim.position, FEE)
     }
 
     /**

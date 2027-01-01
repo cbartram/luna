@@ -7,6 +7,9 @@ import game.content.wildernessLairs.WildernessLairs.ENTRANCES
 import game.content.wildernessLairs.WildernessLairs.ESCAPE_POINTS
 import game.content.wildernessLairs.WildernessLairs.EXITS
 import game.obj.crossings.ImportedObjects
+import io.luna.game.event.impl.LoginEvent
+
+WildernessLairs.initialize()
 
 /* One handler for each kind of object, which looks up the way by the tile of the object that was used. */
 for ((id, ways) in ENTRANCES.groupBy { it.id }) {
@@ -15,7 +18,7 @@ for ((id, ways) in ENTRANCES.groupBy { it.id }) {
     }
 }
 
-val denExits = DEN_EXITS.groupBy({ it.first }, { it.second })
+val denExits = DEN_EXITS.groupBy({ it.id }, { it.obj })
 
 for (id in (EXITS.map { it.id } + denExits.keys).distinct()) {
     object1(ImportedObjects.number(id)) {
@@ -29,3 +32,5 @@ for (id in (EXITS.map { it.id } + denExits.keys).distinct()) {
 }
 
 object1(ImportedObjects.number(WildernessLairs.PASSAGE)) { plr.move(WildernessLairs.throughPassage(plr)) }
+
+on(LoginEvent::class) { WildernessLairs.login(plr) }

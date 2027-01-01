@@ -9,6 +9,7 @@ import api.drops.DropTableHandler
 import api.drops.DropTableHandler.getDropTable
 import api.drops.MergedDropTable
 import api.killcount.KillCounts
+import api.killcount.LootShare
 import api.predef.*
 import api.predef.ext.*
 import engine.bot.speech.BotReactions
@@ -94,11 +95,13 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
      * - Determines the appropriate visibility view (local if a player killed it, or global otherwise).
      * - Spawns all resulting [GroundItem] entities in the world at the NPC’s position.
      * - Tells nearby players what a boss dropped for the player who got the kill.
-     * - Gives the other fighters of a boss that shares its kill loot of their own.
+     * - Gives the other fighters of a boss that shares its kill loot of their own, or splits it by their damage.
      *
      * @receiver A [DeathReceiver] operating on an [Npc] entity.
      */
     fun DeathReceiver<Npc>.drop() {
+        val shares = KillCounts.shares(receiver.victim)
+        if (shares.isNotEmpty()) return dropForShares(shares)
         val source = receiver.source
         val loot = if (source is Player && source.isEventBot) emptyList() else dropForKiller()
         dropForFighters(loot)
@@ -119,6 +122,31 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
         if (table != null) loot += place(victim, source, table.roll(victim, source))
         if (source is Player) BossLootBroadcast.announce(source, victim, loot)
         return loot
+    }
+
+    /**
+     * Rolls the table once for each of [shares] and drops their part of it. Only the roll of the top fighter can give a
+     * unique drop, and the one who gets it is drawn by damage. Nearby players are told about the loot of the top fighter and
+     * about the unique drop.
+     */
+    private fun DeathReceiver<Npc>.dropForShares(shares: List<LootShare.Share>) {
+        val victim = receiver.victim
+        val table = getDropTable(victim)
+        val uniques = DropTableHandler.getNpcDropTables().uniques[victim.id].orEmpty()
+        val top = shares.first().player
+        val rolls = shares.associateWith { table?.roll(victim, it.player).orEmpty() }
+        val unique = rolls.getValue(shares.first()).firstOrNull { it.id in uniques }
+        val winner = if (unique == null) null else LootShare.winner(shares, rand().nextDouble())
+
+        RagAndBoneMan.drop(top, victim)
+        for ((share, rolled) in rolls) {
+            val player = share.player
+            val loot = ArrayList<Item>()
+            if (player === top) loot += TreasureTrails.drop(player, victim)
+            val own = rolled.filterNot { it.id in uniques }.map { share.of(it) }
+            loot += place(victim, player, if (player === winner) own + listOfNotNull(unique) else own)
+            if (player === top || player === winner) BossLootBroadcast.announce(player, victim, loot)
+        }
     }
 
     /**

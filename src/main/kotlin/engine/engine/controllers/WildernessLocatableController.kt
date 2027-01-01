@@ -7,6 +7,7 @@ import api.attr.Attr
 import api.predef.*
 import com.google.common.collect.ImmutableSet
 import engine.combat.status.StatusEffectType
+import game.content.wildernessLairs.LairFee
 import io.luna.game.model.Locatable
 import io.luna.game.model.Position
 import io.luna.game.model.area.Area
@@ -84,6 +85,7 @@ object WildernessLocatableController : PlayerAreaListener() {
 
     override fun exit(plr: Player) {
         BotWildernessLures.onWildernessExit(plr)
+        LairFee.leftWilderness(plr)
         plr.contextMenu.hide(OPTION_ATTACK)
         plr.overlays.closeWalkable()
         plr.wildernessLevel = 0

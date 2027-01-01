@@ -12,6 +12,8 @@ import io.luna.util.parser.impl.ImportedNpcs
  * @property npcs The NPCs whose death is a kill of the boss. Only the last form of a boss that has phases is listed.
  * Empty for a count that is not taken from a death.
  * @property sharedByFighters Whether every player in the fight gets the count, and not just the owner of the loot.
+ * @property loot How the fighters split the loot by their damage, or `null` if it has one owner. Everybody who gets loot gets
+ * the count.
  * @property counter What is counted, as the chatbox says it.
  * @author cbartram
  */
@@ -19,6 +21,7 @@ enum class CountedBoss(val key: String,
                        val title: String,
                        val npcs: Set<Int>,
                        val sharedByFighters: Boolean = false,
+                       val loot: LootShare? = null,
                        val counter: String = "kill") {
     BARROWS("barrows_chests", "Barrows", emptySet(), counter = "chest"),
     CHAOS_ELEMENTAL("chaos_elemental", "Chaos Elemental", setOf(3200)),

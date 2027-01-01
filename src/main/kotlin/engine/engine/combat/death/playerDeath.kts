@@ -18,6 +18,7 @@ import engine.item.developerItem.DeveloperItemHandler
 import game.bot.scripts.DeathReflexScript.Companion.lastKiller
 import game.content.respawn.RespawnPoint
 import game.content.revenantCaves.RevenantCaves
+import game.content.wildernessLairs.WildernessLairs
 import game.player.Animations
 import game.player.Jingles
 import game.skill.runecrafting.essencePouch.EssencePouch
@@ -54,6 +55,7 @@ DeathHookHandler.setDefaultHook(Player::class) {
 
     death {
         RevenantCaves.died(victim, source)
+        WildernessLairs.died(victim, source)
 
         // Admin+ don't lose any items in production mode.
         if (!PlayerDeathItems.losesItems(victim, Luna.settings().game().betaMode())) {
