@@ -90,10 +90,9 @@ object BotArmourStock {
         val open = PIECES.filter {
             it != goal?.itemId && it !in listed && it !in unsold && !BotExchangeMerchant.stopped(bot, it, now)
         }
-        for (holding in BotExchangeMerchant.holdings(bot)) {
-            val id = holding.itemId
-            // A piece that the merchant wears is not on the shelf.
-            val owned = minOf(holding.pieces, BotTradeManager.transferableAmount(bot, id))
+        // Only what came from a shop is stock. A piece that the merchant wears or keeps to wear is not on the shelf.
+        for ((id, pieces) in kept(bot)) {
+            val owned = minOf(pieces, BotTradeManager.saleableAmount(bot, id))
             if (id !in open || owned < 1) continue
             val price = price(bot, id) ?: continue
             return Pick(id, price.first, price.second, quantity = owned)
@@ -125,6 +124,12 @@ object BotArmourStock {
     fun bought(bot: Bot, itemId: Int, quantity: Int, coins: Long) {
         BotExchangeMerchant.stocked(bot, itemId, quantity, coins)
         bot.stockedPieces = (stockedIds(bot) + itemId).joinToString(",")
+    }
+
+    /** Forgets that a piece came from a shop, once the merchant has none of it left to sell. */
+    fun closed(bot: Bot, itemId: Int) {
+        val ids = stockedIds(bot)
+        if (itemId in ids) bot.stockedPieces = (ids - itemId).joinToString(",")
     }
 
     /** How many of each piece a merchant still has to sell of what it bought in shops. */

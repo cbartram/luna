@@ -315,6 +315,7 @@ object BotExchangeMerchant {
             return
         }
         save(bot, holdings(bot).filter { it.itemId != holding.itemId })
+        BotArmourStock.closed(bot, holding.itemId)
         bot.log("Merchant stock: closed ${name(holding.itemId)}, having sold ${holding.sold} for " +
             "${holding.brought} coins which cost ${holding.spent}, with ${holding.gone} gone.")
         if (holding.sold < 1 || holding.brought >= holding.spent) return

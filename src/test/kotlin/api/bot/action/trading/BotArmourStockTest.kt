@@ -37,6 +37,7 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.`when`
 import java.nio.file.Path
+import java.time.Instant
 
 /**
  * The rune and adamant armour that merchants keep on sale, and what a bot offers of the armour that it has outgrown.
@@ -168,7 +169,8 @@ internal class BotArmourStockTest {
     @Test
     fun aPieceFromAnEarlierTripIsOfferedWithoutAShop() = withScreens {
         val shop = stock(RUNE_BODY, 80_000)
-        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        // One to keep, so the other one is spare.
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1), Item(RUNE_BODY, 1)))
         BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
         val pick = BotArmourStock.pick(bot)!!
         assertNull(pick.shop)
@@ -180,7 +182,8 @@ internal class BotArmourStockTest {
     @Test
     fun aPieceThatNobodyBoughtIsNotOfferedAgainAtOnce() = withScreens {
         stock(RUNE_BODY, 80_000)
-        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        // One to keep, so the other one is spare.
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1), Item(RUNE_BODY, 1)))
         BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
         BotExchangeBuying.keepOff(bot, RUNE_BODY)
         assertNull(BotArmourStock.pick(bot))
@@ -239,7 +242,8 @@ internal class BotArmourStockTest {
     @Test
     fun aPieceIsNotAskedForLessThanAlchemyBrings() = withScreens {
         stock(RUNE_BODY, 80_000)
-        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        // One to keep, so the other one is spare.
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1), Item(RUNE_BODY, 1)))
         BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 40_000L)
         `when`(economy.peekPrice(RUNE_BODY)).thenReturn(20_000L)
         val pick = BotArmourStock.pick(bot)
@@ -249,7 +253,8 @@ internal class BotArmourStockTest {
     @Test
     fun theLeastThatIsTakenForStockLeavesRoomForTheLoss() = withScreens {
         stock(RUNE_BODY, 80_000)
-        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        // One to keep, so the other one is spare.
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1), Item(RUNE_BODY, 1)))
         BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
         assertEquals(72_000L, BotExchangeMerchant.unitCost(bot, RUNE_BODY))
         assertTrue(BotExchangePricing.saleFloor(bot, RUNE_BODY) <= BotArmourStock.pick(bot)!!.price)
@@ -274,6 +279,44 @@ internal class BotArmourStockTest {
         `when`(merchant.overlays).thenReturn(overlays)
         assertNotNull(MerchantingCoordinator.armourErrand(merchant))
         assertNull(MerchantingCoordinator.armourErrand(bot(name = "bob", merchant = false)))
+    }
+
+    @Test
+    fun aPieceThatWasNotBoughtInAShopIsNotOfferedAsStock() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val bot = bot(bank = listOf(Item(RUNE_BODY, 1)))
+        BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 80_000L)
+        assertNull(BotArmourStock.pick(bot))
+    }
+
+    @Test
+    fun aPieceThatTheMerchantKeepsToWearIsNotOffered() = withScreens {
+        stock(ADAMANT_BODY, 16_000)
+        `when`(economy.peekPrice(ADAMANT_BODY)).thenReturn(16_000L)
+        val bot = bot(bank = listOf(Item(ADAMANT_BODY, 1)))
+        BotArmourStock.bought(bot, ADAMANT_BODY, 1, 16_000L)
+        val pick = BotArmourStock.pick(bot)
+        assertTrue(pick == null || pick.shop != null)
+    }
+
+    @Test
+    fun aPieceThatIsGoneIsNoLongerNotedAsFromAShop() = withScreens {
+        val bot = bot()
+        BotArmourStock.bought(bot, RUNE_BODY, 1, 80_000L)
+        BotExchangeMerchant.sold(bot, RUNE_BODY, 1, 76_000L, "on the exchange")
+        BotExchangeMerchant.stocked(bot, RUNE_BODY, 1, 70_000L)
+        assertTrue(BotArmourStock.kept(bot).isEmpty())
+        assertEquals(70_000L, BotExchangeMerchant.unitCost(bot, RUNE_BODY))
+    }
+
+    @Test
+    fun noTripForArmourBeginsShortlyBeforeALogout() = withScreens {
+        stock(RUNE_BODY, 80_000)
+        val merchant = bot()
+        val overlays = AbstractOverlaySet(merchant)
+        `when`(merchant.overlays).thenReturn(overlays)
+        `when`(merchant.world.botManager.scheduleService.getLogoutRequest(anyLong())).thenReturn(Instant.now())
+        assertNull(MerchantingCoordinator.armourErrand(merchant))
     }
 
     @Test

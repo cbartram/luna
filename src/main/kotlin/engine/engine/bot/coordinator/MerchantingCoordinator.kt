@@ -164,10 +164,11 @@ object MerchantingCoordinator : BotCoordinator {
     @JvmStatic
     fun armourErrand(bot: Bot): BotScript? {
         if (!BotExchangeMerchant.trades(bot) || !BotExchangeStock.usable(bot) ||
-            !ActionSafety.NON_COMBAT.allows(bot) || !BotArmourStock.due(bot)) return null
+            !ActionSafety.NON_COMBAT.allows(bot) || !BotArmourStock.due(bot) ||
+            !BotExchangeSelling.mayStart(bot)) return null
         val capital = BotMerchantCapital.snapshot(bot)
         if (capital.busy || capital.cashRecovery) return null
-        return ArmourStockScript.select(bot)
+        return ArmourStockScript.select(bot)?.also { BotExchangeSelling.claimStart(bot) }
     }
 
     /**
