@@ -75,7 +75,11 @@ jobs:
         if: github.ref_type == 'tag'
         env:
           LUNA_REQUIRE_377_CACHE: "true"
-        run: ./gradlew test --rerun "-PcacheZip=build/${{ steps.name.outputs.name }}.zip"
+        run: |
+          ./gradlew testClasses "-PcacheZip=build/${{ steps.name.outputs.name }}.zip"
+          # The tests need the memory that the idle Kotlin daemon keeps.
+          pkill -f KotlinCompileDaemon || true
+          ./gradlew test --rerun "-PcacheZip=build/${{ steps.name.outputs.name }}.zip"
 
       - uses: actions/upload-artifact@v4
         with:
