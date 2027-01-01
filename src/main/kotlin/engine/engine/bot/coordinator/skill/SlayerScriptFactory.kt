@@ -586,7 +586,7 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         val remaining = task.remaining
         if (!readyOnly && !SlayerKit.prepare(bot, task.task)) return null
         if (bot.activeSlayerTask !== task || task.remaining != remaining || !canStartGeneral(bot)) return null
-        for (purpose in disciplines.shuffled().sortedByDescending { CombatCoordinator.combatReadiness(bot, it) }) {
+        for (purpose in disciplineOrder(bot, task)) {
             if (training && !BotCombatActionHandler.trainingPurposeEligible(bot, purpose)) continue
             val (loadout, camps, exact) = campOptions(bot, task.task, purpose, readyOnly, wantTools = !readyOnly,
                 wilderness = task.assignee.wilderness)
@@ -641,6 +641,20 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
             MorttonSlayerSupplies.requestFood(bot)
         }
         return null
+    }
+
+    /**
+     * The disciplines in the order the bot tries them for [task]: the one the task is worth most with first, and by
+     * readiness where that can't be worked out, as in the Wilderness and for revenants.
+     */
+    internal fun disciplineOrder(bot: Bot, task: ActiveSlayerTask): List<BotGearPurpose> {
+        val judge = if (task.assignee.wilderness || task.task == SlayerTaskType.REVENANT) null
+            else SlayerValue.appraise(bot)
+        val worth = disciplines.associateWith { purpose ->
+            judge?.task(task.task, purpose)?.takeIf { it.safe }?.score ?: Double.NEGATIVE_INFINITY
+        }
+        return disciplines.shuffled().sortedWith(compareByDescending<BotGearPurpose> { worth.getValue(it) }
+            .thenByDescending { CombatCoordinator.combatReadiness(bot, it) })
     }
 
     /**

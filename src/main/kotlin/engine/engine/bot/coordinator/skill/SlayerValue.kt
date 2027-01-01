@@ -114,6 +114,11 @@ internal object SlayerValue {
         fun task(type: SlayerTaskType): Value?
 
         /**
+         * @return What [type] is worth when fought with [purpose], or `null` if that can't be worked out.
+         */
+        fun task(type: SlayerTaskType, purpose: BotGearPurpose): Value?
+
+        /**
          * @return What a task from [master] is worth on average, among those the bot can be given and survives.
          */
         fun master(master: SlayerMaster): Double
@@ -148,11 +153,15 @@ internal object SlayerValue {
         private val tasks = HashMap<SlayerTaskType, Value?>()
 
         override fun task(type: SlayerTaskType): Value? = tasks.getOrPut(type) {
-            value(disciplines.flatMap { discipline ->
-                SlayerScriptFactory.valueCamps(bot, type, discipline.purpose, discipline.hasDragonShield, false)
-                    .mapNotNull { (zone, names) -> discipline.worth(zone, names) }
-            })
+            value(disciplines.flatMap { places(type, it) })
         }
+
+        override fun task(type: SlayerTaskType, purpose: BotGearPurpose): Value? =
+            value(disciplines.filter { it.purpose == purpose }.flatMap { places(type, it) })
+
+        private fun places(type: SlayerTaskType, discipline: Discipline): List<CampValue.Worth> =
+            SlayerScriptFactory.valueCamps(bot, type, discipline.purpose, discipline.hasDragonShield, false)
+                .mapNotNull { (zone, names) -> discipline.worth(zone, names) }
 
         override fun master(master: SlayerMaster): Double = average(master.tasks.mapNotNull { task ->
             val type = task.type

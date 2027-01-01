@@ -15,6 +15,7 @@ import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -50,10 +51,13 @@ internal class SlayerTaskChoiceTest {
         SlayerValue.appraise = original
     }
 
+    private var byPurpose = emptyMap<BotGearPurpose, Value>()
+
     private fun judge(task: Value?, average: Double = 0.0, ordinary: Double? = null) {
         SlayerValue.appraise = {
             object : SlayerValue.Appraisal {
                 override fun task(type: SlayerTaskType) = task
+                override fun task(type: SlayerTaskType, purpose: BotGearPurpose) = byPurpose[purpose]
                 override fun master(master: SlayerMaster) = average
                 override fun ordinaryCoins() = ordinary
             }
@@ -187,6 +191,17 @@ internal class SlayerTaskChoiceTest {
         assertFalse(SlayerScriptFactory.mayHunt(bot))
         InventoryProductionFixtures.bank(bot, Item(SHARK, BotFood.MONSTER_TRIP))
         assertTrue(SlayerScriptFactory.mayHunt(bot))
+    }
+
+    @Test
+    fun aTaskIsFoughtWithTheDisciplineItPaysMostWith() {
+        byPurpose = mapOf(BotGearPurpose.MAGIC to Value(1_000.0, 0.0, true),
+            BotGearPurpose.MELEE to Value(90_000.0, 0.0, true), BotGearPurpose.RANGED to Value(0.0, 0.0, false))
+        judge(Value(90_000.0, 0.0, true))
+        val bot = bot(100)
+
+        assertEquals(listOf(BotGearPurpose.MELEE, BotGearPurpose.MAGIC, BotGearPurpose.RANGED),
+            SlayerScriptFactory.disciplineOrder(bot, bot.activeSlayerTask!!))
     }
 
     @Test

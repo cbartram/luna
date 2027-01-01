@@ -26,12 +26,15 @@ internal class SlayerMonsterScript(bot: Bot, val hunt: Hunt, private val duratio
                     val purpose: BotGearPurpose)
 
     override suspend fun run(): Boolean {
-        if (!SlayerKit.prepare(bot, hunt.monster)) {
+        val loadout = if (SlayerKit.prepare(bot, hunt.monster))
+            SlayerKit.ownedLoadout(bot, hunt.purpose, hunt.monster, nativeRules = true) else null
+        if (loadout == null) {
             // The errands get what is missing before the next try.
+            bot.log("Not hunting ${hunt.monster}: no ${hunt.purpose} outfit for it, missing " +
+                "${SlayerKit.missing(bot, hunt.monster)}.")
             SlayerScriptFactory.delayRetry(bot, SlayerStage.MISSING_KIT)
             return true
         }
-        val loadout = SlayerKit.ownedLoadout(bot, hunt.purpose, hunt.monster, nativeRules = true) ?: return true
         val names = HashMultimap.create<SubZone, String>()
         names.putAll(hunt.zone, hunt.names)
         bot.log("Hunting ${hunt.monster} at ${hunt.zone} without a task.")
