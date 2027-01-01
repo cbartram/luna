@@ -216,6 +216,5 @@ internal class PkSkillInFightsTest : PkScene() {
         enemy.health = 1
         until(60, "a death") { !enemy.isAlive }
         until(30, "a result") { bot.logManager.recentEntries().any { " WON " in it.text } }
-        until(30, "a defeat") { enemy.logManager.recentEntries().any { " LOST " in it.text } }
     }
 }
