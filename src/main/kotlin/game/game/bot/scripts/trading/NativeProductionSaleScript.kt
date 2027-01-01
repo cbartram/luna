@@ -172,7 +172,10 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
                 ProductionSaleGuard.minimumGross(guard.batchCost, produced.toLong(), taxed = false))
             if (minimum > Int.MAX_VALUE) return null
             val owned = BotTradeManager.transferableAmount(bot, guard.itemId)
-            val saleable = if (minedFireEssence)
+            // What was bought for a buy offer is free to sell, also an item that the bot keeps otherwise.
+            val forOrder = bought && BotExchangeBook.open(bot) && BotExchangeOrders.work(bot, guard.itemId) != null
+            val saleable = if (forOrder) owned
+            else if (minedFireEssence)
                 BotTradeManager.saleableMinedFireEssence(bot, guard.itemId, (owned - produced).coerceAtLeast(0))
             else BotTradeManager.saleableAmount(bot, guard.itemId)
             val amount = minOf(produced, owned, saleable)
@@ -265,6 +268,7 @@ class NativeProductionSaleScript(bot: Bot, private val data: SaleData) : BotScri
 
     private fun giveUp(order: NativeOutputDemand.Order, reason: String) {
         data.order = null
+        if (data.bought) BotExchangeOrders.noteUnsold(bot, order.itemId)
         BotExchangeOrders.gaveUp(bot, order.itemId, reason)
     }
 

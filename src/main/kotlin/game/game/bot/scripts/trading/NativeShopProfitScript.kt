@@ -41,6 +41,11 @@ internal class NativeShopProfitScript(bot: Bot, private val deal: NativeShopOppo
             val quote = NativeShopOpportunities.revalidate(bot, initial, wallet()) ?: return@withTimeoutOrNull
             val item = Item(quote.stockId, quote.quantity)
             if (!bot.inventory.hasSpaceFor(item) || !NativeShopOpportunities.reserve(bot, quote)) return@withTimeoutOrNull
+            // Nothing is bought for an offer that the bot could not sell to.
+            if (BotExchangeOrders.work(bot, quote.id) != null && !BotExchangeOrders.canSell(bot, quote.id)) {
+                BotExchangeOrders.gaveUp(bot, quote.id, BotExchangeOrders.NO_SLOT)
+                return@withTimeoutOrNull
+            }
             val keptBefore = quote.id in BotExchangeKeep.recentlyBought(bot)
             val before = bot.inventory.computeNonDynamicAmountForId(quote.stockId)
             val cashBefore = wallet()

@@ -120,7 +120,8 @@ class GeneralStoreShoppingScript private constructor(
             .filter { it.amount > 0 && !it.isDynamic && it.id != coins && it.itemDef.isTradeable }
             .mapNotNull { stock ->
                 val id = stock.itemDef.unnotedId.orElse(stock.id)
-                if (!BotShopResale.canResell(id) || BotTradeIntentions.productionLimit(bot, id) != null) return@mapNotNull null
+                if (!BotShopResale.canResell(id) || BotTradeIntentions.productionLimit(bot, id) != null ||
+                    BotExchangeOrders.unsoldLately(bot, id)) return@mapNotNull null
                 val stocking = bot.preferences.isMerchant && BotShopResale.target(id) > 0
                 if (!stocking && (bot.totalItemAmount(id) < (reserves[id] ?: 0) ||
                     BotTradeManager.saleableAmount(bot, id) > 0)) return@mapNotNull null
@@ -157,6 +158,12 @@ class GeneralStoreShoppingScript private constructor(
             deadline, minimumPrices = mapOf(quote.id to quote.floor))
         else NativeOutputDemand.track(bot, identity, quantity, deadline, least = mapOf(quote.id to quote.floor))
         if (!reserved) return
+        // Nothing is bought for an offer that the bot could not sell to.
+        if (BotExchangeOrders.work(bot, quote.id) != null && !BotExchangeOrders.canSell(bot, quote.id)) {
+            NativeOutputDemand.release(identity)
+            BotExchangeOrders.gaveUp(bot, quote.id, BotExchangeOrders.NO_SLOT)
+            return
+        }
         val keptBefore = quote.id in BotExchangeKeep.recentlyBought(bot)
         val before = bot.inventory.computeNonDynamicAmountForId(quote.stockId)
         val coinsBefore = bot.inventory.computeNonDynamicAmountForId(coins)
@@ -181,6 +188,7 @@ class GeneralStoreShoppingScript private constructor(
             }
         }
         NativeOutputDemand.release(identity)
+        if (forOffer) BotExchangeOrders.noteUnsold(bot, quote.id)
         BotExchangeOrders.gaveUp(bot, quote.id, BotExchangeOrders.NOT_DONE)
         if (acquired > 0) BankFetch.depositAll(bot)
     }

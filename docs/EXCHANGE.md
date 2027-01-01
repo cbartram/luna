@@ -92,7 +92,9 @@ the rest.
   It spends coins for an offer only where the goods would bring them back at the guide price.
 * What was made, bought, gathered or hunted for an offer goes to the desks and is offered at the price that is paid
   there, never more than was got. A bot also goes there with other goods when an offer pays at least what it asks for
-  them. If the offer is gone or pays less by then, the goods are spare like any others. A gathering trip that is stopped
+  them. If the offer is gone or pays less by then, the goods are spare like any others. What was bought for an offer is
+  free to sell to it, also an item that the bot keeps otherwise. When it does not get there, the bot buys none of that
+  item for an hour. A gathering trip that is stopped
   before its time still takes what it got there.
 * The bot log says when a bot starts work for an offer and, once, how it ends: with a sale or given up, and why. The work
   is saved with the bot and survives a restart.
