@@ -80,7 +80,6 @@
   {
     "old_school_ids": [2920, 2921], // Confused and lost barbarian
     "name": "Barbarian",
-    "gem_chance": 0.0,
     "drops": [
       {"id": 8134, "quantity": "1", "noted": false, "rarity": 1.0, "table": 1} // Mangled bones
     ]
