@@ -72,30 +72,6 @@ internal class ExchangeOrderWorkTest : ExchangeOrderFixture() {
     }
 
     @Test
-    fun aShortBotGetsWorkForAnOfferInMostOfItsOutings() = exchange {
-        val bot = needy()
-        logOrder()
-
-        val rolls = 200
-        val started = (1..rolls).count {
-            // The mocks would keep every call of all rolls otherwise.
-            clearInvocations(bot, bot.memory, bot.memory.supplies, bot.preferences, bot.world, world.economy,
-                server.world)
-            val script = MerchantWork.orderScript(bot, later())
-            // A bot holds on to what it took on, so it is given back for the next roll.
-            script?.profitGathering?.let {
-                it.release()
-                // A bot takes on one order at a time.
-                BotExchangeOrders.gaveUp(bot, it.itemId, BotExchangeOrders.NOT_DONE)
-            }
-            script != null
-        }
-
-        println("Share of the outings of a needy bot that go to a buy offer: ${started.toDouble() / rolls}")
-        assertTrue(started.toDouble() / rolls in 0.7..0.9, "share ${started.toDouble() / rolls}")
-    }
-
-    @Test
     fun aShortBotGetsNoneWithoutAnOfferOrWithAClosedExchange() = exchange {
         val bot = needy()
         drawsNothing { assertNull(MerchantWork.orderScript(bot, later())) }

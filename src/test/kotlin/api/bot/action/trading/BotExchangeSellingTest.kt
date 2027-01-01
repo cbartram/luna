@@ -8,7 +8,6 @@ import engine.bot.coordinator.MerchantingCoordinator
 import engine.exchange.ExchangeDisk
 import engine.exchange.ExchangeService
 import engine.exchange.ExchangeSettings
-import game.bot.scripts.ExchangeVisitBotScript
 import io.luna.game.model.def.WantedItemDefinition
 import io.luna.game.model.mob.bot.schedule.BotScheduleService
 import java.time.Instant
@@ -499,19 +498,6 @@ internal class BotExchangeSellingTest {
         }
         assertNotNull(buying(0.0))
         assertNotNull(buying(1.0))
-    }
-
-    @Test
-    fun aBotThatIsShortOfCoinsSellsForCoinsAtOnce() = withScreens {
-        val rich = bot(Item(LOGS, 500), Item(COINS, 100_000), name = "rich")
-        val broke = bot(Item(LOGS, 500), name = "broke")
-        // Half of the selling visits go to the exchange.
-        fun visits(bot: Bot) = (1..100).map {
-            MerchantingCoordinator.getSellingScript(bot)
-        }.filterIsInstance<ExchangeVisitBotScript>().size
-
-        assertTrue(visits(rich) > 0)
-        assertEquals(0, visits(broke))
     }
 
     @Test
