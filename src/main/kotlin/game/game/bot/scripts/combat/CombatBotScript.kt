@@ -1288,6 +1288,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
      */
     private suspend fun lootPlayerVictory(): Boolean {
         if (!hasPlayerVictory()) return false
+        record?.observe()
         if (!bot.isEventBot && canLootAfterVictory()) {
             val defeated = focus
             collectingVictoryLoot = true

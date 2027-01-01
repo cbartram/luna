@@ -47,6 +47,8 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
      */
     var left = false
 
+    private var won = false
+
     /**
      * Whether the two really fought.
      */
@@ -56,6 +58,8 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
      * Takes in what happened since the last look, and returns whether the bot used a special attack.
      */
     fun observe(): Boolean {
+        // The winner waits for the loot, and by then the loser may live again.
+        if (!opponent.isAlive && bot.isAlive) won = true
         val attack = bot.combat.lastAttackReceived
         if (attack != null && attack !== lastAttack && attack.attacker === opponent) {
             lastAttack = attack
@@ -78,8 +82,8 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
      */
     fun result(): Result = when {
         !bot.isAlive -> Result.LOST
+        won -> Result.WON
         left -> Result.LEFT
-        !opponent.isAlive -> Result.WON
         else -> Result.BROKEN_OFF
     }
 }

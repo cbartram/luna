@@ -204,4 +204,18 @@ internal class PkSkillInFightsTest : PkScene() {
         assertTrue(eating.wants(true, hasFood = false))
         assertEquals(false, eating.wants(false, hasFood = false))
     }
+
+    @Test
+    fun theLogTellsWhoWon() {
+        val bot = fighter(kit(Styles.MELEE, rune, Item(385, 20)))
+        val enemy = fighter(kit(Styles.MELEE, rune), offset = 1)
+        PkArena.tick(2)
+        PkArena.fight(bot, enemy)
+        PkArena.fight(enemy, bot)
+        PkArena.tick(4)
+        enemy.health = 1
+        until(60, "a death") { !enemy.isAlive }
+        until(30, "a result") { bot.logManager.recentEntries().any { " WON " in it.text } }
+        until(30, "a defeat") { enemy.logManager.recentEntries().any { " LOST " in it.text } }
+    }
 }
