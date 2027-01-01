@@ -48,6 +48,15 @@ internal class CampValueTest {
     }
 
     @Test
+    fun theHitpointsOfTheKillsAreCounted() {
+        val foe = Foe(80, dealtATick = 2.0, takenATick = 0.0, respawnTicks = 0, spawns = 10, loot = 1.0)
+
+        val worth = CampValue.worth(supplies, listOf(foe), others = 0, travelTicks = 0, deathCost = 0)
+
+        assertEquals(80.0 * worth.killsAnHour, worth.hitpointsAnHour, 1e-6)
+    }
+
+    @Test
     fun aMonsterThatHealsTakesLonger() {
         val foe = Foe(100, dealtATick = 2.0, takenATick = 0.0, respawnTicks = 0, spawns = 1, loot = 1.0)
 
