@@ -3,6 +3,7 @@ package engine.spawn
 import api.predef.*
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Npc
+import io.luna.game.model.mob.NpcAggressionProfile
 import io.luna.game.model.mob.movement.wandering.WanderingFrequency
 
 /**
@@ -10,12 +11,14 @@ import io.luna.game.model.mob.movement.wandering.WanderingFrequency
  *
  * @param respawnAfter How many ticks after its death this spawn returns. `null` uses the time of its type from
  * `npc_combat.jsonc`, or [DEFAULT_RESPAWN_TICKS] for a type without one.
+ * @param aggressive `false` for a spawn that never attacks on sight, although its type does.
  * @author lare96
  */
 class PersistentNpc(id: Int, position: Position,
                     private val respawnAfter: Int? = null,
                     val wanderingRadius: Int? = null,
-                    private val wanderingFrequency: WanderingFrequency? = null) : Npc(ctx, id, position) {
+                    private val wanderingFrequency: WanderingFrequency? = null,
+                    private val aggressive: Boolean = true) : Npc(ctx, id, position) {
 
     companion object {
 
@@ -33,6 +36,8 @@ class PersistentNpc(id: Int, position: Position,
         internal fun respawnTicks(spawnTicks: Int?, typeTicks: Int): Int =
             spawnTicks ?: typeTicks.takeIf { it > 0 } ?: DEFAULT_RESPAWN_TICKS
     }
+
+    override fun getAggressionProfile(): NpcAggressionProfile? = if (aggressive) super.getAggressionProfile() else null
 
     override fun onSpawn() {
         if (wanderingRadius != null && wanderingFrequency != null) {
