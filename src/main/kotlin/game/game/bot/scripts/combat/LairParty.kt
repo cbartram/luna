@@ -2,6 +2,7 @@ package game.bot.scripts.combat
 
 import api.bot.boss.BossTarget
 import api.predef.*
+import engine.controllers.Controllers.inMultiArea
 import game.bot.scripts.NpcCombatScript
 import game.bot.scripts.combat.CombatBotScript.InitialState
 import game.bot.scripts.combat.npc.LairTrips
@@ -33,9 +34,11 @@ object LairParty {
         first !== second && targetOf(first).let { it != null && it == targetOf(second) }
 
     /**
-     * How [bot] and the others of its party answer [attacker], or `null` if it is alone.
+     * How [bot] and the others of its party answer [attacker], or `null` if it is on its own. That is also a bot in single
+     * combat, where nobody can help it.
      */
     fun answer(bot: Bot, attacker: Player): InitialState? {
+        if (!bot.inMultiArea()) return null
         val mates = near(bot).filter { together(bot, it) }
         if (mates.isEmpty()) return null
         if (bot.emotions.isNervousAboutHp && !bot.actionHandler.inventory.hasAnyFood()) return InitialState.RUN
