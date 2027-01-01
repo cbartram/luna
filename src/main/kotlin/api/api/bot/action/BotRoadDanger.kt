@@ -9,6 +9,7 @@ import api.bot.webwalk.plan.AvoidedGround
 import api.bot.zone.Zone
 import api.predef.*
 import engine.spawn.PersistentNpc
+import game.combat.npcHooks.CaveKrakens
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.NpcAggression
@@ -130,7 +131,7 @@ object BotRoadDanger {
      */
     fun installSpawns(loaded: Collection<PersistentNpc>) {
         val found = loaded.mapNotNull { npc ->
-            val aggression = npc.combatDef().aggression ?: return@mapNotNull null
+            val aggression = npc.aggressionProfile ?: return@mapNotNull null
             val policy = aggression.policy
             val huntRange = aggression.huntRange.takeIf { it >= 0 } ?: NpcAggression.radius(policy)
             if (huntRange == 0) return@mapNotNull null
@@ -169,6 +170,7 @@ object BotRoadDanger {
         val why = when {
             bot.personality.type == PersonalityTemplateType.SKILLER || !npc.combat.isAttackable ->
                 "the bot doesn't fight"
+            npc.id == CaveKrakens.KRAKEN -> "it can't follow the bot out of the water"
             diedTo(bot, MonsterMemory.kind(npc)) -> "one of its kind killed the bot before"
             bot.actionHandler.combat.isThreat(npc) -> "it is a threat"
             joinedBy(bot, npc) -> "others nearby would join in"
@@ -217,7 +219,7 @@ object BotRoadDanger {
      * Determines if a monster attacks the bot on sight.
      */
     private fun wouldAttack(npc: Npc, bot: Bot): Boolean {
-        val policy = npc.combatDef().aggression?.policy ?: return false
+        val policy = npc.aggressionProfile?.policy ?: return false
         return policy != NpcAggressionPolicy.MAGE_ARENA &&
             (policy != NpcAggressionPolicy.COMBAT_LEVEL || bot.combatLevel <= npc.def().combatLevel * 2)
     }

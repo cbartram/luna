@@ -1,0 +1,162 @@
+package engine.bot.coordinator
+
+import api.bot.action.CombatLoadout
+import api.bot.action.food.BotFood
+import api.bot.combat.CampValue
+import api.bot.combat.KillValue
+import api.bot.zone.SubZone
+import api.predef.*
+import engine.bot.gear.BotCombatGearScore
+import engine.bot.gear.BotGearPurpose
+import engine.controllers.WildernessLocatableController
+import game.player.item.consume.food.Food
+import io.luna.game.model.def.EquipmentDefinition
+import io.luna.game.model.def.ItemDefinition
+import io.luna.game.model.def.NpcCombatDefinition
+import io.luna.game.model.item.Equipment
+import io.luna.game.model.item.Equipment.EquipmentBonus
+import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.combat.CombatStance
+import kotlin.math.abs
+import kotlin.math.max
+
+/**
+ * Puts the numbers of a bot and of a combat camp into [CampValue]. What every bot shares, the monsters of a place,
+ * how many fight there and what a kill is worth, is read at most once in a while.
+ *
+ * @author cbartram
+ */
+internal object CampChoice {
+
+    private const val COINS = 995
+    private const val NATURE_RUNE = 561
+    private const val LOBSTER = 379
+    private const val ALCHEMY_LEVEL = 55
+    private const val HOUR_MILLIS = 3_600_000L
+    private const val SPAWNS_MILLIS = 10 * 60_000L
+    private const val CROWD_MILLIS = 30_000L
+    private const val LOOT_MILLIS = 10 * 60_000L
+
+    /** Coins a death costs outside the Wilderness, where the grave keeps the items: the time to get back. */
+    private const val DEATH_COST = 20_000L
+
+    private class Kept<T>(val until: Long, val value: T)
+
+    private val spawns = HashMap<SubZone, Kept<Map<String, Map<Int, Int>>>>()
+    private val crowds = HashMap<SubZone, Kept<Int>>()
+    private val loot = HashMap<Pair<Int, Boolean>, Kept<Double>>()
+
+    /** The numbers of the NPCs of each name at [zone], with how many of each number stand there. */
+    private fun spawns(zone: SubZone, now: Long): Map<String, Map<Int, Int>> =
+        spawns[zone]?.takeIf { now < it.until }?.value
+            ?: world.npcs.filter { zone.area.contains(it.position) }.groupBy { it.def().name }
+                .mapValues { (_, npcs) -> npcs.groupingBy { it.id }.eachCount() }
+                .also { spawns[zone] = Kept(now + SPAWNS_MILLIS, it) }
+
+    private fun others(bot: Bot, zone: SubZone, now: Long): Int {
+        val crowd = crowds[zone]?.takeIf { now < it.until }?.value
+            ?: world.players.count { zone.area.contains(it.position) }
+                .also { crowds[zone] = Kept(now + CROWD_MILLIS, it) }
+        return if (zone.area.contains(bot.position)) crowd - 1 else crowd
+    }
+
+    /** What a bot can get for one of an item: its price, or what High Alchemy gives for it when that is more. */
+    private fun price(bot: Bot, id: Int, alchemy: Boolean): Long {
+        val definition = ItemDefinition.ALL.get(id).orElse(null) ?: return 0L
+        if (!definition.isTradeable) return 0L
+        val sale = bot.world.economy.peekPrice(id)
+        if (!alchemy) return sale
+        return max(sale, (definition.value * 0.6).toLong() - bot.world.economy.peekPrice(NATURE_RUNE))
+    }
+
+    private fun loot(bot: Bot, npc: Int, alchemy: Boolean, now: Long): Double {
+        loot[npc to alchemy]?.takeIf { now < it.until }?.let { return it.value }
+        val value = KillValue.value(npc) { price(bot, it, alchemy) }
+        loot[npc to alchemy] = Kept(now + LOOT_MILLIS, value)
+        return value
+    }
+
+    /** What the bot does in a fight, from the gear it is about to wear. */
+    private class Attack(val roll: Double, val maximumHit: Int, val speed: Int, val bonus: EquipmentBonus)
+
+    private fun attack(bot: Bot, purpose: BotGearPurpose, loadout: CombatLoadout,
+                       worn: List<EquipmentDefinition>): Attack? {
+        fun total(type: EquipmentBonus) = worn.sumOf { it.getBonus(type.index) }
+        if (purpose == BotGearPurpose.MAGIC) {
+            val spell = loadout.spell ?: return null
+            return Attack(CampValue.roll(bot.skill(SKILL_MAGIC).staticLevel, total(EquipmentBonus.MAGIC_ATTACK)),
+                spell.maxHit, 5, EquipmentBonus.MAGIC_DEFENCE)
+        }
+        val ranged = purpose == BotGearPurpose.RANGED
+        val weapon = loadout.gear[Equipment.WEAPON] ?: return null
+        val ammo = loadout.gear[Equipment.AMMUNITION]
+        val style = BotCombatGearScore.bestStyle(bot, weapon, purpose, ammo) ?: return null
+        val accuracy = total(if (ranged) EquipmentBonus.RANGED_ATTACK else style.bonus)
+        val strength = if (ranged) BotCombatGearScore.rangedStrength(bot, weapon, ammo) ?: return null
+            else total(EquipmentBonus.STRENGTH)
+        val accurate = if (style.stance == CombatStance.ACCURATE) 3 else 0
+        val controlled = if (style.stance == CombatStance.CONTROLLED) 1 else 0
+        val level = bot.skill(if (ranged) SKILL_RANGED else SKILL_ATTACK).staticLevel + accurate + controlled
+        val power = bot.skill(if (ranged) SKILL_RANGED else SKILL_STRENGTH).staticLevel + controlled +
+            if (ranged) accurate else if (style.stance == CombatStance.AGGRESSIVE) 3 else 0
+        val defence = when (if (ranged) EquipmentBonus.RANGED_ATTACK else style.bonus) {
+            EquipmentBonus.STAB_ATTACK -> EquipmentBonus.STAB_DEFENCE
+            EquipmentBonus.SLASH_ATTACK -> EquipmentBonus.SLASH_DEFENCE
+            EquipmentBonus.CRUSH_ATTACK -> EquipmentBonus.CRUSH_DEFENCE
+            else -> EquipmentBonus.RANGED_DEFENCE
+        }
+        return Attack(CampValue.roll(level, accuracy), CampValue.maximumHit(power, strength), style.speed, defence)
+    }
+
+    private fun defenceOf(npc: NpcCombatDefinition, bonus: EquipmentBonus) = when (bonus) {
+        EquipmentBonus.STAB_DEFENCE -> npc.stabDefenceBonus
+        EquipmentBonus.SLASH_DEFENCE -> npc.slashDefenceBonus
+        EquipmentBonus.CRUSH_DEFENCE -> npc.crushDefenceBonus
+        EquipmentBonus.MAGIC_DEFENCE -> npc.magicDefenceBonus
+        else -> npc.rangedDefenceBonus
+    }
+
+    /**
+     * The worth of each of [camps] to the bot, by its place. A camp whose monsters are not in the world is left out.
+     *
+     * @param camps The places with the names of the monsters fought there.
+     */
+    fun worth(bot: Bot, purpose: BotGearPurpose, loadout: CombatLoadout,
+              camps: Collection<Pair<SubZone, Set<String>>>): Map<SubZone, CampValue.Worth> {
+        val now = System.currentTimeMillis()
+        val worn = loadout.gear.filterNotNull().mapNotNull { EquipmentDefinition.ALL.get(it).orElse(null) }
+        val attack = attack(bot, purpose, loadout, worn) ?: return emptyMap()
+        val defence = bot.skill(SKILL_DEFENCE).staticLevel
+        val armour = listOf(EquipmentBonus.STAB_DEFENCE, EquipmentBonus.SLASH_DEFENCE, EquipmentBonus.CRUSH_DEFENCE)
+            .minOf { type -> worn.sumOf { it.getBonus(type.index) } }
+        val alchemy = bot.skill(SKILL_MAGIC).staticLevel >= ALCHEMY_LEVEL
+        val food = bot.bank.asSequence().plus(bot.inventory.asSequence()).filterNotNull()
+            .mapNotNull { item -> Food.ID_TO_FOOD[item.id]?.let { item.id to it.heal } }.maxByOrNull { it.second }
+        val supplies = CampValue.Supplies(bot.skill(SKILL_HITPOINTS).staticLevel, BotFood.monsterTrip(bot),
+            food?.second ?: Food.LOBSTER.heal, bot.world.economy.peekPrice(food?.first ?: LOBSTER),
+            loadout.runes.entries.sumOf { (rune, count) -> bot.world.economy.peekPrice(rune) * count }.toDouble() /
+                attack.speed)
+        val kit = loadout.gear.filterNotNull().sumOf { bot.world.economy.peekPrice(it) }
+        val result = HashMap<SubZone, CampValue.Worth>()
+        for ((zone, names) in camps) {
+            val present = spawns(zone, now)
+            val foes = names.flatMap { present[it].orEmpty().entries }.mapNotNull { (id, count) ->
+                val npc = NpcCombatDefinition.ALL.get(id).orElse(null) ?: return@mapNotNull null
+                // Magic is resisted with the Magic level, everything else with the Defence level.
+                val level = if (attack.bonus == EquipmentBonus.MAGIC_DEFENCE) npc.magicLevel else npc.defenceLevel
+                val dealt = CampValue.damagePerTick(attack.roll, CampValue.roll(level + 1,
+                    defenceOf(npc, attack.bonus)), attack.maximumHit, attack.speed, npc.hitpoints)
+                val taken = CampValue.damagePerTick(CampValue.roll(npc.attackLevel + 1, npc.attackBonus),
+                    CampValue.roll(defence, armour), npc.maximumHit, npc.attackSpeed, supplies.hitpoints)
+                CampValue.Foe(npc.hitpoints, dealt, taken, npc.respawnTime, count, loot(bot, id, alchemy, now))
+            }
+            if (foes.isEmpty()) continue
+            // Dungeons lie 6,400 squares south of the ground above them, which is no way to walk.
+            val way = abs(bot.position.x - zone.inside.x) + abs(bot.position.y % 6400 - zone.inside.y % 6400)
+            val wilderness = WildernessLocatableController.levelAt(zone.inside) > 0
+            result[zone] = CampValue.worth(supplies, foes, others(bot, zone, now), way / 2,
+                if (wilderness) kit + DEATH_COST else DEATH_COST)
+        }
+        return result
+    }
+}

@@ -401,6 +401,30 @@ enum class SubZone(
         parent = { SEERS_VILLAGE }),
 
     /**
+     * The Kraken Cove north of Piscatoris, where cave krakens are fought from the shore with magic, for their task only.
+     */
+    KRAKEN_COVE(
+        inside = Position(2276, 9988),
+        area = SimpleBoxArea.of(2240, 9984, 2303, 10047),
+        parent = { PISCATORIS_FISHING_COLONY }),
+
+    /**
+     * The larger group of waterfiends in the Kraken Cove, west of the entrance, for their task only.
+     */
+    KRAKEN_COVE_WATERFIENDS_WEST(
+        inside = Position(2255, 9989),
+        area = SimpleBoxArea.of(2245, 9985, 2267, 10000),
+        parent = { PISCATORIS_FISHING_COLONY }),
+
+    /**
+     * The smaller group of waterfiends in the Kraken Cove, east of the entrance, for their task only.
+     */
+    KRAKEN_COVE_WATERFIENDS_EAST(
+        inside = Position(2281, 9987),
+        area = SimpleBoxArea.of(2277, 9984, 2290, 9992),
+        parent = { PISCATORIS_FISHING_COLONY }),
+
+    /**
      * Wilderness course north of the entrance ridge. Failure pits are recovered by the script.
      */
     WILDERNESS_AGILITY(
@@ -1226,6 +1250,9 @@ enum class SubZone(
      */
     REVENANT_GOBLINS(
         inside = Position(3221, 10065), area = SimpleBoxArea.of(3193, 10062, 3232, 10081),
+        parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
+    REVENANT_HOBGOBLINS(
+        inside = Position(3240, 10096), area = SimpleBoxArea.of(3230, 10088, 3256, 10112),
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
     REVENANT_PYREFIENDS(
         inside = Position(3184, 10151), area = SimpleBoxArea.of(3161, 10143, 3192, 10166),

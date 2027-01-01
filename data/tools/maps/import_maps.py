@@ -363,6 +363,7 @@ def main():
             graphics.add(early_graphics)
             if not arguments.without_items:
                 items.own(read_list(arguments.items))
+                items.show_stacks()
             if not arguments.without_new_looks:
                 items.restyle(RESTYLED_ITEMS)
                 versions.show_on_interfaces(items.pictures)

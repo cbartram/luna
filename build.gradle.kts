@@ -105,6 +105,8 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
     // Decoding the cache's map data, which some tests do, needs more than the default heap.
     maxHeapSize = "4g"
+    // -PtestForks=1 shows a test that leaks memory, which several processes can hide.
+    maxParallelForks = providers.gradleProperty("testForks").map { it.toInt() }.getOrElse(3)
     // -Dexchange.longTests=true runs the Grand Exchange's crash and random tests in full.
     System.getProperty("exchange.longTests")?.let { systemProperty("exchange.longTests", it) }
 }
@@ -193,4 +195,29 @@ tasks.register<JavaExec>("renderDashboardMap") {
     mainClass = "engine.bot.dashboard.DashboardMapRenderer"
     systemProperty("java.awt.headless", "true")
     maxHeapSize = "2g"
+}
+
+// Walks through every dungeon on the installed cache, see "Check a dungeon" in data/tools/maps/README.md.
+tasks.register<JavaExec>("checkDungeons") {
+    group = "luna"
+    description = "Checks the floor, ways, spawns and music of every dungeon."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass = "engine.dungeon.DungeonCheckMainKt"
+    maxHeapSize = "2g"
+}
+
+// Walks from the 377 map into every newer area and out again. Each part has a process of its own, because definitions
+// and scripts can only be loaded once.
+val areaRouteParts = (0 until 4).map { part ->
+    tasks.register<JavaExec>("checkAreaRoutes$part") {
+        classpath = sourceSets["test"].runtimeClasspath
+        mainClass = "api.bot.webwalk.NewAreaRoutes"
+        args(part)
+        maxHeapSize = "2g"
+    }
+}
+tasks.register("checkAreaRoutes") {
+    group = "luna"
+    description = "Checks that bots can walk into every newer map area and out again."
+    dependsOn(areaRouteParts)
 }

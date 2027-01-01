@@ -21,6 +21,7 @@ import engine.bot.gear.BotGearPurpose
 import api.bot.action.CombatLoadout
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.food.BotFood
+import api.bot.combat.CampValue
 import api.bot.script.BotScript
 import game.bot.scripts.NpcCombatScript
 import game.bot.scripts.BuyCannonBotScript
@@ -48,6 +49,7 @@ import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.bot.brain.BotActivity
 import io.luna.game.model.mob.bot.brain.BotBrain.BotCoordinator
 import io.luna.game.model.mob.bot.brain.BotPersonalityManager.PersonalityTemplateType
+import kotlin.math.pow
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration
 
@@ -63,7 +65,7 @@ import kotlin.time.Duration
  * one-handed melee and anti-dragon shield requirements as the existing dragon camps.
  * Giant Mole outings are isolated profit sessions. Qualified bots can buy missing travel tools before departing.
  *
- * @property training Whether to select training camps instead of camps with useful resource drops.
+ * @property training Whether to choose camps for experience instead of by what an hour there is worth.
  * @author lare96
  */
 class CombatCoordinator(private val training: Boolean) : BotCoordinator {
@@ -81,9 +83,14 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
          * @author lare96
          */
         internal data class Camp(val zone: SubZone, val minimum: Int, val names: Set<String>,
-                                 val profit: Boolean = false, val tasks: Set<SlayerTaskType> = emptySet())
+                                 val tasks: Set<SlayerTaskType> = emptySet())
 
         internal const val HILL_GIANT = "Hill giant"
+
+        private const val LEAST_WEIGHT = 0.01
+        private const val UNKNOWN_WEIGHT = 0.2
+        private const val HOPELESS_WEIGHT = 1e-9
+        private const val MOST_DEATHS_AN_HOUR = 0.5
 
         /**
          * Shared Hill Giant destinations for training, Slayer, and drop gathering.
@@ -143,32 +150,32 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             Camp(SubZone.DWARVEN_MINE, 35, setOf("Scorpion")),
             Camp(SubZone.CRAFTING_GUILD_COW_FIELD, 35, setOf(HOBGOBLIN)),
             Camp(SubZone.WHITE_KNIGHTS_CASTLE, 40, setOf("White Knight")),
-            Camp(SubZone.VARROCK_SEWERS, 50, setOf("Moss giant"), true),
-            Camp(SubZone.CHAOS_DRUID_TOWER_DUNGEON, 55, setOf("Ogre"), true),
-            Camp(SubZone.KARAMJA_DUNGEON, 65, setOf("Lesser demon"), true),
-            Camp(SubZone.TAVERLY_LESSER_DEMONS, 65, setOf("Lesser demon"), true),
-            Camp(SubZone.DEEP_WILDERNESS_GREATER_DEMONS, 75, setOf("Greater demon"), true),
+            Camp(SubZone.VARROCK_SEWERS, 50, setOf("Moss giant")),
+            Camp(SubZone.CHAOS_DRUID_TOWER_DUNGEON, 55, setOf("Ogre")),
+            Camp(SubZone.KARAMJA_DUNGEON, 65, setOf("Lesser demon")),
+            Camp(SubZone.TAVERLY_LESSER_DEMONS, 65, setOf("Lesser demon")),
+            Camp(SubZone.DEEP_WILDERNESS_GREATER_DEMONS, 75, setOf("Greater demon")),
             // TAVERLY_GREATER is Entrana Dungeon: ordinary armed outfits cannot pass the island's native search.
-            Camp(SubZone.TAVERLY_HELLHOUND, 85, setOf("Hellhound"), true),
-            Camp(SubZone.TAVERLY_BLACK_DEMONS, 110, setOf("Black Demon"), true),
-            Camp(SubZone.BRIMHAVEN_DUNGEON_FIRE_GIANTS, 65, setOf("Fire giant"), true),
-            Camp(SubZone.WATERFALL_FIRE_GIANTS_WEST, 65, setOf("Fire giant"), true),
-            Camp(SubZone.WATERFALL_FIRE_GIANTS_EAST, 65, setOf("Fire giant"), true),
-            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_SOUTH, 65, setOf("Moss giant"), true),
-            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_WEST, 65, setOf("Moss giant"), true),
-            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_CENTRAL, 65, setOf("Moss giant"), true),
-            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_PASSAGE, 65, setOf("Moss giant"), true),
-            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_NORTH, 65, setOf("Moss giant"), true),
-            Camp(SubZone.IORWERTH_CAMP, 75, setOf("Elf warrior"), true),
-            Camp(SubZone.TAVERLY_DUNGEON_BLUE_DRAGONS, 75, setOf("Blue dragon"), true),
-            Camp(SubZone.GREEN_DRAGONS, 75, setOf("Green dragon"), true),
-            Camp(SubZone.KBD_LAIR, 85, setOf("King black dragon"), true),
-            Camp(SubZone.GIANT_MOLE_LAIR, 75, setOf("Giant Mole"), true),
-            Camp(SubZone.CHAOS_ELEMENTAL_WILDERNESS, 95, setOf("Chaos Elemental"), true),
-            Camp(SubZone.KALPHITE_QUEEN, 110, setOf("Kalphite Queen"), true),
-            Camp(SubZone.SCURRIUS_LAIR, 75, setOf("Scurrius"), true)
-        ) + hillGiantCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HILL_GIANT), true) } +
-            hobgoblinCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HOBGOBLIN), true) }
+            Camp(SubZone.TAVERLY_HELLHOUND, 85, setOf("Hellhound")),
+            Camp(SubZone.TAVERLY_BLACK_DEMONS, 110, setOf("Black Demon")),
+            Camp(SubZone.BRIMHAVEN_DUNGEON_FIRE_GIANTS, 65, setOf("Fire giant")),
+            Camp(SubZone.WATERFALL_FIRE_GIANTS_WEST, 65, setOf("Fire giant")),
+            Camp(SubZone.WATERFALL_FIRE_GIANTS_EAST, 65, setOf("Fire giant")),
+            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_SOUTH, 65, setOf("Moss giant")),
+            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_WEST, 65, setOf("Moss giant")),
+            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_CENTRAL, 65, setOf("Moss giant")),
+            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_PASSAGE, 65, setOf("Moss giant")),
+            Camp(SubZone.BRIMHAVEN_MOSS_GIANTS_NORTH, 65, setOf("Moss giant")),
+            Camp(SubZone.IORWERTH_CAMP, 75, setOf("Elf warrior")),
+            Camp(SubZone.TAVERLY_DUNGEON_BLUE_DRAGONS, 75, setOf("Blue dragon")),
+            Camp(SubZone.GREEN_DRAGONS, 75, setOf("Green dragon")),
+            Camp(SubZone.KBD_LAIR, 85, setOf("King black dragon")),
+            Camp(SubZone.GIANT_MOLE_LAIR, 75, setOf("Giant Mole")),
+            Camp(SubZone.CHAOS_ELEMENTAL_WILDERNESS, 95, setOf("Chaos Elemental")),
+            Camp(SubZone.KALPHITE_QUEEN, 110, setOf("Kalphite Queen")),
+            Camp(SubZone.SCURRIUS_LAIR, 75, setOf("Scurrius"))
+        ) + hillGiantCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HILL_GIANT)) } +
+            hobgoblinCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HOBGOBLIN)) }
 
         /**
          * Checks ordinary training access for the selected style before planning supplies.
@@ -242,7 +249,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
         }
 
         /**
-         * Restricts camps by offensive readiness, profit intent and boss equipment and supply requirements.
+         * Restricts camps by offensive readiness and boss equipment and supply requirements.
          */
         internal fun eligibleCamps(level: Int, training: Boolean, purpose: BotGearPurpose,
                                    hasDragonShield: Boolean, queenReady: Boolean = false,
@@ -256,17 +263,17 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                     (!CampRules.hasDragons(it.zone) ||
                         it.zone == SubZone.GREEN_DRAGONS && purpose == BotGearPurpose.MAGIC))) &&
                 canUseCamp(it.zone, purpose, hasDragonShield, queenReady, moleReady) }
-            val preferred = if (training) eligible else eligible.filter { it.profit }.ifEmpty { eligible }
-            if (training && purpose == BotGearPurpose.RANGED) return preferred
+            // For profit the worth of each place decides, so that a rich place for low levels stays open to all.
+            if (!training || purpose == BotGearPurpose.RANGED) return eligible
             // Keep several adjacent tiers available so sessions distribute across camps instead of one top-level zone.
             // Optional boss outings and advanced camps retain the ordinary mid-game alternatives.
-            val ordinary = preferred.filter { it.zone !in BossTarget.ZONES }.ifEmpty { preferred }
+            val ordinary = eligible.filter { it.zone !in BossTarget.ZONES }.ifEmpty { eligible }
             // Advanced alternatives supplement the established mid-game camps rather than displacing them.
             val tierThreshold = minOf(75, ordinary.maxOfOrNull { it.minimum } ?: 3) - 25
             // Hill giants and other mid-level camps remain training alternatives as readiness increases.
-            val threshold = if (training) minOf(35, tierThreshold) else tierThreshold
-            return preferred.filter { it.zone in BossTarget.ZONES || it.minimum >= threshold ||
-                (training && it.zone in RockCrabBotScript.CAMPS) }
+            val threshold = minOf(35, tierThreshold)
+            return eligible.filter { it.zone in BossTarget.ZONES || it.minimum >= threshold ||
+                it.zone in RockCrabBotScript.CAMPS }
         }
 
         /**
@@ -423,6 +430,28 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             if (training) null else HerbGatheringScript.profitCandidate(bot, duration)
 
         /**
+         * How much each camp is preferred for profit: by the cube of its worth an hour against the best, so that the
+         * best places take most bots and the others still get some. A place that loses coins or lives is all but
+         * left out. Boss lairs keep a fixed weight, their fights are not ones [CampValue] can work out.
+         */
+        private fun profitWeights(bot: Bot, purpose: BotGearPurpose, loadout: CombatLoadout,
+                                  candidates: List<Camp>): Map<SubZone, Double> {
+            val ordinary = candidates.filter { it.zone !in BossTarget.ZONES }
+            val worth = CampChoice.worth(bot, purpose, loadout, ordinary.map { it.zone to it.names })
+            return weights(worth) + (candidates - ordinary.toSet()).associate { it.zone to UNKNOWN_WEIGHT }
+        }
+
+        internal fun weights(worth: Map<SubZone, CampValue.Worth>): Map<SubZone, Double> {
+            val best = worth.values.filter { it.deathsAnHour <= MOST_DEATHS_AN_HOUR }.maxOfOrNull { it.coinsAnHour } ?: 0.0
+            return worth.mapValues { (_, it) ->
+                if (it.deathsAnHour > MOST_DEATHS_AN_HOUR) HOPELESS_WEIGHT
+                else if (best <= 0.0) UNKNOWN_WEIGHT
+                else if (it.coinsAnHour <= 0.0) HOPELESS_WEIGHT
+                else (it.coinsAnHour / best).pow(3) + LEAST_WEIGHT
+            }
+        }
+
+        /**
          * Treats Hill Giants as one roll, then keeps every eligible Hill Giant camp available for that outing.
          */
         private fun campGroups(candidates: List<Camp>): Collection<List<Camp>> =
@@ -476,8 +505,11 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             } else emptyMap()
             val knownRates = rates.values.filter { it > 0.0 }
             val fallbackRate = knownRates.minOrNull() ?: 1.0
+            val weights = if (training) emptyMap() else profitWeights(bot, purpose, loadout, candidates)
             val remembered = bot.byRememberedPlaces(campGroups(candidates), quality = { group ->
-                group.maxOf { rates[it]?.takeIf { rate -> rate > 0.0 } ?: fallbackRate }
+                if (training) group.maxOf { rates[it]?.takeIf { rate -> rate > 0.0 } ?: fallbackRate }
+                // A camp that could not be worked out, with no monster in the world, counts as the least.
+                else group.maxOf { weights[it.zone] ?: LEAST_WEIGHT }
             }) { it.first().zone }
             val cannonFirst = training && purpose == BotGearPurpose.RANGED &&
                 (aimSkill == null || aimSkill == SKILL_RANGED) &&
@@ -498,7 +530,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                     magicOnly = magicOnly).also { if (training) it.trainingGoal = trainingGoal }
             }
             val selected = if (first in BossTarget.ZONES) groups.first()
-                else otherGroups.filter { it.first().zone !in BossTarget.ZONES }.take(4).flatten()
+                // For profit the bot goes to the place its choice fell on, not to any of the next best.
+                else otherGroups.filter { it.first().zone !in BossTarget.ZONES }.take(if (training) 4 else 1).flatten()
             if (selected.isEmpty()) return null
             val names = HashMultimap.create<SubZone, String>()
             selected.forEach { names.putAll(it.zone, it.names) }
@@ -509,18 +542,19 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
     }
 
     override fun accept(bot: Bot) {
-        chooseOuting(bot)
-        LootAlchemyScript.followTrip(bot)
-    }
-
-    private fun chooseOuting(bot: Bot) {
         if (bot.personality.type == PersonalityTemplateType.SKILLER) {
             if (training) BotActivity.TRAINING_SKILLS.coordinator.accept(bot)
             else skillerProfit.getScript(bot, allowRunecrafting = false)?.let { bot.scriptStack.push(it) }
-            return
+            return LootAlchemyScript.followTrip(bot)
         }
-        if (training && BotCombatActionHandler.wantedCombatSkills(bot).isEmpty()) return
-        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot)) { fight(bot) }
+        if (training && BotCombatActionHandler.wantedCombatSkills(bot).isEmpty()) {
+            return LootAlchemyScript.followTrip(bot)
+        }
+        // The alchemy habit is queued with the trip, so that behind an errand it still comes after the fight.
+        AfterErrandScript.startAfter(bot, BotGearProgression.activityErrand(bot)) {
+            fight(bot)
+            LootAlchemyScript.followTrip(bot)
+        }
     }
 
     /**

@@ -1,5 +1,6 @@
 package api.bot.action
 
+import api.bot.action.trading.BotExchangeBook
 import io.luna.game.model.World
 import io.luna.game.model.item.shop.Currency
 import io.luna.game.model.item.shop.Shop
@@ -106,7 +107,8 @@ object BotSupplySources {
      * Like [reachableQuote], but only of shops that the bot also has a route to.
      */
     internal fun routedQuote(bot: Bot, id: Int, maxQuantity: Int): Quote? =
-        quoteStock(bot.world, id, maxQuantity) { bot.actionHandler.shop.routed(it) }
+        if (!BotExchangeBook.open(bot)) reachableQuote(bot, id, maxQuantity)
+        else quoteStock(bot.world, id, maxQuantity) { bot.actionHandler.shop.routed(it) }
 
     private fun quoteStock(world: World, id: Int, maxQuantity: Int, available: (Shop) -> Boolean = { true }): Quote? {
         if (id < 0 || maxQuantity < 1) return null

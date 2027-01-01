@@ -1188,10 +1188,10 @@ class Items:
     which the server gives to nobody.
     """
 
-    # The attributes that nothing needs, with their sizes: where an item is worn, trade, weight, category, placeholder
-    # and the pictures that a stack of some amounts has.
-    LEFT_OUT = {13: 1, 14: 1, 15: 0, 27: 1, 65: 0, 75: 2, 94: 2, 148: 2, 160: 0, 251: 0,
-                **{attribute: 4 for attribute in range(100, 110)}}
+    # The attributes that nothing needs, with their sizes: where an item is worn, trade, weight, category and placeholder.
+    LEFT_OUT = {13: 1, 14: 1, 15: 0, 27: 1, 65: 0, 75: 2, 94: 2, 148: 2, 160: 0, 251: 0}
+    # Each names an item that only has the picture of a stack, and the amount from which on a stack looks like it.
+    STACKS = range(100, 110)
     # The newer numbers of the attributes that name a model, with the 377 ones: what is worn over the sleeves and what
     # is worn third, for a man and a woman, and the heads that are shown when talking.
     MODELS = {46: 24, 47: 78, 49: 26, 50: 79, 51: 90, 52: 92, 53: 91, 54: 93}
@@ -1215,6 +1215,8 @@ class Items:
         self.numbers = {}
         # The 377 numbers of the models that items show in the inventory and on interfaces.
         self.pictures = set()
+        # The attributes, newer items and amounts of the stacks of each item that players own, by its newer number.
+        self.stacks = {}
 
     def own(self, listed):
         """Adds the items that players can own. They come first, so that their numbers never change."""
@@ -1222,6 +1224,16 @@ class Items:
             raise SystemExit("items that players own have to be added before those of animations")
         for newer in listed:
             self.numbers[newer] = self._add(newer, True)
+
+    def show_stacks(self):
+        """
+        Gives the items that players own the pictures of their stacks. Those are items of their own and come behind all
+        that players own, so that they change none of their numbers.
+        """
+        for newer, stacks in self.stacks.items():
+            self._append(self.numbers[newer], b"".join(
+                bytes([attribute]) + self.number(picture).to_bytes(2, "big") + amount.to_bytes(2, "big")
+                for attribute, picture, amount in stacks))
 
     def number(self, newer):
         """The 377 number of a newer item."""
@@ -1271,6 +1283,10 @@ class Items:
                 out += bytes([40, pairs]) + b"".join(reader.take(2).to_bytes(2, "big") for _ in range(2 * pairs))
             elif attribute == 249:
                 self._skip_parameters(reader)
+            elif attribute in self.STACKS:
+                stack = attribute, reader.take(2), reader.take(2)
+                if owned:
+                    self.stacks.setdefault(newer, []).append(stack)
             elif attribute in self.LEFT_OUT:
                 reader.take(self.LEFT_OUT[attribute])
             else:
@@ -1292,15 +1308,16 @@ class Items:
         Gives 377 items the models, colours and view that they have in the newer game, where they have the same numbers.
         Their name, options and value stay.
         """
-        sizes = [u16(self.index, 2 + 2 * item) for item in range(u16(self.index, 0))]
         for item in listed:
-            start = 2 + sum(sizes[:item])
-            old = bytes(self.data[start:start + sizes[item]])
-            # The last value of an attribute counts, so the new look goes behind the old one.
-            new = old[:-1] + self._look(item) + b"\0"
-            self.data[start:start + sizes[item]] = new
-            sizes[item] = len(new)
-            self.index[2 + 2 * item:4 + 2 * item] = len(new).to_bytes(2, "big")
+            self._append(item, self._look(item))
+
+    def _append(self, item, attributes):
+        """Puts attributes behind those of an item that is there already. The last value of an attribute counts."""
+        start = 2 + sum(u16(self.index, 2 + 2 * before) for before in range(item))
+        size = u16(self.index, 2 + 2 * item)
+        new = bytes(self.data[start:start + size])[:-1] + attributes + b"\0"
+        self.data[start:start + size] = new
+        self.index[2 + 2 * item:4 + 2 * item] = len(new).to_bytes(2, "big")
 
     def _look(self, item):
         reader, out = Reader(self.newer[item]), bytearray()
@@ -1326,6 +1343,8 @@ class Items:
                 reader.take(2)
             elif attribute == 249:
                 self._skip_parameters(reader)
+            elif attribute in self.STACKS:
+                reader.take(4)
             elif attribute in self.LEFT_OUT:
                 reader.take(self.LEFT_OUT[attribute])
             elif attribute not in (11, 16):

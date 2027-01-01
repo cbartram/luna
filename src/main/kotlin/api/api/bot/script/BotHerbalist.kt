@@ -264,14 +264,15 @@ object BotHerbalist {
 
     /**
      * The most a herbalist pays for an ingredient of its basket, and a herb farmer for a seed, so that it can afford what
-     * herb merchants ask on top of the guide price. The seller's price counts in the end, this is only the limit.
+     * herb merchants ask on top of the guide price. The seller's price counts in the end, this is only the limit. A cook
+     * pays no more for raw fish than the meals bring ([BotCook.highestBid]).
      *
      * @param ordinary What the bot would pay for anything else.
      */
     fun highestBid(bot: Bot, id: Int, guide: Long, ordinary: Long): Long =
         if (guide > 0L && id in HerbloreStock &&
             (isHerbalist(bot) || HerbSeed.lookup(id) != null && BotHerbFarmer.isHerbFarmer(bot)))
-            maxOf(ordinary, guide + guide / 2) else ordinary
+            maxOf(ordinary, guide + guide / 2) else minOf(ordinary, BotCook.highestBid(bot, id))
 
     /**
      * Goes for one missing ingredient of the basket: to somebody who is selling it, or else to monsters that drop herbs, to

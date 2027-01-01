@@ -10,7 +10,12 @@ import api.bot.action.FoodSupplyAcquisition
 import api.bot.action.PkLoadoutPreparation
 import api.bot.action.trading.BotFoodDemand
 import api.bot.action.trading.BotMarketExperience
+import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.trading.BotTradePrice
+import api.bot.bank.BankFood
+import api.bot.boss.BossFoodReserve
+import api.bot.script.BotCook
+import api.bot.script.BotFisher
 import api.bot.script.BotScript
 import api.bot.script.standing
 import api.predef.ext.totalItemAmount
@@ -198,12 +203,17 @@ object BotFood {
     /**
      * The ways a planner goes out for food by, in the order tried when none has got food yet.
      */
-    private val PLANNED = listOf(Way.FOOD_SHOP, Way.FOOD_MARKET, Way.FOOD_BULK, Way.FOOD_CATCH)
+    private val PLANNED = listOf(Way.FOOD_SHOP, Way.FOOD_CATCH, Way.FOOD_MARKET, Way.FOOD_BULK)
 
     /**
      * A maker's order: fishing and cooking first.
      */
     private val MADE = listOf(Way.FOOD_CATCH, Way.FOOD_SHOP, Way.FOOD_MARKET, Way.FOOD_BULK)
+
+    /**
+     * The ways a planner restocks for a boss by. Shops have no food that is good enough.
+     */
+    private val FOR_BOSS = listOf(Way.FOOD_CATCH, Way.FOOD_MARKET)
 
     private val OUTWARD_NAMES = PLANNED.map { it.name }.toSet()
 
@@ -224,7 +234,7 @@ object BotFood {
      * The food ids that count, by the least heal: every portion of every food that heals at least that much.
      */
     private val counted: Array<Set<Int>> by lazy {
-        Array(11) { least -> Food.ID_TO_FOOD.filterValues { it.heal >= maxOf(2, least) }.keys.toSet() }
+        Array(13) { least -> Food.ID_TO_FOOD.filterValues { it.heal >= maxOf(2, least) }.keys.toSet() }
     }
 
     /**
@@ -242,6 +252,12 @@ object BotFood {
          * one after another until the bot has a trip.
          */
         var trip = 0
+
+        /**
+         * The least a food has to heal for an errand that stocks up for a boss, or `0` for food that counts for the bot
+         * ([leastHeal]).
+         */
+        var least = 0
 
         /**
          * The ways the errand has tried.
@@ -352,9 +368,10 @@ object BotFood {
     fun leastHeal(bot: Bot): Int = maxOf(2, (bot.hitpoints.staticLevel + 9) / 10)
 
     /**
+     * @param least The least a food has to heal to count.
      * @return Every food id that counts for the bot, unnoted, with every portion.
      */
-    fun countedIds(bot: Bot): Set<Int> = counted[leastHeal(bot).coerceIn(2, counted.size - 1)]
+    fun countedIds(bot: Bot, least: Int = leastHeal(bot)): Set<Int> = counted[least.coerceIn(2, counted.size - 1)]
 
     /**
      * @return The bites left in one piece of food: 3 in a whole cake, 2 in a whole pie, 1 in most food.
@@ -371,10 +388,11 @@ object BotFood {
     }
 
     /**
+     * @param least The least a food has to heal to count.
      * @return The bites of food that counts the bot owns, carried or banked, noted or not.
      */
-    fun count(bot: Bot): Int {
-        val ids = countedIds(bot)
+    fun count(bot: Bot, least: Int = leastHeal(bot)): Int {
+        val ids = countedIds(bot, least)
         var total = 0L
         for (container in listOf(bot.inventory, bot.bank)) {
             for (item in container) {
@@ -404,11 +422,12 @@ object BotFood {
         food.hungerTaught = false
         val diary = bot.memory.diary
         val activity = diary.openActivity() ?: return
-        if (diary.openNeed() > 0 && activity in WAY_NAMES) diary.reached(count(bot))
+        if (diary.openNeed() > 0 && activity in WAY_NAMES) diary.reached(count(bot, least(bot)))
         if (food.trip > 0 && activity in WAY_NAMES) food.wayEnded = true
         if (activity == Way.FOOD_CATCH.name) food.catchEnded = true
         FIGHTS[activity]?.let { food.fightEnded = it }
-        food.fishingEnded = activity in SKILLING && diary.openSkill() == Skill.FISHING
+        food.fishingEnded = activity in SKILLING && (diary.openSkill() == Skill.FISHING ||
+            diary.openSkill() == Skill.COOKING && BotCook.isCook(bot))
     }
 
     /**
@@ -455,7 +474,7 @@ object BotFood {
      * trip hands on to the next way its kind uses. A fish seller that a Fishing session left with catch beyond its
      * keep sells it, raw or cooked, and so does a bot that [sellsLeftovers] after fishing for food, once any fight
      * planned after that is over. A planner that a fight left under one trip restocks to [PLANNER_TRIPS] trips before
-     * anything else. A session that [ranOut] of food gets food first, with its activity planned after it.
+     * anything else, and one that can fight a boss fills up its [BossFoodReserve] when that runs out. A session that [ranOut] of food gets food first, with its activity planned after it.
      *
      * @return What starts the sale or the food session, or `null` if the bot needs neither or has no way open.
      */
@@ -475,9 +494,11 @@ object BotFood {
         }
         if (food.wayEnded) {
             food.wayEnded = false
-            val next = if (count(bot) < food.trip) start(bot, kind(bot), food.trip, food.planned) else null
+            val short = if (food.least > 0) BossFoodReserve.missing(bot) > 0 else count(bot) < food.trip
+            val next = if (short) start(bot, kind(bot), food.trip, food.planned) else null
             if (next != null) return next
             food.trip = 0
+            food.least = 0
             food.tried.clear()
         }
         food.resumeScript?.let { resume ->
@@ -507,8 +528,16 @@ object BotFood {
         food.fightEnded = null
         if (kind(bot) != Kind.PLANNER) return null
         val trip = if (fight == BotActivity.PKING) PK_TRIP else monsterTrip(bot)
+        // Food for a boss is good enough for every other fight too.
+        val need = BossFoodReserve.need(bot)?.takeIf { BossFoodReserve.runningOut(bot) }
+        if (need != null) errand(bot, Kind.PLANNER, BankFood.HEALING_SLOTS, food.planned, need.leastHeal)?.let { return it }
         return if (count(bot) >= trip) null else errand(bot, Kind.PLANNER, trip, food.planned)
     }
+
+    /**
+     * @return The least a food has to heal for the errand in hand.
+     */
+    private fun least(bot: Bot): Int = bot.food.least.takeIf { it > 0 } ?: leastHeal(bot)
 
     /**
      * A bot about to fight monsters with under one trip gets food first, as its kind does. PK outings get theirs in
@@ -606,14 +635,20 @@ object BotFood {
 
     /**
      * Begins a food errand: the first of its food sessions, by [start].
+     *
+     * @param least The least a food has to heal when the errand stocks up for a boss, or `0`.
      */
-    private fun errand(bot: Bot, kind: Kind, trip: Int, fight: BotActivity?): BotCoordinator? {
+    private fun errand(bot: Bot, kind: Kind, trip: Int, fight: BotActivity?, least: Int = 0): BotCoordinator? {
         val food = bot.food
         food.wayEnded = false
         food.tried.clear()
         food.trip = trip
+        food.least = least
         val first = start(bot, kind, trip, fight)
-        if (first == null) food.trip = 0
+        if (first == null) {
+            food.trip = 0
+            food.least = 0
+        }
         return first
     }
 
@@ -621,7 +656,7 @@ object BotFood {
      * Opens a food session of the errand by the first way open to a bot of [kind] that the errand hasn't tried:
      * cooking what it owns first, then the way that last got it food, then the rest of the kind's ways in order. For
      * a monster trip every kind can fish and cook as a last resort. The session is meant to get the bot to the
-     * kind's [trips] of [trip].
+     * kind's [trips] of [trip], or towards a full [BossFoodReserve].
      *
      * @param fight The fight to start after the errand, or `null`.
      */
@@ -632,9 +667,18 @@ object BotFood {
             ?: Way.FOOD_CATCH.takeIf {
                 (trip == MONSTER_TRIP || kind == Kind.IMPULSIVE && Random.nextDouble() < CATCH_INSTEAD) && usable(it)
             }
-            ?: return null
-        val had = count(bot)
-        val target = if (way == Way.FOOD_CATCH) catchTarget(trip) else trips(kind) * trip
+        if (way == null) {
+            // Its next visits to the exchange and to markets ask for the food that it cannot get now.
+            if (kind == Kind.PLANNER) BotTradeIntentions.requestFood(bot, MONSTER_TRIP, least(bot))
+            return null
+        }
+        val boss = food.least
+        val had = count(bot, least(bot))
+        val target = when {
+            boss > 0 -> had + BossFoodReserve.missing(bot).coerceIn(1, catchTarget(PK_TRIP))
+            way == Way.FOOD_CATCH -> catchTarget(trip)
+            else -> trips(kind) * trip
+        }
         val needed = target - had
         val onward = if (food.tried.isEmpty()) "" else " next"
         bot.log("Food: has $had bites, getting $needed more by ${way.name}$onward (${kind.name.lowercase()}).")
@@ -645,15 +689,15 @@ object BotFood {
             diary.aimFor(needed, had)
             if (way == Way.FOOD_CATCH) {
                 diary.training(Skill.FISHING)
-                owner.caughtFoodTarget = maxOf(owner.caughtFoodTarget, target)
+                if (boss == 0) owner.caughtFoodTarget = maxOf(owner.caughtFoodTarget, target)
             }
             owner.food.planned = fight
             owner.scriptStack.push(when (way) {
-                Way.FOOD_COOK -> CookOwnedFoodScript(owner, needed)
+                Way.FOOD_COOK -> CookOwnedFoodScript(owner, needed, least(owner))
                 Way.FOOD_SHOP -> BuyFoodNearbyScript(owner, needed)
-                Way.FOOD_MARKET -> BuyFoodAtMarketScript(owner, needed, kind != Kind.PLANNER)
+                Way.FOOD_MARKET -> BuyFoodAtMarketScript(owner, needed, kind != Kind.PLANNER, boss)
                 Way.FOOD_BULK -> BuyFoodNearbyScript(owner, needed, bulk = true)
-                Way.FOOD_CATCH -> MakeFoodScript(owner, needed)
+                Way.FOOD_CATCH -> MakeFoodScript(owner, needed, boss)
             })
         }
     }
@@ -663,6 +707,7 @@ object BotFood {
      */
     private fun ways(bot: Bot, kind: Kind): List<Way> {
         val outward = when {
+            bot.food.least > 0 -> FOR_BOSS
             kind == Kind.DOESNT_KNOW -> return listOf(Way.FOOD_COOK)
             kind == Kind.IMPULSIVE -> QUICK
             maker(bot) -> MADE
@@ -691,10 +736,11 @@ object BotFood {
     }
 
     /**
-     * @return Whether the bot sells fish by habit: it likes merchanting, and Fishing is its ambition or the skill
-     * outside combat it has the most experience in.
+     * @return Whether the bot sells fish by habit: it lives from it as a fisher or cook, or it likes merchanting, and
+     * Fishing is its ambition or the skill outside combat it has the most experience in.
      */
     fun seller(bot: Bot): Boolean {
+        if (BotFisher.isFisher(bot) || BotCook.isCook(bot)) return true
         if (!bot.preferences.likesActivity(BotActivity.MERCHANTING)) return false
         val goals = bot.memory.goals
         if (goals.ambitionKind() == BotGoalsMemory.Kind.SKILL && goals.ambitionSkill() == Skill.FISHING) return true
@@ -714,16 +760,16 @@ object BotFood {
     private fun putOff(bot: Bot, way: Way): Boolean = bot.memory.diary.putOffFrom(way.name) > PUT_OFF_SKIP
 
     /**
-     * @return Whether [way] can be tried now. At a market an impulsive bot takes only what sellers already have.
+     * @return Whether [way] can be tried now. At a market a bot takes only what sellers already have.
      */
     private fun open(bot: Bot, way: Way, kind: Kind): Boolean = when (way) {
         Way.FOOD_COOK -> {
-            val ids = countedIds(bot)
+            val ids = countedIds(bot, least(bot))
             FoodSupplyAcquisition.recipes(bot).any { it.cooked in ids && bot.totalItemAmount(it.raw) > 0 }
         }
         Way.FOOD_SHOP -> BuyFoodNearbyScript.mayTry(bot)
-        Way.FOOD_MARKET -> BuyFoodAtMarketScript.mayTry(bot, kind != Kind.PLANNER)
+        Way.FOOD_MARKET -> BuyFoodAtMarketScript.mayTry(bot, kind != Kind.PLANNER, least(bot))
         Way.FOOD_BULK -> BuyFoodNearbyScript.mayTry(bot, bulk = true)
-        Way.FOOD_CATCH -> MakeFoodScript.mayTry(bot)
+        Way.FOOD_CATCH -> MakeFoodScript.mayTry(bot, bot.food.least)
     }
 }

@@ -31,6 +31,26 @@ object BotExchangeOrders {
 
     private val records = Attr.string().persist("bot_exchange_work")
 
+    /** How long a bot buys nothing again that it bought for an offer and could not sell to it. */
+    private val UNSOLD_MILLIS = 60.minutes.inWholeMilliseconds
+
+    private val unsold = Attr.string().persist("bot_exchange_missed")
+
+    private fun unsold(bot: Bot, now: Long): Map<Int, Long> = bot.attributes()[unsold].split(',').mapNotNull { entry ->
+        val id = entry.substringBefore(':').toIntOrNull()
+        val until = entry.substringAfter(':').toLongOrNull()
+        if (id == null || until == null || until <= now) null else id to until
+    }.toMap()
+
+    /** Notes that goods which were bought for an offer did not get to it. */
+    internal fun noteUnsold(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()) {
+        val entries = unsold(bot, now) + (itemId to now + UNSOLD_MILLIS)
+        bot.attributes()[unsold] = entries.entries.joinToString(",") { "${it.key}:${it.value}" }
+    }
+
+    fun unsoldLately(bot: Bot, itemId: Int, now: Long = System.currentTimeMillis()): Boolean =
+        itemId in unsold(bot, now)
+
     private data class Record(val order: NativeOutputDemand.Order, val until: Long)
 
     private fun records(bot: Bot): List<Record> = bot.attributes()[records].split(',').mapNotNull { entry ->
@@ -114,15 +134,20 @@ object BotExchangeOrders {
     fun shortOfCoins(bot: Bot, now: Long = System.currentTimeMillis()): Boolean = now < bot.shortOfCoinsUntil
 
     /**
-     * What the bot can sell of goods of which it got [amount] for this, and owned [retained] before. It never includes
-     * what it wears, its tools and reserves, or what [BotExchangeKeep] holds back.
+     * What the bot can sell of goods of which it got [amount] for this, and owned [retained] before. What it bought for
+     * the offer is free to sell, whatever it keeps of the item, and what it owned before stays. Of other goods it never
+     * includes what it wears, its tools and reserves, or what [BotExchangeKeep] holds back.
      */
     fun spare(bot: Bot, itemId: Int, amount: Int, retained: Int, boughtForIt: Boolean = false): Int {
+        if (boughtForIt) {
+            return minOf(amount.toLong(), BotTradeManager.transferableAmount(bot, itemId).toLong() - retained)
+                .coerceAtLeast(0L).toInt()
+        }
         val note = itemDef(itemId).notedId.orElse(-1)
         val owned = bot.itemTracker.count(itemId).toLong() + if (note == -1) 0 else bot.itemTracker.count(note)
         return minOf(amount.toLong(), BotTradeManager.saleableAmount(bot, itemId).toLong(),
             BotTradeManager.transferableAmount(bot, itemId).toLong() - retained,
-            owned - (BotExchangeKeep.reserve(bot, bought = if (boughtForIt) itemId else -1)[itemId] ?: 0)).coerceAtLeast(0L).toInt()
+            owned - (BotExchangeKeep.reserve(bot)[itemId] ?: 0)).coerceAtLeast(0L).toInt()
     }
 
     /** The slots that the bot can offer in on a visit: the free ones, and those of offers that are over. */

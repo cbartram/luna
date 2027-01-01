@@ -220,8 +220,11 @@ internal data class CombatLoadout(val gear: Array<Int?>, val spell: CombatSpellD
             val preferredStaff = if (purpose == BotGearPurpose.MAGIC) {
                 val stock = bot.inventory.filterNotNull() + bot.equipment.filterNotNull() +
                     if (carriedOnly) emptyList() else bot.bank.filterNotNull()
+                // Only staffs that the gear selector can pick count. A Dramen staff or a trident in the bank would win here
+                // and leave the bot without a weapon.
                 stock.map { it.id }.distinct().filter { id ->
-                    (allowedWeapons.isEmpty() || id in allowedWeapons) &&
+                    BotGearSelector.ALL_GEAR_IDS.value[id]?.let { BotEquipmentPreferences.supports(it, setOf(purpose)) } == true &&
+                        (allowedWeapons.isEmpty() || id in allowedWeapons) &&
                         requiredEquipment[Equipment.WEAPON]?.let { it == id } != false &&
                         WeaponDefinition.ALL.get(id).orElse(null)?.type == Weapon.STAFF &&
                         EquipmentDefinition.ALL.get(id).orElse(null)?.let { definition ->

@@ -3,14 +3,10 @@ package engine.combat.weapons
 import api.combat.CombatHandler.display
 import api.combat.CombatHandler.updateModelAnimations
 import api.predef.*
-import engine.controllers.Controllers.inWilderness
-import game.skill.magic.Staff
 import io.luna.game.event.EventPriority
 import io.luna.game.event.impl.EquipmentChangeEvent
 import io.luna.game.event.impl.LoginEvent
-import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.item.Equipment
-import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.combat.Weapon
 import io.luna.game.model.mob.varp.Varp
 
@@ -24,13 +20,8 @@ on(EquipmentChangeEvent::class, EventPriority.HIGH) {
         weapon.display(newItem?.id)
         weapon.updateModelAnimations()
 
-        if (plr.inWilderness() || (newItem != null && weapon.type == Weapon.STAFF && // If we're equipping a staff.
-                    plr.combat.magic.autocastSpell != CombatSpellDefinition.NONE && // And have an auto-cast spell selected.
-                    plr.spellbook == Spellbook.ANCIENT && // And using the ancient spell book.
-                    newItem.id !in Staff.AUTOCAST_ANCIENTS)) { // And we cannot cast ancient spells with this staff.
-            // Or we're in the wilderness, clear auto-casted spell.
-            plr.combat.magic.autocastSpell = CombatSpellDefinition.NONE
-        } else if (weapon.type == Weapon.STAFF) {
+        // The auto-cast spell is remembered while another weapon is in hand, and goes on with the next staff.
+        if (weapon.type == Weapon.STAFF) {
             plr.combat.magic.refreshAutocast()
         }
         plr.combat.specialBar.toggleOff()

@@ -1,5 +1,11 @@
 package api.bot.script
 
+import api.bot.script.AlchemyKeep
+import org.mockito.Mockito.mockStatic
+import org.mockito.Mockito.CALLS_REAL_METHODS
+import org.mockito.MockedStatic
+import io.luna.game.model.def.EquipmentDefinition
+import io.luna.util.parser.impl.ImportedWidgets
 import api.predef.SKILL_MAGIC
 import api.predef.SKILL_MINING
 import api.bot.action.trading.BotExchangeMerchant
@@ -9,6 +15,7 @@ import api.predef.world
 import engine.bot.coordinator.LootAlchemyScript
 import engine.bot.economy.ItemSales
 import engine.exchange.ExchangeOffer
+import engine.exchange.ExchangeOffersInterface
 import engine.exchange.ExchangeResult
 import engine.exchange.ExchangeWorld
 import engine.exchange.Items
@@ -89,8 +96,13 @@ internal class AlchemyWorthTest {
         field.setInt(ItemDefinition.ALL.retrieve(id), value)
     }
 
+    private lateinit var widgets: MockedStatic<ImportedWidgets>
+
     @BeforeEach
     fun start() {
+        // The cache of these tests holds no screens of the exchange.
+        widgets = mockStatic(ImportedWidgets::class.java, CALLS_REAL_METHODS)
+        exchangeScreens(true)
         server = ExchangeWorld(folder)
         `when`(economy.peekPrice(anyInt())).thenAnswer { price(it.getArgument(0)) }
         `when`(economy.getPrice(anyInt())).thenAnswer { price(it.getArgument(0)) }
@@ -102,8 +114,14 @@ internal class AlchemyWorthTest {
         worth(PARTYHAT, 1)
     }
 
+    private fun exchangeScreens(there: Boolean) {
+        widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.SCREEN) }.thenReturn(there)
+        widgets.`when`<Boolean> { ImportedWidgets.isInCache(ExchangeOffersInterface.ITEMS) }.thenReturn(there)
+    }
+
     @AfterEach
     fun restore() {
+        widgets.close()
         values.toMap().forEach { (id, value) -> worth(id, value) }
         ItemSales.clear()
         `when`(world.economy).thenReturn(originalEconomy)
@@ -143,6 +161,18 @@ internal class AlchemyWorthTest {
 
     private fun eligible(bot: Bot, id: Int = PLATEBODY) =
         AlchemyPolicy.eligible(bot, id, AlchemyType.HIGH, profit = true)
+
+    @Test
+    fun aBotThatMayNotUseTheExchangeAlchsAsBefore() {
+        exchangeScreens(false)
+        val bot = bot(Item(PLATEBODY))
+
+        assertFalse(AlchemyWorth.covers(bot, PLATEBODY))
+        assertFalse(AlchemyWorth.alchRather(bot, PLATEBODY))
+        assertEquals(mapOf(PARTYHAT to 3), AlchemyKeep.retained(bot, mapOf(PARTYHAT to 3)))
+        LootAlchemyScript.followTrip(bot)
+        assertEquals(0, bot.scriptStack.size())
+    }
 
     @Test
     fun whatOpenOffersBuyForMoreThanTheSpellBringsStays() {
@@ -298,6 +328,12 @@ internal class AlchemyWorthTest {
         assertEquals(2L, spare(bot))
         assertEquals(1L, AlchemyPolicy.spare(bot, ADAMANT_PLATEBODY, AlchemyType.HIGH))
         assertEquals(0L, AlchemyPolicy.spare(bot, DHIDE_BODY, AlchemyType.HIGH))
+    }
+
+    @Test
+    fun theWeaponsOfTheRevenantsAreBoughtByNoBot() {
+        assertTrue(AlchemyWorth.noBotBuys.containsAll(listOf(8118, 8121, 8124)))
+        assertTrue(EquipmentDefinition.NOT_BOT_GEAR.containsAll(AlchemyWorth.noBotBuys))
     }
 
     @Test

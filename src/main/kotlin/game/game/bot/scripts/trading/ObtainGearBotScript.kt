@@ -46,12 +46,16 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
             if (missing > 0 && ceiling > 0 && BotGearDemand.usableNow(bot, id) &&
                 (id in BotTradeIntentions.generatedEquipmentTargets(bot) ||
                     BotTradeIntentions.hasLiteralSupplyDemand(bot, id))) {
-                val quote = BotSupplySources.reachableQuote(bot, id, missing)
+                val quote = BotSupplySources.routedQuote(bot, id, missing)
                 if (quote != null && quote.quantity >= missing && quote.maximumUnitPrice <= ceiling &&
                     quote.totalCoins <= budget) {
-                    handler.shop.obtainWantedItems(mapOf(id to target), budget, mapOf(id to quote.maximumUnitPrice))
+                    handler.shop.obtainWantedItems(mapOf(id to target), budget,
+                        mapOf(id to unitCeiling(quote.maximumUnitPrice, budget.toLong())))
                     if (bot.totalItemAmount(id) < target) {
-                        BotGearProgression.emptyVisit(bot, id, "the purchase at the shop failed")
+                        BotGearProgression.failedPurchase(bot, id)
+                    } else {
+                        if (saved > 0 && bot.inventory.contains(id)) handler.equipment.equip(id)
+                        BotGearProgression.purchased(bot, id)
                     }
                 } else {
                     BotGearProgression.emptyVisit(bot, id, "no shop within reach has it for $budget coins")
@@ -73,5 +77,14 @@ class ObtainGearBotScript(bot: Bot, ids: Collection<Int>, private val stockTarge
         }
         wanted.removeAll(attempt)
         return wanted.isEmpty()
+    }
+
+    companion object {
+
+        /**
+         * The most that the errand pays for one: a tenth over the price it saw, since others buy from the same stock
+         * while the bot walks there, and never more than [limit].
+         */
+        internal fun unitCeiling(seen: Long, limit: Long): Long = minOf(limit, seen + seen / 10)
     }
 }

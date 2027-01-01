@@ -40,7 +40,7 @@ object ChargedWeapons {
     /**
      * What a player reads when a charged weapon is refused.
      */
-    const val UNCHARGE_FIRST = "You need to uncharge that weapon first."
+    const val UNCHARGE_FIRST = "You need to uncharge that first."
 
     private val CHARGES = Attr.obj { WeaponCharges() }.persist("weapon_charges")
 
@@ -126,8 +126,8 @@ object ChargedWeapons {
     }
 
     /**
-     * Takes one use from the weapon that [player] wields. The use that takes the last item puts the plain empty weapon
-     * into the slot.
+     * Takes one use from what [player] wears in [slot], which is the weapon unless another one is named. The use that
+     * takes the last item puts the plain empty item into the slot.
      *
      * @param roll Returns a number from 0 (inclusive) to 1 (exclusive) for each hold, which decides its use chance.
      * @return The items that were used up, without those that the use chance saved, or `null` if the weapon is not a
@@ -135,34 +135,35 @@ object ChargedWeapons {
      */
     @JvmStatic
     @JvmOverloads
-    fun use(player: Player, roll: () -> Double = { ThreadLocalRandom.current().nextDouble() }): List<Item>? {
-        val item = player.equipment[Equipment.WEAPON] ?: return null
+    fun use(player: Player, slot: Int = Equipment.WEAPON,
+            roll: () -> Double = { ThreadLocalRandom.current().nextDouble() }): List<Item>? {
+        val item = player.equipment[slot] ?: return null
         val definition = definition(item) ?: return null
         val charges = read(item) ?: return null
 
-        val slots = definition.holds().map { hold ->
-            val slot = charges.ids.indices.firstOrNull {
+        val used = definition.holds().map { hold ->
+            val index = charges.ids.indices.firstOrNull {
                 charges.ids[it] in hold.items() && charges.amounts[it] - hold.activation() >= hold.perUse()
             } ?: return null
-            hold to slot
+            hold to index
         }
 
         val amounts = charges.amounts.copyOf()
-        val used = ArrayList<Item>()
-        for ((hold, slot) in slots) {
+        val taken = ArrayList<Item>()
+        for ((hold, index) in used) {
             if (roll() < hold.useChance()) {
-                amounts[slot] -= hold.perUse()
-                used += Item(charges.ids[slot], hold.perUse())
+                amounts[index] -= hold.perUse()
+                taken += Item(charges.ids[index], hold.perUse())
             }
         }
 
         if (amounts.all { it == 0 }) {
             // The old item keeps its contents, so a save that already holds it stays consistent.
-            player.equipment[Equipment.WEAPON] = Item(definition.emptyId())
+            player.equipment[slot] = Item(definition.emptyId())
         } else {
             amounts.copyInto(charges.amounts)
         }
-        return used
+        return taken
     }
 
     private fun definition(item: Item): ChargedWeaponDefinition? = ChargedWeaponDefinition.get(item.id).orElse(null)

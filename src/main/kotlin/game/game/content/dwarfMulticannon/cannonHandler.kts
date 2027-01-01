@@ -7,10 +7,16 @@ import game.content.dwarfMulticannon.DwarfMulticannon.cannonPosition
 import game.content.dwarfMulticannon.DwarfMulticannon.cannonStage
 import game.content.dwarfMulticannon.SetUpCannonAction.Companion.PLACE_ANIMATION
 import io.luna.game.event.impl.LogoutEvent
+import io.luna.game.model.area.SimpleBoxArea
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.`object`.GameObject
+
+/**
+ * The Kraken Cove, whose guardian has something to say about cannons.
+ */
+val KRAKEN_COVE = SimpleBoxArea.of(2240, 9984, 2303, 10047)
 
 /**
  * Returns the cannon [obj] belongs to, if it is [plr]'s.
@@ -49,7 +55,12 @@ item1(CannonStage.BASE.partId) {
     when {
         refusal != null -> plr.sendMessage(refusal)
         step == null -> plr.sendMessage("There isn't enough space to set up here.")
-        else -> plr.submitAction(SetUpCannonAction(plr, plr.position, step))
+        else -> {
+            plr.submitAction(SetUpCannonAction(plr, plr.position, step))
+            if (KRAKEN_COVE.contains(plr.position)) {
+                plr.sendMessage("Lieve McCracken: Hey, don't stick that too near the waterfiends - they don't like it!")
+            }
+        }
     }
 }
 

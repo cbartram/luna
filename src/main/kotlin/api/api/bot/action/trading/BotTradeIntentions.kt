@@ -343,7 +343,9 @@ object BotTradeIntentions {
 
     fun generatedEquipmentTargets(bot: Bot): Set<Int> {
         BotEquipmentPreferences.progressionCandidates(bot)
+        // The goal piece that the bot can pay for, or else its stopgap.
         val goal = BotSavingGoal.current(bot)?.takeIf { it.price <= BotSavingGoal.funds(bot) }
+            ?: BotSavingGoal.stopgap(bot)
         return if (goal == null) BotGearDemand.targets(bot) else setOf(goal.itemId) + BotGearDemand.targets(bot)
     }
 

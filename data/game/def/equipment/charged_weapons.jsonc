@@ -8,6 +8,8 @@
   to cover, no attack uses and "capacity" includes), "per_use" (1 when it is missing) and "use_chance" (1.0 when it is missing, for weapons that sometimes save an item). A hold takes one kind of
   item at a time, and an item belongs to only one hold of a weapon.
 
+  A weapon with several holds of one item each, none of them ammunition, is charged with all of them at once.
+
   A ranged weapon that fires what is inside it, such as a blowpipe, marks that hold with "ammo": true. At most one hold
   of a weapon can have it, and its "per_use" is 1. Each item in it has to be ammunition of ammo.jsonc. The shot then
   takes its strength, projectile, graphics and poison from the item inside, and the quiver is ignored. A weapon that
@@ -64,6 +66,27 @@
     "uncharge_option": 5,
     "holds": [
       { "name": "revenant ether", "items": [8127], "capacity": 17000, "activation": 1000 }
+    ]
+  },
+  {
+    "empty_id": 8128, // Uncharged trident
+    "charged_id": 8130,
+    "check_option": 3,
+    "uncharge_option": 4,
+    "holds": [
+      { "name": "death runes", "items": [560], "capacity": 2500 },
+      { "name": "chaos runes", "items": [562], "capacity": 2500 },
+      { "name": "fire runes", "items": [554], "capacity": 12500, "per_use": 5 },
+      { "name": "coins", "items": [995], "capacity": 25000, "per_use": 10 }
+    ]
+  },
+  {
+    "empty_id": 8136, // Bracelet of ethereum (uncharged), worn on the hands
+    "charged_id": 8138,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "revenant ether", "items": [8127], "capacity": 16000 }
     ]
   }
 ]

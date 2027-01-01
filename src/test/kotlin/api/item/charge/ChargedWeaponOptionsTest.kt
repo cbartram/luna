@@ -3,6 +3,7 @@ package api.item.charge
 import api.bot.script.InventoryProductionFixtures
 import api.bot.webwalk.TestCache
 import com.google.common.collect.ImmutableList
+import game.combat.npcHooks.KrakenWeapons
 import io.luna.game.cache.Cache
 import io.luna.game.cache.codec.ItemDefinitionDecoder
 import io.luna.game.model.def.ChargedWeaponDefinition
@@ -75,6 +76,8 @@ class ChargedWeaponOptionsTest {
                 if (option != "Check" && option != "Uncharge") return@forEachIndexed
                 // The "Check" of the Slayer helmet tells the Slayer task, and holds no charges.
                 if (item.id() == SLAYER_HELMET && option == "Check") return@forEachIndexed
+                // The "Check" of the abyssal tentacle tells how long the whip lasts.
+                if (item.id() == KrakenWeapons.ABYSSAL_TENTACLE && option == "Check") return@forEachIndexed
                 val weapon = ChargedWeaponDefinition.get(item.id())
                 val slot = weapon.map { if (option == "Check") it.checkOption() else it.unchargeOption() }
                     .orElse(OptionalInt.empty())

@@ -21,6 +21,11 @@ enum class DegradableItemType {
     CRYSTAL_SHIELD,
 
     /**
+     * The abyssal tentacle, whose whip wears away with each attack.
+     */
+    ABYSSAL_TENTACLE,
+
+    /**
      * Degradation type used for Ahrim's hood.
      */
     AHRIMS_HOOD,

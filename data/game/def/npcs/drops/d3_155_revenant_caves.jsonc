@@ -1,9 +1,9 @@
 /*
   The drops of the revenants (#155), from the Old School RuneScape wiki (Revenants, unskulled and off task). The
-  Wilderness weapons are far more common than there, where a dragon drops each in 1 of 26,667 kills: here it is 1 of 128,
-  and 1 of 512 for a goblin. Left out, because Luna lacks them: the bracelet of ethereum, the amulet of avarice, the
-  ancient artefacts and crystal, the blighted supplies and sacks, the revenant cave teleport, the looting bag and the
-  bolt tips.
+  Wilderness weapons are far more common than there: each drops in 1 of 512 kills of the imp and 1 of 128 of the
+  dragon, and a kind in between gets 3 less than 512 for every combat level above the imp's 7. Left out, because Luna
+  lacks them: the amulet of avarice, the ancient artefacts and crystal, the blighted supplies and sacks, the revenant
+  cave teleport, the looting bag and the bolt tips.
  */
 [
   {
@@ -36,9 +36,10 @@
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 9.1e-05, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-51", "noted": false, "rarity": 0.966364, "table": 1}, // Coins
       {"id": 6803, "quantity": "1", "noted": false, "rarity": 0.0002, "table": 2}, // Champion scroll
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.001302, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.001302, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.001302, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.001953, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.001953, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.001953, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.004959, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-6", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -72,9 +73,10 @@
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.000136, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-76", "noted": false, "rarity": 0.941337, "table": 1}, // Coins
       {"id": 6801, "quantity": "1", "noted": false, "rarity": 0.0002, "table": 2}, // Champion scroll
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.001953, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.001953, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.001953, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.002049, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.002049, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.002049, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.008681, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-8", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -107,9 +109,10 @@
       {"id": 5315, "quantity": "2-6", "noted": false, "rarity": 0.000318, "table": 1}, // Yew seed
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.000318, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-176", "noted": false, "rarity": 0.754777, "table": 1}, // Coins
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.004808, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.004808, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.004808, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.002653, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.002653, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.002653, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.03667, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-16", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -143,9 +146,10 @@
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.000318, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-176", "noted": false, "rarity": 0.72293, "table": 1}, // Coins
       {"id": 6802, "quantity": "1", "noted": false, "rarity": 0.0002, "table": 2}, // Champion scroll
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.004808, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.004808, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.004808, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.002833, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.002833, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.002833, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.041494, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-16", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -178,9 +182,10 @@
       {"id": 5315, "quantity": "2-6", "noted": false, "rarity": 0.00041, "table": 1}, // Yew seed
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.00041, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-226", "noted": false, "rarity": 0.528689, "table": 1}, // Coins
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.003484, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.003484, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.003484, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.070771, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-20", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -213,9 +218,10 @@
       {"id": 5315, "quantity": "2-6", "noted": false, "rarity": 0.00041, "table": 1}, // Yew seed
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.00041, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-226", "noted": false, "rarity": 0.479508, "table": 1}, // Coins
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.003802, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.003802, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.003802, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.078247, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-20", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -248,9 +254,10 @@
       {"id": 5315, "quantity": "2-6", "noted": false, "rarity": 0.00041, "table": 1}, // Yew seed
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.00041, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-226", "noted": false, "rarity": 0.430328, "table": 1}, // Coins
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.00625, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.004184, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.004184, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.004184, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.08569, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-20", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -283,9 +290,10 @@
       {"id": 5315, "quantity": "2-6", "noted": false, "rarity": 0.000455, "table": 1}, // Yew seed
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.000455, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-251", "noted": false, "rarity": 0.313636, "table": 1}, // Coins
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.006944, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.006944, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.006944, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.004587, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.004587, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.004587, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.103306, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-22", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -318,9 +326,10 @@
       {"id": 5315, "quantity": "2-6", "noted": false, "rarity": 0.000455, "table": 1}, // Yew seed
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.000455, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-251", "noted": false, "rarity": 0.195455, "table": 1}, // Coins
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.006944, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.006944, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.006944, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.00578, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.00578, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.00578, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.121212, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-22", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -353,9 +362,10 @@
       {"id": 5315, "quantity": "2-6", "noted": false, "rarity": 0.0005, "table": 1}, // Yew seed
       {"id": 5316, "quantity": "2-6", "noted": false, "rarity": 0.0005, "table": 1}, // Magic seed
       {"id": 995, "quantity": "1-276", "noted": false, "rarity": 0.065, "table": 1}, // Coins
-      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.007812, "table": 3}, // Craw's bow (u)
-      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.007812, "table": 3}, // Viggora's chainmace (u)
-      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.007812, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.006452, "table": 3}, // Craw's bow (u)
+      {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.006452, "table": 3}, // Viggora's chainmace (u)
+      {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.006452, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.140845, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-24", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   },
@@ -390,6 +400,7 @@
       {"id": 8118, "quantity": "1", "noted": false, "rarity": 0.007812, "table": 3}, // Craw's bow (u)
       {"id": 8121, "quantity": "1", "noted": false, "rarity": 0.007812, "table": 3}, // Viggora's chainmace (u)
       {"id": 8124, "quantity": "1", "noted": false, "rarity": 0.007812, "table": 3}, // Thammaron's sceptre (u)
+      {"id": 8136, "quantity": "1", "noted": false, "rarity": 0.15083, "table": 5}, // Bracelet of ethereum (uncharged)
       {"id": 8127, "quantity": "2-24", "noted": false, "rarity": 1.0, "table": 4} // Revenant ether
     ]
   }

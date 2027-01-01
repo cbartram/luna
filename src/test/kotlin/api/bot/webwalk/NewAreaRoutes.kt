@@ -35,7 +35,7 @@ import java.nio.file.Path
 /**
  * Loads the real map and walks from the 377 map into each imported area and out again, through the doors, passages and
  * barriers that the web gives to bots. Where bots have work to do, it counts the trees, rocks and stations in reach.
- * The checks are split into [PARTS] parts, which have nothing to do with each other. [NewAreaRoutesPart] runs each in a
+ * The checks are split into [PARTS] parts, which have nothing to do with each other. `./gradlew checkAreaRoutes` runs each in a
  * process of its own, because definitions and script bindings can only be loaded once. Darkmeyer is left out, because the way there leads over ladders.
  *
  * The first areas are listed here. Every other one has an [AreaRoutes] of its own.
@@ -122,12 +122,6 @@ object NewAreaRoutes {
     }
 
     /**
-     * Says so when the walks are done. Everything printed after a "PROBLEM" is a failure.
-     */
-    const val DONE = "ROUTES DONE"
-    const val PROBLEM = "PROBLEM"
-
-    /**
      * How many parts the checks are split into. The routes and the anchors are shared out between them, and each of the
      * other checks belongs to one of them.
      */
@@ -139,20 +133,28 @@ object NewAreaRoutes {
     fun main(args: Array<String>) {
         val part = args.single().toInt()
         require(part in 0 until PARTS) { "There is no part $part." }
-        val context = LunaContext::class.java.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
-        PluginBootstrap::class.java.getDeclaredMethod("setBindings", LunaContext::class.java).apply {
-            isAccessible = true
-            invoke(null, context)
+        var code = 1
+        try {
+            val context = LunaContext::class.java.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
+            PluginBootstrap::class.java.getDeclaredMethod("setBindings", LunaContext::class.java).apply {
+                isAccessible = true
+                invoke(null, context)
+            }
+            val cache = context.cache
+            cache.open()
+            cache.runDecoders(context, ItemDefinitionDecoder(), ObjectDefinitionDecoder(), VarBitDefinitionDecoder(), VarpDefinitionDecoder(),
+                              MapDecoder())
+            cache.waitForDecoders()
+            context.world.collisionManager.build(false)
+            val problems = problems(context, part)
+            problems.forEach { println("PROBLEM $it") }
+            println("${problems.size} problems in part $part")
+            code = if (problems.isEmpty()) 0 else 1
+        } catch (failure: Throwable) {
+            failure.printStackTrace()
+        } finally {
+            Runtime.getRuntime().halt(code)
         }
-        val cache = context.cache
-        cache.open()
-        cache.runDecoders(context, ItemDefinitionDecoder(), ObjectDefinitionDecoder(), VarBitDefinitionDecoder(), VarpDefinitionDecoder(),
-                          MapDecoder())
-        cache.waitForDecoders()
-        context.world.collisionManager.build(false)
-        problems(context, part).forEach { println("$PROBLEM $it") }
-        println(DONE)
-        Runtime.getRuntime().halt(0)
     }
 
     /**

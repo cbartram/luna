@@ -52,6 +52,11 @@ object DegradableEquipmentHandler {
     const val CRYSTAL_ITEMS_CHARGES = 250
 
     /**
+     * The weapons that turn into something that can't be wielded in the end, which goes to the inventory.
+     */
+    private val REVERTING_WEAPONS = setOf(DegradableItemType.CRYSTAL_BOW, DegradableItemType.ABYSSAL_TENTACLE)
+
+    /**
      * The player's remaining Ring of Recoil capacity.
      */
     var Player.ringOfRecoilCharges by Attr.int { RING_OF_RECOIL_CHARGES }
@@ -159,7 +164,7 @@ object DegradableEquipmentHandler {
                 plr.equipment[index] = buildDynamicItem(item.id, initialCharges)
             } else if (degraded(item)) {
                 val nextItem = nextItem(degradable, initialCharges)
-                if (set.type == DegradableItemType.CRYSTAL_BOW && nextItem != null && nextItem.equipDef == null) {
+                if (set.type in REVERTING_WEAPONS && nextItem != null && nextItem.equipDef == null) {
                     plr.equipment[index] = null
                     if (!plr.inventory.add(nextItem)) {
                         plr.world.items.register(GroundItem(plr.context, nextItem, plr.position, ChunkUpdatableView.localView(plr)))

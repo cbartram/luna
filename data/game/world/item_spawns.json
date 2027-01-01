@@ -10729,8 +10729,8 @@
     "id": 245,
     "amount": 1,
     "position": {
-      "x": 2949,
-      "y": 3821,
+      "x": 2950,
+      "y": 3824,
       "z": 0
     },
     "respawn_ticks": 50
@@ -11071,76 +11071,6 @@
     "position": {
       "x": 3240,
       "y": 3607,
-      "z": 0
-    },
-    "respawn_ticks": 50
-  },
-  {
-    "id": 245,
-    "amount": 1,
-    "position": {
-      "x": 2948,
-      "y": 3820,
-      "z": 0
-    },
-    "respawn_ticks": 50
-  },
-  {
-    "id": 245,
-    "amount": 1,
-    "position": {
-      "x": 2949,
-      "y": 3820,
-      "z": 0
-    },
-    "respawn_ticks": 50
-  },
-  {
-    "id": 245,
-    "amount": 1,
-    "position": {
-      "x": 2951,
-      "y": 3820,
-      "z": 0
-    },
-    "respawn_ticks": 50
-  },
-  {
-    "id": 245,
-    "amount": 1,
-    "position": {
-      "x": 2952,
-      "y": 3820,
-      "z": 0
-    },
-    "respawn_ticks": 50
-  },
-  {
-    "id": 245,
-    "amount": 1,
-    "position": {
-      "x": 2948,
-      "y": 3821,
-      "z": 0
-    },
-    "respawn_ticks": 50
-  },
-  {
-    "id": 245,
-    "amount": 1,
-    "position": {
-      "x": 2951,
-      "y": 3821,
-      "z": 0
-    },
-    "respawn_ticks": 50
-  },
-  {
-    "id": 245,
-    "amount": 1,
-    "position": {
-      "x": 2952,
-      "y": 3821,
       "z": 0
     },
     "respawn_ticks": 50

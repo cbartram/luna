@@ -6,6 +6,7 @@ import game.content.duelArena.DuelController;
 import game.content.duelArena.DuelRules;
 import game.skill.magic.Magic;
 import game.skill.magic.Staff;
+import game.combat.npcHooks.KrakenWeapons;
 import io.luna.game.model.def.CombatSpellDefinition;
 import io.luna.game.model.item.Item;
 import io.luna.game.model.item.Equipment;
@@ -196,30 +197,38 @@ public class PlayerMagicCombat {
         }
 
         if (selectedSpell == NONE && !canAutocast(spell)) {
-            setAutocastSpell(NONE);
             player.sendMessage("You cannot auto-cast that spell with your current equipment.");
             return false;
         }
 
         if (!MageArena.INSTANCE.canCast(player, spell.getSpell())) {
-            if (spell == selectedSpell) setSelectedSpell(NONE);
-            if (spell == autocastSpell) setAutocastSpell(NONE);
+            failCast(spell);
             return false;
         }
         List<Item> required = Magic.INSTANCE.checkRequirements(player, spell, false);
         if (required == null) {
-            if (spell == selectedSpell) {
-                setSelectedSpell(NONE);
-            }
-            if (spell == autocastSpell) {
-                setAutocastSpell(NONE);
-            }
+            failCast(spell);
             return false;
         }
 
         player.getInventory().removeAll(required);
         MageArena.INSTANCE.recordCast(player, spell.getSpell(), player.getCombat().getTarget());
         return true;
+    }
+
+    /**
+     * Drops a spell that was picked for one cast and cannot be cast right now, for example without runes. The autocast
+     * spell of a player is remembered. Bots drop that one too, and attack in another way.
+     *
+     * @param spell The spell that could not be cast.
+     */
+    private void failCast(CombatSpellDefinition spell) {
+        if (spell == selectedSpell) {
+            setSelectedSpell(NONE);
+        }
+        if (spell == autocastSpell && player.isBot()) {
+            setAutocastSpell(NONE);
+        }
     }
 
     /**
@@ -243,11 +252,12 @@ public class PlayerMagicCombat {
     /**
      * Checks whether the equipped staff supports autocasting on the current spellbook.
      *
-     * @return Whether a staff is equipped and, for Ancient Magicks, belongs to the supported staff set.
+     * @return Whether a staff is equipped that has no spell of its own and, for Ancient Magicks, belongs to the supported staff set.
      */
     public boolean canUseAutocastStaff() {
         int weaponId = player.getEquipment().computeIdForIndex(Equipment.WEAPON);
-        return weaponId >= 0 && player.getCombat().getWeapon().getType() == Weapon.STAFF &&
+        return weaponId >= 0 && weaponId != KrakenWeapons.TRIDENT &&
+                player.getCombat().getWeapon().getType() == Weapon.STAFF &&
                 (player.getSpellbook() != Spellbook.ANCIENT ||
                         Staff.Companion.getAUTOCAST_ANCIENTS().contains(weaponId));
     }
@@ -332,7 +342,7 @@ public class PlayerMagicCombat {
      * {@code 352} with the formatted name of the configured autocast spell.
      */
     public void refreshAutocast() {
-        boolean spellSelected = autocastSpell != NONE;
+        boolean spellSelected = canAutocast(autocastSpell);
         String name = !spellSelected ? "none set" : autocastSpell.getSpell().getFormattedName();
 
         if (!autocasting && !spellSelected) {

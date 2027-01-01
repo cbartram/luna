@@ -1,6 +1,7 @@
 package io.luna.game.model.mob.bot.brain;
 
 import api.bot.action.BotCombatActionHandler;
+import api.bot.action.trading.BotExchangeBook;
 import api.bot.action.trading.BotGearDemand;
 import api.bot.action.trading.BotSavingGoal;
 import engine.bot.coordinator.PkingCoordinator;
@@ -56,6 +57,9 @@ public final class BotActivityWeights {
      * If the bot fights well enough for combat to pay, so that a need for coins leans it there too.
      */
     private static boolean fitForProfit(Bot bot) {
+        if (!BotExchangeBook.INSTANCE.open(bot)) {
+            return false;
+        }
         int offensive = Math.max(Math.max(bot.skill(Skill.ATTACK).getStaticLevel(), bot.skill(Skill.STRENGTH).getStaticLevel()),
                 Math.max(bot.skill(Skill.RANGED).getStaticLevel(), bot.skill(Skill.MAGIC).getStaticLevel()));
         return Math.min(bot.getCombatLevel(), offensive * 2 + 3) >= PROFIT_COMBAT_READINESS;
@@ -77,7 +81,7 @@ public final class BotActivityWeights {
         boolean needsCoins = needsStarterCoins(bot);
         BotSavingGoal.review(bot);
         double profitMultiplier = needsCoins ? STARTER_PROFIT_SKILLS_MULTIPLIER :
-                BotGearDemand.needsFunding(bot) ? 2.0 : 1.0;
+                BotGearDemand.needsFunding(bot) || BotSavingGoal.unaffordable(bot) ? 2.0 : 1.0;
 
         preferences.getActivities().forEach((activity, interest) -> {
             if (interest == null || !Double.isFinite(interest) || interest <= 0.0 ||

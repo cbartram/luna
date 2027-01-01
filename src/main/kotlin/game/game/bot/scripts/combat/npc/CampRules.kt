@@ -87,7 +87,8 @@ internal object CampRules {
 
     private val STRONG_FOOD = setOf(SubZone.BRIMHAVEN_METAL, SubZone.ASGARNIAN_WYVERNS, SubZone.DARK_BEAST_CAVE,
         SubZone.DARK_BEAST_CAVE_EAST, SubZone.IORWERTH_DARK_BEASTS_SOUTH, SubZone.IORWERTH_DARK_BEASTS_WEST,
-        SubZone.KALPHITE_GUARDIANS, SubZone.EVIL_CHICKEN_ADULT_DRAGONS)
+        SubZone.KALPHITE_GUARDIANS, SubZone.EVIL_CHICKEN_ADULT_DRAGONS, SubZone.KRAKEN_COVE,
+        SubZone.KRAKEN_COVE_WATERFIENDS_WEST, SubZone.KRAKEN_COVE_WATERFIENDS_EAST)
 
     /**
      * The Waterfall Dungeon's chambers, which share one rope crossing.

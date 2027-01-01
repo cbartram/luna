@@ -65,7 +65,8 @@ internal class NpcSpawnFileParser : JsonFileParser<PersistentNpc>(PATH) {
         if (id == null) {
             throw IllegalStateException("No NPC found for ID/name [$nameOrId].")
         }
-        val npc = PersistentNpc(id, position, respawn, radius, frequency)
+        val aggressive = !token.has("aggressive") || token["aggressive"].asBoolean
+        val npc = PersistentNpc(id, position, respawn, radius, frequency, aggressive)
         npc.defaultDirection = Optional.ofNullable(defaultDirection)
         if (routeStrategy != null) {
             npc.routeStrategy = routeStrategy

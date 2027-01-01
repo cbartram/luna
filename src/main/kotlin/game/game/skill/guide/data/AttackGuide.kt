@@ -20,5 +20,6 @@ val attackGuide = skillGuide("Attack") {
         row(60, 6523, "Obsidian sword and dagger")
         row(70, 4151, "Abyssal whip")
         row(70, 4718, "Barrows weapons")
+        row(75, 8133, "Abyssal tentacle")
     }
 }

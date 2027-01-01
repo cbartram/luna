@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableList
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import engine.bot.coordinator.skill.ScriptFixtures
+import io.luna.game.model.Position
+import io.luna.game.model.area.Area
 import io.luna.game.model.def.NpcCombatDefinition
 import io.luna.game.model.def.NpcDefinition
 import io.luna.game.model.mob.NpcAggressionProfile.NpcAggressionPolicy
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
+import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -30,6 +33,9 @@ class NpcRespawnAndAggressionDataTest {
         /** The last ids of the repository, which the cache does not use. */
         private val TYPED = NpcDefinition.SIZE - 1
         private val UNTYPED = NpcDefinition.SIZE - 2
+
+        /** The Monk of Zamorak that attacks on sight elsewhere. */
+        private const val LEVEL_45_MONK = 190
 
         private fun entries(file: String): List<JsonObject> = AreaFiles.read(Path.of(file)).map { it.asJsonObject }
 
@@ -48,15 +54,8 @@ class NpcRespawnAndAggressionDataTest {
         }.toSet()
     }
 
-    @Test
-    fun theSpawnComesBeforeTheTypeAndTheTypeBeforeTheDefault() {
-        assertEquals(12, PersistentNpc.respawnTicks(12, 35))
-        assertEquals(35, PersistentNpc.respawnTicks(null, 35))
-        assertEquals(50, PersistentNpc.respawnTicks(null, -1))
-    }
-
-    @Test
-    fun aLoadedSpawnTakesTheTimeOfItsType() {
+    /** Defines the two types of the fixtures, one of them with the combat data of a goblin that attacks on sight. */
+    private fun fixtures() {
         ScriptFixtures.initialize()
         for (id in listOf(TYPED, UNTYPED)) {
             if (NpcDefinition.ALL.get(id).isEmpty) {
@@ -67,8 +66,47 @@ class NpcRespawnAndAggressionDataTest {
         if (NpcCombatDefinition.ALL.get(TYPED).isEmpty) {
             val goblin = entries("data/game/def/npcs/npc_combat.jsonc").first { it["id"].asInt == 100 }
             goblin.addProperty("id", TYPED)
+            goblin.add("aggression", JsonParser.parseString("""{"policy": "COMBAT_LEVEL", "tolerance_minutes": 10}"""))
             NpcCombatDefinition.ALL.storeDefinition(NpcCombatDefinitionFileParser().convert(goblin))
         }
+    }
+
+    @Test
+    fun theSpawnComesBeforeTheTypeAndTheTypeBeforeTheDefault() {
+        assertEquals(12, PersistentNpc.respawnTicks(12, 35))
+        assertEquals(35, PersistentNpc.respawnTicks(null, 35))
+        assertEquals(50, PersistentNpc.respawnTicks(null, -1))
+    }
+
+    @Test
+    fun theMonksOfTheAltarTempleLeavePlayersAlone() {
+        val temple = Area.of(2944, 3815, 2960, 3826)
+        fun inTemple(entry: JsonObject) = entry["position"].asJsonObject.let {
+            temple.contains(Position(it["x"].asInt, it["y"].asInt))
+        }
+        val monks = spawns.getValue(LEVEL_45_MONK)
+        assertEquals(4, monks.count { inTemple(it) })
+        assertTrue(monks.all { it.has("aggressive") == inTemple(it) })
+        assertTrue(monks.filter { inTemple(it) }.none { it["aggressive"].asBoolean })
+
+        val wines = JsonParser.parseString(Files.readString(Path.of("data/game/world/item_spawns.json"))).asJsonArray
+            .map { it.asJsonObject }.filter { it["id"].asInt == 245 && inTemple(it) }
+        assertEquals(listOf(2950 to 3824), wines.map { it["position"].asJsonObject.let { at -> at["x"].asInt to at["y"].asInt } })
+    }
+
+    @Test
+    fun aSpawnCanBeCalmerThanItsType() {
+        fixtures()
+        fun spawn(own: String) = NpcSpawnFileParser().convert(JsonParser.parseString(
+            """{"id": $TYPED, "position": {"x": 3200, "y": 3200, "z": 0}$own}""").asJsonObject)
+        assertEquals(NpcAggressionPolicy.COMBAT_LEVEL, spawn("").aggressionProfile?.policy)
+        assertEquals(NpcAggressionPolicy.COMBAT_LEVEL, spawn(""", "aggressive": true""").aggressionProfile?.policy)
+        assertNull(spawn(""", "aggressive": false""").aggressionProfile)
+    }
+
+    @Test
+    fun aLoadedSpawnTakesTheTimeOfItsType() {
+        fixtures()
         fun ticks(id: Int, own: String = "") = NpcSpawnFileParser().convert(JsonParser.parseString(
             """{"id": $id, "position": {"x": 3200, "y": 3200, "z": 0}$own}""").asJsonObject).let {
             it.onSpawn()

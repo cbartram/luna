@@ -4,6 +4,7 @@ import api.predef.*
 import api.predef.ext.*
 import api.bot.action.BotCombatActionHandler
 import engine.controllers.Controllers.inMultiArea
+import game.combat.npcHooks.CaveKrakens
 import game.combat.npcHooks.giantMole.GiantMole
 import game.content.dwarfMulticannon.DwarfMulticannon.CANNONBALL
 import game.content.dwarfMulticannon.DwarfMulticannon.DECAY_TICKS
@@ -88,9 +89,9 @@ class Cannon(val owner: String, val position: Position) : Task(false, 1) {
         private val DESTROYERS = setOf(50, 1158, 1160)
 
         /**
-         * The NPCs cannonballs can't hit: the Giant Mole.
+         * The NPCs cannonballs can't hit: the Giant Mole and the cave krakens.
          */
-        private val IMMUNE = setOf(GiantMole.ID)
+        private val IMMUNE = setOf(GiantMole.ID, CaveKrakens.KRAKEN, CaveKrakens.WHIRLPOOL)
     }
 
     /**

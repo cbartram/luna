@@ -215,3 +215,20 @@
 22553  # noted
 22555  # Thammaron's sceptre
 21820  # Revenant ether
+
+# The rare drops of the cave krakens, and the whip that the tentacle grows on
+11908  # Uncharged trident
+11909  # noted
+11907  # Trident of the Seas
+12004  # Kraken tentacle
+12005  # noted
+12006  # Abyssal tentacle
+
+# Barbarian training, from the Ancient Cavern
+11337  # Mangled bones
+11338  # Chewed bones
+
+# The bracelet against revenants, which their ether charges
+21817  # Bracelet of ethereum (uncharged)
+21818  # noted
+21816  # Bracelet of ethereum

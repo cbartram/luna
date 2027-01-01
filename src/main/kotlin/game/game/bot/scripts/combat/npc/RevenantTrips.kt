@@ -13,6 +13,7 @@ import com.google.common.collect.SetMultimap
 import engine.bot.coordinator.CombatCoordinator
 import engine.bot.gear.BotGearPurpose
 import game.bot.scripts.combat.RevenantBotScript
+import game.combat.npcHooks.revenants.EthereumBracelet
 import game.content.revenantCaves.RevenantCaves
 import game.content.revenantCaves.RevenantCaves.revenantFeeLostAt
 import game.content.revenantCaves.RevenantCaves.revenantFeePaid
@@ -35,24 +36,32 @@ import kotlin.time.Duration.Companion.minutes
 internal object RevenantTrips {
 
     /**
+     * The combat readiness of a camp where bots never go.
+     */
+    private const val NEVER = Int.MAX_VALUE
+
+    /**
      * A part of the caves with the revenants that bots hunt there.
      *
      * @property minimum The combat readiness from which bots go.
+     * @property guarded The combat readiness from which bots go with a bracelet of ethereum.
      * @property names The names of its revenants.
      */
-    class Camp(val zone: SubZone, val minimum: Int, vararg names: String) {
+    class Camp(val zone: SubZone, val minimum: Int, val guarded: Int, vararg names: String) {
         val names: Set<String> = names.toSet()
     }
 
     /**
      * The camps, the one that pays best for the time and food first. Below half its health a revenant heals about as
      * fast as most bots hurt it, and hardly a hit of it misses. So the small ones die fast and pay well, while the
-     * hobgoblins and all above them cost about as much food as they drop, or more, and no bot hunts them. Neither do
-     * bots hunt the pyrefiends in the east, because the way there leads past the dark beasts.
+     * hobgoblins and all above them cost about as much food as they drop, or more. A bracelet of ethereum saves most of
+     * the food, but does not make a kill any faster, so it only opens the camps up to the hobgoblins. Bots do not hunt the
+     * pyrefiends in the east, because the way there leads past the dark beasts.
      */
     val CAMPS = listOf(
-        Camp(SubZone.REVENANT_GOBLINS, 75, "Revenant goblin", "Revenant imp"),
-        Camp(SubZone.REVENANT_PYREFIENDS, 95, "Revenant pyrefiend")
+        Camp(SubZone.REVENANT_GOBLINS, 75, 75, "Revenant goblin", "Revenant imp"),
+        Camp(SubZone.REVENANT_PYREFIENDS, 95, 85, "Revenant pyrefiend"),
+        Camp(SubZone.REVENANT_HOBGOBLINS, NEVER, 95, "Revenant hobgoblin")
     )
 
     val ZONES: Set<SubZone> = CAMPS.map { it.zone }.toSet()
@@ -61,6 +70,17 @@ internal object RevenantTrips {
      * The combat readiness of the weakest bots that go.
      */
     val READINESS = CAMPS.minOf { it.minimum }
+
+    /**
+     * The ether that a bracelet needs for a whole trip to a camp which is too strong without it.
+     */
+    private const val GUARD_ETHER = 200
+
+    /**
+     * Whether [bot] may be at [zone] in the style of [purpose] only as long as its bracelet protects it.
+     */
+    fun needsBracelet(bot: Bot, zone: SubZone?, purpose: BotGearPurpose): Boolean =
+        CAMPS.any { it.zone == zone && it.minimum > CombatCoordinator.combatReadiness(bot, purpose) }
 
     /**
      * The coins that a bot still has after it paid the fee, for food and gear.
@@ -146,12 +166,13 @@ internal object RevenantTrips {
 
     /**
      * The camp for a trip of [bot] in the style of [purpose], or `null` if it can fight at none. Of the camps with the
-     * fewest hunters it is the one that pays best.
+     * fewest hunters it is the one that pays best, which is the strongest one for a bot with a bracelet of ethereum.
      */
     fun choose(bot: Bot, purpose: BotGearPurpose): Camp? {
         val readiness = CombatCoordinator.combatReadiness(bot, purpose)
-        return CAMPS.filter {
-            it.minimum <= readiness && bot.recentEscape?.avoids(it.zone) != true && !bot.findsDangerous(it.zone) &&
+        val guarded = EthereumBracelet.etherOf(bot) >= GUARD_ETHER
+        return (if (guarded) CAMPS.reversed() else CAMPS).filter {
+            (if (guarded) it.guarded else it.minimum) <= readiness && bot.recentEscape?.avoids(it.zone) != true && !bot.findsDangerous(it.zone) &&
                 CampRules.suppliesOwned(bot, it.zone)
         }.minByOrNull { hunters(bot, it.zone) }
     }

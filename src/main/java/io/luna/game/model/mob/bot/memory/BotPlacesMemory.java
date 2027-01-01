@@ -75,6 +75,7 @@ public final class BotPlacesMemory implements BotMemoryPart {
 
     /**
      * Something a bot works at that runs out when taken and comes back later, so other players can use it up first.
+     * Fishing spots never run out, but too many at one spot are a crowd all the same.
      */
     public enum Resource {
         ROCKS,
@@ -82,7 +83,8 @@ public final class BotPlacesMemory implements BotMemoryPart {
         STALLS,
         CHESTS,
         CROPS,
-        GROUND_ITEMS;
+        GROUND_ITEMS,
+        FISHING_SPOTS;
 
         /**
          * The name the resource is saved under.

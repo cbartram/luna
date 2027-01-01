@@ -12,6 +12,7 @@ import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
+import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.combat.AmmoType
 import io.luna.game.model.mob.combat.CombatSpell
@@ -30,6 +31,11 @@ import java.util.concurrent.ThreadLocalRandom
  * @author cbartram
  */
 object Revenants {
+
+    /**
+     * The revenants, from the imp to the dragon.
+     */
+    val IDS: Set<Int> by lazy { SlayerTaskType.REVENANT.npcs }
 
     private const val HEAL = 20
     private const val HEAL_COOLDOWN = 15
@@ -96,9 +102,10 @@ object Revenants {
         heal(npc)
         val animation = npc.combatDef().attackAnimation
         when (style(other, canReachMelee())) {
-            CombatDamageType.MELEE -> melee(animationId = animation)
+            CombatDamageType.MELEE -> melee(animationId = animation, launch = { EthereumBracelet.absorb(it) })
             CombatDamageType.RANGED -> ranged(start = null, projectile = AmmoType.RUNE_ARROW.def.projectile::apply,
-                                              animationId = animation, range = RANGE)
+                                              animationId = animation, range = RANGE,
+                                              launch = { EthereumBracelet.absorb(it) })
 
             else -> magic(npc, other, animation)
         }
@@ -113,6 +120,8 @@ object Revenants {
                 CombatDamageRequest.Builder(attacker, other, CombatDamageType.MAGIC)
                     .setBaseMaxHit(attacker.combatDef().maximumHit)
                     .build().resolve()
+
+            override fun onAttack(damage: CombatDamage): CombatDamage? = EthereumBracelet.absorb(super.onAttack(damage))
 
             override fun onDamageApplied(damage: CombatDamage) {
                 super.onDamageApplied(damage)

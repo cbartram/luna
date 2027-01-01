@@ -1,8 +1,6 @@
 package engine.dungeon
 
 import io.github.classgraph.ClassGraph
-import java.nio.file.Files
-import java.nio.file.Path
 import kotlin.system.exitProcess
 
 /**
@@ -21,32 +19,38 @@ object Dungeons {
 }
 
 /**
- * Runs [DungeonCheck] for every dungeon in a process of its own, because it loads the whole server, and writes what it
- * finds to the file of the first argument. Each dungeon gets a line `## name` and one line for each finding.
+ * Runs [DungeonCheck] for every dungeon and prints what it finds. It fails when a dungeon has a finding, and when the
+ * check does not notice something that [Broken] breaks on purpose. `./gradlew checkDungeons` starts it.
  *
  * @author cbartram
  */
-fun main(args: Array<String>) {
+fun main() {
     var code = 1
     try {
-        val report = StringBuilder()
+        var failures = 0
         DungeonWorld.context
         val npcs = DungeonCheck.npcSpawns()
         val items = DungeonCheck.itemSpawns()
         val named = DungeonCheck.namedTiles()
         fun walk(dungeon: Dungeon) = DungeonCheck(dungeon, npcs, items, named).also { it.run() }
         for (dungeon in Dungeons.ALL) {
-            val check = DungeonCheck(dungeon, npcs, items, named)
-            report.appendLine("## ${dungeon.name}")
-            check.run().forEach { report.appendLine(it) }
+            val findings = DungeonCheck(dungeon, npcs, items, named).run()
+            println("${dungeon.name}: ${if (findings.isEmpty()) "ok" else "FAILED"}")
+            findings.forEach { println("    $it") }
+            failures += findings.size
         }
-        Files.writeString(Path.of(args[0]), report)
+        val expected = mapOf(Broken.SPAWN to Check.NPC, Broken.LANDING to Check.WAY_IN, Broken.EDGE to Check.BLACK_GROUND)
         Broken.run(npcs, ::walk) { title, tile, dungeon, spawns, sabotage ->
-            report.appendLine("## $title").appendLine("tile ${tile.x}, ${tile.y}, ${tile.z}")
-            DungeonCheck(dungeon, spawns, items, named).run(sabotage).forEach { report.appendLine(it) }
+            val check = expected.getValue(title)
+            val found = DungeonCheck(dungeon, spawns, items, named).run(sabotage)
+                .any { it.startsWith("$check ") && "${tile.x}, ${tile.y}, ${tile.z}" in it }
+            println("$title: ${if (found) "noticed" else "FAILED, no finding of $check names $tile"}")
+            if (!found) {
+                failures++
+            }
         }
-        Files.writeString(Path.of(args[0]), report)
-        code = 0
+        println("$failures failures in ${Dungeons.ALL.size} dungeons")
+        code = if (failures == 0) 0 else 1
     } catch (failure: Throwable) {
         failure.printStackTrace()
     } finally {

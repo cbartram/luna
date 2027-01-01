@@ -128,7 +128,7 @@ public final class BotToolsMemory implements BotMemoryPart {
      * @return Whether the part keeps tools for the skill.
      */
     public static boolean keeps(int skill) {
-        return skill == Skill.MINING || skill == Skill.WOODCUTTING;
+        return skill == Skill.MINING || skill == Skill.WOODCUTTING || skill == Skill.FISHING;
     }
 
     /**

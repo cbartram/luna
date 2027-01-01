@@ -165,9 +165,9 @@ runs, but on Windows a server started through Gradle ends at once, without the f
 
 The HTML report is written to `build/reports/tests/test/index.html`, and the raw results to
 `build/test-results/test/`. Some tests decode world data and need the game cache, which the `test` task installs.
-Continuous integration runs the same `./gradlew test` on every pull request.
+Continuous integration does not run them, so run `./gradlew test` before you push to `master`.
 
-When you add a test class, run it alone as well as in the full suite. Tests share one JVM, so a class that relies on
+When you add a test class, run it alone as well as in the full suite. Test classes share three JVMs, so a class that relies on
 data another class loaded passes in the suite and fails alone.
 
 ## Things that will trip you up

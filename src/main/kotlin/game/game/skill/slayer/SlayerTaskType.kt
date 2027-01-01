@@ -131,7 +131,8 @@ enum class SlayerTaskType(val level: Int = 1,
                    "under the desert sands."),
     SKELETON(plural = "skeletons",
              npcs = setOf(90, 91, 92, 93, 459, 750, 1471, 1515, 2036, 2037, 2050, 2056, 2057, 2724, 2725, 3291, 3581,
-                          94, 502, 503) + imported(2520, 2521, 2522, 2523, 2524, 2525, 2526),
+                          94, 502, 503) + imported(2520, 2521, 2522, 2523, 2524, 2525, 2526) +
+                    imported(1537, 1538, 1539, 1540, 1541), // The Ancient Cavern
              difficulty = { combatLevel >= 15 },
              tip = "Skeletons are undead so magic is your best bet\n" +
                    "against them, there is even a spell specially for\n" +
@@ -289,13 +290,13 @@ enum class SlayerTaskType(val level: Int = 1,
                  tip = "Black Dragons are the strongest dragons and very\n" +
                        "fierce, watch out for their fiery breath."),
     IRON_DRAGON(plural = "iron dragons",
-                npcs = setOf(1591),
+                npcs = setOf(1591) + imported(2919), // A mithril dragon counts for both tasks of metal dragons
                 difficulty = { combatLevel >= 80 },
                 tip = "Iron Dragons are some of the weaker metallic\n" +
                       "dragons, their iron scales are far thicker than\n" +
                       "normal iron armour."),
     STEEL_DRAGON(plural = "steel dragons",
-                 npcs = setOf(1592, 3590),
+                 npcs = setOf(1592, 3590) + imported(2919),
                  difficulty = { combatLevel >= 85 },
                  tip = "Steel Dragons are dangerous metallic dragons, their\n" +
                        "steel scales are far thicker than normal steel\n" +

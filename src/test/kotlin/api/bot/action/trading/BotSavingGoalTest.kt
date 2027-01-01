@@ -4,6 +4,7 @@ import api.bot.script.InventoryProductionFixtures
 import api.predef.world
 import engine.bot.gear.BotGearProgression
 import engine.exchange.ExchangeOffersInterface
+import game.bot.scripts.trading.ObtainGearBotScript
 import engine.exchange.ExchangeWorld
 import engine.exchange.Items
 import engine.exchange.Items.COINS
@@ -19,6 +20,10 @@ import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.attr.AttributeMap
 import io.luna.game.model.mob.bot.Bot
 import io.luna.util.parser.impl.ImportedWidgets
+import game.bot.scripts.LogoutBotScript
+import game.bot.scripts.NpcCombatScript
+import io.luna.game.model.mob.bot.script.BotScriptManager
+import io.luna.game.model.mob.bot.script.BotScriptStack
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -46,6 +51,7 @@ internal class BotSavingGoalTest {
 
     companion object {
         private const val PLATEBODY = 1127
+        private const val ADAMANT_PLATEBODY = 1123
         private const val PLATEBODY_PRICE = 84_500L
         private const val RUNE_SCIMITAR = 1333
         private const val ADAMANT_SCIMITAR = 1331
@@ -159,29 +165,81 @@ internal class BotSavingGoalTest {
     }
 
     @Test
-    fun aPoorBotNeedsFundingUntilItCanPay() = withScreens {
+    fun aPoorBotHasAReasonToEarnUntilItCanPay() = withScreens {
         stock(PLATEBODY, 84_500)
         val bot = bot(coins = 30_000)
         assertNotNull(BotSavingGoal.review(bot))
-        assertTrue(BotGearDemand.needsFunding(bot))
+        assertTrue(BotSavingGoal.unaffordable(bot))
         InventoryProductionFixtures.bank(bot, Item(COINS, 70_000))
-        assertFalse(BotGearDemand.needsFunding(bot))
-        // Offers for other things may only take what is above a price that the bot can pay.
-        assertFalse(BotGearDemand.needsFunding(bot, 5_000L))
-        assertTrue(BotGearDemand.needsFunding(bot, 6_000L))
+        assertFalse(BotSavingGoal.unaffordable(bot))
     }
 
     @Test
-    fun aGoalThatIsFarOffLeavesOffersAQuarterOfTheCoins() = withScreens {
+    fun aGoalTakesNothingFromBuyOffers() = withScreens {
         stock(PLATEBODY, 84_500)
         val bot = bot(coins = 30_000)
+        val before = BotExchangeBuying.budget(bot, 0.5)
         assertNotNull(BotSavingGoal.review(bot))
-        assertTrue(BotGearDemand.needsFunding(bot))
-        assertFalse(BotGearDemand.needsFunding(bot, 0L))
-        assertFalse(BotGearDemand.needsFunding(bot, 7_500L))
-        assertTrue(BotGearDemand.needsFunding(bot, 7_501L))
-        val offers = BotExchangeBuying.budget(bot, 0.5)
-        assertTrue(offers in 7_000L..7_500L, "$offers")
+        assertTrue(BotSavingGoal.unaffordable(bot))
+        assertEquals(before, BotExchangeBuying.budget(bot, 0.5))
+        assertTrue(before > 0L, "$before")
+        assertFalse(BotGearDemand.needsFunding(bot))
+    }
+
+    @Test
+    fun aBotThatCanPayGoesToBuyWhateverItWouldDoNext() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        assertNotNull(BotGearProgression.goalErrand(bot))
+        // The cooldown of the errand holds for the next one.
+        assertNull(BotGearProgression.goalErrand(bot))
+        assertNull(BotGearProgression.goalErrand(bot(coins = 30_000, name = "bob")))
+    }
+
+    @Test
+    fun aBankStopOfALongSessionSendsTheBotToItsGoal() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        val stack = BotScriptStack(bot, mock(BotScriptManager::class.java))
+        `when`(bot.scriptStack).thenReturn(stack)
+        val session = mock(LogoutBotScript::class.java)
+        stack.push(session)
+        // A script that is not at the head is paused, and leaves the errand to the one that runs.
+        assertFalse(BotGearProgression.goalStop(bot, mock(LogoutBotScript::class.java)))
+        assertTrue(BotGearProgression.goalStop(bot, session))
+        assertTrue(stack.scripts.first() is ObtainGearBotScript)
+        assertEquals(session, stack.scripts.last())
+        // A member of a boss party stays with it.
+        val party = BotScriptStack(bot, mock(BotScriptManager::class.java))
+        `when`(bot.scriptStack).thenReturn(party)
+        val fight = mock(NpcCombatScript::class.java)
+        `when`(fight.groupBoss).thenReturn(true)
+        party.push(fight)
+        assertFalse(BotGearProgression.goalStop(bot, fight))
+        `when`(bot.scriptStack).thenReturn(stack)
+        // Nothing is queued on top of an errand.
+        assertFalse(BotGearProgression.goalStop(bot, stack.scripts.first()))
+        assertEquals(2, stack.size())
+    }
+
+    @Test
+    fun aBotThatMayNotUseTheExchangeHasNoGoal() {
+        // Without the mocked screens the cache holds none, so the exchange is closed to the bot.
+        server = ExchangeWorld(folder)
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        assertNull(BotSavingGoal.review(bot))
+        assertNull(BotGearProgression.goalErrand(bot))
+        assertFalse(BotSavingGoal.unaffordable(bot))
+    }
+
+    @Test
+    fun noGoalPointsToASellerWithoutARoute() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        for (shop in shops) `when`(bot.actionHandler.shop.routed(shop)).thenReturn(false)
+        assertNull(BotSavingGoal.review(bot))
+        assertNull(BotGearProgression.goalErrand(bot))
     }
 
     @Test
@@ -236,9 +294,77 @@ internal class BotSavingGoalTest {
     }
 
     @Test
+    fun aPieceWithinTheBudgetComesBeforeADearerOne() = withScreens {
+        stock(PLATEBODY, 84_500)
+        stock(RUNE_SCIMITAR, 100)
+        val bot = bot()
+        val goal = BotSavingGoal.review(bot)
+        assertEquals(RUNE_SCIMITAR, goal?.itemId)
+        // Once it owns that one, the dearer piece is next.
+        InventoryProductionFixtures.bank(bot, Item(RUNE_SCIMITAR))
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot)?.itemId)
+    }
+
+    @Test
+    fun aFailedPurchaseIsTriedAgainSoonAndThenLeftAlone() = withScreens {
+        val bot = bot()
+        BotGearProgression.failedPurchase(bot, PLATEBODY, 0L)
+        assertTrue(BotGearProgression.paused(bot, PLATEBODY, 9 * 60_000L))
+        assertFalse(BotGearProgression.paused(bot, PLATEBODY, 11 * 60_000L))
+        BotGearProgression.failedPurchase(bot, PLATEBODY, 0L)
+        assertTrue(BotGearProgression.paused(bot, PLATEBODY, 11 * 60_000L))
+    }
+
+    @Test
+    fun aBotWithoutABodyThatIsLittleShortBuysAStopgapOnce() = withScreens {
+        stock(PLATEBODY, 84_500)
+        stock(ADAMANT_PLATEBODY, 8_000)
+        val bot = bot(coins = 90_000)
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot)?.itemId)
+        assertEquals(ADAMANT_PLATEBODY, BotSavingGoal.stopgap(bot)?.itemId)
+        // A fifth of the free coins at most, and the goal keeps the rest.
+        assertEquals(BotSavingGoal.funds(bot) / 5, BotSavingGoal.spendingLimit(bot, ADAMANT_PLATEBODY))
+        assertNotNull(BotGearProgression.goalErrand(bot))
+
+        InventoryProductionFixtures.bank(bot, Item(ADAMANT_PLATEBODY))
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot, later(1))?.itemId)
+        assertNull(BotSavingGoal.stopgap(bot))
+        // The slot gets no second one, also when the first is gone again.
+        bot.bank.remove(Item(ADAMANT_PLATEBODY))
+        BotSavingGoal.review(bot, later(2))
+        assertNull(BotSavingGoal.stopgap(bot))
+    }
+
+    @Test
+    fun aDearStopgapIsNoStopgap() = withScreens {
+        stock(PLATEBODY, 84_500)
+        stock(ADAMANT_PLATEBODY, 40_000)
+        val bot = bot(coins = 90_000)
+        assertEquals(PLATEBODY, BotSavingGoal.review(bot)?.itemId)
+        assertNull(BotSavingGoal.stopgap(bot))
+        assertNull(BotGearProgression.goalErrand(bot))
+    }
+
+    @Test
+    fun aGoalWithoutFreeCoinsStillLimitsItsPrice() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot(coins = 0)
+        BotSavingGoal.review(bot)
+        assertEquals(PLATEBODY, BotSavingGoal.current(bot)?.itemId)
+        assertEquals(0L, BotGearDemand.priceCeiling(bot, PLATEBODY))
+        assertEquals(Long.MAX_VALUE, BotGearDemand.priceCeiling(bot, RUNE_2H))
+    }
+
+    @Test
     fun aRichBotSavesForNothing() = withScreens {
         stock(PLATEBODY, 84_500)
         assertNull(BotSavingGoal.review(bot(coins = 1_000_000)))
+    }
+
+    @Test
+    fun theErrandAllowsForAPriceThatRoseOnTheWay() {
+        assertEquals(92_950L, ObtainGearBotScript.unitCeiling(84_500L, 90_000L * 2))
+        assertEquals(90_000L, ObtainGearBotScript.unitCeiling(84_500L, 90_000L))
     }
 
     @Test

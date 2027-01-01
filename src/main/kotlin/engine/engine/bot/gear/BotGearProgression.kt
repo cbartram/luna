@@ -5,6 +5,7 @@ import api.attr.Attr
 import api.bot.action.BotSupplySources
 import api.attr.getValue
 import api.attr.setValue
+import api.bot.action.trading.BotExchangeSelling
 import api.bot.action.trading.BotSavingGoal
 import api.bot.action.trading.BotGearDemand
 import api.bot.action.trading.BotTradeIntentions
@@ -13,6 +14,7 @@ import api.predef.*
 import api.predef.ext.totalItemAmount
 import com.google.common.collect.ImmutableSet
 import engine.controllers.Controllers.inWilderness
+import game.bot.scripts.NpcCombatScript
 import game.bot.scripts.trading.ObtainGearBotScript
 import game.bot.scripts.trading.TradeBotScript
 import io.luna.game.model.def.WantedItemDefinition
@@ -37,11 +39,23 @@ object BotGearProgression {
     private val Bot.reviewedGearLevels by Attr.map<Int, Int>()
     private val nextEquipmentVisit = Attr.long()
 
+    /** When a bot that found no way to buy its goal piece looks for one again. */
+    private var Bot.nextGoalTry by Attr.long()
+
     /** The item that the last errand went for, and until when items are left alone that a visit did not get. */
     private var Bot.lastErrandItem by Attr.int()
     private val Bot.emptyVisits by Attr.map<Int, Long>()
 
     private const val EMPTY_VISIT_PAUSE = 2 * 60 * 60_000L
+
+    /** How long an item waits after the first purchase of it that failed at a shop. */
+    private const val FAILED_PURCHASE_PAUSE = 10 * 60_000L
+
+    /** How long it waits after the second one. From the third on it waits as after an empty visit. */
+    private const val SECOND_PURCHASE_PAUSE = 30 * 60_000L
+
+    /** How many purchases of an item have failed at a shop since the bot last got one. */
+    private val Bot.failedPurchases by Attr.map<Int, Int>()
 
     /** If a visit came back without the item lately. */
     fun paused(bot: Bot, id: Int, now: Long = System.currentTimeMillis()): Boolean =
@@ -50,9 +64,29 @@ object BotGearProgression {
     /**
      * Leaves an item alone for some hours after a visit came back without it.
      */
-    fun emptyVisit(bot: Bot, id: Int, reason: String, now: Long = System.currentTimeMillis()) {
-        bot.emptyVisits[id] = now + EMPTY_VISIT_PAUSE
+    fun emptyVisit(bot: Bot, id: Int, reason: String, now: Long = System.currentTimeMillis(),
+                   pause: Long = EMPTY_VISIT_PAUSE) {
+        bot.emptyVisits[id] = now + pause
         bot.log("Gear errand came back without item $id: $reason.")
+    }
+
+    /**
+     * A shop had the item and the purchase failed all the same, which mostly passes, so the bot tries again soon, and
+     * waits longer each time. A saving goal stays through all of this.
+     */
+    fun failedPurchase(bot: Bot, id: Int, now: Long = System.currentTimeMillis()) {
+        val pause = when (bot.failedPurchases.merge(id, 1, Int::plus)) {
+            1 -> FAILED_PURCHASE_PAUSE
+            2 -> SECOND_PURCHASE_PAUSE
+            else -> EMPTY_VISIT_PAUSE
+        }
+        emptyVisit(bot, id, "the purchase at the shop failed", now, pause)
+    }
+
+    /** A purchase at a shop worked, so earlier failures no longer count. */
+    fun purchased(bot: Bot, id: Int) {
+        bot.failedPurchases.remove(id)
+        BotSavingGoal.bought(bot)
     }
 
     /**
@@ -69,9 +103,63 @@ object BotGearProgression {
     }
 
     /**
+     * The errand for the saving goal of a bot that can pay for it, whatever the bot would do next. It shares the
+     * cooldown of [activityErrand].
+     */
+    @JvmStatic
+    fun goalErrand(bot: Bot): BotScript? = if (bot.scriptStack.size() > 0) null else errandForGoal(bot)
+
+    /**
+     * Sends a bot from a bank stop of [current] to buy the goal piece that it can pay for, and [current] goes on
+     * afterwards. A long session thus does not keep the bot from its goal. Returns if the errand was queued.
+     */
+    fun goalStop(bot: Bot, current: BotScript): Boolean {
+        // A script that trades or shops is an errand of its own, and one that is not at the head is paused. A boss
+        // party waits for each of its members, so none of them leaves it to shop.
+        if (bot.scriptStack.current() !== current || bot.scriptStack.scripts.any {
+                it is TradeBotScript || it is ObtainGearBotScript ||
+                    it is NpcCombatScript && (it.groupBoss || it.outingMembership != null)
+            }) return false
+        val errand = errandForGoal(bot) ?: return false
+        bot.scriptStack.pushHead(errand)
+        return true
+    }
+
+    private fun errandForGoal(bot: Bot): BotScript? {
+        if (bot.preferences.isSkiller || bot.isTemporary || bot.isEventBot || bot.inWilderness() ||
+            !BotScript.ActionSafety.NON_COMBAT.allows(bot)) return null
+        val now = System.currentTimeMillis()
+        val attrs = bot.attributes()
+        if (now < bot.nextGoalTry || attrs.has(nextEquipmentVisit.attr) && now < attrs[nextEquipmentVisit.attr]) return null
+        val saving = BotSavingGoal.review(bot, now) ?: return null
+        // While the goal is out of reach, the bot may buy a stopgap from a small part of its coins.
+        val stopgap = if (saving.price > BotSavingGoal.funds(bot)) BotSavingGoal.stopgap(bot) ?: return null else null
+        val goal = stopgap ?: saving
+        val id = goal.itemId
+        val funds = BotSavingGoal.spendingLimit(bot, id)
+        if (goal.price > funds || paused(bot, id, now) || !BotGearDemand.usableNow(bot, id) ||
+            BotExchangeStock.lower(bot, id, 1) < 1 || BotExchangeSelling.leavingSoon(bot, now)) return null
+        val budget = funds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val shop = BotSupplySources.routedQuote(bot, id, 1)
+        val errand = if (shop != null && shop.maximumUnitPrice <= funds) ObtainGearBotScript(bot, listOf(id), 1)
+            // A stopgap comes from a shop only, for it is not worth a wait at the desks.
+            else if (stopgap != null) null
+            else TradeBotScript.buySpecific(bot, id, 1, now + 120_000L, maximumCoins = budget)
+        if (errand != null) {
+            attrs[nextEquipmentVisit.attr] = now + 10 * 60_000L
+            bot.lastErrandItem = id
+            bot.log(if (stopgap == null) "Saving goal can be paid: going to buy item $id."
+                else "Buying item $id for the time until the goal can be paid.")
+        } else {
+            // Nobody sells it just now, which is not worth asking at every turn.
+            bot.nextGoalTry = now + 10 * 60_000L
+        }
+        return errand
+    }
+
+    /**
      * Schedules one attainable upgrade or a requested spare before a normal combat activity.
      * The cooldown applies to unsuccessful visits as well; an unavailable upgrade cannot starve gameplay.
-     * With [funding] off, a bot that lacks the coins for its gear is not sent to earn them.
      */
     fun activityErrand(bot: Bot): BotScript? {
         if (bot.preferences.isSkiller || bot.isTemporary || bot.isEventBot || bot.inWilderness() ||

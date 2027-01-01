@@ -22,23 +22,28 @@ import kotlin.time.Duration.Companion.minutes
  *
  * @author TheLining
  */
-class MakeFoodScript(bot: Bot, private val needed: Int) : BotScript(bot) {
+class MakeFoodScript(bot: Bot, private val needed: Int, private val least: Int = 0) : BotScript(bot) {
 
     companion object {
         private val cookingBudget = 20.minutes
         private const val MAX_FOOD_TARGET = 3 * BotFood.PK_TRIP
 
         /**
-         * @return The fishing for [needed] fish, or `null` if the bot owns no tool and bait for a fish it can cook
-         * into a meal that counts.
+         * The most food a saved errand can end with: what a bot that stocks up for a boss owned already, and its catch.
          */
-        fun fishing(bot: Bot, needed: Int, duration: Duration = 20.minutes): FishBotScript? =
-            FishingScriptFactory.forFoodReserve(bot, needed, duration)
+        private const val MAX_BOSS_TARGET = 1_000
 
         /**
-         * @return Whether the bot can fish and cook food that counts.
+         * @return The fishing for [needed] fish, or `null` if the bot owns no tool and bait for a fish it can cook
+         * into a meal that counts and heals at least [least].
          */
-        fun mayTry(bot: Bot): Boolean = fishing(bot, BotFood.MONSTER_TRIP) != null
+        fun fishing(bot: Bot, needed: Int, duration: Duration = 20.minutes, least: Int = 0): FishBotScript? =
+            FishingScriptFactory.forFoodReserve(bot, needed, duration, least)
+
+        /**
+         * @return Whether the bot can fish and cook food that counts and heals at least [least].
+         */
+        fun mayTry(bot: Bot, least: Int = 0): Boolean = fishing(bot, BotFood.MONSTER_TRIP, least = least) != null
     }
 
     /** The fish and cooking children use their own snapshots. This saves the remaining errand between children. */
@@ -48,12 +53,14 @@ class MakeFoodScript(bot: Bot, private val needed: Int) : BotScript(bot) {
         var cookUntil = 0L
         var tried = emptySet<Int>()
         var toppedUp = false
+        var least = 0
 
         override fun save(data: JsonObject) {
             data.addProperty("needed", needed)
             data.addProperty("target", target)
             data.addProperty("cook_until", cookUntil)
             data.addProperty("topped_up", toppedUp)
+            data.addProperty("least", least)
             data.add("tried_raw", JsonArray().also { array -> tried.sorted().forEach { array.add(it) } })
         }
 
@@ -63,7 +70,9 @@ class MakeFoodScript(bot: Bot, private val needed: Int) : BotScript(bot) {
             cookUntil = data.get("cook_until").asLong
             toppedUp = data.get("topped_up").asBoolean
             tried = data.getAsJsonArray("tried_raw").map { it.asInt }.toSet()
-            require(needed in 1..MAX_FOOD_TARGET && (target == 0 || target in needed..MAX_FOOD_TARGET) &&
+            least = data.get("least")?.asInt ?: 0
+            require(least in 0..22 && needed in 1..MAX_FOOD_TARGET &&
+                (target == 0 || target in needed..if (least > 0) MAX_BOSS_TARGET else MAX_FOOD_TARGET) &&
                 cookUntil >= 0L && tried.size <= MAX_FOOD_TARGET && tried.all { it in 0..0xffff })
         }
     }
@@ -73,7 +82,7 @@ class MakeFoodScript(bot: Bot, private val needed: Int) : BotScript(bot) {
     private val tried = hashSetOf<Int>()
     private var toppedUp = false
 
-    constructor(bot: Bot, data: FoodReserveData) : this(bot, data.needed) {
+    constructor(bot: Bot, data: FoodReserveData) : this(bot, data.needed, data.least) {
         target = data.target
         cookUntil = data.cookUntil.coerceAtMost(System.currentTimeMillis() + cookingBudget.inWholeMilliseconds)
         tried += data.tried
@@ -86,13 +95,20 @@ class MakeFoodScript(bot: Bot, private val needed: Int) : BotScript(bot) {
         it.cookUntil = cookUntil
         it.tried = tried.toSet()
         it.toppedUp = toppedUp
+        it.least = least
     }
+
+    /**
+     * The bites the bot owns of the food this errand is about.
+     */
+    private fun count(): Int = if (least > 0) BotFood.count(bot, least) else BotFood.count(bot)
 
     override suspend fun run(): Boolean {
         fun allowed() = !isPaused() && !isTerminated() && bot.scriptStack.current() === this
         if (target == 0) {
-            target = (BotFood.count(bot).toLong() + needed).coerceAtMost(MAX_FOOD_TARGET.toLong()).toInt()
-            val fishing = fishing(bot, target - BotFood.count(bot))
+            target = (count().toLong() + needed)
+                .coerceAtMost((if (least > 0) MAX_BOSS_TARGET else MAX_FOOD_TARGET).toLong()).toInt()
+            val fishing = fishing(bot, target - count(), least = least)
             if (fishing != null && allowed()) {
                 bot.log("Food: fishing for $needed with ${fishing.selectedTool.name}.")
                 bot.scriptStack.pushHead(fishing)
@@ -102,8 +118,8 @@ class MakeFoodScript(bot: Bot, private val needed: Int) : BotScript(bot) {
         val now = System.currentTimeMillis()
         if (cookUntil == 0L) cookUntil = now + cookingBudget.inWholeMilliseconds
         val time = (cookUntil - now).milliseconds
-        val ids = BotFood.countedIds(bot)
-        val deficit = target - BotFood.count(bot)
+        val ids = if (least > 0) BotFood.countedIds(bot, least) else BotFood.countedIds(bot)
+        val deficit = target - count()
         val cook = withTimeoutOrNull(time) {
             FoodSupplyAcquisition(bot, handler).cookOwned(deficit, ::allowed, time) {
                 it.cooked in ids && it.raw !in tried
@@ -118,7 +134,7 @@ class MakeFoodScript(bot: Bot, private val needed: Int) : BotScript(bot) {
         if (!toppedUp && tried.isNotEmpty() && deficit > 0 && allowed()) {
             toppedUp = true
             val timeLeft = (cookUntil - System.currentTimeMillis()).milliseconds
-            val extra = fishing(bot, deficit, minOf(5.minutes, timeLeft))
+            val extra = fishing(bot, deficit, minOf(5.minutes, timeLeft), least)
             if (extra != null) {
                 tried.clear()
                 bot.scriptStack.pushHead(extra)

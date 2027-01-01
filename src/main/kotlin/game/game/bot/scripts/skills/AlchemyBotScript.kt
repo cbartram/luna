@@ -1,5 +1,6 @@
 package game.bot.scripts.skills
 
+import api.bot.action.trading.BotExchangeBook
 import api.bot.action.BotCombatActionHandler
 import api.bot.action.BotBankSpace
 import api.bot.action.sourcesForStock
@@ -1124,7 +1125,10 @@ class AlchemyBotScript(
     private fun eligible(id: Int, staffId: Int? = null, prices: Map<Int, Long> = emptyMap(),
                          retained: Map<Int, Int> = retainedStock()): Boolean {
         if (!marketTargetAllowed(id) || !supportsOwnedTarget(baseId(id), type)) return false
-        if ((cashRecovery || lootOnly) && !AlchemyWorth.covers(bot, baseId(id))) return false
+        // A bot that may not use the exchange recovers cash from the equipment that liquidation covers.
+        if (cashRecovery && !BotExchangeBook.open(bot)) {
+            if (!supportsLiquidation(id) || EquipmentDefinition.ALL.get(baseId(id)).isEmpty) return false
+        } else if ((cashRecovery || lootOnly) && !AlchemyWorth.covers(bot, baseId(id))) return false
         // Loot and cash are only cast on for more coins than the item would otherwise bring.
         if ((cashRecovery || lootOnly) && AlchemyPolicy.margin(bot, id, type, staffId, priceFloors(prices), acquisitionPrices()) <= 0L)
             return false

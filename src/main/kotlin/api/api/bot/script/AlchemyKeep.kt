@@ -1,5 +1,6 @@
 package api.bot.script
 
+import api.bot.action.trading.BotExchangeBook
 import api.bot.action.BotBankSpace
 import api.bot.action.trading.BotExchangeMerchant
 import api.bot.action.trading.BotItemSpare
@@ -58,6 +59,7 @@ object AlchemyKeep {
      * that is better than what it keeps for the same slot.
      */
     fun wouldKeep(bot: Bot, id: Int): Boolean {
+        if (!BotExchangeBook.open(bot)) return false
         if (needed(id)) return true
         val gear = BotGearSelector.ALL_GEAR_IDS.value[id] ?: return false
         val soon = EquipmentDefinition.ALL.get(id).map { definition ->
@@ -117,6 +119,7 @@ object AlchemyKeep {
     /** The stock that a bot works with and everything that it keeps. */
     fun retained(bot: Bot, stock: Map<Int, Int> = BotBankSpace.retainedStock(bot)): Map<Int, Int> {
         val retained = stock.toMutableMap()
+        if (!BotExchangeBook.open(bot)) return retained
         for ((id, copies) in kept(bot)) retained.merge(id, copies, ::maxOf)
         return retained
     }

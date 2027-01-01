@@ -4,6 +4,7 @@ import api.bot.script.InventoryProductionFixtures
 import api.item.charge.ChargedWeapons
 import api.predef.*
 import com.google.gson.JsonObject
+import game.combat.npcHooks.revenants.EthereumBracelet
 import game.combat.npcHooks.revenants.RevenantWeapons
 import io.luna.game.model.Position
 import io.luna.game.model.item.Item
@@ -115,8 +116,22 @@ class RevenantWeaponsTest {
             assertEquals(1.0, drops.single { it["id"].asInt == ETHER }["rarity"].asDouble, "$id")
             for (weapon in RevenantWeapons.UNCHARGED) assertEquals(1, drops.count { it["id"].asInt == weapon }, "$id")
         }
-        fun rate(npc: Int) = drops(npc).first { it["id"].asInt in RevenantWeapons.UNCHARGED }["rarity"].asDouble
-        assertEquals(1.0 / 128, rate(7940), 0.00001)
-        assertEquals(1.0 / 512, rate(7931), 0.00001)
+        // One in 512 from the imp of level 7, and 3 less for each level above it, which makes 128 for the dragon of 135.
+        val levels = mapOf(7881 to 7, 7931 to 15, 7932 to 52, 7933 to 60, 7934 to 82, 7935 to 90, 7936 to 98, 7937 to 105,
+                           7938 to 120, 7939 to 126, 7940 to 135)
+        for ((npc, level) in levels) for (item in RevenantWeapons.UNCHARGED) {
+            val rate = drops(npc).single { it["id"].asInt == item }["rarity"].asDouble
+            assertEquals(1.0 / (512 - 3 * (level - 7)), rate, 0.000001, "$item of $npc")
+        }
+    }
+
+    @Test
+    fun theBraceletIsAsCommonAsInOldSchool() {
+        val kills = mapOf(7881 to 201.67, 7931 to 115.19, 7932 to 27.27, 7933 to 24.1, 7934 to 14.13, 7935 to 12.78,
+                          7936 to 11.67, 7937 to 9.68, 7938 to 8.25, 7939 to 7.1, 7940 to 6.63)
+        for ((npc, count) in kills) {
+            val rate = drops(npc).single { it["id"].asInt == EthereumBracelet.UNCHARGED }["rarity"].asDouble
+            assertEquals(1 / count, rate, 0.000001, "$npc")
+        }
     }
 }

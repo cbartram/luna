@@ -1,5 +1,6 @@
 package engine.bot.coordinator
 
+import api.bot.action.trading.BotSavingGoal
 import api.bot.action.trading.MerchantStoreBargains
 import api.bot.script.BotScript
 import api.bot.script.DynamicBotScript
@@ -88,7 +89,7 @@ object GeneralProfitCoordinator : BotCoordinator {
     internal fun regularJobs(bot: Bot, duration: Duration, starter: BotScript?, allowRunecrafting: Boolean,
                             includeSlayer: Boolean): List<() -> BotScript?> {
         val first = mutableListOf<() -> BotScript?>()
-        val needsCoins = GoldAcquisitionCoordinator.needsCoins(bot)
+        val needsCoins = GoldAcquisitionCoordinator.needsCoins(bot) || BotSavingGoal.unaffordable(bot)
         first += { GoldAcquisitionCoordinator.liquidation(bot, duration) }
         starter?.let { first += { it } }
         val dragonShieldReady = JoinDragonShieldBotScript.eligible(bot)
