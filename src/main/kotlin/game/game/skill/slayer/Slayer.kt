@@ -6,6 +6,7 @@ import api.attr.setValue
 import api.bot.isRealBot
 import api.predef.*
 import engine.bot.coordinator.skill.SlayerScriptFactory
+import engine.bot.coordinator.skill.SlayerValue
 import engine.controllers.WildernessLocatableController
 import game.skill.slayer.SlayerRewards.slayerPoints
 import io.luna.game.model.Position
@@ -240,10 +241,13 @@ object Slayer {
 
         fun assignTaskDialogue(last: DialogueQueueBuilder) {
             val selectedTask = if (plr.isRealBot()) {
+                // A bot is not given a task it would likely die doing, except in the Wilderness.
+                val judge = if (master.wilderness) null else SlayerValue.appraise(plr)
+                fun survives(type: SlayerTaskType) = judge?.task(type)?.safe != false
                 assignTask(plr, master) { type ->
-                    SlayerScriptFactory.hasReadyCamp(plr, type, wilderness = master.wilderness)
+                    SlayerScriptFactory.hasReadyCamp(plr, type, wilderness = master.wilderness) && survives(type)
                 } ?: assignTask(plr, master) { type ->
-                    SlayerScriptFactory.canPrepareAssignment(plr, type, master.wilderness)
+                    SlayerScriptFactory.canPrepareAssignment(plr, type, master.wilderness) && survives(type)
                 }
             } else assignTask(plr, master)
             if (selectedTask != null) plr.activeSlayerTask = selectedTask

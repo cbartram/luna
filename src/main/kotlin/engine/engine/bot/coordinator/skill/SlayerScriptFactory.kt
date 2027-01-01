@@ -17,6 +17,7 @@ import api.bot.script.findsDangerous
 import api.bot.zone.SubZone
 import api.predef.*
 import com.google.common.collect.HashMultimap
+import engine.bot.coordinator.CampChoice
 import engine.bot.coordinator.CombatCoordinator
 import engine.bot.coordinator.CombatCoordinator.Companion.Camp
 import engine.bot.gear.BotGearPurpose
@@ -33,16 +34,21 @@ import game.bot.scripts.combat.npc.CampRules
 import game.bot.scripts.combat.npc.MorttonSlayerSupplies
 import game.bot.scripts.combat.npc.RevenantTrips
 import game.bot.scripts.combat.npc.SlayerKit
+import game.bot.scripts.combat.npc.SlayerMonsterScript
 import game.bot.scripts.combat.npc.SlayerTargetCamp
 import game.skill.slayer.ActiveSlayerTask
 import game.skill.slayer.Slayer.activeSlayerTask
 import game.skill.slayer.SlayerMaster
+import game.skill.slayer.SlayerRewards
+import game.skill.slayer.SlayerRewards.slayerPoints
 import game.skill.slayer.SlayerTaskType
 import game.skill.slayer.Vampyres
 import io.luna.game.model.def.NpcDefinition
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotPersonalityManager.PersonalityTemplateType
+import io.luna.util.RandomUtils
+import kotlin.math.pow
 import kotlin.time.Duration
 
 /**
@@ -54,7 +60,8 @@ import kotlin.time.Duration
  * Queen sessions contain only the Queen camp so the shared script's entrance and two-form lifecycle remain intact.
  * Additional ordinary assignments use existing mapped mines, sewers, towns and combat areas without changing the
  * general combat coordinator's training or profit distribution. Their sessions retain the same owned supply checks.
- * Assignments blocked by combat level or camp coverage can be replaced through Turael's dialogue.
+ * Assignments blocked by combat level or camp coverage, and those the bot would likely die doing, can be replaced
+ * through Turael's dialogue. Masters are chosen by what their tasks are worth ([SlayerValue]).
  *
  * @author lare96
  */
@@ -197,8 +204,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         SlayerMaster.entries.filter { combatLevel >= it.combatLevel && slayerLevel >= it.slayerLevel }
 
     /**
-     * Uses the existing factory personality selection over eligible, mapped masters. Intelligent and
-     * dextrous bots prefer the strongest available master; other personalities retain lower-tier choices.
+     * Chooses among eligible, mapped masters by what their tasks are worth to the bot ([SlayerValue.masterWeights]),
+     * or by personality when that can't be worked out: intelligent and dextrous bots then prefer the strongest.
      * The master of the Wilderness has no combat level to compare, so bots roll for a visit to her instead. They only
      * do if they are strong enough for the Wilderness and have a camp there, and more often if they can hunt revenants.
      */
@@ -213,8 +220,13 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
                 if (rand(chance) && hasReadyTask(bot, master)) return master
             }
         }
-        return getBestActivity(bot, bot.combatLevel, { it.combatLevel },
-            available.filter { hasReadyTask(bot, it) }.ifEmpty { available })
+        val ready = available.filter { hasReadyTask(bot, it) }.ifEmpty { available }
+        if (ready.size > 1) {
+            val judge = SlayerValue.appraise(bot)
+            SlayerValue.masterWeights(ready.associateWith(judge::master))
+                ?.let { return RandomUtils.weightedRoll(it) }
+        }
+        return getBestActivity(bot, bot.combatLevel, { it.combatLevel }, ready)
     }
 
     private fun hasReadyTask(bot: Bot, master: SlayerMaster): Boolean = master.types.any { task ->
@@ -270,13 +282,132 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         !bot.inWilderness() && !CannonBotSupport.hasCannonOut(bot)
 
     /**
-     * Lets ordinary combat work or recover an existing assignment before selecting an unrelated camp.
+     * Lets ordinary combat work or recover an existing assignment before selecting an unrelated camp, if the task is
+     * [doneFirst]. A strong bot without a task now and then goes for a new one.
      */
     internal fun combatOuting(bot: Bot, duration: Duration, training: Boolean): SlayerBotScript? {
-        val task = bot.activeSlayerTask ?: return null
-        if (duration <= Duration.ZERO || !canStartGeneral(bot) || coolingDown(bot) ||
-            !canAttemptOuting(bot, task, training)) return null
+        val task = bot.activeSlayerTask
+        if (task == null && !SlayerValue.strong(bot) || duration <= Duration.ZERO || !canStartGeneral(bot) ||
+            coolingDown(bot)) return null
+        val wanted = if (task != null) canAttemptOuting(bot, task, training) && doneFirst(bot, task)
+            else rand(NEW_TASK_CHANCE) &&
+                (!training || disciplines.any { BotCombatActionHandler.trainingPurposeEligible(bot, it) }) &&
+                eligibleMasters(bot.combatLevel, bot.slayer.level).any { it in masterZones } &&
+                hasLoadout(bot, readyOnly = true)
+        if (!wanted) return null
         return SlayerBotScript(bot, duration, readyOnly = true).also { if (training) it.trainingGoal = -1 }
+    }
+
+    /**
+     * Whether [task] goes before other combat. It does for a bot that trains Slayer. Another bot does it first only as
+     * far as its place is worth as much as the best place it could fight at instead. Tasks in the Wilderness and for
+     * revenants always go first.
+     */
+    private fun doneFirst(bot: Bot, task: ActiveSlayerTask): Boolean {
+        if (task.assignee.wilderness || task.task == SlayerTaskType.REVENANT || SlayerValue.trains(bot)) return true
+        val judge = SlayerValue.appraise(bot)
+        val value = judge.task(task.task)
+        val chance = SlayerValue.firstChance(value, if (value?.safe == true) judge.ordinaryCoins() else null)
+        return chance >= 1.0 || chance > 0.0 && rand(chance)
+    }
+
+    /**
+     * Whether every place where the bot could fight [task]'s monster is likely to kill it.
+     */
+    private fun deadly(bot: Bot, task: ActiveSlayerTask): Boolean =
+        !task.assignee.wilderness && task.task != SlayerTaskType.REVENANT &&
+            SlayerValue.appraise(bot).task(task.task)?.safe == false
+
+    /**
+     * Whether the bot would pay points to be rid of [task]: it is likely to die doing it, or it trains Slayer and the
+     * task is worth much less than what a master it can ask gives on average.
+     */
+    internal fun worthSkipping(bot: Bot, task: ActiveSlayerTask): Boolean {
+        if (task.assignee.wilderness || task.task == SlayerTaskType.REVENANT ||
+            bot.slayerPoints < SlayerRewards.CANCEL_COST) return false
+        val judge = SlayerValue.appraise(bot)
+        val value = judge.task(task.task) ?: return false
+        if (!value.safe) return true
+        if (!SlayerValue.trains(bot)) return false
+        val best = eligibleMasters(bot.combatLevel, bot.slayer.level)
+            .filter { it in masterZones && !it.wilderness }
+            .maxOfOrNull(judge::master) ?: return false
+        return SlayerValue.poor(value, task.remaining, best)
+    }
+
+    /**
+     * The places where the bot could fight [task]'s monster with [purpose], judged by levels and access but not by
+     * the supplies it holds. Bosses are left out, as their fights can't be worked out.
+     */
+    internal fun valueCamps(bot: Bot, task: SlayerTaskType, purpose: BotGearPurpose, hasDragonShield: Boolean,
+                            wilderness: Boolean): List<Pair<SubZone, Set<String>>> {
+        val readiness = CombatCoordinator.combatReadiness(bot, purpose)
+        fun open(zone: SubZone, minimum: Int) = minimum <= readiness && zone !in BossTarget.ZONES &&
+            CombatCoordinator.canUseCamp(zone, purpose, hasDragonShield) && zone.entryBlocker(bot) == null
+        val ordinary = ordinaryCamps(task, wilderness)
+            .filter { (camp, _) -> camp.zone !in RevenantTrips.ZONES && open(camp.zone, camp.minimum) }
+            .map { (camp, names) -> camp.zone to names }.toList()
+        val exact = targetCamps(task, wilderness).filter { camp ->
+            open(camp.zone, camp.minimum) && !(camp.projectileOnly && purpose == BotGearPurpose.MELEE) &&
+                (camp.encounter?.level ?: 1) <= bot.slayer.level
+        }.map { camp -> camp.zone to namesOf(camp.ids) }
+        return ordinary + exact
+    }
+
+    /**
+     * Sends a strong bot without a task for them to the Slayer monsters it has the level for, as often as their place
+     * is worth as much as the best ordinary one. It buys what it lacks for them first.
+     */
+    internal fun huntOuting(bot: Bot, duration: Duration, training: Boolean): SlayerMonsterScript? {
+        if (duration <= Duration.ZERO || !SlayerValue.strong(bot) ||
+            HUNTED.none { bot.slayer.level >= it.level } || !canStartGeneral(bot)) return null
+        val hunts = HashMap<SlayerMonsterScript.Hunt, Double>()
+        for (purpose in disciplines) {
+            if (training && !BotCombatActionHandler.trainingPurposeEligible(bot, purpose)) continue
+            val readiness = CombatCoordinator.combatReadiness(bot, purpose)
+            for (monster in HUNTED) {
+                if (bot.slayer.level < monster.level) continue
+                val open = ordinaryCamps(monster, wilderness = false).filter { (camp, _) ->
+                    camp.minimum <= readiness && camp.zone.entryBlocker(bot) == null &&
+                        CampRules.suppliesOwned(bot, camp.zone) && travelReady(bot, camp.zone)
+                }.toList()
+                if (open.isEmpty()) continue
+                val loadout = SlayerKit.ownedLoadout(bot, purpose, monster, nativeRules = true)
+                    // What the bot lacks is bought first. Only a leaf-bladed spear is sold as a weapon that hurts.
+                    ?: CombatLoadout.find(bot, purpose)?.takeIf {
+                        (purpose == BotGearPurpose.MELEE || !SlayerKit.needsLeafWeapon(monster)) &&
+                            affordable(bot, monster)
+                    } ?: continue
+                val judge = CampChoice.judge(bot, purpose, loadout) ?: continue
+                for ((camp, names) in open) {
+                    val worth = judge(camp.zone, names) ?: continue
+                    if (worth.deathsAnHour > CombatCoordinator.MOST_DEATHS_AN_HOUR || worth.coinsAnHour <= 0.0) continue
+                    hunts[SlayerMonsterScript.Hunt(monster, camp.zone, names, purpose)] = worth.coinsAnHour
+                }
+            }
+        }
+        val best = hunts.values.maxOrNull() ?: return null
+        val chance = SlayerValue.firstChance(SlayerValue.Value(best, 0.0, true),
+            SlayerValue.appraise(bot).ordinaryCoins())
+        if (chance < 1.0 && !(chance > 0.0 && rand(chance))) return null
+        return SlayerMonsterScript(bot, RandomUtils.weightedRoll(hunts.mapValues { (_, coins) ->
+            (coins / best).pow(3) }), duration, training)
+    }
+
+    /**
+     * Whether the bot has something to buy for [task] and can pay for all of it.
+     */
+    private fun affordable(bot: Bot, task: SlayerTaskType): Boolean {
+        if (SlayerKit.gear(task).values.any { !equipDef(it).meetsAllRequirements(bot) }) return false
+        val targets = SlayerKit.missing(bot, task)
+        if (targets.isEmpty()) return false
+        var cash = BotCashBudget.optionalCoins(bot)
+        for (id in targets.keys) {
+            val quote = BotSupplySources.reachableQuote(bot, id, 1) ?: return false
+            if (quote.quantity < 1 || quote.totalCoins > cash) return false
+            cash -= quote.totalCoins
+        }
+        return true
     }
 
     private fun canAttemptOuting(bot: Bot, task: ActiveSlayerTask, training: Boolean = false): Boolean {
@@ -311,23 +442,12 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
                     camp.minimum <= bot.combatLevel && (camp.encounter?.level ?: 1) <= bot.slayer.staticLevel
                 })
 
-    internal fun canPrepareAssignment(bot: Bot, task: SlayerTaskType, wilderness: Boolean = false): Boolean {
-        if (assignmentBlocked(bot, task, wilderness) || SlayerKit.gear(task).values.any {
-                !equipDef(it).meetsAllRequirements(bot)
-            }) return false
-        val targets = SlayerKit.missing(bot, task)
-        if (targets.isEmpty()) return false
-        var cash = BotCashBudget.optionalCoins(bot)
-        for (id in targets.keys) {
-            val quote = BotSupplySources.reachableQuote(bot, id, 1) ?: return false
-            if (quote.quantity < 1 || quote.totalCoins > cash) return false
-            cash -= quote.totalCoins
-        }
-        return true
-    }
+    internal fun canPrepareAssignment(bot: Bot, task: SlayerTaskType, wilderness: Boolean = false): Boolean =
+        !assignmentBlocked(bot, task, wilderness) && affordable(bot, task)
 
     internal fun shouldReplaceAtTurael(bot: Bot, task: ActiveSlayerTask): Boolean =
-        task.remaining > 0 && (assignmentBlocked(bot, task.task, task.assignee.wilderness) || task.repeatedlyBlocked())
+        task.remaining > 0 && (assignmentBlocked(bot, task.task, task.assignee.wilderness) ||
+            task.repeatedlyBlocked() || deadly(bot, task))
 
     private fun inWilderness(zone: SubZone): Boolean = WildernessLocatableController.levelAt(zone.inside) > 0
 
@@ -501,6 +621,17 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      * The combat readiness from which bots take tasks that have to be done in the Wilderness.
      */
     private const val WILDERNESS_READINESS = 75
+
+    /**
+     * How often ordinary combat of a strong bot without a task starts with a visit to a master.
+     */
+    private const val NEW_TASK_CHANCE = 0.4
+
+    /**
+     * The monsters with a Slayer level that pay well enough for bots to hunt them without a task too.
+     */
+    private val HUNTED = listOf(SlayerTaskType.DUST_DEVIL, SlayerTaskType.KURASK, SlayerTaskType.GARGOYLE,
+        SlayerTaskType.NECHRYAEL, SlayerTaskType.ABYSSAL_DEMON)
 
     /**
      * How often a bot that needs a task and is ready for the Wilderness asks its master.
