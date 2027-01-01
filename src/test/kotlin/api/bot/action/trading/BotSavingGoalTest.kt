@@ -20,6 +20,9 @@ import io.luna.game.model.mob.Skill
 import io.luna.game.model.mob.attr.AttributeMap
 import io.luna.game.model.mob.bot.Bot
 import io.luna.util.parser.impl.ImportedWidgets
+import game.bot.scripts.LogoutBotScript
+import io.luna.game.model.mob.bot.script.BotScriptManager
+import io.luna.game.model.mob.bot.script.BotScriptStack
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -189,6 +192,24 @@ internal class BotSavingGoalTest {
         // The cooldown of the errand holds for the next one.
         assertNull(BotGearProgression.goalErrand(bot))
         assertNull(BotGearProgression.goalErrand(bot(coins = 30_000, name = "bob")))
+    }
+
+    @Test
+    fun aBankStopOfALongSessionSendsTheBotToItsGoal() = withScreens {
+        stock(PLATEBODY, 84_500)
+        val bot = bot()
+        val stack = BotScriptStack(bot, mock(BotScriptManager::class.java))
+        `when`(bot.scriptStack).thenReturn(stack)
+        val session = mock(LogoutBotScript::class.java)
+        stack.push(session)
+        // A script that is not at the head is paused, and leaves the errand to the one that runs.
+        assertFalse(BotGearProgression.goalStop(bot, mock(LogoutBotScript::class.java)))
+        assertTrue(BotGearProgression.goalStop(bot, session))
+        assertTrue(stack.scripts.first() is ObtainGearBotScript)
+        assertEquals(session, stack.scripts.last())
+        // Nothing is queued on top of an errand.
+        assertFalse(BotGearProgression.goalStop(bot, stack.scripts.first()))
+        assertEquals(2, stack.size())
     }
 
     @Test

@@ -77,9 +77,24 @@ object BotGearProgression {
      * cooldown of [activityErrand].
      */
     @JvmStatic
-    fun goalErrand(bot: Bot): BotScript? {
+    fun goalErrand(bot: Bot): BotScript? = if (bot.scriptStack.size() > 0) null else errandForGoal(bot)
+
+    /**
+     * Sends a bot from a bank stop of [current] to buy the goal piece that it can pay for, and [current] goes on
+     * afterwards. A long session thus does not keep the bot from its goal. Returns if the errand was queued.
+     */
+    fun goalStop(bot: Bot, current: BotScript): Boolean {
+        // A script that trades or shops is an errand of its own, and one that is not at the head is paused.
+        if (bot.scriptStack.current() !== current ||
+            bot.scriptStack.scripts.any { it is TradeBotScript || it is ObtainGearBotScript }) return false
+        val errand = errandForGoal(bot) ?: return false
+        bot.scriptStack.pushHead(errand)
+        return true
+    }
+
+    private fun errandForGoal(bot: Bot): BotScript? {
         if (bot.preferences.isSkiller || bot.isTemporary || bot.isEventBot || bot.inWilderness() ||
-            bot.scriptStack.size() > 0 || !BotScript.ActionSafety.NON_COMBAT.allows(bot)) return null
+            !BotScript.ActionSafety.NON_COMBAT.allows(bot)) return null
         val now = System.currentTimeMillis()
         val attrs = bot.attributes()
         if (now < bot.nextGoalTry || attrs.has(nextEquipmentVisit.attr) && now < attrs[nextEquipmentVisit.attr]) return null
