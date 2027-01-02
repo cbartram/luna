@@ -14,6 +14,8 @@ import api.bot.action.PkFightRecord
 import api.bot.action.PkFightSkill
 import api.bot.action.PkFightStats
 import api.bot.action.PkFinisher
+import api.bot.action.PkFreezing
+import api.bot.action.PkNerve
 import api.bot.action.PkRiskBudget
 import api.bot.action.PkSkillTuning
 import api.bot.action.PkSpecial
@@ -94,6 +96,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private val protection = PkProtection(bot, fightSkill)
     private val eating = PkEating(bot, fightSkill)
     private val specialTiming = PkSpecialTiming(bot, fightSkill)
+    private val freezing = PkFreezing(bot, fightSkill)
     private var record: PkFightRecord? = null
     private val pkSwitcher = PkCombatSwitcher(bot, handler, skill = fightSkill,
         acceptsTarget = { targetAllowed() && pkSession?.allowsPursuit(it) != false },
@@ -105,6 +108,8 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private var finisherArmedAt: Long? = null
     private var finisherExpiresAt = 0L
     private var finisherHealth = 0
+    private var boosts = true
+    private var boostsUntil = 0L
     private var nextFinisherAt = 0L
     private var acknowledgedExchange = false
     private var clanCall: Player? = null
@@ -113,7 +118,8 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     private val tacticalWithdrawal = if (bot.isBot && !bot.isConnectedPlayer) pkSession?.let { session ->
         PkTacticalWithdrawal(bot, combatPolicy, ::ownsTacticalTurn,
             allowsFight = { target -> target === focus && targetAllowed() && session.allowsPursuit(target) },
-            allowsTile = session::allowsHuntingAt)
+            allowsTile = session::allowsHuntingAt,
+            keepsDistance = { fightSkill.roll(PkSkillTuning.keepsDistance(fightSkill.level(Area.FREEZING))) })
     } else null
 
     /**
@@ -145,9 +151,13 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         }
         if (usesPkSwitching) {
             val target = focus as Player
+            // A spell that holds is on its way, and needs the gear that the bot wears.
+            if (freezing.isCasting(target)) return true
             val weapon = chooseFinisher(target)
             return when (pkSwitcher.prepare(target, forcedMeleeWeapon = weapon)) {
-                PkCombatSwitcher.Result.READY -> pkSwitcher.prepareSpell(focus as Player)
+                PkCombatSwitcher.Result.READY -> pkSwitcher.prepareSpell(focus as Player).also { ready ->
+                    if (ready && weapon == null && freezing.cast(target)) record?.let { it.holds++ }
+                }
                 PkCombatSwitcher.Result.WAITING -> false
                 PkCombatSwitcher.Result.UNAVAILABLE -> {
                     handler.combat.fleeCombat()
@@ -221,6 +231,16 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
          * How much health percent an opponent may win back before the bot gives up on finishing it.
          */
         private const val FINISHER_HEALTH_MARGIN = 20
+
+        /**
+         * The time until the next attack that a bot needs to show another weapon and take its own one back.
+         */
+        private const val FEINT_TICKS = 4
+
+        /**
+         * The health percent a bot wants to have before it plays tricks.
+         */
+        private const val FEINT_HEALTH = 60
 
         /**
          * The health percent at which a reckless bot (dumb and confident) with no food decides whether to leave.
@@ -463,7 +483,8 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
                 if (!ownsTacticalTurn()) return isTerminated()
                 if (!canResumeAfterWithdrawal(target)) return true
             } else {
-                eatFood(retarget = false)
+                // While something holds the opponent, a bot out of its reach eats in peace.
+                eatFood(retarget = false, spaced = target.look.isHeld)
                 if (isTerminated()) return true
             }
             targetEnemy()
@@ -471,7 +492,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             talk()
             drinkPotion()
             activatePrayer()
-            useSpecialAttack()
+            if (!feint(target)) useSpecialAttack()
             delay(600.milliseconds)
             return isTerminated()
         }
@@ -558,9 +579,10 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
         if (!fight.isFight) return
         val skill = PkFightSkill.of(bot)
         skill.learn()
+        if (fight.result() == PkFightRecord.Result.LOST) PkNerve.lost(bot)
         if (!bot.isEventBot) PkFightStats.live.add(bot.combatLevel, skill.kind(), fight)
         bot.log("Fight against ${fight.opponent.username} ${fight.result()} as ${skill.kind()}: ${fight.specials} special " +
-            "attacks, ${fight.lowSpecials} at half health or less, ${fight.combos} in combos, prayed right ${fight.prayed} of ${fight.attacks} times.")
+            "attacks, ${fight.lowSpecials} at half health or less, ${fight.combos} in combos, ${fight.holds} holds, prayed right ${fight.prayed} of ${fight.attacks} times.")
     }
 
     /**
@@ -1039,6 +1061,18 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
     }
 
     /**
+     * Whether the bot keeps its boosts up against a player. One that forgets does so for a while.
+     */
+    private fun thinksOfBoosts(): Boolean {
+        val now = world.currentTick
+        if (now >= boostsUntil) {
+            boostsUntil = now + PkSkillTuning.BOOST_TICKS
+            boosts = fightSkill.roll(PkSkillTuning.keepsBoosts(fightSkill.level(Area.JUDGEMENT)))
+        }
+        return boosts
+    }
+
+    /**
      * Drinks one useful potion for the bot's current combat state, then turns back to the fight.
      */
     private suspend fun drinkPotion() {
@@ -1059,7 +1093,7 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             }
             else -> emptySet()
         }
-        if (handler.potions.drink(fighting = true, dragons = BotPotionActionHandler.breathesFire(focus),
+        if (handler.potions.drink(fighting = focus !is Player || thinksOfBoosts(), dragons = BotPotionActionHandler.breathesFire(focus),
             prayerBelow = BotPotionSupport.prayerFloor(bot, relevant), respectStyle = true)) {
             targetEnemy()
         }
@@ -1150,6 +1184,23 @@ class CombatBotScript @JvmOverloads constructor(bot: Bot, private var focus: Mob
             bot.combat.target = null
             stop()
         }
+    }
+
+    /**
+     * Sets a trap for an opponent that prays against the bot's style: right after an attack the bot shows another weapon.
+     *
+     * @return `true` if it did.
+     */
+    private suspend fun feint(target: Player): Boolean {
+        val combat = bot.combat
+        if (combat.attackDelay < FEINT_TICKS || finisherWeapon != null || freezing.isCasting(target) ||
+            combat.magic.isAutocasting || combat.specialBar.isActivated || !target.isAlive || target.look.isHeld ||
+            bot.healthPercent < FEINT_HEALTH) return false
+        val style = if (combat.weapon.isRanged) CombatDamageType.RANGED else CombatDamageType.MELEE
+        if (target.look.overhead != PkProtection.against(style).icon) return false
+        if (!fightSkill.roll(PkSkillTuning.feints(fightSkill.level(Area.JUDGEMENT))) || !pkSwitcher.feint(target)) return false
+        bot.log("Feint against ${target.username}, who prayed against ${style.name.lowercase()}.")
+        return true
     }
 
     /**

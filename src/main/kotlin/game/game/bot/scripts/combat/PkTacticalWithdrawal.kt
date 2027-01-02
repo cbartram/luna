@@ -25,7 +25,8 @@ internal class PkTacticalWithdrawal(
     private val combatPolicy: BotCombatActionHandler,
     private val ownsFight: () -> Boolean,
     private val allowsFight: (Player) -> Boolean,
-    private val allowsTile: (Position) -> Boolean
+    private val allowsTile: (Position) -> Boolean,
+    private val keepsDistance: () -> Boolean = { true }
 ) {
     companion object {
         private const val CLOSE_RANGE = 2
@@ -37,6 +38,12 @@ internal class PkTacticalWithdrawal(
     private val recovery = PkCombatRecovery(bot)
     private var frozenAgainst: MobReference? = null
     private var nextCheck = 0L
+
+    /**
+     * Whether the bot thinks of stepping away while its opponent is held. It makes up its mind once for each hold.
+     */
+    private var usesTheHold = false
+    private var wasHeld = false
 
     /**
      * Forgets an observation made before the script stopped or paused.
@@ -57,6 +64,8 @@ internal class PkTacticalWithdrawal(
             }
             return false
         }
+        if (target.look.isHeld && !wasHeld) usesTheHold = keepsDistance()
+        wasHeld = target.look.isHeld
         val thawed = frozenAgainst?.resolve() === target
         clearObservation()
         val now = bot.world.currentTick
@@ -70,7 +79,7 @@ internal class PkTacticalWithdrawal(
         val pressured = bot.healthPercent <= 75 && target.combat.target === bot &&
             CarriedFood.of(bot).any { it.food.heal > 0 } &&
             PkCombatRecovery.shouldEat(bot.health, bot.totalHealth, recovery.pressureFrom(target), spaced = false)
-        if (!(projectile && target.look.isHeld) && !(pressured && (projectile || thawed))) return false
+        if (!(projectile && target.look.isHeld && usesTheHold) && !(pressured && (projectile || thawed))) return false
 
         val combat = bot.combat
         val hold = combat.beginTacticalWithdrawal() ?: return false

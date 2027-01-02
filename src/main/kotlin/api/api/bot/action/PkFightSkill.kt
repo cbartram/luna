@@ -22,6 +22,11 @@ class PkFightSkill(private val bot: Bot, internal val random: RandomGenerator = 
     fun level(area: Area): Double = of(bot).level(area)
 
     /**
+     * Returns how good the bot is overall, from 0 to 1.
+     */
+    fun overall(): Double = of(bot).overall()
+
+    /**
      * Counts what puts the bot under pressure now, from 0 to 3.
      */
     fun stress(): Int {

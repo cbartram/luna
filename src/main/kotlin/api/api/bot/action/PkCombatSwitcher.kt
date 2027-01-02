@@ -1,5 +1,6 @@
 package api.bot.action
 
+import api.bot.Suspendable.waitFor
 import api.predef.*
 import api.predef.ext.*
 import engine.bot.gear.BotGearPurpose
@@ -21,6 +22,7 @@ import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.mob.interact.InteractionType
 import java.util.Optional
 import java.util.function.BooleanSupplier
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Owns timed, carried-only equipment switches for one active PK fight.
@@ -82,6 +84,11 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
 
     private companion object {
         private const val ENOUGH = 20
+
+        /**
+         * Without these the outfit is of no use, or the bot is no longer one of its clan.
+         */
+        private val NEVER_FORGOTTEN = setOf(Equipment.WEAPON, Equipment.AMMUNITION, Equipment.CAPE)
     }
 
     /**
@@ -103,7 +110,7 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
      * Uses tactical Magic only during the currently selected, permanently permitted Magic discipline.
      */
     suspend fun prepareSpell(target: Player): Boolean = active?.let { (purpose, selected) ->
-        purpose != BotGearPurpose.MAGIC || selected.spell?.let { magicTactics.prepare(target, it) } == true
+        purpose != BotGearPurpose.MAGIC || selected.spell?.let { magicTactics.prepare(target, it, holdsPlayers = false) } == true
     } ?: false
 
     /**
@@ -393,18 +400,26 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
     }
 
     /**
-     * Stops automatic attacks while normal equip clicks apply a carried outfit. Two-handed layouts omit shields.
+     * Stops automatic attacks while normal equip clicks apply a carried outfit. Two-handed layouts omit shields. A skilled bot
+     * changes several pieces in one tick, and others one at a time or forget one.
      * Magic removes carried-outfit gaps with negative spell accuracy rather than leaving plate armour equipped.
      */
     private suspend fun apply(purpose: BotGearPurpose, selected: CombatLoadout, canContinue: BooleanSupplier): Boolean {
         if (!canContinue.asBoolean) return false
         val order = listOf(Equipment.WEAPON, Equipment.AMMUNITION) +
             selected.gear.indices.filter { it != Equipment.WEAPON && it != Equipment.AMMUNITION }
+        val level = skill.level(Area.SWITCHING)
+        val missing = order.filter { slot -> selected.gear[slot].let { it != null && it != bot.equipment[slot]?.id } }
+            .filter { it in NEVER_FORGOTTEN || !skill.roll(PkSkillTuning.forgetsPiece(level)) }.map { selected.gear[it]!! }
+        var next = 0
+        while (next < missing.size) {
+            val last = (next + PkSkillTuning.piecesPerTick(level, skill.random)).coerceAtMost(missing.size)
+            if (!handler.equipment.equipTogether(missing.subList(next, last), canContinue)) return false
+            next = last
+        }
         for (slot in order) {
-            val id = selected.gear[slot]
-            if (id != null && bot.equipment[slot]?.id != id && !handler.equipment.equip(id, canContinue)) return false
             if (!canContinue.asBoolean) return false
-            if (purpose == BotGearPurpose.MAGIC && id == null && slot != Equipment.WEAPON) {
+            if (purpose == BotGearPurpose.MAGIC && selected.gear[slot] == null && slot != Equipment.WEAPON) {
                 val worn = bot.equipment[slot]
                 if (worn != null && equipDef(worn.id).getBonus(Equipment.EquipmentBonus.MAGIC_ATTACK.index) < 0 &&
                     !handler.equipment.unequip(slot, canContinue)) return false
@@ -422,6 +437,42 @@ internal class PkCombatSwitcher(private val bot: Bot, private val handler: BotAc
             bot.combat.weapon.changeStyle(style.button)
         }
         return canContinue.asBoolean && ready(purpose, selected)
+    }
+
+    /**
+     * Shows [target] the weapon of another style between two attacks, and takes the own one back before the next. An opponent
+     * that prays against the weapon it sees then prays against the wrong one.
+     *
+     * @return `true` if the other weapon was shown.
+     */
+    suspend fun feint(target: Player): Boolean {
+        val style = active?.first ?: return false
+        val own = bot.equipment.weapon?.id ?: return false
+        val shield = bot.equipment.shield?.id
+        val other = listOf(RANGED, MELEE).firstOrNull { it != style && it !in failed && acceptsPurpose(it) }
+            ?.let(::carriedOutfit)?.gear?.get(Equipment.WEAPON) ?: return false
+        if (style == MAGIC || other == own || !validTarget(target) ||
+            equipDef(other).isTwoHanded && shield != null && bot.inventory.isFull) return false
+        val combat = bot.combat
+        val button = combat.weapon.styleDef.button
+        val switch = combat.beginEquipmentSwitch(target, combat.getDefaultAttack(target).interactionPolicy)
+        val canContinue = BooleanSupplier { combat.equipmentSwitch === switch && ownsFight() && validTarget(target) }
+        // Whatever happens to the fight meanwhile, the bot does not keep the wrong weapon.
+        val takesBack = BooleanSupplier { combat.equipmentSwitch === switch && bot.isAlive }
+        try {
+            val prayer = target.look.overhead
+            val health = bot.health
+            val shown = handler.equipment.equipTogether(listOf(other), canContinue)
+            if (shown) waitFor(2.seconds) {
+                target.look.overhead != prayer || combat.attackDelay <= 2 || bot.health < health || !canContinue.asBoolean
+            }
+            if (bot.equipment.weapon?.id != own && handler.equipment.equipTogether(listOfNotNull(own, shield), takesBack)) {
+                combat.weapon.changeStyle(button)
+            }
+            return shown
+        } finally {
+            combat.finishEquipmentSwitch(switch)
+        }
     }
 
     /**

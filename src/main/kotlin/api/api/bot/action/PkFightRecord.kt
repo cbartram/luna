@@ -48,6 +48,11 @@ class PkFightRecord(private val bot: Bot, val opponent: Player) {
      */
     var combos = 0
         private set
+
+    /**
+     * The spells that the bot cast to hold its opponent.
+     */
+    var holds = 0
     private var lastSpecial = -COMBO_TICKS - 1L
 
     /**

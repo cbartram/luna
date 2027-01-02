@@ -84,8 +84,11 @@ internal class BotCombatMagic(private val bot: Bot, private val handler: BotActi
     /**
      * Selects one native manual cast or retains ordinary damage autocasting. Utility attempts are separated by
      * at least ten ticks, and current stat drains, freeze deadlines and teleblock prevent redundant casts.
+     *
+     * @param holdsPlayers Whether this also decides to hold a player in place, for fights without [PkFreezing].
      */
-    suspend fun prepare(target: Mob, selected: CombatSpellDefinition, tactical: Boolean = true): Boolean {
+    suspend fun prepare(target: Mob, selected: CombatSpellDefinition, tactical: Boolean = true,
+                        holdsPlayers: Boolean = true): Boolean {
         if (!target.isAlive || !BotCombatActionHandler.mayGainExperience(bot, SKILL_MAGIC)) return false
         if (bot.combat.target === target && bot.combat.magic.selectedSpell != CombatSpellDefinition.NONE) return true
         val now = bot.world.currentTick
@@ -113,7 +116,9 @@ internal class BotCombatMagic(private val bot: Bot, private val handler: BotActi
             }
             offensive = choice
             if (now >= nextUtility && rand(competence * 0.70)) {
-                val utility = utilities.firstOrNull { useful(it, target) && castable(it.def, target) }
+                val utility = utilities.firstOrNull {
+                    (target !is Player || holdsPlayers || it !in holds) && useful(it, target) && castable(it.def, target)
+                }
                 if (utility != null) {
                     choice = utility.def
                     nextUtility = now + 10

@@ -1,6 +1,7 @@
 package api.bot.action
 
 import api.bot.action.trading.BotGearDemand
+import api.bot.action.trading.BotSavingGoal
 import api.bot.action.trading.BotCashBudget
 import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.eating.ComboEating
@@ -12,6 +13,7 @@ import engine.bot.coordinator.EquipmentDropSources
 import engine.bot.gear.BotCombatGearScore
 import engine.bot.gear.BotEquipmentPreferences
 import engine.bot.gear.BotGearItem
+import engine.bot.gear.BotGearProgression
 import engine.bot.gear.BotGearPurpose
 import engine.bot.gear.BotGearSelector
 import engine.controllers.Controllers.inWilderness
@@ -182,7 +184,7 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
             quotedMagicSupplies(spellbook, PkSupplyAcquisition(bot, handler).purchaseQuotes())?.let { return it }
         }
         if (BotGearPurpose.RANGED in purposes) {
-            val risk = PkRiskBudget.assess(bot, PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()))
+            val risk = PkRiskBudget.assess(bot, PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()), hunting = true)
             affordableRangedOutfit(risk.maximumLoss, BotCashBudget.optionalCoins(bot))?.let { outfit ->
                 requirements(outfit)?.let { return it }
             }
@@ -240,7 +242,7 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
             .sortedByDescending { Food.ID_TO_FOOD.getValue(it).heal }
         if (foods.isEmpty() && !allowFoodless) return null
         val losesItems = PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode())
-        val assess = PkRiskBudget.assessor(bot, losesItems, keepCountOverride = 0)
+        val assess = PkRiskBudget.assessor(bot, losesItems, keepCountOverride = 0, hunting = true)
         val escapeItems = if (escapeDepth == null) emptyList() else TeleportJewellery.entries
             .filter { escapeDepth in 1..it.maxWildernessLevel }
             .flatMap { it.items }
@@ -534,7 +536,7 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
                 }
                 val minimum = required.map { (id, amount) -> Item(id, amount) }
                 val losesItems = PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode())
-                if (!PkRiskBudget.assessor(bot, losesItems, keepCountOverride = 0)(minimum, emptyList(), true).withinBudget) return false
+                if (!PkRiskBudget.assessor(bot, losesItems, keepCountOverride = 0, hunting = true)(minimum, emptyList(), true).withinBudget) return false
                 PkSupplyAcquisition(bot, handler).obtain(required, safe)
                 if (!safe() ||
                     !handler.banking.travelToBankOpen() || !safe() || !handler.banking.depositInventory() || !safe()) return false
@@ -595,7 +597,7 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
             val carried = bot.inventory.filterNotNull()
             val supplies = carried.filterNot { it.id in optionalPotionIds }
             return safe() && ready(allowMagic = true, allowFoodless = allowFoodless) && bot.equipment.filterNotNull() == plan.equipment &&
-                counts(supplies) == counts(plan.inventory) && handler.combat.pkRiskBudget().withinBudget
+                counts(supplies) == counts(plan.inventory) && handler.combat.pkRiskBudget(hunting = true).withinBudget
         } finally {
             bot.overlays.closeWindows()
         }
@@ -609,7 +611,7 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
         if (!safe()) return false
         val cash = BotGearDemand.equipmentAllowance(bot)
         if (cash <= 0) return false
-        val risk = PkRiskBudget.assess(bot, PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()))
+        val risk = PkRiskBudget.assess(bot, PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()), hunting = true)
         if (BotGearPurpose.RANGED in purposes()) {
             val current = selection.select(BotGearPurpose.RANGED)
             val desired = affordableRangedOutfit(risk.maximumLoss, minOf(cash.toLong(), BotCashBudget.optionalCoins(bot)))
@@ -626,11 +628,25 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
                 val minimum = required.map { (id, amount) -> Item(id, amount) }
                 val losesItems = PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode())
                 if (newDamage > oldDamage && required.any { (id, amount) -> selection.owned(id) < amount } &&
-                    PkRiskBudget.assessor(bot, losesItems, keepCountOverride = 0)(minimum, emptyList(), true).withinBudget && safe()) {
+                    PkRiskBudget.assessor(bot, losesItems, keepCountOverride = 0, hunting = true)(minimum, emptyList(), true).withinBudget && safe()) {
                     PkSupplyAcquisition(bot, handler).obtain(required, safe)
                     return true
                 }
             }
+        }
+        // The second weapon for special attacks is part of the kit, and no better main weapon replaces it.
+        PkSpecialWeapons.remember(bot, System.currentTimeMillis())
+        for (id in PkSpecialWeapons.missing(bot)) {
+            // One may be on its way from the Grand Exchange, and after a visit for nothing the bot tries again later.
+            if (BotGearProgression.paused(bot, id) || BotExchangeStock.lower(bot, id, 1) < 1) continue
+            val quote = BotSupplySources.reachableQuote(bot, id, 1) ?: continue
+            val maximum = minOf(cash.toLong(), risk.maximumLoss.min(BigInteger.valueOf(Long.MAX_VALUE)).toLong())
+            if (quote.totalCoins !in 1..maximum || BotSavingGoal.delays(bot, id, quote.totalCoins) || !safe()) continue
+            // A seller asks a little more while it is short of stock.
+            val limit = minOf(maximum, quote.totalCoins + quote.totalCoins / 5).toInt()
+            handler.shop.obtainWantedItems(mapOf(id to 1), limit, mapOf(id to limit.toLong()))
+            if (selection.owned(id) < 1) BotGearProgression.emptyVisit(bot, id, "the shop had none for it")
+            return true
         }
         val usefulSlots = setOf(Equipment.WEAPON, Equipment.CHEST, Equipment.LEGS, Equipment.HEAD,
             Equipment.SHIELD, Equipment.AMULET)
@@ -667,8 +683,9 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
      * still leave while production, shops and trading work toward its next upgrade.
      */
     private fun recordEquipmentNeeds(plan: Plan) {
+        PkFreezing.wantRunes(bot)
         val allowance = BotGearDemand.equipmentAllowance(bot)
-        val risk = PkRiskBudget.assess(bot, PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()))
+        val risk = PkRiskBudget.assess(bot, PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()), hunting = true)
         var remaining = minOf(allowance.toLong(), risk.maximumLoss.min(BigInteger.valueOf(Long.MAX_VALUE)).toLong())
         for (purpose in purposes()) {
             val current = selection.select(purpose)
@@ -728,7 +745,7 @@ internal class PkLoadoutPreparation(private val bot: Bot, private val handler: B
 
     private fun potionRisk(plan: Plan, potions: List<Item>): PkRiskBudget {
         val losesItems = PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode())
-        return PkRiskBudget.assessor(bot, losesItems, keepCountOverride = 0)(
+        return PkRiskBudget.assessor(bot, losesItems, keepCountOverride = 0, hunting = true)(
             plan.inventory + potions, plan.equipment, true)
     }
 

@@ -68,8 +68,8 @@ data class PkRiskBudget(val basisPoints: Int, val wealth: BigInteger, val deathL
          * This does not authorize ownership, withdrawals or controller-specific deaths.
          */
         fun assess(bot: Bot, losesItems: Boolean, inventory: List<Item> = bot.inventory.filterNotNull(),
-                   equipment: List<Item> = bot.equipment.filterNotNull(), conservativeTies: Boolean = false): PkRiskBudget =
-            assessor(bot, losesItems)(inventory, equipment, conservativeTies)
+                   equipment: List<Item> = bot.equipment.filterNotNull(), conservativeTies: Boolean = false,
+                   hunting: Boolean = false): PkRiskBudget = assessor(bot, losesItems, hunting = hunting)(inventory, equipment, conservativeTies)
 
         /**
          * Quotes owned wealth, prices and protection once for a synchronous sequence of pack candidates.
@@ -77,7 +77,8 @@ data class PkRiskBudget(val basisPoints: Int, val wealth: BigInteger, val deathL
          * An optional retention override prices forced skull/prayer-drain travel before those native effects occur.
          */
         internal fun assessor(bot: Bot, losesItems: Boolean,
-                              shareOverride: Int? = null, keepCountOverride: Int? = null): (List<Item>, List<Item>, Boolean) -> PkRiskBudget {
+                              shareOverride: Int? = null, keepCountOverride: Int? = null,
+                              hunting: Boolean = false): (List<Item>, List<Item>, Boolean) -> PkRiskBudget {
             val ownedInventory = bot.inventory.filterNotNull()
             val ownedEquipment = bot.equipment.filterNotNull()
             val bank = bot.bank.filterNotNull()
@@ -111,13 +112,16 @@ data class PkRiskBudget(val basisPoints: Int, val wealth: BigInteger, val deathL
                 wealth < BigInteger.valueOf(500_000) -> (appetite + 250).coerceIn(1000, 2000)
                 else -> (appetite + 750).coerceIn(1500, 3500)
             }
-            val share = shareOverride?.coerceIn(0, 10_000) ?: when {
+            val usual = shareOverride?.coerceIn(0, 10_000) ?: when {
                 !pkEligible -> 0
                 !bot.preferences.isPker -> appetite
                 // New accounts may afford a basic weapon and food even below the usual preferred loss.
                 wealth < BigInteger.valueOf(25_000) -> maxOf(1500, target + 500)
                 else -> (target + 500).coerceAtMost(3500)
             }
+            // Only a bot on the hunt for players dares more or less than usual. A limit that the caller sets, such as that of the boss lairs, stays.
+            val nerve = if (hunting && shareOverride == null && pkEligible) PkNerve.of(bot) else 1.0
+            val share = (usual * nerve).roundToInt().coerceAtMost(10_000)
             val protectCosmetics = shareOverride == null && pkEligible && bot.preferences.isPker
             val clanCape by lazy { PkClanPolicy(bot).cape }
             val keepCount = keepCountOverride?.coerceIn(0, 4) ?: PlayerDeathItems.keepCount(bot)
@@ -135,7 +139,7 @@ data class PkRiskBudget(val basisPoints: Int, val wealth: BigInteger, val deathL
                 val hasProtectedCosmetics = protectCosmetics && (inventory + equipment).any {
                     BotEquipmentPreferences.isCosmetic(it.id) && it.unnotedItemDef.id() != clanCape
                 }
-                PkRiskBudget(share, wealth, lost, hasProtectedCosmetics, target)
+                PkRiskBudget(share, wealth, lost, hasProtectedCosmetics, (target * nerve).roundToInt())
             }
         }
     }

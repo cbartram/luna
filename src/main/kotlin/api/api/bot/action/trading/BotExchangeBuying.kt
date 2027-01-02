@@ -3,6 +3,7 @@ package api.bot.action.trading
 import api.attr.Attr
 import api.bot.action.BotExchangeStock
 import api.bot.action.BotItemSources
+import api.bot.action.PkSpecialWeapons
 import api.bot.script.BotCook
 import api.predef.*
 import api.predef.ext.totalItemAmount
@@ -591,6 +592,8 @@ object BotExchangeBuying {
         BotPotionDemand.demand(bot, id, now = now) != null -> Want.POTION
         id in BotTrainingSupplies.stock(bot, now) -> Want.TRAINING
         BotTradeIntentions.recordedToolUpgrades(bot, now).any { it.itemId == id && it.fallback != null } -> Want.GEAR
+        // Few sell one, so the offer has to stand until somebody does or goes and gets it.
+        id in PkSpecialWeapons.missing(bot) -> Want.SUPPLY
         BotTradeIntentions.recordedSupplyPlans(bot, now).any { it.itemId == id } ||
             BotTradeIntentions.recordedToolUpgrades(bot, now).any { it.itemId == id } ||
             BotTradeIntentions.productionLimit(bot, id, now) != null -> Want.ACTIVITY

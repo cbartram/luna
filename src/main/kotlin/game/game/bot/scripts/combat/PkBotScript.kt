@@ -668,7 +668,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
      */
     internal fun allowsPursuit(target: Player): Boolean = permitsPursuit(target) && riskAffordable()
 
-    private fun riskAffordable(): Boolean = event != null || combatPolicy.pkRiskBudget().withinBudget
+    private fun riskAffordable(): Boolean = event != null || combatPolicy.pkRiskBudget(hunting = true).withinBudget
 
     private fun patrolReady(): Boolean = event != null || preparation.ready(allowMagic)
 
@@ -914,7 +914,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
                 MultiCombatAreaListener.inside(it.position) && permitsPursuit(it) && wantsToAttack(it) &&
                 combatPolicy.canAttackWildernessPlayer(it)
         }
-        if (eligible.isEmpty() || !combatPolicy.pkRiskBudget().withinBudget) return null
+        if (eligible.isEmpty() || !combatPolicy.pkRiskBudget(hunting = true).withinBudget) return null
         val newFocus = PkClanPolicy.selectFocus(current.takeIf { currentVisible }, eligible, support,
             observations::canDefendClanAgainst) ?: return null
         reviewedClanFocus = newFocus
@@ -1207,7 +1207,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
             preparationState = PreparationState.LEAVING
             return handler.combat.fleeWilderness()
         }
-        val risk = combatPolicy.pkRiskBudget()
+        val risk = combatPolicy.pkRiskBudget(hunting = true)
         if (!risk.withinBudget) {
             PkCoverage.live.recordFailure(bot, PkCoverage.Failure.RISK)
             preparationState = PreparationState.LEAVING
@@ -1220,7 +1220,7 @@ class PkBotScript(bot: Bot, val duration: Duration,
             val noted = handler.banking.noteWildernessItems(handler.banking.wildernessLootIds(), canVisit = ::allowsHuntingAt) {
                 !isTerminated() && !isPaused() && System.currentTimeMillis() <= expireAt &&
                     preparationState == PreparationState.READY && preparation.ready(allowMagic) &&
-                    combatPolicy.pkRiskBudget().withinBudget
+                    combatPolicy.pkRiskBudget(hunting = true).withinBudget
             }
             if (!noted && bot.inventory.isFull) preparationState = PreparationState.RESTOCKING
             return false

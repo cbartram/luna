@@ -141,7 +141,7 @@ object PkSkillTuning {
     /**
      * How often a prayer or a style is the right one.
      */
-    private val RIGHT = Curve(0.50, 0.67, 0.80, 0.90)
+    private val RIGHT = Curve(0.55, 0.70, 0.80, 0.88)
 
     /**
      * How often each thing that puts a bot under pressure costs it another tick, and by how much it lowers [RIGHT].
@@ -199,7 +199,7 @@ object PkSkillTuning {
     /**
      * How often a bot prays against the weapon it sees. Otherwise it waits for a hit and prays against that.
      */
-    private val FORESIGHT = Curve(0.0, 0.25, 0.80, 1.0)
+    private val FORESIGHT = Curve(0.20, 0.42, 0.80, 1.0)
 
     fun foresight(level: Double): Double = FORESIGHT.at(level)
 
@@ -218,7 +218,7 @@ object PkSkillTuning {
      * A bot that works it out still keeps [MARGIN] such hits, which makes up for its own slow reaction.
      */
     private val CAREFUL = Curve(0.05, 0.40, 0.75, 0.95)
-    private val LOWEST_MEAL = Curve(1.0, 1.3, 1.2, 1.2)
+    private val LOWEST_MEAL = Curve(0.75, 1.1, 1.15, 1.2)
     private val HIGHEST_MEAL = Curve(2.6, 2.4, 2.1, 1.9)
     private val MARGIN = Curve(1.7, 1.6, 1.25, 1.0)
 
@@ -253,13 +253,13 @@ object PkSkillTuning {
     /**
      * How often a bot plans to waste its special attack early in a fight, or to wait with it for too long.
      */
-    private val WASTES_SPECIAL = Curve(0.50, 0.15, 0.03, 0.0)
+    private val WASTES_SPECIAL = Curve(0.40, 0.08, 0.03, 0.0)
     private val WAITS_TOO_LONG = Curve(0.30, 0.15, 0.04, 0.0)
 
     /**
      * How often a bot works out whether its special attack can kill. Otherwise it goes by the health bar alone.
      */
-    private val JUDGES_KILL = Curve(0.0, 0.25, 0.85, 1.0)
+    private val JUDGES_KILL = Curve(0.0, 0.40, 0.85, 1.0)
 
     /**
      * The chance to kill from which a bot that works it out attacks.
@@ -327,7 +327,105 @@ object PkSkillTuning {
     private const val COUNTS_MEALS = 0.60
 
     /**
+     * How often a bot keeps its boosts up with potions, and for how many ticks it thinks of them or forgets them.
+     */
+    private val KEEPS_BOOSTS = Curve(0.50, 0.62, 0.90, 1.0)
+    const val BOOST_TICKS = 100
+
+    fun keepsBoosts(level: Double): Double = KEEPS_BOOSTS.at(level)
+
+    /**
      * Whether a bot of [level] remembers that its opponent ate since the health bar last moved.
      */
     fun countsMeals(level: Double): Boolean = level >= COUNTS_MEALS
+
+    // Freezing.
+
+    /**
+     * How often a bot thinks of holding its opponent when it has the time for it.
+     */
+    private val FREEZES = Curve(0.15, 0.30, 0.75, 0.95)
+
+    /**
+     * How often a bot knows that nothing holds its opponent for a moment after a spell ended.
+     */
+    private val KNOWS_IMMUNITY = Curve(0.10, 0.40, 0.85, 1.0)
+
+    /**
+     * The health percent below which a bot holds its opponent to get the time to eat.
+     */
+    const val FREEZE_TO_EAT = 55
+
+    /**
+     * The least chance to hit with which a bot tries a spell that holds.
+     */
+    const val FREEZE_ACCURACY = 0.30
+
+    /**
+     * How often a bot with a bow or spells uses the time to get out of reach of an opponent that is held.
+     */
+    private val KEEPS_DISTANCE = Curve(0.35, 0.55, 0.90, 1.0)
+
+    fun keepsDistance(level: Double): Double = KEEPS_DISTANCE.at(level)
+
+    fun freezes(level: Double): Double = FREEZES.at(level)
+
+    fun knowsImmunity(level: Double): Double = KNOWS_IMMUNITY.at(level)
+
+    // Gear.
+
+    /**
+     * How many pieces of gear a bot changes in one tick.
+     */
+    private val PIECES_PER_TICK = Curve(1.0, 1.6, 3.0, 5.0)
+
+    /**
+     * How often a bot forgets a piece of its other outfit.
+     */
+    private val FORGETS_PIECE = Curve(0.20, 0.08, 0.02, 0.0)
+
+    /**
+     * How often a bot shows another weapon between two attacks, so that its opponent prays against the wrong one.
+     */
+    private val FEINTS = Curve(0.0, 0.0, 0.0, 0.35)
+
+    /**
+     * Rolls how many pieces a bot of [level] changes in this tick.
+     */
+    fun piecesPerTick(level: Double, random: RandomGenerator): Int {
+        val pieces = PIECES_PER_TICK.at(level)
+        val whole = pieces.toInt()
+        return whole + if (random.nextDouble() < pieces - whole) 1 else 0
+    }
+
+    fun forgetsPiece(level: Double): Double = FORGETS_PIECE.at(level)
+
+    fun feints(level: Double): Double = FEINTS.at(level)
+
+    // Risk.
+
+    /**
+     * What a player killer risks compared with the usual share of its wealth: a base, and what skill and confidence add.
+     */
+    private const val NERVE = 1.05
+    private const val NERVE_OF_SKILL = 0.25
+    private const val NERVE_OF_CONFIDENCE = 0.15
+
+    /**
+     * What each lost fight takes away from that, for how long, and how many count. It never goes below [LEAST_NERVE].
+     */
+    private const val NERVE_LOST = 0.15
+    private const val LEAST_NERVE = 0.50
+    const val MOST_LOSSES = 4
+    const val LOSS_MEMORY_TICKS = 6_000L
+
+    /**
+     * Returns what the usual share of wealth is multiplied with.
+     *
+     * @param losses How many fights the bot lost lately.
+     */
+    fun nerve(skill: Double, confidence: Double, losses: Int): Double {
+        val bold = NERVE + NERVE_OF_SKILL * skill + NERVE_OF_CONFIDENCE * confidence.coerceIn(0.0, 1.0)
+        return (bold - NERVE_LOST * losses.coerceAtMost(MOST_LOSSES)).coerceAtLeast(LEAST_NERVE)
+    }
 }

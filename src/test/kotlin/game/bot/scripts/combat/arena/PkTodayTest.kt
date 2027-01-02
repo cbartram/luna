@@ -21,8 +21,8 @@ import kotlin.time.Duration.Companion.seconds
 internal class PkTodayTest : PkScene() {
 
     @Test
-    fun praysAgainstTheLastHit() {
-        val bot = fighter(kit(Styles.MELEE, rune, Item(385, 20)), skill = LACKLUSTER)
+    fun praysAgainstTheStyleOfItsOpponent() {
+        val bot = fighter(kit(Styles.MELEE, rune, Item(385, 20)))
         val archer = fighter(kit(Styles.RANGED, hide, Item(385, 20)), offset = 3)
         PkArena.tick(2)
         PkArena.fight(bot, archer)

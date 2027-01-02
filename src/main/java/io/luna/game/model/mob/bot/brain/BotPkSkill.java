@@ -149,7 +149,14 @@ public final class BotPkSkill {
      * Returns the kind of fighter the bot is overall, which fights are counted by.
      */
     public Kind kind() {
-        return PkSkillTuning.kindOf(PkSkillTuning.grown(overall, fights));
+        return PkSkillTuning.kindOf(overall());
+    }
+
+    /**
+     * Returns how good the bot is overall now, from 0 to 1.
+     */
+    public double overall() {
+        return PkSkillTuning.grown(overall, fights);
     }
 
     /**

@@ -51,26 +51,32 @@ object PkSpecialWeapons {
     fun owned(bot: Bot, special: PkSpecial): Int? = wieldable(bot, special).firstOrNull { bot.totalItemAmount(it) > 0 }
 
     /**
-     * Returns the weapon that [bot] should get next, or `null` if it has all that it can wield. Poison is for the bot to put
-     * on, so it looks for the plain version.
+     * Returns the weapon that [bot] should get next, or `null` if it has all that it can wield.
      */
-    fun wanted(bot: Bot): Int? = ofBuild(bot).firstNotNullOfOrNull { special ->
+    fun wanted(bot: Bot): Int? = missing(bot).firstOrNull()
+
+    /**
+     * Returns all weapons that [bot] can wield and does not own, the one it wants most first. Nobody may sell that one, and
+     * then the next will do. Poison is for the bot to put on, so it looks for the plain version.
+     */
+    fun missing(bot: Bot): List<Int> = ofBuild(bot).mapNotNull { special ->
         special.weapons.min().takeIf { id ->
             owned(bot, special) == null && id in wieldable(bot, special) && ItemDefinition.ALL.get(id).map { it.isTradeable }.orElse(false)
         }
     }
 
     /**
-     * Puts the next weapon on the shopping list of [bot] once it fits in the ordinary gear budget. A dearer one is a saving
+     * Puts the missing weapons on the shopping list of [bot] once they fit in the ordinary gear budget. A dearer one is a saving
      * goal first. It is a need of its own, because a better main weapon in the same slot does not replace it.
      */
     fun remember(bot: Bot, now: Long) {
-        val id = wanted(bot) ?: return
-        val price = bot.world.economy.getPrice(id)
-        val goal = BotSavingGoal.current(bot)
-        if (goal != null && goal.itemId != id && BotSavingGoal.delays(bot, id, price)) return
-        if (bot.canUseWantedItem(id) && price <= BotGearDemand.equipmentAllowance(bot)) {
-            BotTradeIntentions.recordStockTarget(bot, id, 1, now)
+        for (id in missing(bot)) {
+            val price = bot.world.economy.getPrice(id)
+            val goal = BotSavingGoal.current(bot)
+            if (goal != null && goal.itemId != id && BotSavingGoal.delays(bot, id, price)) continue
+            if (bot.canUseWantedItem(id) && price <= BotGearDemand.equipmentAllowance(bot)) {
+                BotTradeIntentions.recordStockTarget(bot, id, 1, now)
+            }
         }
     }
 

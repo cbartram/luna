@@ -220,7 +220,7 @@ object BotSavingGoal {
             return null
         }
         if (BotEquipmentPreferences.upgrades(bot).none { it.item.id == goal.itemId } &&
-            PkSpecialWeapons.wanted(bot) != goal.itemId) return end("no upgrade any more")
+            goal.itemId !in PkSpecialWeapons.missing(bot)) return end("no upgrade any more")
         val price = price(bot, goal.itemId)
         if (price == null) {
             if (bot.actionHandler.shop.routing()) return goal
@@ -246,8 +246,8 @@ object BotSavingGoal {
      */
     private fun choose(bot: Bot, now: Long): Goal? {
         val upgrades = BotEquipmentPreferences.upgrades(bot).filter { it.gain >= MINIMUM_GAIN }
-        val special = PkSpecialWeapons.wanted(bot)
-        if (upgrades.isEmpty() && special == null) return null
+        val specials = PkSpecialWeapons.missing(bot)
+        if (upgrades.isEmpty() && specials.isEmpty()) return null
         val funds = funds(bot)
         val reach = reach(bot)
         val allowance = BotGearDemand.equipmentAllowance(bot)
@@ -269,16 +269,22 @@ object BotSavingGoal {
             }
         }
         // A player killer also saves for the second weapon of its build, which no upgrade of a slot would ask for.
-        if (special != null && !BotGearProgression.paused(bot, special, now)) {
-            val price = price(bot, special)?.takeIf { it <= reach }
-            if (price != null) {
-                if (price > allowance) dear = true
-                if (SPECIAL_WEAPON_GAIN / (EFFORT + (price - funds).coerceAtLeast(0L)) > bestValue) best = Goal(special, price, now)
+        var second: Goal? = null
+        for (special in specials) {
+            if (BotGearProgression.paused(bot, special, now)) continue
+            val price = price(bot, special)?.takeIf { it <= reach } ?: continue
+            if (price > allowance) dear = true
+            else if (second == null) second = Goal(special, price, now)
+            val value = SPECIAL_WEAPON_GAIN / (EFFORT + (price - funds).coerceAtLeast(0L))
+            if (value > bestValue) {
+                bestValue = value
+                best = Goal(special, price, now)
             }
         }
         // A better piece may be behind a seller whose route is not known yet.
         if (bot.actionHandler.shop.routing()) return null
-        val goal = best?.takeIf { dear } ?: return null
+        // Without a dearer piece to save for, the bot goes and buys its second weapon now.
+        val goal = best?.takeIf { dear } ?: second ?: return null
         store(bot, goal)
         bot.log("Saving goal set: item ${goal.itemId} for ${goal.price} coins, $funds coins free.")
         return goal

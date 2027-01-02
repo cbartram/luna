@@ -43,11 +43,16 @@ internal class PkSkillInFightsTest : PkScene() {
     }
 
     @Test
-    fun aWeakBotWaitsForAHit() {
-        val bot = fighter(kit(Styles.MELEE, rune), skill = LACKLUSTER)
-        val archer = fighter(kit(Styles.RANGED, hide), offset = 3)
-        PkArena.tick(2)
-        assertEquals(0.0, shareOfPrayers(bot, archer, CombatDamageType.RANGED, 300))
+    fun aWeakBotMostlyWaitsForAHit() {
+        var foresaw = 0
+        repeat(30) {
+            val bot = fighter(kit(Styles.MELEE, rune), skill = LACKLUSTER)
+            val archer = fighter(kit(Styles.RANGED, hide), offset = 3)
+            PkArena.tick(2)
+            if (shareOfPrayers(bot, archer, CombatDamageType.RANGED, 60) > 0) foresaw++
+            leave()
+        }
+        assertTrue(foresaw in 0..13, "$foresaw of 30 weak bots prayed before they were hit.")
     }
 
     @Test

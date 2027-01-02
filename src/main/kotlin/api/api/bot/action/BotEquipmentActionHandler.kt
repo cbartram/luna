@@ -73,6 +73,30 @@ class BotEquipmentActionHandler(private val bot: Bot) {
     }
 
     /**
+     * Equips several carried items with clicks in the same tick, the way a fast player changes gear. Each item takes the place
+     * of the one it replaces, so the clicks do not get in each other's way.
+     *
+     * @param ids The items, the weapon first.
+     * @param pkSwitch Whether the switch still makes sense. Clicks that were not handled yet expire with it.
+     * @return `true` if the bot wears them all.
+     */
+    internal suspend fun equipTogether(ids: List<Int>, pkSwitch: BooleanSupplier): Boolean {
+        for (id in ids) {
+            val definition = EquipmentDefinition.ALL.get(id).orElse(null)
+            val index = bot.inventory.computeIndexForId(id)
+            if (definition == null || index == -1 || !definition.meetsAllRequirements(bot)) {
+                bot.log("Cannot equip ${itemName(id)}.")
+                return false
+            }
+            bot.output.sendPkEquipClick(index, id, pkSwitch)
+        }
+        bot.log("Trying to equip ${ids.joinToString { itemName(it) }}.")
+        val equipped = { ids.all { bot.equipment[EquipmentDefinition.ALL.retrieve(it).index]?.id == it } }
+        return SuspendableCondition { !pkSwitch.asBoolean || equipped() }.submit(3).await() &&
+            pkSwitch.asBoolean && equipped()
+    }
+
+    /**
      * Attempts to unequip the item in the specified equipment [index].
      *
      * If the slot is already empty, this method returns `true` because the desired final state has already been met.

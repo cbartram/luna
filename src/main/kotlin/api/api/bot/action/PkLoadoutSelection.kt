@@ -77,7 +77,7 @@ internal class PkLoadoutSelection(private val bot: Bot) {
         val prices = HashMap<Int, Long>()
         fun price(id: Int) = prices.getOrPut(id) { economy.getPrice(id).coerceAtLeast(0) }
         val risk = if (carriedOnly || purchasePlanning && purchaseCost == null) null else PkRiskBudget.assess(bot,
-            PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()))
+            PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()), hunting = true)
         val weaponAllowance = listOfNotNull(risk?.maximumLoss, maximumWeaponPrice).minOrNull()
         fun purchasable(id: Int): Boolean {
             val definition = ItemDefinition.ALL.get(id).orElse(null) ?: return false

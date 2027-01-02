@@ -377,8 +377,8 @@ class BotCombatActionHandler(private val bot: Bot, private val handler: BotActio
      * Values current death loss against this bot's personality-based share of its owned wealth.
      * Bank preparation and patrol entry must recheck after changes to stock, skulls or active Protect Item.
      */
-    fun pkRiskBudget(): PkRiskBudget = PkRiskBudget.assess(bot,
-        PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()))
+    fun pkRiskBudget(hunting: Boolean = false): PkRiskBudget = PkRiskBudget.assess(bot,
+        PlayerDeathItems.losesItems(bot, Luna.settings().game().betaMode()), hunting = hunting)
 
     /**
      * Revalidates the equipped weapon after swaps or level changes, keeping a safe current style when possible.

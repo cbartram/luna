@@ -22,12 +22,13 @@ class PkFightStats {
         internal var specials = 0
         internal var lowSpecials = 0
         internal var combos = 0
+        internal var holds = 0
         internal var attacks = 0
         internal var prayed = 0
 
         override fun toString(): String = String.format(Locale.US,
-            "won %d, lost %d, left %d, specials %d (%d at half health or less, %d in combos), prayed right %d of %d",
-            won, lost, left, specials, lowSpecials, combos, prayed, attacks)
+            "won %d, lost %d, left %d, specials %d (%d at half health or less, %d in combos), holds %d, prayed right %d of %d",
+            won, lost, left, specials, lowSpecials, combos, holds, prayed, attacks)
     }
 
     private val rows = Array(BRACKETS.size) { Array(Kind.entries.size) { Row() } }
@@ -52,6 +53,7 @@ class PkFightStats {
         row.specials += record.specials
         row.lowSpecials += record.lowSpecials
         row.combos += record.combos
+        row.holds += record.holds
         row.attacks += record.attacks
         row.prayed += record.prayed
         changed = true
