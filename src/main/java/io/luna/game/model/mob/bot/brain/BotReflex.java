@@ -10,6 +10,7 @@ import api.bot.social.BotWildernessLures;
 import engine.bot.speech.BotReactions;
 import engine.controllers.WildernessController;
 import game.bot.scripts.LogoutBotScript;
+import game.bot.scripts.NpcCombatScript;
 import game.bot.scripts.WildernessScavengeBotScript;
 import game.bot.scripts.combat.CombatBotScript;
 import game.bot.scripts.combat.CombatBotScript.InitialState;
@@ -173,6 +174,15 @@ public final class BotReflex {
         // Automatically respond to combat if we aren't already. A player attacking the bot in the Wilderness is
         // answered even while a walk or a training script has the reflex off.
         Player pker = bot.isEventBot() ? null : WildernessDefence.attackingPlayer(bot);
+
+        // The script of a lair fight answers its boss and the boss's helpers itself, also after a pause.
+        if (pker == null && bot.getCombat().inCombat() &&
+                bot.getScriptStack().current() instanceof NpcCombatScript fight) {
+            Mob attacker = bot.getActionHandler().getCombat().opponent();
+            if (fight.answersAttacker(attacker != null ? attacker : bot.getCombat().getTarget())) {
+                return true;
+            }
+        }
 
         // A monster attacking a bot on a walk is fought off, or run past without stopping.
         if (pker == null && bot.getCombat().inCombat() && managesRoadTravel(bot)) {

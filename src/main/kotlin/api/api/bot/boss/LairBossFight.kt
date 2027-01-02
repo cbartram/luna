@@ -334,6 +334,18 @@ internal class LairBossFight(
 
     override fun canAttack(npc: Npc, zone: SubZone?): Boolean = npc.id in bosses || npc.id in helpers
 
+    override fun answers(npc: Npc): Boolean = npc.id in bosses || npc.id in helpers
+
+    override fun coverRetreat() {
+        boss()?.let(::pray)
+    }
+
+    override fun coversLoot(): Boolean {
+        if (boss() == null) return true
+        coverRetreat()
+        return !isHurt() && bot.position !in warned()
+    }
+
     /**
      * Stays in the fight as long as it goes on, since every turn of the general script costs seconds. It gets its turn
      * when the boss is dead, when the supplies are used up, and when a player attacks the bot or takes the boss.

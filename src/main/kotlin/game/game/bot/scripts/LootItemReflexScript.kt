@@ -128,6 +128,7 @@ class LootItemReflexScript(bot: Bot) : ReflexBotScript(bot) {
         }
         val activity = bot.scriptStack.current()
         if ((activity as? CombatBotScript)?.handlesVictoryLoot() == true ||
+            (activity as? NpcCombatScript)?.holdsBackLootReflex() == true ||
             activity is MoleLureBotScript && BotMoleLures.handlesLoot(bot)) {
             return false
         }
@@ -146,7 +147,8 @@ class LootItemReflexScript(bot: Bot) : ReflexBotScript(bot) {
         repeat(2) {
             val iterator = valuableItems.iterator()
             while (iterator.hasNext()) {
-                if (bot.health < 1) {
+                if (bot.health < 1 ||
+                    (bot.scriptStack.current() as? NpcCombatScript)?.holdsBackLootReflex() == true) {
                     return true
                 }
 

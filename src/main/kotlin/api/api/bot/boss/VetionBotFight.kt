@@ -210,6 +210,21 @@ internal class VetionBotFight(
      */
     private var placedFor: Pair<Int, Int>? = null
 
+    override fun answers(npc: Npc): Boolean =
+        target == BossTarget.CALVARION && (npc.id in forms || npc.id in hounds)
+
+    override fun coverRetreat() {
+        if (target == BossTarget.CALVARION && boss()?.isAlive == true && bot.prayer.level > 0) {
+            bot.combat.prayers.activateIfOff(CombatPrayer.PROTECT_FROM_MELEE)
+        }
+    }
+
+    override fun coversLoot(): Boolean {
+        if (target != BossTarget.CALVARION || boss()?.isAlive != true) return true
+        coverRetreat()
+        return !isHurt() && bot.position !in warned()
+    }
+
     /**
      * Stays in the fight as long as it goes on. The general script would click on him in its own way, which takes seconds, so
      * food, prayers, potions and special attacks are looked after here. It gets its turn when he is dead, when the supplies

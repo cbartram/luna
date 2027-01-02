@@ -256,6 +256,13 @@ open class NpcCombatScript(bot: Bot,
     }
 
     /**
+     * Whether this script itself answers an attack by [attacker]: its boss or a helper of it, while the bot stands in
+     * that boss's den. The combat reflex then leaves the attack to it.
+     */
+    fun answersAttacker(attacker: Mob?): Boolean = attacker is Npc &&
+        bossTarget?.zone?.area?.contains(bot.position) == true && bossFight?.answers(attacker) == true
+
+    /**
      * Keeps only an already engaged target when personal experience and carried healing support its remaining fight.
      */
     private fun supportedBossFight(boss: BossTarget): Boolean {
@@ -286,6 +293,12 @@ open class NpcCombatScript(bot: Bot,
     override val allowsCombatResponse: Boolean get() = !magicOnly && !isHoldingBoss()
 
     override fun allowsLoot(item: GroundItem): Boolean = !isHoldingBoss()
+
+    /**
+     * Whether the loot reflex stays out: the bot restocks for its boss, stands in the den and the boss is alive there.
+     */
+    fun holdsBackLootReflex(): Boolean = bossFight?.restocks == true &&
+        bossTarget?.zone?.area?.contains(bot.position) == true && isBossBack()
 
     /**
      * Whether the bot is in the middle of a fight with a boss that it answers by itself ([BossFight.answersBoss]), and
@@ -888,6 +901,8 @@ open class NpcCombatScript(bot: Bot,
         campBehavior.close()
         bot.reflex.isDisableCombatReflex = false
         if (queenFight == null) tactics.leaveFight()
+        // After the prayers of the fight are off, so that the way out keeps this one.
+        bossFight?.coverRetreat()
         combatConfigured = false
         bot.combat.target = null
         clearMagic()
@@ -1862,6 +1877,7 @@ open class NpcCombatScript(bot: Bot,
             item !in failedAmmoPickups && mayRecoverFiredAmmo(item) }
             .sortedWith(compareBy<GroundItem> { bot.position.computeLongestDistance(it.position) }.thenByDescending { it.amount })
         for (item in items) {
+            if (bossFight?.coversLoot() == false) return
             if (!mayRecoverFiredAmmo(item) || !handler.loot.canPickup(item, BotLootActionHandler.Purpose.RANGED_AMMO)) continue
             if (!tactics.check()) {
                 retreatToBank("unsafe to recover ammunition")
@@ -1872,6 +1888,7 @@ open class NpcCombatScript(bot: Bot,
                 failedAmmoPickups[item] = world.currentTick + LootItemReflexScript.FAILED_PICKUP_TICKS
             }
             attend()
+            isShortAfterKill()
             if (forceBanking) return
         }
     }
@@ -1930,14 +1947,16 @@ open class NpcCombatScript(bot: Bot,
         }
         val purpose = BotLootActionHandler.Purpose.NPC_COMBAT
         for (item in handler.loot.ordered(groundItems, purpose)) {
-            if (!isActionSafe() || forceBanking || !assignment.isActive()) return
+            isShortAfterKill()
+            if (!isActionSafe() || forceBanking || !assignment.isActive() || bossFight?.coversLoot() == false) return
             val rounds = firedRounds(item)
             fun wanted() = if (rounds) safeForRounds() else eligibleCombatLoot(item)
             if (!wanted()) continue
             if (bossFight?.restocks == true && !rounds) makeRoom(item)
             if (!handler.loot.canPickup(item, purpose)) continue
             handler.loot.pickup(item, purpose) {
-                isActionSafe() && !forceBanking && assignment.isActive() && wanted()
+                isShortAfterKill()
+                isActionSafe() && !forceBanking && assignment.isActive() && wanted() && bossFight?.coversLoot() != false
             }
             attend()
             if (queenFight != null && forceBanking) return
@@ -1966,7 +1985,8 @@ open class NpcCombatScript(bot: Bot,
 
     /**
      * Asks after a kill whether the bot has enough left for another whole fight, since a boss recovers once it is left
-     * alone. A bot that is short goes to the bank as soon as no loot of its own keeps it ([waitsForLoot]).
+     * alone. A bot that is short goes to the bank as soon as no loot of its own keeps it ([waitsForLoot]). The loot loop
+     * asks again before each pile and on the way to it, so that the bot drops the rest once the boss is back.
      *
      * @return Whether the bot is short, so that it starts no other fight.
      */
@@ -1980,21 +2000,17 @@ open class NpcCombatScript(bot: Bot,
     }
 
     /**
-     * Whether a bot that restocks for its boss still has something of its own to pick up after a kill. Its arrows count
-     * while the boss has not come back.
+     * Whether a bot that restocks for its boss still has something of its own to pick up after a kill. Nothing keeps it
+     * once the boss is back, since nobody looks after its prayers while it picks up.
      */
     private fun waitsForLoot(): Boolean {
-        if (bossFight?.restocks != true || !killedSinceBank) return false
+        if (bossFight?.restocks != true || !killedSinceBank || isBossBack()) return false
         val own = world.locator.findViewableItems(bot) {
             it.isVisibleTo(bot) && (it.npcLootRecipient === bot || it.rangedAmmoOwner === bot)
         }
-        val bossBack by lazy {
-            val names = bossTarget?.bossNpcNames.orEmpty()
-            world.locator.findNpcs(bot.position, LAIR_SIGHT, true) { it.isAlive && it.def().name in names }.isNotEmpty()
-        }
         return WildernessBossTrip.staysForLoot(own, { item ->
             if (item.rangedAmmoOwner === bot) {
-                item.id == loadout?.rangedAmmunition && item !in failedAmmoPickups && !bossBack &&
+                item.id == loadout?.rangedAmmunition && item !in failedAmmoPickups &&
                     bot.inventory.hasSpaceFor(item.toItem())
             } else {
                 eligibleCombatLoot(item) && (handler.loot.canPickup(item, BotLootActionHandler.Purpose.NPC_COMBAT) ||
@@ -2002,6 +2018,12 @@ open class NpcCombatScript(bot: Bot,
                     CarriedFood.of(bot).any())
             }
         }, WildernessDefence.attackingPlayer(bot) != null)
+    }
+
+    private fun isBossBack(): Boolean {
+        val names = bossTarget?.bossNpcNames.orEmpty()
+        return world.locator.findNpcs(bot.position, LAIR_SIGHT, true) { it.isAlive && it.def().name in names }
+            .isNotEmpty()
     }
 
     /**
@@ -2014,7 +2036,8 @@ open class NpcCombatScript(bot: Bot,
             (!bot.combat.inCombat() || bot.combat.lastCombatWith?.isAlive != true) &&
             WildernessDefence.attackingPlayer(bot) == null &&
             (!forceBanking || (bossTarget == null || bossFight?.recoversAlone == true) &&
-                activeZone?.area?.contains(bot) == true)
+                activeZone?.area?.contains(bot) == true && !(bossFight?.restocks == true && isBossBack())) &&
+            bossFight?.coversLoot() != false
 
         if (!creditedLootPending || !safe()) return
         creditedLootPending = false

@@ -2,6 +2,8 @@ package api.bot.boss
 
 import api.bot.script.InventoryProductionFixtures
 import api.predef.*
+import game.combat.npcHooks.venenatis.Spindel
+import game.combat.npcHooks.vetion.Vetion
 import io.luna.game.model.EntityState
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Npc
@@ -112,5 +114,29 @@ class LairFightEndTest {
         assertTrue(check.isShort { false })
         check.clear()
         assertFalse(check.isShort { false })
+    }
+
+    @Test
+    fun `a lair fight answers its own boss and Vet'ion's does not`() {
+        fun npc(id: Int) = mock(Npc::class.java).also { `when`(it.id).thenReturn(id) }
+        val spindel = LairBossFight(fighter(BossTarget.SPINDEL), BossTarget.SPINDEL, { players }, noNpcs)
+        assertTrue(spindel.answers(npc(Spindel.ID)))
+        assertTrue(spindel.answers(npc(Spindel.SPIDERLING)))
+        assertFalse(artio(fighter(BossTarget.ARTIO)).answers(npc(Spindel.ID)))
+        val vetion = VetionBotFight(fighter(BossTarget.VETION), false, BossTarget.VETION, { players }, noNpcs)
+        assertFalse(vetion.answers(npc(Vetion.STATS.first)))
+    }
+
+    @Test
+    fun `loot goes on beside a boss only while the bot is not hurt`() {
+        val bot = fighter(BossTarget.SPINDEL)
+        `when`(bot.totalHealth).thenReturn(99)
+        val boss = mock(Npc::class.java, RETURNS_DEEP_STUBS)
+        `when`(boss.id).thenReturn(Spindel.ID)
+        `when`(boss.isAlive).thenReturn(true)
+        val fight = LairBossFight(bot, BossTarget.SPINDEL, { players }) { test -> listOf(boss).filter(test) }
+        assertTrue(fight.coversLoot())
+        `when`(bot.health).thenReturn(20)
+        assertFalse(fight.coversLoot())
     }
 }

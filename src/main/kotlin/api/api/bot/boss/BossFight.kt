@@ -123,6 +123,23 @@ internal interface BossFight {
     fun canAttack(npc: Npc, zone: SubZone?): Boolean?
 
     /**
+     * Whether the bot's script answers an attack by [npc] in the boss's den, so that the general response to an
+     * attacker stays out of it.
+     */
+    fun answers(npc: Npc): Boolean = false
+
+    /**
+     * Puts the protection prayer on as the bot leaves for the bank with the boss in the den.
+     */
+    fun coverRetreat() = Unit
+
+    /**
+     * Whether the bot may go on looting at this moment. With the boss in the den this puts on the protection prayer
+     * against it, and says no while the bot is hurt enough to eat or stands on a warned tile.
+     */
+    fun coversLoot(): Boolean = true
+
+    /**
      * Whether [focus] is the boss while nobody can fight it for a moment. The bot waits and keeps it as its target.
      */
     fun isAway(focus: Npc?): Boolean = false
