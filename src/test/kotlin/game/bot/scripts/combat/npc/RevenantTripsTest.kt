@@ -4,6 +4,7 @@ import api.bot.script.BotScript
 import api.bot.script.InventoryProductionFixtures
 import api.bot.webwalk.TestCache
 import api.bot.zone.SubZone
+import api.item.charge.ChargedWeapons
 import api.predef.*
 import com.google.common.collect.ImmutableList
 import engine.bot.coordinator.skill.SlayerScriptFactory
@@ -11,6 +12,10 @@ import engine.bot.gear.BotGearPurpose
 import engine.controllers.WildernessLocatableController
 import engine.dungeon.DungeonCheck
 import game.bot.scripts.combat.RevenantBotScript
+import game.combat.npcHooks.revenants.EthereumBracelet
+import game.combat.npcHooks.revenants.RevenantWeapons
+import game.content.revenantCaves.AncientArtefact
+import game.content.revenantCaves.AncientArtefacts
 import game.content.revenantCaves.RevenantCaves
 import game.content.revenantCaves.RevenantCaves.revenantFeeLostAt
 import game.content.revenantCaves.RevenantCaves.revenantFeePaid
@@ -19,9 +24,12 @@ import game.skill.slayer.SlayerMaster
 import game.skill.slayer.SlayerTaskType
 import io.luna.game.cache.Cache
 import io.luna.game.cache.codec.NpcDefinitionDecoder
+import io.luna.game.model.def.NoteDefinition
 import io.luna.game.model.def.NpcDefinition
+import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
+import io.luna.util.parser.impl.ChargedWeaponDefinitionFileParser
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -42,10 +50,14 @@ class RevenantTripsTest {
     companion object {
 
         private const val COINS = 995
+        private const val SHARK = 385
 
         @JvmStatic
         @BeforeAll
-        fun setUp() = InventoryProductionFixtures.initialize()
+        fun setUp() {
+            InventoryProductionFixtures.initialize()
+            ChargedWeaponDefinitionFileParser().run()
+        }
     }
 
     private fun bot(coins: Int): Bot = InventoryProductionFixtures.bot().also {
@@ -148,5 +160,50 @@ class RevenantTripsTest {
     @Test
     fun aBotWithoutTheFeeGetsNoTrip() {
         assertNull(RevenantTrips.candidate(bot(RevenantCaves.FEE), 30.minutes))
+    }
+
+    @Test
+    fun botsGoToTheEmblemTraderWithFoodOrTheBracelet() {
+        val bot = bot(0)
+        val trip = trip(bot)
+        val emblem = Item(AncientArtefact.EMBLEM.id)
+        InventoryProductionFixtures.inventory(bot, Item(SHARK, RevenantBotScript.TRADER_FOOD))
+        assertFalse(trip.mayVisitTrader())
+
+        InventoryProductionFixtures.inventory(bot, emblem)
+        assertTrue(trip.mayVisitTrader())
+
+        bot.inventory.clear()
+        InventoryProductionFixtures.inventory(bot, emblem, Item(SHARK, RevenantBotScript.TRADER_FOOD - 1))
+        assertFalse(trip.mayVisitTrader())
+
+        val bracelet = ChargedWeapons.load(Item(EthereumBracelet.UNCHARGED), RevenantWeapons.ETHER, 500).weapon
+        `when`(bot.equipment[Equipment.HANDS]).thenReturn(bracelet)
+        assertTrue(EthereumBracelet.protects(bot))
+        assertTrue(trip.mayVisitTrader())
+    }
+
+    @Test
+    fun theEmblemTraderPaysABotWithoutADialogue() {
+        val bot = bot(0)
+        `when`(bot.isBot).thenReturn(true)
+        // The common fixture has no notes.
+        NoteDefinition(AncientArtefact.TOTEM.note, AncientArtefact.TOTEM.id).use {
+            InventoryProductionFixtures.inventory(bot, Item(AncientArtefact.EMBLEM.id), Item(AncientArtefact.TOTEM.note))
+            AncientArtefacts.talk(bot)
+        }
+        assertEquals(1_500_000, bot.inventory.computeAmountForId(COINS))
+        assertFalse(AncientArtefacts.carriesSellable(bot))
+    }
+
+    @Test
+    fun artefactsInTheBankCountForTheNextTrip() {
+        val bot = bot(0)
+        assertFalse(AncientArtefacts.ownsSellable(bot))
+        InventoryProductionFixtures.bank(bot, Item(AncientArtefact.CRYSTAL.id))
+        assertFalse(AncientArtefacts.ownsSellable(bot))
+        InventoryProductionFixtures.bank(bot, Item(AncientArtefact.RELIC.id))
+        assertTrue(AncientArtefacts.ownsSellable(bot))
+        assertFalse(AncientArtefacts.carriesSellable(bot))
     }
 }

@@ -22,6 +22,7 @@ import game.bot.scripts.skills.HerbGatheringScript
 import game.bot.scripts.skills.MineBotScript
 import game.bot.scripts.skills.PickpocketBotScript
 import game.bot.scripts.skills.TelegrabBotScript
+import game.content.revenantCaves.AncientArtefacts
 import game.skill.magic.telekineticGrab.TelekineticGrabAction
 import game.skill.thieving.pickpocketNpc.ThievingNpcType.ROGUE
 import game.skill.mining.Ore
@@ -162,7 +163,9 @@ internal object WildernessProfitCoverage {
             var starts = minOf(if (route.pause > Duration.ZERO) 1 else 2, targets[id] - committed[id])
             if (starts <= 0 || now < nextStart[id]) continue
             val candidates = eligible.asSequence().filter { route.eligible(it) }
-                .sortedBy { it.position.computeLongestDistance(route.zone.inside) }
+                // Only hunters get to the Emblem Trader, so bots with something for him go first.
+                .sortedWith(compareByDescending<Bot> { route == Route.REVENANTS && AncientArtefacts.ownsSellable(it) }
+                                .thenBy { it.position.computeLongestDistance(route.zone.inside) })
             var attempts = 8
             for (bot in candidates) {
                 if (starts <= 0 || attempts <= 0) break
