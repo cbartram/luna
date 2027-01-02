@@ -165,7 +165,10 @@ public final class DynamicMap {
                 DynamicMapChunk source = palette.getChunk(x, y, z);
                 if (source != null) slots.computeIfAbsent(source.getChunk(), key -> new ArrayList<>()).add(new int[]{x, y, z});
             });
-            for (MapObject object : table.getObjectSet()) {
+            List<MapObject> placements = new ArrayList<>();
+            slots.keySet().stream().map(chunk -> chunk.getAbsPosition().getRegion()).distinct()
+                    .forEach(region -> placements.addAll(table.getObjectSet().getObjects(region)));
+            for (MapObject object : placements) {
                 List<int[]> matches = slots.get(object.getPosition().getChunk());
                 if (matches == null) continue;
                 for (int[] slot : matches) {

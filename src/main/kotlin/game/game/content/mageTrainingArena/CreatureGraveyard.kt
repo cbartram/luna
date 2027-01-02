@@ -198,6 +198,7 @@ object CreatureGraveyard : ArenaRoom("Creature Graveyard", 10781, 15, 15931, Pos
             }
             if (made.isEmpty()) return
             mob.inventory.removeAll(costs)
+            costs.useStaff(mob)
             for (kind in made) {
                 repeat(kind) { if (!mob.inventory.add(Item(type.id))) return@repeat }
             }

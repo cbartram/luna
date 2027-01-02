@@ -15,6 +15,7 @@ import io.luna.game.model.def.WeaponDefinition
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.combat.CombatSpell
 
 /**
  * Boss-specific admission shared by solo planning, recruitment and carried combat preparation.
@@ -64,7 +65,7 @@ internal object BossReadiness {
         BossTarget.VENENATIS -> setOf(BotGearPurpose.MELEE)
         BossTarget.CRAZY_ARCHAEOLOGIST -> setOf(BotGearPurpose.MELEE, BotGearPurpose.MAGIC)
         BossTarget.CHAOS_FANATIC -> setOf(BotGearPurpose.RANGED)
-        BossTarget.MOLE, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> ALL_STYLES
+        BossTarget.MOLE, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS, BossTarget.BRYOPHYTA -> ALL_STYLES
         BossTarget.CALVARION, BossTarget.SPINDEL -> setOf(BotGearPurpose.MELEE)
         BossTarget.ARTIO, BossTarget.CALLISTO -> setOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
     }
@@ -79,7 +80,7 @@ internal object BossReadiness {
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.combatFloor(group)
         BossTarget.SCURRIUS -> if (group) 50 else 65
         BossTarget.CRAZY_ARCHAEOLOGIST -> 65
-        BossTarget.CHAOS_FANATIC -> 60
+        BossTarget.CHAOS_FANATIC, BossTarget.BRYOPHYTA -> 60
         BossTarget.VETION -> 75
         BossTarget.CALLISTO -> 85
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL, BossTarget.VENENATIS -> 75
@@ -99,6 +100,8 @@ internal object BossReadiness {
             // Melee takes him twice as long as magic, for three times the food.
             BossTarget.CRAZY_ARCHAEOLOGIST -> if (purpose == BotGearPurpose.MELEE) 80 else 65
             BossTarget.CHAOS_FANATIC -> 60
+            // She is weak to fire, and the ten levels that magic asks for on top make the 59 of Fire Blast.
+            BossTarget.BRYOPHYTA -> if (purpose == BotGearPurpose.MAGIC) 49 else 60
             BossTarget.VETION, BossTarget.VENENATIS -> 75
             BossTarget.CALLISTO -> if (purpose == BotGearPurpose.MAGIC) 75 else 85
             BossTarget.CALVARION, BossTarget.SPINDEL -> 80
@@ -118,6 +121,7 @@ internal object BossReadiness {
         BossTarget.SCURRIUS -> if (group) 45 else 55
         BossTarget.CRAZY_ARCHAEOLOGIST -> 60
         BossTarget.CHAOS_FANATIC -> 50
+        BossTarget.BRYOPHYTA -> 55
         BossTarget.VETION, BossTarget.VENENATIS -> 70
         BossTarget.CALLISTO -> 80
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 75
@@ -130,7 +134,8 @@ internal object BossReadiness {
         BossTarget.MOLE -> if (group) CombatPrayer.PROTECT_FROM_MELEE.level else 60
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> CombatPrayer.PROTECT_FROM_MELEE.level
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.prayerFloor(group)
-        BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> CombatPrayer.PROTECT_FROM_MELEE.level
+        BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC,
+        BossTarget.BRYOPHYTA -> CombatPrayer.PROTECT_FROM_MELEE.level
         BossTarget.VETION -> 55
         BossTarget.CALLISTO -> 60
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL, BossTarget.VENENATIS -> 55
@@ -146,7 +151,7 @@ internal object BossReadiness {
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.KALPHITE_QUEEN -> 3_500
         // Their weakness to crush makes up for a weapon that is a little weaker, such as a rune warhammer.
         BossTarget.VETION, BossTarget.VENENATIS -> 2_100
-        BossTarget.SCURRIUS, BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> 2_900
+        BossTarget.SCURRIUS, BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.BRYOPHYTA -> 2_900
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL, BossTarget.CALLISTO -> 2_900
     }
 
@@ -164,6 +169,11 @@ internal object BossReadiness {
      * The least max hit of a spell for a boss, which is that of the wave spells.
      */
     const val SPELL_FLOOR = 20
+
+    /**
+     * The spells that bots cast at Bryophyta, the strongest one first. Each hits her half as hard again as others.
+     */
+    val FIRE_SPELLS = listOf(CombatSpell.FIRE_WAVE, CombatSpell.FIRE_BLAST)
 
     /**
      * How much a melee or ranged weapon adds to the damage done over time, from its accuracy, strength and speed. It
@@ -197,7 +207,8 @@ internal object BossReadiness {
     fun gearReady(bot: Bot, target: BossTarget, group: Boolean, purpose: BotGearPurpose,
                   loadout: CombatLoadout): Boolean {
         val weapon = loadout.gear[Equipment.WEAPON] ?: return false
-        val strong = if (purpose == BotGearPurpose.MAGIC) (loadout.spell?.maxHit ?: 0) >= SPELL_FLOOR
+        val strong = if (purpose == BotGearPurpose.MAGIC)
+            (loadout.spell?.maxHit ?: 0) >= SPELL_FLOOR || target == BossTarget.BRYOPHYTA && loadout.spell?.spell in FIRE_SPELLS
             else weaponPower(bot, weapon, purpose, loadout.gear[Equipment.AMMUNITION]) >= weaponFloor(target, group)
         return strong && armourDefence(loadout.gear.filterNotNull()) >= armourFloor(purpose) &&
             (target != BossTarget.KALPHITE_QUEEN || KalphiteQueenTrip.gearReady(loadout.gear))
@@ -239,9 +250,13 @@ internal object BossReadiness {
         val required = if (target == BossTarget.KBD) mapOf(Equipment.SHIELD to DragonSlayer.ANTI_DRAGON_SHIELD)
             else emptyMap()
         val weapons = if (target in CRUSHED) VetionBotFight.WEAPONS else emptySet()
-        fun find(ammo: Int?, excluded: Set<Int>) = CombatLoadout.find(bot, purpose, requiredEquipment = required,
-            requiredAmmo = ammo, allowedWeapons = weapons,
-            minimumCasts = if (purpose == BotGearPurpose.MAGIC) 100 else 1, excluded = excluded)
+        // A bot without the runes for the best spell takes the next one.
+        val spells: List<CombatSpell?> = if (target == BossTarget.BRYOPHYTA && purpose == BotGearPurpose.MAGIC)
+            FIRE_SPELLS.filter { it.def.level <= bot.magic.staticLevel } else listOf(null)
+        fun find(ammo: Int?, excluded: Set<Int>) = spells.firstNotNullOfOrNull { spell ->
+            CombatLoadout.find(bot, purpose, spell, requiredEquipment = required, requiredAmmo = ammo,
+                allowedWeapons = weapons, minimumCasts = if (purpose == BotGearPurpose.MAGIC) 100 else 1, excluded = excluded)
+        }
         // Player killers come to the lairs, so a bot leaves at home what it can't afford to lose.
         fun find(ammo: Int? = null) = if (target.zone in LairTrips.ZONES) LairTrips.outfit(bot) { find(ammo, it) }
             else find(ammo, emptySet())
@@ -279,7 +294,8 @@ internal object BossReadiness {
             BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.CALVARION, BossTarget.ARTIO,
             BossTarget.SPINDEL ->
                 loadout(bot, target, group, purpose)?.let { WildernessBossTrip.ready(bot, it, target) } == true
-            BossTarget.VETION, BossTarget.CALLISTO, BossTarget.VENENATIS -> WildernessBossTrip.hasPotions(bot)
+            BossTarget.VETION, BossTarget.CALLISTO, BossTarget.VENENATIS,
+            BossTarget.BRYOPHYTA -> WildernessBossTrip.hasPotions(bot)
             BossTarget.KALPHITE_QUEEN -> false
         }
     }

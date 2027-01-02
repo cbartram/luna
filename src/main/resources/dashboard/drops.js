@@ -91,6 +91,8 @@ export class DropsPage extends InsightPage {
 
   #fighters;
 
+  #chest;
+
   /**
    * Chooses an item, or none if it is the chosen one.
    */
@@ -109,6 +111,8 @@ export class DropsPage extends InsightPage {
     this.find('#drops-own').append(this.#own.element);
     this.#fighters = new DropTable(this.#pick, () => this.refresh());
     this.find('#drops-fighters').append(this.#fighters.element);
+    this.#chest = new DropTable(this.#pick, () => this.refresh());
+    this.find('#drops-chest').append(this.#chest.element);
     this.#shared = new LiveList(this.find('#drops-shared'), ({name}) => name, () => new SharedTable(this.#pick));
     this.#search.addEventListener('input', () => this.refresh());
     this.find('#drops-any-item').addEventListener('click', () => this.#choose(() => this.#item = undefined));
@@ -192,7 +196,7 @@ export class DropsPage extends InsightPage {
 
   #showMonster(index, {monster, form}) {
     const {name, boss, forms} = monster;
-    const {npcs, levels, uniques, listed, multiplier, drops, shared, fighters} = form;
+    const {npcs, levels, uniques, listed, multiplier, drops, shared, fighters, chest = []} = form;
     [this.#shown] = npcs;
     this.#portrait.show(npcs[0]);
     setText(this.find('#drops-name'), name);
@@ -209,7 +213,9 @@ export class DropsPage extends InsightPage {
       plain: index.plain(drop.item), chosen: this.#item !== undefined && index.plain(drop.item) === index.plain(this.#item),
       unique: uniques.includes(drop.item), others: index.othersWith(drop.item, monster), ...index.countSources(drop.item, monster)});
     const own = keyed(drops.map(describe));
-    const unique = own.filter(drop => drop.unique && (drop.normal ?? drop.chance) > 0).sort((a, b) => a.chance - b.chance);
+    const inChest = keyed(chest.map(describe));
+    // The same item can be in both, which needs two keys.
+    const unique = keyed([...drops, ...chest].map(describe)).filter(drop => drop.unique && (drop.normal ?? drop.chance) > 0).sort((a, b) => a.chance - b.chance);
     setText(this.find('#drops-uniques-count'), unique.length === 0 ? '' : number(unique.length));
     setText(this.find('#drops-uniques-note'), unique.length === 0 ? 'It has no unique drops.'
         : `${listed ? 'What it is known for, the rarest first.' : 'No other monster drops these. The rarest come first.'}${
@@ -221,6 +227,8 @@ export class DropsPage extends InsightPage {
     this.#showTables(own, tables.map(table => ({...table, drops: keyed(table.drops.map(describe))})));
     this.find('#drops-fighters-panel').hidden = fighters.length === 0;
     this.#fighters.show(keyed(fighters.map(describe)), this.#view === 'table');
+    this.find('#drops-chest-panel').hidden = chest.length === 0;
+    this.#chest.show(inChest, this.#view === 'table');
   }
 
   /**

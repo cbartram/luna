@@ -58,11 +58,12 @@ data class MonsterDropsSnapshot(val name: String, val boss: Boolean, val forms: 
  *
  * @property npcs Their ids.
  * @property levels Their combat levels, without those that have none.
- * @property uniques The items that set the monster apart, by their ids in [drops].
+ * @property uniques The items that set the monster apart, by their ids in [drops] and [chest].
  * @property listed Whether somebody chose those items. Otherwise they are the ones that no other monster drops.
  * @property multiplier How many times as often as normal those items are set to come. The chances of [drops] are the ones
  * that result. They can fall short of it, because no roll gives more than one item.
  * @property fighters What each player gets who shares the kill without owning its loot, or empty if that is nothing.
+ * @property chest What the chest gives that a key opens after a kill, or empty if there is no such chest.
  * @author cbartram
  */
 data class MonsterFormSnapshot(val npcs: List<Int>,
@@ -72,7 +73,8 @@ data class MonsterFormSnapshot(val npcs: List<Int>,
                                val multiplier: Double,
                                val drops: List<DropSnapshot>,
                                val shared: List<SharedRollSnapshot>,
-                               val fighters: List<DropSnapshot> = emptyList())
+                               val fighters: List<DropSnapshot> = emptyList(),
+                               val chest: List<DropSnapshot> = emptyList())
 
 /**
  * One item in one amount.

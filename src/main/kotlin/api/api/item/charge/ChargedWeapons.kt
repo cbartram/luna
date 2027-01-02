@@ -156,14 +156,42 @@ object ChargedWeapons {
                 taken += Item(charges.ids[index], hold.perUse())
             }
         }
+        store(player, slot, definition, charges, amounts)
+        return taken
+    }
 
+    /**
+     * Takes up to [amount] of the item [id] out of the weapon that [player] wields, for weapons that hand out what they
+     * hold and not one use for each attack. Taking the last item puts the plain empty weapon into the slot.
+     *
+     * @return How many items were taken.
+     */
+    @JvmStatic
+    fun take(player: Player, id: Int, amount: Int): Int {
+        val item = player.equipment[Equipment.WEAPON] ?: return 0
+        val definition = definition(item) ?: return 0
+        val charges = read(item) ?: return 0
+        val index = charges.ids.indexOf(id)
+        if (index == -1 || amount <= 0) return 0
+
+        val amounts = charges.amounts.copyOf()
+        val taken = minOf(amount, amounts[index])
+        amounts[index] -= taken
+        store(player, Equipment.WEAPON, definition, charges, amounts)
+        return taken
+    }
+
+    /**
+     * Puts the [amounts] that are left into the weapon in [slot]. An empty weapon takes its place when nothing is left,
+     * and the old item keeps its contents then, so a save that already holds it stays consistent.
+     */
+    private fun store(player: Player, slot: Int, definition: ChargedWeaponDefinition, charges: WeaponCharges,
+                      amounts: IntArray) {
         if (amounts.all { it == 0 }) {
-            // The old item keeps its contents, so a save that already holds it stays consistent.
             player.equipment[slot] = Item(definition.emptyId())
         } else {
             amounts.copyInto(charges.amounts)
         }
-        return taken
     }
 
     private fun definition(item: Item): ChargedWeaponDefinition? = ChargedWeaponDefinition.get(item.id).orElse(null)

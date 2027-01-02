@@ -90,6 +90,18 @@ test('an item finds its monsters, also in a shared table and as a bank note', ()
   assert.deepEqual(index.search('', 999), []);
 });
 
+test('an item in the chest of a monster leads to that monster', () => {
+  const obor = {...form(40, [drop(1, 1), drop(6, 0.25)], [], [7]), chest: [drop(7, 0.5), drop(6, 0.5), drop(6, 0.5, 1)]};
+  const index = new LootIndex({...answer, items: {...answer.items, 6: {name: 'Giant key'}, 7: {name: 'Hill giant club'}},
+    monsters: [...answer.monsters, {name: 'Obor', boss: true, forms: [obor]}]});
+  const [club] = index.search('club');
+  assert.deepEqual([club.monster.name, club.chance, club.found], ['Obor', 0.5, [7]]);
+  // The kill and the two rolls of the chest are three chances of a key.
+  assert.equal(index.search('', 6)[0].chance, 1 - 0.75 * 0.5 * 0.5);
+  assert.deepEqual(index.find(40).form.drops.map(({item}) => item), [1, 6]);
+  assert.equal(index.sourcesOf(7)[0].monster.name, 'Obor');
+});
+
 test('what is turned off is no source of an item', () => {
   const index = new LootIndex(answer);
   const {monster} = index.find(20);

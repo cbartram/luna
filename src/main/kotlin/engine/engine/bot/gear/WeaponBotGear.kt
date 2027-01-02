@@ -565,6 +565,15 @@ enum class WeaponBotGear(private val priority: Int,
         BotGearPurpose.SHOW_OFF
     ),
 
+    BRYOPHYTAS_STAFF(
+        5,
+        setOf(
+            8216 // Bryophyta's staff (uncharged)
+        ),
+        BotGearPurpose.MAGIC,
+        BotGearPurpose.SHOW_OFF
+    ),
+
     ANCIENT_STAFF(
         6,
         setOf(

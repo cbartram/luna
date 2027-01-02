@@ -153,5 +153,11 @@
       8168, // Voidwaker gem
       8176 // Treasonous ring
     ]
+  },
+  {
+    "old_school_ids": [8195], // Bryophyta
+    "items": [
+      8214 // Bryophyta's essence
+    ]
   }
 ]

@@ -25,6 +25,7 @@ const TRIPS = [
   {name: 'Calvar\'ion', bosses: ['Calvar\'ion']},
   {name: 'Spindel', bosses: ['Spindel']},
   {name: 'Venenatis', bosses: ['Venenatis']},
+  {name: 'Bryophyta', bosses: ['Bryophyta']},
 ];
 
 /**

@@ -23856,5 +23856,25 @@
     "id": 8211, // Bandos kiteshield
     "weight": 5.0,
     "tradeable": true
+  },
+  {
+    "id": 8213, // Mossy key
+    "weight": 0.0,
+    "tradeable": false
+  },
+  {
+    "id": 8214, // Bryophyta's essence
+    "weight": 0.001,
+    "tradeable": true
+  },
+  {
+    "id": 8216, // Bryophyta's staff (uncharged)
+    "weight": 1.5,
+    "tradeable": true
+  },
+  {
+    "id": 8218, // Bryophyta's staff
+    "weight": 1.5,
+    "tradeable": false
   }
 ]

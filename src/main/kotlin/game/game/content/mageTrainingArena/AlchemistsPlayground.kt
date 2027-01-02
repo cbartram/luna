@@ -6,6 +6,7 @@ import game.content.mageTrainingArena.MageTrainingArena.Points
 import game.content.mageTrainingArena.MageTrainingArena.arenaRoom
 import game.player.Animations
 import game.player.Sound
+import game.skill.magic.CastItems
 import game.skill.magic.Magic
 import game.skill.magic.Magic.castDelay
 import game.skill.magic.lowHighAlch.AlchemyType
@@ -229,7 +230,7 @@ object AlchemistsPlayground : ArenaRoom("Alchemists' Playground", 10780, 21, 158
                     mob.sendMessage("Your Magic level is not high enough for this spell.")
                     return
                 }
-                emptyList()
+                CastItems(emptyList())
             } else {
                 Magic.checkRequirements(mob, type.level, type.requirements, spellbook = Spellbook.REGULAR) ?: return
             }
@@ -238,6 +239,7 @@ object AlchemistsPlayground : ArenaRoom("Alchemists' Playground", 10780, 21, 158
             if (!prepared.removeExactly(index, Item(target.id)) ||
                 !costs.all { prepared.removeExactly(it) } || !prepared.addExactly(Item(COINS, coins))) return
             mob.inventory.replaceContents(prepared)
+            costs.useStaff(mob)
             created[mob] = (created[mob] ?: 0) + coins
             mob.magic.addExperience(type.xp)
             val low = type == AlchemyType.LOW

@@ -41,7 +41,7 @@ export class LootIndex {
     for (const monster of this.monsters) {
       for (const form of monster.forms) {
         form.npcs.forEach(npc => this.#byNpc.set(npc, {monster, form}));
-        form.drops.forEach(({item, chance}) => chance > 0 && this.#source(item).own.add(monster));
+        everyDrop(form).forEach(({item, chance}) => chance > 0 && this.#source(item).own.add(monster));
         form.shared.forEach(({table}) => shared[table].drops.forEach(({item}) => this.#source(item).rolling.add(monster)));
       }
     }
@@ -146,10 +146,11 @@ export class LootIndex {
     const wanted = this.plain(item);
     const gives = ({item, chance}) => chance > 0 && this.plain(item) === wanted;
     return this.#dropping(this.monsters, new Set([wanted])).map(({monster, form, chance}) => {
-      const own = form.drops.filter(gives);
+      const all = everyDrop(form);
+      const own = all.filter(gives);
       const tables = form.shared.map(({table}) => this.#shared[table]).filter(({drops}) => drops.some(gives));
       const drops = [...own, ...tables.flatMap(({drops}) => drops.filter(gives))];
-      const before = {...form, drops: form.drops.map(drop => ({...drop, chance: drop.normal ?? drop.chance}))};
+      const before = {...form, drops: all.map(drop => ({...drop, chance: drop.normal ?? drop.chance}))};
       return {
         monster,
         form,
@@ -167,7 +168,8 @@ export class LootIndex {
   #dropping(monsters, wanted) {
     const isWanted = id => wanted.has(this.plain(id));
     return monsters.map(monster => monster.forms
-        .map(form => ({monster, form, chance: chanceOf(form, this.#shared, isWanted), found: this.#foundIn(form, isWanted)}))
+        .map(form => ({monster, form, found: this.#foundIn(form, isWanted),
+          chance: chanceOf({...form, drops: everyDrop(form)}, this.#shared, isWanted)}))
         .reduce((best, other) => other.chance > best.chance ? other : best))
         .filter(({chance}) => chance > 0)
         .sort((a, b) => b.chance - a.chance || compareText(a.monster.name, b.monster.name));
@@ -176,10 +178,18 @@ export class LootIndex {
   /**
    * The wanted items that a form drops, with its own ones before those of shared tables.
    */
-  #foundIn({drops, shared}, isWanted) {
-    const all = [...drops.filter(({chance}) => chance > 0), ...shared.flatMap(({table}) => this.#shared[table].drops)];
+  #foundIn(form, isWanted) {
+    const all = [...everyDrop(form).filter(({chance}) => chance > 0), ...form.shared.flatMap(({table}) => this.#shared[table].drops)];
     return [...new Set(all.map(({item}) => item).filter(isWanted).map(id => this.plain(id)))];
   }
+}
+
+/**
+ * What a kill gives from the tables of its own, with what the chest gives that a key opens afterwards. The rolls of the
+ * chest are others than those of the kill.
+ */
+function everyDrop({drops, chest = []}) {
+  return [...drops, ...chest.map(drop => ({...drop, roll: `chest ${drop.roll}`}))];
 }
 
 function highest({forms}) {

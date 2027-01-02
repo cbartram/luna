@@ -60,6 +60,7 @@ class CollectionLogTest {
                                                   "Odium shard 1", "Malediction shard 1"),
             CountedBoss.CHAOS_FANATIC to listOf("Pet chaos elemental", "Odium shard 1", "Malediction shard 1"),
             CountedBoss.CRAZY_ARCHAEOLOGIST to listOf("Odium shard 2", "Malediction shard 2", "Fedora"),
+            CountedBoss.BRYOPHYTA to listOf("Bryophyta's essence", "Mossy key", "Champion scroll", "Long bone", "Curved bone"),
             CountedBoss.DAGANNOTH_PRIME to DAGANNOTH_KINGS,
             CountedBoss.DAGANNOTH_REX to DAGANNOTH_KINGS,
             CountedBoss.DAGANNOTH_SUPREME to DAGANNOTH_KINGS,
@@ -117,8 +118,10 @@ class CollectionLogTest {
         val tables = GsonUtils.GSON.fromJson(AreaFiles.read(Path.of("data/game/def/npcs/drops.jsonc")),
                                              Array<StaticNpcDropTable>::class.java)
         for ((boss, wiki) in WIKI) {
-            val dropped = tables.filter { table -> table.ids.any { it in boss.npcs } }
-                .flatMap { it.drops }.filter { it.id >= 0 }.map { it.id }
+            // A boss that is counted at its chest has no NPCs here, and its page holds what comes out of the chest.
+            val dropped = tables.filter { table ->
+                if (boss.npcs.isEmpty()) table.name == boss.title else table.ids.any { it in boss.npcs }
+            }.flatMap { it.drops + it.chestDrops.orEmpty() }.filter { it.id >= 0 }.map { it.id }
             val listed = wiki.map { it.lowercase() }.toSet()
             val expected = dropped.filter { id ->
                 ItemDefinition.ALL.get(id).map { it.name.lowercase() in listed }.orElse(false)

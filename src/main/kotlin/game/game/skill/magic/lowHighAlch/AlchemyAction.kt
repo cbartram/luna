@@ -67,6 +67,7 @@ class AlchemyAction(plr: Player, private val type: AlchemyType, private val inve
                 return
             }
             mob.inventory.replaceContents(prepared)
+            removeItems.useStaff(mob)
             CoinLedger.live.made(mob, CoinSource.ALCHEMY, goldAmount.toLong())
             owner?.recordCast(item.id)
             if (mob.isRealBot()) BotProductionMetrics.recordSink(item.id)

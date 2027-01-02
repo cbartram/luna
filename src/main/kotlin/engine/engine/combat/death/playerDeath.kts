@@ -85,7 +85,9 @@ DeathHookHandler.setDefaultHook(Player::class) {
                 if (source is Player) ChunkUpdatableView.localView(source) else ChunkUpdatableView.localView(victim)
             // Everybody can take what a revenant made somebody lose, except for what nobody else may own.
             val open = RevenantCaves.losesToAll(victim, source)
-            world.addItem(DeathGroundItem(ctx, 526, 1, victim.position, view, victim))
+            // A private area is gone once its owner has left it, so the items lie where it puts them back, as a grave does.
+            val place = victim.dynamicMap?.getRecoveryPosition(victim) ?: victim.position
+            world.addItem(DeathGroundItem(ctx, 526, 1, place, view, victim))
             val lost = selection.lost.flatMap { PlayerDeathItems.fallApart(it) }.filter { it.amount > 0 }
             if (PlayerGraves.appliesTo(victim, source)) {
                 PlayerGraves.bury(victim, lost)
@@ -96,7 +98,7 @@ DeathHookHandler.setDefaultHook(Player::class) {
                 val piles = if (it.itemDef.isStackable) listOf(it.amount) else List(it.amount) { 1 }
                 val itemView = if (open && it.itemDef.isTradeable) ChunkUpdatableView.globalView() else view
                 for (amount in piles) {
-                    val groundItem = DeathGroundItem(ctx, it.id, amount, victim.position, itemView, victim)
+                    val groundItem = DeathGroundItem(ctx, it.id, amount, place, itemView, victim)
                     world.addItem(groundItem)
                     // Retain every generated drop in the recovery collection, including earlier unrecovered drops.
                     victim.deathItems += groundItem

@@ -24,6 +24,8 @@ internal object BossFood {
         BossTarget.KALPHITE_QUEEN -> if (group) BankFood.Budget(11, 240) else BankFood.Budget(14, 280)
         BossTarget.SCURRIUS -> if (group) BankFood.Budget(7, 200) else BankFood.Budget(10, 210)
         BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> BankFood.Budget(12, 240)
+        // Two fights or more, because her growthlings bite through the prayer, and no more than lobsters can give.
+        BossTarget.BRYOPHYTA -> BankFood.Budget(10, 240)
         // Each of them recovers as soon as the den is empty, so one trip has to last for the whole fight.
         BossTarget.CALVARION, BossTarget.SPINDEL, BossTarget.ARTIO -> BankFood.Budget(14, 400)
         // Both of his forms have to die in one trip, and bots keep a good part of it for the way home.

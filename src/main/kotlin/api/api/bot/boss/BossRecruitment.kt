@@ -38,7 +38,7 @@ object BossRecruitment : BotChatHandler {
             .minBy { bot.position.computeLongestDistance(it.inside) }
         BossTarget.CHAOS_ELEMENTAL -> SubZone.EDGEVILLE_MAIN
         BossTarget.KALPHITE_QUEEN -> SubZone.AL_KHARID_BANK
-        BossTarget.SCURRIUS -> SubZone.VARROCK_EAST_BANK
+        BossTarget.SCURRIUS, BossTarget.BRYOPHYTA -> SubZone.VARROCK_EAST_BANK
         BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.VETION,
         BossTarget.CALLISTO, BossTarget.VENENATIS -> SubZone.EDGEVILLE_MAIN
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> SubZone.EDGEVILLE_MAIN
@@ -57,6 +57,8 @@ object BossRecruitment : BotChatHandler {
     internal fun hostScript(bot: Bot, target: BossTarget, duration: Duration,
                             forceGroup: Boolean = false): NpcCombatScript? {
         if (!bot.isRealBot() || BossOutings.member(bot) != null || BotSocialInteractions.engaged(bot)) return null
+        // GiantKeyTrips sends bots there, because it takes a key and a script of its own.
+        if (target.inPrivateLair) return null
         if (target.groupReadiness == null) return if (forceGroup) null else soloScript(bot, target, duration)
         if (!mayEnterLair(bot, target)) return null
         val styles = disciplines.shuffled()

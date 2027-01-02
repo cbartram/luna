@@ -155,13 +155,7 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
             check(activation >= 0 && activation < capacity, entry,
                     holdName + " needs an activation of at least 0 and below its capacity");
             check(useChance > 0 && useChance <= 1, entry, holdName + " needs a use_chance above 0 and at most 1");
-            boolean ammo = false;
-            if (hold.has("ammo")) {
-                JsonElement flag = hold.get("ammo");
-                check(flag.isJsonPrimitive() && flag.getAsJsonPrimitive().isBoolean(), entry,
-                        "\"ammo\" is not true or false");
-                ammo = flag.getAsBoolean();
-            }
+            boolean ammo = readFlag(hold, "ammo", entry);
             if (ammo) {
                 check(!hasAmmoHold, entry, "two holds are marked as \"ammo\"");
                 check(perUse == 1, entry, holdName + " is \"ammo\" and needs a per_use of 1, as one shot fires one item");
@@ -170,7 +164,21 @@ public final class ChargedWeaponDefinitionFileParser extends JsonFileParser<Json
             }
             holds.add(new Hold(name, ImmutableSet.copyOf(items), capacity, perUse, useChance, ammo, activation));
         }
-        return new ChargedWeaponDefinition(emptyId, chargedId, checkOption, unchargeOption, holds.build());
+        return new ChargedWeaponDefinition(emptyId, chargedId, checkOption, unchargeOption, holds.build(),
+                readFlag(token, "uncharge_destroys", entry));
+    }
+
+    /**
+     * Reads a true or false value, which is false when it is missing.
+     */
+    private boolean readFlag(JsonObject object, String key, String entry) {
+        if (!object.has(key)) {
+            return false;
+        }
+        JsonElement flag = object.get(key);
+        check(flag.isJsonPrimitive() && flag.getAsJsonPrimitive().isBoolean(), entry,
+                "\"" + key + "\" is not true or false");
+        return flag.getAsBoolean();
     }
 
     private OptionalInt readOption(JsonObject token, String key, String entry) {

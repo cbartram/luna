@@ -782,6 +782,8 @@
       1401, // mystic_fire_staff
       1403, // mystic_water_staff
       1405, // mystic_air_staff
+      8216, // bryophytas_staff_uncharged
+      8218, // bryophytas_staff
       1407, // mystic_earth_staff
       3053, // lava_battlestaff
       3054, // mystic_lava_staff

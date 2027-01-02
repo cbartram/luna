@@ -12,6 +12,7 @@ import api.predef.*
 import api.predef.ext.*
 import game.bot.scripts.combat.CombatBotScript
 import game.bot.scripts.combat.PkBotScript
+import game.bot.scripts.giantLair.GiantKeyTrips
 import game.bot.scripts.scams.MoleLureBotScript
 import game.bot.scripts.skills.MineBotScript
 import game.content.seasonalEvents.SeasonalEventGroundItem
@@ -289,7 +290,7 @@ class LootItemReflexScript(bot: Bot) : ReflexBotScript(bot) {
         val item = groundItem.toItem()
         if (!bot.inventory.hasSpaceFor(item) && (isJunk(item) || droppedJunk)) return
         if (TreasureTrailBotScript.wantsClue(bot, item.id) || ChampionsChallengeBotScript.wantsScroll(bot, item.id) ||
-            DefenderTrips.wantsDrop(bot, item.id) || handler.loot.isRecoveryOrSeasonalLoot(groundItem) ||
+            DefenderTrips.wantsDrop(bot, item.id) || GiantKeyTrips.wantsKey(bot, item.id) || handler.loot.isRecoveryOrSeasonalLoot(groundItem) ||
             handler.loot.meetsLootMinimum(groundItem, minimumLootValue())) {
             valuableItems += groundItem
         }

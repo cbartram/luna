@@ -2,12 +2,13 @@ package game.npc.spawn.varrock
 
 import api.predef.*
 import api.shop.dsl.ShopHandler
+import game.skill.magic.BryophytasStaff
 import io.luna.game.model.item.shop.BuyPolicy
 import io.luna.game.model.item.shop.Currency
 import io.luna.game.model.item.shop.RestockPolicy
 import io.luna.game.model.item.shop.ShopInterface
 
-val shopkeeperId = 546
+val shopkeeperId = ZaffInfusion.ZAFF
 
 ShopHandler.create("Zaff's Superior Staffs!") {
     buy = BuyPolicy.EXISTING
@@ -30,6 +31,15 @@ ShopHandler.create("Zaff's Superior Staffs!") {
 }
 
 npc1(shopkeeperId) {
+    if (plr.inventory.contains(BryophytasStaff.ESSENCE)) {
+        plr.newDialogue()
+            .npc(targetNpc.id, "Is that the essence of Bryophyta you have there?")
+            .options("Yes. What can you do with it?", { ZaffInfusion.ask(it, targetNpc.id) },
+                     "Show me your staffs, please.", { it.overlays.open(ShopInterface(world, "Zaff's Superior Staffs!")) },
+                     "Goodbye.", { it.overlays.closeWindows() })
+            .open()
+        return@npc1
+    }
     plr.newDialogue()
         .npc(targetNpc.id, "Would you like to buy or sell some staffs?")
         .options("Yes, please!", {
@@ -43,3 +53,5 @@ npc1(shopkeeperId) {
             })
         .open()
 }
+
+useItem(BryophytasStaff.ESSENCE).onNpc(shopkeeperId) { ZaffInfusion.ask(plr, targetNpc.id) }

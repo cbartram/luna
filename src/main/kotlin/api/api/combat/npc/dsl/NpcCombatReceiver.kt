@@ -3,6 +3,7 @@ package api.combat.npc.dsl
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.combat.CombatAction
+import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.combat.attack.CombatAttack
 import io.luna.game.model.mob.combat.damage.CombatDamage
 
@@ -28,6 +29,18 @@ class NpcCombatReceiver {
      * attacks uses this, because such damage does not pass through its defence hook.
      */
     var softenIndirectDamage: (npc: Npc, amount: Int) -> Int = { _, amount -> amount }
+
+    /**
+     * Whether [softenIndirectDamage] also applies to poison and venom. An NPC that only poison can hurt at times turns
+     * this off, and then only recoil and the like are softened.
+     */
+    var softensPoison: Boolean = true
+
+    /**
+     * The spells that this NPC is weak to, with the share that they gain in accuracy and damage. A value of 0.5 stands
+     * for the weakness of 50% of the newer game.
+     */
+    var spellWeakness: Map<CombatSpell, Double> = emptyMap()
 
     /**
      * Scales damage-based player combat and Hitpoints experience against this NPC. Cast experience

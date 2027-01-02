@@ -18,6 +18,8 @@ import io.luna.util.parser.impl.ImportedNpcs
  * @property drops The explicit drop entries for this NPC.
  * @property fighterDrops The optional entries for each player who shares the kill without owning its loot. Only a boss that
  * shares its kill count gives them.
+ * @property chestDrops The optional entries of the chest that a key opens after a kill. The content that owns the chest
+ * rolls on them, never the kill itself.
  *
  * @author lare96
  */
@@ -29,7 +31,8 @@ class StaticNpcDropTable(
     @SerializedName("gem_chance") val gemChance: Double? = null,
     @SerializedName("rare_chance") val rareChance: Double? = null,
     val drops: List<StaticNpcDrop>,
-    @SerializedName("fighter_drops") val fighterDrops: List<StaticNpcDrop>? = null
+    @SerializedName("fighter_drops") val fighterDrops: List<StaticNpcDrop>? = null,
+    @SerializedName("chest_drops") val chestDrops: List<StaticNpcDrop>? = null
 ) {
 
     /**

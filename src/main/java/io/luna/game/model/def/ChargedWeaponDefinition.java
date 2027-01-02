@@ -20,10 +20,20 @@ import java.util.OptionalInt;
  * @param checkOption The item menu slot (1 to 4) of "Check", if the weapon has one.
  * @param unchargeOption The item menu slot (1 to 5) of "Uncharge", if the weapon has one.
  * @param holds What the weapon can hold.
+ * @param unchargeDestroys Whether the items inside are lost when a player takes the charges out.
  * @author cbartram
  */
 public record ChargedWeaponDefinition(int emptyId, int chargedId, OptionalInt checkOption,
-                                      OptionalInt unchargeOption, ImmutableList<Hold> holds) {
+                                      OptionalInt unchargeOption, ImmutableList<Hold> holds,
+                                      boolean unchargeDestroys) {
+
+    /**
+     * Creates a weapon that gives back what is inside when it is uncharged.
+     */
+    public ChargedWeaponDefinition(int emptyId, int chargedId, OptionalInt checkOption, OptionalInt unchargeOption,
+                                   ImmutableList<Hold> holds) {
+        this(emptyId, chargedId, checkOption, unchargeOption, holds, false);
+    }
 
     /**
      * One compartment of a weapon. It takes one kind of item at a time.

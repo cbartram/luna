@@ -18,6 +18,7 @@ import engine.bot.coordinator.skill.RunecraftingScriptFactory
 import engine.bot.coordinator.skill.SlayerScriptFactory
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import engine.controllers.Controllers.inWilderness
+import game.bot.scripts.giantLair.InfuseStaffBotScript
 import game.bot.scripts.BucketSandProfitBotScript
 import game.bot.scripts.CollectGroundItemBotScript
 import game.bot.scripts.FillWaterBotScript
@@ -95,6 +96,7 @@ object GeneralProfitCoordinator : BotCoordinator {
         val dragonShieldReady = JoinDragonShieldBotScript.eligible(bot)
         val prioritizeShield = dragonShieldReady && owned(bot, DRAGON_SQUARE_SHIELD) == 0L
         if (prioritizeShield) first += { JoinDragonShieldBotScript(bot, 20.minutes).takeIf { JoinDragonShieldBotScript.eligible(bot) } }
+        if (InfuseStaffBotScript.eligible(bot)) first += { InfuseStaffBotScript(bot).takeIf { InfuseStaffBotScript.eligible(bot) } }
         val sell = { MerchantingCoordinator.getSellingScript(bot) }
         if (needsCoins) {
             // Ahead of the sale of spare goods, which nearly always has something to do.

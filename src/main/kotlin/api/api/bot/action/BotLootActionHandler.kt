@@ -11,6 +11,7 @@ import api.combat.death.DeathHookHandler.deathItems
 import api.predef.ext.rebalanceWantedItems
 import api.predef.rand
 import com.google.common.math.LongMath
+import game.bot.scripts.giantLair.GiantKeyTrips
 import game.content.revenantCaves.AncientArtefact
 import game.content.seasonalEvents.SeasonalEventGroundItem
 import game.content.wildernessGodWars.WildernessGodWars
@@ -123,11 +124,11 @@ class BotLootActionHandler(private val bot: Bot, private val handler: BotActionH
         item in bot.deathItems || BotSeasonalItems.isCollectible(item.def().unnotedId.orElse(item.id))
 
     /**
-     * Qualifies coins, wanted items, and valuable monster drops. Post-fight scans can include nearby public drops.
+     * Qualifies coins, wanted items, keys to the lairs of giants, and valuable monster drops. Post-fight scans can include nearby public drops.
      */
     fun isPriorityNpcDrop(item: GroundItem, guideValue: Long? = null, includePublic: Boolean = false): Boolean =
         (item.npcLootRecipient === bot || includePublic && isNearbyPublicNpcDrop(item)) &&
-            (item.id == Currency.COINS.id || bot.preferences.hasWantedItem(item.id) ||
+            (item.id == Currency.COINS.id || bot.preferences.hasWantedItem(item.id) || GiantKeyTrips.wantsKey(bot, item.id) ||
                 (guideValue ?: value(item)) > VALUABLE_LOOT_VALUE)
 
     /**

@@ -43,9 +43,10 @@ class GiantLairsTest {
 
     @Test
     fun theGatesStandOnTheMap() {
-        for (tile in listOf(Position(3095, 9832), Position(3095, 9833), Position(3174, 9901))) {
+        for (tile in listOf(Position(3095, 9832), Position(3095, 9833))) {
             assertEquals(listOf("Open"), options("Gate", tile))
         }
+        assertEquals(listOf("Open", "Check-Count"), options("Gate", Position(3174, 9901)))
     }
 
     @Test
@@ -63,9 +64,13 @@ class GiantLairsTest {
     }
 
     @Test
-    fun theChestsAndTheAxeHaveNoOptions() {
+    fun theChestOfOborHasNoOptions() {
         assertEquals(emptyList<String>(), options("Chest", Position(3085, 9797)))
-        assertEquals(emptyList<String>(), options("Chest", Position(3229, 9934)))
-        assertEquals(emptyList<String>(), options("Logs", Position(3228, 9932)))
+    }
+
+    @Test
+    fun theChestAndTheAxeOfBryophytaCanBeUsed() {
+        assertEquals(listOf("Open"), options("Chest", Position(3229, 9934)))
+        assertEquals(listOf("Take-axe"), options("Logs", Position(3228, 9932)))
     }
 }

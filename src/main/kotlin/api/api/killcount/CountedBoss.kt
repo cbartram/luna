@@ -25,6 +25,7 @@ enum class CountedBoss(val key: String,
                        val counter: String = "kill") {
     ARTIO("artio", "Artio", setOf(ImportedNpcs.npc(11992))),
     BARROWS("barrows_chests", "Barrows", emptySet(), counter = "chest"),
+    BRYOPHYTA("bryophyta", "Bryophyta", emptySet(), counter = "chest"),
     CALVARION("calvarion", "Calvar'ion", setOf(ImportedNpcs.npc(11994))),
     CALLISTO("callisto", "Callisto", setOf(ImportedNpcs.npc(6609)), loot = LootShare()),
     CHAOS_ELEMENTAL("chaos_elemental", "Chaos Elemental", setOf(3200)),

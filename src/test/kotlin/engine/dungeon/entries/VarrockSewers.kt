@@ -33,7 +33,7 @@ object VarrockSewers : Dungeon("Varrock Sewers") {
     override val shut = listOf(
         Shut(Position(3095, 9832), "The lair of Obor is not open yet"),
         Shut(Position(3095, 9833), "The lair of Obor is not open yet"),
-        Shut(Position(3174, 9901), "The lair of Bryophyta is not open yet")
+        Shut(Position(3174, 9901), "The lair of Bryophyta is a private copy")
     )
 
     override val multiCombat = listOf(Area.of(3152, 9856, 3289, 9919))

@@ -24,6 +24,7 @@ class NpcDropTablesTest {
         private const val BONES = 526
         private const val COINS = 995
         private const val FEATHER = 314
+        private const val CLUB = 4153
         private const val DEMON = 7001
         private const val GOBLIN = 7002
         private const val STRONG_GOBLIN = 7003
@@ -55,6 +56,17 @@ class NpcDropTablesTest {
     fun resetHandler() {
         DropTableHandler.multipliers = DropMultipliers()
         DropTableHandler.chosenUniques = emptyMap()
+    }
+
+    @Test
+    fun anItemThatIsOnlyInTheChestIsUniqueToo() {
+        val chests = mapOf(DEMON to merged(item(COINS, 0.2), item(CLUB, 0.02)))
+        val tables = NpcDropTables(normal, DropMultipliers(everywhere = 3.0), chests = chests, names = names::get)
+        assertTrue(CLUB in tables.uniques.getValue(DEMON))
+        val chances = tables.currentInChests.getValue(DEMON).computePossibleItems().associate { it.id to it.chance }
+        assertEquals(0.06, chances.getValue(CLUB), DELTA)
+        assertEquals(0.2, chances.getValue(COINS), DELTA)
+        assertTrue(tables.current.getValue(DEMON).computePossibleItems().none { it.id == CLUB })
     }
 
     @Test

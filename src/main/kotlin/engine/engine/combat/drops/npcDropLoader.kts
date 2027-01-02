@@ -32,9 +32,20 @@ fun load(loadedDrops: Array<StaticNpcDropTable>) {
                 DropTableHandler.createNpcFighters(id) { addSubTables(subTables) }
             }
         }
+        loadChest(table)
     }
     logger.debug("Loaded {} NPC drop tables!", loadedDrops.size)
     engine.bot.coordinator.EquipmentDropSources.installTables(loadedDrops)
+}
+
+/**
+ * Registers what the chest gives that belongs to the NPCs of [table], if they have one.
+ */
+fun loadChest(table: StaticNpcDropTable) {
+    val subTables = subTablesOf(table.chestDrops ?: return)
+    for (id in table.ids) {
+        DropTableHandler.createNpcChest(id) { addSubTables(subTables) }
+    }
 }
 
 /**

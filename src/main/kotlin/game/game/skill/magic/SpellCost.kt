@@ -14,8 +14,9 @@ sealed class SpellCost {
      *
      * @property items The items that casting it uses up: its runes, the combination runes that stand in for some of them,
      * and the other items it needs.
+     * @property staffRunes The nature runes that come out of a charged [BryophytasStaff] and not out of the items.
      */
-    data class Castable(val items: List<Item>) : SpellCost()
+    data class Castable(val items: List<Item>, val staffRunes: Int = 0) : SpellCost()
 
     /**
      * The player's Magic level is too low.

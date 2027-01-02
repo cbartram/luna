@@ -1,6 +1,7 @@
 package engine.bot.dashboard
 
 import api.drops.DropTable
+import api.drops.MergedDropTable
 import api.drops.NpcDropTables
 import api.drops.SharedDropTable
 import api.drops.SimpleDropTable
@@ -45,9 +46,11 @@ internal class MonsterDrops(private val definitionOf: (Int) -> NpcDefinition? = 
      * @property chosen Whether somebody chose those.
      * @property multiplier How many times as often it is set to give them.
      * @property fighters What the other players in the fight get.
+     * @property chest What the chest gives that a key opens after a kill.
      */
     private data class Loot(val drops: List<DropSnapshot>, val shared: List<SharedRollSnapshot>, val uniques: Set<Int>,
-                            val chosen: Boolean, val multiplier: Double, val fighters: List<DropSnapshot>)
+                            val chosen: Boolean, val multiplier: Double, val fighters: List<DropSnapshot>,
+                            val chest: List<DropSnapshot>)
 
     /**
      * The tables that [latest] was made from.
@@ -75,13 +78,13 @@ internal class MonsterDrops(private val definitionOf: (Int) -> NpcDefinition? = 
             val forms = npcs.groupBy(loot::getValue).map { (found, same) ->
                 MonsterFormSnapshot(ImmutableList.copyOf(same),
                     ImmutableList.copyOf(same.map(::levelOf).filter { it > 0 }.distinct().sorted()),
-                    ImmutableList.copyOf(found.drops.map { it.item }.distinct().filter { it in found.uniques }),
-                    found.chosen, found.multiplier, found.drops, found.shared, found.fighters)
+                    ImmutableList.copyOf((found.drops + found.chest).map { it.item }.distinct().filter { it in found.uniques }),
+                    found.chosen, found.multiplier, found.drops, found.shared, found.fighters, found.chest)
             }
             MonsterDropsSnapshot(tables.nameOf(npcs.first()), npcs.any(isBoss),
                 ImmutableList.copyOf(forms.sortedBy { it.levels.firstOrNull() ?: 0 }))
         }
-        val items = (loot.values.flatMap { it.drops + it.fighters } + shared.values.flatMap { it.drops })
+        val items = (loot.values.flatMap { it.drops + it.fighters + it.chest } + shared.values.flatMap { it.drops })
             .map { it.item }.toSortedSet()
         return DropsSnapshot(time, tables.multipliers.everywhere, ImmutableMap.copyOf(items.associateWith(::describeItem)),
             ImmutableList.copyOf(shared.values), ImmutableList.copyOf(monsters))
@@ -116,13 +119,19 @@ internal class MonsterDrops(private val definitionOf: (Int) -> NpcDefinition? = 
             DropSnapshot(scrollOf(it), 1, 1, 1.0 / TreasureTrails.SCROLL_ODDS, normal.size)
         }
         return Loot(ImmutableList.copyOf(given + listOfNotNull(scroll)), ImmutableList.copyOf(rolls),
-            tables.uniques.getValue(npc), tables.isChosen(npc), tables.multiplierOf(npc), fighterLootOf(npc, tables))
+            tables.uniques.getValue(npc), tables.isChosen(npc), tables.multiplierOf(npc),
+            lootOf(tables.fighters[npc], tables.currentForFighters[npc]),
+            lootOf(tables.chests[npc], tables.currentInChests[npc]))
     }
 
-    private fun fighterLootOf(npc: Int, tables: NpcDropTables): List<DropSnapshot> {
-        val normal = tables.fighters[npc]?.tableList ?: return ImmutableList.of()
-        return ImmutableList.copyOf(tables.currentForFighters.getValue(npc).tableList.flatMapIndexed { roll, part ->
-            dropsOf(part, normal[roll], roll)
+    /**
+     * What a table gives [now] that is not the one of the kill itself, with the chances of the [normal] one where those are
+     * others. It is empty without such a table.
+     */
+    private fun lootOf(normal: MergedDropTable?, now: MergedDropTable?): List<DropSnapshot> {
+        if (normal == null || now == null) return ImmutableList.of()
+        return ImmutableList.copyOf(now.tableList.flatMapIndexed { roll, part ->
+            dropsOf(part, normal.tableList[roll], roll)
         })
     }
 

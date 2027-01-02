@@ -8,12 +8,14 @@ import api.killcount.CountedBoss
 import api.killcount.KillCounts
 import api.predef.*
 import game.content.barrows.BarrowsRewardData
+import game.content.bryophyta.BryophytaLair
 import game.content.fightCave.FightCave
 import game.content.treasureTrails.EasyTrailRewards
 import game.content.treasureTrails.TrailCounts
 import game.content.treasureTrails.TrailRewards
 import game.content.treasureTrails.TrailTier
 import game.player.QuestJournalInterface
+import game.skill.magic.BryophytasStaff
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
@@ -84,6 +86,8 @@ object CollectionLog {
         // Claws of Callisto, tyrannical ring, voidwaker hilt, dragon pickaxe, dragon 2h sword
         CountedBoss.ARTIO -> Page("artio", listOf(8170, 8174, 8164, 7963, 7158))
         CountedBoss.BARROWS -> Page("barrows", BarrowsRewardData.uniqueItems.values.flatten() + 4740) // Bolt rack
+        // Giant champion scroll last, which other giants drop too
+        CountedBoss.BRYOPHYTA -> Page("bryophyta", listOf(BryophytasStaff.ESSENCE, BryophytaLair.MOSSY_KEY, 6800))
         // Claws of Callisto, tyrannical ring, voidwaker hilt, dragon pickaxe, dragon 2h sword
         CountedBoss.CALLISTO -> Page("callisto", listOf(8170, 8174, 8164, 7963, 7158))
         // Skull of Vet'ion, ring of the gods, voidwaker blade, dragon pickaxe, dragon 2h sword
@@ -204,7 +208,7 @@ object CollectionLog {
     }
 
     private fun showPage(player: Player, boss: CountedBoss) {
-        val counter = if (boss == CountedBoss.BARROWS) "Chests opened" else "Kills"
+        val counter = if (boss.counter == "chest") "Chests opened" else "Kills"
         openPage(player, boss.title, "$counter: @dre@${numF(KillCounts.get(player, boss))}",
                  PAGES.getValue(boss).items)
     }

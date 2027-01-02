@@ -3,6 +3,7 @@ package game.skill.crafting.battlestaffCrafting
 import api.predef.*
 import game.skill.crafting.battlestaffCrafting.Battlestaff.Companion.BATTLESTAFF
 import game.skill.crafting.battlestaffCrafting.Battlestaff.Companion.ORB_TO_BATTLESTAFF
+import game.skill.magic.BryophytasStaff
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.dialogue.MakeItemDialogue
 
@@ -16,4 +17,12 @@ ORB_TO_BATTLESTAFF.entries.forEach {
                 plr.submitAction(MakeBattlestaffActionItem(plr, bs, forAmount))
         })
     }
+}
+
+// Use battlestaff with the essence of Bryophyta.
+useItem(BATTLESTAFF).onItem(BryophytasStaff.ESSENCE) {
+    plr.overlays.open(object : MakeItemDialogue(BryophytasStaff.EMPTY) {
+        override fun make(player: Player, id: Int, index: Int, forAmount: Int) =
+            plr.submitAction(MakeBryophytasStaffAction(plr, forAmount))
+    })
 }

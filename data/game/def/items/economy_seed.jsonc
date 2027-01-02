@@ -11032,5 +11032,13 @@
   {
     "id": 8211, // Bandos kiteshield
     "initial_price": 2500000
+  },
+  {
+    "id": 8214, // Bryophyta's essence
+    "initial_price": 400000
+  },
+  {
+    "id": 8216, // Bryophyta's staff (uncharged)
+    "initial_price": 460000
   }
 ]

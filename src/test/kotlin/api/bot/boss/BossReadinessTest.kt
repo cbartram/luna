@@ -91,14 +91,15 @@ class BossReadinessTest {
 
     @Test
     fun someBossesAreFoughtAloneAndThoseOfTheOpenWildernessOnlySo() {
-        val alone = setOf(BossTarget.MOLE, BossTarget.SCURRIUS) + WildernessBossTrip.TARGETS
+        val onlyAlone = WildernessBossTrip.TARGETS + BossTarget.BRYOPHYTA
+        val alone = setOf(BossTarget.MOLE, BossTarget.SCURRIUS) + onlyAlone
         val strongest = bot(99, prayer = 99, combat = 126)
         for (target in BossTarget.entries) {
             fun ready(group: Boolean) = BossReadiness.styles(target).any {
                 BossReadiness.levelsReady(strongest, target, group, it)
             }
             assertEquals(target in alone, ready(group = false)) { "$target" }
-            assertEquals(target !in WildernessBossTrip.TARGETS, ready(group = true)) { "$target" }
+            assertEquals(target !in onlyAlone, ready(group = true)) { "$target" }
         }
     }
 

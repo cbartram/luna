@@ -187,7 +187,8 @@ enum class SlayerTaskType(val level: Int = 1,
                        tip = "Otherworldly Beings are ethereal beings making\n" +
                              "them weak to magical attack."),
     MOSS_GIANT(plural = "moss giants",
-               npcs = setOf(112, 1587, 1588, 1681, ImportedNpcs.npc(8736)), // Level 84 moss giant
+               npcs = setOf(112, 1587, 1588, 1681, ImportedNpcs.npc(8736), // Level 84 moss giant
+                            ImportedNpcs.npc(8195)), // Bryophyta
                difficulty = { combatLevel >= 40 },
                tip = "Like other giants, Moss Giants often wield large\n" +
                      "weapons, learn to recognise what kind of weapon it\n" +

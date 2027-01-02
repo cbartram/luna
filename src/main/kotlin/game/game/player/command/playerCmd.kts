@@ -96,7 +96,7 @@ cmd("kc") {
     } else {
         val questJournal = QuestJournalInterface("@dbl@Kill counts")
         for ((boss, count) in counted) {
-            val title = if (boss == CountedBoss.BARROWS) "Barrows chests" else boss.title
+            val title = if (boss.counter == "chest") "${boss.title} chests" else boss.title
             questJournal.addLine("$title: @dre@${numF(count)}")
         }
         for ((tier, count) in trails) {

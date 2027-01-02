@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.bot.bank.BankFood
 import api.bot.isRealBot
 import api.predef.hitpoints
+import game.combat.npcHooks.bryophyta.BryophytaFight
 import game.combat.npcHooks.chaosFanatic.ChaosFanaticAttack
 import game.combat.npcHooks.crazyArchaeologist.CrazyArchaeologistAttack
 import game.combat.npcHooks.scurrius.Scurrius
@@ -72,6 +73,7 @@ object BossEncounterLearning {
         ImportedNpcs.npc(6609) -> BossTarget.CALLISTO
         Spindel.ID -> BossTarget.SPINDEL
         Venenatis.ID -> BossTarget.VENENATIS
+        BryophytaFight.BRYOPHYTA -> BossTarget.BRYOPHYTA
         else -> null
     }
 
@@ -156,6 +158,7 @@ object BossEncounterLearning {
             BossTarget.SPINDEL -> 37
             BossTarget.VENENATIS -> 42
             BossTarget.VETION -> Vetion.STATS.enraged.bash
+            BossTarget.BRYOPHYTA -> 16
         })
         val poison = bot.status.needsAntiPoison()
         val reserve = maxOf(maximum + if (poison) 10 else 4, bot.hitpoints.staticLevel / 5)

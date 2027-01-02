@@ -34,6 +34,7 @@ import api.bot.boss.WildernessBossTrip
 import game.bot.scripts.BarrowsBotScript
 import game.bot.scripts.FightCaveBotScript
 import game.bot.scripts.PestControlBotScript
+import game.bot.scripts.giantLair.GiantKeyTrips
 import game.content.pestControl.PestControl
 import game.bot.scripts.DagannothKingsBotScript
 import api.bot.boss.DagannothKingsTrip
@@ -601,6 +602,12 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             DefenderTrips.training(bot, duration) else DefenderTrips.forProfit(bot, duration)
         if (defenderTrip != null) {
             bot.scriptStack.push(defenderTrip)
+            return
+        }
+        // A bot with a key to the lair of a giant uses it, and one that only fights for money may hunt for a key.
+        val lairTrip = GiantKeyTrips.toLair(bot, duration) ?: if (training) null else GiantKeyTrips.forKey(bot, duration)
+        if (lairTrip != null) {
+            bot.scriptStack.push(lairTrip)
             return
         }
         if (training) trainingMinigameScript(bot)?.let {

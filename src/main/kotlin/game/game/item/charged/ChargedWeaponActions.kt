@@ -109,8 +109,9 @@ object ChargedWeaponActions {
             sendEmpty(plr, weapon)
             return
         }
+        val outcome = if (destroys(weapon)) "destroys the ${describe(contents)} inside" else "gives you back ${describe(contents)}"
         plr.newDialogue()
-            .text("Uncharging your ${weapon.itemDef.name} gives you back ${describe(contents)}.")
+            .text("Uncharging your ${weapon.itemDef.name} $outcome.")
             .options("Uncharge it.", { uncharge(it, weapon, index) },
                      "Keep it charged.", { it.overlays.closeWindows() })
             .open()
@@ -118,20 +119,27 @@ object ChargedWeaponActions {
 
     /**
      * Moves everything inside [weapon] to the inventory and leaves the empty weapon. Nothing changes if the weapon is
-     * no longer in the inventory or if the items do not fit.
+     * no longer in the inventory or if the items do not fit. The items are lost if the weapon [destroys] them.
      */
     private fun uncharge(plr: Player, weapon: Item, preferredIndex: Int) {
         plr.overlays.closeWindows()
         val index = find(plr, weapon, preferredIndex) ?: return
         val result = ChargedWeapons.unload(weapon)
-        if (!plr.inventory.hasSpaceForAll(result.items)) {
+        val items = if (destroys(weapon)) emptyList() else result.items
+        if (!plr.inventory.hasSpaceForAll(items)) {
             plr.sendMessage("You do not have enough room in your inventory to uncharge that.")
             return
         }
         plr.inventory[index] = result.weapon
-        plr.inventory.addAll(result.items)
+        plr.inventory.addAll(items)
         plr.sendMessage("You uncharge your ${result.weapon.itemDef.name}.")
     }
+
+    /**
+     * Whether uncharging [weapon] loses what is inside.
+     */
+    private fun destroys(weapon: Item): Boolean =
+        ChargedWeaponDefinition.get(weapon.id).map { it.unchargeDestroys() }.orElse(false)
 
     /**
      * Whether every attack of [weapon] takes something from several holds, so that they are only filled together.

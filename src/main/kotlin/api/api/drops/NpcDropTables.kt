@@ -15,6 +15,8 @@ import io.luna.game.model.def.NpcDefinition
  * @param chosen The unique drops that somebody chose, by the ids of their NPCs. They are not those of bank notes.
  * @property fighters The tables for the players who share a kill without owning its loot, as they were made, by the ids of
  * the NPCs that have one.
+ * @property chests The tables of the chests that a key opens after a kill, as they were made, by the ids of the NPCs that
+ * have one.
  * @param names Finds the name of an NPC by its id, or nothing if there is no such NPC.
  * @author cbartram
  */
@@ -22,6 +24,7 @@ class NpcDropTables(val normal: Map<Int, MergedDropTable>,
                     val multipliers: DropMultipliers = DropMultipliers(),
                     private val chosen: Map<Int, Set<Int>> = emptyMap(),
                     val fighters: Map<Int, MergedDropTable> = emptyMap(),
+                    val chests: Map<Int, MergedDropTable> = emptyMap(),
                     private val names: (Int) -> String? = {
                         NpcDefinition.ALL.get(it).map(NpcDefinition::getName).orElse(null)
                     }) {
@@ -41,6 +44,11 @@ class NpcDropTables(val normal: Map<Int, MergedDropTable>,
      * The tables of [fighters] that the server rolls on, with the same unique drops and multipliers as [current].
      */
     val currentForFighters: Map<Int, MergedDropTable> = fighters.mapValues { (npc, table) -> boosted(npc, table) }
+
+    /**
+     * The tables of [chests] that the server rolls on, with the same multipliers as [current].
+     */
+    val currentInChests: Map<Int, MergedDropTable> = chests.mapValues { (npc, table) -> boosted(npc, table) }
 
     /**
      * How many times as often [npc] is set to give its unique drops. Those that nearly always drop can come less often than
@@ -67,8 +75,8 @@ class NpcDropTables(val normal: Map<Int, MergedDropTable>,
     }
 
     private fun findUniques(): Map<Int, Set<Int>> {
-        val own = normal.mapValues { (_, table) ->
-            table.tableList.filter { it !is SharedDropTable && it.chance > 0.0 }.flatMap { it.computePossibleItems() }
+        val own = normal.mapValues { (npc, table) ->
+            (table.tableList + chests[npc]?.tableList.orEmpty()).filter { it !is SharedDropTable && it.chance > 0.0 }.flatMap { it.computePossibleItems() }
                 .filter { !it.isNothing() && it.chance > 0.0 }.map { it.id }.toSet()
         }
         val droppedBy = HashMap<Int, MutableSet<String>>()

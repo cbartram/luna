@@ -1,0 +1,50 @@
+/*
+  Bryophyta and her growthlings, with the levels, bonuses, maximum hits and speeds of the Old School RuneScape wiki. Her
+  maximum hit is the one of her blow. The lair brings her back, so her respawn time here is never used. Her poison is in
+  BryophytaAttack, because it also gets through a prayer.
+ */
+[
+  {
+    "old_school_id": 8195, // Bryophyta, level 128
+    "movement": {"max_range": 0, "attack_range": 15, "retreat_hitpoints": -1},
+    "respawn_ticks": 15,
+    "aggression": null,
+    "poisonous": true,
+    "immune_poison": false,
+    "immune_venom": false,
+    "hitpoints": 115,
+    "maximum_hit": 16,
+    "attack_speed": 6,
+    "attack_animation": 4658,
+    "defence_animation": 4657,
+    "death_animation": 4659,
+    "attack_sound": 56,
+    "defend_sound": 54,
+    "death_sound": 55,
+    "attack_bonus": 33,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [130, 100, 100, 1, 90],
+    "bonuses": [0, 0, 0, 0, 0, 31]
+  },
+  {
+    "old_school_id": 8194, // Growthling, level 37
+    "movement": {"max_range": 15, "attack_range": 0, "retreat_hitpoints": -1},
+    "respawn_ticks": 50,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": true,
+    "immune_venom": true,
+    "hitpoints": 10,
+    "maximum_hit": 5,
+    "attack_speed": 4,
+    "attack_animation": 3262,
+    "defence_animation": 3260,
+    "death_animation": 3263,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [40, 38, 40, 1, 1],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  }
+]

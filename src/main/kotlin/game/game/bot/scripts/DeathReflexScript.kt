@@ -97,7 +97,9 @@ class DeathReflexScript(bot: Bot) : ReflexBotScript(bot) {
         if (bot.controllers.primary is DuelController || bot.controllers.primary is FightCaveController ||
             bot.controllers.primary is PestControlController || bot.controllers.primary is FightPitController) return false
         if (bot.health < 1) {
-            deathLocation = Triple(bot.position, bot.zone, EnumSet.copyOf(bot.subZones))
+            // What the bot loses in a private area lies where that puts its owner back.
+            val place = bot.dynamicMap?.getRecoveryPosition(bot) ?: bot.position
+            deathLocation = Triple(place, bot.zone, EnumSet.copyOf(bot.subZones))
             return true
         }
         return false

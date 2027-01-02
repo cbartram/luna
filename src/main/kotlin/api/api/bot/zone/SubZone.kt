@@ -562,6 +562,15 @@ enum class SubZone(
         parent = { VARROCK }),
 
     /**
+     * In front of the gate to the private lair of Bryophyta, east of the moss giants.
+     */
+    BRYOPHYTA_GATE(
+        inside = Position(3174, 9900),
+        entrance = VARROCK_SEWERS.entrance,
+        area = SimpleBoxArea.of(3172, 9898, 3176, 9901, 0),
+        parent = { VARROCK }),
+
+    /**
      * The Varrock Sewer passage with the mind and body rune spawns.
      */
     VARROCK_SEWERS_RUNES(

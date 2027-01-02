@@ -78,19 +78,20 @@ object Magic {
      * @param level The minimum Magic level required.
      * @param requirements The spell requirements to validate.
      * @param spellbook The required book, if the cast originates from a spellbook.
-     * @return The items to remove if casting is allowed, or `null` if the player does not meet the requirements.
+     * @return The items to remove if casting is allowed, or `null` if the player does not meet the requirements. A spell
+     * that needs nature runes calls [CastItems.useStaff] as well once it is cast.
      */
     fun checkRequirements(plr: Player,
                           level: Int,
                           requirements: List<SpellRequirement>,
                           autocast: Boolean = false,
-                          spellbook: Spellbook? = null): List<Item>? {
+                          spellbook: Spellbook? = null): CastItems? {
         if (spellbook != null && !hasSpellbook(plr, spellbook, !autocast)) return null
         if (castsForFree(plr)) {
-            return emptyList()
+            return CastItems(emptyList())
         }
         return when (val cost = spellCost(plr, level, requirements)) {
-            is SpellCost.Castable -> cost.items
+            is SpellCost.Castable -> CastItems(cost.items, cost.staffRunes)
             SpellCost.LowLevel -> {
                 plr.sendMessage("Your Magic level is not high enough for this spell.")
                 null
@@ -131,7 +132,7 @@ object Magic {
      */
     fun spellCost(plr: Player, level: Int, requirements: List<SpellRequirement>): SpellCost =
         spellCost(plr.magic.level, plr.inventory, { plr.equipment.contains(it) }, plr.equipment.weapon?.id, level,
-                  requirements)
+                  requirements, BryophytasStaff.runes(plr.equipment.weapon))
 
     /**
      * Works out what casting a spell would take from some items, or why it can't be cast, by the same rules as the
@@ -147,6 +148,7 @@ object Magic {
      * @param weaponId The id of the equipped weapon, which may be a staff, or `null` if there is none.
      * @param level The minimum Magic level required.
      * @param requirements The spell requirements.
+     * @param staffRunes How many nature runes are inside the equipped staff. They are used before those of the items.
      * @return What casting takes, or the first requirement that isn't met.
      */
     fun spellCost(magicLevel: Int,
@@ -154,7 +156,8 @@ object Magic {
                   equipped: (Int) -> Boolean,
                   weaponId: Int?,
                   level: Int,
-                  requirements: List<SpellRequirement>): SpellCost {
+                  requirements: List<SpellRequirement>,
+                  staffRunes: Int = 0): SpellCost {
         if (magicLevel < level) {
             return SpellCost.LowLevel
         }
@@ -188,6 +191,10 @@ object Magic {
                 }
             }
         }
+
+        // Then take nature runes out of the staff that holds them.
+        val fromStaff = minOf(staffRunes, runesNeeded.count(Rune.NATURE))
+        runesNeeded.remove(Rune.NATURE, fromStaff)
 
         // Then check for combination runes.
         for (item in items) {
@@ -232,7 +239,7 @@ object Magic {
         for (rune in runesNeeded.elementSet()) {
             return SpellCost.MissingRune(rune)
         }
-        return SpellCost.Castable(removeItems)
+        return SpellCost.Castable(removeItems, fromStaff)
     }
 
     /**
@@ -248,11 +255,11 @@ object Magic {
      */
     fun checkRequirements(plr: Player,
                           spell: CombatSpellDefinition,
-                          autocast: Boolean = false): List<Item>? {
+                          autocast: Boolean = false): CastItems? {
         val sack = if (castsForFree(plr)) null else BlightedItems.sackFor(plr, spell)
         if (sack != null) {
             return checkRequirements(plr, spell.level, BlightedItems.withoutRunes(spell.required), autocast,
-                spell.spellbook)?.plus(Item(sack))
+                spell.spellbook)?.with(Item(sack))
         }
         return checkRequirements(plr, spell.level, spell.required, autocast, spell.spellbook)
     }

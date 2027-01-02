@@ -3,6 +3,7 @@ package engine.bot.dashboard
 import api.bot.script.ZonedBotScript
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableMap
+import game.content.privateLair.LairCopy
 import io.luna.game.GameService
 import io.luna.game.model.World
 import io.luna.game.model.mob.Player
@@ -308,7 +309,8 @@ class BotDashboardSnapshots @JvmOverloads constructor(private val world: World,
         val script = bot.scriptStack.current()
         val subZone = (script as? ZonedBotScript)?.workingZone
         val zone = subZone?.parent?.invoke(bot) ?: bot.zone
-        val position = bot.position
+        // A bot in a private lair is shown where the lair is on the map.
+        val position = LairCopy.of(bot)?.real(bot.position) ?: bot.position
         val diary = bot.memory.diary
         val minutes = diary.current().map { (it.elapsedMillis / 60_000).toInt() }.orElse(null)
         val goals = bot.memory.goals

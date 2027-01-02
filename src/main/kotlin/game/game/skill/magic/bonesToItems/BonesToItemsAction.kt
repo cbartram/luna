@@ -59,6 +59,7 @@ class BonesToItemsAction(plr: Player, val type: BonesToItemsType) :
         if (!mob.inventory.contains(BONES) || !mob.inventory.containsAll(removeItems)) return
         if (mob.inventory.replaceAll(BONES, type.id) < 1) return
         mob.inventory.removeAll(removeItems.filterNot { it.id == BONES })
+        removeItems.useStaff(mob)
         mob.animation(Animations.BONES_TO_ITEMS)
         mob.graphic(Graphic(141, 100))
         mob.playSound(Sound.BONES_TO_BANANAS_ALL)

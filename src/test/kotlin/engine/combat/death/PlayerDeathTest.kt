@@ -16,6 +16,7 @@ import io.luna.game.model.item.GroundItem
 import io.luna.game.model.item.GroundItemList
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.economy.WorldEconomy
+import io.luna.game.model.map.DynamicMap
 import io.luna.game.model.mob.MobDeathAction.DeathStage
 import io.luna.game.model.mob.PlayerRights
 import io.luna.game.model.mob.attr.AttributeMap
@@ -72,6 +73,7 @@ class PlayerDeathTest {
         // These tests are about deaths that drop to the floor, as those of bots do.
         `when`(bot.isBot).thenReturn(true)
         `when`(bot.position).thenReturn(WILDERNESS)
+        `when`(bot.dynamicMap).thenReturn(null)
         equipment = Equipment(bot)
         `when`(bot.equipment).thenReturn(equipment)
         DeathHookHandler.defaultPlayerHook = null
@@ -211,6 +213,19 @@ class PlayerDeathTest {
         assertTrue(dropped.all { it.position == WILDERNESS })
         assertEquals(1, bot.inventory.computeAmountForId(RUNE_PLATEBODY))
         assertEquals(1, bot.bank.computeAmountForId(RUNE_FULL_HELM))
+    }
+
+    @Test fun itemsLostInAPrivateAreaLieWhereItPutsItsOwnerBack() {
+        val gate = Position(3095, 9832)
+        val area = mock(DynamicMap::class.java)
+        `when`(area.getRecoveryPosition(bot)).thenReturn(gate)
+        `when`(bot.dynamicMap).thenReturn(area)
+        carryUntradeables(INVENTORY_SIZE - 1)
+        carry(Item(LOBSTER))
+        wear(RUNE_PLATEBODY, RUNE_FULL_HELM, RUNE_SCIMITAR)
+        die()
+        assertTrue(LOBSTER in droppedIds())
+        assertEquals(setOf(gate), dropped.map { it.position }.toSet())
     }
 
     @Test fun anEventBotLeavesNothingOnTheGround() {

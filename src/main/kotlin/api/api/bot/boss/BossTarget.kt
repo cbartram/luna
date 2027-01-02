@@ -12,10 +12,11 @@ import api.bot.zone.SubZone
  *   alone.
  * @property companions How many other bots a party needs beside its host.
  * @property bossNpcNames Exact configured NPC names for the encounter.
+ * @property inPrivateLair Whether the boss lives in a private copy of its lair, whose gate is in [zone].
  * @author lare96
  */
 enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadiness: Int?, val companions: Int,
-                      val bossNpcNames: Set<String>) {
+                      val bossNpcNames: Set<String>, val inPrivateLair: Boolean = false) {
     MOLE(SubZone.GIANT_MOLE_LAIR, 100, 65, 3, setOf("Giant Mole")),
     KBD(SubZone.KBD_LAIR, null, 80, 3, setOf("King black dragon")),
     CHAOS_ELEMENTAL(SubZone.CHAOS_ELEMENTAL_WILDERNESS, null, 80, 3, setOf("Chaos Elemental")),
@@ -28,7 +29,8 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
     CALVARION(SubZone.CALVARION_LAIR, 75, null, 0, setOf("Calvar'ion")),
     ARTIO(SubZone.ARTIO_LAIR, 75, null, 0, setOf("Artio")),
     SPINDEL(SubZone.SPINDEL_LAIR, 75, null, 0, setOf("Spindel")),
-    VENENATIS(SubZone.VENENATIS_LAIR, null, 85, 3, setOf("Venenatis"));
+    VENENATIS(SubZone.VENENATIS_LAIR, null, 85, 3, setOf("Venenatis")),
+    BRYOPHYTA(SubZone.BRYOPHYTA_GATE, 60, null, 0, setOf("Bryophyta"), inPrivateLair = true);
 
     /**
      * What players call the boss.
@@ -47,6 +49,7 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
         ARTIO -> "Artio"
         SPINDEL -> "Spindel"
         VENENATIS -> "Venenatis"
+        BRYOPHYTA -> "Bryophyta"
     }
 
     companion object {

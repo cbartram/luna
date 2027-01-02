@@ -115,6 +115,20 @@ class MonsterDropsTest {
     }
 
     @Test
+    fun whatTheChestGivesIsListedApart() {
+        val normal = mapOf(DEMON to merged(table(item(BONES, 1.0))), GOBLIN to merged(table(item(BONES, 1.0))))
+        val chests = mapOf(DEMON to merged(table(item(FEATHER, 0.5), item(WHIP, 0.01))))
+        val snapshot = drops().snapshot(NpcDropTables(normal, DropMultipliers(everywhere = 2.0), mapOf(DEMON to setOf(WHIP)),
+                                                      chests = chests) { npcs[it]?.name }, NOW)
+        val demon = snapshot.monster("Abyssal demon").forms.single()
+        assertEquals(listOf(BONES), demon.drops.map { it.item })
+        assertEquals(listOf(DropSnapshot(FEATHER, 1, 1, 0.5, 0), DropSnapshot(WHIP, 1, 1, 0.02, 0, 0.01)), demon.chest)
+        assertEquals(listOf(WHIP), demon.uniques)
+        assertTrue(WHIP in snapshot.items)
+        assertTrue(snapshot.monster("Goblin").forms.single().chest.isEmpty())
+    }
+
+    @Test
     fun whatTheOtherFightersGetIsListedApart() {
         val normal = mapOf(DEMON to merged(table(item(BONES, 1.0)), table(item(WHIP, 0.1))), GOBLIN to merged(table(item(BONES, 1.0))))
         val fighters = mapOf(DEMON to merged(table(item(FEATHER, 1.0)), table(item(WHIP, 0.01))))
@@ -269,7 +283,7 @@ class MonsterDropsTest {
     fun everyChosenItemIsInTheTableOfItsMonster() {
         val tables = GsonUtils.GSON.fromJson(AreaFiles.read(Path.of("data/game/def/npcs/drops.jsonc")),
                                     Array<StaticNpcDropTable>::class.java)
-            .flatMap { table -> table.ids.map { it to table.drops } }.toMap()
+            .flatMap { table -> table.ids.map { it to table.drops + table.chestDrops.orEmpty() } }.toMap()
         val chosen = GsonUtils.readAsType(StaticUniqueDrops.PATH, Array<StaticUniqueDrops>::class.java)
         assertEquals(chosen.flatMap { it.ids }.size, chosen.flatMap { it.ids }.toSet().size)
         for (entry in chosen) {

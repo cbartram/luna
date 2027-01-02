@@ -38549,5 +38549,67 @@
       0,
       1
     ]
+  },
+  {
+    "id": 8216, // Bryophyta's staff (uncharged)
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 30
+      },
+      {
+        "name": "Magic",
+        "level": 30
+      }
+    ],
+    "bonuses": [
+      10,
+      -1,
+      40,
+      15,
+      0,
+      2,
+      3,
+      1,
+      15,
+      0,
+      50,
+      0
+    ]
+  },
+  {
+    "id": 8218, // Bryophyta's staff
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 30
+      },
+      {
+        "name": "Magic",
+        "level": 30
+      }
+    ],
+    "bonuses": [
+      10,
+      -1,
+      40,
+      15,
+      0,
+      2,
+      3,
+      1,
+      15,
+      0,
+      50,
+      0
+    ]
   }
 ]

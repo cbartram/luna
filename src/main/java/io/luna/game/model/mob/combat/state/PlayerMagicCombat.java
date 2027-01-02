@@ -4,11 +4,11 @@ import game.combat.spells.GodSpells;
 import game.content.mageArena.MageArena;
 import game.content.duelArena.DuelController;
 import game.content.duelArena.DuelRules;
+import game.skill.magic.CastItems;
 import game.skill.magic.Magic;
 import game.skill.magic.Staff;
 import game.combat.npcHooks.KrakenWeapons;
 import io.luna.game.model.def.CombatSpellDefinition;
-import io.luna.game.model.item.Item;
 import io.luna.game.model.item.Equipment;
 import io.luna.game.model.mob.Mob;
 import io.luna.game.model.mob.Npc;
@@ -20,7 +20,6 @@ import io.luna.game.model.mob.combat.Weapon;
 import io.luna.game.model.mob.varp.Varp;
 import io.luna.net.msg.out.WidgetTextMessageWriter;
 
-import java.util.List;
 import java.util.Locale;
 
 import static io.luna.game.model.def.CombatSpellDefinition.NONE;
@@ -205,13 +204,14 @@ public class PlayerMagicCombat {
             failCast(spell);
             return false;
         }
-        List<Item> required = Magic.INSTANCE.checkRequirements(player, spell, false);
+        CastItems required = Magic.INSTANCE.checkRequirements(player, spell, false);
         if (required == null) {
             failCast(spell);
             return false;
         }
 
         player.getInventory().removeAll(required);
+        required.useStaff(player);
         MageArena.INSTANCE.recordCast(player, spell.getSpell(), player.getCombat().getTarget());
         return true;
     }

@@ -17,10 +17,9 @@ SCRIPTED = {
     29491,  # The rocks beside it
     32534,  # The gate to the lair of Bryophyta
     32535,  # The rock pile inside of the lair of Bryophyta
+    32536,  # The log pile with an axe in the lair of Bryophyta
+    56378,  # The chest of Bryophyta
 }
 
-# The chests of the two bosses and the axe in the lair of Bryophyta, which have no use without their fights.
-SCENERY = {56378, 56380, 32536}
-
-# The count of the kills of Bryophyta.
-LEFT_OUT_OBJECT_OPTIONS = {"Check-Count"}
+# The chest of Obor, which has no use without his fight.
+SCENERY = {56380}

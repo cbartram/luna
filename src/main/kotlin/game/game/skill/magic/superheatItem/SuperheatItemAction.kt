@@ -102,6 +102,7 @@ class SuperheatItemAction(plr: Player, private val index: Int, private val targe
         if (prepared[index] == null) prepared[index] = bar
         else if (!prepared.addExactly(bar)) return
         mob.inventory.replaceContents(prepared)
+        runeCosts.useStaff(mob)
         mob.magic.addExperience(XP)
         mob.animation(Animations.SUPERHEAT)
         mob.graphic(Graphic(148, 100))

@@ -7,6 +7,7 @@ import api.drops.DropTableHandler
 import engine.exchange.OfferType
 import engine.bot.gear.BotItemTracker.Companion.itemOwnershipRevision
 import engine.exchange.ExchangeOffer
+import game.content.privateLair.LairCopy
 import io.luna.game.GameService
 import io.luna.game.model.World
 import io.luna.game.model.def.ItemDefinition
@@ -430,7 +431,7 @@ class BotInsights @JvmOverloads constructor(private val world: World,
         username = bot.username,
         activity = bot.memory.diary.openActivity(),
         script = bot.scriptStack.current()?.let { scriptName(it) },
-        position = bot.position,
+        position = LairCopy.of(bot)?.real(bot.position) ?: bot.position,
         progress = experience * 31 + bot.itemOwnershipRevision,
         log = bot.logManager)
 

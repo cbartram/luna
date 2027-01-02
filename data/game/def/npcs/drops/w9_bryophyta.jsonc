@@ -1,0 +1,138 @@
+/*
+  The drops of Bryophyta and the loot of her chest, from the members' worlds of the Old School RuneScape wiki. Each table
+  is a roll of its own. Big bones take the place of the giant bones. The mossy key is not listed for the kill, because
+  a Slayer task doubles its chance, see MossyKeyDropTable. Left out, because Luna lacks them: the ensouled giant head, the
+  beginner clue scroll, the long and the curved bone, and the seeds of snape grass and potato cacti. Their share of a
+  roll gives nothing. In Old School the uncut diamonds of the chest always come together with the rubies, here they have a
+  roll of their own with the same chance.
+ */
+[
+  {
+    "old_school_ids": [8195], // Bryophyta
+    "name": "Bryophyta",
+    "gem_chance": 0.03125,
+    "drops": [
+      {"id": 532, "quantity": "1", "noted": false, "rarity": 1, "table": 1}, // Giant bones
+      {"id": 1179, "quantity": "1", "noted": false, "rarity": 0.0390625, "table": 2}, // Black sq shield
+      {"id": 1389, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 2}, // Magic staff
+      {"id": 1141, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 2}, // Steel med helm
+      {"id": 1285, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 2}, // Mithril shortsword
+      {"id": 1243, "quantity": "1", "noted": false, "rarity": 0.015625, "table": 2}, // Mithril spear
+      {"id": 1193, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Steel kiteshield
+      {"id": 563, "quantity": "3", "noted": false, "rarity": 0.03125, "table": 2}, // Law rune
+      {"id": 556, "quantity": "18", "noted": false, "rarity": 0.0234375, "table": 2}, // Air rune
+      {"id": 557, "quantity": "27", "noted": false, "rarity": 0.0234375, "table": 2}, // Earth rune
+      {"id": 562, "quantity": "7", "noted": false, "rarity": 0.0234375, "table": 2}, // Chaos rune
+      {"id": 561, "quantity": "6", "noted": false, "rarity": 0.0234375, "table": 2}, // Nature rune
+      {"id": 564, "quantity": "3", "noted": false, "rarity": 0.015625, "table": 2}, // Cosmic rune
+      {"id": 884, "quantity": "15", "noted": false, "rarity": 0.015625, "table": 2}, // Iron arrow
+      {"id": 886, "quantity": "30", "noted": false, "rarity": 0.0078125, "table": 2}, // Steel arrow
+      {"id": 560, "quantity": "3", "noted": false, "rarity": 0.0078125, "table": 2}, // Death rune
+      {"id": 565, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Blood rune
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.00976562, "table": 2}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.00732422, "table": 2}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.00549316, "table": 2}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.00427246, "table": 2}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.00335693, "table": 2}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.00244141, "table": 2}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.00183105, "table": 2}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.00152588, "table": 2}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.0012207, "table": 2}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.00091553, "table": 2}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.00091553, "table": 2}, // Grimy dwarf weed
+      {"id": 5100, "quantity": "1", "noted": false, "rarity": 0.03574517, "table": 2}, // Limpwurt seed
+      {"id": 5323, "quantity": "1", "noted": false, "rarity": 0.03417969, "table": 2}, // Strawberry seed
+      {"id": 5292, "quantity": "1", "noted": false, "rarity": 0.03261421, "table": 2}, // Marrentill seed
+      {"id": 5104, "quantity": "1", "noted": false, "rarity": 0.02400406, "table": 2}, // Jangerberry seed
+      {"id": 5293, "quantity": "1", "noted": false, "rarity": 0.02217766, "table": 2}, // Tarromin seed
+      {"id": 5311, "quantity": "1", "noted": false, "rarity": 0.02165583, "table": 2}, // Wildblood seed
+      {"id": 5321, "quantity": "1", "noted": false, "rarity": 0.01643756, "table": 2}, // Watermelon seed
+      {"id": 5294, "quantity": "1", "noted": false, "rarity": 0.01461116, "table": 2}, // Harralander seed
+      {"id": 5295, "quantity": "1", "noted": false, "rarity": 0.01017563, "table": 2}, // Ranarr seed
+      {"id": 5105, "quantity": "1", "noted": false, "rarity": 0.00887106, "table": 2}, // Whiteberry seed
+      {"id": 5282, "quantity": "1", "noted": false, "rarity": 0.0075665, "table": 2}, // Mushroom spore
+      {"id": 5296, "quantity": "1", "noted": false, "rarity": 0.00704467, "table": 2}, // Toadflax seed
+      {"id": 5281, "quantity": "1", "noted": false, "rarity": 0.00469645, "table": 2}, // Belladonna seed
+      {"id": 5297, "quantity": "1", "noted": false, "rarity": 0.00469645, "table": 2}, // Irit seed
+      {"id": 5106, "quantity": "1", "noted": false, "rarity": 0.00339188, "table": 2}, // Poison ivy seed
+      {"id": 5298, "quantity": "1", "noted": false, "rarity": 0.00313096, "table": 2}, // Avantoe seed
+      {"id": 5280, "quantity": "1", "noted": false, "rarity": 0.00313096, "table": 2}, // Cactus seed
+      {"id": 5299, "quantity": "1", "noted": false, "rarity": 0.00234822, "table": 2}, // Kwuarm seed
+      {"id": 5300, "quantity": "1", "noted": false, "rarity": 0.00130457, "table": 2}, // Snapdragon seed
+      {"id": 5301, "quantity": "1", "noted": false, "rarity": 0.00104365, "table": 2}, // Cadantine seed
+      {"id": 5302, "quantity": "1", "noted": false, "rarity": 0.00078274, "table": 2}, // Lantadyme seed
+      {"id": 5303, "quantity": "1", "noted": false, "rarity": 0.00052183, "table": 2}, // Dwarf weed seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 0.00026091, "table": 2}, // Torstol seed
+      {"id": 995, "quantity": "37", "noted": false, "rarity": 0.1484375, "table": 2}, // Coins
+      {"id": 995, "quantity": "2", "noted": false, "rarity": 0.0625, "table": 2}, // Coins
+      {"id": 995, "quantity": "119", "noted": false, "rarity": 0.078125, "table": 2}, // Coins
+      {"id": 995, "quantity": "300", "noted": false, "rarity": 0.015625, "table": 2}, // Coins
+      {"id": 2353, "quantity": "1", "noted": false, "rarity": 0.046875, "table": 2}, // Steel bar
+      {"id": 453, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Coal
+      {"id": 1969, "quantity": "1", "noted": false, "rarity": 0.0078125, "table": 2}, // Spinach roll
+      {"id": 6800, "quantity": "1", "noted": false, "rarity": 0.0002, "table": 3} // Giant champion scroll
+    ],
+    "chest_drops": [
+      {"id": 1303, "quantity": "1", "noted": false, "rarity": 0.05084746, "table": 2}, // Rune longsword
+      {"id": 1147, "quantity": "2", "noted": false, "rarity": 0.05084746, "table": 2}, // Rune med helm
+      {"id": 1113, "quantity": "1", "noted": false, "rarity": 0.05084746, "table": 2}, // Rune chainbody
+      {"id": 1093, "quantity": "1", "noted": false, "rarity": 0.05084746, "table": 2}, // Rune plateskirt
+      {"id": 1079, "quantity": "1", "noted": false, "rarity": 0.05084746, "table": 2}, // Rune platelegs
+      {"id": 1185, "quantity": "1", "noted": false, "rarity": 0.05084746, "table": 2}, // Rune sq shield
+      {"id": 1289, "quantity": "2", "noted": false, "rarity": 0.04237288, "table": 2}, // Rune shortsword
+      {"id": 1123, "quantity": "5", "noted": true, "rarity": 0.02542373, "table": 2}, // Adamant platebody
+      {"id": 1391, "quantity": "3", "noted": true, "rarity": 0.02542373, "table": 2}, // Battlestaff
+      {"id": 1199, "quantity": "3", "noted": false, "rarity": 0.00847458, "table": 2}, // Adamant kiteshield
+      {"id": 561, "quantity": "100", "noted": false, "rarity": 0.06779661, "table": 2}, // Nature rune
+      {"id": 564, "quantity": "100", "noted": false, "rarity": 0.05084746, "table": 2}, // Cosmic rune
+      {"id": 563, "quantity": "100", "noted": false, "rarity": 0.05084746, "table": 2}, // Law rune
+      {"id": 560, "quantity": "100", "noted": false, "rarity": 0.04237288, "table": 2}, // Death rune
+      {"id": 562, "quantity": "200", "noted": false, "rarity": 0.05084746, "table": 2}, // Chaos rune
+      {"id": 562, "quantity": "100", "noted": false, "rarity": 0.04237288, "table": 2}, // Chaos rune
+      {"id": 565, "quantity": "100", "noted": false, "rarity": 0.00847458, "table": 2}, // Blood rune
+      {"id": 890, "quantity": "100", "noted": false, "rarity": 0.00847458, "table": 2}, // Adamant arrow
+      {"id": 199, "quantity": "1", "noted": false, "rarity": 0.01059322, "table": 2}, // Grimy guam leaf
+      {"id": 201, "quantity": "1", "noted": false, "rarity": 0.00794492, "table": 2}, // Grimy marrentill
+      {"id": 203, "quantity": "1", "noted": false, "rarity": 0.00595869, "table": 2}, // Grimy tarromin
+      {"id": 205, "quantity": "1", "noted": false, "rarity": 0.00463453, "table": 2}, // Grimy harralander
+      {"id": 207, "quantity": "1", "noted": false, "rarity": 0.00364142, "table": 2}, // Grimy ranarr weed
+      {"id": 209, "quantity": "1", "noted": false, "rarity": 0.00264831, "table": 2}, // Grimy irit leaf
+      {"id": 211, "quantity": "1", "noted": false, "rarity": 0.00198623, "table": 2}, // Grimy avantoe
+      {"id": 213, "quantity": "1", "noted": false, "rarity": 0.00165519, "table": 2}, // Grimy kwuarm
+      {"id": 215, "quantity": "1", "noted": false, "rarity": 0.00132415, "table": 2}, // Grimy cadantine
+      {"id": 2485, "quantity": "1", "noted": false, "rarity": 0.00099311, "table": 2}, // Grimy lantadyme
+      {"id": 217, "quantity": "1", "noted": false, "rarity": 0.00099311, "table": 2}, // Grimy dwarf weed
+      {"id": 5100, "quantity": "1", "noted": false, "rarity": 0.00664704, "table": 2}, // Limpwurt seed
+      {"id": 5323, "quantity": "1", "noted": false, "rarity": 0.00635593, "table": 2}, // Strawberry seed
+      {"id": 5292, "quantity": "1", "noted": false, "rarity": 0.00606482, "table": 2}, // Marrentill seed
+      {"id": 5104, "quantity": "1", "noted": false, "rarity": 0.00446371, "table": 2}, // Jangerberry seed
+      {"id": 5293, "quantity": "1", "noted": false, "rarity": 0.00412408, "table": 2}, // Tarromin seed
+      {"id": 5311, "quantity": "1", "noted": false, "rarity": 0.00402704, "table": 2}, // Wildblood seed
+      {"id": 5321, "quantity": "1", "noted": false, "rarity": 0.00305667, "table": 2}, // Watermelon seed
+      {"id": 5294, "quantity": "1", "noted": false, "rarity": 0.00271704, "table": 2}, // Harralander seed
+      {"id": 5295, "quantity": "1", "noted": false, "rarity": 0.00189222, "table": 2}, // Ranarr seed
+      {"id": 5105, "quantity": "1", "noted": false, "rarity": 0.00164963, "table": 2}, // Whiteberry seed
+      {"id": 5282, "quantity": "1", "noted": false, "rarity": 0.00140704, "table": 2}, // Mushroom spore
+      {"id": 5296, "quantity": "1", "noted": false, "rarity": 0.00131, "table": 2}, // Toadflax seed
+      {"id": 5281, "quantity": "1", "noted": false, "rarity": 0.00087333, "table": 2}, // Belladonna seed
+      {"id": 5297, "quantity": "1", "noted": false, "rarity": 0.00087333, "table": 2}, // Irit seed
+      {"id": 5106, "quantity": "1", "noted": false, "rarity": 0.00063074, "table": 2}, // Poison ivy seed
+      {"id": 5298, "quantity": "1", "noted": false, "rarity": 0.00058222, "table": 2}, // Avantoe seed
+      {"id": 5280, "quantity": "1", "noted": false, "rarity": 0.00058222, "table": 2}, // Cactus seed
+      {"id": 5299, "quantity": "1", "noted": false, "rarity": 0.00043667, "table": 2}, // Kwuarm seed
+      {"id": 5300, "quantity": "1", "noted": false, "rarity": 0.00024259, "table": 2}, // Snapdragon seed
+      {"id": 5301, "quantity": "1", "noted": false, "rarity": 0.00019407, "table": 2}, // Cadantine seed
+      {"id": 5302, "quantity": "1", "noted": false, "rarity": 0.00014556, "table": 2}, // Lantadyme seed
+      {"id": 5303, "quantity": "1", "noted": false, "rarity": 0.00009704, "table": 2}, // Dwarf weed seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 0.00004852, "table": 2}, // Torstol seed
+      {"id": 2363, "quantity": "2", "noted": false, "rarity": 0.05084746, "table": 2}, // Runite bar
+      {"id": 1619, "quantity": "5", "noted": true, "rarity": 0.03389831, "table": 2}, // Uncut ruby
+      {"id": 1617, "quantity": "5", "noted": true, "rarity": 0.03389831, "table": 3}, // Uncut diamond
+      {"id": 2353, "quantity": "25", "noted": true, "rarity": 0.02542373, "table": 2}, // Steel bar
+      {"id": 995, "quantity": "10000", "noted": false, "rarity": 0.04237288, "table": 2}, // Coins
+      {"id": 995, "quantity": "8000", "noted": false, "rarity": 0.01694915, "table": 2}, // Coins
+      {"id": 8214, "quantity": "1", "noted": false, "rarity": 0.00847458, "table": 2}, // Bryophyta's essence
+      {"id": 8213, "quantity": "1", "noted": false, "rarity": 0.0625, "table": 4} // Mossy key
+    ]
+  }
+]

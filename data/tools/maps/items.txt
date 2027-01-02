@@ -324,3 +324,11 @@
 12485  # noted
 12488  # Bandos kiteshield
 12489  # noted
+
+# The key to the lair of Bryophyta, what her chest gives, and the staff that it makes
+22374  # Mossy key
+22372  # Bryophyta's essence
+22373  # noted
+22368  # Bryophyta's staff (uncharged)
+22369  # noted
+22370  # Bryophyta's staff

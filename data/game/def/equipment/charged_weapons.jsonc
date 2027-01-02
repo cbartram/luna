@@ -8,6 +8,8 @@
   to cover, no attack uses and "capacity" includes), "per_use" (1 when it is missing) and "use_chance" (1.0 when it is missing, for weapons that sometimes save an item). A hold takes one kind of
   item at a time, and an item belongs to only one hold of a weapon.
 
+  A weapon with "uncharge_destroys": true loses what is inside when a player uncharges it. Others give it back.
+
   A weapon with several holds of one item each, none of them ammunition, is charged with all of them at once.
 
   A ranged weapon that fires what is inside it, such as a blowpipe, marks that hold with "ammo": true. At most one hold
@@ -114,6 +116,16 @@
     "uncharge_option": 5,
     "holds": [
       { "name": "revenant ether", "items": [8127], "capacity": 16000 }
+    ]
+  },
+  {
+    "empty_id": 8216, // Bryophyta's staff (uncharged). Spells take its runes, see BryophytasStaff.
+    "charged_id": 8218,
+    "check_option": 3,
+    "uncharge_option": 4,
+    "uncharge_destroys": true,
+    "holds": [
+      { "name": "nature runes", "items": [561], "capacity": 1000 }
     ]
   }
 ]
