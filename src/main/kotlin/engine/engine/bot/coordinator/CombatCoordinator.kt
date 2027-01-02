@@ -179,6 +179,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             Camp(SubZone.CRAZY_ARCHAEOLOGIST_RUINS, 70, setOf("Crazy archaeologist")),
             Camp(SubZone.CHAOS_FANATIC_CAMP, 60, setOf("Chaos Fanatic")),
             Camp(SubZone.VETION_LAIR, 105, setOf("Vet'ion")),
+            Camp(SubZone.CALLISTO_LAIR, 110, setOf("Callisto")),
             Camp(SubZone.CALVARION_LAIR, 75, setOf("Calvar'ion")),
             Camp(SubZone.ARTIO_LAIR, 75, setOf("Artio")),
             Camp(SubZone.SPINDEL_LAIR, 75, setOf("Spindel"))
@@ -270,6 +271,7 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                     SubZone.CRAZY_ARCHAEOLOGIST_RUINS,
                     SubZone.CHAOS_FANATIC_CAMP,
                     SubZone.VETION_LAIR,
+                    SubZone.CALLISTO_LAIR,
                     SubZone.CALVARION_LAIR,
                     SubZone.ARTIO_LAIR,
                     SubZone.SPINDEL_LAIR)) &&

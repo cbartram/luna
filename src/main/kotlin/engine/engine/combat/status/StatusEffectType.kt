@@ -53,6 +53,11 @@ enum class StatusEffectType(val loadFunction: (Player) -> StatusEffect<out Mob>?
     STUNNED(absoluteExpiry = true),
 
     /**
+     * Prevents running for a fixed duration.
+     */
+    SLOWED(absoluteExpiry = true),
+
+    /**
      * Prevents teleporting for a fixed duration.
      */
     TELEBLOCK({ TeleBlockStatusEffect(it) }),

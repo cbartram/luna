@@ -654,7 +654,9 @@
       861, // magic_shortbow
       7957, // bone_shortbow
       8118, // craws_bow_u
-      8120 // craws_bow
+      8120, // craws_bow
+      8178, // webweaver_bow_u
+      8180 // webweaver_bow
     ],
     "styles": [
       {

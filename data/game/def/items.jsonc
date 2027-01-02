@@ -23751,5 +23751,25 @@
     "id": 8176, // Treasonous ring
     "weight": 0.4,
     "tradeable": true
+  },
+  {
+    "id": 8178, // Webweaver bow (u)
+    "weight": 3.175,
+    "tradeable": true
+  },
+  {
+    "id": 8180, // Webweaver bow
+    "weight": 3.175,
+    "tradeable": false
+  },
+  {
+    "id": 8181, // Ursine chainmace (u)
+    "weight": 2.0,
+    "tradeable": true
+  },
+  {
+    "id": 8183, // Ursine chainmace
+    "weight": 2.0,
+    "tradeable": false
   }
 ]

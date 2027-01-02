@@ -2645,5 +2645,7 @@
   8144, // Adamant defender
   8145, // Rune defender
   8146, // Dragon defender
-  8159 // Accursed sceptre
+  8159, // Accursed sceptre
+  8180, // Webweaver bow
+  8183 // Ursine chainmace
 ]

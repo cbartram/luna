@@ -39,7 +39,8 @@ object BossRecruitment : BotChatHandler {
         BossTarget.CHAOS_ELEMENTAL -> SubZone.EDGEVILLE_MAIN
         BossTarget.KALPHITE_QUEEN -> SubZone.AL_KHARID_BANK
         BossTarget.SCURRIUS -> SubZone.VARROCK_EAST_BANK
-        BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.VETION -> SubZone.EDGEVILLE_MAIN
+        BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.VETION,
+        BossTarget.CALLISTO -> SubZone.EDGEVILLE_MAIN
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> SubZone.EDGEVILLE_MAIN
     }
 

@@ -1,0 +1,57 @@
+/*
+  The drops of Callisto, from the Old School RuneScape wiki. Each table is a roll of its own: the main one, the supplies
+  and the uniques. Luna lacks the dark crab, whose place the manta ray takes. Left out, because nothing like them exists:
+  noted mahogany logs, the teleport to the Wilderness crabs, the looting bag, the brimstone key, the elite clue scroll,
+  both old bones, the key and the enchantment of Slayer tasks and the pet. Their share of a roll gives nothing.
+ */
+[
+  {
+    "old_school_ids": [6609], // Callisto
+    "name": "Callisto",
+    "drops": [
+      {"id": 532, "quantity": "1", "noted": false, "rarity": 1, "table": 1}, // Big bones
+      {"id": 1407, "quantity": "4", "noted": true, "rarity": 0.01587301587, "table": 1}, // Mystic earth staff
+      {"id": 4091, "quantity": "4", "noted": true, "rarity": 0.01587301587, "table": 1}, // Mystic robe top
+      {"id": 4093, "quantity": "4", "noted": true, "rarity": 0.01587301587, "table": 1}, // Mystic robe bottom
+      {"id": 1275, "quantity": "5", "noted": true, "rarity": 0.06349206349, "table": 1}, // Rune pickaxe
+      {"id": 1319, "quantity": "3", "noted": true, "rarity": 0.02380952381, "table": 1}, // Rune 2h sword
+      {"id": 1201, "quantity": "4", "noted": true, "rarity": 0.01587301587, "table": 1}, // Rune kiteshield
+      {"id": 1127, "quantity": "4", "noted": true, "rarity": 0.01587301587, "table": 1}, // Rune platebody
+      {"id": 565, "quantity": "500", "noted": false, "rarity": 0.05555555556, "table": 1}, // Blood rune
+      {"id": 560, "quantity": "700", "noted": false, "rarity": 0.05555555556, "table": 1}, // Death rune
+      {"id": 562, "quantity": "900", "noted": false, "rarity": 0.05555555556, "table": 1}, // Chaos rune
+      {"id": 566, "quantity": "450", "noted": false, "rarity": 0.03968253968, "table": 1}, // Soul rune
+      {"id": 2, "quantity": "600", "noted": false, "rarity": 0.03174603175, "table": 1}, // Cannonball
+      {"id": 1619, "quantity": "50", "noted": true, "rarity": 0.03174603175, "table": 1}, // Uncut ruby
+      {"id": 1617, "quantity": "25", "noted": true, "rarity": 0.02380952381, "table": 1}, // Uncut diamond
+      {"id": 1631, "quantity": "5", "noted": true, "rarity": 0.01587301587, "table": 1}, // Uncut dragonstone
+      {"id": 225, "quantity": "100", "noted": true, "rarity": 0.03968253968, "table": 1}, // Limpwurt root
+      {"id": 1513, "quantity": "225", "noted": true, "rarity": 0.03968253968, "table": 1}, // Magic logs
+      {"id": 1749, "quantity": "170", "noted": true, "rarity": 0.02380952381, "table": 1}, // Red dragonhide
+      {"id": 5974, "quantity": "135", "noted": true, "rarity": 0.01587301587, "table": 1}, // Coconut
+      {"id": 3049, "quantity": "100", "noted": true, "rarity": 0.007936507937, "table": 1}, // Grimy toadflax
+      {"id": 217, "quantity": "45", "noted": true, "rarity": 0.007936507937, "table": 1}, // Grimy dwarf weed
+      {"id": 207, "quantity": "45", "noted": true, "rarity": 0.007936507937, "table": 1}, // Grimy ranarr weed
+      {"id": 3051, "quantity": "45", "noted": true, "rarity": 0.007936507937, "table": 1}, // Grimy snapdragon
+      {"id": 5295, "quantity": "11", "noted": false, "rarity": 0.03968253968, "table": 1}, // Ranarr seed
+      {"id": 5300, "quantity": "5", "noted": false, "rarity": 0.03968253968, "table": 1}, // Snapdragon seed
+      {"id": 995, "quantity": "50000", "noted": false, "rarity": 0.07936507937, "table": 1}, // Coins
+      {"id": 391, "quantity": "50", "noted": true, "rarity": 0.03968253968, "table": 1}, // Manta ray in place of the dark crab
+      {"id": 3024, "quantity": "10", "noted": true, "rarity": 0.03968253968, "table": 1}, // Super restore(4)
+      {"id": 6034, "quantity": "225", "noted": true, "rarity": 0.03174603175, "table": 1}, // Super compost
+      {"id": 536, "quantity": "75", "noted": true, "rarity": 0.02380952381, "table": 1}, // Dragon bones
+      {"id": 8040, "quantity": "100", "noted": true, "rarity": 0.007936507937, "table": 1}, // Blighted anglerfish
+      {"id": 8040, "quantity": "5-6", "noted": false, "rarity": 0.05555555556, "table": 2}, // Blighted anglerfish
+      {"id": 8038, "quantity": "5-6", "noted": false, "rarity": 0.05555555556, "table": 2}, // Blighted karambwan
+      {"id": 8044, "quantity": "3-4", "noted": false, "rarity": 0.05555555556, "table": 2}, // Blighted super restore(3)
+      {"id": 8042, "quantity": "3-4", "noted": false, "rarity": 0.05555555556, "table": 2}, // Blighted super restore(4)
+      {"id": 171, "quantity": "2-3", "noted": false, "rarity": 0.05555555556, "table": 2}, // Ranging potion(2)
+      {"id": 7997, "quantity": "2-3", "noted": false, "rarity": 0.05555555556, "table": 2}, // Super combat potion(2)
+      {"id": 8170, "quantity": "1", "noted": false, "rarity": 0.005102040816, "table": 3}, // Claws of Callisto
+      {"id": 7158, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 3}, // Dragon 2h sword
+      {"id": 7963, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 3}, // Dragon pickaxe
+      {"id": 8164, "quantity": "1", "noted": false, "rarity": 0.002777777778, "table": 3}, // Voidwaker hilt
+      {"id": 8174, "quantity": "1", "noted": false, "rarity": 0.001953125, "table": 3} // Tyrannical ring
+    ]
+  }
+]

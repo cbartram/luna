@@ -1,0 +1,30 @@
+/*
+  Callisto of Callisto's Den, with the levels, bonuses, maximum hit and speed of the Old School RuneScape wiki. His
+  maximum hit is the one of his bite. He has no animation to block with, so his stance stands in for it here and is
+  never played.
+ */
+[
+  {
+    "old_school_id": 6609, // Callisto, level 470
+    "movement": {"max_range": 24, "attack_range": 10, "retreat_hitpoints": -1},
+    "respawn_ticks": 11,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": -1, "hunt_range": 15, "line_of_sight": true},
+    "poisonous": false,
+    "immune_poison": true,
+    "immune_venom": true,
+    "hitpoints": 1000,
+    "maximum_hit": 55,
+    "attack_speed": 4,
+    "attack_animation": 10012,
+    "defence_animation": 10011,
+    "death_animation": 10017,
+    "attack_sound": 18,
+    "defend_sound": 20,
+    "death_sound": 19,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 100,
+    "skills": [350, 300, 225, 200, 140],
+    "bonuses": [150, 130, 125, 0, 50, 0]
+  }
+]

@@ -3,6 +3,7 @@ package game.item.charged
 import api.item.charge.ChargedWeapons
 import api.predef.*
 import io.luna.game.model.def.ChargedWeaponDefinition
+import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.item.DynamicItem
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Player
@@ -19,6 +20,8 @@ import io.luna.util.StringUtils
  */
 object ChargedWeaponActions {
 
+    private const val CHECK = "Check"
+
     /**
      * Registers the item handlers of every weapon in [definitions]. "Uncharge" in slot 5 of the item menu arrives as a
      * drop, which [drop] handles.
@@ -34,7 +37,7 @@ object ChargedWeaponActions {
                                if (used) targetItemIndex else usedItemIndex)
                     }
                 }
-                definition.checkOption().ifPresent { onOption(it, weaponId, ::check) }
+                definition.checkOption().ifPresent { if (!hasOther(optionsOf(weaponId), it, CHECK)) onOption(it, weaponId, ::check) }
                 definition.unchargeOption().ifPresent { onOption(it, weaponId, ::askUncharge) }
             }
         }
@@ -189,6 +192,17 @@ object ChargedWeaponActions {
         }
         plr.inventory[index] = weapon
         plr.sendMessage("Your ${weapon.itemDef.name} now has ${charges(weapon)}.")
+    }
+
+    private fun optionsOf(id: Int): List<String> = ItemDefinition.ALL.get(id).map { it.inventoryActions }.orElse(null).orEmpty()
+
+    /**
+     * Whether an item with these [options] has another one than [option] in [slot], such as "Dismantle" on a weapon without
+     * its charges.
+     */
+    internal fun hasOther(options: List<String>, slot: Int, option: String): Boolean {
+        val text = options.getOrNull(slot - 1)
+        return text != null && text != "null" && text != option
     }
 
     private fun onOption(slot: Int, weaponId: Int, action: (Player, Int) -> Unit) {

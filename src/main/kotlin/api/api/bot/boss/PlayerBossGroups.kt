@@ -42,7 +42,8 @@ object PlayerBossGroups {
      */
     private val entrances: Map<BossTarget, BossMeetingPlace?> = mapOf(
         BossTarget.SCURRIUS to BossMeetingPlace.around(ScurriusLair.OUTSIDE, "the bars of Scurrius' lair"),
-        BossTarget.VETION to null)
+        BossTarget.VETION to null,
+        BossTarget.CALLISTO to null)
 
     val targets: List<BossTarget> = entrances.keys.toList()
 

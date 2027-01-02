@@ -52,7 +52,7 @@ object WildernessLairs {
         Way(26762, Position(3231, 3951), Position(3233, 3950), Position(3232, 10351), SCORPIA),
         Way(26762, Position(3241, 3949), Position(3242, 3948), Position(3243, 10351), SCORPIA),
         Way(46995, Position(3221, 3787), VETION.outside, Position(3295, 10193, 1), VETION),
-        Way(47140, Position(3291, 3849), CALLISTO.outside, Position(3359, 10317), CALLISTO),
+        Way(47140, Position(3291, 3849), CALLISTO.outside, Position(3359, 10334), CALLISTO),
         Way(47077, Position(3321, 3794), VENENATIS.outside, Position(3423, 10185, 2), VENENATIS),
         Way(46996, Position(3180, 3683), CALVARION.outside, Position(1887, 11536, 1), CALVARION),
         Way(47141, Position(3115, 3676), ARTIO.outside, Position(1759, 11533), ARTIO),

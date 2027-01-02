@@ -1,0 +1,18 @@
+/*
+  Callisto in the south of his den, in front of the exit. He stands on 5x5 tiles, and this is the south western one.
+  Players arrive in the north.
+ */
+[
+  {
+    "old_school_id": 6609,
+    "position": {
+      "x": 3357,
+      "y": 10320,
+      "z": 0
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  }
+]

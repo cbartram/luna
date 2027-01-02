@@ -32,6 +32,7 @@ internal interface BossFight {
             SubZone.CHAOS_FANATIC_CAMP in zones -> WildernessBossFight(bot, BossTarget.CHAOS_FANATIC)
             SubZone.VETION_LAIR in zones -> VetionBotFight(bot, group)
             SubZone.CALVARION_LAIR in zones -> VetionBotFight(bot, false, BossTarget.CALVARION)
+            SubZone.CALLISTO_LAIR in zones -> LairBossFight(bot, BossTarget.CALLISTO)
             SubZone.ARTIO_LAIR in zones -> LairBossFight(bot, BossTarget.ARTIO)
             SubZone.SPINDEL_LAIR in zones -> LairBossFight(bot, BossTarget.SPINDEL)
             else -> null

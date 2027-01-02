@@ -367,6 +367,13 @@ class StatusAction(mob: Mob) : Action<Mob>(mob, ActionType.SOFT, true, 1) {
     }
 
     /**
+     * @return `true` if this mob currently can't run.
+     */
+    fun isSlowed(): Boolean {
+        return StatusEffectType.SLOWED in this
+    }
+
+    /**
      * @return `true` if this mob is currently immobilized.
      */
     fun isImmobilized(): Boolean {

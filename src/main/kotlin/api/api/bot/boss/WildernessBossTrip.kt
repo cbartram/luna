@@ -61,6 +61,15 @@ internal object WildernessBossTrip {
             carriedDoses(bot) * 4 >= potions * 4 * 3
 
     /**
+     * Whether [bot] still carries a third of the food and of the prayer doses of a trip to [target] that packs [potions]
+     * prayer potions. In a party a fight takes about half of the doses and little food, so this lets a party stay for a
+     * second fight and sends it home before a third one.
+     */
+    fun enoughForAnotherInParty(bot: Bot, target: BossTarget, potions: Int): Boolean =
+        BossFood.carriedHealing(bot, target, true) * 3 >= BossFood.policy(target, true).requiredHealing &&
+            carriedDoses(bot) * 3 >= potions * 4
+
+    /**
      * Whether a bot that is done fighting stays in the lair, which it does while loot of its own that it can take lies
      * there and no player attacks it.
      */

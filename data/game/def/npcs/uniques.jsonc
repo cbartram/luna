@@ -104,6 +104,16 @@
     ]
   },
   {
+    "old_school_ids": [6609], // Callisto
+    "items": [
+      8170, // Claws of Callisto
+      7158, // Dragon 2h sword
+      7963, // Dragon pickaxe
+      8164, // Voidwaker hilt
+      8174 // Tyrannical ring
+    ]
+  },
+  {
     "old_school_ids": [11992], // Artio
     "items": [
       8170, // Claws of Callisto

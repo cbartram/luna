@@ -279,3 +279,13 @@
 12604  # noted
 12605  # Treasonous ring
 12606  # noted
+
+# The webweaver bow, Craw's bow with the fangs of Venenatis
+27652  # Webweaver bow (u)
+27653  # noted
+27655  # Webweaver bow
+
+# The ursine chainmace, Viggora's chainmace with the claws of Callisto
+27657  # Ursine chainmace (u)
+27658  # noted
+27660  # Ursine chainmace

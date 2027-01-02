@@ -68,6 +68,7 @@ object BossEncounterLearning {
         Vetion.STATS.first, Vetion.STATS.second -> BossTarget.VETION
         Calvarion.STATS.first, Calvarion.STATS.second -> BossTarget.CALVARION
         ImportedNpcs.npc(11992) -> BossTarget.ARTIO
+        ImportedNpcs.npc(6609) -> BossTarget.CALLISTO
         Spindel.ID -> BossTarget.SPINDEL
         else -> null
     }
@@ -149,7 +150,7 @@ object BossEncounterLearning {
             BossTarget.CRAZY_ARCHAEOLOGIST -> CrazyArchaeologistAttack.RAIN_MAX_HIT
             BossTarget.CHAOS_FANATIC -> ChaosFanaticAttack.EXPLOSION_MAX_HIT
             BossTarget.CALVARION -> 26
-            BossTarget.ARTIO -> 50
+            BossTarget.ARTIO, BossTarget.CALLISTO -> 50
             BossTarget.SPINDEL -> 37
             BossTarget.VETION -> Vetion.STATS.enraged.bash
         })

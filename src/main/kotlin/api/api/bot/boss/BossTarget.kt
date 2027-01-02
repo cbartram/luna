@@ -24,6 +24,7 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
     CRAZY_ARCHAEOLOGIST(SubZone.CRAZY_ARCHAEOLOGIST_RUINS, 70, null, 0, setOf("Crazy archaeologist")),
     CHAOS_FANATIC(SubZone.CHAOS_FANATIC_CAMP, 60, null, 0, setOf("Chaos Fanatic")),
     VETION(SubZone.VETION_LAIR, null, 85, 3, setOf("Vet'ion")),
+    CALLISTO(SubZone.CALLISTO_LAIR, null, 90, 4, setOf("Callisto")),
     CALVARION(SubZone.CALVARION_LAIR, 75, null, 0, setOf("Calvar'ion")),
     ARTIO(SubZone.ARTIO_LAIR, 75, null, 0, setOf("Artio")),
     SPINDEL(SubZone.SPINDEL_LAIR, 75, null, 0, setOf("Spindel"));
@@ -40,6 +41,7 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
         CRAZY_ARCHAEOLOGIST -> "Crazy archaeologist"
         CHAOS_FANATIC -> "Chaos Fanatic"
         VETION -> "Vet'ion"
+        CALLISTO -> "Callisto"
         CALVARION -> "Calvar'ion"
         ARTIO -> "Artio"
         SPINDEL -> "Spindel"

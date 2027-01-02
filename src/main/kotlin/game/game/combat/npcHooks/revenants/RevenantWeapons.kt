@@ -5,6 +5,7 @@ import api.predef.*
 import engine.controllers.Controllers.inWilderness
 import io.luna.game.model.LocalProjectile
 import io.luna.game.model.def.ItemDefinition
+import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
@@ -22,8 +23,8 @@ import io.luna.game.model.mob.combat.damage.CombatDamageType
 import java.util.function.BiFunction
 
 /**
- * The three weapons that revenants drop, Craw's bow, Viggora's chainmace and Thammaron's sceptre, and the accursed
- * sceptre that [AccursedSceptre] makes of the last one. They only attack with [ETHER] inside, one for each attack, and
+ * The three weapons that revenants drop, Craw's bow, Viggora's chainmace and Thammaron's sceptre, the accursed sceptre
+ * that [AccursedSceptre] makes of the last one and the chainmace that [UrsineChainmace] makes of the second. They only attack with [ETHER] inside, one for each attack, and
  * are [BONUS_PERCENT] percent more accurate and stronger against the monsters of the Wilderness. What they hold and what
  * it takes to activate them is in `charged_weapons.jsonc`.
  *
@@ -40,7 +41,7 @@ object RevenantWeapons {
      */
     const val ETHER = 8127
 
-    val CHARGED = setOf(BOW, CHAINMACE, SCEPTRE, AccursedSceptre.CHARGED)
+    val CHARGED = setOf(BOW, CHAINMACE, SCEPTRE, AccursedSceptre.CHARGED, UrsineChainmace.CHARGED)
 
     /**
      * The weapons that revenants drop.
@@ -50,7 +51,7 @@ object RevenantWeapons {
     /**
      * The weapons without ether, which can be worn but not used.
      */
-    val UNCHARGED = DROPPED + AccursedSceptre.UNCHARGED
+    val UNCHARGED = DROPPED + AccursedSceptre.UNCHARGED + UrsineChainmace.UNCHARGED
 
     /**
      * What the weapons add to the accuracy and the highest hit against a monster in the Wilderness.
@@ -103,9 +104,9 @@ object RevenantWeapons {
      * Returns the attack of [plr] on [victim], or `null` if they cast a spell of their own or use a special attack.
      */
     fun attack(plr: Player, victim: Mob): CombatAttack<Player>? = when {
-        plr.combat.magic.isCasting || AccursedSceptre.isCondemning(plr) -> null
+        plr.combat.magic.isCasting || AccursedSceptre.isCondemning(plr) || UrsineChainmace.isBearingDown(plr) -> null
         plr.equipment.weapon?.id == BOW -> BowAttack(plr, victim)
-        plr.equipment.weapon?.id == CHAINMACE -> ChainmaceAttack(plr, victim)
+        plr.equipment.weapon?.id.let { it == CHAINMACE || it == UrsineChainmace.CHARGED } -> ChainmaceAttack(plr, victim)
         plr.equipment.weapon?.id == AccursedSceptre.CHARGED -> AccursedSceptre.attack(plr, victim)
         else -> SceptreAttack(plr, victim, FIRE_BLAST.castAnimation, FIRE_BLAST.startGraphic, FIRE_BLAST.projectile,
                               FIRE_BLAST.endGraphic)
@@ -121,13 +122,14 @@ object RevenantWeapons {
      * The damage of an attack on [victim], with the bonus if it applies.
      *
      * @param accuracy How accurate the attack is by itself, in percent of an ordinary one.
+     * @param defence The defence that the attack is rolled against if that is not the one of its style.
      */
-    private fun request(attacker: Player, victim: Mob, type: CombatDamageType,
-                        accuracy: Int = 100): CombatDamageRequest.Builder {
+    internal fun request(attacker: Player, victim: Mob, type: CombatDamageType, accuracy: Int = 100,
+                         defence: EquipmentBonus? = null): CombatDamageRequest.Builder {
         val request = CombatDamageRequest.builder(attacker, victim, type)
         val percent = accuracyPercent(victim, accuracy)
         if (percent != 100) {
-            request.setBaseAccuracy(CombatFormula.calculateHitChance(attacker, victim, type, percent, null))
+            request.setBaseAccuracy(CombatFormula.calculateHitChance(attacker, victim, type, percent, defence))
         }
         if (hasBonus(victim)) {
             request.setPercentBonusStrength(BONUS_PERCENT / 100.0)
@@ -140,7 +142,7 @@ object RevenantWeapons {
      *
      * @return `false` if there is none left, and the attack can't happen.
      */
-    private fun useEther(attacker: Player): Boolean {
+    internal fun useEther(attacker: Player): Boolean {
         if (ChargedWeapons.use(attacker) == null) return false
         if (ChargedWeapons.chargesLeft(attacker.equipment.weapon) == 0) {
             attacker.sendMessage("Your weapon has used its last charge.")

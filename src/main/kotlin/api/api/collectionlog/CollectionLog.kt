@@ -84,6 +84,8 @@ object CollectionLog {
         // Claws of Callisto, tyrannical ring, voidwaker hilt, dragon pickaxe, dragon 2h sword
         CountedBoss.ARTIO -> Page("artio", listOf(8170, 8174, 8164, 7963, 7158))
         CountedBoss.BARROWS -> Page("barrows", BarrowsRewardData.uniqueItems.values.flatten() + 4740) // Bolt rack
+        // Claws of Callisto, tyrannical ring, voidwaker hilt, dragon pickaxe, dragon 2h sword
+        CountedBoss.CALLISTO -> Page("callisto", listOf(8170, 8174, 8164, 7963, 7158))
         // Skull of Vet'ion, ring of the gods, voidwaker blade, dragon pickaxe, dragon 2h sword
         CountedBoss.CALVARION -> Page("calvarion", listOf(8155, 8160, 8166, 7963, 7158))
         CountedBoss.CHAOS_ELEMENTAL -> Page("chaos", listOf(7963, 7158)) // Dragon pickaxe, dragon 2h sword

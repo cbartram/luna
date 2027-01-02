@@ -68,7 +68,7 @@ internal class BossTripSupplies(private val bot: Bot, private val visitFloor: Lo
 
         fun supports(target: BossTarget): Boolean =
             target == BossTarget.MOLE || target == BossTarget.KBD || target == BossTarget.SCURRIUS ||
-                target == BossTarget.VETION ||
+                target == BossTarget.VETION || target == BossTarget.CALLISTO ||
                 target in WildernessBossTrip.TARGETS
 
         fun mayStart(bot: Bot, target: BossTarget): Boolean = supports(target) && bot.isRealBot() && !bot.isTemporary &&
@@ -134,7 +134,7 @@ internal class BossTripSupplies(private val bot: Bot, private val visitFloor: Lo
     private val attempts = mutableMapOf<Pair<Int, Boolean>, Int>()
 
     suspend fun prepare(target: BossTarget, group: Boolean, purpose: BotGearPurpose, allowed: () -> Boolean) {
-        if ((target in WildernessBossTrip.TARGETS || target == BossTarget.VETION) && !WildernessBossTrip.hasPotions(bot)) {
+        if ((target in WildernessBossTrip.TARGETS || target == BossTarget.VETION || target == BossTarget.CALLISTO) && !WildernessBossTrip.hasPotions(bot)) {
             WildernessBossTrip.wantPotions(bot)
             return
         }

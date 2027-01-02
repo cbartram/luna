@@ -13,9 +13,9 @@ import io.luna.util.parser.impl.ImportedNpcs
 import kotlin.math.floor
 
 /**
- * Monsters that the ring does nothing to: Artio, Calvar'ion and his hounds, and Spindel.
+ * Monsters that the ring does nothing to: Callisto, Artio, Calvar'ion and his hounds, and Spindel.
  */
-val IMMUNE = setOf(11992, 11993, 11994, 11998, 12107, 12108).map { ImportedNpcs.npc(it) }.toSet()
+val IMMUNE = setOf(6609, 11992, 11993, 11994, 11998, 12107, 12108).map { ImportedNpcs.npc(it) }.toSet()
 
 // Reflect damage whenever the player is wearing the ring and is hit for > 0.
 on(CombatDamageReceivedEvent::class) {

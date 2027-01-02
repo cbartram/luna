@@ -147,6 +147,18 @@ class ChargedWeaponActionsTest {
         ItemOnItemEvent(bot, bot.inventory[used]!!.id, bot.inventory[target]!!.id, used, target, 3214, 3214)
     )
 
+    /**
+     * The webweaver bow without ether has "Dismantle" where the charged one has "Check".
+     */
+    @Test
+    fun `a weapon with another option in its place is not checked`() {
+        assertTrue(ChargedWeaponActions.hasOther(listOf("null", "Wield", "Dismantle", "null", "null"), 3, "Check"))
+        assertFalse(ChargedWeaponActions.hasOther(listOf("null", "Wield", "Check", "null", "Uncharge"), 3, "Check"))
+        // Weapons of older caches have no text for it, but can be checked.
+        assertFalse(ChargedWeaponActions.hasOther(listOf("null", "Wield", "null", "null", "null"), 3, "Check"))
+        assertFalse(ChargedWeaponActions.hasOther(emptyList(), 3, "Check"))
+    }
+
     private fun check(index: Int) =
         dispatch(ItemThirdClickEvent(bot, bot.inventory[index]!!.id, index, 3214))
 

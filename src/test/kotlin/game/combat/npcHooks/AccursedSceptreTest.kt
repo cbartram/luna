@@ -4,6 +4,7 @@ import api.bot.script.InventoryProductionFixtures
 import api.item.charge.ChargedWeapons
 import api.predef.*
 import game.combat.npcHooks.revenants.AccursedSceptre
+import game.combat.npcHooks.revenants.RevenantWeaponUpgrade
 import game.combat.npcHooks.revenants.RevenantWeapons
 import io.luna.game.model.Position
 import io.luna.game.model.def.EquipmentDefinition
@@ -72,7 +73,7 @@ class AccursedSceptreTest {
     fun aSkilledCrafterPutsTheSkullOnTheSceptre() {
         `when`(plr.crafting.level).thenReturn(85)
         carry(*parts())
-        AccursedSceptre.combine(plr)
+        AccursedSceptre.UPGRADE.combine(plr)
         assertEquals(listOf(1, 0, 0), listOf(AccursedSceptre.UNCHARGED, AccursedSceptre.SKULL,
                                              AccursedSceptre.THAMMARONS_SCEPTRE).map(::count))
     }
@@ -81,7 +82,7 @@ class AccursedSceptreTest {
     fun aLowerCraftingLevelIsNotEnough() {
         `when`(plr.crafting.level).thenReturn(84)
         carry(*parts())
-        AccursedSceptre.combine(plr)
+        AccursedSceptre.UPGRADE.combine(plr)
         assertEquals(0, count(AccursedSceptre.UNCHARGED))
         assertEquals(1, count(AccursedSceptre.SKULL))
     }
@@ -89,25 +90,25 @@ class AccursedSceptreTest {
     @Test
     fun phabelleBileNeedsNoLevelButHerFee() {
         `when`(plr.crafting.level).thenReturn(1)
-        carry(*parts(), Item(COINS, AccursedSceptre.FEE - 1))
-        AccursedSceptre.payPhabelle(plr)
+        carry(*parts(), Item(COINS, RevenantWeaponUpgrade.FEE - 1))
+        AccursedSceptre.UPGRADE.pay(plr)
         assertEquals(0, count(AccursedSceptre.UNCHARGED))
-        assertEquals(AccursedSceptre.FEE - 1, count(COINS))
+        assertEquals(RevenantWeaponUpgrade.FEE - 1, count(COINS))
 
         carry(Item(COINS, 2))
-        AccursedSceptre.payPhabelle(plr)
+        AccursedSceptre.UPGRADE.pay(plr)
         assertEquals(1, count(AccursedSceptre.UNCHARGED))
         assertEquals(1, count(COINS))
 
-        carry(Item(COINS, AccursedSceptre.FEE))
-        AccursedSceptre.payPhabelle(plr)
-        assertEquals(AccursedSceptre.FEE + 1, count(COINS), "nothing to join, so nothing to pay")
+        carry(Item(COINS, RevenantWeaponUpgrade.FEE))
+        AccursedSceptre.UPGRADE.pay(plr)
+        assertEquals(RevenantWeaponUpgrade.FEE + 1, count(COINS), "nothing to join, so nothing to pay")
     }
 
     @Test
     fun theSceptreComesApartIntoBothPieces() {
         carry(Item(AccursedSceptre.UNCHARGED))
-        AccursedSceptre.dismantle(plr, 0)
+        AccursedSceptre.UPGRADE.dismantle(plr, 0)
         assertEquals(listOf(0, 1, 1), listOf(AccursedSceptre.UNCHARGED, AccursedSceptre.SKULL,
                                              AccursedSceptre.THAMMARONS_SCEPTRE).map(::count))
     }
@@ -116,7 +117,7 @@ class AccursedSceptreTest {
     fun aFullInventoryKeepsTheSceptreWhole() {
         carry(Item(AccursedSceptre.UNCHARGED))
         repeat(plr.inventory.computeRemainingSize()) { carry(Item(AccursedSceptre.THAMMARONS_SCEPTRE)) }
-        AccursedSceptre.dismantle(plr, 0)
+        AccursedSceptre.UPGRADE.dismantle(plr, 0)
         assertEquals(1, count(AccursedSceptre.UNCHARGED))
         assertEquals(0, count(AccursedSceptre.SKULL))
     }

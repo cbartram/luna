@@ -22,7 +22,8 @@ object BossGroupMenu {
      * The bank that the menu offers first for each boss, which is the nearest one.
      */
     private val nearestBank = mapOf(BossTarget.SCURRIUS to SubZone.VARROCK_EAST_BANK,
-                                     BossTarget.VETION to SubZone.EDGEVILLE_MAIN)
+                                     BossTarget.VETION to SubZone.EDGEVILLE_MAIN,
+                                     BossTarget.CALLISTO to SubZone.EDGEVILLE_MAIN)
 
     /**
      * Opens the menu of the player's group, or the dialogue for a new one.

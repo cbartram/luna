@@ -232,7 +232,17 @@ public enum SpecialAttackType {
      *
      * <p>Description: Always hits, with magic damage between 50% and 150% of the wielder's maximum melee hit.
      */
-    VOIDWAKER(8162);
+    VOIDWAKER(8162),
+
+    /**
+     * Name: Bear Down
+     *
+     * <p>Energy Used: 50%
+     *
+     * <p>Description: Hits with twice the accuracy. A hit also deals 20 damage over 6 seconds, stops the target from
+     * running for 6 ticks and takes 20 levels of Agility.
+     */
+    URSINE_CHAINMACE(8183);
 
     /**
      * A map of all weapon IDs to their special attack types.

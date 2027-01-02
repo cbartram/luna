@@ -19,21 +19,21 @@ class LairBossFightTest {
     private fun at(x: Int, y: Int) = Position(3000 + x, 3000 + y)
 
     private fun choose(from: Position, bear: Position, warned: Set<Position> = emptySet(), tiles: Set<Position> = floor) =
-        LairBossFight.kitePath(from, bear, tiles, warned, 9, 6) { _, _ -> true }.lastOrNull()
+        LairBossFight.kitePath(from, bear, tiles, warned, 9, 6, 3) { _, _ -> true }.lastOrNull()
 
     @Test
     fun `a bot beside her steps to where it can still hit her`() {
         val bear = at(9, 9)
         val tile = choose(at(8, 10), bear)!!
-        assertTrue(LairBossFight.gap(tile, bear) in 4..9)
+        assertTrue(LairBossFight.gap(tile, bear, 3) in 4..9)
     }
 
     @Test
     fun `a bot in a corner goes around her to more open floor`() {
         val bear = at(1, 1)
         val tile = choose(at(0, 0), bear)!!
-        assertTrue(LairBossFight.gap(tile, bear) >= 4)
-        assertTrue(floor.any { LairBossFight.gap(it, bear) > LairBossFight.gap(tile, bear) })
+        assertTrue(LairBossFight.gap(tile, bear, 3) >= 4)
+        assertTrue(floor.any { LairBossFight.gap(it, bear, 3) > LairBossFight.gap(tile, bear, 3) })
     }
 
     @Test

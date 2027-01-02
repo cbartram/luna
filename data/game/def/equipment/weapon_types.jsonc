@@ -1713,6 +1713,14 @@
     "type": "MACE"
   },
   {
+    "id": 8181,
+    "type": "MACE"
+  },
+  {
+    "id": 8183,
+    "type": "MACE"
+  },
+  {
     "id": 8124,
     "type": "STAFF"
   },
@@ -1743,5 +1751,13 @@
   {
     "id": 8162,
     "type": "SCIMITAR"
+  },
+  {
+    "id": 8178,
+    "type": "SHORTBOW"
+  },
+  {
+    "id": 8180,
+    "type": "SHORTBOW"
   }
 ]

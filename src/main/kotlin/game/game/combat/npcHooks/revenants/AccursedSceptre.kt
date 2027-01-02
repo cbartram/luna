@@ -2,7 +2,6 @@ package game.combat.npcHooks.revenants
 
 import api.predef.*
 import io.luna.game.model.LocalProjectile
-import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
@@ -13,9 +12,8 @@ import io.luna.game.model.mob.combat.damage.CombatDamage
 import io.luna.util.parser.impl.ImportedNpcs
 
 /**
- * The accursed sceptre, which is Thammaron's sceptre with the skull of Vet'ion on it. Whoever has [LEVEL] Crafting puts
- * the two together, and Phabelle Bile in Ferox Enclave does it for [FEE] coins. It comes apart again as long as it holds
- * no ether.
+ * The accursed sceptre, which is Thammaron's sceptre with the skull of Vet'ion on it. Crafters and Phabelle Bile put the
+ * two together, see [UPGRADE].
  *
  * It works like the other [RevenantWeapons]. Its special attack, Condemn, also drains Defence and Magic.
  *
@@ -33,9 +31,6 @@ object AccursedSceptre {
      */
     const val PHABELLE_BILE = 10386
 
-    const val LEVEL = 85
-    const val FEE = 500_000
-
     /**
      * Percentage of a full special bar that Condemn takes.
      */
@@ -50,8 +45,6 @@ object AccursedSceptre {
      * How far Condemn takes Defence and Magic below their full level, in percent.
      */
     const val DRAIN_PERCENT = 15
-
-    private const val COINS = 995
 
     /**
      * The highest hit of the sceptre's own spell for somebody with [magic], without the bonus in the Wilderness.
@@ -88,75 +81,12 @@ object AccursedSceptre {
     }
 
     /**
-     * Puts the skull on Thammaron's sceptre in the inventory of [plr], who needs the Crafting level for it.
+     * How the sceptre is put together and comes apart.
      */
-    fun combine(plr: Player) {
-        if (plr.crafting.level < LEVEL) {
-            plr.sendMessage("You need a Crafting level of $LEVEL to put the skull on the sceptre.")
-            plr.sendMessage("Phabelle Bile in Ferox Enclave does it for ${numF(FEE)} coins.")
-            return
-        }
-        if (join(plr)) plr.sendMessage("You put the skull of Vet'ion on the sceptre.")
-    }
-
-    /**
-     * Lets the person [npc] offer [plr] to put the skull on the sceptre.
-     */
-    fun askPhabelle(plr: Player, npc: Int) {
-        if (!hasParts(plr)) {
-            plr.newDialogue()
-                .npc(npc, "Bring me the skull of Vet'ion and Thammaron's", "sceptre without ether, and I can join them.")
-                .open()
-            return
-        }
-        plr.newDialogue()
-            .npc(npc, "I can put that skull on your sceptre.", "It costs ${numF(FEE)} coins.")
-            .options("Pay ${numF(FEE)} coins.", { payPhabelle(it) },
-                     "No, thank you.", { it.overlays.closeWindows() })
-            .open()
-    }
-
-    /**
-     * Takes the fee from [plr] and puts the skull on the sceptre, whatever their Crafting level.
-     */
-    fun payPhabelle(plr: Player) {
-        plr.overlays.closeWindows()
-        if (!hasParts(plr)) return
-        val fee = Item(COINS, FEE)
-        if (!plr.inventory.contains(fee)) {
-            plr.sendMessage("You need ${numF(FEE)} coins for that.")
-            return
-        }
-        plr.inventory.remove(fee)
-        join(plr)
-        plr.sendMessage("Phabelle Bile puts the skull of Vet'ion on the sceptre.")
-    }
-
-    /**
-     * Takes the sceptre in slot [index] of the inventory of [plr] apart again.
-     */
-    fun dismantle(plr: Player, index: Int) {
-        val inventory = plr.inventory
-        if (inventory[index]?.id != UNCHARGED) return
-        if (inventory.computeRemainingSize() < 1) {
-            plr.sendMessage("You need a free inventory space to take the sceptre apart.")
-            return
-        }
-        inventory[index] = Item(THAMMARONS_SCEPTRE)
-        inventory.add(Item(SKULL))
-        plr.sendMessage("You take the skull of Vet'ion off the sceptre.")
-    }
-
-    private fun hasParts(plr: Player): Boolean =
-        plr.inventory.contains(SKULL) && plr.inventory.contains(THAMMARONS_SCEPTRE)
-
-    private fun join(plr: Player): Boolean {
-        if (!hasParts(plr)) return false
-        plr.inventory.remove(Item(SKULL))
-        plr.inventory.remove(Item(THAMMARONS_SCEPTRE))
-        plr.inventory.add(Item(UNCHARGED))
-        return true
-    }
+    val UPGRADE = RevenantWeaponUpgrade(part = SKULL, weapon = THAMMARONS_SCEPTRE, upgraded = UNCHARGED,
+                                        skill = SKILL_CRAFTING, smith = PHABELLE_BILE, smithName = "Phabelle Bile",
+                                        partName = "the skull of Vet'ion", weaponName = "Thammaron's sceptre",
+                                        shortName = "sceptre")
 
     // The numbers of the newer graphics and animations, which are looked up at the first attack.
     private val skull by lazy { ImportedNpcs.graphic(2337) }

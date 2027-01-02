@@ -52,6 +52,8 @@ class CollectionLogTest {
         private val WIKI = mapOf(
             CountedBoss.ARTIO to listOf("Callisto cub", "Tyrannical ring", "Dragon pickaxe", "Dragon 2h sword",
                                         "Claws of callisto", "Voidwaker hilt"),
+            CountedBoss.CALLISTO to listOf("Callisto cub", "Tyrannical ring", "Dragon pickaxe", "Dragon 2h sword",
+                                        "Claws of callisto", "Voidwaker hilt"),
             CountedBoss.CALVARION to listOf("Vet'ion jr.", "Ring of the gods", "Dragon pickaxe", "Dragon 2h sword",
                                             "Skull of vet'ion", "Voidwaker blade"),
             CountedBoss.CHAOS_ELEMENTAL to listOf("Pet chaos elemental", "Dragon pickaxe", "Dragon 2h sword",

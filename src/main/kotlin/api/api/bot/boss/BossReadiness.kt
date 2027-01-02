@@ -60,7 +60,7 @@ internal object BossReadiness {
         BossTarget.CHAOS_FANATIC -> setOf(BotGearPurpose.RANGED)
         BossTarget.MOLE, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> ALL_STYLES
         BossTarget.CALVARION, BossTarget.SPINDEL -> setOf(BotGearPurpose.MELEE)
-        BossTarget.ARTIO -> setOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
+        BossTarget.ARTIO, BossTarget.CALLISTO -> setOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
     }
 
     /**
@@ -75,6 +75,7 @@ internal object BossReadiness {
         BossTarget.CRAZY_ARCHAEOLOGIST -> 65
         BossTarget.CHAOS_FANATIC -> 60
         BossTarget.VETION -> 75
+        BossTarget.CALLISTO -> 85
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 75
     }
 
@@ -93,6 +94,7 @@ internal object BossReadiness {
             BossTarget.CRAZY_ARCHAEOLOGIST -> if (purpose == BotGearPurpose.MELEE) 80 else 65
             BossTarget.CHAOS_FANATIC -> 60
             BossTarget.VETION -> 75
+            BossTarget.CALLISTO -> if (purpose == BotGearPurpose.MAGIC) 75 else 85
             BossTarget.CALVARION, BossTarget.SPINDEL -> 80
             // The ten levels that magic asks for on top make 80.
             BossTarget.ARTIO -> if (purpose == BotGearPurpose.MAGIC) 70 else 80
@@ -111,6 +113,7 @@ internal object BossReadiness {
         BossTarget.CRAZY_ARCHAEOLOGIST -> 60
         BossTarget.CHAOS_FANATIC -> 50
         BossTarget.VETION -> 70
+        BossTarget.CALLISTO -> 80
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 75
     }
 
@@ -123,6 +126,7 @@ internal object BossReadiness {
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.prayerFloor(group)
         BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> CombatPrayer.PROTECT_FROM_MELEE.level
         BossTarget.VETION -> 55
+        BossTarget.CALLISTO -> 60
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 55
     }
 
@@ -137,7 +141,7 @@ internal object BossReadiness {
         // His weakness to crush makes up for a weapon that is a little weaker, such as a rune warhammer.
         BossTarget.VETION -> 2_100
         BossTarget.SCURRIUS, BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> 2_900
-        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 2_900
+        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL, BossTarget.CALLISTO -> 2_900
     }
 
     /**
@@ -270,7 +274,7 @@ internal object BossReadiness {
             BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.CALVARION, BossTarget.ARTIO,
             BossTarget.SPINDEL ->
                 loadout(bot, target, group, purpose)?.let { WildernessBossTrip.ready(bot, it, target) } == true
-            BossTarget.VETION -> WildernessBossTrip.hasPotions(bot)
+            BossTarget.VETION, BossTarget.CALLISTO -> WildernessBossTrip.hasPotions(bot)
             BossTarget.KALPHITE_QUEEN -> false
         }
     }

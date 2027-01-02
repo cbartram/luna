@@ -42,8 +42,9 @@ import java.util.concurrent.ThreadLocalRandom
  * One life of a bear of Callisto's kind, which fights by [stats].
  *
  * It bites a target that it can reach, which also hurts the players next to that one where the area lets it fight them,
- * and throws rocks at one that it cannot reach. Every few attacks it sends an orb that knocks its target back unless
- * Protect from Magic is on, which hurts more the sooner something stops the fall. At two thirds and at one third of its health it
+ * and throws rocks when it cannot reach its target. Every few attacks it sends an orb that knocks its target back unless
+ * Protect from Magic is on, which hurts more the sooner something stops the fall. The [stats] say whether rocks and orb
+ * hit others than the target too. At two thirds and at one third of its health it
  * roars, breaks free of any hold and lays bear traps, and from the second roar on it lays new ones with every attack.
  * The first spell that would hold it always does.
  *
@@ -159,6 +160,28 @@ class CallistoFight(val npc: Npc, val stats: CallistoStats) {
         }
 
         /**
+         * Returns the style that [player] best protects from while [npc] fights several at once, which follows from where
+         * the player stands: magic if an orb that flies or comes next can hit them, melee if a bite can, and ranged
+         * otherwise.
+         */
+        fun styleAgainst(npc: Npc, player: Player): CombatDamageType {
+            val fight = fights[npc]?.takeIf { it.life == npc.spawnCount } ?: return CombatDamageType.RANGED
+            fun isBeside(target: Mob?, distance: Int) =
+                target != null && (target === player || player.position.isWithinDistance(target.position, distance))
+            // Whom the orb flies at can take a step until it lands.
+            if (npc.world.currentTick <= fight.orbLandsAt && isBeside(fight.orbTarget, fight.stats.orbSplash + 1)) {
+                return CombatDamageType.MAGIC
+            }
+            val target = npc.combat.target ?: return CombatDamageType.RANGED
+            if (!isBeside(target, 1)) return CombatDamageType.RANGED
+            return when (fight.choose(fight.bitesNext(target))) {
+                Kind.KNOCKBACK -> CombatDamageType.MAGIC
+                Kind.RANGED -> CombatDamageType.RANGED
+                else -> CombatDamageType.MELEE
+            }
+        }
+
+        /**
          * Returns the damage of a knockback that moves its target [tiles] tiles.
          */
         fun knockbackDamage(tiles: Int, intoTrap: Boolean): Int =
@@ -167,16 +190,17 @@ class CallistoFight(val npc: Npc, val stats: CallistoStats) {
 
         /**
          * Returns where somebody on [start] lands who is knocked towards [direction]. A trap stops the fall on its own
-         * tile.
+         * tile, or in front of it if [trapsBlock].
          *
          * @param canStep Whether one step can be taken from a tile.
          */
         fun push(start: Position, direction: Direction, canStep: (Position, Direction) -> Boolean,
-                 traps: Set<Position>): Push {
+                 traps: Set<Position>, trapsBlock: Boolean = false): Push {
             var end = start
             for (tiles in 1..KNOCKBACK_TILES) {
-                if (!canStep(end, direction)) return Push(end, tiles - 1, false)
-                end = end.translate(1, direction)
+                val next = end.translate(1, direction)
+                if (!canStep(end, direction) || trapsBlock && next in traps) return Push(end, tiles - 1, false)
+                end = next
                 if (end in traps) return Push(end, tiles, true)
             }
             return Push(end, KNOCKBACK_TILES, false)
@@ -201,6 +225,11 @@ class CallistoFight(val npc: Npc, val stats: CallistoStats) {
      * The tick in which the orb that is in the air lands.
      */
     private var orbLandsAt = -1L
+
+    /**
+     * Whom that orb flies at.
+     */
+    private var orbTarget: Mob? = null
 
     /**
      * A trap on the floor, whose hit belongs to the attack [attack] that laid it.
@@ -251,6 +280,16 @@ class CallistoFight(val npc: Npc, val stats: CallistoStats) {
         val kind = if (!npc.combat.isAttackReady) Kind.MELEE
         else choose(npc.world.collisionManager.reached(npc, target, CallistoAttack.bitePolicy))
         return CallistoAttack(this, target, kind)
+    }
+
+    /**
+     * Whether the bear can bite [target] with its next attack: it reaches the target already, or walks up to it, a tile in
+     * each tick, before it is ready to attack.
+     */
+    private fun bitesNext(target: Mob): Boolean {
+        if (npc.world.collisionManager.reached(npc, target, CallistoAttack.bitePolicy)) return true
+        if (npc.status.isHeldBySpell()) return false
+        return npc.position.computeFootprintDistance(target.position, npc.size(), target.size()) - 1 <= npc.combat.attackDelay
     }
 
     /**
@@ -333,7 +372,7 @@ class CallistoFight(val npc: Npc, val stats: CallistoStats) {
         count(kind)
         when (kind) {
             Kind.MELEE -> bite(attack, target, damage)
-            Kind.RANGED -> throwRock(attack, target, damage)
+            Kind.RANGED -> throwRocks(attack, target, damage)
             Kind.KNOCKBACK -> throwOrb(attack, target)
             Kind.ROAR -> roar(target)
         }
@@ -354,9 +393,16 @@ class CallistoFight(val npc: Npc, val stats: CallistoStats) {
         beside.forEach { other -> hitLater(0, attack, other) { melee(other) } }
     }
 
-    private fun throwRock(attack: CallistoAttack, target: Mob, damage: CombatDamage) {
+    private fun throwRocks(attack: CallistoAttack, target: Mob, damage: CombatDamage) {
         animate(THROW_ANIMATION)
         npc.graphic(Graphic(ImportedNpcs.graphic(ROCK_THROW)))
+        throwRock(attack, target, damage)
+        if (stats.throwsAtAll) {
+            npc.world.players.filter { it !== target && canHurt(it) }.forEach { throwRock(attack, it, ranged(it)) }
+        }
+    }
+
+    private fun throwRock(attack: CallistoAttack, target: Mob, damage: CombatDamage) {
         val landsAt = ROCK_LEAVES_AT + ROCK_CYCLES * (centre().computeLongestDistance(target.position) + 1)
         throwAt(target, ImportedNpcs.graphic(ROCK), ROCK_LEAVES_AT, landsAt, 0, 40, 10)
         hitLater(landsAt / 30, attack, target) {
@@ -380,10 +426,28 @@ class CallistoFight(val npc: Npc, val stats: CallistoStats) {
         val landsAt = ORB_LEAVES_AT + ORB_CYCLES * centre().computeLongestDistance(target.position)
         throwAt(target, ORB, ORB_LEAVES_AT, landsAt, 40, 40, 16)
         orbLandsAt = npc.world.currentTick + landsAt / 30
-        target.combat.impacts.schedule(landsAt / 30, {
-            if (canHurt(target)) knockBack(attack, target)
-        }, {})
+        orbTarget = target
+        if (stats.orbSplash == 0) {
+            target.combat.impacts.schedule(landsAt / 30, { if (canHurt(target)) knockBack(attack, target) }, {})
+        } else {
+            // It also strikes those around a target that dies or leaves before it lands.
+            var seenAt = target.position
+            var left = landsAt / 30
+            npc.world.schedule(1) { task ->
+                if (canHurt(target)) seenAt = target.position
+                if (--left <= 0) {
+                    task.cancel()
+                    struckByOrb(seenAt).forEach { knockBack(attack, it) }
+                }
+            }
+        }
     }
+
+    /**
+     * Returns whom an orb with a splash hits that lands on [tile].
+     */
+    fun struckByOrb(tile: Position): List<Player> =
+        npc.world.players.filter { it.position.isWithinDistance(tile, stats.orbSplash) && canHurt(it) }
 
     private fun throwAt(target: Mob, graphic: Int, leavesAt: Int, landsAt: Int, startHeight: Int, endHeight: Int,
                         slope: Int) {
@@ -412,7 +476,7 @@ class CallistoFight(val npc: Npc, val stats: CallistoStats) {
         val push = push(start, away, { from, direction ->
             npc.world.collisionManager.traversable(from, EntityType.PLAYER, direction) &&
                     stats.den.contains(from.translate(1, direction))
-        }, traps.keys)
+        }, traps.keys, stats.trapsBlock)
         target.interact(null)
         target.navigator.cancel()
         target.walking.clear()
