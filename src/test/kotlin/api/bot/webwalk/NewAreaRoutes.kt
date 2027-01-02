@@ -53,7 +53,7 @@ object NewAreaRoutes {
                                        SubZone.PRIFDDINAS_MAGICS, SubZone.PRIFDDINAS_TEAKS,
                                        SubZone.PRIFDDINAS_MAHOGANIES, SubZone.PRIFDDINAS_SMITHY,
                                        SubZone.PRIFDDINAS_SPINNING_WHEEL, SubZone.PRIFDDINAS_FLAX,
-                                       SubZone.PRIFDDINAS_COAST_FISHING,
+                                       SubZone.PRIFDDINAS_COAST_FISHING, SubZone.PRIFDDINAS_FARM,
                                        SubZone.GWENITH_FISHING, SubZone.GWENITH_MAPLES, SubZone.GWENITH_GOLD_ROCKS),
         Position(2560, 2960) to listOf(SubZone.CORSAIR_COVE_TOWN, SubZone.CORSAIR_COVE_RESOURCE_AREA,
                                        SubZone.MYTHS_GUILD, SubZone.CORSAIR_RESOURCE_YEWS,

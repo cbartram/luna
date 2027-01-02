@@ -100,7 +100,8 @@ ImportedShop.create("Elgan's Exceptional Staffs!", 9155, pricing = Shop.StockPri
     1387 x 2 every 1000 // Staff of fire
 }
 
-ImportedShop.create("Farming Supplies", 9138, pricing = Shop.StockPricing(0.0, 0.001), slot = 5) {
+// Talking to Oswallt is about the allotments he looks after, see GardenerProtection
+ImportedShop.create("Farming Supplies", 9138, pricing = Shop.StockPricing(0.0, 0.001), slot = 5, greets = false) {
     6036 x 1000 every 1 // Plant cure
     6032 x 1000 every 1 // Compost
     5341 x 1000 every 1 // Rake

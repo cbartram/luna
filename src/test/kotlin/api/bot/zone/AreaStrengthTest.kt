@@ -32,7 +32,7 @@ class AreaStrengthTest {
 
     @Test
     fun onlyStrongBotsSetOffForTheNewAreas() {
-        for ((zone, level) in mapOf(SubZone.PRIFDDINAS_YEWS to 60, SubZone.GWENITH_MAPLES to 60,
+        for ((zone, level) in mapOf(SubZone.PRIFDDINAS_YEWS to 60, SubZone.PRIFDDINAS_FARM to 60, SubZone.GWENITH_MAPLES to 60,
                                     SubZone.GWENITH_GOLD_ROCKS to 90, SubZone.UNKAH_MINE to 50, SubZone.NECROPOLIS_TEAKS to 50,
                                     SubZone.MYTHS_GUILD_RANGE to 50, SubZone.PORT_PHASMATYS_YEWS to 45,
                                     SubZone.SLEPE_ROAD_YEWS to 60, SubZone.DARKMEYER_STREETS to 80,

@@ -175,7 +175,8 @@ object FarmingScriptFactory : SkillingScriptFactory(SKILL_FARMING) {
         val pots = Farming.FILLED_PLANT_POTS.firstOrNull { BotFarmingActionHandler.stock(bot, it) > 0L }
             ?: Farming.PLANT_POT
         val opportunities = buildList<() -> BotScript?> {
-            for (location in FarmingBotScript.SITES.keys.shuffled()) {
+            for ((location, zone) in FarmingBotScript.SITES.entries.shuffled()) {
+                if (zone.entryBlocker(bot) != null) continue
                 val patch = Farming.patches(bot).getValue(location)
                 if (patch.isOccupied() && !patch.dead) continue
                 for (crop in patch.crops.shuffled()) {
@@ -290,7 +291,8 @@ object FarmingScriptFactory : SkillingScriptFactory(SKILL_FARMING) {
         val duration = getDuration(bot, skillId)
         val training = if (!profit && !returning) TrainingBudget(bot) else null
         val saplings = TreeSeedling.entries.mapTo(HashSet()) { it.sapling }
-        val candidates = FarmingBotScript.SITES.keys.mapNotNull { location ->
+        val candidates = FarmingBotScript.SITES.mapNotNull { (location, zone) ->
+            if (zone.entryBlocker(bot) != null) return@mapNotNull null
             val patch = Farming.patches(bot).getValue(location)
             if (harvestOnly && !patch.isOccupied()) return@mapNotNull null
             val seeds = if (harvestOnly) emptyList() else patch.crops.filter { crop ->

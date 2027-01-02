@@ -13,7 +13,6 @@ import game.skill.farming.Farming
 import game.skill.farming.hops.HopsPatchLocation
 import game.skill.farming.patch.PatchLocation
 import game.skill.farming.seedling.TreeSeedling
-import io.luna.game.model.EntityState
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import kotlin.time.Duration
@@ -60,10 +59,10 @@ class PrepareSaplingBotScript(
             fun owned(id: Int) = BotFarmingActionHandler.stock(bot, id)
             if (owned(seedling.seed) == 0L ||
                 owned(seedling.seedling) > 0 || Farming.FILLED_PLANT_POTS.any { owned(it) > 0 }) return null
-            return FarmingBotScript.SITES.keys.firstOrNull {
-                val patch = Farming.patches(bot).getValue(it)
-                it != HopsPatchLocation.ENTRANA && !patch.isOccupied()
-            }
+            return FarmingBotScript.SITES.entries.firstOrNull { (location, zone) ->
+                location != HopsPatchLocation.ENTRANA && !Farming.patches(bot).getValue(location).isOccupied() &&
+                        zone.entryBlocker(bot) == null
+            }?.key
         }
 
         /**
@@ -304,9 +303,7 @@ class PrepareSaplingBotScript(
                 val location = soilLocation ?: return false
                 val patch = Farming.patches(bot).getValue(location)
                 val zone = FarmingBotScript.SITES.getValue(location)
-                val obj = world.locator.findObjects(zone.inside, zone.area.tileRadius) {
-                    it.id == location.objectId && it.state == EntityState.ACTIVE && it.position.z == 0 && it in zone.area
-                }.firstOrNull()
+                val obj = FarmingBotScript.findTile(bot, location, zone)
                 val weeding = patch.needsRaking()
                 val input = if (weeding) Farming.RAKE else Farming.PLANT_POT
                 attemptProduction(input, available = obj != null, outputId = if (weeding) Farming.WEEDS else Farming.FILLED_PLANT_POT,

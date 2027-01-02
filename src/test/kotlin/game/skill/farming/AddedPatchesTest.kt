@@ -1,7 +1,12 @@
 package game.skill.farming
 
 import api.bot.script.InventoryProductionFixtures
+import game.content.gardenOfTranquillity.Gardening
 import game.skill.farming.Farming.farmingPatchData
+import game.skill.farming.allotment.AllotmentPatchLocation
+import game.skill.farming.allotment.AllotmentSeed
+import game.skill.farming.flower.FlowerPatchLocation
+import game.skill.farming.flower.FlowerSeed
 import game.skill.farming.fruitTree.FruitTreePatch
 import game.skill.farming.fruitTree.FruitTreePatchLocation
 import game.skill.farming.fruitTree.FruitTreeSapling
@@ -42,7 +47,10 @@ class AddedPatchesTest {
         private val PAIRS = listOf<Pair<PatchLocation, PatchLocation>>(
             TreePatchLocation.LUMBRIDGE to TreePatchLocation.GNOME_STRONGHOLD,
             FruitTreePatchLocation.BRIMHAVEN to FruitTreePatchLocation.LLETYA,
-            HerbPatchLocation.PORT_PHATASMYS to HerbPatchLocation.TROLLHEIM)
+            HerbPatchLocation.PORT_PHATASMYS to HerbPatchLocation.TROLLHEIM,
+            AllotmentPatchLocation.CATHERBY_NORTH to AllotmentPatchLocation.PRIFDDINAS_NORTH,
+            AllotmentPatchLocation.CATHERBY_SOUTH to AllotmentPatchLocation.PRIFDDINAS_SOUTH,
+            FlowerPatchLocation.CATHERBY to FlowerPatchLocation.PRIFDDINAS)
     }
 
     private fun at(position: Position): Bot = InventoryProductionFixtures.bot().also {
@@ -95,6 +103,8 @@ class AddedPatchesTest {
             val crop = when (donor) {
                 is TreePatchLocation -> TreeSapling.OAK
                 is HerbPatchLocation -> HerbSeed.GUAM
+                is AllotmentPatchLocation -> AllotmentSeed.POTATO
+                is FlowerPatchLocation -> FlowerSeed.MARIGOLD
                 else -> FruitTreeSapling.APPLE
             }
             standingAt(plr, added)
@@ -114,6 +124,29 @@ class AddedPatchesTest {
             assertTrue(plr.savedKeys().contains(added.key))
             assertTrue(donor.key !in plr.savedKeys())
         }
+    }
+
+    @Test
+    fun theFlowersOfPrifddinasProtectTheAllotmentsBesideThem() {
+        val plr = at(Position(3200, 3200))
+        standingAt(plr, FlowerPatchLocation.PRIFDDINAS)
+        val patches = Farming.patches(plr)
+        val flowers = patches.getValue(FlowerPatchLocation.PRIFDDINAS)
+        flowers.reset(false)
+        flowers.plant(FlowerSeed.MARIGOLD, System.currentTimeMillis())
+        flowers.stage = FlowerSeed.MARIGOLD.stages
+        for (location in AllotmentPatchLocation.entries) {
+            val allotment = patches.getValue(location)
+            allotment.reset(false)
+            allotment.plant(AllotmentSeed.POTATO, System.currentTimeMillis())
+            assertEquals(location.flowerPatch == FlowerPatchLocation.PRIFDDINAS, allotment.isProtected(), location.name)
+        }
+    }
+
+    @Test
+    fun noFavourOfTheGardenOfTranquillityCountsAnAddedPatch() {
+        val asked = Gardening.Favour.entries.flatMap { it.patches }
+        assertEquals(emptyList<PatchLocation>(), PAIRS.map { it.second }.filter { it.objectId in asked })
     }
 
     private fun Bot.savedKeys(): Set<String> = farmingPatchData.keySet()

@@ -20,6 +20,7 @@ import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.dialogue.DialogueQueueBuilder.DialogueOption
+import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * Handles gardener payments for crop protection and for clearing grown trees.
@@ -35,6 +36,8 @@ object GardenerProtection {
         2324 to listOf(AllotmentPatchLocation.CATHERBY_NORTH, AllotmentPatchLocation.CATHERBY_SOUTH),
         2325 to listOf(AllotmentPatchLocation.ARDOUGNE_NORTH, AllotmentPatchLocation.ARDOUGNE_SOUTH),
         2326 to listOf(AllotmentPatchLocation.PORT_PHASMATYS_NORTH, AllotmentPatchLocation.PORT_PHASMATYS_SOUTH),
+        // Oswallt
+        ImportedNpcs.npc(9138) to listOf(AllotmentPatchLocation.PRIFDDINAS_NORTH, AllotmentPatchLocation.PRIFDDINAS_SOUTH),
         2327 to listOf(HopsPatchLocation.ENTRANA),
         2330 to listOf(FruitTreePatchLocation.BRIMHAVEN),
         2331 to listOf(FruitTreePatchLocation.CATHERBY),
@@ -154,7 +157,7 @@ object GardenerProtection {
         AllotmentPatchLocation.FALADOR_NW -> "north-west allotment"
         AllotmentPatchLocation.FALADOR_SE -> "south-east allotment"
         AllotmentPatchLocation.CATHERBY_NORTH, AllotmentPatchLocation.ARDOUGNE_NORTH,
-        AllotmentPatchLocation.PORT_PHASMATYS_NORTH -> "north allotment"
+        AllotmentPatchLocation.PORT_PHASMATYS_NORTH, AllotmentPatchLocation.PRIFDDINAS_NORTH -> "north allotment"
         else -> "south allotment"
     }
 

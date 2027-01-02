@@ -3953,6 +3953,13 @@ enum class SubZone(
         parent = { PRIFDDINAS }),
 
     /**
+     * The two allotments and the flower patch of Prifddinas, north of the Tower of Voices.
+     */
+    PRIFDDINAS_FARM(
+        inside = Position(2271, 3348), area = SimpleBoxArea.of(2260, 3340, 2274, 3356),
+        parent = { PRIFDDINAS }),
+
+    /**
      * The cage, harpoon and big net spots on the coast west of Prifddinas.
      */
     PRIFDDINAS_COAST_FISHING(

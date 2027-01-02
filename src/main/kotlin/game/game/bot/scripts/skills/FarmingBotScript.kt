@@ -10,6 +10,8 @@ import api.bot.webwalk.plan.BankAccess
 import api.bot.zone.SubZone
 import api.predef.*
 import api.predef.ext.*
+import com.google.common.cache.Cache
+import com.google.common.cache.CacheBuilder
 import com.google.gson.JsonObject
 import com.google.gson.JsonArray
 import engine.bot.coordinator.skill.HerbRuns
@@ -43,9 +45,13 @@ import game.skill.farming.fruitTree.FruitTreePatch
 import game.skill.farming.fruitTree.FruitTreePatchLocation
 import game.skill.woodcutting.cutTree.Axe
 import io.luna.game.model.EntityState
+import io.luna.game.model.Position
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.mob.interact.InteractionPolicy
+import io.luna.game.model.`object`.GameObject
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
@@ -155,6 +161,9 @@ class FarmingBotScript(
             AllotmentPatchLocation.PORT_PHASMATYS_SOUTH to SubZone.PORT_PHASMATYS_FARM,
             HerbPatchLocation.PORT_PHATASMYS to SubZone.PORT_PHASMATYS_FARM,
             FlowerPatchLocation.PORT_PHASMATYS to SubZone.PORT_PHASMATYS_FARM,
+            AllotmentPatchLocation.PRIFDDINAS_NORTH to SubZone.PRIFDDINAS_FARM,
+            AllotmentPatchLocation.PRIFDDINAS_SOUTH to SubZone.PRIFDDINAS_FARM,
+            FlowerPatchLocation.PRIFDDINAS to SubZone.PRIFDDINAS_FARM,
             HopsPatchLocation.YANILLE to SubZone.YANILLE_HOPS,
             HopsPatchLocation.ENTRANA to SubZone.ENTRANA_HOPS,
             HopsPatchLocation.LUMBRIDGE to SubZone.LUMBRIDGE_HOPS,
@@ -178,9 +187,39 @@ class FarmingBotScript(
         )
 
         /**
+         * Whether a tile of a patch can be walked up to. The tiles in the middle of an allotment, and those behind
+         * bushes, cannot. The answer is the same for every bot, so they share it, and it is kept for an hour.
+         */
+        private val reachableTiles: Cache<Position, Boolean> =
+            CacheBuilder.newBuilder().expireAfterWrite(1, TimeUnit.HOURS).build()
+
+        /**
          * How long a herb run may shop for tools and compost before it sets out.
          */
         private val RUN_SHOPPING = 8.minutes
+
+        /**
+         * Returns the object of the patch [location] in [zone] that [bot] should click: the nearest tile that it can walk
+         * up to, or simply the nearest one if no way is known to any of them.
+         */
+        internal suspend fun findTile(bot: Bot, location: PatchLocation, zone: SubZone): GameObject? =
+            nearestTile(bot, world.locator.findObjects(zone.area.centerPosition, zone.area.tileRadius) {
+                it.id == location.objectId && it.state == EntityState.ACTIVE && it.position.z == 0 && it in zone.area
+            }, zone)
+
+        internal suspend fun nearestTile(bot: Bot, tiles: Collection<GameObject>, zone: SubZone): GameObject? {
+            val nearest = tiles.sortedBy { bot.position.computeLongestDistance(it.position) }
+            if (nearest.size < 2) return nearest.firstOrNull()
+            return nearest.firstOrNull { isReachable(bot, it, zone) } ?: nearest.first()
+        }
+
+        private suspend fun isReachable(bot: Bot, tile: GameObject, zone: SubZone): Boolean {
+            reachableTiles.getIfPresent(tile.position)?.let { return it }
+            val stands = bot.actionHandler.interactions.interactionStands(tile, InteractionPolicy.STANDARD_SIZE)
+            val reachable = bot.actionHandler.hasWay(zone.inside, stands) ?: return true
+            reachableTiles.put(tile.position, reachable)
+            return reachable
+        }
 
         private fun farms(location: PatchLocation, others: List<Visit>, herbRun: Boolean): MutableList<SubZone> =
             if (!herbRun) mutableListOf(SITES.getValue(location))
@@ -747,9 +786,7 @@ class FarmingBotScript(
         if (!productionReady(canWork(work))) return true
         if (work.output?.id == (patch.crop as? HerbSeed)?.produce?.id && work.output != null) harvested = true
         val zone = SITES.getValue(location)
-        val target = world.locator.findObjects(zone.area.centerPosition, zone.area.tileRadius) {
-            it.id == location.objectId && it.state == EntityState.ACTIVE && it.position.z == 0 && it in zone.area
-        }.minByOrNull { bot.position.computeLongestDistance(it.position) }
+        val target = findTile(bot, location, zone)
         attemptProduction(work.input?.id ?: work.output?.id ?: Farming.SPADE,
             available = target != null, outputId = work.output?.id, progressCondition = work.progressCondition) {
             target != null && if (work.input == null) handler.interactions.interact(1, target)
