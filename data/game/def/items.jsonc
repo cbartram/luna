@@ -23691,5 +23691,65 @@
     "id": 8153, // Malediction shard 2
     "weight": 0.907,
     "tradeable": true
+  },
+  {
+    "id": 8155, // Skull of Vet'ion
+    "weight": 2.0,
+    "tradeable": true
+  },
+  {
+    "id": 8157, // Accursed sceptre (u)
+    "weight": 0.198,
+    "tradeable": true
+  },
+  {
+    "id": 8159, // Accursed sceptre
+    "weight": 0.198,
+    "tradeable": false
+  },
+  {
+    "id": 8160, // Ring of the gods
+    "weight": 0.3,
+    "tradeable": true
+  },
+  {
+    "id": 8162, // Voidwaker
+    "weight": 1.814,
+    "tradeable": true
+  },
+  {
+    "id": 8164, // Voidwaker hilt
+    "weight": 0.514,
+    "tradeable": true
+  },
+  {
+    "id": 8166, // Voidwaker blade
+    "weight": 0.9,
+    "tradeable": true
+  },
+  {
+    "id": 8168, // Voidwaker gem
+    "weight": 0.3,
+    "tradeable": true
+  },
+  {
+    "id": 8170, // Claws of Callisto
+    "weight": 2.0,
+    "tradeable": true
+  },
+  {
+    "id": 8172, // Fangs of Venenatis
+    "weight": 2.0,
+    "tradeable": true
+  },
+  {
+    "id": 8174, // Tyrannical ring
+    "weight": 1.0,
+    "tradeable": true
+  },
+  {
+    "id": 8176, // Treasonous ring
+    "weight": 0.4,
+    "tradeable": true
   }
 ]

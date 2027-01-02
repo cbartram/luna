@@ -8,9 +8,13 @@ import api.predef.hitpoints
 import game.combat.npcHooks.chaosFanatic.ChaosFanaticAttack
 import game.combat.npcHooks.crazyArchaeologist.CrazyArchaeologistAttack
 import game.combat.npcHooks.scurrius.Scurrius
+import game.combat.npcHooks.venenatis.Spindel
+import game.combat.npcHooks.vetion.Calvarion
+import game.combat.npcHooks.vetion.Vetion
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.bot.Bot
+import io.luna.util.parser.impl.ImportedNpcs
 import io.luna.game.model.mob.combat.damage.CombatDamage
 import kotlin.math.ceil
 
@@ -61,6 +65,10 @@ object BossEncounterLearning {
         Scurrius.ID -> BossTarget.SCURRIUS
         CrazyArchaeologistAttack.CRAZY_ARCHAEOLOGIST -> BossTarget.CRAZY_ARCHAEOLOGIST
         ChaosFanaticAttack.CHAOS_FANATIC -> BossTarget.CHAOS_FANATIC
+        Vetion.STATS.first, Vetion.STATS.second -> BossTarget.VETION
+        Calvarion.STATS.first, Calvarion.STATS.second -> BossTarget.CALVARION
+        ImportedNpcs.npc(11992) -> BossTarget.ARTIO
+        Spindel.ID -> BossTarget.SPINDEL
         else -> null
     }
 
@@ -127,6 +135,7 @@ object BossEncounterLearning {
     @JvmStatic fun canFinish(bot: Bot, target: BossTarget, npc: Npc): Boolean {
         if (this.target(npc.id) != target || !npc.isAlive || npc.health <= 0 || !bot.isAlive) return false
         if (target == BossTarget.KALPHITE_QUEEN && npc.id in setOf(1158, 3835)) return false
+        if (npc.id == Vetion.STATS.first || npc.id == Calvarion.STATS.first) return false
         val memory = memory(bot, target)
         if (memory.attacks < 3 || memory.weapon != (bot.equipment[Equipment.WEAPON]?.id ?: -1) ||
             !memory.damage.isFinite() || memory.damage <= 0 || !memory.attackTicks.isFinite() || memory.attackTicks <= 0)
@@ -139,6 +148,10 @@ object BossEncounterLearning {
             BossTarget.SCURRIUS -> Scurrius.BRICK_DAMAGE.last
             BossTarget.CRAZY_ARCHAEOLOGIST -> CrazyArchaeologistAttack.RAIN_MAX_HIT
             BossTarget.CHAOS_FANATIC -> ChaosFanaticAttack.EXPLOSION_MAX_HIT
+            BossTarget.CALVARION -> 26
+            BossTarget.ARTIO -> 50
+            BossTarget.SPINDEL -> 37
+            BossTarget.VETION -> Vetion.STATS.enraged.bash
         })
         val poison = bot.status.needsAntiPoison()
         val reserve = maxOf(maximum + if (poison) 10 else 4, bot.hitpoints.staticLevel / 5)

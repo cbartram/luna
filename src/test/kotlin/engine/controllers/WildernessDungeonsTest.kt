@@ -88,10 +88,19 @@ class WildernessDungeonsTest {
     }
 
     @Test
+    fun `the dungeon under the Ferox Enclave is not Wilderness`() {
+        check(3175, 10040, 0)
+        check(3160, 9990, 0)
+        check(3150, 9990, 9)
+    }
+
+    @Test
     fun `every tile of the 377 map keeps its level`() {
         for ((squareX, squareY) in oldSquares) {
             for (x in squareX * 64 until squareX * 64 + 64) {
                 for (y in squareY * 64 until squareY * 64 + 64) {
+                    // The dungeon under the Ferox Enclave lies on tiles that nobody could reach on the 377 map.
+                    if (FeroxEnclave.inDungeon(Position(x, y))) continue
                     assertEquals((y - 6400 - 3520) / 8 + 1, levelAt(Position(x, y)), "level at $x, $y")
                 }
             }

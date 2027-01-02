@@ -111,7 +111,8 @@ Their numbers change with the list of areas, so nothing but the number files may
 * NPCs: `old_school_id` in the data files, and `ImportedNpcs.npc(9182)` in scripts and tests.
 * Animations and graphics: `ImportedNpcs.animation(4847)` and `ImportedNpcs.graphic(2640)`.
 * Objects: add the newer number to `SCRIPTED` in the file of the area, and use `ImportedObjects.number(36522)` in scripts
-  and tests. `ImportedObjects.named` finds trees, rocks and stations by name without that.
+  and tests. `ImportedObjects.named` finds trees, rocks and stations by name without that. An object that is on no map
+  square, because only a script places it, goes into `SPAWNED` instead.
 * Items keep their numbers, see [Items](#items).
 
 A test that uses a new number fails until the number files of a build with that area are there.
@@ -371,10 +372,13 @@ The newest animations of the Old School game move bones, and every vertex of a m
 client only knows labels, one for every vertex, and turns and moves whole labels. `skeletal.py` makes the one into the
 other: it gives the vertices that move nearly alike a label, and works out for each frame how the label has to be
 stretched, turned and moved. Faces that fade keep doing so. An NPC gets this by itself when the animation that it stands
-with moves bones. All models that hang on the same bones have to belong to one set, as those of Scurrius do.
+with moves bones. Sets of models that hang on the same bones, as the two forms of Vet'ion do, are fitted one by one, and
+each needs animations of its own. NPCs with the same set share the fit, so the first one in the lists names all
+animations.
 
 The report says how far the vertices end up from their place. Scurrius is about 1,000 units long and is 5 off on average.
-The limits are 60 labels and 15 ways to fade, because the steps of a 377 rig are counted in one byte.
+The steps of a 377 rig are counted in one byte, and a label takes four of them. That leaves room for 60 labels and 15 ways
+to fade, or for fewer labels and up to 95 ways.
 
 ## Graphics
 

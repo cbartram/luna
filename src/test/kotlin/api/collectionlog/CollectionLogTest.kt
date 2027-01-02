@@ -50,6 +50,10 @@ class CollectionLogTest {
                                              "Berserker ring", "Archers ring", "Seers ring", "Warrior ring",
                                              "Dragon axe", "Seercull", "Mud battlestaff", "Steel ring")
         private val WIKI = mapOf(
+            CountedBoss.ARTIO to listOf("Callisto cub", "Tyrannical ring", "Dragon pickaxe", "Dragon 2h sword",
+                                        "Claws of callisto", "Voidwaker hilt"),
+            CountedBoss.CALVARION to listOf("Vet'ion jr.", "Ring of the gods", "Dragon pickaxe", "Dragon 2h sword",
+                                            "Skull of vet'ion", "Voidwaker blade"),
             CountedBoss.CHAOS_ELEMENTAL to listOf("Pet chaos elemental", "Dragon pickaxe", "Dragon 2h sword",
                                                   "Odium shard 1", "Malediction shard 1"),
             CountedBoss.CHAOS_FANATIC to listOf("Pet chaos elemental", "Odium shard 1", "Malediction shard 1"),
@@ -62,7 +66,11 @@ class CollectionLogTest {
                                                  "Dragon chainbody", "Dragon pickaxe"),
             CountedBoss.KING_BLACK_DRAGON to listOf("Prince black dragon", "Kbd heads", "Dragon pickaxe",
                                                     "Draconic visage"),
-            CountedBoss.SCURRIUS to listOf("Scurry", "Scurrius' spine"))
+            CountedBoss.SCURRIUS to listOf("Scurry", "Scurrius' spine"),
+            CountedBoss.SPINDEL to listOf("Venenatis spiderling", "Treasonous ring", "Dragon pickaxe", "Dragon 2h sword",
+                                          "Fangs of venenatis", "Voidwaker gem"),
+            CountedBoss.VETION to listOf("Vet'ion jr.", "Skull of Vet'ion", "Dragon 2h sword", "Dragon pickaxe",
+                                         "Voidwaker blade", "Ring of the gods"))
 
         @JvmStatic @BeforeAll fun definitions() {
             InventoryProductionFixtures.initializeCombat()

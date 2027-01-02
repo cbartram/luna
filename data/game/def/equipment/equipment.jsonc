@@ -38159,5 +38159,152 @@
       6,
       0
     ]
+  },
+  {
+    "id": 8157, // Accursed sceptre (u)
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 70
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      22,
+      0,
+      0,
+      0,
+      0,
+      20,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8159, // Accursed sceptre
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 70
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      22,
+      0,
+      0,
+      0,
+      0,
+      20,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8160, // Ring of the gods
+    "index": 12,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      4
+    ]
+  },
+  {
+    "id": 8162, // Voidwaker
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      70,
+      80,
+      -2,
+      5,
+      0,
+      0,
+      1,
+      0,
+      2,
+      0,
+      80,
+      0
+    ]
+  },
+  {
+    "id": 8174, // Tyrannical ring
+    "index": 12,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8176, // Treasonous ring
+    "index": 12,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [],
+    "bonuses": [
+      4,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
   }
 ]

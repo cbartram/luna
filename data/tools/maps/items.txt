@@ -252,3 +252,30 @@
 11948  # noted
 11932  # Malediction shard 2
 11949  # noted
+
+# The drops of Vet'ion and Calvar'ion, and the sceptre that the skull upgrades
+27673  # Skull of Vet'ion
+27674  # noted
+27662  # Accursed sceptre (u)
+27663  # noted
+27665  # Accursed sceptre
+12601  # Ring of the gods
+12602  # noted
+
+# The Voidwaker with its three pieces, and the other drops of Artio and Spindel
+27690  # Voidwaker
+27691  # noted
+27681  # Voidwaker hilt
+27682  # noted
+27684  # Voidwaker blade
+27685  # noted
+27687  # Voidwaker gem
+27688  # noted
+27667  # Claws of Callisto
+27668  # noted
+27670  # Fangs of Venenatis
+27671  # noted
+12603  # Tyrannical ring
+12604  # noted
+12605  # Treasonous ring
+12606  # noted

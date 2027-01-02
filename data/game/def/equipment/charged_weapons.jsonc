@@ -69,6 +69,15 @@
     ]
   },
   {
+    "empty_id": 8157, // Accursed sceptre (u)
+    "charged_id": 8159,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "revenant ether", "items": [8127], "capacity": 17000, "activation": 1000 }
+    ]
+  },
+  {
     "empty_id": 8128, // Uncharged trident
     "charged_id": 8130,
     "check_option": 3,

@@ -30,6 +30,10 @@ internal interface BossFight {
             SubZone.SCURRIUS_LAIR in zones -> ScurriusBotFight(bot, group)
             SubZone.CRAZY_ARCHAEOLOGIST_RUINS in zones -> WildernessBossFight(bot, BossTarget.CRAZY_ARCHAEOLOGIST)
             SubZone.CHAOS_FANATIC_CAMP in zones -> WildernessBossFight(bot, BossTarget.CHAOS_FANATIC)
+            SubZone.VETION_LAIR in zones -> VetionBotFight(bot, group)
+            SubZone.CALVARION_LAIR in zones -> VetionBotFight(bot, false, BossTarget.CALVARION)
+            SubZone.ARTIO_LAIR in zones -> LairBossFight(bot, BossTarget.ARTIO)
+            SubZone.SPINDEL_LAIR in zones -> LairBossFight(bot, BossTarget.SPINDEL)
             else -> null
         }
     }
@@ -44,6 +48,33 @@ internal interface BossFight {
      * general response to an attacker interrupts such a fight.
      */
     val answersBoss: Boolean get() = false
+
+    /**
+     * Whether the boss recovers as soon as nobody is left with it. The bot then stays until [canContinue] says no, instead
+     * of going home with the food that it keeps back in other fights.
+     */
+    val recoversAlone: Boolean get() = false
+
+    /**
+     * Whether the bot sets off from the bank as good as fresh: fed, praying in full and, if the fight asks for it
+     * ([runs]), rested.
+     */
+    val restocks: Boolean get() = false
+
+    /**
+     * Whether the bot has to run in the fight, so that it needs its run energy.
+     */
+    val runs: Boolean get() = false
+
+    /**
+     * Whether the bot spends prayer points on boost prayers now, besides protection.
+     */
+    val mayBoost: Boolean get() = true
+
+    /**
+     * Whether the bot has enough left after a kill for another whole fight.
+     */
+    fun canFightAgain(): Boolean = true
 
     /**
      * Whether the bot works the lair like an ordinary camp, sharing it with others and chatting.

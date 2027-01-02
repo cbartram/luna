@@ -24,6 +24,12 @@ class NpcCombatReceiver {
     var poisonCanKill: Boolean = true
 
     /**
+     * Returns how much of some poison or other indirect damage hurts the NPC. A boss that something protects from
+     * attacks uses this, because such damage does not pass through its defence hook.
+     */
+    var softenIndirectDamage: (npc: Npc, amount: Int) -> Int = { _, amount -> amount }
+
+    /**
      * Scales damage-based player combat and Hitpoints experience against this NPC. Cast experience
      * is independent. The source uses 1000 as normal experience, so a value of 25 is 0.025 here.
      */

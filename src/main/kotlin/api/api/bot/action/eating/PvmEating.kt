@@ -24,7 +24,7 @@ import kotlin.random.Random
  * @param bot The bot to eat for.
  * @author lare96
  */
-class PvmEating(private val bot: Bot) {
+class PvmEating(private val bot: Bot, private val stays: () -> Boolean = { false }) {
 
     companion object {
 
@@ -246,7 +246,7 @@ class PvmEating(private val bot: Bot) {
         val inDanger = believedHp <= danger
         val food = CarriedFood.choose(ComboEating.choices(bot, foods), maximumHp - believedHp, inDanger,
             habit.picksFoodCarefully())!!
-        val keep = habit.foodToKeep(danger, foods.maxOf { it.food.heal })
+        val keep = if (stays()) 0 else habit.foodToKeep(danger, foods.maxOf { it.food.heal })
         bot.log("Eating ${food.food.formattedName} at $hp/$maximumHp hitpoints " +
                     "(eats at about $eatAt, expects hits up to $danger).")
         if (!eat(food)) {
@@ -274,7 +274,7 @@ class PvmEating(private val bot: Bot) {
         val believedHp = hp + misjudged
         val comfortable = habit.comfortableAt(maximumHp, danger)
         val foods = CarriedFood.of(bot)
-        val keep = habit.foodToKeep(danger, foods.maxOfOrNull { it.food.heal } ?: 0)
+        val keep = if (stays()) 0 else habit.foodToKeep(danger, foods.maxOfOrNull { it.food.heal } ?: 0)
         if (foods.size > keep) {
             eatingBeforeRestock = false
         }

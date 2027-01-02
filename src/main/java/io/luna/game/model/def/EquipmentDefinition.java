@@ -152,12 +152,13 @@ public final class EquipmentDefinition implements Definition {
      * against cave horrors, the boots of the Stronghold of Security, the Helm of Neitiznot, the yak-hide armour and
      * the Neitiznot shield, which no bot makes or fetches for others to buy, the Fedora, which has no bonuses, the
      * capes of Ava, which no bot buys from her, the crossbows below rune, which no bot makes, the Wilderness weapons
-     * of the revenants and the trident of the seas, which no bot charges, and the abyssal tentacle, which no bot makes. The
+     * of the revenants, the accursed sceptre and the trident of the seas, which no bot charges, and the abyssal
+     * tentacle, which no bot makes. The
      * bracelet of ethereum is in the list too, because bots wear it only on trips to the revenants.
      */
     public static final ImmutableSet<Integer> NOT_BOT_GEAR = ImmutableSet.of(7960, 7963, 8001, 8002, 8003, 8004, 8010,
             8012, 8018, 8055, 8058, 8059, 8060, 8062, 8063, 8065, 8067, 8069, 8118, 8120, 8121, 8123, 8124, 8126,
-            8128, 8130, 8133, 8136, 8138);
+            8128, 8130, 8133, 8136, 8138, 8157, 8159);
 
     /**
      * Repository of all {@link EquipmentDefinition}s keyed by equip index.

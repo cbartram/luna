@@ -3,6 +3,7 @@ package game.combat.spells
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
+import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * Crumble Undead target eligibility from Lost City's revision-377 NPC parameters.
@@ -30,7 +31,7 @@ object CrumbleUndead {
         940, 1218, // Echned Zekin and ghoul.
         1465, 1466, 1467, 1471, // Ape Atoll monkey zombies and skeleton, which the reference leaves without parameters.
         2724, 2725, 3291 // Additional skeletons.
-    )
+    ) + listOf(6611, 6612, 6613, 6614).map(ImportedNpcs::npc) // Vet'ion and his hounds.
 
     /**
      * Checks the target's current form before rune consumption and cast experience, for manual and autocasts.

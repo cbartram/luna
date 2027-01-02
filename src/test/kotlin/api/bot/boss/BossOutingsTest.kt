@@ -200,6 +200,13 @@ class BossOutingsTest {
     }
 
     @Test
+    fun noPartyGoesToABossOfTheOpenWilderness() {
+        for (target in WildernessBossTrip.TARGETS) {
+            assertFalse(BossRecruitment.levelsQualify(bot("member"), target)) { "$target" }
+        }
+    }
+
+    @Test
     fun aPartyThatSetsOffIsNoLongerRecruiting() {
         val host = bot("host", confidence = 0.9)
         val session = BossOutings.joinOrCreate(host, BossTarget.MOLE, bank)!!.session

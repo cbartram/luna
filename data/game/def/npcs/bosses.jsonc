@@ -20,6 +20,10 @@
   { "old_school_id": 7221 }, // Scurrius.
   { "old_school_id": 6618 }, // Crazy archaeologist.
   { "old_school_id": 6619 }, // Chaos Fanatic.
+  { "old_school_id": 11992 }, // Artio.
+  { "old_school_id": 11993 }, // Calvar'ion.
+  { "old_school_id": 11994 }, // Calvar'ion.
+  { "old_school_id": 11998 }, // Spindel.
 
   // Notable quest / encounter bosses and attackable combat variants.
   221,  // Black Knight Titan.

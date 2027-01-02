@@ -36,7 +36,7 @@ object AlchemyWorth {
      * Gear that no bot wears or buys, so that no price of it is ever one that a bot pays: whoever can cast alchs it,
      * and whoever cannot asks what an alcher pays.
      */
-    internal val noBotBuys = hashSetOf(8118, 8121, 8124) // The Wilderness weapons of the revenants.
+    internal val noBotBuys = hashSetOf(8118, 8121, 8124, 8157) // The Wilderness weapons of the revenants and the accursed sceptre.
 
     /**
      * If a bot keeps a piece off the exchange to alch it: no bot buys it, and no open offer pays more than High Alchemy

@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from areas import (AREAS, BASE_AREAS, CHOSEN_SHAPES, CLOSEST_ICONS, COASTS, GATES, KEPT, KEPT_ICONS,  # noqa: E402
                    KEPT_NPC_OPTIONS, KEPT_OBJECT_OPTIONS, LEAVES, LEFT_OUT, LEFT_OUT_ITEM_OPTIONS, LEFT_OUT_KINDS,
                    LEFT_OUT_OBJECT_OPTIONS, LEFT_OUT_OPTIONS, OPEN_FORMS, OPTIONS, REPLACED, SCENERY, SCRIPTED, SIZES,
-                   SOLID, STAND_INS, STAYS_CLASSIC, TURNED, WALLS_WITH_FLOOR, area_lists, jobs)
+                   SOLID, SPAWNED, STAND_INS, STAYS_CLASSIC, TURNED, WALLS_WITH_FLOOR, area_lists, jobs)
 from cache_files import ClassicCache, NewerCache, VersionList, name_hash, read_archive, u16, write_archive  # noqa: E402
 from definitions import Animations, Floors, Graphics, Items, Npcs, Objects, add_collect  # noqa: E402
 from models import convert  # noqa: E402
@@ -381,6 +381,10 @@ def main():
         kept_numbers.update(number for number, *_ in read_objects(classic.unpacked(classic.MAPS, scenery)))
     if spread := kept_numbers & objects.taken_over.keys():
         raise SystemExit(f"377 numbers in STAND_INS are still on other parts of the map: {sorted(spread)}")
+    for spawned in sorted(SPAWNED):
+        scripted[spawned] = objects.number(spawned, False)
+        if scripted[spawned] is None:
+            raise SystemExit(f"the client cannot draw object {spawned}")
     missing = SCRIPTED - scripted.keys()
     if missing and not arguments.only:
         raise SystemExit(f"scripts need objects that are not on the map: {sorted(missing)}")

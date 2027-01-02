@@ -5,7 +5,9 @@ import api.bot.action.BotCombatActionHandler;
 import api.bot.social.BotWildernessLures;
 import engine.combat.status.StatusEffectType;
 import engine.controllers.MultiCombatAreaListener;
+import engine.controllers.SinglesPlusAreaListener;
 import engine.trade.PlayerTradeAttributesKt;
+import game.combat.npcHooks.CombatCompanion;
 import game.combat.npcHooks.skeletalWyvern.WyvernIcyBreathStatusEffect;
 import io.luna.game.TickTimer;
 import io.luna.game.model.EntityState;
@@ -313,6 +315,8 @@ public abstract class CombatContext<T extends Mob> {
      *     <li>If this mob is already fighting a different target, the attack is prevented.</li>
      *     <li>If the victim is already fighting someone else, the attack is prevented.</li>
      * </ul>
+     * In a singles plus area, a player may still attack a player whose current opponent is a monster. A
+     * {@link CombatCompanion} and its leader count as one opponent everywhere.
      *
      * @param victim The mob this mob is attempting to attack.
      * @return {@code true} if combat is allowed, otherwise {@code false}.
@@ -326,7 +330,8 @@ public abstract class CombatContext<T extends Mob> {
         }
 
         Mob opponent = getLastCombatWith();
-        if (isSingleCombatLocked() && opponent != null && !Objects.equals(opponent, victim)) {
+        if (isSingleCombatLocked() && opponent != null &&
+                !Objects.equals(leaderOf(opponent), leaderOf(victim))) {
             mob.ifPlayer(player -> player.sendMessage("You are already in combat."));
             return false;
         }
@@ -334,11 +339,22 @@ public abstract class CombatContext<T extends Mob> {
         CombatContext<?> victimCombat = victim.getCombat();
         Mob victimOpponent = victimCombat.getLastCombatWith();
         if (victimCombat.isSingleCombatLocked() && victimOpponent != null &&
-                !Objects.equals(victimOpponent, mob)) {
+                !Objects.equals(leaderOf(victimOpponent), leaderOf(mob)) &&
+                !SinglesPlusAreaListener.INSTANCE.takesOver(mob, victim, victimOpponent)) {
             mob.ifPlayer(player -> player.sendMessage("They are already in combat."));
             return false;
         }
         return true;
+    }
+
+    /**
+     * Returns the mob that stands for {@code member} in single combat.
+     *
+     * @param member The mob.
+     * @return The leader of a {@link CombatCompanion}, otherwise the mob itself.
+     */
+    public static Mob leaderOf(Mob member) {
+        return member instanceof CombatCompanion companion ? companion.getLeader() : member;
     }
 
     /**

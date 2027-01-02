@@ -39,3 +39,6 @@
 6675  # Strings the Mithril one
 6676  # Strings the Adamant one
 6677  # Strings the Rune one
+
+# The accursed sceptre
+9961  # Condemn

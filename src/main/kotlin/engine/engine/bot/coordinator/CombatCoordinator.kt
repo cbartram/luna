@@ -177,7 +177,11 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             Camp(SubZone.KALPHITE_QUEEN, 110, setOf("Kalphite Queen")),
             Camp(SubZone.SCURRIUS_LAIR, 75, setOf("Scurrius")),
             Camp(SubZone.CRAZY_ARCHAEOLOGIST_RUINS, 70, setOf("Crazy archaeologist")),
-            Camp(SubZone.CHAOS_FANATIC_CAMP, 60, setOf("Chaos Fanatic"))
+            Camp(SubZone.CHAOS_FANATIC_CAMP, 60, setOf("Chaos Fanatic")),
+            Camp(SubZone.VETION_LAIR, 105, setOf("Vet'ion")),
+            Camp(SubZone.CALVARION_LAIR, 75, setOf("Calvar'ion")),
+            Camp(SubZone.ARTIO_LAIR, 75, setOf("Artio")),
+            Camp(SubZone.SPINDEL_LAIR, 75, setOf("Spindel"))
         ) + hillGiantCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HILL_GIANT)) } +
             hobgoblinCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HOBGOBLIN)) }
 
@@ -264,7 +268,11 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                     SubZone.DEEP_WILDERNESS_GREATER_DEMONS,
                     SubZone.CHAOS_ELEMENTAL_WILDERNESS,
                     SubZone.CRAZY_ARCHAEOLOGIST_RUINS,
-                    SubZone.CHAOS_FANATIC_CAMP)) &&
+                    SubZone.CHAOS_FANATIC_CAMP,
+                    SubZone.VETION_LAIR,
+                    SubZone.CALVARION_LAIR,
+                    SubZone.ARTIO_LAIR,
+                    SubZone.SPINDEL_LAIR)) &&
                 (!training || (it.zone !in setOf(SubZone.KALPHITE_QUEEN, SubZone.GIANT_MOLE_LAIR) &&
                     (!CampRules.hasDragons(it.zone) ||
                         it.zone == SubZone.GREEN_DRAGONS && purpose == BotGearPurpose.MAGIC))) &&

@@ -179,6 +179,16 @@ enum class WeaponBotGear(private val priority: Int,
         BotGearPurpose.SHOW_OFF
     ),
 
+    VOIDWAKER(
+        10,
+        setOf(
+            8162 // Voidwaker
+        ),
+        BotGearPurpose.MELEE,
+        BotGearPurpose.PKING,
+        BotGearPurpose.SHOW_OFF
+    ),
+
     QUEST_MELEE_WEAPONS(
         4,
         setOf(

@@ -1721,6 +1721,14 @@
     "type": "STAFF"
   },
   {
+    "id": 8157,
+    "type": "STAFF"
+  },
+  {
+    "id": 8159,
+    "type": "STAFF"
+  },
+  {
     "id": 8128,
     "type": "STAFF"
   },
@@ -1731,5 +1739,9 @@
   {
     "id": 8133,
     "type": "WHIP"
+  },
+  {
+    "id": 8162,
+    "type": "SCIMITAR"
   }
 ]

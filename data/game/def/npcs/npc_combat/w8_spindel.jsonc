@@ -1,0 +1,46 @@
+/*
+  Spindel of the Web Chasm and her spiderlings, with the levels, bonuses, maximum hits and speeds of the Old School
+  RuneScape wiki. Her maximum hit is the one of her ranged attack. Neither has a defence animation of its own in her
+  case, so her fight shows none.
+ */
+[
+  {
+    "old_school_id": 11998, // Spindel, level 302
+    "movement": {"max_range": 14, "attack_range": 10, "retreat_hitpoints": -1},
+    "respawn_ticks": 9,
+    "aggression": {"policy": "COMBAT_LEVEL", "tolerance_minutes": 10, "hunt_range": 7},
+    "poisonous": false,
+    "immune_poison": true,
+    "immune_venom": true,
+    "hitpoints": 515,
+    "maximum_hit": 31,
+    "attack_speed": 4,
+    "attack_animation": 9989,
+    "defence_animation": 9989,
+    "death_animation": 9992,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [200, 130, 225, 286, 235],
+    "bonuses": [70, 70, 10, 205, 103, 0]
+  },
+  {
+    "old_school_id": 12001, // Spindel's Spiderling, level 12
+    "movement": {"max_range": 20, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": 9,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 5,
+    "maximum_hit": 3,
+    "attack_speed": 4,
+    "attack_animation": 6249,
+    "defence_animation": 6250,
+    "death_animation": 6251,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [15, 20, 1, 20, 10],
+    "bonuses": [0, 0, 0, 0, 0, 0]
+  }
+]

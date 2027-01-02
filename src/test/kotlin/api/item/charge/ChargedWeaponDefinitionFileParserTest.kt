@@ -101,7 +101,7 @@ class ChargedWeaponDefinitionFileParserTest {
     @Test
     fun `the Wilderness weapons need a thousand ether before they work`() {
         ChargedWeaponDefinitionFileParser().run()
-        for ((empty, charged) in listOf(8118 to 8120, 8121 to 8123, 8124 to 8126)) {
+        for ((empty, charged) in listOf(8118 to 8120, 8121 to 8123, 8124 to 8126, 8157 to 8159)) {
             val weapon = ChargedWeaponDefinition.get(empty).orElseThrow()
             assertEquals(charged, weapon.chargedId())
             val hold = weapon.holds().single()

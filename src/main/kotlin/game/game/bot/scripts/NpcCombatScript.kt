@@ -18,8 +18,12 @@ import api.bot.boss.BossTarget
 import api.bot.boss.BossReadiness
 import api.bot.boss.BossRecruitment
 import api.bot.boss.BossTripSupplies
+import api.bot.boss.AfterKillCheck
 import api.bot.boss.BossFight
 import api.bot.boss.BossFood
+import api.bot.boss.WildernessBossTrip
+import api.bot.action.eating.CarriedFood
+import api.bot.bank.BankFood
 import api.bot.boss.BossAttendance
 import api.bot.boss.BossEncounterLearning
 import api.bot.boss.BossOutings
@@ -101,6 +105,7 @@ import game.combat.spells.IbanStaff
 import game.combat.npcHooks.zygomite.Zygomites
 import game.content.mortton.ShadeRewards
 import game.combat.npcHooks.wallBeast.WallBeasts
+import game.combat.npcHooks.WarnedTiles
 import api.bot.webwalk.plan.BankAccess
 import api.bot.webwalk.walk.crossing.RopeEntranceCrossing
 import io.luna.game.model.EntityState
@@ -208,6 +213,13 @@ open class NpcCombatScript(bot: Bot,
     private var unsupportedFocus: Npc? = null
     private var unsupportedSpawn = -1
     private var creditedLootPending = false
+
+    /**
+     * Whether the bot has killed the boss of its trip since it last left a bank.
+     */
+    private var killedSinceBank = false
+
+    private val afterKill = AfterKillCheck()
     private var creditedBossAmmoPending = false
     private var recoveringBossAmmo = false
     private val failedAmmoPickups = HashMap<GroundItem, Long>()
@@ -282,6 +294,10 @@ open class NpcCombatScript(bot: Bot,
     private fun isHoldingBoss(): Boolean {
         val rules = bossFight?.takeIf { it.answersBoss && !forceBanking } ?: return false
         val foe = bot.combat.target as? Npc ?: bot.combat.lastCombatWith as? Npc ?: return false
+        // A helper of the boss that is still around does not keep such a bot from its loot.
+        if (rules.restocks && bossTarget?.bossNpcNames?.none { it.equals(foe.def().name, ignoreCase = true) } == true) {
+            return false
+        }
         return foe.isAlive && bot.combat.inCombat() && rules.canAttack(foe, activeZone) == true &&
             WildernessDefence.attackingPlayer(bot) == null
     }
@@ -324,6 +340,28 @@ open class NpcCombatScript(bot: Bot,
 
     // todo zone selection should happen BEFORE equipment/banking. so that we can prepare for the zone to travel to
     companion object {
+
+        /**
+         * How far from the bank an altar may be for the bot to pray there before a trip to a lair, in tiles.
+         */
+        private const val PRAYER_ALTAR_DISTANCE = 80
+
+        /**
+         * How far a bot looks for the boss of a lair, in tiles, which is anywhere in it.
+         */
+        private const val LAIR_SIGHT = 15
+
+        /**
+         * The most pieces of food or doses that a bot takes at the bank before such a trip, each for one thing.
+         */
+        private const val MOST_AT_BANK = 8
+
+        /**
+         * The run energy that a bot sets off with to a fight in which it has to run.
+         */
+        private const val RESTED = 80.0
+
+        private val RUN_POTIONS = listOf(3022, 3020, 3018, 3016, 3014, 3012, 3010, 3008)
 
         /**
          * The coins a bot takes out for fares and tolls on top of the prices of the gear it buys back after a death
@@ -468,15 +506,20 @@ open class NpcCombatScript(bot: Bot,
     internal fun creditedKill(npc: Npc) {
         campBehavior.creditedKill(npc)
         creditedLootPending = true
-        if (bossTarget?.bossNpcNames?.any { it.equals(npc.def().name, ignoreCase = true) } == true)
+        if (bossTarget?.bossNpcNames?.any { it.equals(npc.def().name, ignoreCase = true) } == true) {
+            killedSinceBank = true
+            afterKill.killed()
             creditedBossAmmoPending = true
+        }
     }
 
     /**
      * Eats and prays the way a player watching their hitpoints and prayer would; the Kalphite Queen trip keeps its own
      * supply and prayer rules.
      */
-    protected val tactics = PvmTactics(bot, saves = { bossFight?.answersBoss != true })
+    protected val tactics = PvmTactics(bot, boosts = { bossFight?.mayBoost != false },
+        stays = { bossFight?.recoversAlone == true },
+        saves = { bossFight?.answersBoss != true })
 
     /**
      * Fires special attacks at the Kalphite Queen, whose fight looks after itself instead of [tactics].
@@ -867,6 +910,12 @@ open class NpcCombatScript(bot: Bot,
      * ammunition as the kit's top-up would have ([BotCombatKit.ammunition]).
      */
     override suspend fun beforeKitTopUp(initial: Boolean): Boolean {
+        killedSinceBank = false
+        afterKill.clear()
+        if (bossFight?.recoversAlone == true && !restoreForTrip()) {
+            if (!isPaused()) stop()
+            return false
+        }
         val boss = bossTarget
         if (!initial && boss != null && BossTripSupplies.supports(boss) &&
             !BossReadiness.ready(bot, boss, groupBoss, purpose)) {
@@ -909,6 +958,75 @@ open class NpcCombatScript(bot: Bot,
         }
         loadout?.let(::recordSupplies)
         return true
+    }
+
+    /**
+     * The altars that the bot could not get to, which it leaves alone for the rest of the script.
+     */
+    private val failedAltars = HashSet<Position>()
+
+    /**
+     * Gets the bot ready to set off for a boss that recovers alone: its prayer, and for a fight that restocks also its
+     * hitpoints and, if it has to run, its run energy. The kit replaces what this takes afterwards.
+     *
+     * @return Whether the bank is open again.
+     */
+    private suspend fun restoreForTrip(): Boolean {
+        val fight = bossFight ?: return true
+        if (fight.restocks) {
+            val meal = BossFood.policy(bossTarget ?: return true, false)
+            if (!useAtBank(BankFood.ids(meal.minimumBiteHealing).toList(),
+                    short = { bot.health < bot.totalHealth - meal.minimumBiteHealing / 2 },
+                    level = { bot.health.toDouble() }) { BossFood.eat(bot, meal) }) return false
+        }
+        if (!restoreTripPrayer(fight.restocks)) return false
+        return !fight.runs || useAtBank(RUN_POTIONS, short = { bot.runEnergy < RESTED }, level = { bot.runEnergy }) {
+            waitFor(5.seconds) { handler.potions.drinkRunEnergy() }
+        }
+    }
+
+    /**
+     * Uses food or potions of [ids] out of the bank until the bot is no longer [short] of what [level] measures.
+     *
+     * @return `false` if the bank can't be opened again.
+     */
+    private suspend fun useAtBank(ids: List<Int>, short: () -> Boolean, level: () -> Double,
+                                  use: suspend () -> Boolean): Boolean {
+        for (attempt in 1..MOST_AT_BANK) {
+            if (!short()) break
+            if (ids.none { bot.inventory.contains(it) }) {
+                val banked = ids.firstOrNull { bot.bank.computeAmountForId(it) > 0 } ?: break
+                if (!bot.bank.isOpen && !reopenBank()) return false
+                if (!handler.banking.withdrawUnnoted(Item(banked))) break
+            }
+            bot.overlays.closeWindows()
+            val before = level()
+            if (!use()) break
+            waitFor(3.seconds) { level() > before }
+        }
+        return bot.bank.isOpen || reopenBank()
+    }
+
+    /**
+     * Fills the bot's prayer before a trip to a boss that recovers alone: at an altar on its floor that it can get to,
+     * or else from a potion at the bank, which the kit replaces afterwards.
+     *
+     * @param inFull Whether the bot drinks until less than half a dose is missing, and not only a whole one.
+     * @return Whether the bank is open again.
+     */
+    private suspend fun restoreTripPrayer(inFull: Boolean): Boolean {
+        val prayer = bot.prayer
+        val dose = Potion.prayerRestore(prayer.staticLevel)
+        fun short() = prayer.staticLevel - prayer.level >= if (inFull) (dose + 1) / 2 else dose
+        if (!short()) return true
+        bot.overlays.closeWindows()
+        if (!handler.prayerRestoration.rechargeOnFloor(PRAYER_ALTAR_DISTANCE, failedAltars)) {
+            // The smallest bottles go first.
+            return useAtBank(KalphiteQueenTrip.prayerPotions.reversed(), ::short, { prayer.level.toDouble() }) {
+                waitFor(5.seconds) { handler.potions.drinkPrayerAtBank() }
+            }
+        }
+        return bot.bank.isOpen || reopenBank()
     }
 
     /**
@@ -1065,9 +1183,9 @@ open class NpcCombatScript(bot: Bot,
             if (this is NpcDropGatheringScript) id == itemId else id in ALL_LOOT_ITEMS.value
         }
         val slots = (bot.inventory.computeRemainingSize() - 2).coerceIn(0, 4)
-        if ((supports.isNotEmpty() || boosts.isNotEmpty()) && slots > 0 && !bot.bank.isOpen &&
-            !handler.banking.travelToBankOpen()) return
-        BotPotionTrip.prepare(bot, supports + boosts, budget, slots,
+        val needs = BotPotionSupport.tripNeeds(supports + boosts, bossFight?.recoversAlone == true)
+        if (needs.isNotEmpty() && slots > 0 && !bot.bank.isOpen && !handler.banking.travelToBankOpen()) return
+        BotPotionTrip.prepare(bot, needs, budget, slots,
             allowed = { !isPaused() && !isTerminated() })
     }
 
@@ -1503,7 +1621,12 @@ open class NpcCombatScript(bot: Bot,
         attend()
         if (forceBanking) safespotCombat.release()
         if (queenFight != null && forceBanking) return false
-        if (!forceBanking && bossFight?.react { isActionSafe() && !forceBanking && prepareCombat() } == true) return false
+        if (isShortAfterKill()) {
+            safespotCombat.release()
+            if (!forceBanking) lootItems()
+            return false
+        }
+        if (!forceBanking && bossFight?.react { isActionSafe() && !forceBanking && !sentHome && prepareCombat() } == true) return false
         if (waitingForBoss()) {
             safespotCombat.release()
             return false
@@ -1561,6 +1684,7 @@ open class NpcCombatScript(bot: Bot,
     }
 
     override suspend fun onAssignFocus(newFocus: Npc): Boolean {
+        if (isShortAfterKill()) return false
         if ((bossFight?.onlyBoss == true || slayerCamp != null) && !canAttack(newFocus)) return false
         if (!assignment.accepts(newFocus) || !checkCombatAvailability(newFocus)) {
             bot.log("Rejected combat target id=${newFocus.id} at ${newFocus.position}: multi-combat check failed.")
@@ -1613,7 +1737,7 @@ open class NpcCombatScript(bot: Bot,
             return handler.interactions.interact(option, target, InteractionPolicy.STANDARD_SIZE, allowed)
         }
         val zone = activeZone
-        if (option == 3 && queenFight == null && zone != null &&
+        if (option == 3 && queenFight == null && zone != null && bossFight?.recoversAlone != true &&
             purpose in setOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC) && zone != SubZone.KRAKEN_COVE) {
             safespotCombat.engage(target, zone, allowed)?.let { return it }
         }
@@ -1711,8 +1835,19 @@ open class NpcCombatScript(bot: Bot,
             WildernessDefence.attackingPlayer(bot) != null || bot.scriptStack.scripts.any { it is PkBotScript } ||
             bossTarget != null && !recoveringBossAmmo || activeZone?.area?.contains(item.position) != true) return false
         val ammo = loadout?.rangedAmmunition ?: return false
-        return ammo == item.id && RangedTrainingPlan.recoverRounds(CombatLoadout.carried(bot, ammo),
-            plannedRangedRounds, item.isWithinDistance(bot, 1))
+        return ammo == item.id && (RangedTrainingPlan.recoverRounds(CombatLoadout.carried(bot, ammo),
+            plannedRangedRounds, item.isWithinDistance(bot, 1)) || mayClearLair(item))
+    }
+
+    /**
+     * In the lair of a boss that recovers alone, the bot picks up all that it fired while it has the place to itself and
+     * nothing is about to hit it or the pile. A pile that it does not reach in time stays for after the next kill.
+     */
+    private fun mayClearLair(item: GroundItem): Boolean {
+        val zone = activeZone ?: return false
+        if (bossFight?.recoversAlone != true || world.players.any { it !== bot && it.position in zone.area }) return false
+        val warned = WarnedTiles.near(bot.position, world.currentTick)
+        return bot.position !in warned && item.position !in warned
     }
 
     /**
@@ -1779,6 +1914,14 @@ open class NpcCombatScript(bot: Bot,
             retreatToBank("unsafe to wait for the drop")
         }
         if (bossTarget == null) recoverFiredAmmo()
+        else if (bossFight?.restocks == true) {
+            recoveringBossAmmo = true
+            try {
+                recoverFiredAmmo()
+            } finally {
+                recoveringBossAmmo = false
+            }
+        }
         val groundItems = world.locator.findViewableItems(bot) {
             it.isVisibleTo(bot) && (firedRounds(it) || eligibleCombatLoot(it) &&
                 (slayerTask == null || handler.loot.isPriorityNpcDrop(it, includePublic = true) ||
@@ -1791,6 +1934,7 @@ open class NpcCombatScript(bot: Bot,
             val rounds = firedRounds(item)
             fun wanted() = if (rounds) safeForRounds() else eligibleCombatLoot(item)
             if (!wanted()) continue
+            if (bossFight?.restocks == true && !rounds) makeRoom(item)
             if (!handler.loot.canPickup(item, purpose)) continue
             handler.loot.pickup(item, purpose) {
                 isActionSafe() && !forceBanking && assignment.isActive() && wanted()
@@ -1799,6 +1943,7 @@ open class NpcCombatScript(bot: Bot,
             if (queenFight != null && forceBanking) return
             bot.naturalDelay()
         }
+        if (isShortAfterKill() && forceBanking) return
         if (!buryLootedBones() || bossFight?.buriesBones == false ||
             !BotCombatActionHandler.wantsToTrain(bot, SKILL_PRAYER)) return
         val reserve = EctofuntusBotScript.reservedBones(bot)
@@ -1812,6 +1957,54 @@ open class NpcCombatScript(bot: Bot,
     }
 
     /**
+     * Eats a piece of food to make room for a drop that is worth more, if the pack is full.
+     */
+    private suspend fun makeRoom(item: GroundItem) {
+        if (bot.inventory.hasSpaceFor(item.toItem()) || !handler.loot.isPriorityNpcDrop(item)) return
+        CarriedFood.of(bot).firstOrNull()?.let { handler.inventory.eat(it.index, it.id) }
+    }
+
+    /**
+     * Asks after a kill whether the bot has enough left for another whole fight, since a boss recovers once it is left
+     * alone. A bot that is short goes to the bank as soon as no loot of its own keeps it ([waitsForLoot]).
+     *
+     * @return Whether the bot is short, so that it starts no other fight.
+     */
+    private fun isShortAfterKill(): Boolean {
+        if (forceBanking || !afterKill.isShort { bossFight?.canFightAgain() != false }) return false
+        if (!waitsForLoot()) {
+            afterKill.clear()
+            retreatToBank("not enough left for another whole fight")
+        }
+        return true
+    }
+
+    /**
+     * Whether a bot that restocks for its boss still has something of its own to pick up after a kill. Its arrows count
+     * while the boss has not come back.
+     */
+    private fun waitsForLoot(): Boolean {
+        if (bossFight?.restocks != true || !killedSinceBank) return false
+        val own = world.locator.findViewableItems(bot) {
+            it.isVisibleTo(bot) && (it.npcLootRecipient === bot || it.rangedAmmoOwner === bot)
+        }
+        val bossBack by lazy {
+            val names = bossTarget?.bossNpcNames.orEmpty()
+            world.locator.findNpcs(bot.position, LAIR_SIGHT, true) { it.isAlive && it.def().name in names }.isNotEmpty()
+        }
+        return WildernessBossTrip.staysForLoot(own, { item ->
+            if (item.rangedAmmoOwner === bot) {
+                item.id == loadout?.rangedAmmunition && item !in failedAmmoPickups && !bossBack &&
+                    bot.inventory.hasSpaceFor(item.toItem())
+            } else {
+                eligibleCombatLoot(item) && (handler.loot.canPickup(item, BotLootActionHandler.Purpose.NPC_COMBAT) ||
+                    !bot.inventory.hasSpaceFor(item.toItem()) && handler.loot.isPriorityNpcDrop(item) &&
+                    CarriedFood.of(bot).any())
+            }
+        }, WildernessDefence.attackingPlayer(bot) != null)
+    }
+
+    /**
      * Gives priority drops a chance before the next attack, restock or completed assignment exit.
      */
     protected suspend fun collectCreditedLoot() {
@@ -1820,7 +2013,8 @@ open class NpcCombatScript(bot: Bot,
             bot.combat.target?.isAlive != true &&
             (!bot.combat.inCombat() || bot.combat.lastCombatWith?.isAlive != true) &&
             WildernessDefence.attackingPlayer(bot) == null &&
-            (!forceBanking || bossTarget == null && activeZone?.area?.contains(bot) == true)
+            (!forceBanking || (bossTarget == null || bossFight?.recoversAlone == true) &&
+                activeZone?.area?.contains(bot) == true)
 
         if (!creditedLootPending || !safe()) return
         creditedLootPending = false
@@ -1860,7 +2054,7 @@ open class NpcCombatScript(bot: Bot,
             else if (bot.equipment.weapon?.let { PvmSpecial.usable(it.id) } == true) queenSpecial.check(PvmFight.of(bot))
             return
         }
-        if (activeZone != null && bossFight?.canContinue() == false) {
+        if (activeZone != null && bossFight?.canContinue() == false && !waitsForLoot()) {
             retreatToBank("nothing left to fight the boss with")
         }
         if (!tactics.check()) {

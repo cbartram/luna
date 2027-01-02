@@ -10892,5 +10892,60 @@
     "id": 8153, // Malediction shard 2
     "initial_price": 460000,
     "initial_popularity": 10
+  },
+  {
+    "id": 8155, // Skull of Vet'ion
+    "initial_price": 47000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8157, // Accursed sceptre (u)
+    "initial_price": 175000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8160, // Ring of the gods
+    "initial_price": 50000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8162, // Voidwaker
+    "initial_price": 2000000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8164, // Voidwaker hilt
+    "initial_price": 800000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8166, // Voidwaker blade
+    "initial_price": 800000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8168, // Voidwaker gem
+    "initial_price": 800000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8170, // Claws of Callisto
+    "initial_price": 80000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8172, // Fangs of Venenatis
+    "initial_price": 80000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8174, // Tyrannical ring
+    "initial_price": 50000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8176, // Treasonous ring
+    "initial_price": 50000,
+    "initial_popularity": 10
   }
 ]

@@ -22,7 +22,11 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
     KALPHITE_QUEEN(SubZone.KALPHITE_QUEEN, null, 95, 4, setOf("Kalphite Queen")),
     SCURRIUS(SubZone.SCURRIUS_LAIR, 75, 45, 2, setOf("Scurrius")),
     CRAZY_ARCHAEOLOGIST(SubZone.CRAZY_ARCHAEOLOGIST_RUINS, 70, null, 0, setOf("Crazy archaeologist")),
-    CHAOS_FANATIC(SubZone.CHAOS_FANATIC_CAMP, 60, null, 0, setOf("Chaos Fanatic"));
+    CHAOS_FANATIC(SubZone.CHAOS_FANATIC_CAMP, 60, null, 0, setOf("Chaos Fanatic")),
+    VETION(SubZone.VETION_LAIR, null, 85, 3, setOf("Vet'ion")),
+    CALVARION(SubZone.CALVARION_LAIR, 75, null, 0, setOf("Calvar'ion")),
+    ARTIO(SubZone.ARTIO_LAIR, 75, null, 0, setOf("Artio")),
+    SPINDEL(SubZone.SPINDEL_LAIR, 75, null, 0, setOf("Spindel"));
 
     /**
      * What players call the boss.
@@ -35,6 +39,10 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
         SCURRIUS -> "Scurrius"
         CRAZY_ARCHAEOLOGIST -> "Crazy archaeologist"
         CHAOS_FANATIC -> "Chaos Fanatic"
+        VETION -> "Vet'ion"
+        CALVARION -> "Calvar'ion"
+        ARTIO -> "Artio"
+        SPINDEL -> "Spindel"
     }
 
     companion object {

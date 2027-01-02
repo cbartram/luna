@@ -54,4 +54,21 @@ class BossDodgeTest {
         val north = BossDodge.refuge(stand, setOf(stand), null, 7) { _, direction -> direction == Direction.NORTH }
         assertEquals(stand.translate(0, 1), north)
     }
+
+    @Test fun aBossOnSeveralTilesIsNotWalkedInto() {
+        val corner = stand.translate(1, 0)
+        val refuge = BossDodge.refuge(stand, setOf(stand), corner, 3, 1, everywhere)!!
+        assertEquals(stand.translate(0, 1), refuge, "The tile beside it from which a bot goes on fighting.")
+    }
+
+    @Test fun aWebOfSevenByFiveTilesIsLeft() {
+        val web = (-3..3).flatMap { x -> (-2..2).map { y -> stand.translate(x, y) } }.toSet()
+        assertEquals(3, BossDodge.refuge(stand, web, null, 7, everywhere)!!.computeLongestDistance(stand))
+    }
+
+    @Test fun aWebIsLeftSidewaysWhenItsShortSidesAreBlocked() {
+        val web = (-3..3).flatMap { x -> (-2..2).map { y -> stand.translate(x, y) } }.toSet()
+        val sideways = { _: Position, direction: Direction -> direction == Direction.EAST || direction == Direction.WEST }
+        assertEquals(4, BossDodge.refuge(stand, web, null, 7, sideways)!!.computeLongestDistance(stand))
+    }
 }

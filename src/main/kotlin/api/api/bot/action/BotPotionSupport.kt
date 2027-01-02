@@ -86,6 +86,16 @@ object BotPotionSupport {
         }
     }
 
+    /**
+     * Returns the potions that a trip packs on top of its kit. In a fight with a boss that recovers alone, the kit's
+     * prayer potions stay as they are, so nothing that restores prayer is packed anew, nor what needs such a potion.
+     */
+    fun tripNeeds(needs: List<BotPotionTrip.Need>, recoversAlone: Boolean): List<BotPotionTrip.Need> =
+        if (!recoversAlone) needs else needs.filterNot { need ->
+            Potion.PRAYER_POTION in need.choices || Potion.SUPER_RESTORE in need.choices ||
+                Potion.SUPER_RESTORE in need.requires
+        }
+
     fun drainedCombatStats(bot: Bot): Boolean =
         listOf(bot.attack, bot.strength, bot.defence, bot.ranged, bot.magic).any { it.level < it.staticLevel }
 

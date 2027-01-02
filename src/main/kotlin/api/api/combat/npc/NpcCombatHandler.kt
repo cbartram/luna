@@ -186,7 +186,8 @@ object NpcCombatHandler {
      */
     fun capIndirectDamage(npc: Npc, amount: Int): Int {
         val maximum = if (resolve(npc) { it.poisonCanKill } == false) (npc.health - 1).coerceAtLeast(0) else npc.health
-        return amount.coerceIn(0, maximum.coerceAtLeast(0))
+        val softened = resolve(npc) { it.softenIndirectDamage }?.invoke(npc, amount) ?: amount
+        return softened.coerceIn(0, maximum.coerceAtLeast(0))
     }
 
     /**
