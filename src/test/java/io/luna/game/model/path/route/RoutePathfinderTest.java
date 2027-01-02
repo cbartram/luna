@@ -3,6 +3,7 @@ package io.luna.game.model.path.route;
 import io.luna.game.model.EntityType;
 import io.luna.game.model.Position;
 import io.luna.game.model.World;
+import io.luna.game.model.collision.CollisionManager;
 import io.luna.game.model.mob.Mob;
 import io.luna.game.model.mob.Npc;
 import io.luna.game.model.mob.Player;
@@ -169,4 +170,14 @@ final class RoutePathfinderTest {
         assertEquals(PathResultType.COMPLETE, result.getType());
         assertEquals(new Position(200, 100), result.getPath().peekLast());
     }
+    @Test
+    void attackRouteFromUnderALargeMobEndsOutsideItsBody() {
+        Position target = new Position(3200, 3200);
+        Position start = new Position(3201, 3202);
+        List<Position> route = list(pathfinder(1, 0).findInLineOfSight(start, target, 4, 8));
+        Position end = route.get(route.size() - 1);
+        assertFalse(CollisionManager.covers(end, 1, target, 4), end.toString());
+        assertEquals(2, end.computeLongestDistance(start));
+    }
+
 }

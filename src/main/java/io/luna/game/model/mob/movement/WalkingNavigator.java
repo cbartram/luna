@@ -673,19 +673,30 @@ public class WalkingNavigator {
             candidates.add(computeOffsetPosition(target, offsetDir));
         } else {
             Position origin = target.getPosition();
-            for (int x = origin.getX() - mob.sizeX() + 1; x < origin.getX() + target.sizeX(); x++) {
+            int width = footprintX(target);
+            int length = footprintY(target);
+            for (int x = origin.getX() - mob.sizeX() + 1; x < origin.getX() + width; x++) {
                 candidates.add(new Position(x, origin.getY() - mob.sizeY(), origin.getZ()));
-                candidates.add(new Position(x, origin.getY() + target.sizeY(), origin.getZ()));
+                candidates.add(new Position(x, origin.getY() + length, origin.getZ()));
             }
-            for (int y = origin.getY() - mob.sizeY() + 1; y < origin.getY() + target.sizeY(); y++) {
+            for (int y = origin.getY() - mob.sizeY() + 1; y < origin.getY() + length; y++) {
                 candidates.add(new Position(origin.getX() - mob.sizeX(), y, origin.getZ()));
-                candidates.add(new Position(origin.getX() + target.sizeX(), y, origin.getZ()));
+                candidates.add(new Position(origin.getX() + width, y, origin.getZ()));
             }
         }
         return candidates.stream()
                 .filter(position -> collisionManager.reached(position, target, InteractionPolicy.STANDARD_SIZE))
                 .sorted(java.util.Comparator.comparingInt(position -> position.computeLongestDistance(mob.getPosition())))
                 .toList();
+    }
+
+    /** The tiles a target covers from west to east. A mob's footprint is {@link Mob#size()} tiles each way. */
+    private static int footprintX(Entity target) {
+        return target instanceof Mob other ? Math.max(1, other.size()) : target.sizeX();
+    }
+
+    private static int footprintY(Entity target) {
+        return target instanceof Mob other ? Math.max(1, other.size()) : target.sizeY();
     }
 
     /**
@@ -812,8 +823,8 @@ public class WalkingNavigator {
         int sizeX = mob.sizeX();
         int sizeY = mob.sizeY();
 
-        int targetSizeX = target.sizeX();
-        int targetSizeY = target.sizeY();
+        int targetSizeX = footprintX(target);
+        int targetSizeY = footprintY(target);
 
         Position position = mob.getPosition();
         int height = position.getZ();

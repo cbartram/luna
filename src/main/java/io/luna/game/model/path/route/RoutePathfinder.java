@@ -155,7 +155,7 @@ public final class RoutePathfinder extends GamePathfinder<Position> {
     }
 
     /**
-     * Routes to the closest walkable tile with a clear attack from the supplied range. Movement and sight use
+     * Routes to the closest walkable tile with a clear attack from the supplied range, outside any large body. Movement and sight use
      * the same collision view, and a failed search retains the usual closest-tile fallback.
      */
     public PathResult<Position> findInLineOfSight(Position origin, Position target, int targetSize, int range) {
@@ -172,6 +172,7 @@ public final class RoutePathfinder extends GamePathfinder<Position> {
         Route route = FINDERS.get().find(view, level, origin.getX(), origin.getY(), x, y, size, extraFlag, strategy,
                 true, MAX_WAYPOINTS, (srcX, srcY) -> srcX >= x - before && srcX <= x + after &&
                         srcY >= y - before && srcY <= y + after && (srcX != x || srcY != y) &&
+                        !CollisionManager.covers(new Position(srcX, srcY, level), size, target, targetSize) &&
                         LineOfSight.hasLineOfSight(view, level, srcX, srcY, x, y, size, size, targetSize, targetSize, 0),
                 restriction(level));
         return toPathResult(route);

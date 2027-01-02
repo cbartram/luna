@@ -1,6 +1,5 @@
 package io.luna.game.model.collision;
 
-import io.luna.game.event.impl.NpcClickEvent.AttackNpcEvent;
 import io.luna.game.model.Direction;
 import io.luna.game.model.Entity;
 import io.luna.game.model.EntityType;
@@ -17,8 +16,6 @@ import io.luna.game.model.mob.combat.CombatAction;
 import io.luna.game.model.mob.combat.PursuitAction;
 import io.luna.game.model.mob.combat.attack.CombatAttack;
 import io.luna.game.model.mob.controller.ControllerManager;
-import io.luna.game.model.mob.interact.InteractionAction;
-import io.luna.game.model.mob.interact.InteractionActionListener;
 import io.luna.game.model.mob.interact.InteractionPolicy;
 import io.luna.game.model.mob.interact.InteractionType;
 import io.luna.game.model.object.GameObject;
@@ -203,7 +200,7 @@ final class CollisionManagerTest {
         for (Position position : new Position[]{new Position(100, 100, 0), new Position(101, 101, 0)}) {
             Player overlapping = playerAt(position);
             assertFalse(manager.reached(npc, overlapping, InteractionPolicy.STANDARD_SIZE));
-            assertTrue(manager.reached(overlapping, npc, InteractionPolicy.STANDARD_SIZE));
+            assertFalse(manager.reached(overlapping, npc, InteractionPolicy.STANDARD_SIZE));
         }
         Npc overlapping = cacheFootprintNpc(2, new Position(102, 102, 0));
         assertFalse(manager.reached(npc, overlapping, InteractionPolicy.STANDARD_SIZE));
@@ -211,25 +208,34 @@ final class CollisionManagerTest {
     }
 
     @Test
-    void singleTileActorsCanReachFromEveryTileInsideLargeNpcFootprints() {
+    void bodiesOverALargeMobNeverReachItAndOneTileOutsideDoes() {
+        var policies = List.of(InteractionPolicy.STANDARD_SIZE,
+                new InteractionPolicy(InteractionType.SIZE, 2),
+                new InteractionPolicy(InteractionType.LINE_OF_SIGHT, 8), InteractionPolicy.UNSPECIFIED);
         for (int size : new int[]{2, 3, 5}) {
             Npc npc = cacheFootprintNpc(size, new Position(111, 111, 0));
             for (int x = 0; x < size; x++) {
                 for (int y = 0; y < size; y++) {
-                    Position position = npc.getPosition().translate(x, y);
-                    assertTrue(manager.reached(playerAt(position), npc, InteractionPolicy.STANDARD_SIZE),
-                            position.toString());
-                    assertTrue(manager.reached(botAt(position), npc, InteractionPolicy.STANDARD_SIZE),
-                            position.toString());
-                    assertTrue(manager.reached(position, npc, InteractionPolicy.STANDARD_SIZE),
-                            position.toString());
+                    Position inside = npc.getPosition().translate(x, y);
+                    Player player = playerAt(inside);
+                    for (InteractionPolicy policy : policies) {
+                        assertFalse(manager.reached(player, npc, policy), inside.toString());
+                        assertFalse(manager.reached(npc, player, policy), inside.toString());
+                        assertFalse(manager.reached(botAt(inside), npc, policy), inside.toString());
+                        assertFalse(manager.reached(inside, npc, policy), inside.toString());
+                    }
                 }
+            }
+            Player outside = playerAt(new Position(111 + size, 111, 0));
+            for (InteractionPolicy policy : policies) {
+                assertTrue(manager.reached(outside, npc, policy), size + " " + policy.getType());
+                assertTrue(manager.reached(npc, outside, policy), size + " " + policy.getType());
             }
         }
     }
 
     @Test
-    void clientApproachInsideTwoTileNpcCanDispatchAndApplyMeleeAttack() {
+    void combatFromUnderALargeNpcWalksOutInsteadOfAttacking() {
         Position position = new Position(100, 101, 0);
         Npc target = cacheFootprintNpc(2, new Position(100, 100, 0));
         Player player = Mockito.mock(Player.class, Mockito.RETURNS_DEEP_STUBS);
@@ -245,20 +251,67 @@ final class CollisionManagerTest {
         Mockito.when(combat.getLastCombatWith()).thenReturn(null);
         Mockito.when(combat.getAutoRetaliateTarget()).thenReturn(null);
         Mockito.when(combat.onCombatProcess(Mockito.anyBoolean())).thenReturn(true);
-        Mockito.when(combat.checkMultiCombat(target)).thenReturn(true);
         Mockito.when(combat.isAttackReady()).thenReturn(true);
         CombatAttack<?> attack = Mockito.mock(CombatAttack.class);
         Mockito.doReturn(attack).when(combat).getNextAttack(target);
         Mockito.when(attack.getInteractionPolicy()).thenReturn(InteractionPolicy.STANDARD_SIZE);
-        var listener = new InteractionActionListener(InteractionPolicy.STANDARD_SIZE,
-                () -> assertFalse(new CombatAction(player).run()));
-        var interaction = new InteractionAction(player, new ArrayList<>(List.of(listener)), target,
-                new AttackNpcEvent(player, target));
 
-        assertTrue(interaction.run());
-        Mockito.verify(attack).apply();
-        Mockito.verify(player.getNavigator(), Mockito.never()).submit(Mockito.any());
-        Mockito.verify(player, Mockito.never()).sendMessage(Mockito.anyString());
+        assertFalse(new CombatAction(player).run());
+        Mockito.verify(attack, Mockito.never()).apply();
+        Mockito.verify(player.getNavigator()).submit(Mockito.any());
+    }
+
+    @Test
+    void largeNpcStepsOffItsTargetInTheOpen() {
+        for (int x = 0; x < 4; x++) {
+            for (int y = 0; y < 4; y++) {
+                assertTrue(stepsToUncover(new Position(200, 200, 0), 4, new Position(200 + x, 200 + y, 0)) <= 2);
+            }
+        }
+    }
+
+    @Test
+    void largeNpcStepsOffItsTargetInACorner() {
+        // Walls west and south leave only the steps east and north.
+        for (int i = -1; i < 8; i++) {
+            matrixAt(new Position(199, 200 + i, 0)).flag(199 % Chunk.SIZE, (200 + i) % Chunk.SIZE, BLOCK_WALK);
+            matrixAt(new Position(200 + i, 199, 0)).flag((200 + i) % Chunk.SIZE, 199 % Chunk.SIZE, BLOCK_WALK);
+        }
+        for (int x = 0; x < 4; x++) {
+            for (int y = 0; y < 4; y++) {
+                assertTrue(stepsToUncover(new Position(200, 200, 0), 4, new Position(200 + x, 200 + y, 0)) <= 4);
+            }
+        }
+    }
+
+    /** Runs the pursuit of a large NPC until its body is off its target, and returns the number of steps. */
+    private int stepsToUncover(Position start, int size, Position targetPosition) {
+        Position[] position = {start};
+        Npc npc = Mockito.mock(Npc.class, Mockito.RETURNS_DEEP_STUBS);
+        Player player = playerAt(targetPosition);
+        Mockito.when(npc.size()).thenReturn(size);
+        Mockito.when(npc.getZ()).thenReturn(start.getZ());
+        Mockito.when(npc.getPosition()).thenAnswer(invocation -> position[0]);
+        Mockito.doReturn(RouteStrategy.NORMAL).when(npc).getRouteStrategy();
+        Mockito.when(npc.getWorld().getCollisionManager()).thenReturn(manager);
+        Mockito.when(npc.isAlive()).thenReturn(true);
+        Mockito.when(player.isAlive()).thenReturn(true);
+        Mockito.when(npc.isViewableFrom(player)).thenReturn(true);
+        Mockito.when(npc.getCombat().getTarget()).thenReturn(player);
+        Mockito.when(npc.getCombat().isWithinLeash(player)).thenReturn(true);
+        int[] steps = {0};
+        var walking = npc.getWalking();
+        Mockito.doAnswer(invocation -> {
+            position[0] = position[0].translate(1, invocation.<Direction>getArgument(0));
+            steps[0]++;
+            return null;
+        }).when(walking).addStep(Mockito.any(Direction.class));
+        PursuitAction pursuit = new PursuitAction(npc, InteractionPolicy.STANDARD_SIZE);
+        for (int tick = 0; tick < 10 && CollisionManager.covers(position[0], size, targetPosition, 1); tick++) {
+            pursuit.run();
+        }
+        assertFalse(CollisionManager.covers(position[0], size, targetPosition, 1), targetPosition.toString());
+        return steps[0];
     }
 
     @Test
@@ -328,6 +381,8 @@ final class CollisionManagerTest {
     void oneTileMobsRetainTheirExistingOverlapAndDiagonalReachRules() {
         Npc npc = cacheFootprintNpc(1, new Position(100, 100, 0));
         assertTrue(manager.reached(npc, playerAt(new Position(100, 100, 0)), InteractionPolicy.STANDARD_SIZE));
+        assertTrue(manager.reached(npc, playerAt(new Position(100, 100, 0)),
+                InteractionPolicy.STANDARD_LINE_OF_SIGHT));
         assertTrue(manager.reached(npc, playerAt(new Position(101, 100, 0)), InteractionPolicy.STANDARD_SIZE));
         assertFalse(manager.reached(npc, playerAt(new Position(101, 101, 0)), InteractionPolicy.STANDARD_SIZE));
     }
