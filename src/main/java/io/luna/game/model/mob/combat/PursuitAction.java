@@ -10,7 +10,10 @@ import io.luna.game.model.mob.Mob;
 import io.luna.game.model.mob.Npc;
 import io.luna.game.model.mob.combat.state.CombatContext;
 import io.luna.game.model.mob.interact.InteractionPolicy;
+import io.luna.util.RandomUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 
 /**
@@ -118,7 +121,7 @@ public final class PursuitAction extends Action<Npc> {
      * This method performs simple collision-aware chase logic:
      * <ul>
      *     <li>Rejects missing or off-plane targets</li>
-     *     <li>Tries to separate overlapping entities</li>
+     *     <li>Tries to separate overlapping entities, with {@link #stepOut} when a large body is involved</li>
      *     <li>Stops if the target is already reachable under the current interaction policy</li>
      *     <li>Handles unreachable close diagonal adjacency by attempting a component step</li>
      *     <li>Tries diagonal movement first, then x-axis, then y-axis</li>
@@ -139,6 +142,11 @@ public final class PursuitAction extends Action<Npc> {
         Position position = mob.getPosition();
         Position targetPosition = target.getPosition();
 
+        // A body over the target has to get off it before anything can be attacked.
+        if (CollisionManager.covers(position, mob.size(), targetPosition, target.size())) {
+            return stepOut(position, targetPosition, target.size());
+        }
+
         // Occupying the same tile is invalid for pursuit, so try to move away.
         if (position.equals(targetPosition)) {
             mob.getNavigator().stepRandom(false);
@@ -148,6 +156,48 @@ public final class PursuitAction extends Action<Npc> {
         return nextStep(position, targetPosition, policy.getDistance(), collision.reached(mob, target, policy),
                 direction -> collision.traversable(position, EntityType.NPC, direction, mob.size(),
                         mob.getRouteStrategy()));
+    }
+
+    /**
+     * Selects the cardinal step that takes this NPC off its target. It picks at random among the shortest straight
+     * ways out that are clear all the way, so the remaining distance falls with every step. Without a clear straight
+     * way, it takes any free cardinal step.
+     *
+     * @return The step, or {@link Direction#NONE} when every cardinal step is blocked.
+     */
+    private Direction stepOut(Position position, Position targetPosition, int targetSize) {
+        CollisionManager collision = mob.getWorld().getCollisionManager();
+        int size = mob.size();
+        List<Direction> free = new ArrayList<>();
+        List<Direction> shortest = new ArrayList<>();
+        int fewest = Integer.MAX_VALUE;
+        for (Direction direction : Direction.NESW) {
+            int dx = direction.getTranslateX();
+            int dy = direction.getTranslateY();
+            int steps = dx > 0 ? targetPosition.getX() + targetSize - position.getX() :
+                    dx < 0 ? position.getX() + size - targetPosition.getX() :
+                            dy > 0 ? targetPosition.getY() + targetSize - position.getY() :
+                                    position.getY() + size - targetPosition.getY();
+            Position next = position;
+            int clear = 0;
+            while (clear < steps && collision.traversable(next, EntityType.NPC, direction, size,
+                    mob.getRouteStrategy())) {
+                next = next.translate(dx, dy);
+                clear++;
+            }
+            if (clear > 0) {
+                free.add(direction);
+            }
+            if (clear == steps && steps <= fewest) {
+                if (steps < fewest) {
+                    shortest.clear();
+                    fewest = steps;
+                }
+                shortest.add(direction);
+            }
+        }
+        List<Direction> choices = shortest.isEmpty() ? free : shortest;
+        return choices.isEmpty() ? Direction.NONE : RandomUtils.random(choices);
     }
 
     /**

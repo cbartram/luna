@@ -165,8 +165,10 @@ final class NavigationAction extends Action<Mob> {
             return false;
         }
 
-        if (sourcePos.equals(targetPos) && isTargetMob && request.getPolicy().getDistance() > 0) {
-            // Step away if occupying same tile and interaction policy isn't equal position.
+        if (sourcePos.equals(targetPos) && isTargetMob && request.getPolicy().getDistance() > 0 &&
+                !(mob instanceof Player && ((Mob) target).size() > 1)) {
+            // Step away if occupying same tile and interaction policy isn't equal position. A player under a
+            // large mob takes the approach path out instead.
             boolean stepped = navigator.stepRandom(false);
             if (stepped && current != null) {
                 cancelCurrent();

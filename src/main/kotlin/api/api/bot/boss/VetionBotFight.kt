@@ -7,6 +7,8 @@ import api.bot.action.eating.CarriedFood
 import api.bot.bank.Supply
 import api.bot.zone.SubZone
 import api.predef.*
+import engine.bot.gear.BotCombatGearScore
+import engine.bot.gear.BotGearPurpose
 import engine.combat.prayer.CombatPrayer
 import game.combat.npcHooks.WarnedTiles
 import game.combat.npcHooks.revenants.RevenantWeapons
@@ -16,7 +18,9 @@ import game.combat.npcHooks.vetion.VetionTiles
 import game.player.item.consume.food.Food.Companion.canEat
 import game.player.item.consume.potion.Potion
 import io.luna.game.model.Position
+import io.luna.game.model.def.CombatStyleDefinition
 import io.luna.game.model.def.EquipmentDefinition
+import io.luna.game.model.def.WeaponDefinition
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.Npc
@@ -124,6 +128,16 @@ internal class VetionBotFight(
                     crush > weapon.getBonus(EquipmentBonus.SLASH_ATTACK.index) && weapon.id() !in RevenantWeapons.UNCHARGED
             }.mapTo(HashSet()) { it.id() }
         }
+
+        /**
+         * Returns the best crushing style of [weapon] that [bot] may train with, or `null` if it has none. A mace also stabs,
+         * and a bot goes on with the style that it used last, wherever that was.
+         */
+        fun crushingStyle(bot: Bot, weapon: Int): CombatStyleDefinition? {
+            val styles = WeaponDefinition.ALL.get(weapon).orElse(null)?.typeDef?.styles ?: return null
+            return BotCombatGearScore.bestStyle(bot, weapon, BotGearPurpose.MELEE,
+                                                allowed = styles.filter { it.bonus == EquipmentBonus.CRUSH_ATTACK })
+        }
     }
 
     private val stats = if (target == BossTarget.CALVARION) Calvarion.STATS else Vetion.STATS
@@ -210,6 +224,7 @@ internal class VetionBotFight(
             if (target == BossTarget.CALVARION) makeWay.due()
             val boss = boss() ?: return false
             if (!boss.isAlive && boss.id == stats.second) return false
+            takeCrushingStyle()
             val hound = nearestHound()
             // Prayers go off between two targets, and the hounds bite all the time.
             if (hound != null && bot.prayer.level > 0) bot.combat.prayers.activateIfOff(CombatPrayer.PROTECT_FROM_MELEE)
@@ -223,6 +238,15 @@ internal class VetionBotFight(
             if (bot.world.currentTick == tick) waitFor(1.seconds) { bot.world.currentTick > tick }
         }
         return false
+    }
+
+    /**
+     * Changes to a crushing style if the bot's weapon stabs or cuts.
+     */
+    private fun takeCrushingStyle() {
+        val weapon = bot.combat.weapon
+        if (weapon.styleDef.bonus == EquipmentBonus.CRUSH_ATTACK) return
+        crushingStyle(bot, bot.equipment.weapon?.id ?: return)?.let { weapon.changeStyle(it.button) }
     }
 
     /**

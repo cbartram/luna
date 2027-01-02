@@ -9,6 +9,7 @@ import io.luna.game.model.mob.interact.InteractionPolicy;
 import io.luna.game.model.path.GamePathfinder;
 import io.luna.game.model.path.PathResult;
 import io.luna.game.model.path.PathResultType;
+import io.luna.game.model.collision.CollisionManager;
 import io.luna.game.model.collision.CollisionView;
 import io.luna.game.model.path.route.RoutePathfinder;
 import io.luna.game.model.path.route.RouteStrategy;
@@ -136,8 +137,7 @@ class WalkingNavigatorApproachTest {
 
     @SuppressWarnings("unchecked")
     @Test void largeNpcUsesAnInteriorEdgeTileAndRefreshesItAfterMoving() {
-        when(target.sizeX()).thenReturn(3);
-        when(target.sizeY()).thenReturn(3);
+        when(target.size()).thenReturn(3);
         when(player.getService().getGameExecutor()).thenReturn(Runnable::run);
         when(player.getWorld().getCollisionManager().reached(any(), eq(target), any()))
                 .thenAnswer(invocation -> {
@@ -158,6 +158,27 @@ class WalkingNavigatorApproachTest {
         verify(player.getWalking(), times(2)).replacePath(queued.capture());
         assertEquals(new Position(106, 108), queued.getAllValues().get(0).peekLast());
         assertEquals(new Position(109, 108), queued.getAllValues().get(1).peekLast());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test void playerUnderALargeNpcWalksOutByTheNearestSide() {
+        when(target.size()).thenReturn(4);
+        when(player.getPosition()).thenReturn(new Position(107, 108));
+        when(player.getService().getGameExecutor()).thenReturn(Runnable::run);
+        when(player.getWorld().getCollisionManager().reached(any(), eq(target), any())).thenAnswer(invocation ->
+                !CollisionManager.covers(invocation.<Position>getArgument(0), 1, target.getPosition(), 4));
+        GamePathfinder<Position> pathfinder = mock(GamePathfinder.class);
+        when(pathfinder.find(any(), any())).thenAnswer(invocation ->
+                new PathResult<>(PathResultType.COMPLETE,
+                        new ArrayDeque<>(List.of(invocation.<Position>getArgument(1)))));
+
+        navigator.walkToInteraction(target, Optional.empty(), pathfinder, false).join();
+
+        ArgumentCaptor<Deque<Position>> queued = ArgumentCaptor.forClass(Deque.class);
+        verify(player.getWalking()).replacePath(queued.capture());
+        Position end = queued.getValue().peekLast();
+        assertEquals(109, end.getY());
+        assertEquals(1, end.computeLongestDistance(player.getPosition()));
     }
 
     private GameObject furnace() {

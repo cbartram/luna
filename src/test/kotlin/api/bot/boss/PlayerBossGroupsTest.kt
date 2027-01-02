@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
@@ -238,6 +239,27 @@ class PlayerBossGroupsTest {
         assertNull(PlayerBossGroups.here(player), "The place would reach into the Wilderness.")
         moveTo(player, Position(3250, 3500))
         assertSame(player, BossOutings.predecessor(member.bot))
+    }
+
+    @Test
+    fun aGroupForVetionMeetsOutsideOfTheWildernessAndIsLargeEnoughWithoutThePlayer() {
+        assertTrue(BossTarget.VETION in PlayerBossGroups.targets)
+        assertNull(PlayerBossGroups.entrance(BossTarget.VETION))
+        assertNotNull(PlayerBossGroups.entrance(BossTarget.SCURRIUS))
+        assertEquals(1..PlayerBossGroups.MAX_SIZE, PlayerBossGroups.sizes(BossTarget.SCURRIUS))
+        assertEquals(3..PlayerBossGroups.MAX_SIZE, PlayerBossGroups.sizes(BossTarget.VETION))
+        assertThrows(IllegalArgumentException::class.java) {
+            PlayerBossGroups.create(player, BossTarget.VETION, 2, BossMeetingPlace.of(SubZone.EDGEVILLE_MAIN))
+        }
+        assertNotNull(PlayerBossGroups.create(player, BossTarget.VETION, 3, BossMeetingPlace.of(SubZone.EDGEVILLE_MAIN)))
+    }
+
+    @Test
+    fun theSmallestGroupForVetionIsCompanyEnoughForTheMostCarefulBot() {
+        val careful = bot("careful")
+        `when`(careful.personality.confidence).thenReturn(0.0)
+        val others = PlayerBossGroups.sizes(BossTarget.VETION).first - 1
+        assertTrue(BossReadiness.fightCompanions(careful, BossTarget.VETION) <= others)
     }
 
     @Test

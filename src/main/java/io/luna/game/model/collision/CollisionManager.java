@@ -611,14 +611,18 @@ public final class CollisionManager {
      * <p>
      * The policy is resolved as follows:
      * <ul>
-     *     <li>{@link InteractionType#UNSPECIFIED} always succeeds after the distance sanity check.</li>
+     *     <li>A mob standing under or over another mob, as defined by {@link #covers}, reaches it under no
+     *     {@link InteractionType#SIZE}, {@link InteractionType#LINE_OF_SIGHT} or {@link InteractionType#UNSPECIFIED}
+     *     policy.</li>
+     *     <li>{@link InteractionType#UNSPECIFIED} otherwise succeeds after the distance sanity check.</li>
      *     <li>A distance of {@code 0} requires the source and target to occupy the exact same tile.</li>
      *     <li>Targets outside {@link Position#VIEWING_DISTANCE} are rejected before type-specific checks run.</li>
      *     <li>{@link InteractionType#DISTANCE} requires only the same plane and the configured distance.</li>
      *     <li>{@link InteractionType#LINE_OF_SIGHT} tests range and a clear ray between the nearest occupied tiles
      *     of mobs. Other interactables use their anchor tiles.</li>
      *     <li>{@link InteractionType#SIZE} uses collision-aware reach checks for adjacent ground items, mobs and objects,
-     *     object box-distance checks for larger distances, and falls back to line-of-sight for other targets.</li>
+     *     object box-distance checks for larger distances, and falls back to line-of-sight for other targets. At larger
+     *     distances, a pair with a large mob measures its range and sight between footprints.</li>
      * </ul>
      *
      * @param source The entity or position attempting to interact.
@@ -637,12 +641,17 @@ public final class CollisionManager {
             // The client shows it on the level below, where the player can reach it.
             end = new Position(end.getX(), end.getY(), start.getZ());
         }
+        int sourceSize = source instanceof Mob mob ? Math.max(1, mob.size()) : 1;
+        int targetSize = target instanceof Mob mob ? Math.max(1, mob.size()) : 1;
+        InteractionType type = policy.getType();
+        if (target instanceof Mob && (type == InteractionType.SIZE || type == InteractionType.LINE_OF_SIGHT ||
+                type == InteractionType.UNSPECIFIED) && covers(start, sourceSize, end, targetSize)) {
+            return false;
+        }
         if (policy.getType() == InteractionType.UNSPECIFIED) {
             // No checks.
             return true;
         } else if (policy.getType() == InteractionType.LINE_OF_SIGHT) {
-            int sourceSize = source instanceof Mob mob ? Math.max(1, mob.size()) : 1;
-            int targetSize = target instanceof Mob mob ? Math.max(1, mob.size()) : 1;
             return reachedLineOfSight(start, end, sourceSize, targetSize, distance);
         } else if (!start.isViewable(end)) {
             // Can't interact if the entity isn't visible.
@@ -686,6 +695,8 @@ public final class CollisionManager {
                 } else if (target instanceof GameObject) {
                     // Check if we're within box distance of an object (based on its size).
                     return isWithinBoxDistance(start, (GameObject) target, distance);
+                } else if (target instanceof Mob && (sourceSize > 1 || targetSize > 1)) {
+                    return reachedLineOfSight(start, end, sourceSize, targetSize, distance);
                 }
                 // Otherwise, fall back to line of sight.
                 return start.isWithinDistance(end, distance) && raycast(start, end);
@@ -694,6 +705,22 @@ public final class CollisionManager {
         logger.warn("This section should not be reached! Invalid config [{}, {}, {}].", policy.getType(),
                 box(policy.getDistance()), target);
         return start.isWithinDistance(target, distance);
+    }
+
+    /**
+     * Determines whether two square mob footprints overlap on the same plane while at least one of them is larger
+     * than one tile. Neither mob can attack or interact with the other from there. Two mobs of one tile each may
+     * share a tile.
+     *
+     * @param start The south-west tile of the first footprint.
+     * @param size The side length of the first footprint.
+     * @param end The south-west tile of the second footprint.
+     * @param otherSize The side length of the second footprint.
+     * @return Whether one body is under the other.
+     */
+    public static boolean covers(Position start, int size, Position end, int otherSize) {
+        return (size > 1 || otherSize > 1) && start.getZ() == end.getZ() &&
+                start.computeFootprintDistance(end, size, otherSize) == 0;
     }
 
     /**
@@ -708,7 +735,8 @@ public final class CollisionManager {
      * @return Whether the target is visible and in range.
      */
     public boolean reachedLineOfSight(Position start, Position end, int sourceSize, int targetSize, int distance) {
-        return start.isViewable(end) && start.computeFootprintDistance(end, sourceSize, targetSize) <= distance &&
+        return start.isViewable(end) && !covers(start, sourceSize, end, targetSize) &&
+                start.computeFootprintDistance(end, sourceSize, targetSize) <= distance &&
                 LineOfSight.hasLineOfSight(view(false), start.getZ(), start.getX(), start.getY(), end.getX(), end.getY(),
                         sourceSize, sourceSize, targetSize, targetSize, 0);
     }
@@ -717,21 +745,14 @@ public final class CollisionManager {
      * Tests adjacent mob footprints using their actual square sizes. NPC width/length accessors describe a
      * point, while {@link Mob#size()} supplies the cache footprint used by movement. Each possible contact reads
      * its own chunk's collision flags, so a large attacker can reach from any exposed edge without reaching
-     * diagonally or through a wall. Single-tile sources retain the client's rectangle reach, including tiles inside
-     * the target's footprint. Large attackers must separate from overlapping bodies before a melee attack can reach.
+     * diagonally or through a wall. Single-tile sources use the client's rectangle reach.
      */
     private boolean reachedMob(Locatable source, Mob target, CollisionMatrix sourceMatrix) {
         Position start = source.abs();
-        Position end = target.getPosition();
         int sourceSize = source instanceof Mob ? Math.max(1, ((Mob) source).size()) : 1;
         int targetSize = Math.max(1, target.size());
         if (sourceSize == 1) {
             return sourceMatrix.reachedFacingEntity(start, target, targetSize, targetSize, OptionalInt.empty());
-        }
-        boolean overlaps = start.getX() < end.getX() + targetSize && start.getX() + sourceSize > end.getX() &&
-                start.getY() < end.getY() + targetSize && start.getY() + sourceSize > end.getY();
-        if (overlaps) {
-            return false;
         }
         for (int x = 0; x < sourceSize; x++) {
             for (int y = 0; y < sourceSize; y++) {

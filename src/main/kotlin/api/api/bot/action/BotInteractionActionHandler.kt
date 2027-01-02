@@ -106,7 +106,7 @@ class BotInteractionActionHandler(private val bot: Bot, private val handler: Bot
         // An object on a bridge or pier is stored one level above the tiles it's used from.
         val lowered = target is GameObject && anchor.z > 0 && world.collisionManager.isLoweredOnto(target, anchor.z - 1)
         val z = if (lowered) anchor.z - 1 else anchor.z
-        val size = maxOf(1, target.sizeX(), target.sizeY())
+        val size = if (target is Mob) maxOf(1, target.size()) else maxOf(1, target.sizeX(), target.sizeY())
         val reach = maxOf(1, policy.distance)
         return buildList {
             for (x in anchor.x - reach..anchor.x + size - 1 + reach)
