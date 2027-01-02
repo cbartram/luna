@@ -7,6 +7,7 @@ import {ask} from './insight.js';
 import {ItemsPanel} from './items.js';
 import {JournalPanel} from './journal.js';
 import {LogPanel} from './log.js';
+import {PkPanel} from './pk.js';
 import {PlacePanel} from './place.js';
 import {StatsPanel} from './stats.js';
 import {UpdateStatus} from './status.js';
@@ -122,7 +123,7 @@ class BotView {
     elements.getElementById('bot-username').textContent = username;
     this.#facts = textList(elements.getElementById('bot-facts'), fact => fact.name,
         {name: fact => fact.name, value: fact => fact.value});
-    this.#panels = [DoingPanel, GoalsPanel, WantsPanel, ItemsPanel, PlacePanel, StatsPanel,
+    this.#panels = [DoingPanel, GoalsPanel, PkPanel, WantsPanel, ItemsPanel, PlacePanel, StatsPanel,
       LogPanel, ChatPanel, JournalPanel]
         .map(Panel => new Panel(elements));
     this.#panels.push(new TraderPanel(elements, username, signedOut));
@@ -174,7 +175,7 @@ class BotView {
 
   #showDetail() {
     keepPlace(() => {
-      this.#facts.show(factsOf(this.#detail.bot));
+      this.#facts.show(factsOf(this.#detail.bot, this.#detail.pk));
       this.#tell('show', this.#detail);
     });
     this.#tip.refresh();
@@ -240,11 +241,12 @@ class BotView {
   }
 }
 
-function factsOf({combatLevel, totalLevel, personality, zone, subZone, position: {x, y, plane}, automation}) {
+function factsOf({combatLevel, totalLevel, personality, zone, subZone, position: {x, y, plane}, automation}, pk) {
   return [
     {name: 'Combat', value: String(combatLevel)},
     {name: 'Total', value: String(totalLevel)},
     {name: 'Personality', value: label(personality)},
+    {name: 'PK skill', value: pk?.skill && label(pk.skill.kind)},
     {name: 'Zone', value: zone && label(zone)},
     {name: 'Subzone', value: subZone && label(subZone)},
     {name: 'Position', value: `${x}, ${y}, ${plane}`},

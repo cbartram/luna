@@ -374,6 +374,10 @@ is doing, why and where comes before what it owns and wants.
 * The **skills** are in the order of the game's skills tab, each with the level now, the real level and the progress to
   the next one. A cell lights up when the skill gains XP. The bot's aim is outlined, and a skill it wants to reach in
   the long run has a star. Point at a skill, or go there with the Tab key, for its exact XP.
+* **Player killing** is there for bots that hunt players. It tells what nothing in the game gives away: whether the bot is a
+  lackluster, ordinary, good or master fighter, how good it is at praying, changing gear, special attacks, freezing, eating
+  and judging a fight, and how many fights it learned from. The word is also among the facts at the top, as `PK skill`. A
+  bot that did not log in since 2027-01-01 has no such skill yet.
 * Items show as they look in the game, also as bank notes and in larger stacks. Point at one for its name, its exact
   amount and what it is worth.
 * A stack's amount is written as in the game: in full up to 99999, then rounded down to 100K and from ten million on to
@@ -644,6 +648,7 @@ Nothing is recorded about players, except that they killed a bot or were killed 
 | `items` | Its `inventory`, `equipment` and `bank` with their values, and its `wealth`. `offers` is what its Grand Exchange offers hold, which is part of the `wealth`, and is left out when they hold nothing |
 | `stats` | Its `skills`, hitpoints, prayer, energy and poison |
 | `mind` | The scores of its `emotions`, and what it remembers: its `diary`, `outlook`, `people`, `monsters`, `places`, `self` and `hours`, and all of it again as the lines of the developer item in `memory` |
+| `pk` | For a bot that hunts players, its `purpose`, `styles` and `build`, and its `skill`: the `kind`, the `level` from 0 to 1, the `fights` and the `areas` with a `level` each |
 | `recent` | Its decision `log`, the `chat` it sent and its notable `acquisitions`, each with the oldest first |
 
 A bot that is offline has `savedAt`, the time it logged out, which is also its `time`. Its `tick` is 0, and `wants`, `recent`

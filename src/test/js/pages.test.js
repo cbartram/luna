@@ -6,7 +6,20 @@ import {barsOf, rangeOf} from '../../main/resources/dashboard/chart.js';
 import {GroupedLayout, around, circlesOf, feelingsByPersonality, relationsOf, viewOf} from '../../main/resources/dashboard/graph.js';
 import {askItem, dotsOver, inStepsOf, kindsOf, paidByHand, pricesOver, tradesOf, trendOf} from '../../main/resources/dashboard/item.js';
 import {stepToAsk} from '../../main/resources/dashboard/market.js';
+import {metersOf, stylesOf} from '../../main/resources/dashboard/pk.js';
 import {search} from '../../main/resources/dashboard/words.js';
+
+test('the skill of a player killer has a bar for each area', () => {
+  assert.deepEqual(metersOf({areas: [{name: 'PRAYER', level: 0.644}, {name: 'SPECIALS', level: 1}]}), [
+    {name: 'Prayer', value: 0.644, maximum: 1, text: '64%'},
+    {name: 'Special attacks', value: 1, maximum: 1, text: '100%'},
+  ]);
+  assert.deepEqual(metersOf(undefined), []);
+});
+
+test('attack styles are told in words', () => {
+  assert.deepEqual(['MELEE', 'RANGED_MAGIC', 'TRIBRID'].map(stylesOf), ['melee', 'ranged and magic', 'melee, ranged and magic']);
+});
 
 test('an item has an address', () => {
   const {view, asked} = readAddress(addressOfItem(453));

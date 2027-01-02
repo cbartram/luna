@@ -48,7 +48,9 @@ import java.time.Instant
  *  "recent": {"log": [{"id": 412, "time": 1797612470000, "text": "Pushed {...} to tail of buffer."}],
  *             "chat": [{"time": 1797612471000, "channel": "PM", "text": "hey", "recipient": "bob"}],
  *             "acquisitions": [{"time": 1797612472000, "id": 1333, "name": "Rune scimitar", "amount": 1,
- *                               "source": "TRADE partner=bob"}]}}
+ *                               "source": "TRADE partner=bob"}]},
+ *  "pk": {"purpose": "VALUE", "styles": "MELEE_RANGED", "build": "DRAGON_PURE",
+ *         "skill": {"kind": "GOOD", "level": 0.71, "fights": 38, "areas": [{"name": "PRAYER", "level": 0.64}]}}}
  * ```
  *
  * [BotItemsSnapshot] and [BotStatsSnapshot] show their part in full.
@@ -56,6 +58,7 @@ import java.time.Instant
  * @property tick The world tick it was built on.
  * @property time When it was built.
  * @property bot The same row the bot has in the [BotFleetSnapshot].
+ * @property pk How it fights players, or `null` for a bot that does not hunt them.
  * @property savedAt When the bot logged out, or `null` while it is online. What it wants and did lately is not known
  * then, nor how it feels. The epoch stands for a save that does not say when.
  * @author cbartram
@@ -70,6 +73,7 @@ data class BotDetailSnapshot(val tick: Long,
                              val goals: BotGoalsSnapshot,
                              val mind: BotMindSnapshot,
                              val recent: BotRecentSnapshot,
+                             val pk: BotPkSnapshot? = null,
                              val savedAt: Instant? = null) {
 
     /**
@@ -94,7 +98,8 @@ data class BotDetailSnapshot(val tick: Long,
             wants = BotWantsSnapshot.of(bot),
             goals = BotGoalsSnapshot.of(bot),
             mind = BotMindSnapshot.of(bot),
-            recent = BotRecentSnapshot.of(bot))
+            recent = BotRecentSnapshot.of(bot),
+            pk = BotPkSnapshot.of(bot))
 
         /**
          * Copies what the save of a bot says, for one that is offline. Safe to call from any thread.
@@ -132,6 +137,7 @@ data class BotDetailSnapshot(val tick: Long,
                 goals = BotGoalsSnapshot.of(memory.goals, skills, skills.combatLevel),
                 mind = BotMindSnapshot.of(memory, emptyMap()),
                 recent = BotRecentSnapshot(emptyList(), emptyList(), emptyList()),
+                pk = BotPkSnapshot.of(data.preferences),
                 savedAt = savedAt)
         }
     }
