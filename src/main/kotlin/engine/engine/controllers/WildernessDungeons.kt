@@ -87,7 +87,7 @@ internal object WildernessDungeons : Locatable {
     fun levelAt(position: Position): Int {
         val x = position.x
         val y = position.y
-        if (y < FIRST_Y || x >= END_X || y >= 256 * 64) {
+        if (y < FIRST_Y || x >= END_X || y >= 256 * 64 || FeroxEnclave.inDungeon(position)) {
             return 0
         }
         return squares[(x / 64) * 256 + y / 64]?.levelAt(y) ?: 0

@@ -1,0 +1,8 @@
+# Vet'ion's Rest. The two forms have models and animations of their own. Calvar'ion and his hounds share them, and an NPC
+# with models that were used before can't bring new animations, so these lines name all that the smaller ones need too.
+# The animations are, in this order: casting lightning, swinging, bashing with the shield and calling the hounds. The
+# first form then rises and fades away, and the second one appears and dies.
+6611 9969 9971 9973 9975 9977 9978  # Vet'ion
+6612 9970 9972 9974 9976 9979 9981  # Vet'ion
+6613 11756 11755 11754  # Skeleton Hellhound
+6614 11756 11755 11754  # Greater Skeleton Hellhound

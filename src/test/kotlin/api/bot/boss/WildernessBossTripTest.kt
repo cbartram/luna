@@ -3,9 +3,13 @@ package api.bot.boss
 import api.bot.script.InventoryProductionFixtures
 import api.predef.*
 import game.combat.npcHooks.chaosFanatic.ChaosFanaticAttack
+import game.combat.npcHooks.venenatis.Spindel
+import game.combat.npcHooks.vetion.Calvarion
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.World
+import io.luna.game.model.item.GroundItem
+import io.luna.game.model.item.Item
 import io.luna.game.model.mob.MobList
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
@@ -95,6 +99,66 @@ class WildernessBossTripTest {
         assertFalse(fight.makesWay())
         `when`(bot.world.currentTick).thenReturn(101L + WildernessBossFight.YIELD_TICKS)
         assertTrue(fight.makesWay())
+    }
+
+    private fun npc(id: Int) = mock(Npc::class.java).also {
+        `when`(it.id).thenReturn(id)
+        `when`(it.isAlive).thenReturn(true)
+    }
+
+    @Test
+    fun `a bot stays for another fight only with most of its food and doses`() {
+        fun carrying(sharks: Int, potions: Int): Bot = InventoryProductionFixtures.bot().also { other ->
+            repeat(sharks) { InventoryProductionFixtures.inventory(other, Item(385)) }
+            repeat(potions) { InventoryProductionFixtures.inventory(other, Item(2434)) }
+        }
+        assertTrue(WildernessBossTrip.enoughForAnother(carrying(20, 4), BossTarget.ARTIO, 4))
+        assertFalse(WildernessBossTrip.enoughForAnother(carrying(5, 4), BossTarget.ARTIO, 4))
+        assertFalse(WildernessBossTrip.enoughForAnother(carrying(20, 2), BossTarget.ARTIO, 4))
+        assertTrue(WildernessBossTrip.sparesDoses(carrying(0, 3), 6))
+        assertFalse(WildernessBossTrip.sparesDoses(carrying(0, 2), 6))
+    }
+
+    @Test
+    fun `a bot does not go home while its loot lies on the floor`() {
+        val loot = listOf(mock(GroundItem::class.java))
+        assertTrue(WildernessBossTrip.staysForLoot(loot, { true }, attacked = false))
+        assertFalse(WildernessBossTrip.staysForLoot(loot, { true }, attacked = true))
+        assertFalse(WildernessBossTrip.staysForLoot(loot, { false }, attacked = false))
+        assertFalse(WildernessBossTrip.staysForLoot(emptyList(), { true }, attacked = false))
+    }
+
+    @Test
+    fun `one bot at a time goes into each lair`() {
+        val lairs = listOf(BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL)
+        for (lair in lairs) assertTrue(WildernessBossTrip.isFree(bot, lair)) { "$lair" }
+        player(BossTarget.ARTIO.zone.inside)
+        assertFalse(WildernessBossTrip.isFree(bot, BossTarget.ARTIO))
+        assertTrue(WildernessBossTrip.isFree(bot, BossTarget.CALVARION))
+        assertTrue(WildernessBossTrip.isFree(bot, BossTarget.SPINDEL))
+    }
+
+    @Test
+    fun `a bot attacks the hounds but not Calvar'ion while they guard him`() {
+        val boss = npc(Calvarion.STATS.first)
+        val hound = npc(Calvarion.STATS.hounds)
+        val around = arrayListOf(boss)
+        val fight = VetionBotFight(bot, false, BossTarget.CALVARION) { test -> around.filter(test) }
+        assertTrue(fight.canAttack(boss, null))
+        around += hound
+        assertTrue(fight.canAttack(hound, null))
+        assertFalse(fight.canAttack(boss, null))
+        `when`(hound.isAlive).thenReturn(false)
+        assertTrue(fight.canAttack(boss, null))
+    }
+
+    @Test
+    fun `a bot may attack Spindel and her spiderlings`() {
+        val spiderling = npc(Spindel.SPIDERLING)
+        val fight = LairBossFight(bot, BossTarget.SPINDEL) { test -> listOf(spiderling).filter(test) }
+        assertTrue(fight.canAttack(spiderling, null))
+        assertTrue(fight.canAttack(npc(Spindel.ID), null))
+        assertFalse(fight.canAttack(npc(Calvarion.STATS.hounds), null))
     }
 
     @Test

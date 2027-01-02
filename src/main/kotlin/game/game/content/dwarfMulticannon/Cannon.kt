@@ -25,6 +25,7 @@ import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.combat.damage.CombatDamageAction
 import io.luna.game.model.`object`.GameObject
+import io.luna.game.model.mob.combat.state.CombatContext
 import io.luna.game.task.Task
 import java.util.OptionalInt
 import kotlin.math.max
@@ -297,7 +298,8 @@ class Cannon(val owner: String, val position: Position) : Task(false, 1) {
             return true
         }
         val plrOpponent = plr.combat.lastCombatWith
-        if (plr.combat.isSingleCombatLocked && plrOpponent != null && plrOpponent != npc) {
+        if (plr.combat.isSingleCombatLocked && plrOpponent != null &&
+                CombatContext.leaderOf(plrOpponent) != CombatContext.leaderOf(npc)) {
             plr.sendMessage("I'm already under attack!")
             return false
         }

@@ -10,6 +10,7 @@ import game.content.wildernessLairs.LairFee.lairFeePaid
 import game.content.wildernessLairs.WildernessLair
 import game.content.wildernessLairs.WildernessLairs
 import game.content.wildernessLairs.WildernessLairs.lairDiedAt
+import io.luna.game.model.item.Equipment
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import org.junit.jupiter.api.AfterEach
@@ -107,6 +108,39 @@ class LairTripsTest {
         assertFalse(LairTrips.mayEnter(bot, WildernessLair.CALLISTO))
     }
 
+    /** The gear of a bot that wields the first of [worn], with the others in the slots of armour. */
+    private fun gear(worn: List<Int>): Array<Int?> = arrayOfNulls<Int>(14).also {
+        it[Equipment.WEAPON] = worn[0]
+        listOf(Equipment.AMULET, Equipment.HEAD, Equipment.CHEST, Equipment.LEGS).zip(worn.drop(1)) { slot, id -> it[slot] = id }
+    }
+
+    @Test
+    fun aBotRisksThreeTimesAsMuchForALairAsElsewhere() {
+        val outfit = CombatLoadout(gear(listOf(4151, 6585, 4716, 4720, 4722)))
+        outfit.gear.filterNotNull().forEach { `when`(world.economy.getPrice(it)).thenReturn(LairTrips.VALUABLE - 1L) }
+        // The least wealth, in steps of 10,000 coins, with which a bot goes in this outfit.
+        fun least(goes: (Bot) -> Boolean) = (1..1_000).first { goes(bot(it * 10_000)) }
+        val elsewhere = least { RevenantTrips.canRisk(it, outfit) }
+        val lair = least { LairTrips.outfit(it) { atHome -> outfit.takeIf { atHome.isEmpty() } } != null }
+        assertEquals(elsewhere / 3.0, lair.toDouble(), 1.0)
+    }
+
+    @Test
+    fun aBotLeavesItsWeaponAtHomeLast() {
+        val bot = bot(Int.MAX_VALUE)
+        // A dragon mace, which is cheaper than all of the armour.
+        val worn = listOf(1434, 6585, 4716, 4720, 4722)
+        worn.reversed().forEachIndexed { index, id ->
+            `when`(world.economy.getPrice(id)).thenReturn(1_000_000L - index * 100_000)
+        }
+        val seen = ArrayList<Set<Int>>()
+        LairTrips.outfit(bot) { atHome ->
+            seen += atHome.toSet()
+            if (atHome.isEmpty()) CombatLoadout(gear(worn)) else null
+        }
+        assertEquals(listOf(emptySet(), setOf(6585, 4716)), seen)
+    }
+
     @Test
     fun aBotWearsAtMostThreePiecesWorthKillingFor() {
         val bot = bot(Int.MAX_VALUE)
@@ -115,7 +149,7 @@ class LairTripsTest {
         val seen = ArrayList<Set<Int>>()
         LairTrips.outfit(bot) { atHome ->
             seen += atHome.toSet()
-            if (atHome.isEmpty()) CombatLoadout(worn.toTypedArray()) else null
+            if (atHome.isEmpty()) CombatLoadout(gear(worn)) else null
         }
         assertEquals(listOf(emptySet(), setOf(4720, 4722)), seen)
 
@@ -123,7 +157,7 @@ class LairTripsTest {
         seen.clear()
         LairTrips.outfit(bot) { atHome ->
             seen += atHome.toSet()
-            if (atHome.isEmpty()) CombatLoadout(worn.toTypedArray()) else null
+            if (atHome.isEmpty()) CombatLoadout(gear(worn)) else null
         }
         assertEquals(worn.drop(1).toSet(), seen.last())
     }

@@ -41,6 +41,13 @@ object WarnedTiles {
         }
     }
 
+    /**
+     * Takes back the warnings for single [tiles], where nothing is going to hit any more.
+     */
+    fun withdraw(tiles: Collection<Position>) {
+        warnings.removeIf { it.reach == 0 && it.centre in tiles }
+    }
+
     private fun forgetBefore(now: Long) {
         warnings.removeIf { it.hitsAt <= now }
     }

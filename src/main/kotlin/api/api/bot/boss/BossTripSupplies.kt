@@ -68,6 +68,7 @@ internal class BossTripSupplies(private val bot: Bot, private val visitFloor: Lo
 
         fun supports(target: BossTarget): Boolean =
             target == BossTarget.MOLE || target == BossTarget.KBD || target == BossTarget.SCURRIUS ||
+                target == BossTarget.VETION ||
                 target in WildernessBossTrip.TARGETS
 
         fun mayStart(bot: Bot, target: BossTarget): Boolean = supports(target) && bot.isRealBot() && !bot.isTemporary &&
@@ -133,7 +134,7 @@ internal class BossTripSupplies(private val bot: Bot, private val visitFloor: Lo
     private val attempts = mutableMapOf<Pair<Int, Boolean>, Int>()
 
     suspend fun prepare(target: BossTarget, group: Boolean, purpose: BotGearPurpose, allowed: () -> Boolean) {
-        if (target in WildernessBossTrip.TARGETS && !WildernessBossTrip.hasPotions(bot)) {
+        if ((target in WildernessBossTrip.TARGETS || target == BossTarget.VETION) && !WildernessBossTrip.hasPotions(bot)) {
             WildernessBossTrip.wantPotions(bot)
             return
         }
@@ -420,6 +421,8 @@ internal class BossTripSupplies(private val bot: Bot, private val visitFloor: Lo
     private fun usableWeapon(id: Int, target: BossTarget, purpose: BotGearPurpose): Boolean {
         val weapon = WeaponDefinition.ALL.get(id).orElse(null) ?: return false
         if (purpose == BotGearPurpose.MAGIC) return false // Native magic preparation handles staff and runes.
+        // The loadout for these two takes a crushing weapon only, so no other one is worth buying.
+        if ((target == BossTarget.VETION || target == BossTarget.CALVARION) && id !in VetionBotFight.WEAPONS) return false
         if (target == BossTarget.KBD && BotGearSelector.ALL_GEAR_IDS.value[id]?.def?.value?.isTwoHanded == true) return false
         if (purpose == BotGearPurpose.RANGED && weapon.type !in Weapon.BOWS)
             return false

@@ -1,0 +1,17 @@
+/*
+  Calvar'ion in the middle of the Skeletal Tomb. He stands on 3x3 tiles, and this is the south western one.
+ */
+[
+  {
+    "old_school_id": 11993,
+    "position": {
+      "x": 1886,
+      "y": 11544,
+      "z": 1
+    },
+    "wander": {
+      "radius": 5,
+      "frequency": "NORMAL"
+    }
+  }
+]

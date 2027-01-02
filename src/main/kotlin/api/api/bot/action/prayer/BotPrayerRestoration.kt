@@ -10,7 +10,9 @@ import api.bot.script.BotScript.ActionSafety
 import api.bot.script.DynamicBotScript
 import api.predef.*
 import engine.controllers.WildernessLocatableController.levelAt
+import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.EntityState
+import io.luna.game.model.Position
 import io.luna.game.model.`object`.GameObject
 import io.luna.game.model.mob.bot.Bot
 import kotlinx.coroutines.withTimeoutOrNull
@@ -36,6 +38,9 @@ class BotPrayerRestoration(private val bot: Bot, private val handler: BotActionH
         /**
          * Mirrors restorePrayer.kts, including the separate Ancient altar and Yanille trapped altar exclusions.
          */
+        internal fun mayRecharge(altar: Position, from: Position, distance: Int, failed: Set<Position>): Boolean =
+            altar.z == from.z && altar !in failed && altar.computeLongestDistance(from) <= distance
+
         internal fun isRechargeAltar(altar: GameObject): Boolean = altar.id != 6552 && altar.id != 412 &&
             altar.def().name?.contains("altar", ignoreCase = true) == true && "Pray-at" in altar.def().actions
 
@@ -75,6 +80,26 @@ class BotPrayerRestoration(private val bot: Bot, private val handler: BotActionH
         val altar = nearby(distance, anyFloor = true).firstOrNull() ?: return false
         bot.log("Praying at the altar at ${altar.position} first.")
         return restoreAt(altar)
+    }
+
+    /**
+     * Prays at an altar on the bot's floor within [distance] tiles that the web leads to, for a trip that can't afford to
+     * lose time on a walk that fails.
+     *
+     * @param failed The altars that the bot could not get to before, to which one that fails now is added.
+     * @return Whether the bot has all its prayer points.
+     */
+    suspend fun rechargeOnFloor(distance: Int, failed: MutableSet<Position>): Boolean {
+        if (bot.prayer.level >= bot.prayer.staticLevel) return true
+        if (!ActionSafety.NON_COMBAT.allows(bot)) return false
+        for (altar in nearby(distance, anyFloor = true)) {
+            if (!mayRecharge(altar.position, bot.position, distance, failed)) continue
+            val stands = handler.interactions.interactionStands(altar, InteractionPolicy.STANDARD_SIZE)
+            if (handler.hasWay(bot.position, stands) == true && restoreAt(altar)) return true
+            failed += altar.position
+            return false
+        }
+        return false
     }
 
     private fun onCooldown(): Boolean = System.currentTimeMillis() - bot.lastAltarVisit < 10 * 60_000L

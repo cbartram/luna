@@ -9,12 +9,19 @@ import io.luna.game.event.impl.CombatDamageReceivedEvent
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.block.Hit.HitType
+import io.luna.util.parser.impl.ImportedNpcs
 import kotlin.math.floor
+
+/**
+ * Monsters that the ring does nothing to: Artio, Calvar'ion and his hounds, and Spindel.
+ */
+val IMMUNE = setOf(11992, 11993, 11994, 11998, 12107, 12108).map { ImportedNpcs.npc(it) }.toSet()
 
 // Reflect damage whenever the player is wearing the ring and is hit for > 0.
 on(CombatDamageReceivedEvent::class) {
     val rawAmount = damage.rawAmount
-    if (plr.equipment.ring?.id == 2550 && damage.attacker.isAlive && rawAmount > 0) {
+    if (plr.equipment.ring?.id == 2550 && damage.attacker.isAlive && rawAmount > 0 &&
+            (damage.attacker as? Npc)?.id !in IMMUNE) {
         var reflected = (floor(rawAmount * 0.10) + 1).toInt()
         val charges = plr.ringOfRecoilCharges
         if (reflected > charges) {

@@ -25,12 +25,16 @@ enum class WildernessLair(val title: String,
                           val multi: Boolean = true,
                           val boss: CountedBoss? = null) {
     SCORPIA("Scorpia's cave", SimpleBoxArea.of(3200, 10304, 3263, 10367, 0), Position(3232, 3938), charges = false),
-    VETION("Vet'ion's Rest", SimpleBoxArea.of(3264, 10176, 3327, 10239, 1), Position(3220, 3789)),
+    VETION("Vet'ion's Rest", SimpleBoxArea.of(3264, 10176, 3327, 10239, 1), Position(3220, 3789),
+           boss = CountedBoss.VETION),
     CALLISTO("Callisto's Den", SimpleBoxArea.of(3328, 10304, 3391, 10367, 0), Position(3294, 3848)),
     VENENATIS("the Silk Chasm", SimpleBoxArea.of(3392, 10176, 3455, 10239, 2), Position(3320, 3796)),
-    CALVARION("the Skeletal Tomb", SimpleBoxArea.of(1856, 11520, 1919, 11583, 1), Position(3180, 3682), multi = false),
-    ARTIO("Hunter's End", SimpleBoxArea.of(1728, 11520, 1791, 11583, 0), Position(3116, 3675), multi = false),
-    SPINDEL("the Web Chasm", SimpleBoxArea.of(1600, 11520, 1663, 11583, 2), Position(3182, 3745), multi = false),
+    CALVARION("the Skeletal Tomb", SimpleBoxArea.of(1856, 11520, 1919, 11583, 1), Position(3180, 3682), multi = false,
+              boss = CountedBoss.CALVARION),
+    ARTIO("Hunter's End", SimpleBoxArea.of(1728, 11520, 1791, 11583, 0), Position(3116, 3675), multi = false,
+          boss = CountedBoss.ARTIO),
+    SPINDEL("the Web Chasm", SimpleBoxArea.of(1600, 11520, 1663, 11583, 2), Position(3182, 3745), multi = false,
+            boss = CountedBoss.SPINDEL),
     ESCAPE_CAVES("the Escape Caves", SimpleBoxArea.of(3328, 10240, 3391, 10303, 0), Position(3283, 3773));
 
     /**

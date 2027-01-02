@@ -23,7 +23,9 @@ enum class CountedBoss(val key: String,
                        val sharedByFighters: Boolean = false,
                        val loot: LootShare? = null,
                        val counter: String = "kill") {
+    ARTIO("artio", "Artio", setOf(ImportedNpcs.npc(11992))),
     BARROWS("barrows_chests", "Barrows", emptySet(), counter = "chest"),
+    CALVARION("calvarion", "Calvar'ion", setOf(ImportedNpcs.npc(11994))),
     CHAOS_ELEMENTAL("chaos_elemental", "Chaos Elemental", setOf(3200)),
     CRAZY_ARCHAEOLOGIST("crazy_archaeologist", "Crazy archaeologist", setOf(ImportedNpcs.npc(6618))),
     CHAOS_FANATIC("chaos_fanatic", "Chaos Fanatic", setOf(ImportedNpcs.npc(6619))),
@@ -34,7 +36,9 @@ enum class CountedBoss(val key: String,
     KALPHITE_QUEEN("kalphite_queen", "Kalphite Queen", setOf(1160, 3836)),
     KING_BLACK_DRAGON("king_black_dragon", "King Black Dragon", setOf(50)),
     SCURRIUS("scurrius", "Scurrius", setOf(ImportedNpcs.npc(7221)), sharedByFighters = true),
-    TZTOK_JAD("tztok_jad", "TzTok-Jad", setOf(2745));
+    SPINDEL("spindel", "Spindel", setOf(ImportedNpcs.npc(11998))),
+    TZTOK_JAD("tztok_jad", "TzTok-Jad", setOf(2745)),
+    VETION("vetion", "Vet'ion", setOf(ImportedNpcs.npc(6612)), loot = LootShare()); // His second form.
 
     companion object {
         private val BY_NPC = entries.flatMap { boss -> boss.npcs.map { it to boss } }.toMap()

@@ -3,10 +3,13 @@ package game.combat.npcHooks.revenants
 import api.item.charge.ChargedWeapons
 import api.predef.*
 import engine.controllers.Controllers.inWilderness
+import io.luna.game.model.LocalProjectile
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.mob.Mob
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.block.Animation
+import io.luna.game.model.mob.block.Graphic
 import io.luna.game.model.mob.combat.CombatFormula
 import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.combat.attack.CombatAttack
@@ -16,11 +19,13 @@ import io.luna.game.model.mob.combat.attack.PlayerRangedCombatAttack
 import io.luna.game.model.mob.combat.damage.CombatDamage
 import io.luna.game.model.mob.combat.damage.CombatDamageRequest
 import io.luna.game.model.mob.combat.damage.CombatDamageType
+import java.util.function.BiFunction
 
 /**
- * The three weapons that revenants drop: Craw's bow, Viggora's chainmace and Thammaron's sceptre. They only attack with
- * [ETHER] inside, one for each attack, and are [BONUS_PERCENT] percent more accurate and stronger against the monsters of
- * the Wilderness. What they hold and what it takes to activate them is in `charged_weapons.jsonc`.
+ * The three weapons that revenants drop, Craw's bow, Viggora's chainmace and Thammaron's sceptre, and the accursed
+ * sceptre that [AccursedSceptre] makes of the last one. They only attack with [ETHER] inside, one for each attack, and
+ * are [BONUS_PERCENT] percent more accurate and stronger against the monsters of the Wilderness. What they hold and what
+ * it takes to activate them is in `charged_weapons.jsonc`.
  *
  * @author cbartram
  */
@@ -35,12 +40,17 @@ object RevenantWeapons {
      */
     const val ETHER = 8127
 
-    val CHARGED = setOf(BOW, CHAINMACE, SCEPTRE)
+    val CHARGED = setOf(BOW, CHAINMACE, SCEPTRE, AccursedSceptre.CHARGED)
 
     /**
-     * The weapons as revenants drop them, which can be worn but not used.
+     * The weapons that revenants drop.
      */
-    val UNCHARGED = setOf(8118, 8121, 8124)
+    val DROPPED = setOf(8118, 8121, 8124)
+
+    /**
+     * The weapons without ether, which can be worn but not used.
+     */
+    val UNCHARGED = DROPPED + AccursedSceptre.UNCHARGED
 
     /**
      * What the weapons add to the accuracy and the highest hit against a monster in the Wilderness.
@@ -49,6 +59,8 @@ object RevenantWeapons {
 
     private const val SCEPTRE_SPEED = 4
     private const val SCEPTRE_RANGE = 7
+
+    private val FIRE_BLAST get() = CombatSpell.FIRE_BLAST.def
 
     /**
      * Whether the cache has the weapons. Older ones have another item, or none, under their numbers.
@@ -88,22 +100,36 @@ object RevenantWeapons {
     fun sceptreMaxHit(magic: Int): Int = (magic / 3 - 8).coerceAtLeast(1)
 
     /**
-     * Returns the attack of [plr] on [victim], or `null` if they cast a spell of their own.
+     * Returns the attack of [plr] on [victim], or `null` if they cast a spell of their own or use a special attack.
      */
     fun attack(plr: Player, victim: Mob): CombatAttack<Player>? = when {
-        plr.combat.magic.isCasting -> null
+        plr.combat.magic.isCasting || AccursedSceptre.isCondemning(plr) -> null
         plr.equipment.weapon?.id == BOW -> BowAttack(plr, victim)
         plr.equipment.weapon?.id == CHAINMACE -> ChainmaceAttack(plr, victim)
-        else -> SceptreAttack(plr, victim, CombatSpell.FIRE_BLAST)
+        plr.equipment.weapon?.id == AccursedSceptre.CHARGED -> AccursedSceptre.attack(plr, victim)
+        else -> SceptreAttack(plr, victim, FIRE_BLAST.castAnimation, FIRE_BLAST.startGraphic, FIRE_BLAST.projectile,
+                              FIRE_BLAST.endGraphic)
     }
 
     /**
-     * The damage of an attack on [victim], with the bonus if it applies.
+     * Returns how accurate an attack on [victim] is, in percent of an ordinary one. The bonus against the monsters of
+     * the Wilderness multiplies the [own] accuracy of the attack.
      */
-    private fun request(attacker: Player, victim: Mob, type: CombatDamageType): CombatDamageRequest.Builder {
+    fun accuracyPercent(victim: Mob, own: Int = 100): Int = if (hasBonus(victim)) own * (100 + BONUS_PERCENT) / 100 else own
+
+    /**
+     * The damage of an attack on [victim], with the bonus if it applies.
+     *
+     * @param accuracy How accurate the attack is by itself, in percent of an ordinary one.
+     */
+    private fun request(attacker: Player, victim: Mob, type: CombatDamageType,
+                        accuracy: Int = 100): CombatDamageRequest.Builder {
         val request = CombatDamageRequest.builder(attacker, victim, type)
+        val percent = accuracyPercent(victim, accuracy)
+        if (percent != 100) {
+            request.setBaseAccuracy(CombatFormula.calculateHitChance(attacker, victim, type, percent, null))
+        }
         if (hasBonus(victim)) {
-            request.setBaseAccuracy(CombatFormula.calculateHitChance(attacker, victim, type, 100 + BONUS_PERCENT, null))
             request.setPercentBonusStrength(BONUS_PERCENT / 100.0)
         }
         return request
@@ -142,21 +168,31 @@ object RevenantWeapons {
     }
 
     /**
-     * The spell of the sceptre, which needs no runes and looks like [look].
+     * The spell of a sceptre, which needs no runes and sounds like Fire Blast.
      */
-    private class SceptreAttack(attacker: Player, victim: Mob, private val look: CombatSpell) :
-        PlayerMagicCombatAttack(attacker, victim, look.def.castAnimation, look.def.startGraphic, look.def.projectile,
-                                look.def.endGraphic, look.def.endSound, null, SCEPTRE_SPEED, SCEPTRE_RANGE) {
+    open class SceptreAttack(attacker: Player, victim: Mob, cast: Animation, start: Graphic?,
+                             projectile: BiFunction<Mob, Mob, LocalProjectile>, end: Graphic?) :
+        PlayerMagicCombatAttack(attacker, victim, cast, start, projectile, end, FIRE_BLAST.endSound, null, SCEPTRE_SPEED,
+                                SCEPTRE_RANGE) {
+
+        /**
+         * How accurate the spell is by itself, in percent of an ordinary one.
+         */
+        protected open val accuracy: Int get() = 100
+
+        /**
+         * The highest hit of the spell, without the bonus against monsters of the Wilderness.
+         */
+        protected open fun maxHit(): Int = sceptreMaxHit(attacker.magic.level)
 
         override fun usesProjectileTiming() = true
 
         override fun calculateDamage(other: Mob): CombatDamage =
-            request(attacker, other, CombatDamageType.MAGIC)
-                .setBaseMaxHit(sceptreMaxHit(attacker.magic.level)).build().resolve()
+            request(attacker, other, CombatDamageType.MAGIC, accuracy).setBaseMaxHit(maxHit()).build().resolve()
 
         override fun onAttack(damage: CombatDamage): CombatDamage? {
             if (!useEther(attacker)) return null
-            look.def.startSound?.let { attacker.playSound(it) }
+            FIRE_BLAST.startSound?.let { attacker.playSound(it) }
             return damage
         }
     }

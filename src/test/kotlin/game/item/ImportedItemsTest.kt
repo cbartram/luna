@@ -42,6 +42,11 @@ class ImportedItemsTest {
         const val RUNE_CROSSBOW = 8024
         const val DRAGON_ARROW = 8057
         const val DARK_BOW = 8116
+        const val RING_OF_THE_GODS = 8160
+        const val VOIDWAKER = 8162
+
+        /** The Tyrannical and the Treasonous ring. */
+        val WILDERNESS_RINGS = setOf(8174, 8176)
 
         /** The last item that every published cache with the second import holds. */
         const val PUBLISHED = 7999
@@ -127,7 +132,8 @@ class ImportedItemsTest {
 
     @Test
     fun `bots only know the worn items that they can get and use`() {
-        val botGear = FeatheredBolt.FINISHED + RUNE_CROSSBOW + DRAGON_ARROW + DARK_BOW + Defender.IDS
+        val botGear = FeatheredBolt.FINISHED + RUNE_CROSSBOW + DRAGON_ARROW + DARK_BOW + Defender.IDS +
+            RING_OF_THE_GODS + VOIDWAKER + WILDERNESS_RINGS
         val worn = (BATCH until ItemDefinition.SIZE).filter { EquipmentDefinition.ALL.get(it).isPresent }
         assertEquals(worn.toSet(), EquipmentDefinition.WITHOUT_SOURCE + EquipmentDefinition.NOT_BOT_GEAR +
             VoidKnightSet.PIECES + botGear)

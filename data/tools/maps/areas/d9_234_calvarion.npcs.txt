@@ -1,0 +1,5 @@
+# Skeletal Tomb. The lines of Vet'ion and his hounds name all animations.
+11993  # Calvar'ion
+11994  # Calvar'ion
+12107  # Skeleton Hellhound
+12108  # Greater Skeleton Hellhound

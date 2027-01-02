@@ -63,6 +63,34 @@ enum class RingBotGear(private val priority: Int,
         BotGearPurpose.SKILLING
     ),
 
+    RING_OF_THE_GODS(
+        2,
+        setOf(
+            8160 // Ring of the gods
+        ),
+        BotGearPurpose.MELEE,
+        BotGearPurpose.RANGED,
+        BotGearPurpose.MAGIC
+    ),
+
+    TYRANNICAL_RING(
+        3,
+        setOf(
+            8174 // Tyrannical ring
+        ),
+        BotGearPurpose.MELEE,
+        BotGearPurpose.PKING
+    ),
+
+    TREASONOUS_RING(
+        3,
+        setOf(
+            8176 // Treasonous ring
+        ),
+        BotGearPurpose.MELEE,
+        BotGearPurpose.PKING
+    ),
+
     WARRIOR_RING(
         3,
         setOf(

@@ -46,3 +46,16 @@
 1100 late  # Head of a dragon hits
 1101 late  # Arrow in smoke in flight
 1103 late  # Arrow in smoke hits
+
+# Vet'ion and Calvar'ion. The number in the name is the form.
+2344 late  # Casts lightning 1
+2345 late  # Casts lightning 2
+2346 late  # Lightning strikes 1
+2347 late  # Lightning strikes 2
+2348 late  # Swings his sword
+1446 late  # Shadow of the shield bash
+2184 late  # Dust of the shield bash
+# The accursed sceptre
+2337 late  # Skull in flight
+2338 late  # Skull of Condemn above the caster
+2339 late  # Burning skull of Condemn in flight

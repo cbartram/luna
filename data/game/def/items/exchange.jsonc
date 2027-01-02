@@ -2075,5 +2075,15 @@
   {"id": 8147, "limit": 10000}, // Odium shard 1
   {"id": 8149, "limit": 10000}, // Odium shard 2
   {"id": 8151, "limit": 10000}, // Malediction shard 1
-  {"id": 8153, "limit": 10000} // Malediction shard 2
+  {"id": 8153, "limit": 10000}, // Malediction shard 2
+  {"id": 8155, "limit": 8}, // Skull of Vet'ion
+  {"id": 8157, "limit": 8}, // Accursed sceptre (u)
+  {"id": 8160, "limit": 8}, // Ring of the gods
+  {"id": 8162, "limit": 70}, // Voidwaker
+  {"id": 8164, "limit": 8}, // Voidwaker hilt
+  {"id": 8166, "limit": 8}, // Voidwaker blade
+  {"id": 8168, "limit": 8}, // Voidwaker gem
+  {"id": 8172, "limit": 8}, // Fangs of Venenatis
+  {"id": 8174, "limit": 8}, // Tyrannical ring
+  {"id": 8176, "limit": 8} // Treasonous ring
 ]

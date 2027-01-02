@@ -39,6 +39,14 @@ object FeroxEnclave {
     )
 
     /**
+     * The dungeon under the enclave, which is not Wilderness although its map square is.
+     */
+    private val DUNGEON = listOf(
+        Area.of(3154, 10008, 3199, 10047),
+        Area.of(3156, 9984, 3199, 10007)
+    )
+
+    /**
      * Started by the last fight of a player with another player.
      */
     private var Player.lastFight by Attr.nullableObj(TickTimer::class)
@@ -47,6 +55,11 @@ object FeroxEnclave {
      * Whether [position] is inside the enclave.
      */
     fun contains(position: Position): Boolean = AREAS.any { it.contains(position) }
+
+    /**
+     * Whether [position] is in the dungeon under the enclave.
+     */
+    fun inDungeon(position: Position): Boolean = DUNGEON.any { it.contains(position) }
 
     /**
      * Records that [plr] attacked a player or was attacked by one.

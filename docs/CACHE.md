@@ -67,6 +67,7 @@ bones that can be rummaged in the Ancient Cavern.
 From version 16.4.0 on, stacks of newer items show how large they are, such as five pieces for five Revenant ether.
 From version 16.5.0 on, the cache has the defenders of the Warriors' Guild.
 From version 16.6.0 on, the cache has the Chaos Fanatic and the first two shards of both wards.
+From version 17.0.0 on, the cache has Vet'ion, Calvar'ion, Artio and Spindel with their dens, and the Voidwaker.
 
 1. Build it: `python -I data/tools/maps/release.py 1.1.0`. This downloads the two source caches once, runs the importer,
    and the packer, and writes `build/luna-cache-243-1.1.0.zip`, `cache.properties` and the number files in

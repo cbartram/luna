@@ -66,6 +66,7 @@ class PvmSpecial(private val bot: Bot, private val random: Random = Random.Defau
             SpecialAttackType.MAGIC_LONGBOW to Use.DAMAGE,
             SpecialAttackType.DARK_BOW to Use.DAMAGE,
             SpecialAttackType.SEERCULL to Use.DAMAGE,
+            SpecialAttackType.VOIDWAKER to Use.DAMAGE,
             SpecialAttackType.DARKLIGHT to Use.DRAIN,
             SpecialAttackType.DRAGON_2H_SWORD to Use.CROWD,
             SpecialAttackType.RUNE_THROWN_AXE to Use.CROWD,

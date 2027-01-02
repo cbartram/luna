@@ -1,0 +1,4 @@
+# Spindel (#234). The animations are her ranged attack, magic attack, bite, death and arrival.
+11998 9989 9990 9991 9992 9993  # Spindel
+# The animations of her spiderlings are to attack, to block and to die.
+12001 6249 6250 6251  # Spindel's Spiderling

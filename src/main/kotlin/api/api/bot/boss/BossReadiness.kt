@@ -55,10 +55,12 @@ internal object BossReadiness {
      * against everything else.
      */
     fun styles(target: BossTarget): Set<BotGearPurpose> = when (target) {
-        BossTarget.KBD, BossTarget.KALPHITE_QUEEN -> setOf(BotGearPurpose.MELEE)
+        BossTarget.KBD, BossTarget.KALPHITE_QUEEN, BossTarget.VETION -> setOf(BotGearPurpose.MELEE)
         BossTarget.CRAZY_ARCHAEOLOGIST -> setOf(BotGearPurpose.MELEE, BotGearPurpose.MAGIC)
         BossTarget.CHAOS_FANATIC -> setOf(BotGearPurpose.RANGED)
         BossTarget.MOLE, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> ALL_STYLES
+        BossTarget.CALVARION, BossTarget.SPINDEL -> setOf(BotGearPurpose.MELEE)
+        BossTarget.ARTIO -> setOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
     }
 
     /**
@@ -72,6 +74,8 @@ internal object BossReadiness {
         BossTarget.SCURRIUS -> if (group) 50 else 65
         BossTarget.CRAZY_ARCHAEOLOGIST -> 65
         BossTarget.CHAOS_FANATIC -> 60
+        BossTarget.VETION -> 75
+        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 75
     }
 
     /**
@@ -88,6 +92,10 @@ internal object BossReadiness {
             // Melee takes him twice as long as magic, for three times the food.
             BossTarget.CRAZY_ARCHAEOLOGIST -> if (purpose == BotGearPurpose.MELEE) 80 else 65
             BossTarget.CHAOS_FANATIC -> 60
+            BossTarget.VETION -> 75
+            BossTarget.CALVARION, BossTarget.SPINDEL -> 80
+            // The ten levels that magic asks for on top make 80.
+            BossTarget.ARTIO -> if (purpose == BotGearPurpose.MAGIC) 70 else 80
         }
         return if (purpose == BotGearPurpose.MAGIC) minOf(floor + 10, 99) else floor
     }
@@ -102,6 +110,8 @@ internal object BossReadiness {
         BossTarget.SCURRIUS -> if (group) 45 else 55
         BossTarget.CRAZY_ARCHAEOLOGIST -> 60
         BossTarget.CHAOS_FANATIC -> 50
+        BossTarget.VETION -> 70
+        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 75
     }
 
     /**
@@ -112,6 +122,8 @@ internal object BossReadiness {
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> CombatPrayer.PROTECT_FROM_MELEE.level
         BossTarget.KALPHITE_QUEEN -> KalphiteQueenTrip.prayerFloor(group)
         BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> CombatPrayer.PROTECT_FROM_MELEE.level
+        BossTarget.VETION -> 55
+        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 55
     }
 
     /**
@@ -122,7 +134,10 @@ internal object BossReadiness {
     fun weaponFloor(target: BossTarget, group: Boolean): Int = when (target) {
         BossTarget.MOLE -> if (group) 2_900 else 5_000
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.KALPHITE_QUEEN -> 3_500
+        // His weakness to crush makes up for a weapon that is a little weaker, such as a rune warhammer.
+        BossTarget.VETION -> 2_100
         BossTarget.SCURRIUS, BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> 2_900
+        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 2_900
     }
 
     /**
@@ -213,8 +228,11 @@ internal object BossReadiness {
         if (!levelsReady(bot, target, group, purpose)) return null
         val required = if (target == BossTarget.KBD) mapOf(Equipment.SHIELD to DragonSlayer.ANTI_DRAGON_SHIELD)
             else emptyMap()
+        val weapons = if (target == BossTarget.VETION || target == BossTarget.CALVARION) VetionBotFight.WEAPONS
+            else emptySet()
         fun find(ammo: Int?, excluded: Set<Int>) = CombatLoadout.find(bot, purpose, requiredEquipment = required,
-            requiredAmmo = ammo, minimumCasts = if (purpose == BotGearPurpose.MAGIC) 100 else 1, excluded = excluded)
+            requiredAmmo = ammo, allowedWeapons = weapons,
+            minimumCasts = if (purpose == BotGearPurpose.MAGIC) 100 else 1, excluded = excluded)
         // Player killers come to the lairs, so a bot leaves at home what it can't afford to lose.
         fun find(ammo: Int? = null) = if (target.zone in LairTrips.ZONES) LairTrips.outfit(bot) { find(ammo, it) }
             else find(ammo, emptySet())
@@ -249,8 +267,10 @@ internal object BossReadiness {
             BossTarget.CHAOS_ELEMENTAL -> ChaosElementalTrip.ready(bot, group)
             // Levels, gear and food are all that he takes.
             BossTarget.SCURRIUS -> true
-            BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC ->
-                loadout(bot, target, group, purpose)?.let { WildernessBossTrip.ready(bot, it) } == true
+            BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.CALVARION, BossTarget.ARTIO,
+            BossTarget.SPINDEL ->
+                loadout(bot, target, group, purpose)?.let { WildernessBossTrip.ready(bot, it, target) } == true
+            BossTarget.VETION -> WildernessBossTrip.hasPotions(bot)
             BossTarget.KALPHITE_QUEEN -> false
         }
     }

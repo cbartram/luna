@@ -1,0 +1,50 @@
+/*
+  The drops of Spindel, from the Old School RuneScape wiki. Each table is a roll of its own. In Old School the unique
+  items are rolled before the others, so the others share what the chance of the unique items leaves. A manta ray
+  takes the place of the dark crab. Left out, because Luna lacks them: the diamond bolts (e), the onyx bolt tips, the dark fishing bait, the looting bag, the
+  elite clue scroll and the keys and the enchantment of Slayer tasks. Their share of a roll gives nothing.
+ */
+[
+  {
+    "old_school_ids": [11998], // Spindel
+    "name": "Spindel",
+    "drops": [
+      {"id": 532, "quantity": "1", "noted": false, "rarity": 1, "table": 1}, // Big bones
+      {"id": 7158, "quantity": "1", "noted": false, "rarity": 0.00279330, "table": 1}, // Dragon 2h sword
+      {"id": 7963, "quantity": "1", "noted": false, "rarity": 0.00279330, "table": 1}, // Dragon pickaxe
+      {"id": 8172, "quantity": "1", "noted": false, "rarity": 0.00161812, "table": 1}, // Fangs of Venenatis
+      {"id": 8176, "quantity": "1", "noted": false, "rarity": 0.00139665, "table": 1}, // Treasonous ring
+      {"id": 8168, "quantity": "1", "noted": false, "rarity": 0.00109649, "table": 1}, // Voidwaker gem
+      {"id": 391, "quantity": "8", "noted": false, "rarity": 0.03868368, "table": 1}, // Manta ray in place of the dark crab
+      {"id": 3024, "quantity": "3", "noted": false, "rarity": 0.03868368, "table": 1}, // Super restore(4)
+      {"id": 868, "quantity": "30", "noted": false, "rarity": 0.03868368, "table": 1}, // Rune knife
+      {"id": 1275, "quantity": "1", "noted": false, "rarity": 0.09284083, "table": 1}, // Rune pickaxe
+      {"id": 1319, "quantity": "1", "noted": false, "rarity": 0.02321021, "table": 1}, // Rune 2h sword
+      {"id": 562, "quantity": "180", "noted": false, "rarity": 0.05415715, "table": 1}, // Chaos rune
+      {"id": 565, "quantity": "150", "noted": false, "rarity": 0.05415715, "table": 1}, // Blood rune
+      {"id": 560, "quantity": "220", "noted": false, "rarity": 0.05415715, "table": 1}, // Death rune
+      {"id": 2, "quantity": "200", "noted": false, "rarity": 0.03094694, "table": 1}, // Cannonball
+      {"id": 1617, "quantity": "7", "noted": true, "rarity": 0.06189388, "table": 1}, // Uncut diamond
+      {"id": 444, "quantity": "180", "noted": true, "rarity": 0.04642041, "table": 1}, // Gold ore
+      {"id": 1513, "quantity": "60", "noted": true, "rarity": 0.03868368, "table": 1}, // Magic logs
+      {"id": 225, "quantity": "18", "noted": true, "rarity": 0.03868368, "table": 1}, // Limpwurt root
+      {"id": 223, "quantity": "250", "noted": true, "rarity": 0.02321021, "table": 1}, // Red spiders' eggs
+      {"id": 1631, "quantity": "1", "noted": false, "rarity": 0.01547347, "table": 1}, // Uncut dragonstone
+      {"id": 1619, "quantity": "14", "noted": true, "rarity": 0.00773674, "table": 1}, // Uncut ruby
+      {"id": 3051, "quantity": "40", "noted": true, "rarity": 0.00773674, "table": 1}, // Grimy snapdragon
+      {"id": 237, "quantity": "60", "noted": true, "rarity": 0.00773674, "table": 1}, // Unicorn horn
+      {"id": 995, "quantity": "14000", "noted": false, "rarity": 0.16247145, "table": 1}, // Coins
+      {"id": 6034, "quantity": "60", "noted": true, "rarity": 0.03094694, "table": 1}, // Super compost
+      {"id": 5952, "quantity": "6", "noted": true, "rarity": 0.02321021, "table": 1}, // Antidote++(4)
+      {"id": 5316, "quantity": "1", "noted": false, "rarity": 0.00773674, "table": 1}, // Magic seed
+      {"id": 5289, "quantity": "1", "noted": false, "rarity": 0.00773674, "table": 1}, // Palm tree seed
+      {"id": 8040, "quantity": "5-6", "noted": false, "rarity": 0.09259259, "table": 2}, // Blighted anglerfish
+      {"id": 8038, "quantity": "5-6", "noted": false, "rarity": 0.09259259, "table": 2}, // Blighted karambwan
+      {"id": 8044, "quantity": "3-4", "noted": false, "rarity": 0.09259259, "table": 2}, // Blighted super restore(3)
+      {"id": 8042, "quantity": "3-4", "noted": false, "rarity": 0.09259259, "table": 2}, // Blighted super restore(4)
+      {"id": 171, "quantity": "2-3", "noted": false, "rarity": 0.09259259, "table": 2}, // Ranging potion(2)
+      {"id": 7997, "quantity": "2-3", "noted": false, "rarity": 0.09259259, "table": 2}, // Super combat potion(2)
+      {"id": 464, "quantity": "1", "noted": false, "rarity": 0.2, "table": 3} // Strange fruit
+    ]
+  }
+]

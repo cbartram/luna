@@ -53,6 +53,12 @@ internal object LairTrips {
     const val MOST_VALUABLES = 3
     private const val CAUTIOUS_VALUABLES = 1
 
+    /**
+     * How many times its usual risk a bot takes for a lair, whose loot is worth it. That is between 15 and 75 percent of its
+     * wealth, as its personality has it.
+     */
+    private const val BOLDNESS = 3.0
+
     /** The part of its usual risk that a bot takes after it died in a lair. */
     private const val CAUTIOUS_RISK = 0.5
 
@@ -122,7 +128,8 @@ internal object LairTrips {
 
     /**
      * Returns the best outfit of [bot] that it can afford to lose, with at most [MOST_VALUABLES] pieces that are worth
-     * killing for, or `null` if it has none.
+     * killing for, or `null` if it has none. Its weapon is the last piece that it leaves at home, because some bosses are
+     * only fought with a few kinds.
      *
      * @param find Returns the best outfit without the items that it is given.
      */
@@ -134,11 +141,13 @@ internal object LairTrips {
             val loadout = find(atHome) ?: return null
             val worn = loadout.gear.filterIndexed { slot, _ -> slot != Equipment.AMMUNITION }.filterNotNull()
                 .sortedByDescending { world.economy.getPrice(it) }
-            val valuables = worn.filter { world.economy.getPrice(it) >= VALUABLE }
+            val weapon = loadout.gear[Equipment.WEAPON]
+            val valuables = worn.filter { world.economy.getPrice(it) >= VALUABLE }.sortedByDescending { it == weapon }
             when {
                 valuables.size > most -> atHome += valuables.drop(most)
-                RevenantTrips.canRisk(bot, loadout, if (cautious) CAUTIOUS_RISK else 1.0) -> return loadout
-                else -> atHome += worn.drop(PlayerDeathItems.keepCount(bot)).firstOrNull() ?: return null
+                RevenantTrips.canRisk(bot, loadout, if (cautious) BOLDNESS * CAUTIOUS_RISK else BOLDNESS) -> return loadout
+                else -> atHome += worn.drop(PlayerDeathItems.keepCount(bot)).sortedBy { it == weapon }.firstOrNull()
+                    ?: return null
             }
         }
         return null

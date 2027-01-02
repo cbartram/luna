@@ -114,12 +114,12 @@ class RevenantWeaponsTest {
         for (id in listOf(7881) + (7931..7940)) {
             val drops = drops(id)
             assertEquals(1.0, drops.single { it["id"].asInt == ETHER }["rarity"].asDouble, "$id")
-            for (weapon in RevenantWeapons.UNCHARGED) assertEquals(1, drops.count { it["id"].asInt == weapon }, "$id")
+            for (weapon in RevenantWeapons.DROPPED) assertEquals(1, drops.count { it["id"].asInt == weapon }, "$id")
         }
         // One in 512 from the imp of level 7, and 3 less for each level above it, which makes 128 for the dragon of 135.
         val levels = mapOf(7881 to 7, 7931 to 15, 7932 to 52, 7933 to 60, 7934 to 82, 7935 to 90, 7936 to 98, 7937 to 105,
                            7938 to 120, 7939 to 126, 7940 to 135)
-        for ((npc, level) in levels) for (item in RevenantWeapons.UNCHARGED) {
+        for ((npc, level) in levels) for (item in RevenantWeapons.DROPPED) {
             val rate = drops(npc).single { it["id"].asInt == item }["rarity"].asDouble
             assertEquals(1.0 / (512 - 3 * (level - 7)), rate, 0.000001, "$item of $npc")
         }

@@ -28,4 +28,14 @@ class WarnedTilesTest {
         assertTrue(WarnedTiles.near(tile.translate(60, 0), 2_000).isEmpty())
         assertTrue(WarnedTiles.near(tile, 2_004).isEmpty())
     }
+
+    @Test
+    fun `a single tile can be taken back without the others`() {
+        val other = tile.translate(1, 0)
+        WarnedTiles.warn(listOf(tile, other), 0, 3_000, 5)
+        WarnedTiles.withdraw(listOf(tile))
+        assertEquals(setOf(other), WarnedTiles.near(tile, 3_000))
+        WarnedTiles.withdraw(listOf(other))
+        assertTrue(WarnedTiles.near(tile, 3_000).isEmpty())
+    }
 }

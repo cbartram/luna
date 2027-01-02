@@ -1,0 +1,17 @@
+/*
+  Artio in Hunter's End.
+ */
+[
+  {
+    "old_school_id": 11992,
+    "position": {
+      "x": 1758,
+      "y": 11546,
+      "z": 0
+    },
+    "wander": {
+      "radius": 4,
+      "frequency": "NORMAL"
+    }
+  }
+]

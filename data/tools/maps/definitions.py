@@ -483,9 +483,9 @@ class Animations:
         self.frame_numbers = {}
         # The frames that wait to be written, by rig.
         self.waiting = {}
-        # The models that hang on the bones of a rig, with their numbers and the skin made from them.
+        # The models that hang together on the bones of a rig, with the skin made from them, by the rig and the models.
         self.skins = {}
-        # The animations that each skin was fitted to.
+        # The skin that each animation was fitted for, as its key in `skins`.
         self.fitted = {}
         self.motions, self.bones = {}, {}
 
@@ -519,7 +519,8 @@ class Animations:
 
     def skin(self, models, animations):
         """
-        Fits models that move together to the bones of the first of the given newer animations.
+        Fits models that move together to the bones of the first of the given newer animations. Other models can hang on
+        the same bones, as the two forms of Vet'ion do, as long as they play animations of their own.
 
         :param models: the numbers of the newer models.
         :param animations: all that they will play, because the fit is made for these.
@@ -531,32 +532,36 @@ class Animations:
         if None in known:
             raise SystemExit(f"only some of the animations {animations} move the bones of models {models}")
         rig = self._motion(known[0][0]).rig
-        if rig not in self.skins:
-            self.bones[rig] = Rig(self.newer.group(1, rig))
+        known = [bones for bones in dict.fromkeys(known) if self._motion(bones[0]).rig == rig]
+        key = rig, tuple(models)
+        if key not in self.skins:
+            taken = [self.skins[self.fitted[bones]][0] for bones in known if bones in self.fitted]
+            if taken:
+                raise SystemExit(f"models {models} and {taken[0]} play the same animation, which fits only one of them")
+            if rig not in self.bones:
+                self.bones[rig] = Rig(self.newer.group(1, rig))
             parts = [skin(self.newer.group(7, model)) for model in models]
             if None in parts:
                 raise SystemExit(f"not all models of {models} hang on the bones that their animations move")
-            known = [bones for bones in dict.fromkeys(known) if self._motion(bones[0]).rig == rig]
             poses = [self._motion(file).pose(self.bones[rig], start + (end - start) * third // 3)
                      for file, start, end in known for third in (1, 2)]
             fades = self.bones[rig].fades([self._motion(file) for file, _, _ in known])
-            self.skins[rig] = models, Skin(parts, poses, fades)
-            self.fitted[rig] = set(known)
-        if self.skins[rig][0] != models:
-            raise SystemExit(f"models {models} and {self.skins[rig][0]} hang on the same bones, which is not supported")
-        if not self.fitted[rig].issuperset(known):
+            self.skins[key] = models, Skin(parts, poses, fades)
+            self.fitted.update(dict.fromkeys(known, key))
+        if any(self.fitted.get(bones) != key for bones in known):
             raise SystemExit(f"models {models} are used twice. Give all their animations to the first one")
-        return self.skins[rig][1].labels
+        return self.skins[key][1].labels
 
     def _bake(self, bones):
         """The numbers of the frames made for an animation of bones, and how long each is shown."""
         file, start, end = bones
         rig = self._motion(file).rig
-        if rig not in self.skins:
+        key = self.fitted.get(bones)
+        if key is None:
             return [], []
-        frames, durations = self.skins[rig][1].bake(self._motion(file), self.bones[rig], start, end)
+        frames, durations = self.skins[key][1].bake(self._motion(file), self.bones[rig], start, end)
         # A frame of the cache has the number of its rig in front.
-        return [self._new_frame(("bones", rig), b"\0\0" + frame) for frame in frames], durations
+        return [self._new_frame(("bones", key), b"\0\0" + frame) for frame in frames], durations
 
     def _new_frame(self, rig, content):
         added = len(self.versions["anim_index"]) // 2

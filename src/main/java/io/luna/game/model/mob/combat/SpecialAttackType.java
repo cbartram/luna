@@ -213,7 +213,26 @@ public enum SpecialAttackType {
      *
      * <p>Description: Holds the target still for about 5 seconds, and has an even chance to poison it.
      */
-    ABYSSAL_TENTACLE(8133);
+    ABYSSAL_TENTACLE(8133),
+
+    /**
+     * Name: Condemn
+     *
+     * <p>Energy Used: 50%
+     *
+     * <p>Description: Hits with 50% more accuracy and damage, and takes the target's Defence and Magic down to 15%
+     * below their full level.
+     */
+    ACCURSED_SCEPTRE(8159),
+
+    /**
+     * Name: Disrupt
+     *
+     * <p>Energy Used: 50%
+     *
+     * <p>Description: Always hits, with magic damage between 50% and 150% of the wielder's maximum melee hit.
+     */
+    VOIDWAKER(8162);
 
     /**
      * A map of all weapon IDs to their special attack types.

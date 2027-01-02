@@ -116,6 +116,22 @@ class BossReadinessTest {
     }
 
     @Test
+    fun aLairBossTakesItsStylesAndLevels() {
+        fun styles(target: BossTarget) = listOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
+            .filter { BossReadiness.levelsReady(bot(80, prayer = 55, defence = 75), target, false, it) }
+        assertEquals(listOf(BotGearPurpose.MELEE), styles(BossTarget.CALVARION))
+        assertEquals(listOf(BotGearPurpose.RANGED, BotGearPurpose.MAGIC), styles(BossTarget.ARTIO))
+        assertEquals(listOf(BotGearPurpose.MELEE), styles(BossTarget.SPINDEL))
+        for (target in listOf(BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL)) {
+            val purpose = BossReadiness.styles(target).first()
+            fun ready(bot: Bot) = BossReadiness.levelsReady(bot, target, false, purpose)
+            assertFalse(ready(bot(79, prayer = 55, defence = 75))) { "$target" }
+            assertFalse(ready(bot(80, prayer = 54, defence = 75))) { "$target" }
+            assertFalse(ready(bot(80, prayer = 55, defence = 74))) { "$target" }
+        }
+    }
+
+    @Test
     fun weakOrSlowWeaponsAndThinArmourStayAtHome() {
         val bot = bot(80)
         fun ready(target: BossTarget, weapon: Int, armour: Map<Int, Int> = ADAMANT, group: Boolean = true) =

@@ -81,7 +81,11 @@ object CollectionLog {
     private var Player.savedLog by Attr.obj { Log() }.persist("collection_log")
 
     private fun pageOf(boss: CountedBoss): Page = when (boss) {
+        // Claws of Callisto, tyrannical ring, voidwaker hilt, dragon pickaxe, dragon 2h sword
+        CountedBoss.ARTIO -> Page("artio", listOf(8170, 8174, 8164, 7963, 7158))
         CountedBoss.BARROWS -> Page("barrows", BarrowsRewardData.uniqueItems.values.flatten() + 4740) // Bolt rack
+        // Skull of Vet'ion, ring of the gods, voidwaker blade, dragon pickaxe, dragon 2h sword
+        CountedBoss.CALVARION -> Page("calvarion", listOf(8155, 8160, 8166, 7963, 7158))
         CountedBoss.CHAOS_ELEMENTAL -> Page("chaos", listOf(7963, 7158)) // Dragon pickaxe, dragon 2h sword
         // Odium shard 2, malediction shard 2, fedora
         CountedBoss.CRAZY_ARCHAEOLOGIST -> Page("archaeologist", listOf(8149, 8153, 8055))
@@ -98,7 +102,11 @@ object CollectionLog {
         CountedBoss.KALPHITE_QUEEN -> Page("kq", listOf(3140, 7158, 7963))
         CountedBoss.KING_BLACK_DRAGON -> Page("kbd", listOf(7963)) // Dragon pickaxe
         CountedBoss.SCURRIUS -> Page("scurrius", listOf(7959)) // Scurrius' spine
+        // Fangs of Venenatis, treasonous ring, voidwaker gem, dragon pickaxe, dragon 2h sword
+        CountedBoss.SPINDEL -> Page("spindel", listOf(8172, 8176, 8168, 7963, 7158))
         CountedBoss.TZTOK_JAD -> Page("jad", listOf(FightCave.FIRE_CAPE))
+        // The skull, the dragon weapons, the Voidwaker blade and the ring of the gods.
+        CountedBoss.VETION -> Page("vetion", listOf(8155, 7158, 7963, 8166, 8160))
     }
 
     /**

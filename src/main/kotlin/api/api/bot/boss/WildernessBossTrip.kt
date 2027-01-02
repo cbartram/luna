@@ -9,7 +9,10 @@ import api.bot.zone.SubZone
 import api.predef.*
 import engine.bot.gear.BotItemTracker.Companion.itemTracker
 import game.bot.scripts.NpcCombatScript
+import game.bot.scripts.combat.npc.LairTrips
 import game.bot.scripts.combat.npc.RevenantTrips
+import io.luna.game.model.item.GroundItem
+import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.bot.Bot
 
@@ -21,7 +24,8 @@ import io.luna.game.model.mob.bot.Bot
  */
 internal object WildernessBossTrip {
 
-    val TARGETS = setOf(BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC)
+    val TARGETS = setOf(BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.CALVARION,
+        BossTarget.ARTIO, BossTarget.SPINDEL)
 
     /**
      * The prayer potions that a bot packs, and how many it sets off with at least. A fight lasts about as long as one.
@@ -34,11 +38,42 @@ internal object WildernessBossTrip {
      */
     private const val LAST_PRAYER = 5
 
-    val supplies: List<Supply> = listOf(Supplies.item(KalphiteQueenTrip.prayerPotions, fill = PRAYER_POTIONS,
-        least = LEAST_PRAYER_POTIONS, whenNone = WhenNone.Want(PRAYER_POTIONS), worn = false))
+    val supplies: List<Supply> = suppliesWith(PRAYER_POTIONS)
 
     /**
-     * Whether [bot] can go on praying, without which both bosses soon kill it.
+     * The kit of a trip that packs [potions] prayer potions.
+     */
+    fun suppliesWith(potions: Int): List<Supply> = listOf(Supplies.item(KalphiteQueenTrip.prayerPotions,
+        fill = potions, least = LEAST_PRAYER_POTIONS, whenNone = WhenNone.Want(potions), worn = false))
+
+    /**
+     * The doses of prayer potion that [bot] carries.
+     */
+    fun carriedDoses(bot: Bot): Int = listOf(2434, 139, 141, 143).withIndex()
+        .sumOf { (drunk, id) -> bot.inventory.computeAmountForId(id) * (4 - drunk) }
+
+    /**
+     * Whether [bot] still carries three quarters of the food and of the prayer doses of a trip to [target] that packs
+     * [potions] prayer potions, which is what another whole fight takes.
+     */
+    fun enoughForAnother(bot: Bot, target: BossTarget, potions: Int): Boolean =
+        BossFood.carriedHealing(bot, target, false) * 4 >= BossFood.policy(target, false).requiredHealing * 3 &&
+            carriedDoses(bot) * 4 >= potions * 4 * 3
+
+    /**
+     * Whether a bot that is done fighting stays in the lair, which it does while loot of its own that it can take lies
+     * there and no player attacks it.
+     */
+    fun staysForLoot(own: Iterable<GroundItem>, mayTake: (GroundItem) -> Boolean, attacked: Boolean): Boolean =
+        !attacked && own.any(mayTake)
+
+    /**
+     * Whether [bot] has doses to spare for boost prayers, which is while it carries half of those it set off with.
+     */
+    fun sparesDoses(bot: Bot, potions: Int): Boolean = carriedDoses(bot) >= potions * 2
+
+    /**
+     * Whether [bot] can go on praying, without which these bosses soon kill it.
      */
     fun canPray(bot: Bot): Boolean =
         bot.prayer.level > LAST_PRAYER || KalphiteQueenTrip.prayerPotions.any { it in bot.inventory }
@@ -75,12 +110,43 @@ internal object WildernessBossTrip {
     }
 
     /**
-     * Whether [bot] can afford to lose what it wears, since player killers come here.
+     * Whether [bot] can afford to lose what it wears on the way to [target], since player killers come here. The outfit for
+     * a lair is already chosen by what the bot risks for it, see [LairTrips.outfit].
      */
-    fun canRisk(bot: Bot, loadout: CombatLoadout): Boolean = RevenantTrips.canRisk(bot, loadout)
+    fun canRisk(bot: Bot, loadout: CombatLoadout, target: BossTarget): Boolean =
+        target.zone in LairTrips.ZONES || RevenantTrips.canRisk(bot, loadout)
 
     /**
-     * Whether [bot] has the potions for a trip and can afford to lose what it wears.
+     * Whether [bot] has the potions for a trip to [target] and can afford to lose what it wears.
      */
-    fun ready(bot: Bot, loadout: CombatLoadout): Boolean = hasPotions(bot) && canRisk(bot, loadout)
+    fun ready(bot: Bot, loadout: CombatLoadout, target: BossTarget): Boolean =
+        hasPotions(bot) && canRisk(bot, loadout, target)
+}
+
+/**
+ * When a bot that is alone in a lair leaves the boss to a player, or to another bot on the same trip.
+ *
+ * @property bot The bot in the fight.
+ * @property target The boss of the lair.
+ * @property foes The ids of the boss and of his helpers.
+ * @author cbartram
+ */
+internal class LairMakeWay(private val bot: Bot, private val target: BossTarget, private val foes: Set<Int>) {
+
+    /**
+     * The last tick on which the bot fought the boss or a helper of his.
+     */
+    private var foughtAt = Long.MIN_VALUE
+
+    /**
+     * Whether the bot ends its trip now, which is between two fights, so that it has picked up its loot.
+     */
+    fun due(): Boolean {
+        val now = bot.world.currentTick
+        val foe = bot.combat.target as? Npc ?: bot.combat.lastCombatWith as? Npc
+        if (foe != null && foe.id in foes && foe.isAlive && bot.combat.inCombat()) foughtAt = now
+        return bot.position in target.zone.area &&
+            (foughtAt == Long.MIN_VALUE || now - foughtAt > WildernessBossFight.YIELD_TICKS) &&
+            WildernessBossTrip.isWanted(bot, target)
+    }
 }

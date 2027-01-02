@@ -1,0 +1,84 @@
+/*
+  Both forms of Calvar'ion and the hounds that they call, with the levels, bonuses, maximum hits and speeds of the Old
+  School RuneScape wiki. What the lightning and the shield hit is in Calvarion.kt.
+ */
+[
+  {
+    "old_school_id": 11993, // Calvar'ion, the first form, level 264
+    "movement": {"max_range": 24, "attack_range": 8, "retreat_hitpoints": -1},
+    "respawn_ticks": 14,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 0, "hunt_range": 15},
+    "poisonous": false,
+    "immune_poison": true,
+    "immune_venom": true,
+    "hitpoints": 150,
+    "maximum_hit": 26,
+    "attack_speed": 6,
+    "attack_animation": 9969,
+    "defence_animation": 9973,
+    "death_animation": 9978,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [250, 250, 225, 1, 178],
+    "bonuses": [130, 128, -10, 198, 211, 0]
+  },
+  {
+    "old_school_id": 11994, // Calvar'ion, the second form, level 264
+    "movement": {"max_range": 24, "attack_range": 8, "retreat_hitpoints": -1},
+    "respawn_ticks": 14,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 0, "hunt_range": 15},
+    "poisonous": false,
+    "immune_poison": true,
+    "immune_venom": true,
+    "hitpoints": 150,
+    "maximum_hit": 26,
+    "attack_speed": 5,
+    "attack_animation": 9970,
+    "defence_animation": 9974,
+    "death_animation": 9981,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [250, 250, 225, 1, 178],
+    "bonuses": [130, 128, -10, 198, 211, 0]
+  },
+  {
+    "old_school_id": 12107, // Skeleton Hellhound, level 115
+    "movement": {"max_range": 24, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": -1,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 0, "hunt_range": 15},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 30,
+    "maximum_hit": 16,
+    "attack_speed": 4,
+    "attack_animation": 11756,
+    "defence_animation": 11755,
+    "death_animation": 11754,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [110, 150, 95, 1, 1],
+    "bonuses": [76, 73, 10, 126, 155, 0]
+  },
+  {
+    "old_school_id": 12108, // Greater Skeleton Hellhound, level 139
+    "movement": {"max_range": 24, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": -1,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 0, "hunt_range": 15},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 30,
+    "maximum_hit": 18,
+    "attack_speed": 4,
+    "attack_animation": 11756,
+    "defence_animation": 11755,
+    "death_animation": 11754,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [150, 170, 110, 1, 1],
+    "bonuses": [95, 101, 15, 156, 184, 0]
+  }
+]

@@ -1,0 +1,7 @@
+# The fight of Spindel (#234)
+2356  # Ranged spit in flight
+2357  # Ranged spit hits
+2358  # Magic in flight
+2359  # Magic hits
+2360  # Web in flight
+2361  # Strands of the web

@@ -34,7 +34,7 @@ internal class WildernessBossFight(private val bot: Bot, private val target: Bos
     private val outfit = BossRedress(bot)
 
     private val dodge = BossDodge(bot, { WarnedTiles.near(bot.position, bot.world.currentTick) }, { tiles, npc ->
-        BossDodge.refuge(bot.position, tiles, npc?.position, reach(npc), BossDodge::isOpen)
+        BossDodge.refuge(bot.position, tiles, npc?.position, npc?.size() ?: 1, reach(npc), BossDodge::isOpen)
     })
 
     /**

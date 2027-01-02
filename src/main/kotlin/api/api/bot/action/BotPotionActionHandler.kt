@@ -291,6 +291,22 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
     }
 
     /**
+     * Drinks a dose of prayer potion at a bank before a trip, which a bot does not forget.
+     *
+     * @return `true` if a dose was drunk.
+     */
+    fun drinkPrayerAtBank(): Boolean = canDrink() && drinkAny(listOf(Potion.PRAYER_POTION))
+
+    /**
+     * Drinks a dose for run energy, which a bot does not forget before or in a fight in which it has to run. There it
+     * drinks what it has packed, whatever it drinks on its way elsewhere.
+     *
+     * @return `true` if a dose was drunk.
+     */
+    fun drinkRunEnergy(): Boolean = canDrink() &&
+        drinkAny(listOf(Potion.SUPER_ENERGY, Potion.ENERGY_POTION, Potion.STAMINA_POTION))
+
+    /**
      * Drinks a carried dose of [potions] for [need], unless the bot forgets about it.
      */
     private fun drinkFor(need: Need, potions: List<Potion>): Boolean {

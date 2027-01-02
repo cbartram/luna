@@ -92,5 +92,45 @@
       8147, // Odium shard 1
       8151 // Malediction shard 1
     ]
+  },
+  {
+    "old_school_ids": [6612], // Vet'ion, the second form
+    "items": [
+      8155, // Skull of Vet'ion
+      7158, // Dragon 2h sword
+      7963, // Dragon pickaxe
+      8166, // Voidwaker blade
+      8160 // Ring of the gods
+    ]
+  },
+  {
+    "old_school_ids": [11992], // Artio
+    "items": [
+      8170, // Claws of Callisto
+      8174, // Tyrannical ring
+      8164, // Voidwaker hilt
+      7158, // Dragon 2h sword
+      7963 // Dragon pickaxe
+    ]
+  },
+  {
+    "old_school_ids": [11994], // Calvar'ion
+    "items": [
+      8155, // Skull of Vet'ion
+      8160, // Ring of the gods
+      8166, // Voidwaker blade
+      7158, // Dragon 2h sword
+      7963 // Dragon pickaxe
+    ]
+  },
+  {
+    "old_school_ids": [11998], // Spindel
+    "items": [
+      8172, // Fangs of Venenatis
+      8176, // Treasonous ring
+      8168, // Voidwaker gem
+      7158, // Dragon 2h sword
+      7963 // Dragon pickaxe
+    ]
   }
 ]

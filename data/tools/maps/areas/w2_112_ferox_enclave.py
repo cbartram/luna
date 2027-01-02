@@ -18,7 +18,7 @@ SCENERY = {
     39639, 39640, 39641,  # Barriers of the Clan Wars
     29087, 29063, 29064, 43486, 62533,  # Coffer, reward chest, scoreboard, loot chest and crate of Pete Kayer
     26813, 39637,  # Poll booth and the entrance of Death's Office
-    39638, 39647,  # Canoe station and the stairs into the dungeon
+    39638,  # Canoe station
     39646, 255,  # Lift of the tower
     39689,  # Twisted crate
 }

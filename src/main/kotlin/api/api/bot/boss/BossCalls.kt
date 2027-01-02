@@ -10,6 +10,7 @@ import engine.bot.coordinator.CombatCoordinator
 import engine.bot.coordinator.PkCoverage
 import engine.bot.gear.BotGearPurpose
 import game.bot.scripts.NpcCombatScript
+import game.bot.scripts.combat.npc.LairTrips
 import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.bot.brain.BotActivity
 import kotlin.time.Duration.Companion.minutes
@@ -34,6 +35,7 @@ object BossCalls {
     private const val REJOIN_MILLIS = 15 * 60_000L
     private const val MAX_CHECKS_PER_REVIEW = 40
     private const val MAX_IDLE_CHECKS = 5
+    private const val MAX_PREPARED_PER_REVIEW = 2
     private const val REPORT_INTERVAL_MILLIS = 5 * 60_000L
     private val RECRUIT_OUTING = 90.minutes
 
@@ -86,7 +88,8 @@ object BossCalls {
             }
         }
         val gathering = gathering()
-        for ((target, ready) in qualified) {
+        for (target in inTurn(qualified.keys, nextHostAt)) {
+            val ready = qualified.getValue(target)
             if (checks[0] <= 0) break
             if (gathering.any { it.target == target } || (nextHostAt[target] ?: 0L) > now) continue
             val hosts = ready.filter {
@@ -102,7 +105,36 @@ object BossCalls {
                 break
             }
         }
+        prepareForLater(qualified, now, checks)
         return report(qualified, BossOutings.recruiting(), now)
+    }
+
+    /**
+     * Returns [targets] in the order in which they get a party: the one that has waited the longest first, and at random among
+     * those that had none yet. Strong bots qualify for many bosses and few of them are free to host, so a fixed order would
+     * leave nobody for the last ones.
+     *
+     * @param nextHostAt When each boss may have its next party, which is later the later its last one was.
+     */
+    internal fun inTurn(targets: Collection<BossTarget>, nextHostAt: Map<BossTarget, Long>): List<BossTarget> =
+        targets.shuffled().sortedBy { nextHostAt[it] ?: 0L }
+
+    /**
+     * Lets a few bots get what a trip to a lair takes, such as a weapon and potions, while too few of them are online for a
+     * party. Otherwise none of them would be ready once there are enough. Each bot costs one of [checks].
+     *
+     * @param qualified The free bots with the levels for each boss.
+     */
+    internal fun prepareForLater(qualified: Map<BossTarget, List<Bot>>, now: Long, checks: IntArray) {
+        for ((target, bots) in qualified) {
+            if (target.zone !in LairTrips.ZONES || target.groupReadiness == null || bots.size > target.companions) continue
+            for (bot in bots.filter { checkAt(it, target) <= now }.take(MAX_PREPARED_PER_REVIEW)) {
+                if (checks[0] <= 0) return
+                checks[0]--
+                BossRecruitment.recruitPurpose(bot, target)
+                bot.attributes()[nextCheck.attr][target] = now + RECHECK_MILLIS
+            }
+        }
     }
 
     /**

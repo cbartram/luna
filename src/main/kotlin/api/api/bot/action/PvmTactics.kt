@@ -16,15 +16,17 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * @param bot The bot to look after.
  * @param boosts Whether the bot may spend prayer points on boost prayers now, and not only on protection.
+ * @param stays Whether the bot goes on fighting with the food that it would otherwise keep back for getting away.
  * @param saves Whether the bot holds back its last prayer points.
  * @author lare96
  */
-class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true }, saves: () -> Boolean = { true }) {
+class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true },
+                 stays: () -> Boolean = { false }, saves: () -> Boolean = { true }) {
 
     /**
      * Eats for the bot.
      */
-    private val eating = PvmEating(bot)
+    private val eating = PvmEating(bot, stays)
 
     /**
      * Prays for the bot.
@@ -89,6 +91,11 @@ class PvmTactics(private val bot: Bot, boosts: () -> Boolean = { true }, saves: 
     fun leaveFight() {
         prayer.leaveFight()
     }
+
+    /**
+     * Keeps the bot's attention on its hitpoints while it has nobody to fight for a moment.
+     */
+    fun attend() = eating.attend()
 
     /**
      * Stops attending to the bot's hitpoints, handing them back to [game.bot.scripts.EatFoodReflexScript] right away.

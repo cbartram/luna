@@ -1,5 +1,6 @@
 package io.luna.game.model.mob.combat.damage;
 
+import engine.controllers.SinglesPlusAreaListener;
 import io.luna.game.action.Action;
 import io.luna.game.action.ActionPhase;
 import io.luna.game.action.ActionType;
@@ -115,7 +116,8 @@ public final class CombatDamageAction extends Action<Mob> {
                     (source == null || !source.suppressesCombatEngagement(damage))) {
                 if (victim instanceof Npc || victim.getCombat().getTarget() == null ||
                         !victim.getCombat().getTarget().isAlive() ||
-                        !victim.getActions().contains(CombatAction.class)) {
+                        !victim.getActions().contains(CombatAction.class) ||
+                        SinglesPlusAreaListener.INSTANCE.takesOver(attacker, victim, victim.getCombat().getTarget())) {
                     victim.getCombat().retaliate(attacker);
                 }
             }

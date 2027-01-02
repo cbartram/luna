@@ -13,8 +13,11 @@ from cache_files import number, u16
 # A 377 rig counts its steps in one byte, and a label takes four of them: find the pivot, stretch, turn, and move.
 MOST_LABELS = 60
 STEPS = bytes([0, 3, 2, 1])
-# The steps that are left make faces fade. Those that always fade alike share one.
-MOST_FADES = 255 - MOST_LABELS * len(STEPS)
+MOST_STEPS = 255
+# The steps that are left make faces fade. Those that always fade alike share one. With many of them there are fewer
+# labels, but never fewer than these.
+LEAST_LABELS = 40
+MOST_FADES = MOST_STEPS - LEAST_LABELS * len(STEPS)
 FADE = 5
 # The client multiplies the amount of a fade by eight. At 32 of them a face is not to be seen.
 WHOLE_FADE = 32
@@ -241,6 +244,7 @@ class Skin:
         :param fades: the steps of the newer rig that fade faces, from `Rig.fades`.
         """
         self.fades = fades
+        self.most_labels = min(MOST_LABELS, (MOST_STEPS - len(fades)) // len(STEPS))
         self.vertices = [vertex for vertices, _ in models for vertex in vertices]
         self.weights = [weights for _, shares in models for weights in shares]
         if not all(self.weights):
@@ -295,7 +299,7 @@ class Skin:
             moved.append([tuple(row[0] * x + row[1] * y + row[2] * z + row[3] for row in matrix)
                           for matrix in matrices])
         labels, misses, middles = [0] * len(self.vertices), [math.inf] * len(self.vertices), []
-        while len(middles) < MOST_LABELS and max(misses) > CLOSE_ENOUGH:
+        while len(middles) < self.most_labels and max(misses) > CLOSE_ENOUGH:
             middles.append([blend(self.weights[misses.index(max(misses))], pose) for pose in poses])
             for i in everyone:
                 miss = self._miss(i, middles[-1], moved, misses[i])

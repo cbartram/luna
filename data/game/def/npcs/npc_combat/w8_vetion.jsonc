@@ -1,0 +1,84 @@
+/*
+  Both forms of Vet'ion and the hounds that they call, with the levels, bonuses, maximum hits and speeds of the Old School
+  RuneScape wiki. What the lightning and the shield hit is in Vetion.kt, and the maximum hit here is the one of the shield.
+ */
+[
+  {
+    "old_school_id": 6611, // Vet'ion, the first form, level 454
+    "movement": {"max_range": 24, "attack_range": 8, "retreat_hitpoints": -1},
+    "respawn_ticks": 15,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 0, "hunt_range": 15},
+    "poisonous": false,
+    "immune_poison": true,
+    "immune_venom": true,
+    "hitpoints": 255,
+    "maximum_hit": 35,
+    "attack_speed": 6,
+    "attack_animation": 9969,
+    "defence_animation": 9973,
+    "death_animation": 9978,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [430, 430, 395, 1, 300],
+    "bonuses": [201, 200, -10, 250, 270, 0]
+  },
+  {
+    "old_school_id": 6612, // Vet'ion, the second form, level 454
+    "movement": {"max_range": 24, "attack_range": 8, "retreat_hitpoints": -1},
+    "respawn_ticks": 15,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 0, "hunt_range": 15},
+    "poisonous": false,
+    "immune_poison": true,
+    "immune_venom": true,
+    "hitpoints": 255,
+    "maximum_hit": 44,
+    "attack_speed": 5,
+    "attack_animation": 9970,
+    "defence_animation": 9974,
+    "death_animation": 9981,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [430, 430, 395, 1, 300],
+    "bonuses": [201, 200, -10, 250, 270, 0]
+  },
+  {
+    "old_school_id": 6613, // Skeleton Hellhound, level 194
+    "movement": {"max_range": 24, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": -1,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 0, "hunt_range": 15},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 30,
+    "maximum_hit": 26,
+    "attack_speed": 4,
+    "attack_animation": 11756,
+    "defence_animation": 11755,
+    "death_animation": 11754,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [210, 250, 150, 1, 1],
+    "bonuses": [101, 103, 10, 180, 266, 0]
+  },
+  {
+    "old_school_id": 6614, // Greater Skeleton Hellhound, level 231
+    "movement": {"max_range": 24, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": -1,
+    "aggression": {"policy": "ALWAYS", "tolerance_minutes": 0, "hunt_range": 15},
+    "poisonous": false,
+    "immune_poison": false,
+    "hitpoints": 30,
+    "maximum_hit": 32,
+    "attack_speed": 4,
+    "attack_animation": 11756,
+    "defence_animation": 11755,
+    "death_animation": 11754,
+    "attack_bonus": 0,
+    "magic_bonus": 0,
+    "ranged_bonus": 0,
+    "skills": [228, 295, 180, 1, 1],
+    "bonuses": [150, 163, 20, 210, 275, 0]
+  }
+]
