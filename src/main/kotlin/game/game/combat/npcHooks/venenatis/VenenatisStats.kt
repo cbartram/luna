@@ -8,10 +8,11 @@ import io.luna.game.model.mob.combat.damage.CombatDamageType
  *
  * @param den Where her fight counts. A player outside of it is safe.
  * @param arena The floor that she walks on and that her spiderlings appear on.
+ * @param group Whether each of her attacks hits everybody near her, instead of the one player whom she fights.
  * @author cbartram
  */
 data class VenenatisStats(val bossId: Int, val spiderlingId: Int, val meleeMax: Int, val rangedMax: Int,
-                          val magicMax: Int, val den: Area, val arena: Area) {
+                          val magicMax: Int, val den: Area, val arena: Area, val group: Boolean = false) {
 
     companion object {
 

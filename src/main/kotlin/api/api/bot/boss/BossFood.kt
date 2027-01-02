@@ -27,7 +27,7 @@ internal object BossFood {
         // Each of them recovers as soon as the den is empty, so one trip has to last for the whole fight.
         BossTarget.CALVARION, BossTarget.SPINDEL, BossTarget.ARTIO -> BankFood.Budget(14, 400)
         // Both of his forms have to die in one trip, and bots keep a good part of it for the way home.
-        BossTarget.VETION -> BankFood.Budget(14, 400)
+        BossTarget.VETION, BossTarget.VENENATIS -> BankFood.Budget(14, 400)
         // A magic bot also carries two kinds of potions and the runes of two spells, which leaves 17 places.
         BossTarget.CALLISTO -> BankFood.Budget(14, 320)
     }

@@ -2,6 +2,7 @@ package game.bot.scripts.combat
 
 import api.bot.action.estimateCombatThreat
 import engine.controllers.MultiCombatAreaListener
+import game.combat.npcHooks.revenants.RevenantWeapons
 import io.luna.game.model.Direction
 import io.luna.game.model.EntityState
 import io.luna.game.model.mob.Player
@@ -28,7 +29,9 @@ internal class PkCombatRecovery(private val bot: Bot) {
             val combat = player.combat
             if (combat.magic.isCasting) return InteractionPolicy.STANDARD_LINE_OF_SIGHT
             val type = if (combat.weapon.isRanged) InteractionType.LINE_OF_SIGHT else InteractionType.SIZE
-            return InteractionPolicy(type, combat.weapon.styleDef.range)
+            val style = combat.weapon.styleDef
+            val range = if (combat.weapon.id in RevenantWeapons.BOWS) RevenantWeapons.bowStyle(style).range else style.range
+            return InteractionPolicy(type, range)
         }
 
         /**

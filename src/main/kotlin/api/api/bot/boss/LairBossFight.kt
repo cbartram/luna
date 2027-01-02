@@ -9,12 +9,15 @@ import api.bot.bank.Supplies
 import api.bot.bank.Supply
 import api.bot.zone.SubZone
 import api.predef.*
+import api.predef.ext.*
 import engine.bot.gear.BotGearPurpose
 import engine.combat.prayer.CombatPrayer
 import game.combat.npcHooks.WarnedTiles
 import game.combat.npcHooks.callisto.CallistoFight
 import game.combat.npcHooks.callisto.CallistoStats
 import game.combat.npcHooks.venenatis.Spindel
+import game.combat.npcHooks.venenatis.Venenatis
+import game.combat.npcHooks.venenatis.VenenatisFight
 import game.combat.npcHooks.vetion.VetionTiles
 import game.player.item.consume.food.Food.Companion.canEat
 import game.player.item.consume.potion.Potion
@@ -32,7 +35,7 @@ import java.util.WeakHashMap
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * How a bot fights Artio or Spindel alone, or Callisto with others, in the lair. It stays in the fight until she is dead, looks at the floor every
+ * How a bot fights Artio or Spindel alone, or Callisto or Venenatis with others, in the lair. It stays in the fight until she is dead, looks at the floor every
  * tick, steps off the tiles that are about to be hit, and protects itself against what she does next. It kills Spindel's spiderlings before it goes on with
  * her, since she hits harder while they live. With a bow or a spell it keeps away from a bear between its shots, whose bite
  * is what kills. Alone, it leaves the boss to a player who comes along.
@@ -120,7 +123,7 @@ internal class LairBossFight(
         private const val ARTIO_POTIONS = 4
 
         /**
-         * Spindel takes longest, and her web and spiderlings drain prayer too.
+         * Spindel and Venenatis take longest, and their webs and spiderlings drain prayer too.
          */
         private const val SPINDEL_POTIONS = 6
 
@@ -227,6 +230,7 @@ internal class LairBossFight(
         BossTarget.ARTIO -> setOf(ImportedNpcs.npc(11992))
         BossTarget.SPINDEL -> setOf(Spindel.ID)
         BossTarget.CALLISTO -> setOf(ImportedNpcs.npc(6609))
+        BossTarget.VENENATIS -> setOf(Venenatis.ID)
         else -> error("$target has no lair fight")
     }
 
@@ -239,16 +243,25 @@ internal class LairBossFight(
         else -> null
     }
 
-    private val helpers: Set<Int> = if (target == BossTarget.SPINDEL) setOf(Spindel.SPIDERLING) else emptySet()
+    private val helpers: Set<Int> = when (target) {
+        BossTarget.SPINDEL -> setOf(Spindel.SPIDERLING)
+        BossTarget.VENENATIS -> setOf(Venenatis.SPIDERLING)
+        else -> emptySet()
+    }
 
-    private val potions = if (target == BossTarget.SPINDEL) SPINDEL_POTIONS else ARTIO_POTIONS
+    /**
+     * Whether the boss spins webs.
+     */
+    private val spins = target == BossTarget.SPINDEL || target == BossTarget.VENENATIS
+
+    private val potions = if (spins) SPINDEL_POTIONS else ARTIO_POTIONS
 
     private val watch = StrikeWatch(bot, { warned() }, { watches() }, walk = { goal, tiles ->
         setRunning(true)
         val path = BossDodge.route(bot.position, goal, tiles, BossDodge::isOpen)
         if (path.isEmpty()) bot.navigator.navigate(goal, false) else BossDodge.follow(bot, path)
-    // The web of Spindel stays for long, so a tile that was overlooked gets a second look there.
-    }, noticesAfter = if (target == BossTarget.SPINDEL) 2 else Long.MAX_VALUE) { tiles ->
+    // A web stays for long, so a tile that was overlooked gets a second look there.
+    }, noticesAfter = if (spins) 2 else Long.MAX_VALUE) { tiles ->
         // A trap or a blow holds the bot where it is.
         if (isBound()) null else {
             val boss = boss()
@@ -271,6 +284,11 @@ internal class LairBossFight(
     private val makeWay = LairMakeWay(bot, target, bosses + helpers)
 
     /**
+     * Whether the boss fights one player at a time. Several bots go to the others together, and players can join them.
+     */
+    private val alone = target.soloReadiness != null
+
+    /**
      * Whether the bot fights with spells.
      */
     private var magic = false
@@ -284,11 +302,6 @@ internal class LairBossFight(
      * The tick from which a bot of a group tries to hold the boss again.
      */
     private var holdsAt = 0L
-
-    /**
-     * Whether the bot has the boss to itself. In a party nobody makes way for a player, and nobody leaves to restock.
-     */
-    private val alone = target.soloReadiness != null
 
     override val onlyBoss: Boolean get() = false
 
@@ -358,10 +371,12 @@ internal class LairBossFight(
             if (tick - started >= MOST_TICKS) return true
             reactedAt = tick
             watch.start()
+            if (!alone) guard()
             // Without this the reflex to eat can take over while there is nobody to click.
             tactics.attend()
             if (alone) makeWay.due()
             val boss = boss() ?: return false
+            if (target in BossReadiness.CRUSHED) VetionBotFight.takeCrushingStyle(bot)
             if (isTaken(boss)) {
                 bot.combat.target = null
                 return false
@@ -420,6 +435,8 @@ internal class LairBossFight(
     private fun styleOf(boss: Npc): CombatDamageType? = when (target) {
         // He throws at everybody, bites who is beside his target, and knocks back those around it.
         BossTarget.CALLISTO -> CallistoFight.styleAgainst(boss, bot)
+        // She hits everybody at once, each of them by where they stand.
+        BossTarget.VENENATIS -> VenenatisFight.styleAgainst(boss, bot)
         else -> MonsterStyles.usualStyle(boss)
     }
 
@@ -431,6 +448,43 @@ internal class LairBossFight(
         CombatDamageType.RANGED -> CombatPrayer.PROTECT_FROM_MISSILES
         CombatDamageType.MAGIC -> CombatPrayer.PROTECT_FROM_MAGIC
         null -> null
+    }
+
+    /**
+     * Whether [keepsGuard] is asked every tick.
+     */
+    private var guarding = false
+
+    /**
+     * Protects the bot while it is in the lair without fighting, such as on the way out past a boss who has come back. Other
+     * bots have switched their prayers off by then, and she hits everybody at once.
+     */
+    private fun guard() {
+        if (guarding) return
+        guarding = true
+        bot.world.schedule(1) { task ->
+            if (!keepsGuard()) {
+                guarding = false
+                task.cancel()
+            }
+        }
+    }
+
+    /**
+     * Prays against the boss in a tick in which the fight itself does not look after the bot. The prayers of a bot that
+     * fights a player are left alone.
+     *
+     * @return `false` once the bot is out of the lair, where the prayers go off.
+     */
+    internal fun keepsGuard(): Boolean {
+        if (!bot.isAlive || bot.state != EntityState.ACTIVE) return false
+        val fightsPlayer = isHunted() || bot.combat.target is Player
+        if (bot.position !in target.zone.area) {
+            if (!fightsPlayer) bot.combat.prayers.deactivateAll()
+            return false
+        }
+        if (bot.world.currentTick - reactedAt > 1 && !fightsPlayer) boss()?.let { pray(it) }
+        return true
     }
 
     private fun pray(boss: Npc) {

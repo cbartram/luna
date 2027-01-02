@@ -55,7 +55,7 @@ enum class SlayerTaskType(val level: Int = 1,
                   "Woods or the juveniles. Any weapon hurts those."),
     SPIDER(plural = "spiders",
            npcs = setOf(58, 59, 60, 61, 62, 63, 64, 134, 1009, 1221, 1473, 1474, 2035, 2491, 2492, 2850, 3585, 997,
-                        1004) + imported(2477, 2478),
+                        1004) + imported(2477, 2478, 6610),
            tip = "Spiders are often poisonous, and many varieties are\n" +
                  "camouflaged too."),
     BIRD(plural = "birds",

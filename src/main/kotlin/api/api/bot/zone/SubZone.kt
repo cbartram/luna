@@ -1278,7 +1278,7 @@ enum class SubZone(
         inside = Position(3359, 10334), area = WildernessLair.CALLISTO.area,
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
     VENENATIS_LAIR(
-        inside = Position(3423, 10185, 2), area = WildernessLair.VENENATIS.area,
+        inside = Position(3423, 10212, 2), area = WildernessLair.VENENATIS.area,
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
     CALVARION_LAIR(
         inside = Position(1887, 11536, 1), area = WildernessLair.CALVARION.area,

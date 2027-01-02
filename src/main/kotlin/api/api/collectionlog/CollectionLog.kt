@@ -107,6 +107,7 @@ object CollectionLog {
         // Fangs of Venenatis, treasonous ring, voidwaker gem, dragon pickaxe, dragon 2h sword
         CountedBoss.SPINDEL -> Page("spindel", listOf(8172, 8176, 8168, 7963, 7158))
         CountedBoss.TZTOK_JAD -> Page("jad", listOf(FightCave.FIRE_CAPE))
+        CountedBoss.VENENATIS -> Page("venenatis", listOf(8172, 8176, 8168, 7963, 7158)) // The same as Spindel.
         // The skull, the dragon weapons, the Voidwaker blade and the ring of the gods.
         CountedBoss.VETION -> Page("vetion", listOf(8155, 7158, 7963, 8166, 8160))
     }

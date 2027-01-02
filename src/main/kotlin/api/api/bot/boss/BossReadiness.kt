@@ -48,6 +48,11 @@ internal object BossReadiness {
         if (target == BossTarget.SCURRIUS) 0
         else minOf(requiredCompanions(bot.personality.confidence), target.companions - 1).coerceAtLeast(0)
 
+    /**
+     * The bosses that bots fight with a crushing weapon only, because they have next to no defence against one.
+     */
+    val CRUSHED = setOf(BossTarget.VETION, BossTarget.CALVARION, BossTarget.VENENATIS)
+
     private val ALL_STYLES = setOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
 
     /**
@@ -55,7 +60,8 @@ internal object BossReadiness {
      * against everything else.
      */
     fun styles(target: BossTarget): Set<BotGearPurpose> = when (target) {
-        BossTarget.KBD, BossTarget.KALPHITE_QUEEN, BossTarget.VETION -> setOf(BotGearPurpose.MELEE)
+        BossTarget.KBD, BossTarget.KALPHITE_QUEEN, BossTarget.VETION,
+        BossTarget.VENENATIS -> setOf(BotGearPurpose.MELEE)
         BossTarget.CRAZY_ARCHAEOLOGIST -> setOf(BotGearPurpose.MELEE, BotGearPurpose.MAGIC)
         BossTarget.CHAOS_FANATIC -> setOf(BotGearPurpose.RANGED)
         BossTarget.MOLE, BossTarget.CHAOS_ELEMENTAL, BossTarget.SCURRIUS -> ALL_STYLES
@@ -76,7 +82,7 @@ internal object BossReadiness {
         BossTarget.CHAOS_FANATIC -> 60
         BossTarget.VETION -> 75
         BossTarget.CALLISTO -> 85
-        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 75
+        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL, BossTarget.VENENATIS -> 75
     }
 
     /**
@@ -93,7 +99,7 @@ internal object BossReadiness {
             // Melee takes him twice as long as magic, for three times the food.
             BossTarget.CRAZY_ARCHAEOLOGIST -> if (purpose == BotGearPurpose.MELEE) 80 else 65
             BossTarget.CHAOS_FANATIC -> 60
-            BossTarget.VETION -> 75
+            BossTarget.VETION, BossTarget.VENENATIS -> 75
             BossTarget.CALLISTO -> if (purpose == BotGearPurpose.MAGIC) 75 else 85
             BossTarget.CALVARION, BossTarget.SPINDEL -> 80
             // The ten levels that magic asks for on top make 80.
@@ -112,7 +118,7 @@ internal object BossReadiness {
         BossTarget.SCURRIUS -> if (group) 45 else 55
         BossTarget.CRAZY_ARCHAEOLOGIST -> 60
         BossTarget.CHAOS_FANATIC -> 50
-        BossTarget.VETION -> 70
+        BossTarget.VETION, BossTarget.VENENATIS -> 70
         BossTarget.CALLISTO -> 80
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 75
     }
@@ -127,7 +133,7 @@ internal object BossReadiness {
         BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> CombatPrayer.PROTECT_FROM_MELEE.level
         BossTarget.VETION -> 55
         BossTarget.CALLISTO -> 60
-        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> 55
+        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL, BossTarget.VENENATIS -> 55
     }
 
     /**
@@ -138,8 +144,8 @@ internal object BossReadiness {
     fun weaponFloor(target: BossTarget, group: Boolean): Int = when (target) {
         BossTarget.MOLE -> if (group) 2_900 else 5_000
         BossTarget.KBD, BossTarget.CHAOS_ELEMENTAL, BossTarget.KALPHITE_QUEEN -> 3_500
-        // His weakness to crush makes up for a weapon that is a little weaker, such as a rune warhammer.
-        BossTarget.VETION -> 2_100
+        // Their weakness to crush makes up for a weapon that is a little weaker, such as a rune warhammer.
+        BossTarget.VETION, BossTarget.VENENATIS -> 2_100
         BossTarget.SCURRIUS, BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC -> 2_900
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL, BossTarget.CALLISTO -> 2_900
     }
@@ -232,8 +238,7 @@ internal object BossReadiness {
         if (!levelsReady(bot, target, group, purpose)) return null
         val required = if (target == BossTarget.KBD) mapOf(Equipment.SHIELD to DragonSlayer.ANTI_DRAGON_SHIELD)
             else emptyMap()
-        val weapons = if (target == BossTarget.VETION || target == BossTarget.CALVARION) VetionBotFight.WEAPONS
-            else emptySet()
+        val weapons = if (target in CRUSHED) VetionBotFight.WEAPONS else emptySet()
         fun find(ammo: Int?, excluded: Set<Int>) = CombatLoadout.find(bot, purpose, requiredEquipment = required,
             requiredAmmo = ammo, allowedWeapons = weapons,
             minimumCasts = if (purpose == BotGearPurpose.MAGIC) 100 else 1, excluded = excluded)
@@ -274,7 +279,7 @@ internal object BossReadiness {
             BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.CALVARION, BossTarget.ARTIO,
             BossTarget.SPINDEL ->
                 loadout(bot, target, group, purpose)?.let { WildernessBossTrip.ready(bot, it, target) } == true
-            BossTarget.VETION, BossTarget.CALLISTO -> WildernessBossTrip.hasPotions(bot)
+            BossTarget.VETION, BossTarget.CALLISTO, BossTarget.VENENATIS -> WildernessBossTrip.hasPotions(bot)
             BossTarget.KALPHITE_QUEEN -> false
         }
     }

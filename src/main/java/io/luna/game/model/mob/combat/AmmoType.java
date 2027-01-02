@@ -74,6 +74,11 @@ public enum AmmoType {
     CRAWS_BOW,
 
     /**
+     * The shots of the webweaver bow, which it makes from its ether.
+     */
+    WEBWEAVER_BOW,
+
+    /**
      * Ogre arrows.
      */
     OGRE_ARROW,

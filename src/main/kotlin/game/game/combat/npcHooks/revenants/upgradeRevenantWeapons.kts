@@ -5,7 +5,7 @@ import io.luna.util.parser.impl.ImportedNpcs
 
 if (RevenantWeapons.inCache()) {
 
-    for (upgrade in listOf(AccursedSceptre.UPGRADE, UrsineChainmace.UPGRADE)) {
+    for (upgrade in listOf(AccursedSceptre.UPGRADE, UrsineChainmace.UPGRADE, WebweaverBow.UPGRADE)) {
         useItem(upgrade.part).onItem(upgrade.weapon) { upgrade.combine(plr) }
 
         for (piece in listOf(upgrade.part, upgrade.weapon)) {

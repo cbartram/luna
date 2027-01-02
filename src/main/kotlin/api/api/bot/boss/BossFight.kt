@@ -35,6 +35,7 @@ internal interface BossFight {
             SubZone.CALLISTO_LAIR in zones -> LairBossFight(bot, BossTarget.CALLISTO)
             SubZone.ARTIO_LAIR in zones -> LairBossFight(bot, BossTarget.ARTIO)
             SubZone.SPINDEL_LAIR in zones -> LairBossFight(bot, BossTarget.SPINDEL)
+            SubZone.VENENATIS_LAIR in zones -> LairBossFight(bot, BossTarget.VENENATIS)
             else -> null
         }
     }

@@ -122,6 +122,13 @@ abstract class TargetingZonedBotScript<E : Entity>(
     private var closestApproach = Int.MAX_VALUE
     private var searchZone: SubZone? = null
 
+    /**
+     * Starts the budget of a running search over, after the bot did something else than to search.
+     */
+    protected fun restartSearch() {
+        if (searchStartedAt != null) searchStartedAt = targetSearchTimeNanos()
+    }
+
     private fun abandonExpiredSearch(): Boolean {
         val startedAt = searchStartedAt ?: return false
         val elapsed = (targetSearchTimeNanos() - startedAt).nanoseconds

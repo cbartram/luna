@@ -1,0 +1,4 @@
+# Silk Chasm. Spindel has the same models, and an NPC with models that were used before can't bring new animations, so
+# the lines of Spindel name all that Venenatis needs too.
+6610  # Venenatis
+12000  # Venenatis' Spiderling

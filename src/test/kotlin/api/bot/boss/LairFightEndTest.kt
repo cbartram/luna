@@ -2,9 +2,12 @@ package api.bot.boss
 
 import api.bot.script.InventoryProductionFixtures
 import api.predef.*
+import engine.combat.prayer.CombatPrayer
 import game.combat.npcHooks.venenatis.Spindel
+import game.combat.npcHooks.venenatis.Venenatis
 import game.combat.npcHooks.vetion.Vetion
 import io.luna.game.model.EntityState
+import io.luna.game.model.Position
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
@@ -17,6 +20,8 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.RETURNS_DEEP_STUBS
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
 
 /**
@@ -138,5 +143,66 @@ class LairFightEndTest {
         assertTrue(fight.coversLoot())
         `when`(bot.health).thenReturn(20)
         assertFalse(fight.coversLoot())
+    }
+
+    /**
+     * Venenatis on her usual place, whom the bot has not fought for a while.
+     */
+    private fun venenatis(bot: Bot, alive: Boolean = true): LairBossFight {
+        val boss = mock(Npc::class.java, RETURNS_DEEP_STUBS)
+        `when`(boss.id).thenReturn(Venenatis.ID)
+        `when`(boss.isAlive).thenReturn(alive)
+        `when`(boss.size()).thenReturn(4)
+        `when`(boss.position).thenReturn(Position(3421, 10202, 2))
+        `when`(bot.size()).thenReturn(1)
+        `when`(bot.prayer.level).thenReturn(40)
+        `when`(bot.world.currentTick).thenReturn(50L)
+        return LairBossFight(bot, BossTarget.VENENATIS, { players }, { test -> listOf(boss).filter(test) })
+    }
+
+    @Test
+    fun `a bot on its way out prays against a boss who has come back`() {
+        val bot = fighter(BossTarget.VENENATIS)
+        val prayers = bot.combat.prayers
+        `when`(bot.position).thenReturn(Position(3423, 10190, 2))
+        assertTrue(venenatis(bot).keepsGuard())
+        verify(prayers).activateIfOff(CombatPrayer.PROTECT_FROM_MISSILES)
+
+        `when`(bot.position).thenReturn(Position(3423, 10201, 2))
+        assertTrue(venenatis(bot).keepsGuard())
+        verify(prayers).activateIfOff(CombatPrayer.PROTECT_FROM_MELEE)
+    }
+
+    @Test
+    fun `the prayers of a bot go off outside and stay off while the boss is dead`() {
+        val bot = fighter(BossTarget.VENENATIS)
+        val prayers = bot.combat.prayers
+        assertTrue(venenatis(bot, alive = false).keepsGuard())
+        verifyNoInteractions(prayers)
+
+        `when`(bot.position).thenReturn(Position(3346, 10290, 0))
+        assertFalse(venenatis(bot).keepsGuard())
+        verify(prayers).deactivateAll()
+    }
+
+    @Test
+    fun `the prayers of a bot that fights a player are left alone`() {
+        val bot = fighter(BossTarget.VENENATIS)
+        val prayers = bot.combat.prayers
+        val killer = hunter(bot)
+        players += killer
+        fun everywhere() {
+            `when`(bot.position).thenReturn(Position(3423, 10190, 2))
+            assertTrue(venenatis(bot).keepsGuard())
+            `when`(bot.position).thenReturn(Position(3346, 10290, 0))
+            assertFalse(venenatis(bot).keepsGuard())
+        }
+        everywhere()
+
+        // The player looks away for a moment, and the bot still fights back.
+        `when`(killer.combat.target).thenReturn(null)
+        `when`(bot.combat.target).thenReturn(killer)
+        everywhere()
+        verifyNoInteractions(prayers)
     }
 }

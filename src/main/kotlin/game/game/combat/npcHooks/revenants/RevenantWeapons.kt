@@ -4,6 +4,7 @@ import api.item.charge.ChargedWeapons
 import api.predef.*
 import engine.controllers.Controllers.inWilderness
 import io.luna.game.model.LocalProjectile
+import io.luna.game.model.def.CombatStyleDefinition
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.mob.Mob
@@ -13,6 +14,7 @@ import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.block.Graphic
 import io.luna.game.model.mob.combat.CombatFormula
 import io.luna.game.model.mob.combat.CombatSpell
+import io.luna.game.model.mob.combat.CombatStyle
 import io.luna.game.model.mob.combat.attack.CombatAttack
 import io.luna.game.model.mob.combat.attack.PlayerMagicCombatAttack
 import io.luna.game.model.mob.combat.attack.PlayerMeleeCombatAttack
@@ -23,8 +25,8 @@ import io.luna.game.model.mob.combat.damage.CombatDamageType
 import java.util.function.BiFunction
 
 /**
- * The three weapons that revenants drop, Craw's bow, Viggora's chainmace and Thammaron's sceptre, the accursed sceptre
- * that [AccursedSceptre] makes of the last one and the chainmace that [UrsineChainmace] makes of the second. They only attack with [ETHER] inside, one for each attack, and
+ * The three weapons that revenants drop, Craw's bow, Viggora's chainmace and Thammaron's sceptre, and the better ones that
+ * [WebweaverBow], [UrsineChainmace] and [AccursedSceptre] make of them. They only attack with [ETHER] inside, one for each attack, and
  * are [BONUS_PERCENT] percent more accurate and stronger against the monsters of the Wilderness. What they hold and what
  * it takes to activate them is in `charged_weapons.jsonc`.
  *
@@ -41,7 +43,13 @@ object RevenantWeapons {
      */
     const val ETHER = 8127
 
-    val CHARGED = setOf(BOW, CHAINMACE, SCEPTRE, AccursedSceptre.CHARGED, UrsineChainmace.CHARGED)
+    val CHARGED = setOf(BOW, CHAINMACE, SCEPTRE, AccursedSceptre.CHARGED, UrsineChainmace.CHARGED,
+                        WebweaverBow.CHARGED)
+
+    /**
+     * The bows with ether inside, which shoot [BOW_RANGE] tiles far.
+     */
+    val BOWS = setOf(BOW, WebweaverBow.CHARGED)
 
     /**
      * The weapons that revenants drop.
@@ -51,12 +59,17 @@ object RevenantWeapons {
     /**
      * The weapons without ether, which can be worn but not used.
      */
-    val UNCHARGED = DROPPED + AccursedSceptre.UNCHARGED + UrsineChainmace.UNCHARGED
+    val UNCHARGED = DROPPED + AccursedSceptre.UNCHARGED + UrsineChainmace.UNCHARGED + WebweaverBow.UNCHARGED
 
     /**
      * What the weapons add to the accuracy and the highest hit against a monster in the Wilderness.
      */
     const val BONUS_PERCENT = 50
+
+    /**
+     * How far the bows shoot, in tiles. The long range style adds one.
+     */
+    const val BOW_RANGE = 9
 
     private const val SCEPTRE_SPEED = 4
     private const val SCEPTRE_RANGE = 7
@@ -104,8 +117,9 @@ object RevenantWeapons {
      * Returns the attack of [plr] on [victim], or `null` if they cast a spell of their own or use a special attack.
      */
     fun attack(plr: Player, victim: Mob): CombatAttack<Player>? = when {
-        plr.combat.magic.isCasting || AccursedSceptre.isCondemning(plr) || UrsineChainmace.isBearingDown(plr) -> null
-        plr.equipment.weapon?.id == BOW -> BowAttack(plr, victim)
+        plr.combat.magic.isCasting || AccursedSceptre.isCondemning(plr) || UrsineChainmace.isBearingDown(plr) ||
+                WebweaverBow.isSwarming(plr) -> null
+        plr.equipment.weapon?.id in BOWS -> BowAttack(plr, victim)
         plr.equipment.weapon?.id.let { it == CHAINMACE || it == UrsineChainmace.CHARGED } -> ChainmaceAttack(plr, victim)
         plr.equipment.weapon?.id == AccursedSceptre.CHARGED -> AccursedSceptre.attack(plr, victim)
         else -> SceptreAttack(plr, victim, FIRE_BLAST.castAnimation, FIRE_BLAST.startGraphic, FIRE_BLAST.projectile,
@@ -160,7 +174,18 @@ object RevenantWeapons {
             if (useEther(attacker)) super.onAttack(damage) else null
     }
 
-    private class BowAttack(attacker: Player, victim: Mob) : PlayerRangedCombatAttack(attacker, victim) {
+    /**
+     * Returns [style] with the range of the bows, which is longer than that of other short bows.
+     */
+    fun bowStyle(style: CombatStyleDefinition) = CombatStyleDefinition(
+        style.type, style.speed, style.attackAnimation, style.defenceAnimation, style.config, style.bonus, style.button,
+        style.stance, if (style.type == CombatStyle.SHORTBOW_LONGRANGE) BOW_RANGE + 1 else BOW_RANGE, style.exp)
+
+    /**
+     * A shot of a bow, which makes its own arrows.
+     */
+    open class BowAttack(attacker: Player, victim: Mob) :
+        PlayerRangedCombatAttack(attacker, victim, bowStyle(attacker.combat.styleDef), attacker.combat.ammoDef) {
 
         override fun calculateDamage(other: Mob): CombatDamage =
             request(attacker, other, CombatDamageType.RANGED).build().resolve()

@@ -27,7 +27,8 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
     CALLISTO(SubZone.CALLISTO_LAIR, null, 90, 4, setOf("Callisto")),
     CALVARION(SubZone.CALVARION_LAIR, 75, null, 0, setOf("Calvar'ion")),
     ARTIO(SubZone.ARTIO_LAIR, 75, null, 0, setOf("Artio")),
-    SPINDEL(SubZone.SPINDEL_LAIR, 75, null, 0, setOf("Spindel"));
+    SPINDEL(SubZone.SPINDEL_LAIR, 75, null, 0, setOf("Spindel")),
+    VENENATIS(SubZone.VENENATIS_LAIR, null, 85, 3, setOf("Venenatis"));
 
     /**
      * What players call the boss.
@@ -45,6 +46,7 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
         CALVARION -> "Calvar'ion"
         ARTIO -> "Artio"
         SPINDEL -> "Spindel"
+        VENENATIS -> "Venenatis"
     }
 
     companion object {

@@ -1,0 +1,56 @@
+/*
+  The drops of Venenatis, from the Old School RuneScape wiki. Each table is a roll of its own: the main one, the supplies,
+  the uniques and the strange fruit. A manta ray takes the place of the dark crab, which Luna lacks. Left out, because
+  nothing like them exists: the diamond bolts (e), the onyx bolt tips, the teleport to the Wilderness crabs, the looting
+  bag, the brimstone key, both old bones and the pet. Their share of a roll gives nothing.
+ */
+[
+  {
+    "old_school_ids": [6610], // Venenatis
+    "name": "Venenatis",
+    "drops": [
+      {"id": 532, "quantity": "1", "noted": false, "rarity": 1, "table": 1}, // Big bones
+      {"id": 1405, "quantity": "4", "noted": true, "rarity": 0.01587301587, "table": 1}, // Mystic air staff
+      {"id": 1275, "quantity": "5", "noted": true, "rarity": 0.06349206349, "table": 1}, // Rune pickaxe
+      {"id": 811, "quantity": "150", "noted": false, "rarity": 0.02380952381, "table": 1}, // Rune dart
+      {"id": 868, "quantity": "150", "noted": false, "rarity": 0.03968253968, "table": 1}, // Rune knife
+      {"id": 1079, "quantity": "4", "noted": true, "rarity": 0.01587301587, "table": 1}, // Rune platelegs
+      {"id": 1185, "quantity": "4", "noted": true, "rarity": 0.01587301587, "table": 1}, // Rune sq shield
+      {"id": 1215, "quantity": "6", "noted": true, "rarity": 0.01587301587, "table": 1}, // Dragon dagger
+      {"id": 562, "quantity": "500", "noted": false, "rarity": 0.05555555556, "table": 1}, // Chaos rune
+      {"id": 560, "quantity": "700", "noted": false, "rarity": 0.05555555556, "table": 1}, // Death rune
+      {"id": 565, "quantity": "900", "noted": false, "rarity": 0.05555555556, "table": 1}, // Blood rune
+      {"id": 2, "quantity": "600", "noted": false, "rarity": 0.03174603175, "table": 1}, // Cannonball
+      {"id": 1619, "quantity": "50", "noted": true, "rarity": 0.007936507937, "table": 1}, // Uncut ruby
+      {"id": 1617, "quantity": "25", "noted": true, "rarity": 0.06349206349, "table": 1}, // Uncut diamond
+      {"id": 444, "quantity": "675", "noted": true, "rarity": 0.04761904762, "table": 1}, // Gold ore
+      {"id": 1513, "quantity": "225", "noted": true, "rarity": 0.03968253968, "table": 1}, // Magic logs
+      {"id": 225, "quantity": "100", "noted": true, "rarity": 0.03968253968, "table": 1}, // Limpwurt root
+      {"id": 223, "quantity": "500", "noted": true, "rarity": 0.02380952381, "table": 1}, // Red spiders' eggs
+      {"id": 237, "quantity": "225", "noted": true, "rarity": 0.007936507937, "table": 1}, // Unicorn horn
+      {"id": 1631, "quantity": "5", "noted": true, "rarity": 0.01587301587, "table": 1}, // Uncut dragonstone
+      {"id": 207, "quantity": "45", "noted": true, "rarity": 0.007936507937, "table": 1}, // Grimy ranarr weed
+      {"id": 3051, "quantity": "100", "noted": true, "rarity": 0.007936507937, "table": 1}, // Grimy snapdragon
+      {"id": 3049, "quantity": "45", "noted": true, "rarity": 0.007936507937, "table": 1}, // Grimy toadflax
+      {"id": 1391, "quantity": "12", "noted": true, "rarity": 0.01587301587, "table": 1}, // Battlestaff
+      {"id": 995, "quantity": "50000", "noted": false, "rarity": 0.07936507937, "table": 1}, // Coins
+      {"id": 6034, "quantity": "225", "noted": true, "rarity": 0.03174603175, "table": 1}, // Super compost
+      {"id": 5952, "quantity": "20", "noted": true, "rarity": 0.02380952381, "table": 1}, // Antidote++(4)
+      {"id": 3024, "quantity": "10", "noted": true, "rarity": 0.03968253968, "table": 1}, // Super restore(4)
+      {"id": 391, "quantity": "50", "noted": true, "rarity": 0.03968253968, "table": 1}, // Manta ray in place of the dark crab
+      {"id": 8040, "quantity": "100", "noted": true, "rarity": 0.007936507937, "table": 1}, // Blighted anglerfish
+      {"id": 8040, "quantity": "5-6", "noted": false, "rarity": 0.05555555556, "table": 2}, // Blighted anglerfish
+      {"id": 8038, "quantity": "5-6", "noted": false, "rarity": 0.05555555556, "table": 2}, // Blighted karambwan
+      {"id": 8044, "quantity": "3-4", "noted": false, "rarity": 0.05555555556, "table": 2}, // Blighted super restore(3)
+      {"id": 8042, "quantity": "3-4", "noted": false, "rarity": 0.05555555556, "table": 2}, // Blighted super restore(4)
+      {"id": 171, "quantity": "2-3", "noted": false, "rarity": 0.05555555556, "table": 2}, // Ranging potion(2)
+      {"id": 7997, "quantity": "2-3", "noted": false, "rarity": 0.05555555556, "table": 2}, // Super combat potion(2)
+      {"id": 8172, "quantity": "1", "noted": false, "rarity": 0.005102040816, "table": 3}, // Fangs of Venenatis
+      {"id": 7158, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 3}, // Dragon 2h sword
+      {"id": 7963, "quantity": "1", "noted": false, "rarity": 0.00390625, "table": 3}, // Dragon pickaxe
+      {"id": 8168, "quantity": "1", "noted": false, "rarity": 0.002777777778, "table": 3}, // Voidwaker gem
+      {"id": 8176, "quantity": "1", "noted": false, "rarity": 0.001953125, "table": 3}, // Treasonous ring
+      {"id": 464, "quantity": "1", "noted": false, "rarity": 0.2, "table": 4} // Strange fruit
+    ]
+  }
+]

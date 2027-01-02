@@ -138,6 +138,15 @@ internal class VetionBotFight(
             return BotCombatGearScore.bestStyle(bot, weapon, BotGearPurpose.MELEE,
                                                 allowed = styles.filter { it.bonus == EquipmentBonus.CRUSH_ATTACK })
         }
+
+        /**
+         * Changes to a crushing style if the weapon of [bot] stabs or cuts.
+         */
+        fun takeCrushingStyle(bot: Bot) {
+            val weapon = bot.combat.weapon
+            if (weapon.styleDef.bonus == EquipmentBonus.CRUSH_ATTACK) return
+            crushingStyle(bot, bot.equipment.weapon?.id ?: return)?.let { weapon.changeStyle(it.button) }
+        }
     }
 
     private val stats = if (target == BossTarget.CALVARION) Calvarion.STATS else Vetion.STATS
@@ -239,7 +248,7 @@ internal class VetionBotFight(
             if (target == BossTarget.CALVARION) makeWay.due()
             val boss = boss() ?: return false
             if (!boss.isAlive && boss.id == stats.second) return false
-            takeCrushingStyle()
+            takeCrushingStyle(bot)
             val hound = nearestHound()
             // Prayers go off between two targets, and the hounds bite all the time.
             if (hound != null && bot.prayer.level > 0) bot.combat.prayers.activateIfOff(CombatPrayer.PROTECT_FROM_MELEE)
@@ -253,15 +262,6 @@ internal class VetionBotFight(
             if (bot.world.currentTick == tick) waitFor(1.seconds) { bot.world.currentTick > tick }
         }
         return false
-    }
-
-    /**
-     * Changes to a crushing style if the bot's weapon stabs or cuts.
-     */
-    private fun takeCrushingStyle() {
-        val weapon = bot.combat.weapon
-        if (weapon.styleDef.bonus == EquipmentBonus.CRUSH_ATTACK) return
-        crushingStyle(bot, bot.equipment.weapon?.id ?: return)?.let { weapon.changeStyle(it.button) }
     }
 
     /**

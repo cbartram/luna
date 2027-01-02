@@ -1,0 +1,3 @@
+# Swarm, the special attack of the webweaver bow (#233)
+2354  # On the wielder
+2355  # Hits the target

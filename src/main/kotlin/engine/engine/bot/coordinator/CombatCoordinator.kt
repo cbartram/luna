@@ -182,7 +182,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
             Camp(SubZone.CALLISTO_LAIR, 110, setOf("Callisto")),
             Camp(SubZone.CALVARION_LAIR, 75, setOf("Calvar'ion")),
             Camp(SubZone.ARTIO_LAIR, 75, setOf("Artio")),
-            Camp(SubZone.SPINDEL_LAIR, 75, setOf("Spindel"))
+            Camp(SubZone.SPINDEL_LAIR, 75, setOf("Spindel")),
+            Camp(SubZone.VENENATIS_LAIR, 105, setOf("Venenatis"))
         ) + hillGiantCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HILL_GIANT)) } +
             hobgoblinCamps.map { (zone, minimum) -> Camp(zone, minimum, setOf(HOBGOBLIN)) }
 
@@ -274,7 +275,8 @@ class CombatCoordinator(private val training: Boolean) : BotCoordinator {
                     SubZone.CALLISTO_LAIR,
                     SubZone.CALVARION_LAIR,
                     SubZone.ARTIO_LAIR,
-                    SubZone.SPINDEL_LAIR)) &&
+                    SubZone.SPINDEL_LAIR,
+                    SubZone.VENENATIS_LAIR)) &&
                 (!training || (it.zone !in setOf(SubZone.KALPHITE_QUEEN, SubZone.GIANT_MOLE_LAIR) &&
                     (!CampRules.hasDragons(it.zone) ||
                         it.zone == SubZone.GREEN_DRAGONS && purpose == BotGearPurpose.MAGIC))) &&

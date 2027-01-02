@@ -69,6 +69,7 @@ From version 16.5.0 on, the cache has the defenders of the Warriors' Guild.
 From version 16.6.0 on, the cache has the Chaos Fanatic and the first two shards of both wards.
 From version 17.0.0 on, the cache has Vet'ion, Calvar'ion, Artio and Spindel with their dens, and the Voidwaker.
 From version 18.0.0 on, the cache has Callisto, the ursine chainmace and the webweaver bow.
+From version 19.0.0 on, the cache has Venenatis with her spiderlings and the special attack of the webweaver bow.
 
 1. Build it: `python -I data/tools/maps/release.py 1.1.0`. This downloads the two source caches once, runs the importer,
    and the packer, and writes `build/luna-cache-243-1.1.0.zip`, `cache.properties` and the number files in

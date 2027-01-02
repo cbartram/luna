@@ -21,7 +21,7 @@ import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * One attack of a Venenatis spider on [target]: a bite, or a projectile of ranged or magic, whose hit is rolled when
- * she spits it.
+ * she spits it. In a group fight it hits the others near her too, each of them by where they stand.
  *
  * @author cbartram
  */
@@ -30,7 +30,7 @@ class VenenatisAttack(private val fight: VenenatisFight, target: Mob, val kind: 
 
     companion object {
 
-        private val FROM_AFAR = InteractionPolicy(InteractionType.LINE_OF_SIGHT, 10)
+        private val FROM_AFAR = InteractionPolicy(InteractionType.LINE_OF_SIGHT, VenenatisFight.REACH)
 
         private const val RANGED_ANIMATION = 9989
         private const val MAGIC_ANIMATION = 9990
@@ -48,7 +48,9 @@ class VenenatisAttack(private val fight: VenenatisFight, target: Mob, val kind: 
         private const val CYCLES_PER_TILE = 2
     }
 
-    override fun calculateDamage(other: Mob): CombatDamage {
+    override fun calculateDamage(other: Mob): CombatDamage = calculateDamage(other, kind)
+
+    private fun calculateDamage(other: Mob, kind: Kind): CombatDamage {
         val prayer = when (kind) {
             Kind.MELEE -> CombatPrayer.PROTECT_FROM_MELEE
             Kind.RANGED -> CombatPrayer.PROTECT_FROM_MISSILES
@@ -62,23 +64,25 @@ class VenenatisAttack(private val fight: VenenatisFight, target: Mob, val kind: 
     }
 
     override fun attack() {
-        val target = victim
-        val damage = nextDamage
-        fight.onAttack(kind, target)
+        // Everybody is hit by what she does now, before the attack moves her round on.
+        val hits = fight.victims(victim).map { target ->
+            if (target === victim) kind to nextDamage
+            else fight.choose(target).let { it to calculateDamage(target, it) }
+        }
+        fight.onAttack(kind, victim)
         val animation = when (kind) {
             Kind.MELEE -> MELEE_ANIMATION
             Kind.RANGED -> RANGED_ANIMATION
             Kind.MAGIC -> MAGIC_ANIMATION
         }
         attacker.animation(Animation(ImportedNpcs.animation(animation), AnimationPriority.HIGH))
-        if (kind == Kind.MELEE) {
-            target.submitAction(CombatDamageAction(damage, this, true))
-        } else {
-            spit(target, damage)
+        for ((kind, damage) in hits) {
+            if (kind == Kind.MELEE) damage.victim.submitAction(CombatDamageAction(damage, this, true))
+            else spit(damage.victim, damage, kind)
         }
     }
 
-    private fun spit(target: Mob, damage: CombatDamage) {
+    private fun spit(target: Mob, damage: CombatDamage, kind: Kind) {
         val ranged = kind == Kind.RANGED
         val source: Position = attacker.position.translate(2, 2)
         val landsAt = LEAVES_AT + CYCLES_PER_TILE * source.computeLongestDistance(target.position).coerceAtLeast(1)

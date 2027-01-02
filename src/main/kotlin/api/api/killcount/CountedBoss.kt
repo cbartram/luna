@@ -39,6 +39,7 @@ enum class CountedBoss(val key: String,
     SCURRIUS("scurrius", "Scurrius", setOf(ImportedNpcs.npc(7221)), sharedByFighters = true),
     SPINDEL("spindel", "Spindel", setOf(ImportedNpcs.npc(11998))),
     TZTOK_JAD("tztok_jad", "TzTok-Jad", setOf(2745)),
+    VENENATIS("venenatis", "Venenatis", setOf(ImportedNpcs.npc(6610)), loot = LootShare()),
     VETION("vetion", "Vet'ion", setOf(ImportedNpcs.npc(6612)), loot = LootShare()); // His second form.
 
     companion object {

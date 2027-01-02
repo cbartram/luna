@@ -1,0 +1,17 @@
+/*
+  Venenatis in the middle of the floor of the Silk Chasm. The tile is her south west corner.
+ */
+[
+  {
+    "old_school_id": 6610,
+    "position": {
+      "x": 3421,
+      "y": 10202,
+      "z": 2
+    },
+    "wander": {
+      "radius": 3,
+      "frequency": "NORMAL"
+    }
+  }
+]

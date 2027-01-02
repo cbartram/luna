@@ -4,6 +4,7 @@ import api.bot.boss.PlayerBossGroup.Status
 import api.bot.script.InventoryProductionFixtures
 import api.bot.zone.SubZone
 import engine.bot.gear.BotGearPurpose
+import game.content.bossGroup.BossGroupMenu
 import game.obj.entrances.ScurriusLair
 import io.luna.game.model.EntityState
 import io.luna.game.model.Locatable
@@ -240,6 +241,10 @@ class PlayerBossGroupsTest {
         moveTo(player, Position(3250, 3500))
         assertSame(player, BossOutings.predecessor(member.bot))
     }
+
+    @Test
+    fun `the menu knows a bank for every boss that it offers`() =
+        assertEquals(PlayerBossGroups.targets.toSet(), BossGroupMenu.nearestBank.keys)
 
     @Test
     fun aGroupForVetionMeetsOutsideOfTheWildernessAndIsLargeEnoughWithoutThePlayer() {

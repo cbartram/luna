@@ -132,6 +132,19 @@ class BossReadinessTest {
     }
 
     @Test
+    fun venenatisTakesAPartyWithCrushingWeapons() {
+        fun ready(bot: Bot, group: Boolean = true) =
+            BossReadiness.levelsReady(bot, BossTarget.VENENATIS, group, BotGearPurpose.MELEE)
+        assertTrue(ready(bot(75, prayer = 55, defence = 70)))
+        assertFalse(ready(bot(75, prayer = 55, defence = 70), group = false))
+        assertFalse(ready(bot(74, prayer = 55, defence = 70)))
+        assertFalse(ready(bot(75, prayer = 54, defence = 70)))
+        assertFalse(ready(bot(75, prayer = 55, defence = 69)))
+        assertEquals(setOf(BotGearPurpose.MELEE), BossReadiness.styles(BossTarget.VENENATIS))
+        assertTrue(BossTarget.VENENATIS in BossReadiness.CRUSHED)
+    }
+
+    @Test
     fun weakOrSlowWeaponsAndThinArmourStayAtHome() {
         val bot = bot(80)
         fun ready(target: BossTarget, weapon: Int, armour: Map<Int, Int> = ADAMANT, group: Boolean = true) =

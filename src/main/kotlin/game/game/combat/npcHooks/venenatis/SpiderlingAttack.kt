@@ -15,7 +15,7 @@ import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.util.parser.impl.ImportedNpcs
 
 /**
- * The bite of a spiderling, which takes a prayer point whether it hits or not.
+ * The bite of a spiderling, which takes a prayer point whether it hits or not. It tells a player so the first time.
  *
  * @author cbartram
  */
@@ -36,7 +36,9 @@ class SpiderlingAttack(spiderling: Npc, target: Mob) :
         val target = victim
         if (target is Player && target.skill(Skill.PRAYER).level > 0) {
             VenenatisFight.drainPrayer(target, PRAYER_DRAIN)
-            target.sendMessage("The spiderling's bite drains your prayer.")
+            if ((attacker as? VenenatisFight.Spiderling)?.bitesFirst(target) != false) {
+                target.sendMessage("The spiderling's bite drains your prayer.")
+            }
         }
         target.submitAction(CombatDamageAction(nextDamage, this, true))
     }

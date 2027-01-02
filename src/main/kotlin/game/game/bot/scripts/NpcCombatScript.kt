@@ -1641,7 +1641,13 @@ open class NpcCombatScript(bot: Bot,
             if (!forceBanking) lootItems()
             return false
         }
-        if (!forceBanking && bossFight?.react { isActionSafe() && !forceBanking && !sentHome && prepareCombat() } == true) return false
+        if (!forceBanking) {
+            val before = bot.world.currentTick
+            val stays = bossFight?.react { isActionSafe() && !forceBanking && !sentHome && prepareCombat() } == true
+            // The time in a long fight is no fruitless search for a target.
+            if (bot.world.currentTick > before) restartSearch()
+            if (stays) return false
+        }
         if (waitingForBoss()) {
             safespotCombat.release()
             return false

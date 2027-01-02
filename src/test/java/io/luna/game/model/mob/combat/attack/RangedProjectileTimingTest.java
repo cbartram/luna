@@ -57,7 +57,8 @@ class RangedProjectileTimingTest {
         for (var element : definitions) {
             JsonObject data = element.getAsJsonObject();
             String type = data.get("type").getAsString();
-            boolean bow = type.contains("ARROW") || type.contains("BOLT") || type.equals("CRAWS_BOW");
+            boolean bow = type.contains("ARROW") || type.contains("BOLT") ||
+                    type.equals("CRAWS_BOW") || type.equals("WEBWEAVER_BOW");
             int delay = bow ? 41 : 32;
             int length = bow ? 5 : 0;
             AmmoDefinition ammo = parser.convert(data);

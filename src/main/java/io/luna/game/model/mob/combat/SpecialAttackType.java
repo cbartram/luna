@@ -242,7 +242,17 @@ public enum SpecialAttackType {
      * <p>Description: Hits with twice the accuracy. A hit also deals 20 damage over 6 seconds, stops the target from
      * running for 6 ticks and takes 20 levels of Agility.
      */
-    URSINE_CHAINMACE(8183);
+    URSINE_CHAINMACE(8183),
+
+    /**
+     * Name: Swarm
+     *
+     * <p>Energy Used: 50%
+     *
+     * <p>Description: Hits four times with double accuracy, each time for up to 40% of the wielder's maximum hit, and may
+     * poison the target.
+     */
+    WEBWEAVER_BOW(8180);
 
     /**
      * A map of all weapon IDs to their special attack types.

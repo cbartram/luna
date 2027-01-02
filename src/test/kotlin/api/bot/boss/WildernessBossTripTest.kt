@@ -4,6 +4,7 @@ import api.bot.script.InventoryProductionFixtures
 import api.predef.*
 import game.combat.npcHooks.chaosFanatic.ChaosFanaticAttack
 import game.combat.npcHooks.venenatis.Spindel
+import game.combat.npcHooks.venenatis.Venenatis
 import game.combat.npcHooks.vetion.Calvarion
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -115,6 +116,14 @@ class WildernessBossTripTest {
         assertTrue(WildernessBossTrip.enoughForAnother(carrying(20, 4), BossTarget.ARTIO, 4))
         assertFalse(WildernessBossTrip.enoughForAnother(carrying(5, 4), BossTarget.ARTIO, 4))
         assertFalse(WildernessBossTrip.enoughForAnother(carrying(20, 2), BossTarget.ARTIO, 4))
+
+        // A party packs six potions, which are 24 doses, and each fight takes about 12 of them.
+        fun stays(sharks: Int, potions: Int) =
+            WildernessBossTrip.enoughForAnotherInParty(carrying(sharks, potions), BossTarget.VENENATIS, 6)
+        assertTrue(stays(sharks = 17, potions = 3))
+        assertTrue(stays(sharks = 17, potions = 2))
+        assertFalse(stays(sharks = 14, potions = 1))
+        assertFalse(stays(sharks = 5, potions = 3))
         assertTrue(WildernessBossTrip.sparesDoses(carrying(0, 3), 6))
         assertFalse(WildernessBossTrip.sparesDoses(carrying(0, 2), 6))
     }
@@ -158,6 +167,14 @@ class WildernessBossTripTest {
         val fight = LairBossFight(bot, BossTarget.SPINDEL) { test -> listOf(spiderling).filter(test) }
         assertTrue(fight.canAttack(spiderling, null))
         assertTrue(fight.canAttack(npc(Spindel.ID), null))
+        assertFalse(fight.canAttack(npc(Calvarion.STATS.hounds), null))
+    }
+
+    @Test
+    fun `a bot of a party may attack Venenatis and her spiderlings`() {
+        val fight = LairBossFight(bot, BossTarget.VENENATIS) { test -> emptyList<Npc>().filter(test) }
+        assertTrue(fight.canAttack(npc(Venenatis.SPIDERLING), null))
+        assertTrue(fight.canAttack(npc(Venenatis.ID), null))
         assertFalse(fight.canAttack(npc(Calvarion.STATS.hounds), null))
     }
 

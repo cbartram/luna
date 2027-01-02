@@ -142,5 +142,15 @@
       7158, // Dragon 2h sword
       7963 // Dragon pickaxe
     ]
+  },
+  {
+    "old_school_ids": [6610], // Venenatis
+    "items": [
+      8172, // Fangs of Venenatis
+      7158, // Dragon 2h sword
+      7963, // Dragon pickaxe
+      8168, // Voidwaker gem
+      8176 // Treasonous ring
+    ]
   }
 ]

@@ -523,13 +523,13 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         SlayerTargetCamp.byTask[task].orEmpty().filter { !wilderness || inWilderness(it.zone) }
 
     /**
-     * Returns the camps whose monsters count for [task], with the names of those. Callisto counts as a bear but takes a
-     * party, so a task leads nobody to him.
+     * Returns the camps whose monsters count for [task], with the names of those. Callisto counts as a bear and
+     * Venenatis as a spider, but both take a party, so a task leads nobody to them.
      */
     internal fun ordinaryCamps(task: SlayerTaskType, wilderness: Boolean): Sequence<Pair<Camp, Set<String>>> {
         val taskNames = task.npcs.mapNotNull { NpcDefinition.ALL.get(it).orElse(null)?.name }.toSet()
         return (CombatCoordinator.camps.asSequence() + assignmentCamps.asSequence())
-            .filter { it.zone != SubZone.CALLISTO_LAIR }
+            .filter { it.zone != SubZone.CALLISTO_LAIR && it.zone != SubZone.VENENATIS_LAIR }
             .filter { (it.tasks.isEmpty() || task in it.tasks) && (!wilderness || inWilderness(it.zone)) }
             .mapNotNull { camp -> camp.names.intersect(taskNames).takeIf { it.isNotEmpty() }?.let { camp to it } }
     }

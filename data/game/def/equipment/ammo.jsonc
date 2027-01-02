@@ -401,6 +401,29 @@
     "ammo": []
   },
   {
+    "type": "WEBWEAVER_BOW",
+    "strength": 65,
+    "start_graphic": {
+      "id": 250,
+      "height": 96,
+      "delay": 0
+    },
+    "projectile": {
+      "id": 249,
+      "launch_delay": 41,
+      "flight_length": 5,
+      "flight_step": 5,
+      "launch_offset": 11,
+      "start_height": 40,
+      "end_height": 36,
+      "curve": 15
+    },
+    "weapons": [
+      8180 // Webweaver bow
+    ],
+    "ammo": []
+  },
+  {
     "type": "OGRE_ARROW",
     "strength": 22,
     "start_graphic": {

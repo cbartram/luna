@@ -27,9 +27,13 @@ import java.util.Random
 /**
  * The fight of one of the Venenatis spiders, during one of her lives.
  *
- * She spits eight ranged attacks and then eight magic attacks, over and over, and bites instead while her target stands
- * next to her. The first ranged attack of each round brings spiderlings, and the third magic attack spins a sticky web
- * under her target. After every fourth attack she moves a few tiles.
+ * She spits eight ranged attacks and then eight magic attacks, over and over, and bites instead whoever stands next to
+ * her. The first ranged attack of each round brings spiderlings, and the third magic attack spins a sticky web under a
+ * player. After every fourth attack she moves a few tiles.
+ *
+ * Alone against one player, a bite does not move her round of attacks on. In a [VenenatisStats.group] fight each attack
+ * hits everybody near her, some with a bite and the others from afar, and every one of them counts. With more than
+ * [MOST_CALM] players in her den she moves sooner, and every move brings spiderlings or a web in turn.
  *
  * She, her spiderlings and her web leave a target alone that singles plus has given to somebody else.
  *
@@ -44,19 +48,21 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
     }
 
     /**
-     * A web that [target] was given, [age] ticks ago.
+     * A web that [target] was given, [age] ticks ago, and those who have been [caught] in it.
      */
     private class Web(val target: Player, val centre: Position) {
         val tiles = webTiles(centre)
         var age = 0
-        var caught = false
+        val caught = HashSet<Player>()
     }
 
     /**
-     * A spiderling of this fight, which only fights the player that she fights.
+     * A spiderling of this fight, which only fights those whom she fights.
      */
     inner class Spiderling(position: Position) : Npc(boss.context, stats.spiderlingId, position), CombatCompanion,
         CombatRestriction {
+
+        private val bitten = HashSet<Player>()
 
         override val leader: Mob
             get() = boss
@@ -66,9 +72,14 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
             combat.retreatPolicy = RetreatPolicy.NONE
         }
 
-        override fun canFight(opponent: Mob) = opponent === foe
+        override fun canFight(opponent: Mob) = if (stats.group) mayHit(opponent) else opponent === foe
 
         override fun getAggressionProfile(): NpcAggressionProfile? = null
+
+        /**
+         * Remembers that the spiderling bites [player], and returns whether it is the first time.
+         */
+        fun bitesFirst(player: Player): Boolean = bitten.add(player)
     }
 
     companion object {
@@ -84,6 +95,17 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
         const val WEB_MAGIC_ATTACK = 3
 
         const val ATTACKS_PER_MOVE = 4
+
+        /**
+         * The most players in her den whom she fights at her usual pace, and her attacks between two moves among more.
+         */
+        const val MOST_CALM = 10
+        const val CROWDED_ATTACKS_PER_MOVE = 2
+
+        /**
+         * How far she spits, in tiles.
+         */
+        const val REACH = 10
 
         const val SPIDERLINGS_PER_SUMMON = 2
         const val MOST_SPIDERLINGS = 10
@@ -148,6 +170,22 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
             fights[boss]?.let { styleAt(it.spat).style } ?: CombatDamageType.RANGED
 
         /**
+         * Returns the style that [boss] attacks [target] with next, which depends on where the target stands.
+         */
+        fun styleAgainst(boss: Npc, target: Mob): CombatDamageType =
+            if (isBeside(boss, target)) CombatDamageType.MELEE else styleOf(boss)
+
+        private fun isBeside(boss: Npc, target: Mob) = distance(boss, target) == 1
+
+        private fun distance(boss: Npc, target: Mob) =
+            boss.position.computeFootprintDistance(target.position, boss.size(), target.size())
+
+        /**
+         * Returns how many attacks she makes between two moves while [players] are in her den.
+         */
+        fun attacksPerMove(players: Int) = if (players > MOST_CALM) CROWDED_ATTACKS_PER_MOVE else ATTACKS_PER_MOVE
+
+        /**
          * Returns the style of the attack from afar that follows [spat] others.
          */
         fun styleAt(spat: Int) = if (spat % (STYLE_ATTACKS * 2) < STYLE_ATTACKS) Kind.RANGED else Kind.MAGIC
@@ -197,9 +235,15 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
 
     private val life = boss.spawnCount
     private val spiderlings = ArrayList<Spiderling>()
-    private var web: Web? = null
+    private val webs = ArrayList<Web>()
     private var spat = 0
-    private var attacks = 0
+    private var attacksSinceMove = 0
+
+    /**
+     * How many living players are in her den.
+     */
+    private var players = 0
+    private var websNext = false
     private var destination: Position? = null
     private var moving = 0
 
@@ -216,23 +260,41 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
     /**
      * Returns what she attacks [target] with next.
      */
-    fun choose(target: Mob): Kind =
-        if (boss.position.computeFootprintDistance(target.position, boss.size(), target.size()) == 1) Kind.MELEE
-        else styleAt(spat)
+    fun choose(target: Mob): Kind = if (isBeside(boss, target)) Kind.MELEE else styleAt(spat)
 
     /**
-     * Counts an attack of the kind [kind] on [target], and does what comes with it. A bite does not move her round of
-     * attacks on.
+     * Returns everybody whom her attack on [target] hits, with [target] first.
+     */
+    fun victims(target: Mob): List<Mob> =
+        if (!stats.group) listOf(target)
+        else listOf(target) + foes().filter { it !== target && distance(boss, it) <= REACH }
+
+    /**
+     * Returns the players in her den whom she may hurt.
+     */
+    private fun foes(): List<Player> = boss.world.players.filter { mayHit(it) }
+
+    /**
+     * Counts an attack of the kind [kind] on [target], and does what comes with it.
      */
     fun onAttack(kind: Kind, target: Mob) {
         foe = target as? Player
-        if (kind != Kind.MELEE) {
-            if (summonsAt(spat)) summon()
-            if (websAt(spat)) foe?.let { spin(it) }
+        val crowded = stats.group && players > MOST_CALM
+        if (stats.group || kind != Kind.MELEE) {
+            if (if (crowded) spat == 0 else summonsAt(spat)) summon()
+            if (!crowded && websAt(spat)) spinAtSomebody()
             spat++
         }
-        if (++attacks % ATTACKS_PER_MOVE == 0) startMoving()
+        if (++attacksSinceMove >= attacksPerMove(if (crowded) players else 1)) {
+            attacksSinceMove = 0
+            startMoving()
+            if (crowded) {
+                if (websNext) spinAtSomebody() else summon()
+                websNext = !websNext
+            }
+        }
     }
+
 
     /**
      * Moves the fight on by a tick.
@@ -244,14 +306,15 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
             removeSpiderlings()
             return false
         }
-        if (boss.world.players.none { it.isAlive && stats.den.contains(it.position) }) {
+        players = boss.world.players.count { it.isAlive && stats.den.contains(it.position) }
+        if (players == 0) {
             removeSpiderlings()
             boss.health = boss.totalHealth
             boss.combat.damageStack.clear()
             return false
         }
         move()
-        processWeb()
+        processWebs()
         processSpiderlings()
         return true
     }
@@ -278,11 +341,12 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
     }
 
     private fun processSpiderlings() {
-        val target = foe ?: return
-        if (!mayHit(target)) return
         for (spiderling in spiderlings) {
             if (!spiderling.isAlive || spiderling.state != EntityState.ACTIVE) continue
-            if (spiderling.combat.target == target && spiderling.actions.contains(CombatAction::class)) continue
+            val prey = spiderling.combat.target
+            val target = if (!stats.group) foe else if (mayHit(prey)) prey else foes().randomOrNull()
+            if (target == null || !mayHit(target)) continue
+            if (prey == target && spiderling.actions.contains(CombatAction::class)) continue
             spiderling.combat.attack(target)
         }
     }
@@ -321,9 +385,17 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
         }
     }
 
+    /**
+     * Spins a web under the player whom she fights, or under any of them in a group fight.
+     */
+    private fun spinAtSomebody() {
+        val target = if (stats.group) foes().randomOrNull() else foe
+        target?.let { spin(it) }
+    }
+
     private fun spin(target: Player) {
         val spun = Web(target, target.position)
-        web = spun
+        webs += spun
         LocalProjectile.followPath(boss.context)
             .setSourcePosition(boss.position.translate(2, 2))
             .setTargetPosition(spun.centre)
@@ -337,13 +409,16 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
         WarnedTiles.warn(spun.tiles, 0, boss.world.currentTick, WEB_HURTS_AT)
     }
 
-    private fun processWeb() {
-        val spun = web ?: return
-        val age = ++spun.age
-        if (age >= WEB_HURTS_AT + WEB_TICKS) {
-            web = null
-            return
-        }
+    private fun processWebs() {
+        webs.forEach { it.age++ }
+        webs.removeIf { it.age >= WEB_HURTS_AT + WEB_TICKS }
+        // Webs that overlap hurt somebody in both of them once.
+        val hurt = HashSet<Player>()
+        webs.forEach { processWeb(it, hurt) }
+    }
+
+    private fun processWeb(spun: Web, hurt: MutableSet<Player>) {
+        val age = spun.age
         if (age >= WEB_LANDS_AT && (age - WEB_LANDS_AT) % WEB_SHOWN_TICKS == 0) {
             val strands = ImportedNpcs.graphic(WEB_STRANDS)
             spun.tiles.forEach {
@@ -353,12 +428,16 @@ class VenenatisFight(val boss: Npc, val stats: VenenatisStats) {
         if (!webHurts(age)) return
         // A warning for the next tick alone would be over before bots look for it.
         WarnedTiles.warn(spun.tiles, 0, boss.world.currentTick, 2)
-        val target = spun.target
-        if (target.position !in spun.tiles || !mayHit(target)) return
-        if (!spun.caught) {
-            spun.caught = true
-            target.sendMessage("The sticky web saps your prayer and your legs!")
+        for (target in if (stats.group) foes() else listOf(spun.target)) {
+            if (target.position in spun.tiles && mayHit(target) && hurt.add(target)) sap(target, spun)
         }
+    }
+
+    /**
+     * Hurts [target], who stands in the web [spun].
+     */
+    private fun sap(target: Player, spun: Web) {
+        if (spun.caught.add(target)) target.sendMessage("The sticky web saps your prayer and your legs!")
         val damage = CombatDamageRequest.builder(boss, target, CombatDamageType.MAGIC)
             .setBaseAccuracy(1.0)
             .setBaseMaxHit(0)

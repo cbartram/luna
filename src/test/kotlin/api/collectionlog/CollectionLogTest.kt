@@ -71,6 +71,8 @@ class CollectionLogTest {
             CountedBoss.SCURRIUS to listOf("Scurry", "Scurrius' spine"),
             CountedBoss.SPINDEL to listOf("Venenatis spiderling", "Treasonous ring", "Dragon pickaxe", "Dragon 2h sword",
                                           "Fangs of venenatis", "Voidwaker gem"),
+            CountedBoss.VENENATIS to listOf("Venenatis spiderling", "Treasonous ring", "Dragon pickaxe", "Dragon 2h sword",
+                                            "Fangs of venenatis", "Voidwaker gem"),
             CountedBoss.VETION to listOf("Vet'ion jr.", "Skull of Vet'ion", "Dragon 2h sword", "Dragon pickaxe",
                                          "Voidwaker blade", "Ring of the gods"))
 

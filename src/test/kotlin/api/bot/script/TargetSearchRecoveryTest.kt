@@ -47,6 +47,7 @@ class TargetSearchRecoveryTest {
         }
 
         override fun targetSearchTimeNanos() = now
+        fun fought() = restartSearch()
         override fun targetApproachPolicy(target: Npc) = approachRule
         suspend fun discover() = approachTarget(target)
         override suspend fun refocus() = true
@@ -84,6 +85,17 @@ class TargetSearchRecoveryTest {
         assertTrue(script.executeInZone())
         assertFalse(script.executeInZone())
         assertEquals(0, script.attempts)
+    }
+
+    @Test
+    fun aFightInBetweenStartsTheBudgetOver() = runTest {
+        val script = SearchScript(bot())
+        script.candidateCount = 0
+        script.scanSeconds = 90
+        assertTrue(script.executeInZone())
+        script.fought()
+        assertTrue(script.executeInZone())
+        assertFalse(script.executeInZone())
     }
 
     @Test

@@ -9,6 +9,7 @@ import game.combat.npcHooks.chaosFanatic.ChaosFanaticAttack
 import game.combat.npcHooks.crazyArchaeologist.CrazyArchaeologistAttack
 import game.combat.npcHooks.scurrius.Scurrius
 import game.combat.npcHooks.venenatis.Spindel
+import game.combat.npcHooks.venenatis.Venenatis
 import game.combat.npcHooks.vetion.Calvarion
 import game.combat.npcHooks.vetion.Vetion
 import io.luna.game.model.item.Equipment
@@ -70,6 +71,7 @@ object BossEncounterLearning {
         ImportedNpcs.npc(11992) -> BossTarget.ARTIO
         ImportedNpcs.npc(6609) -> BossTarget.CALLISTO
         Spindel.ID -> BossTarget.SPINDEL
+        Venenatis.ID -> BossTarget.VENENATIS
         else -> null
     }
 
@@ -152,6 +154,7 @@ object BossEncounterLearning {
             BossTarget.CALVARION -> 26
             BossTarget.ARTIO, BossTarget.CALLISTO -> 50
             BossTarget.SPINDEL -> 37
+            BossTarget.VENENATIS -> 42
             BossTarget.VETION -> Vetion.STATS.enraged.bash
         })
         val poison = bot.status.needsAntiPoison()

@@ -40,7 +40,7 @@ object BossRecruitment : BotChatHandler {
         BossTarget.KALPHITE_QUEEN -> SubZone.AL_KHARID_BANK
         BossTarget.SCURRIUS -> SubZone.VARROCK_EAST_BANK
         BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.VETION,
-        BossTarget.CALLISTO -> SubZone.EDGEVILLE_MAIN
+        BossTarget.CALLISTO, BossTarget.VENENATIS -> SubZone.EDGEVILLE_MAIN
         BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> SubZone.EDGEVILLE_MAIN
     }
 
@@ -116,10 +116,10 @@ object BossRecruitment : BotChatHandler {
      * pay for and still have the coins for the fee and for food.
      */
     internal fun wantCrushWeapon(bot: Bot, target: BossTarget) {
-        val kinds = if (target == BossTarget.VETION || target == BossTarget.CALVARION) VetionBotFight.WEAPONS else return
+        val kinds = if (target in BossReadiness.CRUSHED) VetionBotFight.WEAPONS else return
         fun power(weapon: Int) = BossReadiness.weaponPower(bot, weapon, BotGearPurpose.MELEE)
         fun usable(weapon: Int) = equipDef(weapon).meetsAllRequirements(bot) &&
-            power(weapon) >= BossReadiness.weaponFloor(target, target == BossTarget.VETION)
+            power(weapon) >= BossReadiness.weaponFloor(target, target.soloReadiness == null)
         if (kinds.any { bot.itemTracker.contains(it) && usable(it) }) return
         val purse = CoinFees.owned(bot) - LairFee.FEE - LairTrips.RESERVE
         val fitting = kinds.filter { usable(it) && itemDef(it).isTradeable && world.economy.getPrice(it) in 1..purse }
