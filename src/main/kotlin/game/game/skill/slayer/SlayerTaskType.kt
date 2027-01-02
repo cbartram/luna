@@ -109,7 +109,7 @@ enum class SlayerTaskType(val level: Int = 1,
                  "against them, there is even a spell specially for\n" +
                  "fighting the undead."),
     BEAR(plural = "bears",
-         npcs = setOf(1195, 1196, 1197, 1326, 1327, 105, 106, ImportedNpcs.npc(6609)), // Callisto
+         npcs = setOf(1195, 1196, 1197, 1326, 1327, 105, 106) + imported(6609, 11992), // Callisto, Artio
          difficulty = { combatLevel >= 13 },
          tip = "Bears are tough creatures and fierce fighters,\n" +
                "watch out for their powerful claws."),

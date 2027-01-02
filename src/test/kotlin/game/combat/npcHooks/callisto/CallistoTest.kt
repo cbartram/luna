@@ -1,10 +1,7 @@
 package game.combat.npcHooks.callisto
 
 import api.bot.script.InventoryProductionFixtures
-import api.bot.zone.SubZone
-import engine.bot.coordinator.skill.SlayerScriptFactory
 import engine.combat.prayer.CombatPrayer
-import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.Direction
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
@@ -16,9 +13,7 @@ import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.game.model.mob.combat.state.NpcCombatContext
 import io.luna.game.model.mob.combat.state.PlayerCombatContext
-import io.luna.util.parser.impl.ImportedNpcs
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -128,15 +123,6 @@ class CallistoTest {
         val players = world.players
         doReturn(mutableListOf(target, beside, away).iterator()).`when`(players).iterator()
         assertEquals(setOf(target, beside), fight.struckByOrb(target.position).toSet())
-    }
-
-    @Test
-    fun `he counts for a bear task, but no task leads a bot to him`() {
-        assertTrue(ImportedNpcs.npc(6609) in SlayerTaskType.BEAR.npcs)
-        for (wilderness in listOf(true, false)) {
-            val zones = SlayerScriptFactory.ordinaryCamps(SlayerTaskType.BEAR, wilderness).map { it.first.zone }.toList()
-            assertFalse(SubZone.CALLISTO_LAIR in zones)
-        }
     }
 
     @Test

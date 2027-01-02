@@ -27,6 +27,7 @@ import engine.controllers.Controllers.inWilderness
 import engine.controllers.WildernessLocatableController
 import game.bot.scripts.CannonBotSupport
 import api.bot.boss.KalphiteQueenTrip
+import api.bot.boss.WildernessBossTrip
 import game.bot.scripts.NpcCombatScript
 import game.bot.scripts.combat.RevenantBotScript
 import game.bot.scripts.combat.RockCrabBotScript
@@ -510,6 +511,23 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
                     camp.minimum <= bot.combatLevel && (camp.encounter?.level ?: 1) <= bot.slayer.staticLevel
                 })
 
+    /**
+     * Returns where a bot goes for a task that it can do in all of [camps]. The Queen's native entrance, supplies and form
+     * transition are one dedicated outing. So is each of the [LONE_LAIRS], where bots that can fight the boss alone go now
+     * and then instead of to ordinary monsters.
+     *
+     * @param nowAndThen Whether this is such a time.
+     */
+    internal fun placesOf(camps: Map<SubZone, Set<String>>,
+                          nowAndThen: () -> Boolean = { rand(0.25) }): Map<SubZone, Set<String>> {
+        val lair = camps.keys.firstOrNull { it in LONE_LAIRS }
+        return when {
+            SubZone.KALPHITE_QUEEN in camps -> camps.filterKeys { it == SubZone.KALPHITE_QUEEN }
+            lair != null && (camps.size == 1 || nowAndThen()) -> camps.filterKeys { it == lair }
+            else -> camps - LONE_LAIRS
+        }
+    }
+
     internal fun canPrepareAssignment(bot: Bot, task: SlayerTaskType, wilderness: Boolean = false): Boolean =
         !assignmentBlocked(bot, task, wilderness) && affordable(bot, task)
 
@@ -523,13 +541,17 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         SlayerTargetCamp.byTask[task].orEmpty().filter { !wilderness || inWilderness(it.zone) }
 
     /**
-     * Returns the camps whose monsters count for [task], with the names of those. Callisto counts as a bear and
-     * Venenatis as a spider, but both take a party, so a task leads nobody to them.
+     * Returns the camps whose monsters count for [task], with the names of those. Callisto counts as a bear and Venenatis as
+     * a spider, but both take a party, so a task leads nobody to them. None of the [LONE_LAIRS] serves a task that has to be
+     * done in the Wilderness: it would be the only place for it, and a single bot fits in there.
+     *
+     * @param wilderness Whether the task has to be done in the Wilderness.
      */
     internal fun ordinaryCamps(task: SlayerTaskType, wilderness: Boolean): Sequence<Pair<Camp, Set<String>>> {
         val taskNames = task.npcs.mapNotNull { NpcDefinition.ALL.get(it).orElse(null)?.name }.toSet()
         return (CombatCoordinator.camps.asSequence() + assignmentCamps.asSequence())
             .filter { it.zone != SubZone.CALLISTO_LAIR && it.zone != SubZone.VENENATIS_LAIR }
+            .filter { !(wilderness && it.zone in LONE_LAIRS) }
             .filter { (it.tasks.isEmpty() || task in it.tasks) && (!wilderness || inWilderness(it.zone)) }
             .mapNotNull { camp -> camp.names.intersect(taskNames).takeIf { it.isNotEmpty() }?.let { camp to it } }
     }
@@ -539,7 +561,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
      * preference for high tiers: a strong bot must still be able to finish an assigned chicken task.
      * Specialist readiness uses the selected owned loadout, rather than rejecting all dragon assignments or
      * dispatching an unusable ranged/Magic Queen trip. Missing equipment preserves the existing assignment.
-     * A boss that shares its kind with the task counts only for a bot that may fight it alone.
+     * A boss that shares its kind with the task counts only for a bot that may fight it alone and was not raided there
+     * lately. A boss in single combat of the Wilderness has to be free too.
      * Matching entries in a shared subzone contribute all of their assignment names instead of replacing one another.
      */
     private fun camps(bot: Bot, task: SlayerTaskType, purpose: BotGearPurpose,
@@ -550,7 +573,8 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         val queenReady = purpose == BotGearPurpose.MELEE && KalphiteQueenTrip.ready(bot, loadout)
         return ordinaryCamps(task, wilderness).filter { (camp, _) ->
             val boss = BossTarget.entries.firstOrNull { it.zone == camp.zone }
-            (boss == null || BossReadiness.ready(bot, boss, false, purpose)) &&
+            (boss == null || !bot.findsDangerous(camp.zone) && WildernessBossTrip.isFree(bot, boss) &&
+                BossReadiness.ready(bot, boss, false, purpose)) &&
                 camp.minimum <= readiness && CombatCoordinator.canUseCamp(camp.zone, purpose, hasDragonShield, queenReady) &&
                 camp.zone.entryBlocker(bot) == null && CampRules.suppliesOwned(bot, camp.zone) &&
                 (camp.zone !in RevenantTrips.ZONES || RevenantTrips.suits(bot, purpose, loadout))
@@ -642,15 +666,7 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
                 }
             }
             if (camps.isEmpty()) continue
-            // The Queen's native entrance, supplies and form transition are one dedicated outing. So is the lair of
-            // Scurrius, where bots that can fight him alone go now and then instead of to ordinary rats.
-            var selected = when {
-                SubZone.KALPHITE_QUEEN in camps ->
-                    mapOf(SubZone.KALPHITE_QUEEN to camps.getValue(SubZone.KALPHITE_QUEEN))
-                SubZone.SCURRIUS_LAIR in camps && (camps.size == 1 || rand(0.25)) ->
-                    mapOf(SubZone.SCURRIUS_LAIR to camps.getValue(SubZone.SCURRIUS_LAIR))
-                else -> camps - SubZone.SCURRIUS_LAIR
-            }
+            var selected = placesOf(camps)
             // Crabs sit disguised as rocks or logs, so they need a script that waits for them to wake. The ordinary
             // script trains at the task's other camps, if it has any.
             val crabCamps = selected.filter { (zone, targets) ->
@@ -699,6 +715,11 @@ object SlayerScriptFactory : SkillingScriptFactory(SKILL_SLAYER) {
         return disciplines.filter { values[it]?.safe != false }.shuffled().sortedWith(compareByDescending<BotGearPurpose> { worth.getValue(it) }
             .thenByDescending { CombatCoordinator.combatReadiness(bot, it) })
     }
+
+    /**
+     * The lairs of bosses that count for a task and that a bot fights alone.
+     */
+    private val LONE_LAIRS = setOf(SubZone.SCURRIUS_LAIR, SubZone.ARTIO_LAIR)
 
     /**
      * Disciplines supported by the existing NPC combat script and owned loadout resolver.

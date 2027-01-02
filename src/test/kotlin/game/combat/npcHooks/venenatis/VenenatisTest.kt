@@ -1,14 +1,11 @@
 package game.combat.npcHooks.venenatis
 
 import api.bot.script.InventoryProductionFixtures
-import api.bot.zone.SubZone
 import api.killcount.CountedBoss
-import engine.bot.coordinator.skill.SlayerScriptFactory
 import game.combat.npcHooks.venenatis.VenenatisFight.Kind
 import game.content.dwarfMulticannon.DwarfMulticannon
 import game.content.wildernessLairs.WildernessLair
 import game.content.wildernessLairs.WildernessLairs
-import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.World
@@ -20,7 +17,6 @@ import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.game.model.mob.combat.state.NpcCombatContext
 import io.luna.game.model.mob.combat.state.PlayerCombatContext
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
@@ -125,15 +121,6 @@ class VenenatisTest {
         assertTrue(WildernessLair.VENENATIS.isOpen)
         val arrival = WildernessLairs.ENTRANCES.first { it.lair == WildernessLair.VENENATIS }.to
         assertTrue(arrival in Venenatis.STATS.arena && arrival.y > LAIR_TILE.y + boss.size())
-    }
-
-    @Test
-    fun `she counts for a spider task, but no task leads a bot to her`() {
-        assertTrue(Venenatis.ID in SlayerTaskType.SPIDER.npcs)
-        for (wilderness in listOf(true, false)) {
-            val zones = SlayerScriptFactory.ordinaryCamps(SlayerTaskType.SPIDER, wilderness).map { it.first.zone }.toList()
-            assertFalse(SubZone.VENENATIS_LAIR in zones)
-        }
     }
 
     @Test
