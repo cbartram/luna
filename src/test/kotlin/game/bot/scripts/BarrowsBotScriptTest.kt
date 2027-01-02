@@ -4,6 +4,7 @@ import api.bot.action.food.BotFood
 import api.bot.boss.BossTripSupplies
 import api.bot.script.InventoryProductionFixtures
 import api.predef.*
+import com.google.gson.JsonParser
 import game.content.barrows.*
 import io.luna.game.model.Position
 import io.luna.game.model.World
@@ -20,6 +21,8 @@ import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.Mockito.RETURNS_DEEP_STUBS
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
+import java.nio.file.Files
+import java.nio.file.Path
 
 /**
  * Checks what a bot needs for a visit to the Barrows, and how it counts what it has.
@@ -30,7 +33,13 @@ class BarrowsBotScriptTest {
     companion object {
         @JvmStatic @BeforeAll fun fixtures() {
             InventoryProductionFixtures.initializeCombat()
-            if (NpcCombatDefinition.ALL.get(BarrowsBrother.AHRIM.npcId).isEmpty) NpcCombatDefinitionFileParser().run()
+            // Other tests of the same process store some of these definitions too, and none may be stored twice.
+            val parser = NpcCombatDefinitionFileParser()
+            Files.newBufferedReader(Path.of("data/game/def/npcs/npc_combat.jsonc")).use { reader ->
+                JsonParser.parseReader(reader).asJsonArray.map { parser.convert(it.asJsonObject) }
+                    .filter { NpcCombatDefinition.ALL.get(it.id()).isEmpty }
+                    .forEach { NpcCombatDefinition.ALL.storeDefinition(it) }
+            }
         }
 
         const val SHARK = 385
