@@ -1,5 +1,6 @@
 package io.luna.game.model.mob.combat.state;
 
+import game.combat.specialAttacks.PowerOfDeath;
 import game.combat.spells.GodSpells;
 import game.content.mageArena.MageArena;
 import game.content.duelArena.DuelController;
@@ -83,12 +84,13 @@ public class PlayerMagicCombat {
      * @return The spell's maximum hit, or its negative effect-only sentinel.
      */
     public int getMaxHit(CombatSpellDefinition spell) {
-        return switch (spell.getSpell()) {
+        int maxHit = switch (spell.getSpell()) {
             case MAGIC_DART -> 10 + player.skill(Skill.MAGIC).getLevel() / 10;
             case WIND_BOLT, WATER_BOLT, EARTH_BOLT, FIRE_BOLT -> spell.getMaxHit() +
                     (player.getEquipment().computeIdForIndex(Equipment.HANDS) == 777 ? 3 : 0);
             default -> GodSpells.INSTANCE.maxHit(player, spell);
         };
+        return PowerOfDeath.INSTANCE.boostMagic(player.getEquipment().computeIdForIndex(Equipment.WEAPON), maxHit);
     }
 
     /**
@@ -211,7 +213,9 @@ public class PlayerMagicCombat {
             return false;
         }
 
-        player.getInventory().removeAll(required);
+        if (!PowerOfDeath.INSTANCE.savesRunes(player.getEquipment().computeIdForIndex(Equipment.WEAPON))) {
+            player.getInventory().removeAll(required);
+        }
         MageArena.INSTANCE.recordCast(player, spell.getSpell(), player.getCombat().getTarget());
         return true;
     }
@@ -257,7 +261,7 @@ public class PlayerMagicCombat {
     public boolean canUseAutocastStaff() {
         int weaponId = player.getEquipment().computeIdForIndex(Equipment.WEAPON);
         return weaponId >= 0 && weaponId != KrakenWeapons.TRIDENT &&
-                player.getCombat().getWeapon().getType() == Weapon.STAFF &&
+                Weapon.STAVES.contains(player.getCombat().getWeapon().getType()) &&
                 (player.getSpellbook() != Spellbook.ANCIENT ||
                         Staff.Companion.getAUTOCAST_ANCIENTS().contains(weaponId));
     }

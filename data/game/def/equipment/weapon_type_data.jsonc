@@ -63,6 +63,65 @@
     }
   },
   {
+    "type": "BLADED_STAFF",
+    "id": 328,
+    "line": 331,
+    "model": {
+      "running": 1210,
+      "standing": 813,
+      "walking": 1146
+    },
+    "styles": [
+      {
+        "type": "BLADED_STAFF_JAB",
+        "speed": 4,
+        "attack_animation": 428,
+        "defence_animation": 430,
+        "config": 0,
+        "bonus": "STAB_ATTACK",
+        "button": 336,
+        "stance": "ACCURATE",
+        "range": 1,
+        "exp": [
+          "ATTACK"
+        ]
+      },
+      {
+        "type": "BLADED_STAFF_SWIPE",
+        "speed": 4,
+        "attack_animation": 440,
+        "defence_animation": 430,
+        "config": 1,
+        "bonus": "SLASH_ATTACK",
+        "button": 335,
+        "stance": "AGGRESSIVE",
+        "range": 1,
+        "exp": [
+          "STRENGTH"
+        ]
+      },
+      {
+        "type": "BLADED_STAFF_FEND",
+        "speed": 4,
+        "attack_animation": 429,
+        "defence_animation": 430,
+        "config": 2,
+        "bonus": "CRUSH_ATTACK",
+        "button": 334,
+        "stance": "DEFENSIVE",
+        "range": 1,
+        "exp": [
+          "DEFENCE"
+        ]
+      }
+    ],
+    "special": {
+      "bar": 18566,
+      "meter": 18569,
+      "segments": [343, 344, 345, 346, 347, 348, 18567, 350, 351, 18568]
+    }
+  },
+  {
     "type": "WARHAMMER",
     "id": 425,
     "line": 428,

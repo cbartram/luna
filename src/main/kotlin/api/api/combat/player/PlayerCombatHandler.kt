@@ -66,6 +66,27 @@ object PlayerCombatHandler {
     val stopListeners = ArrayList<Player.(CombatAttack<*>) -> Boolean>()
 
     /**
+     * A change to the damage of a hit on a player, made after the defence hooks. [applies] must only read state.
+     */
+    class DamageReduction(val applies: (Player, CombatDamage) -> Boolean,
+                          val reduce: (Player, CombatDamage) -> CombatDamage)
+
+    /**
+     * Registered damage reductions, all of which are consulted by [consumeDefence] and [defends].
+     */
+    val damageReductions = ArrayList<DamageReduction>()
+
+    /**
+     * Registers a change to the damage of hits on players, which also covers hits that a defence hook takes over.
+     *
+     * @param applies Whether [reduce] would change anything about this hit or its victim. Must only read state.
+     * @param reduce Gives the hit that reaches the player instead.
+     */
+    fun damageReduction(applies: (Player, CombatDamage) -> Boolean, reduce: (Player, CombatDamage) -> CombatDamage) {
+        damageReductions += DamageReduction(applies, reduce)
+    }
+
+    /**
      * Registers a player attack-selection hook.
      *
      * The supplied filter receives a [PlayerAttackCombatDataReceiver] containing the attacking player and victim.
@@ -162,6 +183,14 @@ object PlayerCombatHandler {
      * @param action The incoming combat damage action to modify.
      */
     fun consumeDefence(player: Player, other: Mob, action: CombatDamageAction) {
+        runDefenceHooks(player, other, action)
+        for (reduction in damageReductions) {
+            val damage = action.damage ?: return
+            if (reduction.applies(player, damage)) action.damage = reduction.reduce(player, damage)
+        }
+    }
+
+    private fun runDefenceHooks(player: Player, other: Mob, action: CombatDamageAction) {
         for (hook in defenceListeners) {
             val receiver = PlayerDefenceCombatDataReceiver(player, other, action)
             if (hook.filter(receiver)) {
@@ -201,6 +230,7 @@ object PlayerCombatHandler {
      * @return Whether any player defence hook matches the hit.
      */
     fun defends(player: Player, other: Mob, hit: CombatDamage, source: CombatAttack<*>): Boolean {
+        if (damageReductions.any { it.applies(player, hit) }) return true
         if (defenceListeners.isEmpty()) return false
         val probe = CombatDamageAction(hit, source, true)
         return defenceListeners.any { it.filter(PlayerDefenceCombatDataReceiver(player, other, probe)) }

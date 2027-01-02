@@ -447,7 +447,22 @@ public enum CombatStyle {
     /**
      * Dark bow longrange attack style.
      */
-    DARK_BOW_LONGRANGE;
+    DARK_BOW_LONGRANGE,
+
+    /**
+     * A stabbing jab with a bladed staff.
+     */
+    BLADED_STAFF_JAB,
+
+    /**
+     * A slashing swipe with a bladed staff.
+     */
+    BLADED_STAFF_SWIPE,
+
+    /**
+     * A defensive crushing blow with a bladed staff.
+     */
+    BLADED_STAFF_FEND;
 
     /**
      * The cached definition representing this constant.

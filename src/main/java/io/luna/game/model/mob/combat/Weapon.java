@@ -138,7 +138,17 @@ public enum Weapon {
     /**
      * The dark bow, which fires two arrows at once and is slower than every other bow.
      */
-    DARK_BOW;
+    DARK_BOW,
+
+    /**
+     * A staff with a blade, which stabs, slashes and crushes, and autocasts like any other staff.
+     */
+    BLADED_STAFF;
+
+    /**
+     * The weapons that autocast spells and that a mage holds.
+     */
+    public static final ImmutableSet<Weapon> STAVES = ImmutableSet.of(STAFF, BLADED_STAFF);
 
     /**
      * The weapons that fire what is worn in the ammunition slot.

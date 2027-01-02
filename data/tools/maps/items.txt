@@ -324,3 +324,94 @@
 12485  # noted
 12488  # Bandos kiteshield
 12489  # noted
+
+# The three shards of a godsword blade
+11818  # Godsword shard 1
+11819  # noted
+11820  # Godsword shard 2
+11821  # noted
+11822  # Godsword shard 3
+11823  # noted
+
+# The parts of a godsword blade and the blade
+11794  # Godsword shards 1 and 2
+11795  # noted
+11796  # Godsword shards 1 and 3
+11797  # noted
+11800  # Godsword shards 2 and 3
+11801  # noted
+11798  # Godsword blade
+11799  # noted
+
+# The hilts of the four generals
+11812  # Bandos hilt
+11813  # noted
+11810  # Armadyl hilt
+11811  # noted
+11814  # Saradomin hilt
+11815  # noted
+11816  # Zamorak hilt
+11817  # noted
+
+# The godswords
+11804  # Bandos godsword
+11805  # noted
+11802  # Armadyl godsword
+11803  # noted
+11806  # Saradomin godsword
+11807  # noted
+11808  # Zamorak godsword
+11809  # noted
+
+# What General Graardor drops
+11832  # Bandos chestplate
+11833  # noted
+11834  # Bandos tassets
+11835  # noted
+11836  # Bandos boots
+11837  # noted
+
+# What Kree'arra drops
+11826  # Armadyl helmet
+11827  # noted
+11828  # Armadyl chestplate
+11829  # noted
+11830  # Armadyl chainskirt
+11831  # noted
+11785  # Armadyl crossbow
+11786  # noted
+
+# What K'ril Tsutsaroth drops
+11787  # Steam battlestaff
+11788  # noted
+11824  # Zamorakian spear
+11825  # noted
+11791  # Staff of the dead
+11792  # noted
+
+# What Commander Zilyana drops
+11838  # Saradomin sword
+11839  # noted
+12804  # Saradomin's tear
+12805  # noted
+13256  # Saradomin's light
+13257  # noted
+22296  # Staff of light
+22297  # noted
+
+# The blessed sword, first the used one with charges, then the full one
+12809  # Saradomin's blessed sword
+12808  # Sara's blessed sword (full)
+
+# What Obor drops
+20754  # Giant key
+20756  # Hill giant club
+20757  # noted
+
+# What Bryophyta drops
+22374  # Mossy key
+22372  # Bryophyta's essence
+22373  # noted
+22368  # Bryophyta's staff (uncharged)
+22369  # noted
+22370  # Bryophyta's staff

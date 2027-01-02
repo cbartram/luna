@@ -1,6 +1,7 @@
 package io.luna.game.model.mob.combat.attack;
 
 import api.combat.magic.CombatSpellHandler;
+import api.combat.npc.NpcCombatHandler;
 import game.player.Sound;
 import io.luna.game.model.LocalProjectile;
 import io.luna.game.model.LocalSound;
@@ -202,12 +203,25 @@ public class MagicCombatAttack<T extends Mob> extends CombatAttack<T> {
                 request.setBaseMaxHit(areaMaxHit);
             } else {
                 request.setBaseMaxHit(spellMaxHit());
+                applyWeakness(request, other);
             }
             if (spellEffect.getMaxHit() < 0) {
                 request.disableDamage();
             }
         }
         return request.build().resolve();
+    }
+
+    /**
+     * Raises the accuracy and the damage of a hit on an NPC that is weak to this spell.
+     */
+    private void applyWeakness(CombatDamageRequest.Builder request, Mob other) {
+        double weakness = NpcCombatHandler.spellWeakness(other, spellEffect.getSpell());
+        if (weakness > 0) {
+            int roll = (int) (CombatFormula.calculateMagicAttackRoll(attacker) * (1 + weakness));
+            request.setBaseAccuracy(CombatFormula.calculateMagicHitChance(roll, other));
+            request.setPercentBonusDamage(weakness);
+        }
     }
 
     @Override

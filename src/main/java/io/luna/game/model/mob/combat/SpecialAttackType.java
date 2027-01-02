@@ -252,7 +252,17 @@ public enum SpecialAttackType {
      * <p>Description: Hits four times with double accuracy, each time for up to 40% of the wielder's maximum hit, and may
      * poison the target.
      */
-    WEBWEAVER_BOW(8180);
+    WEBWEAVER_BOW(8180),
+
+    /**
+     * Name: Power of Death
+     *
+     * <p>Energy Used: 100%
+     *
+     * <p>Description: Halves the melee damage that the wielder takes for a minute. The staff of the dead and the
+     * staff of light share it.
+     */
+    POWER_OF_DEATH(8261, 8269);
 
     /**
      * A map of all weapon IDs to their special attack types.

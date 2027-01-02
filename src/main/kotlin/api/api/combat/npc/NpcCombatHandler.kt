@@ -8,6 +8,7 @@ import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.combat.CombatAction
+import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.combat.attack.CombatAttack
 import io.luna.game.model.mob.combat.damage.CombatDamage
 import io.luna.game.model.mob.combat.damage.CombatDamageAction
@@ -184,14 +185,25 @@ object NpcCombatHandler {
      * @param amount The requested indirect damage.
      * @return Non-negative damage that leaves at least one hitpoint when a finishing item is required.
      */
-    fun capIndirectDamage(npc: Npc, amount: Int): Int {
+    fun capIndirectDamage(npc: Npc, amount: Int): Int =
+        capToFinisher(npc, resolve(npc) { it.softenIndirectDamage }?.invoke(npc, amount) ?: amount)
+
+    private fun capToFinisher(npc: Npc, amount: Int): Int {
         val maximum = if (resolve(npc) { it.poisonCanKill } == false) (npc.health - 1).coerceAtLeast(0) else npc.health
-        val softened = resolve(npc) { it.softenIndirectDamage }?.invoke(npc, amount) ?: amount
-        return softened.coerceIn(0, maximum.coerceAtLeast(0))
+        return amount.coerceIn(0, maximum.coerceAtLeast(0))
     }
 
     /**
      * Retains the native poison entry point while sharing finishing-item protection with other indirect damage.
      */
-    fun capPoisonDamage(npc: Npc, amount: Int): Int = capIndirectDamage(npc, amount)
+    fun capPoisonDamage(npc: Npc, amount: Int): Int =
+        if (resolve(npc) { it.softensPoison } == false) capToFinisher(npc, amount) else capIndirectDamage(npc, amount)
+
+    /**
+     * Returns the share that [spell] gains in accuracy and damage against [mob], which is 0 for everything that is not
+     * weak to it.
+     */
+    @JvmStatic
+    fun spellWeakness(mob: Mob, spell: CombatSpell): Double =
+        if (mob is Npc) resolve(mob) { it.spellWeakness[spell] } ?: 0.0 else 0.0
 }
