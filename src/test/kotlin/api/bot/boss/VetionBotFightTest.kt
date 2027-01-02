@@ -6,6 +6,8 @@ import api.predef.*
 import game.combat.npcHooks.vetion.VetionTiles
 import game.content.wildernessLairs.WildernessLairs.lairDiedAt
 import io.luna.game.model.Position
+import io.luna.game.model.def.WeaponDefinition
+import io.luna.game.model.item.Equipment.EquipmentBonus
 import io.luna.game.model.item.Item
 import io.luna.game.model.mob.bot.Bot
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -126,6 +128,16 @@ class VetionBotFightTest {
         bot.lairDiedAt = System.currentTimeMillis()
         assertNull(BossRecruitment.recruitPurpose(bot, VETION))
         assertEquals(0, BotTradeIntentions.literalSupplyTarget(bot, PRAYER_POTION))
+    }
+
+    @Test
+    fun `a bot takes a crushing style, also with a mace that can stab`() {
+        for (weapon in listOf(DRAGON_MACE, GRANITE_MAUL, RUNE_WARHAMMER)) {
+            assertEquals(EquipmentBonus.CRUSH_ATTACK, VetionBotFight.crushingStyle(fighter(), weapon)?.bonus, "$weapon")
+        }
+        val mace = WeaponDefinition.ALL.retrieve(DRAGON_MACE).typeDef.styles
+        assertTrue(mace.any { it.bonus == EquipmentBonus.STAB_ATTACK })
+        assertNull(VetionBotFight.crushingStyle(fighter(), ABYSSAL_WHIP))
     }
 
     @Test
