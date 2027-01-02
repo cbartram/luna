@@ -21,7 +21,8 @@ object BossGroupMenu {
     /**
      * The bank that the menu offers first for each boss, which is the nearest one.
      */
-    private val nearestBank = mapOf(BossTarget.SCURRIUS to SubZone.VARROCK_EAST_BANK)
+    private val nearestBank = mapOf(BossTarget.SCURRIUS to SubZone.VARROCK_EAST_BANK,
+                                     BossTarget.VETION to SubZone.EDGEVILLE_MAIN)
 
     /**
      * Opens the menu of the player's group, or the dialogue for a new one.
@@ -109,14 +110,14 @@ object BossGroupMenu {
     }
 
     private fun chooseSize(plr: Player, target: BossTarget) {
-        plr.newDialogue().options((1..PlayerBossGroups.MAX_SIZE).map { size ->
+        plr.newDialogue().options(PlayerBossGroups.sizes(target).map { size ->
             DialogueOption(if (size == 1) "1 adventurer" else "$size adventurers") { choosePlace(it, target, size) }
         }).title("Who comes to ${target.displayName}?").open()
     }
 
     private fun choosePlace(plr: Player, target: BossTarget, size: Int) {
         val bank = nearestBank.getValue(target)
-        val places = listOf(BossMeetingPlace.of(bank), PlayerBossGroups.entrance(target))
+        val places = listOfNotNull(BossMeetingPlace.of(bank), PlayerBossGroups.entrance(target))
         val options = places.map { place -> DialogueOption(capitalized(place)) { create(it, target, size, place) } } +
             DialogueOption("Right here") { createHere(it, target, size) } +
             DialogueOption("Another bank") { chooseBank(it, target, size, bank) }
@@ -138,6 +139,9 @@ object BossGroupMenu {
         PlayerBossGroups.create(plr, target, size, place) ?: return plr.sendMessage("You lead a group already.")
         plr.sendMessage("You call for ${if (size == 1) "1 adventurer" else "$size adventurers"} to fight " +
             "${target.displayName}. You meet at ${place.name}.")
+        if (PlayerBossGroups.entrance(target) == null) {
+            plr.sendMessage("His lair is in the Wilderness. Everybody makes their own way there from its edge.")
+        }
         val available = BossCalls.available(target)
         plr.sendMessage(when (available) {
             0 -> "Nobody online is free and strong enough right now, but somebody may still come."

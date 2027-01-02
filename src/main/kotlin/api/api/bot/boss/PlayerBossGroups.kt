@@ -37,10 +37,12 @@ object PlayerBossGroups {
     private const val MOST_LOST = 2
 
     /**
-     * The bosses that players can call a group for, with the meeting place right outside of their lair.
+     * The bosses that players can call a group for, with the meeting place right outside of their lair. It is `null` for a
+     * lair in the Wilderness, where nobody should stand and wait.
      */
-    private val entrances = mapOf(
-        BossTarget.SCURRIUS to BossMeetingPlace.around(ScurriusLair.OUTSIDE, "the bars of Scurrius' lair"))
+    private val entrances: Map<BossTarget, BossMeetingPlace?> = mapOf(
+        BossTarget.SCURRIUS to BossMeetingPlace.around(ScurriusLair.OUTSIDE, "the bars of Scurrius' lair"),
+        BossTarget.VETION to null)
 
     val targets: List<BossTarget> = entrances.keys.toList()
 
@@ -57,9 +59,15 @@ object PlayerBossGroups {
     fun of(player: Player): PlayerBossGroup? = groups[player]
 
     /**
-     * Returns the meeting place right outside of the lair of [target].
+     * Returns the meeting place right outside of the lair of [target], or `null` if that is in the Wilderness.
      */
-    fun entrance(target: BossTarget): BossMeetingPlace = entrances.getValue(target)
+    fun entrance(target: BossTarget): BossMeetingPlace? = entrances.getValue(target)
+
+    /**
+     * Returns how many bots a player can call for [target]. Bots never count on a player, so for a boss that none of them
+     * fights alone they have to be enough by themselves.
+     */
+    fun sizes(target: BossTarget): IntRange = (if (target.soloReadiness != null) 1 else target.companions)..MAX_SIZE
 
     /**
      * Returns the meeting place where [player] stands, or `null` if bots would not come there, which is the lair of a
@@ -85,7 +93,7 @@ object PlayerBossGroups {
      */
     fun create(player: Player, target: BossTarget, size: Int, place: BossMeetingPlace): PlayerBossGroup? {
         require(target in targets) { "Players can't lead a group to $target." }
-        require(size in 1..MAX_SIZE) { "A group of $size bots is not allowed." }
+        require(size in sizes(target)) { "A group of $size bots is not allowed for $target." }
         if (player.isRealBot() || player in groups || secondsToWait(player) > 0) return null
         return PlayerBossGroup(player, target, place, size).also { groups[player] = it }
     }

@@ -134,7 +134,7 @@ box:
 | `::move 3222 3219` | Moves you to a coordinate |
 | `::players` | Shows how many players and bots are online |
 | `::forgetlogins` | Ends every login you saved with "Stay logged in", see [Saved logins](SAVED_LOGINS.md) |
-| `::group` | Calls bots together to fight a boss with you, for now Scurrius. You choose how many come and where you meet, then `::group go` leads them there. `::group leave` lets them fight on without you, `::group disband` sends them home |
+| `::group` | Calls bots together to fight Scurrius or Vet'ion with you. You choose how many come and where you meet, then `::group go` leads them there. `::group leave` lets them fight on without you, `::group disband` sends them home |
 | `::findbot` | Tours the places where bots are, moving you to the next one every few seconds |
 | `::shutdown` | Saves everyone and stops the server |
 
