@@ -81,9 +81,15 @@ public enum GodAlignment {
     ),
 
     /**
-     * Equipment aligned with Bandos, of which there is none yet.
+     * Equipment aligned with Bandos.
      */
-    BANDOS;
+    BANDOS(
+            8203, // Bandos full helm
+            8205, // Bandos platebody
+            8207, // Bandos platelegs
+            8209, // Bandos plateskirt
+            8211  // Bandos kiteshield
+    );
 
     private static final int[] MASK_BY_ITEM_ID = indexItemMasks();
 

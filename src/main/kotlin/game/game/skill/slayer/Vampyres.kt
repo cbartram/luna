@@ -15,9 +15,10 @@ object Vampyres {
     val FERAL = setOf(1220, 1223, 1225)
 
     /**
-     * The vampyres that any weapon hurts in Old School too: the feral ones and the juveniles.
+     * The vampyres that any weapon hurts in Old School too: the feral ones, also in the God Wars
+     * Dungeon, and the juveniles.
      */
-    val ANY_WEAPON = FERAL + (3531..3534) + listOf(3692, 3693, 9731, 9732).map { ImportedNpcs.npc(it) }
+    val ANY_WEAPON = FERAL + (3531..3534) + listOf(3137, 3692, 3693, 9731, 9732).map { ImportedNpcs.npc(it) }
 
     /**
      * The juvinates of the 377 cache outside of Temple Trekking. Any weapon hurts them here, while Old School asks for

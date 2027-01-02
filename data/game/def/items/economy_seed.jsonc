@@ -10957,5 +10957,80 @@
     "id": 8181, // Ursine chainmace (u)
     "initial_price": 200000,
     "initial_popularity": 10
+  },
+  {
+    "id": 8184, // Ancient crystal
+    "initial_price": 250000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8186, // Ancient emblem
+    "initial_price": 500000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8188, // Ancient totem
+    "initial_price": 1000000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8190, // Ancient statuette
+    "initial_price": 2000000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8192, // Ancient medallion
+    "initial_price": 4000000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8194, // Ancient effigy
+    "initial_price": 8000000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8196, // Ancient relic
+    "initial_price": 16000000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8198, // Blighted entangle sack
+    "initial_price": 300,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8199, // Blighted teleport spell sack
+    "initial_price": 200,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8200, // Dragonstone bolt tips
+    "initial_price": 667,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8201, // Onyx bolt tips
+    "initial_price": 1000,
+    "initial_popularity": 10
+  },
+  {
+    "id": 8203, // Bandos full helm
+    "initial_price": 1500000
+  },
+  {
+    "id": 8205, // Bandos platebody
+    "initial_price": 3000000
+  },
+  {
+    "id": 8207, // Bandos platelegs
+    "initial_price": 2000000
+  },
+  {
+    "id": 8209, // Bandos plateskirt
+    "initial_price": 2000000
+  },
+  {
+    "id": 8211, // Bandos kiteshield
+    "initial_price": 2500000
   }
 ]

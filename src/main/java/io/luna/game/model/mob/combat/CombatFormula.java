@@ -2,6 +2,7 @@ package io.luna.game.model.mob.combat;
 
 import engine.combat.prayer.CombatPrayer;
 import engine.combat.prayer.CombatPrayerSet;
+import game.combat.SalveAmulet;
 import io.luna.game.model.def.NpcCombatDefinition;
 import io.luna.game.model.item.Equipment.EquipmentBonus;
 import io.luna.game.model.mob.Mob;
@@ -122,8 +123,8 @@ public final class CombatFormula {
         // An NPC's attack style bonus describes its melee attack, so its ranged attacks need their own.
         EquipmentBonus attackStyleBonus = type == CombatDamageType.MAGIC ? EquipmentBonus.MAGIC_ATTACK :
                 type == CombatDamageType.RANGED ? EquipmentBonus.RANGED_ATTACK : attacker.getCombat().getAttackStyleBonus();
-        double attackRoll = Math.floorDiv((long) calculateAttackRoll(attacker, attackStyleBonus, type) *
-                attackRollPercent, 100L);
+        int ownRoll = SalveAmulet.boost(calculateAttackRoll(attacker, attackStyleBonus, type), attacker, victim, type);
+        double attackRoll = Math.floorDiv((long) ownRoll * attackRollPercent, 100L);
         double defenceRoll = type == CombatDamageType.MAGIC ?
                 calculateMagicDefenceRoll(victim) :
                 calculatePhysicalDefenceRoll(victim, meleeDefenceBonus == null ?

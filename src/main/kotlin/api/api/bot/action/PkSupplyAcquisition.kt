@@ -5,6 +5,7 @@ import api.bot.action.trading.BotTradeIntentions
 import api.bot.action.food.BotFood
 import api.predef.ext.get
 import engine.controllers.Controllers.inWilderness
+import game.content.revenantCaves.AncientArtefact
 import game.item.degradable.jewellery.TeleportJewellery
 import game.player.item.consume.food.Food
 import game.player.item.consume.potion.Potion
@@ -80,7 +81,7 @@ internal class PkSupplyAcquisition(private val bot: Bot, private val handler: Bo
             id in Rune.ID_TO_RUNE || id in Food.ID_TO_FOOD || BotPkPreference.isTeamCape(id) ||
             Potion.values().any { id in it.doses } ||
             TeleportJewellery.values().any { id in it.items || id == it.emptyId } || id in 8007..8015 || id == 4251 ||
-            AmmoDefinition.ALL.values.any { id in it.ammo }) return true
+            AmmoDefinition.ALL.values.any { id in it.ammo } || id in AncientArtefact.SELLABLE) return true
         val weapon = WeaponDefinition.ALL.get(id).orElse(null)
         if (weapon != null && weapon.type !in setOf(Weapon.PICKAXE, Weapon.SICKLE)) return true
         val equipment = EquipmentDefinition.ALL.get(id).orElse(null) ?: return false

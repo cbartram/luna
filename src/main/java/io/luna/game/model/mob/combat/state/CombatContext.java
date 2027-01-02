@@ -100,6 +100,11 @@ public abstract class CombatContext<T extends Mob> {
     private MobReference lastCombatWith;
 
     /**
+     * The tick of the last attack by an NPC, or {@code -1} if there was none.
+     */
+    private long lastNpcAttackTick = -1;
+
+    /**
      * The number of game ticks remaining before this mob may perform another attack.
      * <p>
      * A value of {@code 0} or less means the mob is currently able to attack.
@@ -403,6 +408,16 @@ public abstract class CombatContext<T extends Mob> {
     }
 
     /**
+     * Returns whether an NPC attacked this mob within the last {@code ticks} ticks, the current one included.
+     *
+     * @param ticks The number of ticks to look back.
+     * @return {@code true} if one did.
+     */
+    public final boolean isAttackedByNpc(int ticks) {
+        return lastNpcAttackTick >= 0 && mob.getWorld().getCurrentTick() - lastNpcAttackTick < ticks;
+    }
+
+    /**
      * Records an incoming attack for logout prevention and single-combat ownership, including secondary targets.
      * Call when a valid attack is committed, before damage delivery: misses and zero hits still count as engagement.
      * Player-versus-player commits also notify the attacker's controller so Wilderness aggression includes secondary
@@ -419,6 +434,9 @@ public abstract class CombatContext<T extends Mob> {
         }
         if (mob instanceof Npc npc && attacker instanceof Player player) {
             npc.getCombat().setLastAttackingPlayer(player);
+        }
+        if (attacker instanceof Npc) {
+            lastNpcAttackTick = mob.getWorld().getCurrentTick();
         }
         setLastCombatWith(attacker);
         resetCombatTimer();

@@ -1,6 +1,7 @@
 package io.luna.game.model.mob.combat.damage;
 
 import engine.combat.prayer.CombatPrayer;
+import game.combat.SalveAmulet;
 import io.luna.game.model.mob.Mob;
 import io.luna.game.model.mob.Npc;
 import io.luna.game.model.mob.Player;
@@ -453,6 +454,7 @@ public final class CombatDamageRequest {
                 int baseMaxHit = maxHit.orElseGet(() -> attacker.getCombat().getDefaultMaxHit(type));
                 baseMaxHit += flatBonusMaxHit;
                 baseMaxHit += (int) Math.floor(baseMaxHit * percentBonusStrength);
+                baseMaxHit = SalveAmulet.boost(baseMaxHit, attacker, victim, type);
                 baseMaxHit = applyPrayer(baseMaxHit);
 
                 int damage = applyLimits(applyBonuses(rollDamage(baseMaxHit)));

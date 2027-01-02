@@ -15,7 +15,9 @@ import io.luna.game.model.item.ItemContainer;
 import io.luna.game.model.item.ItemContainer.StackPolicy;
 import io.luna.game.model.item.ItemTracker;
 import io.luna.game.model.mob.Npc;
+import game.content.revenantCaves.AncientArtefact;
 import io.luna.game.model.mob.Player;
+import io.luna.game.model.mob.bot.Bot;
 import io.luna.game.model.mob.bot.Bot;
 
 import java.math.BigDecimal;
@@ -501,6 +503,11 @@ public final class Shop {
 
         if (inventoryItem == null || !computeCanSell(inventoryItem)) {
             player.sendMessage("You cannot sell that item here.");
+            return false;
+        }
+
+        // A bot sells its artefacts to the Emblem Trader alone.
+        if (player instanceof Bot && AncientArtefact.SELLABLE.contains(inventoryItem.getId())) {
             return false;
         }
 

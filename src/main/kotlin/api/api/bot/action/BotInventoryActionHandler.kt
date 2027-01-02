@@ -6,6 +6,7 @@ import api.bot.Suspendable.waitFor
 import api.bot.SuspendableCondition
 import api.predef.*
 import api.predef.ext.*
+import game.content.revenantCaves.AncientArtefact
 import game.player.item.consume.food.Food
 import io.luna.game.model.Entity
 import io.luna.game.model.item.GroundItem
@@ -242,6 +243,7 @@ class BotInventoryActionHandler(private val bot: Bot, private val handler: BotAc
      * @return `true` if the item was dropped or destroyed; otherwise `false`.
      */
     suspend fun dropItem(id: Int): Boolean {
+        if (id in AncientArtefact.SELLABLE) return false
         bot.log("Dropping ${itemName(id)}.")
 
         val index = bot.inventory.computeIndexForId(id)

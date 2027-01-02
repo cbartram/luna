@@ -15,7 +15,7 @@ import io.luna.game.model.mob.Player
  * only emptied once the player lands.
  */
 fun emptyEctophial(plr: Player, index: Int) {
-    plr.teleport(DESTINATION, EctophialTeleport, onLand = {
+    plr.teleport(DESTINATION, EctophialTeleport, itemStays = { plr.inventory[index]?.id == FULL }, onLand = {
         plr.sendMessage("...and the world changes around you.")
         if (plr.inventory[index]?.id == FULL) {
             plr.inventory[index] = Item(EMPTY)

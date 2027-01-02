@@ -1,0 +1,29 @@
+# The Wilderness Slayer Cave (#193): its own versions of its monsters. The animations attack, block and die.
+7861 80 89 92  # Black dragon
+7862 80 89 92  # Black dragon
+7863 80 89 92  # Black dragon
+7864 422 424 836  # Ankou
+7865 64 65 67  # Lesser demon
+7866 64 65 67  # Lesser demon
+7867 64 65 67  # Lesser demon
+7868 80 89 92  # Green dragon
+7869 80 89 92  # Green dragon
+7870 80 89 92  # Green dragon
+7871 64 65 68  # Greater demon
+7872 64 65 68  # Greater demon
+7873 64 65 68  # Greater demon
+7874 64 65 67  # Black demon
+7875 64 65 67  # Black demon
+7876 64 65 67  # Black demon
+7877 6581 6574 6576  # Hellhound
+7878 4672 4671 4673  # Ice giant
+7879 4672 4671 4673  # Ice giant
+7880 4672 4671 4673  # Ice giant
+11238 1557 1555 1558  # Dust devil
+11239 1537 1536 1538  # Abyssal demon
+11240 1528 1531 1530  # Greater Nechryael
+11241 1586 1585 1587  # Jelly
+11242 1586 1585 1587  # Jelly
+11243 1586 1585 1587  # Jelly
+11244 1586 1585 1587  # Jelly
+6605 386 388 836  # Bandit

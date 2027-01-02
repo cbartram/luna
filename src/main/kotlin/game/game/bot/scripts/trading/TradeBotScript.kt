@@ -10,6 +10,7 @@ import api.bot.Suspendable.delay
 import api.bot.Suspendable.waitFor
 import api.bot.action.trading.*
 import api.bot.bank.BankFetch
+import game.content.revenantCaves.AncientArtefact
 import game.player.item.consume.food.Food
 import api.bot.action.trading.BotCashBudget
 import api.bot.action.trading.BotTradeManager.tradeRequests
@@ -2800,7 +2801,7 @@ class TradeBotScript(bot: Bot,
      * A merchant's broad buying advertisement also covers tradeable stock without existing market history.
      */
     private fun merchantQuote(id: Int, paymentStock: Map<Int, Int>): BotTradeItem? {
-        if (id == COINS || !itemDef(id).isTradeable) return null
+        if (id == COINS || id in AncientArtefact.SELLABLE || !itemDef(id).isTradeable) return null
         val resale = BotMerchantSpecialty.accepts(bot, id)
         val personal = merchantPersonalDemand(id)
         val demand = if (personal > 0) personal else if (resale) Int.MAX_VALUE else 0
@@ -3065,7 +3066,8 @@ class TradeBotScript(bot: Bot,
             }
 
     private fun playerMaySell(id: Int): Boolean =
-        id != COINS && ItemDefinition.ALL.get(id).map { it.isTradeable }.orElse(false)
+        id != COINS && id !in AncientArtefact.SELLABLE &&
+            ItemDefinition.ALL.get(id).map { it.isTradeable }.orElse(false)
 
     private fun playerUnitBid(id: Int, wanted: Boolean): Long =
         if (wanted) playerWantedBid(id) else playerSurplusBid(id)

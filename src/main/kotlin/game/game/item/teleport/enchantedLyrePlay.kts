@@ -19,7 +19,7 @@ import io.luna.game.model.mob.dialogue.Expression
  */
 fun play(plr: Player, id: Int, slot: Int) {
     val landing = findLandingTile(RELLEKKA, RELLEKKA_RADIUS)
-    plr.teleport(landing, TELEPORT, MAX_WILDERNESS_LEVEL, onLand = {
+    plr.teleport(landing, TELEPORT, MAX_WILDERNESS_LEVEL, { plr.inventory[slot]?.id == id }, onLand = {
         plr.sendMessage("Your lyre teleports you to Rellekka.")
         if (plr.inventory[slot]?.id == id) {
             plr.inventory[slot] = Item(NEXT_CHARGE.getValue(id))

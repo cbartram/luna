@@ -11,7 +11,9 @@ import api.combat.death.DeathHookHandler.deathItems
 import api.predef.ext.rebalanceWantedItems
 import api.predef.rand
 import com.google.common.math.LongMath
+import game.content.revenantCaves.AncientArtefact
 import game.content.seasonalEvents.SeasonalEventGroundItem
+import game.content.wildernessGodWars.WildernessGodWars
 import game.player.item.consume.food.Food
 import io.luna.Luna
 import io.luna.game.model.EntityState
@@ -39,6 +41,9 @@ class BotLootActionHandler(private val bot: Bot, private val handler: BotActionH
 
     companion object {
         const val VALUABLE_LOOT_VALUE = 5000L
+
+        /** What no bot picks up: the ancient crystal, which nobody buys from it, and the Ecumenical key. */
+        val LEFT_ALONE: Set<Int> = AncientArtefact.IDS - AncientArtefact.SELLABLE + WildernessGodWars.KEY
         private const val MINIMUM_COIN_PILE = 1000
         private const val PUBLIC_NPC_LOOT_RADIUS = 8
     }
@@ -168,7 +173,7 @@ class BotLootActionHandler(private val bot: Bot, private val handler: BotActionH
     fun canPickup(item: GroundItem, purpose: Purpose = Purpose.GENERAL): Boolean {
         if (bot.state != EntityState.ACTIVE || !ActionSafety.COMBAT.allows(bot) || (unreachable[item] ?: 0L) > bot.world.currentTick ||
             item.state != EntityState.ACTIVE || !item.isVisibleTo(bot) || !item.canBePickedUpBy(bot) ||
-            !bot.inventory.hasSpaceFor(item.toItem())) return false
+            !bot.inventory.hasSpaceFor(item.toItem()) || item.id in LEFT_ALONE) return false
         val activity = bot.scriptStack.current()
         if (purpose == Purpose.RANGED_AMMO)
             return activity is NpcCombatScript && activity.mayRecoverFiredAmmo(item)

@@ -12,6 +12,7 @@ import engine.bot.coordinator.skill.ProductionCatalogue
 import engine.exchange.ExchangeOffer
 import engine.exchange.OfferState
 import engine.exchange.OfferType
+import game.content.revenantCaves.AncientArtefact
 import io.luna.Luna
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.def.ItemExchangeDefinition
@@ -169,7 +170,7 @@ object BotExchangeBuying {
         for (wanted in wants(bot, purchases())) {
             if (bids.size >= most || coins < minimum && !saving) break
             val id = ItemDefinition.ALL.get(wanted.id).map { it.unnotedId.orElse(wanted.id) }.orElse(wanted.id)
-            if (id == COINS || id in except || !ItemExchangeDefinition.canTrade(id) ||
+            if (id == COINS || id in except || id in AncientArtefact.SELLABLE || !ItemExchangeDefinition.canTrade(id) ||
                 standing.any { it.itemId == id }) continue
             // The goal piece and the stopgap are paid from what is saved for them, not from the part for buy offers.
             val goal = saving && BotSavingGoal.limit(bot, id) != null

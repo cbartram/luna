@@ -10,7 +10,8 @@ import io.luna.game.model.mob.Player
  * Teleports [plr] to Lletya with the crystal [id] in inventory [slot]. The charge is only used once the player lands.
  */
 fun activateTeleportCrystal(plr: Player, slot: Int, id: Int) {
-    plr.teleport(TeleportCrystal.LLETYA, TeleportStyle.REGULAR, onLand = { useTeleportCrystalCharge(plr, slot, id) })
+    plr.teleport(TeleportCrystal.LLETYA, TeleportStyle.REGULAR, itemStays = { plr.inventory[slot]?.id == id },
+                 onLand = { useTeleportCrystalCharge(plr, slot, id) })
 }
 
 /**

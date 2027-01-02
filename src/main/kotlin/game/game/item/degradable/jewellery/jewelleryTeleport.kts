@@ -60,7 +60,7 @@ fun teleport(plr: Player, destination: JewelleryDestination, source: ItemContain
     if (source[slot] !== piece) return
     val chargesLeft = jewellery.charges(jewellery.items[index]) - 1
     val landing = findLandingTile(destination.centre, destination.radius)
-    plr.teleport(landing, TeleportStyle.REGULAR, jewellery.maxWildernessLevel, onLand = landed@{
+    plr.teleport(landing, TeleportStyle.REGULAR, jewellery.maxWildernessLevel, { source[slot] === piece }, onLand = landed@{
         if (source[slot] !== piece) return@landed
         val nextId = jewellery.items.getOrNull(index + 1) ?: jewellery.emptyId
         source[slot] = nextId?.let(::Item)

@@ -7,6 +7,7 @@ import api.combat.specialAttack.SpecialAttackHandler;
 import api.combat.specialAttack.dsl.SpecialAttackBuilderReceiver;
 import api.combat.specialAttack.dsl.SpecialAttackDataReceiver;
 import engine.combat.prayer.CombatPrayerSet;
+import game.content.revenantCaves.CaveTeleport;
 import io.luna.game.action.Action;
 import io.luna.game.action.ActionType;
 import io.luna.game.model.def.AmmoDefinition;
@@ -181,6 +182,10 @@ public final class PlayerCombatContext extends CombatContext<Player> {
 
     @Override
     public void retaliate(Mob enemy) {
+        if (player.getActions().first(CaveTeleport.class) != null) {
+            // Fighting back could walk the player away, which gives up the teleport they wait for.
+            return;
+        }
         if (equipmentSwitch == null && !player.getWalking().isPlayerMoving()) {
             super.retaliate(enemy);
             if (getTarget() == enemy && player.getActions().first(CombatAction.class) != null) {

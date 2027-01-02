@@ -4,11 +4,13 @@ import engine.coins.CoinListener
 import api.item.charge.ChargedWeapons
 import api.predef.*
 import api.predef.ext.*
+import game.content.revenantCaves.AncientArtefact
 import io.luna.game.model.item.IndexedItem
 import io.luna.game.model.item.Item
 import io.luna.game.model.item.ItemContainer
 import io.luna.game.model.item.RefreshListener
 import io.luna.game.model.mob.Player
+import io.luna.game.model.mob.bot.Bot
 import io.luna.game.model.mob.overlay.AbstractOverlay
 import io.luna.game.model.mob.overlay.InventoryOverlayInterface
 import io.luna.game.persistence.PlayerData
@@ -218,7 +220,8 @@ class OfferTradeInterface(val other: Player) : InventoryOverlayInterface(3323, 3
             plr.sendMessage(ChargedWeapons.UNCHARGE_FIRST)
             return
         }
-        if (item.isDynamic || !itemDef(item.id).isTradeable) {
+        if (item.isDynamic || !itemDef(item.id).isTradeable ||
+            (plr is Bot || other is Bot) && item.id in AncientArtefact.SELLABLE) {
             plr.sendMessage("This item cannot be traded.")
             return
         }

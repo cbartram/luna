@@ -124,6 +124,11 @@ object TrailRewards {
         Reward(2661, 1, 1), // rune_platebody_saradomin
         Reward(2663, 1, 1), // rune_platelegs_saradomin
         Reward(2667, 1, 1), // rune_kiteshield_saradomin
+        Reward(8203, 1, 1), // rune_full_helm_bandos
+        Reward(8205, 1, 1), // rune_platebody_bandos
+        Reward(8207, 1, 1), // rune_platelegs_bandos
+        Reward(8211, 1, 1), // rune_kiteshield_bandos
+        Reward(8209, 1, 1), // rune_plateskirt_bandos
         Reward(7400, 1, 1), // enchanted_hat
         Reward(7399, 1, 1), // enchanted_robetop
         Reward(7398, 1, 1), // enchanted_robelegs

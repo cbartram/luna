@@ -11,6 +11,7 @@ import api.bot.zone.SubZone
 import api.predef.*
 import api.predef.ext.*
 import com.google.gson.JsonObject
+import game.content.revenantCaves.AncientArtefact
 import game.content.partyRoom.PartyRoom
 import game.content.partyRoom.dropParty.DropPartyInterface
 import game.content.partyRoom.dropParty.DropPartyOption
@@ -60,7 +61,8 @@ object PartyRoomDonations {
     internal fun candidates(bot: Bot): List<Item> = bot.preferences.wantedItemsToTrim().mapNotNull { (wanted, surplus) ->
         val definition = itemDef(wanted.id)
         val price = world.economy.getRealPrice(wanted.id)
-        if (!definition.isTradeable || definition.isNoted || price <= 0.0 || !price.isFinite()) return@mapNotNull null
+        if (!definition.isTradeable || definition.isNoted || price <= 0.0 || !price.isFinite() ||
+            wanted.id in AncientArtefact.SELLABLE) return@mapNotNull null
         val affordable = (100_000.0 / price).toInt()
         val count = minOf(surplus, affordable, if (depositDefinition(definition).isStackable) Int.MAX_VALUE else 8)
         if (count > 0) Item(wanted.id, count) else null

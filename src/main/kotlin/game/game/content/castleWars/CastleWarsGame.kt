@@ -38,7 +38,7 @@ class CastleWarsGame(val match: CastleWarsMatch<Player> = CastleWarsMatch()) {
         private val allowedConsumables = Potion.entries.flatMap {
             listOf(it.fourDose, it.threeDose, it.twoDose, it.oneDose)
         }.toSet() + Rune.entries.map { it.id } + CombinationRune.entries.map { it.id } + 4067 +
-            BlightedItems.ICE_SACK
+            BlightedItems.ICE_SACK + BlightedItems.ENTANGLE_SACK + BlightedItems.TELEPORT_SACK
         var Player.castleWarsTickets by Attr.int().persist("castle_wars_unclaimed_tickets")
 
         fun inWaitingRoom(pos: Position): Boolean = pos.z == 0 &&

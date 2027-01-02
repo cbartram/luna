@@ -1842,7 +1842,7 @@ open class NpcCombatScript(bot: Bot,
      * Applies the activity's post-fight item filters to private and nearby public monster drops.
      */
     protected fun eligibleCombatLoot(item: GroundItem): Boolean =
-        !leavesLoot(item) && (handler.loot.isPriorityNpcDrop(item, includePublic = true) || isLoot(item))
+        !leavesLoot(item) && item.id !in BotLootActionHandler.LEFT_ALONE && (handler.loot.isPriorityNpcDrop(item, includePublic = true) || isLoot(item))
 
     /**
      * Fired projectiles are collected only by their own PvM visit, between fights and within the camp.

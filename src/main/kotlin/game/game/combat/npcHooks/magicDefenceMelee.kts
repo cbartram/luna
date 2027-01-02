@@ -10,7 +10,8 @@ import io.luna.util.parser.impl.ImportedNpcs
  * @author lare96
  */
 combat(1618, 1619, 1633, 1634, 1635, 1636, 1637, 1638, 1639, 1640, 1641, 1642,
-       ImportedNpcs.npc(7276), ImportedNpcs.npc(6762), ImportedNpcs.npc(6795)) {
+       ImportedNpcs.npc(7276), ImportedNpcs.npc(6762), ImportedNpcs.npc(6795),
+       ImportedNpcs.npc(11241), ImportedNpcs.npc(11242), ImportedNpcs.npc(11243), ImportedNpcs.npc(11244)) {
     attack {
         melee(magicDefence = true)
     }

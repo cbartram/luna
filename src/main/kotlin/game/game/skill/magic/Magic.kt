@@ -5,6 +5,7 @@ import api.predef.*
 import com.google.common.collect.HashMultiset
 import game.item.consumable.BlightedItems
 import game.player.Sound
+import game.content.revenantCaves.CaveTeleport.Companion.submitTeleport
 import game.skill.magic.teleportSpells.TeleportAction
 import game.skill.magic.teleportSpells.TeleportSequence
 import game.skill.magic.teleportSpells.TeleportStyle
@@ -238,7 +239,7 @@ object Magic {
      * Checks whether [plr] meets the requirements needed to cast [spell].
      *
      * This is a convenience overload that uses the spell's configured level requirement and item requirement list.
-     * A Blighted ancient ice sack is used up before runes, where it works.
+     * A blighted sack is used up before runes, where it works.
      *
      * @param plr The player attempting to cast the spell.
      * @param spell The spell definition being checked.
@@ -248,9 +249,10 @@ object Magic {
     fun checkRequirements(plr: Player,
                           spell: CombatSpellDefinition,
                           autocast: Boolean = false): List<Item>? {
-        if (!castsForFree(plr) && BlightedItems.sackPaysFor(plr, spell)) {
+        val sack = if (castsForFree(plr)) null else BlightedItems.sackFor(plr, spell)
+        if (sack != null) {
             return checkRequirements(plr, spell.level, BlightedItems.withoutRunes(spell.required), autocast,
-                spell.spellbook)?.plus(Item(BlightedItems.ICE_SACK))
+                spell.spellbook)?.plus(Item(sack))
         }
         return checkRequirements(plr, spell.level, spell.required, autocast, spell.spellbook)
     }
@@ -372,17 +374,23 @@ object Magic {
      * @param destination The target destination.
      * @param style The teleport sequence to use. Defaults to the style of the player's spellbook.
      * @param maxWildernessLevel The deepest Wilderness level this teleport works from.
+     * @param itemStays Whether the item that the player uses can still teleport them, asked when the teleport starts. Such a
+     * teleport has to wait for the attackers in the Revenant Caves, and the item may be gone by then. Teleports that the
+     * player does not start themselves leave it out.
      * @param onLand A callback invoked on the tick the player lands.
      * @param onTeleport A callback invoked once the teleport has passed every check.
      */
     fun Player.teleport(destination: Position,
                         style: TeleportSequence? = null,
                         maxWildernessLevel: Int = TeleportAction.MAX_WILDERNESS_LEVEL,
+                        itemStays: (() -> Boolean)? = null,
                         onLand: () -> Unit = {},
                         onTeleport: () -> Unit = {}) {
-        submitAction(object : TeleportAction(this@teleport, destination = destination, style =
+        val teleport = object : TeleportAction(this@teleport, destination = destination, style =
             style ?: (TeleportStyle.SPELLBOOK_TO_STYLE[spellbook] ?: TeleportStyle.REGULAR),
-                                             maxWildernessLevel = maxWildernessLevel) {
+                                               maxWildernessLevel = maxWildernessLevel) {
+            override fun beforeLock(): Boolean = (itemStays == null || itemStays()) && super.beforeLock()
+
             override fun onTeleport() {
                 onTeleport()
             }
@@ -390,6 +398,7 @@ object Magic {
             override fun onLand() {
                 onLand()
             }
-        })
+        }
+        if (itemStays == null) submitAction(teleport) else submitTeleport(teleport)
     }
 }

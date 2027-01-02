@@ -10,6 +10,7 @@ import api.predef.ext.totalItemAmount
 import engine.exchange.ExchangeEvent
 import engine.exchange.ExchangeOffer
 import engine.exchange.OfferType
+import game.content.revenantCaves.AncientArtefact
 import io.luna.Luna
 import io.luna.game.model.World
 import io.luna.game.model.def.ItemDefinition
@@ -92,7 +93,8 @@ object BotExchangeMerchant {
         taken += except
         holdings(bot).forEach { taken += it.itemId }
         val candidates = market.soldItems().filter {
-            it !in taken && it != COINS && specialty.accepts(it) && ItemExchangeDefinition.canTrade(it) &&
+            it !in taken && it != COINS && it !in AncientArtefact.SELLABLE && specialty.accepts(it) &&
+                ItemExchangeDefinition.canTrade(it) &&
                 !stopped(bot, it, now) && !BotExchangeBuying.gaveUp(bot, it, now)
         }.sortedWith(compareByDescending<Int> { market.salePrice(it) * market.usualSaleQuantity(it) }.thenBy { it })
         if (candidates.isEmpty()) return emptyList()

@@ -10,7 +10,7 @@ import io.luna.util.parser.impl.ImportedNpcs
  *
  * @author lare96
  */
-combat(1613, ImportedNpcs.npc(7278)) {
+combat(1613, ImportedNpcs.npc(7278), ImportedNpcs.npc(11240)) {
     attack {
         combat.setAttackBonusType(EquipmentBonus.CRUSH_ATTACK)
         Nechryael.attack(npc, other)

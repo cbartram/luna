@@ -2,6 +2,7 @@ package game.combat.npcHooks
 
 import api.combat.npc.NpcCombatHandler.combat
 import io.luna.game.model.item.Equipment.EquipmentBonus
+import io.luna.util.parser.impl.ImportedNpcs
 
 /**
  * Lost City attack styles for ordinary Slayer creatures without a separate native attack hook. The bonus is selected
@@ -11,7 +12,8 @@ import io.luna.game.model.item.Equipment.EquipmentBonus
  * @author lare96
  */
 val STYLES = mapOf(
-    EquipmentBonus.STAB_ATTACK to intArrayOf(49, 1600, 1601, 1602, 1603),
+    EquipmentBonus.STAB_ATTACK to intArrayOf(49, 1600, 1601, 1602, 1603,
+        ImportedNpcs.npc(7877), ImportedNpcs.npc(6605)), // Hellhound and bandit of the Wilderness Slayer Cave
     EquipmentBonus.CRUSH_ATTACK to intArrayOf(132, 1096, 1097, 1098, 1106, 1107, 1108, 1109, 1110, 1111, 1112,
         1118, 1119, 1120, 1121, 1122, 1123, 1124, 1125, 1128, 1129, 1138)
 )

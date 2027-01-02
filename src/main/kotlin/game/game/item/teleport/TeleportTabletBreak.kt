@@ -3,6 +3,7 @@ package game.item.teleport
 import api.predef.*
 import game.player.Sound
 import game.skill.magic.Magic.findLandingTile
+import game.content.revenantCaves.CaveTeleport.Companion.submitTeleport
 import game.skill.magic.teleportSpells.TeleportAction
 import game.skill.magic.teleportSpells.TeleportAction.Companion.teleportDelay
 import game.skill.magic.teleportSpells.TeleportSequence
@@ -47,7 +48,7 @@ object TeleportTabletBreak : TeleportSequence {
             return
         }
         val landing = findLandingTile(tablet.spell.destination, TeleportSpell.LANDING_RADIUS)
-        plr.submitAction(object : TeleportAction(plr, destination = landing, style = TeleportTabletBreak) {
+        plr.submitTeleport(object : TeleportAction(plr, destination = landing, style = TeleportTabletBreak) {
             override fun beforeLock(): Boolean = plr.inventory[index]?.id == tablet.id && super.beforeLock()
 
             override fun onTeleport() {

@@ -25,6 +25,7 @@ import engine.exchange.ExchangeRefusal
 import engine.exchange.ExchangeSession
 import engine.exchange.OfferState
 import engine.exchange.OfferType
+import game.content.revenantCaves.AncientArtefact
 import game.content.bankPin.bankPin
 import io.luna.game.model.Position
 import io.luna.game.model.def.ItemDefinition
@@ -537,7 +538,8 @@ class BotExchangeActionHandler(private val bot: Bot, private val handler: BotAct
         blocked()?.let { return it }
         return when {
             item == COINS -> refused(ExchangeRefusal.COINS)
-            !ItemDefinition.isIdValid(item) || !ItemExchangeDefinition.canTrade(item) ->
+            !ItemDefinition.isIdValid(item) || !ItemExchangeDefinition.canTrade(item) ||
+                item in AncientArtefact.SELLABLE ->
                 refused(ExchangeRefusal.NOT_LISTED)
             quantity < 1 -> refused(ExchangeRefusal.QUANTITY)
             price < 1 -> refused(ExchangeRefusal.PRICE)

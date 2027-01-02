@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.predef.*
 import game.content.fightPit.FightPit
+import game.content.godWars.GodWarsDungeon
 import game.content.revenantCaves.RevenantCaves
 import game.content.wildernessLairs.WildernessLair
 import io.luna.game.model.Position
@@ -184,7 +185,7 @@ object DwarfMulticannon {
             // An instance can be deleted with the cannon still in it, and the cannon can't be picked up after that.
             pos.x >= DynamicMapSpacePool.MIN_X || FightPit.inside(pos) -> "You can't set up a cannon here."
             FIGHT_ARENA.contains(pos) -> "It is not permitted to set up a cannon inside the Fight Arena."
-            RevenantCaves.AREA.contains(pos) -> "You can't set up a cannon here."
+            RevenantCaves.AREA.contains(pos) || GodWarsDungeon.AREA.contains(pos) -> "You can't set up a cannon here."
             WildernessLair.VENENATIS.area.contains(pos) -> "It doesn't seem safe to set up a cannon here."
             FREMENNIK_SLAYER_DUNGEON.contains(pos) || LIGHTHOUSE_DUNGEON.contains(pos) ->
                 "The air is too dank for you to set up a cannon here."

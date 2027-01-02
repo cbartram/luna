@@ -121,6 +121,9 @@ class DeathReceiver<T : Mob>(val receiver: DeathHookReceiver<T>) {
         if (source is Player) loot += TreasureTrails.drop(source, victim)
         val table = getDropTable(victim)
         if (table != null) loot += place(victim, source, table.roll(victim, source))
+        if (source is Player) {
+            WildernessGodWars.key(source, victim)?.let { loot += place(victim, source, listOf(it)) }
+        }
         if (source is Player) BossLootBroadcast.announce(source, victim, loot)
         return loot
     }

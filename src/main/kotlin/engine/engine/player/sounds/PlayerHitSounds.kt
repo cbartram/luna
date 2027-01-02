@@ -87,6 +87,8 @@ object PlayerHitSounds {
         2667 to Sound.SOUND_791, // rune_kiteshield_saradomin: swordclash6 (791).
         2669 to Sound.SOUND_410, // rune_platebody_guthix: swordclash3 (410).
         2675 to Sound.SOUND_791, // rune_kiteshield_guthix: swordclash6 (791).
+        8205 to Sound.SOUND_410, // rune_platebody_bandos: swordclash3 (410).
+        8211 to Sound.SOUND_791, // rune_kiteshield_bandos: swordclash6 (791).
         2890 to Sound.BRASSCLASH2, // elemental_shield: blade4 (414).
         3122 to Sound.STONE_ARMOUR1, // granite_shield: stone_armour1 (756).
         3140 to Sound.SWORDCLASH4_MAIL, // dragon_chainbody: swordclash4_mail (792).

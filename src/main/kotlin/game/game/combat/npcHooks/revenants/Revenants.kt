@@ -15,6 +15,7 @@ import io.luna.game.model.mob.Player
 import game.skill.slayer.SlayerTaskType
 import io.luna.game.model.mob.block.Animation
 import io.luna.game.model.mob.combat.AmmoType
+import io.luna.game.model.mob.combat.CombatRestriction
 import io.luna.game.model.mob.combat.CombatSpell
 import io.luna.game.model.mob.combat.attack.CombatAttack
 import io.luna.game.model.mob.combat.attack.MagicCombatAttack
@@ -25,8 +26,8 @@ import java.util.concurrent.ThreadLocalRandom
 
 /**
  * The fight of the revenants. They use melee, Ranged and Magic, mostly the one that their target withstands worst and
- * prays nothing against. Their Magic may freeze, and below half health they heal [HEAL] at most every [HEAL_COOLDOWN]
- * ticks, between [MIN_HEALS] and [MAX_HEALS] times in one life.
+ * prays nothing against. Their Magic may freeze, and it hits everybody on the tile of their target. Below half health
+ * they heal [HEAL] at most every [HEAL_COOLDOWN] ticks, between [MIN_HEALS] and [MAX_HEALS] times in one life.
  *
  * @author cbartram
  */
@@ -44,6 +45,11 @@ object Revenants {
     private const val FREEZE_TICKS = 8
     private const val FREEZE_CHANCE = 4
     private const val RANGE = 8
+
+    /**
+     * How many players a spell hits besides its target, if they stand on the same tile.
+     */
+    private const val MOST_STACKED = 9
 
     /**
      * The flash of lightning over a revenant that heals.
@@ -111,6 +117,17 @@ object Revenants {
         }
     }
 
+    /**
+     * The other players on the tile of [victim] that [npc] may hurt. The caves are no multi combat area, but that does
+     * not protect them.
+     */
+    internal fun stackedOn(npc: Npc, victim: Mob): List<Player> =
+        if (victim !is Player) emptyList()
+        else npc.world.locator.findPlayersOnTile(victim) {
+            it !== victim && it.isAlive && it.combat.isAttackable && it.controllers.checkCombat(npc) &&
+                CombatRestriction.permits(npc, it)
+        }.take(MOST_STACKED)
+
     private fun magic(npc: Npc, other: Mob, animation: Int): CombatAttack<Npc> {
         val look = CombatSpell.ICE_BLITZ.def
         return object : MagicCombatAttack<Npc>(npc, other, Animation(animation), null, look.projectile, look.endGraphic,
@@ -122,6 +139,9 @@ object Revenants {
                     .build().resolve()
 
             override fun onAttack(damage: CombatDamage): CombatDamage? = EthereumBracelet.absorb(super.onAttack(damage))
+
+            override fun secondaryHits(): List<CombatDamage> =
+                stackedOn(attacker, victim).mapNotNull { EthereumBracelet.absorb(calculateDamage(it)) }
 
             override fun onDamageApplied(damage: CombatDamage) {
                 super.onDamageApplied(damage)

@@ -23771,5 +23771,90 @@
     "id": 8183, // Ursine chainmace
     "weight": 2.0,
     "tradeable": false
+  },
+  {
+    "id": 8184, // Ancient crystal
+    "weight": 13.607,
+    "tradeable": true
+  },
+  {
+    "id": 8186, // Ancient emblem
+    "weight": 0.1,
+    "tradeable": true
+  },
+  {
+    "id": 8188, // Ancient totem
+    "weight": 0.1,
+    "tradeable": true
+  },
+  {
+    "id": 8190, // Ancient statuette
+    "weight": 0.1,
+    "tradeable": true
+  },
+  {
+    "id": 8192, // Ancient medallion
+    "weight": 0.1,
+    "tradeable": true
+  },
+  {
+    "id": 8194, // Ancient effigy
+    "weight": 0.1,
+    "tradeable": true
+  },
+  {
+    "id": 8196, // Ancient relic
+    "weight": 0.1,
+    "tradeable": true
+  },
+  {
+    "id": 8198, // Blighted entangle sack
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 8199, // Blighted teleport spell sack
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 8200, // Dragonstone bolt tips
+    "weight": 0.004,
+    "tradeable": true
+  },
+  {
+    "id": 8201, // Onyx bolt tips
+    "weight": 0.004,
+    "tradeable": true
+  },
+  {
+    "id": 8202, // Ecumenical key
+    "weight": 0.015,
+    "tradeable": false
+  },
+  {
+    "id": 8203, // Bandos full helm
+    "weight": 2.0,
+    "tradeable": true
+  },
+  {
+    "id": 8205, // Bandos platebody
+    "weight": 9.0,
+    "tradeable": true
+  },
+  {
+    "id": 8207, // Bandos platelegs
+    "weight": 9.0,
+    "tradeable": true
+  },
+  {
+    "id": 8209, // Bandos plateskirt
+    "weight": 9.0,
+    "tradeable": true
+  },
+  {
+    "id": 8211, // Bandos kiteshield
+    "weight": 5.0,
+    "tradeable": true
   }
 ]

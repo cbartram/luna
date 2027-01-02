@@ -29,7 +29,7 @@ public enum AvasDevice {
             .add(1101, 1105, 1107, 1109, 1111, 1113, 3140) // Chainbodies from iron to dragon
             .add(1115, 1119, 1121, 1123, 1125, 1127) // Platebodies from iron to rune
             .add(2583, 2591, 2599, 2607, 2615, 2623) // Trimmed and gold trimmed platebodies
-            .add(2653, 2661, 2669, 3481) // Platebodies of the gods, and the gilded one
+            .add(2653, 2661, 2669, 3481, 8205) // Platebodies of the gods, and the gilded one
             .add(4069, 4504, 4509) // Decorative armour
             .add(4712, 4868, 4869, 4870, 4871, 4872) // Ahrim's robetop
             .add(4720, 4892, 4893, 4894, 4895, 4896) // Dharok's platebody

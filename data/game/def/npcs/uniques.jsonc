@@ -24,6 +24,7 @@
   },
   {
     "ids": [1624], // Dust devil
+    "old_school_ids": [11238],
     "items": [
       3140 // Dragon chainbody
     ]

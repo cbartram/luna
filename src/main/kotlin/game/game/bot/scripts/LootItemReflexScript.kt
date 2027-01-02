@@ -1,6 +1,7 @@
 package game.bot.scripts
 
 import api.bot.Suspendable.naturalMicroDelay
+import api.bot.action.BotLootActionHandler
 import api.bot.action.trading.BotSeasonalItems
 import api.bot.isRealBot
 import api.bot.script.BotScript.ActionSafety
@@ -281,6 +282,7 @@ class LootItemReflexScript(bot: Bot) : ReflexBotScript(bot) {
         if (groundItem.rangedAmmoOwner != null && (groundItem.rangedAmmoOwner === bot ||
                 bot.scriptStack.scripts.any { it is PkBotScript }) ||
             groundItem.state != EntityState.ACTIVE || groundItem.id in ignored ||
+            groundItem.id in BotLootActionHandler.LEFT_ALONE ||
             !groundItem.isVisibleTo(bot) || groundItem in failedPickups ||
             bot.scriptStack.current()?.allowsLoot(groundItem) == false) return
 

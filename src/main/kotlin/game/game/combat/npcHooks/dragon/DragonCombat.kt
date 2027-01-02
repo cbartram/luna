@@ -17,6 +17,7 @@ import io.luna.game.model.mob.combat.damage.CombatDamageType
 import io.luna.game.model.mob.interact.InteractionPolicy
 import io.luna.game.model.mob.interact.InteractionType
 import io.luna.game.model.path.route.LineOfSight
+import io.luna.util.parser.impl.ImportedNpcs
 import java.lang.ref.WeakReference
 import java.util.Random
 import java.util.concurrent.ThreadLocalRandom
@@ -30,6 +31,11 @@ import java.util.concurrent.ThreadLocalRandom
  * @author lare96
  */
 object DragonCombat {
+    /**
+     * The black and green dragons of the Wilderness Slayer Cave.
+     */
+    val CAVE_DRAGONS: Set<Int> by lazy { ((7861..7863) + (7868..7870)).map { ImportedNpcs.npc(it) }.toSet() }
+
     private val firePolicy = InteractionPolicy(InteractionType.LINE_OF_SIGHT, 5)
 
     /**
@@ -195,7 +201,13 @@ object DragonCombat {
             if (choice.fire) {
                 super.attack()
             } else {
-                attacker.animation(Animation(if (random.nextBoolean()) 91 else 80, Animation.AnimationPriority.HIGH))
+                // The dragons of newer caches only have one bite.
+                val bite = when {
+                    attacker.id in CAVE_DRAGONS -> attacker.combatDef().attackAnimation
+                    random.nextBoolean() -> 91
+                    else -> 80
+                }
+                attacker.animation(Animation(bite, Animation.AnimationPriority.HIGH))
                 victim.combat.impacts.schedule(0, {
                     victim.submitAction(CombatDamageAction(nextDamage, this, true))
                 }, { interrupted -> onProjectileFinished(interrupted) })

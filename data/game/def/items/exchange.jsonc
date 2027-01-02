@@ -2087,5 +2087,21 @@
   {"id": 8174, "limit": 8}, // Tyrannical ring
   {"id": 8176, "limit": 8}, // Treasonous ring
   {"id": 8178, "limit": 8}, // Webweaver bow (u)
-  {"id": 8181, "limit": 8} // Ursine chainmace (u)
+  {"id": 8181, "limit": 8}, // Ursine chainmace (u)
+  {"id": 8184, "limit": 250}, // Ancient crystal
+  {"id": 8186, "limit": 250}, // Ancient emblem
+  {"id": 8188, "limit": 250}, // Ancient totem
+  {"id": 8190, "limit": 250}, // Ancient statuette
+  {"id": 8192, "limit": 250}, // Ancient medallion
+  {"id": 8194, "limit": 250}, // Ancient effigy
+  {"id": 8196, "limit": 250}, // Ancient relic
+  {"id": 8198, "limit": 15000}, // Blighted entangle sack
+  {"id": 8199, "limit": 10000}, // Blighted teleport spell sack
+  {"id": 8200, "limit": 11000}, // Dragonstone bolt tips
+  {"id": 8201, "limit": 11000}, // Onyx bolt tips
+  {"id": 8203, "limit": 8}, // Bandos full helm
+  {"id": 8205, "limit": 8}, // Bandos platebody
+  {"id": 8207, "limit": 8}, // Bandos platelegs
+  {"id": 8209, "limit": 8}, // Bandos plateskirt
+  {"id": 8211, "limit": 8} // Bandos kiteshield
 ]

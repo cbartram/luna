@@ -42,6 +42,15 @@ object WildernessGodWars {
     /** The number of the jutting wall in the cache. */
     fun juttingWall(): Int = ImportedObjects.number(26768)
 
+    /** The Ecumenical key. */
+    const val KEY = 8202
+
+    /** Every monster of the dungeon leaves a key in one of this many kills. */
+    const val KEY_CHANCE = 60
+
+    /** How many keys a player can own before no more drop. */
+    const val MOST_KEYS = 3
+
     private const val ADAMANTITE_BAR = 2361
     private const val NOTED_ADAMANTITE_BAR = 2362
 
@@ -66,6 +75,19 @@ object WildernessGodWars {
     /** What [npc] leaves behind for [item]: the aviansies of this dungeon drop their adamantite bars noted. */
     fun dropped(npc: Npc, item: Item): Item =
         if (item.id == ADAMANTITE_BAR && npc.position in AREA) Item(NOTED_ADAMANTITE_BAR, item.amount) else item
+
+    /**
+     * The key that the death of [npc] gives [player], if any. Only a real player gets one, and only with fewer than
+     * [MOST_KEYS] keys in the inventory and bank. The [roll] is below [KEY_CHANCE], and 0 wins.
+     */
+    fun key(player: Player, npc: Npc, roll: Int = rand().nextInt(KEY_CHANCE)): Item? {
+        if (roll != 0 || player.isBot || npc.position !in AREA) return null
+        if (player.inventory.computeAmountForId(KEY) + player.bank.computeAmountForId(KEY) >= MOST_KEYS) {
+            player.sendMessage("You already have enough of these.")
+            return null
+        }
+        return Item(KEY)
+    }
 
     private fun move(plr: Player, to: Position, animation: Int) {
         plr.submitAction(AgilityAction(plr, listOf(AgilityStep(to, 2, animation = animation, jump = true)), null,

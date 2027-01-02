@@ -32,5 +32,7 @@ enum class SlayerUnlock(val cost: Int,
     NECHS_PLEASE(100, "Longer nechryael tasks", setOf(SlayerTaskType.NECHRYAEL), 200..250),
     BASILONGER(100, "Longer basilisk tasks", setOf(SlayerTaskType.BASILISK), 200..250),
     MORE_AT_STAKE(100, "Longer vampyre tasks", setOf(SlayerTaskType.VAMPYRE), 200..250),
+    BIRDS_OF_A_FEATHER(100, "Longer aviansie tasks", setOf(SlayerTaskType.AVIANSIE), 200..250),
+    SPIRITUAL_FERVOUR(100, "Longer spiritual creature tasks", setOf(SlayerTaskType.SPIRITUAL_CREATURE), 181..250),
     KRACK_ON(100, "Longer cave kraken tasks", setOf(SlayerTaskType.CAVE_KRAKEN), 150..200)
 }

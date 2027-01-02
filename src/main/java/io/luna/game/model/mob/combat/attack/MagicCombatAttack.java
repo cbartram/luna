@@ -247,7 +247,7 @@ public class MagicCombatAttack<T extends Mob> extends CombatAttack<T> {
         if (!victim.isAlive() || !CombatRestriction.permits(attacker, victim)) {
             return;
         }
-        List<CombatDamage> secondaryHits = CombatSpellHandler.INSTANCE.secondaryHits(this);
+        List<CombatDamage> secondaryHits = secondaryHits();
         if (spellEffect == null && nextDamage.getAmount().isEmpty()) {
             CombatDamage zero = CombatDamageRequest.zero(attacker, victim, CombatDamageType.MAGIC).resolve();
             nextDamage = nextDamage.hasLaunchExperience() ? zero.withLaunchExperience() : zero;
@@ -260,6 +260,15 @@ public class MagicCombatAttack<T extends Mob> extends CombatAttack<T> {
             hit.getVictim().getCombat().markAttackedBy(attacker);
             hit.getVictim().submitAction(new CombatDamageAction(hit, this, true));
         }
+    }
+
+    /**
+     * Rolls the hits on others than the victim at the moment that the attack lands.
+     *
+     * @return One hit for each of them, which may be a splash.
+     */
+    protected List<CombatDamage> secondaryHits() {
+        return CombatSpellHandler.INSTANCE.secondaryHits(this);
     }
 
     @Override

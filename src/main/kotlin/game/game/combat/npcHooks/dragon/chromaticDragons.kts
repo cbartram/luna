@@ -9,7 +9,7 @@ import game.content.dragonSlayer.DragonSlayer
  *
  * @author lare96
  */
-combat(941, 55, 53, 54) {
+combat(941, 55, 53, 54, *DragonCombat.CAVE_DRAGONS.toIntArray()) {
     afterRetaliate { enemy, action -> DragonCombat.retaliate(this, enemy, action) }
     attack { DragonCombat.attack(this, metal = false) }
 }

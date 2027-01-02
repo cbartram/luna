@@ -289,3 +289,38 @@
 27657  # Ursine chainmace (u)
 27658  # noted
 27660  # Ursine chainmace
+
+# What the revenants carry: the artefacts of the Emblem Trader, the blighted sacks and the bolt tips
+21804  # Ancient crystal
+21805  # noted
+21807  # Ancient emblem
+21808  # noted
+21810  # Ancient totem
+21811  # noted
+21813  # Ancient statuette
+21814  # noted
+22299  # Ancient medallion
+22300  # noted
+22302  # Ancient effigy
+22303  # noted
+22305  # Ancient relic
+22306  # noted
+24613  # Blighted entangle sack
+24615  # Blighted teleport spell sack
+9193   # Dragonstone bolt tips
+9194   # Onyx bolt tips
+
+# The key of the Wilderness God Wars Dungeon
+11942  # Ecumenical key
+
+# The rune armour of Bandos
+12486  # Bandos full helm
+12487  # noted
+12480  # Bandos platebody
+12481  # noted
+12482  # Bandos platelegs
+12483  # noted
+12484  # Bandos plateskirt
+12485  # noted
+12488  # Bandos kiteshield
+12489  # noted

@@ -21,6 +21,7 @@ import api.predef.ext.totalItemAmount
 import api.predef.SKILL_MAGIC
 import api.predef.SKILL_RANGED
 import api.predef.equipDef
+import game.content.revenantCaves.AncientArtefact
 import game.player.item.consume.food.Food
 import game.player.item.consume.potion.PotionFamily
 import game.skill.smithing.BarType
@@ -550,6 +551,8 @@ object BotTradeIntentions {
             val amount = (retained[batch.id]?.toLong() ?: 0L) + batch.amount
             retained[batch.id] = amount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         }
+        // Only the trip to the Emblem Trader takes artefacts from a bot.
+        for (id in AncientArtefact.SELLABLE) retained[id] = Int.MAX_VALUE
         return retained
     }
 

@@ -8,7 +8,8 @@ import io.luna.util.parser.impl.ImportedNpcs
 /**
  * Crumble Undead target eligibility from Lost City's revision-377 NPC parameters.
  * The list includes every explicit undead flag in all.npc and antimacro.npc, resolved through npc.pack.
- * Unlisted NPCs are rejected; names and later-version classifications do not add eligible targets.
+ * Of the imported NPCs, Vet'ion, his hounds and the revenants are undead too.
+ * Unlisted NPCs are rejected; names do not add eligible targets.
  * Player targets retain the reference's ordinary PvP spell path.
  *
  * @author lare96
@@ -31,7 +32,8 @@ object CrumbleUndead {
         940, 1218, // Echned Zekin and ghoul.
         1465, 1466, 1467, 1471, // Ape Atoll monkey zombies and skeleton, which the reference leaves without parameters.
         2724, 2725, 3291 // Additional skeletons.
-    ) + listOf(6611, 6612, 6613, 6614).map(ImportedNpcs::npc) // Vet'ion and his hounds.
+    ) + listOf(6611, 6612, 6613, 6614).map(ImportedNpcs::npc) + // Vet'ion and his hounds.
+        (listOf(7881) + (7931..7940)).map(ImportedNpcs::npc) // Revenants.
 
     /**
      * Checks the target's current form before rune consumption and cast experience, for manual and autocasts.
@@ -48,5 +50,10 @@ object CrumbleUndead {
     /**
      * Uses the same source identities for planning without displaying a failed-cast message.
      */
-    fun eligibleTarget(target: Mob): Boolean = target !is Npc || target.id in undead
+    fun eligibleTarget(target: Mob): Boolean = target !is Npc || isUndead(target)
+
+    /**
+     * Whether [npc] is undead, which the salve amulet asks for too.
+     */
+    fun isUndead(npc: Npc): Boolean = npc.id in undead
 }

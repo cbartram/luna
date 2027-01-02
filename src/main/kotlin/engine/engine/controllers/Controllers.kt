@@ -9,6 +9,7 @@ import game.content.brimhavenArena.ArenaAreaListener
 import game.content.darkness.DarknessAreaListener
 import game.content.desertHeat.DesertHeat
 import game.content.barrows.BarrowsAreaListener
+import game.content.godWars.GodWarsOverlay
 import game.content.monkeyMadness.ApeAtollAreaListener
 import game.content.undergroundPass.PassAreaListener
 import game.content.templeOfIkov.IkovBridge
@@ -36,7 +37,8 @@ object Controllers {
         PassAreaListener,
         IkovBridge,
         ApeAtollAreaListener,
-        EscapeCaves
+        EscapeCaves,
+        GodWarsOverlay.AreaListener
     )
 
     /**

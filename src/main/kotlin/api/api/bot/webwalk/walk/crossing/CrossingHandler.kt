@@ -37,6 +37,7 @@ object CrossingHandlers {
                                                                AreaPassageCrossing.ID to AreaPassageCrossing,
                                                                GliderCrossing.ID to GliderCrossing,
                                                                VoidFerryCrossing.ID to VoidFerryCrossing,
+                                                               BoulderCrossing.ID to BoulderCrossing,
                                                                CanoeCrossing.ID to CanoeCrossing,
                                                                CharterShipCrossing.ID to CharterShipCrossing,
                                                                SpiritTreeCrossing.ID to SpiritTreeCrossing,

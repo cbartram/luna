@@ -94,6 +94,18 @@ class BlightedItemsTest {
     }
 
     @Test
+    fun `the entangle and teleport sacks pay for their own spells`() {
+        val caster = caster(FEROX)
+        `when`(caster.spellbook).thenReturn(Spellbook.REGULAR)
+        check(caster.inventory.add(Item(BlightedItems.ENTANGLE_SACK)))
+        check(caster.inventory.add(Item(BlightedItems.TELEPORT_SACK)))
+        for (spell in listOf(CombatSpell.BIND, CombatSpell.SNARE, CombatSpell.ENTANGLE)) {
+            assertEquals(listOf(Item(BlightedItems.ENTANGLE_SACK)), cost(caster, spell), spell.name)
+        }
+        assertEquals(listOf(Item(BlightedItems.TELEPORT_SACK)), cost(caster, CombatSpell.TELEBLOCK))
+    }
+
+    @Test
     fun `a sack is worth nothing elsewhere`() {
         assertNull(cost(caster(Position(3222, 3218)), CombatSpell.ICE_BARRAGE))
     }

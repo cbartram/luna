@@ -6,6 +6,7 @@ import io.luna.Luna
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.combat.damage.CombatDamageRequest
 import io.luna.game.model.mob.combat.damage.CombatDamageType
+import io.luna.util.parser.impl.ImportedNpcs
 
 if (Luna.settings().skills().slayerEquipmentNeeded()) {
 
@@ -14,7 +15,7 @@ if (Luna.settings().skills().slayerEquipmentNeeded()) {
      */
     val FACEMASK = 4164
 
-    combat(1624, 1625) {
+    combat(1624, 1625, ImportedNpcs.npc(11238)) {
         attack {
             // Weaken the player on the first attack.
             if (other is Player && other.equipment.head?.id != FACEMASK) {

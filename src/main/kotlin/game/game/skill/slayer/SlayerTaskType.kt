@@ -71,7 +71,8 @@ enum class SlayerTaskType(val level: Int = 1,
     GOBLIN(plural = "goblins",
            npcs = setOf(100, 101, 102, 298, 299, 444, 445, 1769, 1770, 1771, 1772, 1773, 1774, 1775, 1776, 1822, 1823,
                         1824, 1825, 2069, 2070, 2071, 2072, 2073, 2074, 2075, 2076, 2077, 2078, 2274, 2275, 2276, 2277,
-                        2278, 2279, 2280, 2281, 2678, 2679, 2680, 2681, 3264, 3265, 3266, 3267) + imported(2484, 2485, 2486, 2487, 2488, 2489),
+                        2278, 2279, 2280, 2281, 2678, 2679, 2680, 2681, 3264, 3265, 3266, 3267) + imported(2484, 2485, 2486, 2487, 2488, 2489) +
+                  imported(2245, 2246, 2247, 2248, 2249), // God Wars
            tip = "Goblins are mostly just annoying, but they can be\n" +
                  "vicious. Watch out for the spears they sometimes\n" +
                  "carry."),
@@ -138,7 +139,7 @@ enum class SlayerTaskType(val level: Int = 1,
                    "against them, there is even a spell specially for\n" +
                    "fighting the undead."),
     ICEFIEND(plural = "icefiends",
-             npcs = setOf(3406),
+             npcs = setOf(3406) + imported(3140), // God Wars
              difficulty = { combatLevel >= 20 },
              tip = "Icefiends are beings of ice and freezing rock,\n" +
                    "they're quick and agile so you'll want to be careful\n" +
@@ -151,7 +152,7 @@ enum class SlayerTaskType(val level: Int = 1,
                "in groups. Watch out for their bite, it can be\n" +
                "nasty."),
     HOBGOBLIN(plural = "hobgoblins",
-              npcs = setOf(122, 123, 2685, 2686, 2687, 2688, 3583),
+              npcs = setOf(122, 123, 2685, 2686, 2687, 2688, 3583) + imported(2241), // God Wars
               difficulty = { combatLevel >= 20 },
               tip = "Hobgoblins are sneaky underhanded creatures, they\n" +
                     "often wield spears and some times carry javelines\n" +
@@ -170,7 +171,7 @@ enum class SlayerTaskType(val level: Int = 1,
                 "tougher than they look. However they're also very\n" +
                 "cowardly and will run if they're losing a fight."),
     HILL_GIANT(plural = "hill giants",
-               npcs = setOf(116, 117),
+               npcs = setOf(116, 117) + imported(2235, 2236), // God Wars cyclopes
                difficulty = { combatLevel >= 25 },
                tip = "Hill Giants often wield large weapons, learn to\n" +
                      "recognise what kind of weapon it is and act\n" +
@@ -193,7 +194,8 @@ enum class SlayerTaskType(val level: Int = 1,
                      "is and act accordingly."),
     OGRE(plural = "ogres",
          npcs = setOf(114, 115, 374, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056,
-                      2057, 2801, 3587, ImportedNpcs.npc(7989), ImportedNpcs.npc(7990), ImportedNpcs.npc(7991)), // Ogresses
+                      2057, 2801, 3587, ImportedNpcs.npc(7989), ImportedNpcs.npc(7990), ImportedNpcs.npc(7991)) + // Ogresses
+                imported(2233), // God Wars
          difficulty = { combatLevel >= 40 },
          tip = "Ogres are brutal creatures, favouring large blunt\n" +
                "maces and clubs, they often attack without warning."),
@@ -203,7 +205,7 @@ enum class SlayerTaskType(val level: Int = 1,
                 tip = "Ice Warriors are a kind of ice elemental, shatter\n" +
                       "them with blunt weapons or melt them with fire."),
     ICE_GIANT(plural = "ice giants",
-              npcs = setOf(111, 3072),
+              npcs = setOf(111, 3072) + imported(7878, 7879, 7880),
               difficulty = { combatLevel >= 50 },
               tip = "Like other giants, Ice Giants often wield large\n" +
                     "weapons, learn to recognise what kind of weapon it\n" +
@@ -220,7 +222,7 @@ enum class SlayerTaskType(val level: Int = 1,
                    tip = "Shadow Warriors are dark and mysterious, they\n" +
                          "hide in the shadows so be wary of ambushes."),
     LESSER_DEMON(plural = "lesser demons",
-                 npcs = setOf(82, 752),
+                 npcs = setOf(82, 752) + imported(7865, 7866, 7867),
                  difficulty = { combatLevel >= 60 },
                  tip = "Lesser Demons are magic creatures so they are\n" +
                        "weak to magical attacks. Though they're relatively\n" +
@@ -235,7 +237,7 @@ enum class SlayerTaskType(val level: Int = 1,
                 "vulnerable to poisons, they usually use crushing\n" +
                 "weapons."),
     WEREWOLF(plural = "werewolves",
-             npcs = setOf(1030, 1031, 1032, 1033, 1034, 1035) + Werewolves.FORMS.keys,
+             npcs = setOf(1030, 1031, 1032, 1033, 1034, 1035) + Werewolves.FORMS.keys + imported(3135, 3136), // God Wars
              difficulty = { combatLevel >= 60 },
              tip = "Werewolves are feral creatures, they are strong\n" +
                    "and tough with sharp claws and teeth."),
@@ -261,7 +263,7 @@ enum class SlayerTaskType(val level: Int = 1,
             ((9182..9189) + listOf(9502, 9503)).map { ImportedNpcs.npc(it) }, // Prifddinas guards and Iorwerth warriors
         difficulty = { combatLevel >= 70 }),
     GREATER_DEMON(plural = "greater demons",
-                  npcs = setOf(83),
+                  npcs = setOf(83) + imported(7871, 7872, 7873),
                   difficulty = { combatLevel >= 70 },
                   tip = "Greater Demons are magic creatures so they are\n" +
                         "weak to magical attacks. Though not the strongest\n" +
@@ -274,18 +276,18 @@ enum class SlayerTaskType(val level: Int = 1,
                     "are very aggressive. You'll often find them in caves\n" +
                     "near sea water."),
     HELLHOUND(plural = "hellhounds",
-              npcs = setOf(49, 3586),
+              npcs = setOf(49, 3586) + imported(3133, 7877), // God Wars, Wilderness Slayer Cave
               difficulty = { combatLevel >= 75 },
               tip = "Hellhounds are a cross between Dogs and Demons,\n" +
                     "they are dangerous with a fierce bite."),
     BLACK_DEMON(plural = "black demons",
-                npcs = setOf(84, 677, 911),
+                npcs = setOf(84, 677, 911) + imported(7874, 7875, 7876),
                 difficulty = { combatLevel >= 80 },
                 tip = "Black Demons are magic creatures so they are\n" +
                       "weak to magical attacks. They're a very strong\n" +
                       "demon and very dangerous."),
     BLACK_DRAGON(plural = "black dragons",
-                 npcs = setOf(50, 54, 3376),
+                 npcs = setOf(50, 54, 3376) + imported(7861, 7862, 7863),
                  difficulty = { combatLevel >= 80 },
                  tip = "Black Dragons are the strongest dragons and very\n" +
                        "fierce, watch out for their fiery breath."),
@@ -351,7 +353,8 @@ enum class SlayerTaskType(val level: Int = 1,
                      "Shield to protect you."),
     PYREFIEND(level = 30,
               plural = "pyrefiends",
-              npcs = setOf(1633, 1634, 1635, 1636, ImportedNpcs.npc(6762), ImportedNpcs.npc(6795)), // Pyrelords
+              npcs = setOf(1633, 1634, 1635, 1636, ImportedNpcs.npc(6762), ImportedNpcs.npc(6795)) + // Pyrelords
+                     imported(3139), // God Wars
               tip = "Pyrefiends are beings of fire and molten rock,\n" +
                     "they're quick and agile so you'll want to be careful\n" +
                     "when getting close to them."),
@@ -407,7 +410,7 @@ enum class SlayerTaskType(val level: Int = 1,
                     "anything they can find."),
     JELLY(level = 52,
           plural = "jellies",
-          npcs = setOf(1637, 1638, 1639, 1640, 1641, 1642),
+          npcs = setOf(1637, 1638, 1639, 1640, 1641, 1642) + imported(11241, 11242, 11243, 11244),
           difficulty = { combatLevel >= 57 },
           tip = "Jellies are nasty cube-like gelatinous creatures\n" +
                 "which absorb everything they come across into\n" +
@@ -441,7 +444,7 @@ enum class SlayerTaskType(val level: Int = 1,
                            "nosepeg will help ignore their stink."),
     DUST_DEVIL(level = 65,
                plural = "dust devils",
-               npcs = setOf(1624),
+               npcs = setOf(1624) + imported(11238),
                difficulty = { combatLevel >= 70 },
                tip = "Dust Devils use clouds of dust, sand, ash, and\n" +
                      "whatever else they can inhale to blind and\n" +
@@ -469,7 +472,7 @@ enum class SlayerTaskType(val level: Int = 1,
                    "them apart with a Rock Hammer."),
     NECHRYAEL(level = 80,
               plural = "nechryael",
-              npcs = setOf(1613, ImportedNpcs.npc(7278)), // Greater nechryael
+              npcs = setOf(1613) + imported(7278, 11240), // Greater nechryaels
               tip = "Nechryael are demons of decay which summon\n" +
                     "small winged beings to help them fight their victims."),
     WATERFIEND(plural = "waterfiends",
@@ -487,7 +490,7 @@ enum class SlayerTaskType(val level: Int = 1,
                       "well, and no blade reaches them at all."),
     ABYSSAL_DEMON(level = 85,
                   plural = "abyssal demons",
-                  npcs = setOf(1615),
+                  npcs = setOf(1615) + imported(11239),
                   tip = "Abyssal Demons are nasty creatures to fight. They\n" +
                         "aren't really part of this realm, and are able to\n" +
                         "move very quickly to trap their prey."),
@@ -498,7 +501,7 @@ enum class SlayerTaskType(val level: Int = 1,
                      "massively muscled bodies protect them from\n" +
                      "crushing weapons."),
     ANKOU(plural = "ankous",
-          npcs = setOf(ImportedNpcs.npc(2517), ImportedNpcs.npc(2518), ImportedNpcs.npc(2519)) + imported(2514, 2515, 2516),
+          npcs = setOf(ImportedNpcs.npc(2517), ImportedNpcs.npc(2518), ImportedNpcs.npc(2519)) + imported(2514, 2515, 2516, 7864),
           difficulty = { combatLevel >= 40 },
           tip = "Ankou are undead and drop plenty of runes. You'll\n" +
                 "find them in the cave below the Tree Gnome\n" +
@@ -510,6 +513,19 @@ enum class SlayerTaskType(val level: Int = 1,
                 tip = "Smoke Devils live in the cave south of Castle\n" +
                       "Wars. Wear a face mask or a Slayer helmet, or\n" +
                       "their smoke will choke you."),
+    AVIANSIE(plural = "aviansies",
+             npcs = (3169..3183).map { ImportedNpcs.npc(it) }.toSet(),
+             difficulty = { combatLevel >= 60 },
+             tip = "Aviansies serve Armadyl in the God Wars Dungeon.\n" +
+                   "They fly too high for most melee weapons, so bring\n" +
+                   "a bow, a crossbow or your spells."),
+    SPIRITUAL_CREATURE(level = 63,
+                       plural = "spiritual creatures",
+                       npcs = imported(2210, 2211, 2212, 2242, 2243, 2244, 3159, 3160, 3161, 3166, 3167, 3168).toSet(),
+                       difficulty = { combatLevel >= 60 },
+                       tip = "They serve all four gods in the God Wars Dungeon.\n" +
+                             "Rangers ask for a Slayer level of 63, warriors\n" +
+                             "for 68 and mages for 83."),
     REVENANT(plural = "revenants",
              npcs = imported(7881, 7931, 7932, 7933, 7934, 7935, 7936, 7937, 7938, 7939, 7940).toSet(),
              difficulty = { combatLevel >= 60 },
@@ -518,7 +534,7 @@ enum class SlayerTaskType(val level: Int = 1,
                    "They pick the attack you withstand worst, so don't\n" +
                    "rely on one prayer, and take only what you can lose."),
     GREEN_DRAGON(plural = "green dragons",
-                 npcs = setOf(941) + imported(5194, 5872, 5873, 2918),
+                 npcs = setOf(941) + imported(5194, 5872, 5873, 2918, 7868, 7869, 7870),
                  difficulty = { combatLevel >= 52 },
                  tip = "Green Dragons live in the Wilderness. Carry an\n" +
                        "anti-dragon shield against their fiery breath."),
@@ -528,7 +544,7 @@ enum class SlayerTaskType(val level: Int = 1,
                 tip = "Lava Dragons live on an isle deep in the\n" +
                       "Wilderness. Carry an anti-dragon shield."),
     BANDIT(plural = "bandits",
-           npcs = setOf(195, 196, 202, 203, 204, 1880, 1881, 1883, 1884, 1885, 1926, 1931),
+           npcs = setOf(195, 196, 202, 203, 204, 1880, 1881, 1883, 1884, 1885, 1926, 1931) + imported(6605),
            difficulty = { combatLevel >= 20 },
            tip = "Bandits have a camp in the west of the Wilderness."),
     BLACK_KNIGHT(plural = "Black Knights",
@@ -578,6 +594,8 @@ enum class SlayerTaskType(val level: Int = 1,
         CAVE_HORROR -> BillTeach.canSail(plr)
         MAGIC_AXE -> plr.thieving.staticLevel >= 23
         PIRATE -> plr.thieving.staticLevel >= 39
+        // Both God Wars Dungeons are behind a way that asks for one of the two.
+        AVIANSIE, SPIRITUAL_CREATURE -> plr.agility.staticLevel >= 60 || plr.strength.staticLevel >= 60
         else -> true
     }
 

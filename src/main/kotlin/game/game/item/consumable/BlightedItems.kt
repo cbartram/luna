@@ -24,6 +24,16 @@ object BlightedItems {
     const val ICE_SACK = 8050
 
     /**
+     * The Blighted entangle sack, which stands in for all runes of Bind, Snare or Entangle.
+     */
+    const val ENTANGLE_SACK = 8198
+
+    /**
+     * The Blighted teleport spell sack, which stands in for all runes of Tele Block.
+     */
+    const val TELEPORT_SACK = 8199
+
+    /**
      * The varp that is 1 while the blighted supplies work where the player is. The client lights the ice spells by it
      * for a player with a sack.
      */
@@ -34,8 +44,16 @@ object BlightedItems {
      */
     const val ELSEWHERE = "You can only use blighted items in the Wilderness."
 
-    private val ICE_SPELLS = setOf(CombatSpell.ICE_RUSH, CombatSpell.ICE_BURST, CombatSpell.ICE_BLITZ,
-        CombatSpell.ICE_BARRAGE)
+    private val SACKS = mapOf(
+        CombatSpell.ICE_RUSH to ICE_SACK,
+        CombatSpell.ICE_BURST to ICE_SACK,
+        CombatSpell.ICE_BLITZ to ICE_SACK,
+        CombatSpell.ICE_BARRAGE to ICE_SACK,
+        CombatSpell.BIND to ENTANGLE_SACK,
+        CombatSpell.SNARE to ENTANGLE_SACK,
+        CombatSpell.ENTANGLE to ENTANGLE_SACK,
+        CombatSpell.TELEBLOCK to TELEPORT_SACK
+    )
 
     /**
      * Whether the blighted supplies work where [plr] is.
@@ -60,10 +78,10 @@ object BlightedItems {
     }
 
     /**
-     * Whether a sack in the inventory of [plr] pays for a cast of [spell].
+     * The sack in the inventory of [plr] that pays for a cast of [spell], or `null` if none does.
      */
-    fun sackPaysFor(plr: Player, spell: CombatSpellDefinition): Boolean =
-        spell.spell in ICE_SPELLS && plr.inventory.contains(ICE_SACK) && worksFor(plr)
+    fun sackFor(plr: Player, spell: CombatSpellDefinition): Int? =
+        SACKS[spell.spell]?.takeIf { plr.inventory.contains(it) && worksFor(plr) }
 
     /**
      * What a cast needs besides the sack.

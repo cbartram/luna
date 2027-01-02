@@ -3,7 +3,6 @@ package game.content.godWars
 import api.attr.Attr
 import api.attr.getValue
 import api.attr.setValue
-import api.bot.isRealBot
 import api.predef.*
 import game.combat.npcHooks.godWars.GodWarsArmies
 import game.combat.npcHooks.godWars.GodWarsArmies.God
@@ -85,19 +84,25 @@ object GodWarsDungeon {
         }
     }
 
-    /** Counts the death of [npc] for [player], if it was a soldier of this dungeon. */
+    /** Counts the death of [npc] for [player], if it was a soldier of this dungeon. The overlay shows the new count. */
     fun record(player: Player, npc: Npc) {
         val god = GodWarsArmies.godOf(npc.id) ?: return
         if (npc.position !in AREA) return
         val total = minOf(kills(player, god) + 1, MOST_KILLS)
         setKills(player, god, total)
-        if (!player.isRealBot()) player.sendMessage("Your ${god.title} kill count is now $total.")
+        GodWarsOverlay.refresh(player)
     }
 
-    /** Takes the counts from every player who is not in the dungeon any more. */
+    /**
+     * Takes the counts from every player who is not in the dungeon any more. The others get theirs sent again, which a
+     * client that reconnected does not have.
+     */
     fun forgetLeavers() {
         for (player in world.players) {
-            if (player.position in AREA) continue
+            if (player.position in AREA) {
+                GodWarsOverlay.refresh(player)
+                continue
+            }
             for (god in God.values()) {
                 if (kills(player, god) != 0) setKills(player, god, 0)
             }

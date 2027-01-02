@@ -3,6 +3,7 @@ package api.bot.action
 import api.bot.action.trading.BotPotionDemand
 import api.predef.*
 import api.bot.script.BotScript.ActionSafety
+import game.combat.npcHooks.dragon.DragonCombat
 import game.player.item.consume.potion.Potion
 import game.player.item.consume.food.Food.Companion.karambwanBlocks
 import io.luna.game.model.def.CombatSpellDefinition
@@ -47,7 +48,7 @@ class BotPotionActionHandler(private val bot: Bot, private val handler: BotActio
         /**
          * Fire-breathing NPCs from the chromatic, metal and King Black Dragon combat hooks.
          */
-        val FIRE_BREATHERS = setOf(50, 53, 54, 55, 941, 1590, 1591, 1592)
+        val FIRE_BREATHERS = setOf(50, 53, 54, 55, 941, 1590, 1591, 1592) + DragonCombat.CAVE_DRAGONS
 
         /**
          * Every antipoison dose, strongest potion first.

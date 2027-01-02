@@ -133,6 +133,32 @@ class SlayerTaskTypeTest {
     }
 
     @Test
+    fun theMonstersOfTheGodWarsCountForTheirTasks() {
+        mapOf(2233 to SlayerTaskType.OGRE, 2235 to SlayerTaskType.HILL_GIANT, 2241 to SlayerTaskType.HOBGOBLIN,
+              2245 to SlayerTaskType.GOBLIN, 3133 to SlayerTaskType.HELLHOUND, 3135 to SlayerTaskType.WEREWOLF,
+              3137 to SlayerTaskType.VAMPYRE, 3138 to SlayerTaskType.BLOODVELD, 3139 to SlayerTaskType.PYREFIEND,
+              3140 to SlayerTaskType.ICEFIEND, 3169 to SlayerTaskType.AVIANSIE,
+              3183 to SlayerTaskType.AVIANSIE, 2210 to SlayerTaskType.SPIRITUAL_CREATURE,
+              3168 to SlayerTaskType.SPIRITUAL_CREATURE).forEach { (id, task) ->
+            assertTrue(ImportedNpcs.npc(id) in task.npcs, "$id")
+        }
+    }
+
+    @Test
+    fun theGodWarsTasksNeedAWayIntoTheDungeons() {
+        val player = InventoryProductionFixtures.bot()
+        for (task in listOf(SlayerTaskType.AVIANSIE, SlayerTaskType.SPIRITUAL_CREATURE)) {
+            `when`(player.agility.staticLevel).thenReturn(59)
+            `when`(player.strength.staticLevel).thenReturn(59)
+            assertFalse(task.hasAccess(player), "$task")
+            `when`(player.strength.staticLevel).thenReturn(60)
+            assertTrue(task.hasAccess(player), "$task")
+            assertTrue(task.tipFor(player).size in 1..4, "$task")
+            assertTrue(task.tipFor(player).all { it.length <= 55 }, "$task")
+        }
+    }
+
+    @Test
     fun theMonstersOfTheAncientCavernCountForTheirTasks() {
         for (id in 1537..1541) assertTrue(ImportedNpcs.npc(id) in SlayerTaskType.SKELETON.npcs, "$id")
         val mithril = ImportedNpcs.npc(2919)

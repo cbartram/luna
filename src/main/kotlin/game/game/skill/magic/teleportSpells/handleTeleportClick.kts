@@ -3,6 +3,7 @@ package game.skill.magic.teleportSpells
 import api.predef.*
 import game.content.plagueCity.PlagueCity
 import game.content.randomEvents.RandomEvents
+import game.content.revenantCaves.CaveTeleport.Companion.submitTeleport
 import game.skill.magic.Magic.findLandingTile
 import game.skill.magic.teleportSpells.TeleportAction.Companion.teleportDelay
 import io.luna.util.StringUtils
@@ -28,13 +29,13 @@ for (spell in TeleportSpell.VALUES) {
             return@button
         }
         if (plr.teleportDelay.ready(2)) { // So player can't button spam.
-            plr.submitAction(object : TeleportAction(plr,
-                                                     spell.level,
-                                                     spell.xp,
-                                                     findLandingTile(spell.destination, TeleportSpell.LANDING_RADIUS),
-                                                     spell.style,
-                                                     spell.requirements,
-                                                     spellbook = spell.style.spellbook) {
+            plr.submitTeleport(object : TeleportAction(plr,
+                                                       spell.level,
+                                                       spell.xp,
+                                                       findLandingTile(spell.destination, TeleportSpell.LANDING_RADIUS),
+                                                       spell.style,
+                                                       spell.requirements,
+                                                       spellbook = spell.style.spellbook) {
                 override fun beforeLock(): Boolean = super.beforeLock() &&
                     (spell !in generalEventSpells || !RandomEvents.offerGeneral(plr))
 

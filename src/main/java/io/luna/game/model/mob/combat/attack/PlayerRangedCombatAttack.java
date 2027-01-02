@@ -29,10 +29,13 @@ import io.luna.game.model.mob.combat.state.PlayerCombatContext;
 import io.luna.game.model.mob.combat.state.PlayerRangedCombat;
 import io.luna.util.RandomUtils;
 import io.luna.util.Rational;
+import io.luna.util.parser.impl.ImportedNpcs;
 
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A {@link RangedCombatAttack} implementation for ranged attacks performed by {@link Player}s.
@@ -52,10 +55,12 @@ import java.util.function.BiFunction;
 public class PlayerRangedCombatAttack extends RangedCombatAttack<Player> {
 
     /**
-     * Revision 377 NPC definitions with the Lost City demonbane flag.
+     * Revision 377 NPC definitions with the Lost City demonbane flag, and the same demons of the Wilderness Slayer Cave.
      */
-    private static final Set<Integer> DEMONBANE_TARGETS = Set.of(82, 83, 84, 667, 677, 752, 879, 934, 998, 999,
-            1000, 1615);
+    private static final Set<Integer> DEMONBANE_TARGETS = Stream.concat(
+            Stream.of(82, 83, 84, 667, 677, 752, 879, 934, 998, 999, 1000, 1615),
+            Stream.of(7865, 7866, 7867, 7871, 7872, 7873, 7874, 7875, 7876, 11239).map(ImportedNpcs::npc))
+            .collect(Collectors.toUnmodifiableSet());
 
     /**
      * The stance captured at launch for allocating experience.

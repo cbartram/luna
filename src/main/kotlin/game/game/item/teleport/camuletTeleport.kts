@@ -28,7 +28,7 @@ fun rubCamulet(plr: Player) {
     }
     plr.sendMessage("You rub the amulet...")
     val landing = findLandingTile(TEMPLE, TEMPLE_RADIUS)
-    plr.teleport(landing, TeleportStyle.REGULAR, MAX_WILDERNESS_LEVEL, onLand = {
+    plr.teleport(landing, TeleportStyle.REGULAR, MAX_WILDERNESS_LEVEL, { plr.camuletCharges > 0 }, onLand = {
         plr.camuletCharges = (plr.camuletCharges - 1).coerceAtLeast(0)
     })
 }

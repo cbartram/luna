@@ -1,7 +1,12 @@
 package game.content.revenantCaves
 
-import game.npc.spawn.Townsfolk
+import api.predef.*
+import io.luna.util.parser.impl.ImportedNpcs
 
 RevenantCaves.register()
 
-Townsfolk.talk(mapOf(7943 to "I am not buying anything down here. Watch your back."))
+val trader = ImportedNpcs.npc(AncientArtefacts.TRADER)
+npc1(trader) { AncientArtefacts.talk(plr) }
+for (id in AncientArtefact.IDS) {
+    useItem(id).onNpc(trader) { AncientArtefacts.offer(plr, usedItemIndex) }
+}

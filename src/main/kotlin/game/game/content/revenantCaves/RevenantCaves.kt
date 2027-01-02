@@ -7,10 +7,12 @@ import api.bot.isRealBot
 import api.predef.*
 import api.predef.ext.*
 import engine.coins.CoinFees
+import game.combat.npcHooks.revenants.Revenants
 import game.obj.crossings.ImportedObjects
 import io.luna.game.model.Position
 import io.luna.game.model.area.Area
 import io.luna.game.model.mob.Mob
+import io.luna.game.model.mob.Npc
 import io.luna.game.model.mob.Player
 
 /**
@@ -126,6 +128,16 @@ object RevenantCaves {
         victim.revenantFeePaid = false
         victim.revenantFeeLostAt = System.currentTimeMillis()
         if (source is Player && source !== victim) CoinFees.drop(source, victim.position, FEE)
+    }
+
+    /**
+     * Whether everybody sees at once what [victim] loses: that is so if a revenant in here killed them and no other player
+     * hurt them. The [source] of a death is the player who did the most damage, so the last hit tells the monster.
+     */
+    fun losesToAll(victim: Player, source: Mob?): Boolean {
+        if (source is Player && source !== victim || victim.position !in AREA) return false
+        val last = victim.combat.lastDamageReceived?.attacker
+        return last is Npc && last.id in Revenants.IDS
     }
 
     /**

@@ -7,6 +7,7 @@ import api.item.charge.ChargedWeapons
 import api.predef.*
 import api.predef.ext.*
 import game.content.randomEvents.RandomEvents
+import game.content.revenantCaves.AncientArtefact
 import game.player.Animations
 import game.player.Sound
 import game.skill.magic.Magic
@@ -33,6 +34,7 @@ class AlchemyAction(plr: Player, private val type: AlchemyType, private val inve
 
     override fun execute() {
         if (mob.inventory[inventoryIndex] !== item) return
+        if (mob is Bot && item.id in AncientArtefact.SELLABLE) return
         if (ChargedWeapons.unchargingHelps(item) { type.coinPayout(it.itemDef) > 0 }) {
             mob.sendMessage(ChargedWeapons.UNCHARGE_FIRST)
             return
