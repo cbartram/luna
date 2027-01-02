@@ -38611,5 +38611,32 @@
       50,
       0
     ]
+  },
+  {
+    "id": 8220, // Hill giant club
+    "index": 3,
+    "two_handed?": true,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 40
+      }
+    ],
+    "bonuses": [
+      -4,
+      50,
+      65,
+      -4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      70,
+      0
+    ]
   }
 ]

@@ -10,6 +10,7 @@ import api.predef.*
 import game.content.barrows.BarrowsRewardData
 import game.content.bryophyta.BryophytaLair
 import game.content.fightCave.FightCave
+import game.content.obor.OborLair
 import game.content.treasureTrails.EasyTrailRewards
 import game.content.treasureTrails.TrailCounts
 import game.content.treasureTrails.TrailRewards
@@ -107,6 +108,7 @@ object CollectionLog {
         // Dragon chainbody, dragon 2h sword, dragon pickaxe
         CountedBoss.KALPHITE_QUEEN -> Page("kq", listOf(3140, 7158, 7963))
         CountedBoss.KING_BLACK_DRAGON -> Page("kbd", listOf(7963)) // Dragon pickaxe
+        CountedBoss.OBOR -> Page("obor", listOf(OborLair.CLUB, OborLair.GIANT_KEY, 6800)) // And the scroll of the giants
         CountedBoss.SCURRIUS -> Page("scurrius", listOf(7959)) // Scurrius' spine
         // Fangs of Venenatis, treasonous ring, voidwaker gem, dragon pickaxe, dragon 2h sword
         CountedBoss.SPINDEL -> Page("spindel", listOf(8172, 8176, 8168, 7963, 7158))

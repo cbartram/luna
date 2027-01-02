@@ -41,7 +41,7 @@ object BossRecruitment : BotChatHandler {
         BossTarget.SCURRIUS, BossTarget.BRYOPHYTA -> SubZone.VARROCK_EAST_BANK
         BossTarget.CRAZY_ARCHAEOLOGIST, BossTarget.CHAOS_FANATIC, BossTarget.VETION,
         BossTarget.CALLISTO, BossTarget.VENENATIS -> SubZone.EDGEVILLE_MAIN
-        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL -> SubZone.EDGEVILLE_MAIN
+        BossTarget.CALVARION, BossTarget.ARTIO, BossTarget.SPINDEL, BossTarget.OBOR -> SubZone.EDGEVILLE_MAIN
     }
 
     /**

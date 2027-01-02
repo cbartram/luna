@@ -11040,5 +11040,9 @@
   {
     "id": 8216, // Bryophyta's staff (uncharged)
     "initial_price": 460000
+  },
+  {
+    "id": 8220, // Hill giant club
+    "initial_price": 840000
   }
 ]

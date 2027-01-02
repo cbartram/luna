@@ -171,7 +171,7 @@ enum class SlayerTaskType(val level: Int = 1,
                 "tougher than they look. However they're also very\n" +
                 "cowardly and will run if they're losing a fight."),
     HILL_GIANT(plural = "hill giants",
-               npcs = setOf(116, 117) + imported(2235, 2236), // God Wars cyclopes
+               npcs = setOf(116, 117) + imported(2235, 2236, 7416), // God Wars cyclopes, Obor
                difficulty = { combatLevel >= 25 },
                tip = "Hill Giants often wield large weapons, learn to\n" +
                      "recognise what kind of weapon it is and act\n" +

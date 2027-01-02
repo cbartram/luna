@@ -138,7 +138,12 @@ public enum Weapon {
     /**
      * The dark bow, which fires two arrows at once and is slower than every other bow.
      */
-    DARK_BOW;
+    DARK_BOW,
+
+    /**
+     * The hill giant club, a heavy weapon with the attack styles of a warhammer that is slower than those.
+     */
+    GIANT_CLUB;
 
     /**
      * The weapons that fire what is worn in the ammunition slot.

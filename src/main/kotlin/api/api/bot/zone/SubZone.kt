@@ -3280,6 +3280,15 @@ enum class SubZone(
         parent = { WILDERNESS }, bankZone = { EDGEVILLE }),
 
     /**
+     * In front of the gate to the private lair of Obor, in the western wall of the hill giants.
+     */
+    OBOR_GATE(
+        inside = Position(3095, 9832),
+        entrance = EDGEVILLE_DUNGEON_MINE.entrance,
+        area = SimpleBoxArea.of(3095, 9830, 3098, 9834, 0),
+        parent = { EDGEVILLE }),
+
+    /**
      * Deep-Wilderness ruins containing four native greater demon spawn anchors. Only dumb, confident bots
      * choose this exposed camp; ordinary Wilderness combat, travel risk and escape remain authoritative.
      */

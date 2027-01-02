@@ -2105,5 +2105,6 @@
   {"id": 8209, "limit": 8}, // Bandos plateskirt
   {"id": 8211, "limit": 8}, // Bandos kiteshield
   {"id": 8214, "limit": 100}, // Bryophyta's essence
-  {"id": 8216, "limit": 8} // Bryophyta's staff (uncharged)
+  {"id": 8216, "limit": 8}, // Bryophyta's staff (uncharged)
+  {"id": 8220, "limit": 125} // Hill giant club
 ]

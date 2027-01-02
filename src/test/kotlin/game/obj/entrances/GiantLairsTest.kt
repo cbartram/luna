@@ -2,9 +2,11 @@ package game.obj.entrances
 
 import api.bot.script.InventoryProductionFixtures
 import engine.spawn.NewerMap
+import game.content.obor.OborLair
 import io.luna.game.model.Position
 import io.luna.game.model.collision.CollisionFlag
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -64,8 +66,22 @@ class GiantLairsTest {
     }
 
     @Test
-    fun theChestOfOborHasNoOptions() {
-        assertEquals(emptyList<String>(), options("Chest", Position(3085, 9797)))
+    fun everyTileOfTheLairOfOborIsOnOpenFloor() {
+        val giant = (0..1).flatMap { x -> (0..1).map { y -> OborLair.spawn.translate(x, y) } }
+        val rocks = (3091..3092).flatMap { x -> listOf(Position(x, OborLair.TOP), Position(x, OborLair.BOTTOM)) }
+        for (tile in giant + rocks + OborLair.arrival + OborLair.outside) {
+            assertTrue(free(tile), "$tile")
+        }
+        assertTrue(OborLair.isSafe(OborLair.arrival))
+        assertFalse(OborLair.isSafe(OborLair.spawn))
+        // The rocks are the only way between the ledge and the pit.
+        assertTrue((3080..3103).none { x -> x !in 3091..3092 && free(Position(x, 9805)) })
+    }
+
+    @Test
+    fun theChestAndTheRocksOfOborCanBeUsed() {
+        assertEquals(listOf("Open"), options("Chest", Position(3085, 9797)))
+        assertEquals(listOf("Climb"), options("Rocks", Position(3091, 9805)))
     }
 
     @Test

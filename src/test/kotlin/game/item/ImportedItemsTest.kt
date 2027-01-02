@@ -5,6 +5,7 @@ import api.bot.webwalk.TestCache
 import com.google.common.collect.ImmutableList
 import com.google.gson.JsonObject
 import engine.bot.gear.BotGearSelector
+import game.content.obor.OborLair
 import game.content.warriorsGuild.Defender
 import game.skill.fletching.bolts.FeatheredBolt
 import game.skill.magic.BryophytasStaff
@@ -134,7 +135,7 @@ class ImportedItemsTest {
     @Test
     fun `bots only know the worn items that they can get and use`() {
         val botGear = FeatheredBolt.FINISHED + RUNE_CROSSBOW + DRAGON_ARROW + DARK_BOW + Defender.IDS +
-            RING_OF_THE_GODS + VOIDWAKER + WILDERNESS_RINGS + BryophytasStaff.EMPTY
+            RING_OF_THE_GODS + VOIDWAKER + WILDERNESS_RINGS + BryophytasStaff.EMPTY + OborLair.CLUB
         val worn = (BATCH until ItemDefinition.SIZE).filter { EquipmentDefinition.ALL.get(it).isPresent }
         assertEquals(worn.toSet(), EquipmentDefinition.WITHOUT_SOURCE + EquipmentDefinition.NOT_BOT_GEAR +
             VoidKnightSet.PIECES + botGear)

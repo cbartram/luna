@@ -50,7 +50,7 @@ object GiantKeyTrips {
 
     private val STYLES = listOf(BotGearPurpose.MELEE, BotGearPurpose.RANGED, BotGearPurpose.MAGIC)
 
-    val ALL: List<GiantLairTactics> = listOf(BryophytaTactics)
+    val ALL: List<GiantLairTactics> = listOf(BryophytaTactics, OborTactics)
 
     fun tacticsFor(target: BossTarget): GiantLairTactics? = ALL.firstOrNull { it.target == target }
 

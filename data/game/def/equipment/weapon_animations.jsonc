@@ -953,5 +953,32 @@
         "defend": 397
       }
     ]
+  },
+  {
+    "ids": [
+      8220 // Hill giant club
+    ],
+    "styles": [
+      {
+        "type": "GIANT_CLUB_POUND",
+        "attack": 2661,
+        "defend": 1666
+      },
+      {
+        "type": "GIANT_CLUB_PUMMEL",
+        "attack": 2661,
+        "defend": 1666
+      },
+      {
+        "type": "GIANT_CLUB_BLOCK",
+        "attack": 2661,
+        "defend": 1666
+      }
+    ],
+    "model": {
+      "standing": 2065,
+      "walking": 2064,
+      "old_school_running": 11466
+    }
   }
 ]

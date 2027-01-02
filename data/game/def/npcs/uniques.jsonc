@@ -159,5 +159,11 @@
     "items": [
       8214 // Bryophyta's essence
     ]
+  },
+  {
+    "old_school_ids": [7416], // Obor
+    "items": [
+      8220 // Hill giant club
+    ]
   }
 ]

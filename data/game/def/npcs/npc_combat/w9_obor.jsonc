@@ -1,0 +1,28 @@
+/*
+  Obor, with the levels, bonuses, maximum hit and speed of the Old School RuneScape wiki. His maximum hit is the one of
+  his club, his attacks set their own. He has no aggression here, because his lair sends him after the player.
+ */
+[
+  {
+    "old_school_id": 7416, // Obor, level 106
+    "movement": {"max_range": 20, "attack_range": 1, "retreat_hitpoints": -1},
+    "respawn_ticks": -1,
+    "aggression": null,
+    "poisonous": false,
+    "immune_poison": true,
+    "immune_venom": true,
+    "hitpoints": 120,
+    "maximum_hit": 22,
+    "attack_speed": 6,
+    "attack_animation": 4666,
+    "defence_animation": 4651,
+    "death_animation": 4653,
+    "defend_sound": 54,
+    "death_sound": 55,
+    "attack_bonus": 100,
+    "magic_bonus": 0,
+    "ranged_bonus": 100,
+    "skills": [90, 100, 60, 120, 1],
+    "bonuses": [35, 40, 45, 20, 20, 0]
+  }
+]

@@ -19,6 +19,7 @@ const TRIPS = [
   {name: 'Scurrius', bosses: ['Scurrius']},
   {name: 'Crazy archaeologist', bosses: ['Crazy archaeologist']},
   {name: 'Chaos Fanatic', bosses: ['Chaos Fanatic']},
+  {name: 'Obor', bosses: ['Obor']},
   {name: 'Vet\'ion', bosses: ['Vet\'ion']},
   {name: 'Callisto', bosses: ['Callisto']},
   {name: 'Artio', bosses: ['Artio']},

@@ -15,11 +15,10 @@ SCRIPTED = {
     29486, 29487,  # The gate to the lair of Obor
     29488, 29489,  # The gate inside of the lair of Obor
     29491,  # The rocks beside it
+    56380,  # The chest in the lair of Obor
     32534,  # The gate to the lair of Bryophyta
     32535,  # The rock pile inside of the lair of Bryophyta
     32536,  # The log pile with an axe in the lair of Bryophyta
     56378,  # The chest of Bryophyta
 }
 
-# The chest of Obor, which has no use without his fight.
-SCENERY = {56380}

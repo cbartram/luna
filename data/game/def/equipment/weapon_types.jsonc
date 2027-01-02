@@ -1767,5 +1767,9 @@
   {
     "id": 8180,
     "type": "SHORTBOW"
+  },
+  {
+    "id": 8220,
+    "type": "GIANT_CLUB"
   }
 ]

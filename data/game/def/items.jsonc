@@ -23876,5 +23876,15 @@
     "id": 8218, // Bryophyta's staff
     "weight": 1.5,
     "tradeable": false
+  },
+  {
+    "id": 8219, // Giant key
+    "weight": 0.0,
+    "tradeable": false
+  },
+  {
+    "id": 8220, // Hill giant club
+    "weight": 3.628,
+    "tradeable": true
   }
 ]

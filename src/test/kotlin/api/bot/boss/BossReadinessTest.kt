@@ -9,7 +9,9 @@ import io.luna.game.model.World
 import io.luna.game.model.WorldYell
 import io.luna.game.model.def.CombatSpellDefinition
 import io.luna.game.model.item.Equipment
+import io.luna.game.model.mob.Spellbook
 import io.luna.game.model.mob.bot.Bot
+import io.luna.game.model.item.Item
 import io.luna.game.model.mob.combat.CombatSpell
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -91,7 +93,7 @@ class BossReadinessTest {
 
     @Test
     fun someBossesAreFoughtAloneAndThoseOfTheOpenWildernessOnlySo() {
-        val onlyAlone = WildernessBossTrip.TARGETS + BossTarget.BRYOPHYTA
+        val onlyAlone = WildernessBossTrip.TARGETS + BossTarget.BRYOPHYTA + BossTarget.OBOR
         val alone = setOf(BossTarget.MOLE, BossTarget.SCURRIUS) + onlyAlone
         val strongest = bot(99, prayer = 99, combat = 126)
         for (target in BossTarget.entries) {
@@ -186,6 +188,20 @@ class BossReadinessTest {
             outfit(1381, emptyMap(), spell = spell))
         assertFalse(ready(CombatSpell.FIRE_BLAST))
         assertTrue(ready(CombatSpell.FIRE_WAVE))
+    }
+
+    @Test
+    fun magesCastTheBestEarthSpellAtObor() {
+        fun spellAt(level: Int): CombatSpell? {
+            val bot = bot(level, prayer = 60, combat = 90)
+            `when`(bot.spellbook).thenReturn(Spellbook.REGULAR)
+            `when`(bot.magic.level).thenReturn(level)
+            InventoryProductionFixtures.bank(bot, Item(1381), Item(4089), Item(4091), Item(4093), Item(556, 5_000),
+                                             Item(557, 5_000), Item(560, 5_000), Item(565, 5_000))
+            return BossReadiness.loadout(bot, BossTarget.OBOR, false, BotGearPurpose.MAGIC)?.spell?.spell
+        }
+        assertEquals(CombatSpell.EARTH_WAVE, spellAt(70))
+        assertEquals(CombatSpell.EARTH_BLAST, spellAt(55))
     }
 
     @Test

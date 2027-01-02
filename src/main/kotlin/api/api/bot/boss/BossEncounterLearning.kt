@@ -8,6 +8,7 @@ import api.predef.hitpoints
 import game.combat.npcHooks.bryophyta.BryophytaFight
 import game.combat.npcHooks.chaosFanatic.ChaosFanaticAttack
 import game.combat.npcHooks.crazyArchaeologist.CrazyArchaeologistAttack
+import game.combat.npcHooks.obor.OborAttack
 import game.combat.npcHooks.scurrius.Scurrius
 import game.combat.npcHooks.venenatis.Spindel
 import game.combat.npcHooks.venenatis.Venenatis
@@ -67,6 +68,7 @@ object BossEncounterLearning {
         Scurrius.ID -> BossTarget.SCURRIUS
         CrazyArchaeologistAttack.CRAZY_ARCHAEOLOGIST -> BossTarget.CRAZY_ARCHAEOLOGIST
         ChaosFanaticAttack.CHAOS_FANATIC -> BossTarget.CHAOS_FANATIC
+        OborAttack.OBOR -> BossTarget.OBOR
         Vetion.STATS.first, Vetion.STATS.second -> BossTarget.VETION
         Calvarion.STATS.first, Calvarion.STATS.second -> BossTarget.CALVARION
         ImportedNpcs.npc(11992) -> BossTarget.ARTIO
@@ -153,6 +155,7 @@ object BossEncounterLearning {
             BossTarget.SCURRIUS -> Scurrius.BRICK_DAMAGE.last
             BossTarget.CRAZY_ARCHAEOLOGIST -> CrazyArchaeologistAttack.RAIN_MAX_HIT
             BossTarget.CHAOS_FANATIC -> ChaosFanaticAttack.EXPLOSION_MAX_HIT
+            BossTarget.OBOR -> OborAttack.STAMP_MAX_HIT
             BossTarget.CALVARION -> 26
             BossTarget.ARTIO, BossTarget.CALLISTO -> 50
             BossTarget.SPINDEL -> 37

@@ -447,7 +447,22 @@ public enum CombatStyle {
     /**
      * Dark bow longrange attack style.
      */
-    DARK_BOW_LONGRANGE;
+    DARK_BOW_LONGRANGE,
+
+    /**
+     * Giant club pound attack style.
+     */
+    GIANT_CLUB_POUND,
+
+    /**
+     * Giant club pummel attack style.
+     */
+    GIANT_CLUB_PUMMEL,
+
+    /**
+     * Giant club block attack style.
+     */
+    GIANT_CLUB_BLOCK;
 
     /**
      * The cached definition representing this constant.

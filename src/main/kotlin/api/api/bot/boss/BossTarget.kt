@@ -30,7 +30,8 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
     ARTIO(SubZone.ARTIO_LAIR, 75, null, 0, setOf("Artio")),
     SPINDEL(SubZone.SPINDEL_LAIR, 75, null, 0, setOf("Spindel")),
     VENENATIS(SubZone.VENENATIS_LAIR, null, 85, 3, setOf("Venenatis")),
-    BRYOPHYTA(SubZone.BRYOPHYTA_GATE, 60, null, 0, setOf("Bryophyta"), inPrivateLair = true);
+    BRYOPHYTA(SubZone.BRYOPHYTA_GATE, 60, null, 0, setOf("Bryophyta"), inPrivateLair = true),
+    OBOR(SubZone.OBOR_GATE, 55, null, 0, setOf("Obor"), inPrivateLair = true);
 
     /**
      * What players call the boss.
@@ -50,6 +51,7 @@ enum class BossTarget(val zone: SubZone, val soloReadiness: Int?, val groupReadi
         SPINDEL -> "Spindel"
         VENENATIS -> "Venenatis"
         BRYOPHYTA -> "Bryophyta"
+        OBOR -> "Obor"
     }
 
     companion object {

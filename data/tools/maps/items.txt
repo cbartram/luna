@@ -332,3 +332,8 @@
 22368  # Bryophyta's staff (uncharged)
 22369  # noted
 22370  # Bryophyta's staff
+
+# What opens the lair and the chest of Obor, and what is in the chest.
+20754  # Giant key
+20756  # Hill giant club
+20757  # noted

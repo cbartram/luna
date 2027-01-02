@@ -1,5 +1,7 @@
 package engine.bot.gear
 
+import game.content.obor.OborLair
+
 /**
  * Defines weapon-slot gear groups that bots can use when selecting equipment.
  *
@@ -144,6 +146,15 @@ enum class WeaponBotGear(private val priority: Int,
         ),
         BotGearPurpose.MELEE,
         BotGearPurpose.PKING
+    ),
+
+    HILL_GIANT_CLUB(
+        8,
+        setOf(
+            OborLair.CLUB
+        ),
+        BotGearPurpose.MELEE,
+        BotGearPurpose.SHOW_OFF
     ),
 
     GRANITE_MAUL(

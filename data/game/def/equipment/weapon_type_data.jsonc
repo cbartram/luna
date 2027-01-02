@@ -116,6 +116,59 @@
     }
   },
   {
+    "type": "GIANT_CLUB",
+    "id": 425,
+    "line": 428,
+    "styles": [
+      {
+        "type": "GIANT_CLUB_POUND",
+        "speed": 7,
+        "attack_animation": 401,
+        "defence_animation": 403,
+        "config": 0,
+        "bonus": "CRUSH_ATTACK",
+        "button": 433,
+        "stance": "ACCURATE",
+        "range": 1,
+        "exp": [
+          "ATTACK"
+        ]
+      },
+      {
+        "type": "GIANT_CLUB_PUMMEL",
+        "speed": 7,
+        "attack_animation": 401,
+        "defence_animation": 403,
+        "config": 1,
+        "bonus": "CRUSH_ATTACK",
+        "button": 432,
+        "stance": "AGGRESSIVE",
+        "range": 1,
+        "exp": [
+          "STRENGTH"
+        ]
+      },
+      {
+        "type": "GIANT_CLUB_BLOCK",
+        "speed": 7,
+        "attack_animation": 401,
+        "defence_animation": 403,
+        "config": 2,
+        "bonus": "CRUSH_ATTACK",
+        "button": 431,
+        "stance": "DEFENSIVE",
+        "range": 1,
+        "exp": [
+          "DEFENCE"
+        ]
+      }
+    ],
+    "special": {
+      "bar": 7474,
+      "meter": 7486
+    }
+  },
+  {
     "type": "SCYTHE",
     "id": 776,
     "line": 779,

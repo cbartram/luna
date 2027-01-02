@@ -1,5 +1,6 @@
 package game.skill.guide.data
 
+import game.content.obor.OborLair
 import game.skill.guide.skillGuide
 
 /**
@@ -15,6 +16,7 @@ val attackGuide = skillGuide("Attack") {
         row(20, 1329, "Mithril weapons")
         row(30, 1331, "Adamant weapons")
         row(40, 1333, "Rune weapons")
+        row(40, OborLair.CLUB, "Hill giant club")
         row(50, 4153, "Granite maul, with 50 Strength")
         row(60, 4587, "Dragon weapons")
         row(60, 6523, "Obsidian sword and dagger")
