@@ -2103,5 +2103,14 @@
   {"id": 8205, "limit": 8}, // Bandos platebody
   {"id": 8207, "limit": 8}, // Bandos platelegs
   {"id": 8209, "limit": 8}, // Bandos plateskirt
-  {"id": 8211, "limit": 8} // Bandos kiteshield
+  {"id": 8211, "limit": 8}, // Bandos kiteshield
+  {"id": 8282, "limit": 30000}, // Zulrah's scales
+  {"id": 8283, "limit": 10000}, // Zul-andra teleport
+  {"id": 8284, "limit": 5}, // Tanzanite fang
+  {"id": 8286, "limit": 8}, // Toxic blowpipe (empty)
+  {"id": 8289, "limit": 5}, // Magic fang
+  {"id": 8291, "limit": 8}, // Uncharged toxic trident
+  {"id": 8294, "limit": 8}, // Toxic staff (uncharged)
+  {"id": 8297, "limit": 5}, // Serpentine visage
+  {"id": 8299, "limit": 8} // Serpentine helm (uncharged)
 ]

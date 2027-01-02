@@ -1,6 +1,8 @@
 package api.item.charge
 
 import api.attr.Attr
+import api.predef.ext.*
+import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.def.ChargedWeaponDefinition
 import io.luna.game.model.item.DynamicItem
 import io.luna.game.model.item.Equipment
@@ -127,7 +129,7 @@ object ChargedWeapons {
 
     /**
      * Takes one use from what [player] wears in [slot], which is the weapon unless another one is named. The use that
-     * takes the last item puts the plain empty item into the slot.
+     * takes the last item puts the plain empty item into the slot, or into the inventory if nobody can wear it empty.
      *
      * @param roll Returns a number from 0 (inclusive) to 1 (exclusive) for each hold, which decides its use chance.
      * @return The items that were used up, without those that the use chance saved, or `null` if the weapon is not a
@@ -159,11 +161,29 @@ object ChargedWeapons {
 
         if (amounts.all { it == 0 }) {
             // The old item keeps its contents, so a save that already holds it stays consistent.
-            player.equipment[slot] = Item(definition.emptyId())
+            val empty = Item(definition.emptyId())
+            if (EquipmentDefinition.ALL.get(empty.id).isPresent) player.equipment[slot] = empty
+            else {
+                player.equipment[slot] = null
+                putAway(player, empty)
+            }
         } else {
             amounts.copyInto(charges.amounts)
         }
         return taken
+    }
+
+    /**
+     * Gives [player] the [empty] item that nobody can wear without charges: to the inventory, to the bank if that is full, or
+     * onto the ground as the last resort.
+     */
+    private fun putAway(player: Player, empty: Item) {
+        if (player.inventory.hasSpaceFor(empty) && player.inventory.add(empty)) return
+        if (player.bank.hasSpaceFor(empty) && player.bank.add(empty)) {
+            player.sendMessage("Your ${empty.itemDef.name} is in your bank, because your inventory is full.")
+            return
+        }
+        player.world.addItem(empty, player.position, player)
     }
 
     private fun definition(item: Item): ChargedWeaponDefinition? = ChargedWeaponDefinition.get(item.id).orElse(null)

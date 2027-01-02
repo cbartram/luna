@@ -49,11 +49,23 @@ public final class RangedAmmoRecovery {
      * @return Ground recovery ownership, or null when nothing should be placed on the ground.
      */
     public static RangedAmmoRecovery launch(Player owner, Item item) {
+        return launch(owner, item, false);
+    }
+
+    /**
+     * Like {@link #launch(Player, Item)}, for ammunition that may come from inside the weapon.
+     *
+     * @param owner The firing player.
+     * @param item The consumed single item, or null for nonrecoverable ammunition and charge-based weapons.
+     * @param fromWeapon Whether the item was inside the weapon.
+     * @return Ground recovery ownership, or null when nothing should be placed on the ground.
+     */
+    public static RangedAmmoRecovery launch(Player owner, Item item, boolean fromWeapon) {
         if (item != null && item.getId() == 732) {
             return owner.isEventBot() ? null : new RangedAmmoRecovery(owner, new Item(733, 1));
         }
         if (item == null || owner.isEventBot() || RandomUtils.inclusive(4) == 0 ||
-                owner.getControllers().getPrimary().recoverAmmo(item) || AvasDevice.collect(owner, item)) {
+                owner.getControllers().getPrimary().recoverAmmo(item) || AvasDevice.collect(owner, item, fromWeapon)) {
             return null;
         }
         return new RangedAmmoRecovery(owner, item);

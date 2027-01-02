@@ -951,5 +951,27 @@
         "defend": 397
       }
     ]
+  },
+  {
+    "ids": [
+      8288 // Toxic blowpipe
+    ],
+    "styles": [
+      {
+        "type": "BLOWPIPE_ACCURATE",
+        "old_school_attack": 5061,
+        "defend": 430
+      },
+      {
+        "type": "BLOWPIPE_RAPID",
+        "old_school_attack": 5061,
+        "defend": 430
+      },
+      {
+        "type": "BLOWPIPE_LONGRANGE",
+        "old_school_attack": 5061,
+        "defend": 430
+      }
+    ]
   }
 ]

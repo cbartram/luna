@@ -2648,5 +2648,15 @@
   8159, // Accursed sceptre
   8180, // Webweaver bow
   8183, // Ursine chainmace
-  8202 // Ecumenical key
+  8202, // Ecumenical key
+  8288, // Toxic blowpipe
+  8293, // Trident of the Swamp
+  8296, // Toxic Staff of the Dead
+  8301, // Serpentine helm
+  8302, // Tanzanite mutagen
+  8303, // Magma mutagen
+  8304, // Tanzanite helm (uncharged)
+  8305, // Tanzanite helm
+  8306, // Magma helm (uncharged)
+  8307 // Magma helm
 ]

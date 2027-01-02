@@ -110,6 +110,8 @@ object CollectionLog {
         CountedBoss.VENENATIS -> Page("venenatis", listOf(8172, 8176, 8168, 7963, 7158)) // The same as Spindel.
         // The skull, the dragon weapons, the Voidwaker blade and the ring of the gods.
         CountedBoss.VETION -> Page("vetion", listOf(8155, 7158, 7963, 8166, 8160))
+        // Both mutagens, the fangs and the visage, the uncut onyx, the teleport and the scales.
+        CountedBoss.ZULRAH -> Page("zulrah", listOf(8302, 8303, 8289, 8297, 8284, 6571, 8283, 8282))
     }
 
     /**

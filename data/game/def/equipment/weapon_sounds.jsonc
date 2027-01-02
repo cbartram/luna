@@ -165,6 +165,8 @@
       8159,
       8128,
       8130,
+      8291,
+      8293,
       1393,
       1395,
       1397,
@@ -446,6 +448,17 @@
     "sounds": {
       "SLASH_ATTACK": "SICKLE_SLASH",
       "STAB_ATTACK": "SICKLE_STAB"
+    }
+  },
+  {
+    "ids": [8288],
+    "sounds": { "RANGED_ATTACK": "DART" }
+  },
+  {
+    "ids": [8294, 8296],
+    "sounds": {
+      "SLASH_ATTACK": "HACKSWORD_SLASH",
+      "STAB_ATTACK": "HACKSWORD_STAB"
     }
   }
 ]

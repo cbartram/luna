@@ -143,7 +143,12 @@ public enum Weapon {
     /**
      * A staff with a blade, which stabs, slashes and crushes, and autocasts like any other staff.
      */
-    BLADED_STAFF;
+    BLADED_STAFF,
+
+    /**
+     * A blowpipe, which shoots the darts that are inside it.
+     */
+    BLOWPIPE;
 
     /**
      * The weapons that autocast spells and that a mage holds.

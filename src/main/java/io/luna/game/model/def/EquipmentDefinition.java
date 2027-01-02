@@ -155,12 +155,13 @@ public final class EquipmentDefinition implements Definition {
      * of the revenants and what they become, and the trident of the seas, which no bot charges, and the abyssal
      * tentacle, which no bot makes. The
      * bracelet of ethereum is in the list too, because bots wear it only on trips to the revenants, and the rune armour
-     * of Bandos, which no bot chooses to wear.
+     * of Bandos, which no bot chooses to wear. So are the toxic weapons and helms, because no bot fights Zulrah yet.
      */
     public static final ImmutableSet<Integer> NOT_BOT_GEAR = ImmutableSet.of(7960, 7963, 8001, 8002, 8003, 8004, 8010,
             8012, 8018, 8055, 8058, 8059, 8060, 8062, 8063, 8065, 8067, 8069, 8118, 8120, 8121, 8123, 8124, 8126,
             8128, 8130, 8133, 8136, 8138, 8157, 8159, 8178,
-            8180, 8181, 8183, 8203, 8205, 8207, 8209, 8211);
+            8180, 8181, 8183, 8203, 8205, 8207, 8209, 8211,
+            8288, 8291, 8293, 8294, 8296, 8301, 8305, 8307);
 
     /**
      * Repository of all {@link EquipmentDefinition}s keyed by equip index.

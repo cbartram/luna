@@ -74,7 +74,10 @@ class CollectionLogTest {
             CountedBoss.VENENATIS to listOf("Venenatis spiderling", "Treasonous ring", "Dragon pickaxe", "Dragon 2h sword",
                                             "Fangs of venenatis", "Voidwaker gem"),
             CountedBoss.VETION to listOf("Vet'ion jr.", "Skull of Vet'ion", "Dragon 2h sword", "Dragon pickaxe",
-                                         "Voidwaker blade", "Ring of the gods"))
+                                         "Voidwaker blade", "Ring of the gods"),
+            CountedBoss.ZULRAH to listOf("Pet snakeling", "Tanzanite mutagen", "Magma mutagen", "Jar of swamp", "Magic fang",
+                                         "Serpentine visage", "Tanzanite fang", "Zul-andra teleport", "Uncut onyx",
+                                         "Zulrah's scales"))
 
         @JvmStatic @BeforeAll fun definitions() {
             InventoryProductionFixtures.initializeCombat()
@@ -276,8 +279,8 @@ class CollectionLogTest {
 
     @Test fun anUnknownPageIsSaidSo() {
         val player = human()
-        CollectionLog.show(player, "zulrah")
-        assertEquals(listOf("There is no collection log page called 'zulrah'. Type ::log for the list."),
+        CollectionLog.show(player, "olm")
+        assertEquals(listOf("There is no collection log page called 'olm'. Type ::log for the list."),
                      messages(player))
         verify(player.overlays, never()).open(any())
     }

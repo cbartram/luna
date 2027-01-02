@@ -5,6 +5,7 @@ import api.predef.*
 import game.item.degradable.DegradableEquipmentHandler
 import game.item.degradable.DegradableEquipmentHandler.charges
 import game.item.degradable.DegradableItemType
+import game.player.Sound
 import io.luna.game.model.LocalProjectile
 import io.luna.game.model.def.ItemDefinition
 import io.luna.game.model.item.DynamicItem
@@ -30,6 +31,42 @@ import io.luna.util.parser.impl.ImportedNpcs
  * @author cbartram
  */
 object KrakenWeapons {
+
+    /**
+     * The tridents, which have a spell of their own.
+     *
+     * @property refill What a trident without charges needs.
+     * @property cast Their graphics by the Old School numbers: on the caster, in flight and on the target.
+     * @property less The highest hit is a third of the Magic level without this, and at least [least].
+     */
+    enum class Trident(val uncharged: Int, val charged: Int, val refill: String, private val cast: Int,
+                       private val flies: Int, private val hits: Int, private val less: Int, private val least: Int) {
+        SEAS(8128, 8130, "more runes and coins", 1251, 1252, 1253, less = 5, least = 1),
+
+        /**
+         * With one of Zulrah's fangs on it, which also puts venom on others, see [game.item.toxic.PlayerVenom].
+         */
+        SWAMP(8291, 8293, "more runes and scales", 665, 1040, 1042, less = 2, least = 4);
+
+        val castGraphic by lazy { ImportedNpcs.graphic(cast) }
+        val flightGraphic by lazy { ImportedNpcs.graphic(flies) }
+        val hitGraphic by lazy { ImportedNpcs.graphic(hits) }
+
+        /**
+         * The highest hit of the trident with a Magic level of [level].
+         */
+        fun maxHit(level: Int): Int = (level / 3 - less).coerceAtLeast(least)
+
+        companion object {
+            fun of(weapon: Int?): Trident? = values().firstOrNull { it.charged == weapon }
+
+            /**
+             * Whether [weapon] is a charged trident, which casts nothing but its own spell by itself.
+             */
+            @JvmStatic
+            fun isCharged(weapon: Int): Boolean = of(weapon) != null
+        }
+    }
 
     const val UNCHARGED_TRIDENT = 8128
     const val TRIDENT = 8130
@@ -62,15 +99,10 @@ object KrakenWeapons {
     fun inCache(): Boolean = ItemDefinition.ALL.get(TRIDENT).filter { it.name == "Trident of the Seas" }.isPresent
 
     /**
-     * The highest hit of the trident with a Magic level of [level].
-     */
-    fun tridentMaxHit(level: Int): Int = (level / 3 - 5).coerceAtLeast(1)
-
-    /**
      * Whether [plr] attacks with the spell of a charged trident, rather than with a spell of their own.
      */
     fun castsTrident(plr: Player): Boolean =
-        plr.equipment.weapon?.id == TRIDENT && !plr.combat.magic.isCasting
+        Trident.of(plr.equipment.weapon?.id) != null && !plr.combat.magic.isCasting
 
     /**
      * Whether [plr] makes an ordinary attack with an abyssal tentacle, rather than its special attack or a spell.
@@ -91,14 +123,15 @@ object KrakenWeapons {
         !castsTrident(plr) -> null
         victim is Player -> "The power of the trident can't be used against other players."
         ChargedWeapons.chargesLeft(plr.equipment.weapon) == 0 ->
-            "Your trident needs more runes and coins before it can attack."
+            "Your trident needs ${Trident.of(plr.equipment.weapon?.id)!!.refill} before it can attack."
         else -> null
     }
 
     /**
      * The attack of [plr] on [victim] with the trident.
      */
-    fun trident(plr: Player, victim: Mob): CombatAttack<Player> = TridentAttack(plr, victim, CombatSpell.WATER_WAVE)
+    fun trident(plr: Player, victim: Mob): CombatAttack<Player> =
+        TridentAttack(plr, victim, Trident.of(plr.equipment.weapon?.id) ?: Trident.SEAS, CombatSpell.WATER_WAVE)
 
     /**
      * The attack of [plr] on [victim] with the abyssal tentacle.
@@ -189,22 +222,24 @@ object KrakenWeapons {
     }
 
     /**
-     * The spell of the trident, which has the sounds and the cast of [look].
+     * The spell of the [trident], which has the cast and the sounds of [look]. The trident of the swamp sounds like a shadow
+     * spell when it is cast.
      */
-    private class TridentAttack(attacker: Player, victim: Mob, private val look: CombatSpell) :
-        PlayerMagicCombatAttack(attacker, victim, look.def.castAnimation, Graphic(CAST, 100, 0),
-                                { source, target -> wave(source, target) },
-                                Graphic(HIT, 100, 0), look.def.endSound, null, TRIDENT_SPEED, TRIDENT_RANGE) {
+    private class TridentAttack(attacker: Player, victim: Mob, private val trident: Trident, private val look: CombatSpell) :
+        PlayerMagicCombatAttack(attacker, victim, look.def.castAnimation, Graphic(trident.castGraphic, 100, 0),
+                                { source, target -> wave(source, target, trident.flightGraphic) },
+                                Graphic(trident.hitGraphic, 100, 0), look.def.endSound, null, TRIDENT_SPEED, TRIDENT_RANGE) {
 
         override fun usesProjectileTiming() = true
 
         override fun calculateDamage(other: Mob): CombatDamage =
             CombatDamageRequest.builder(attacker, other, CombatDamageType.MAGIC)
-                .setBaseMaxHit(tridentMaxHit(attacker.magic.level)).build().resolve()
+                .setBaseMaxHit(trident.maxHit(attacker.magic.level)).build().resolve()
 
         override fun onAttack(damage: CombatDamage): CombatDamage? {
             if (ChargedWeapons.use(attacker) == null) return null
-            look.def.startSound?.let { attacker.playSound(it) }
+            val sound = if (trident == Trident.SWAMP) Sound.SHADOW_CAST else look.def.startSound
+            sound?.let { attacker.playSound(it) }
             when (ChargedWeapons.chargesLeft(attacker.equipment.weapon)) {
                 0 -> attacker.sendMessage("Your trident has run out of charges.")
                 WARNING -> attacker.sendMessage("Your trident has $WARNING charges left.")
@@ -213,19 +248,15 @@ object KrakenWeapons {
         }
     }
 
-    private val CAST = ImportedNpcs.graphic(1251)
-    private val WAVE = ImportedNpcs.graphic(1252)
-    private val HIT = ImportedNpcs.graphic(1253)
-
     /**
-     * The wave that flies from [source] to [target], as fast as those of the wave spells.
+     * The [wave] that flies from [source] to [target], as fast as those of the wave spells.
      */
-    private fun wave(source: Mob, target: Mob): LocalProjectile {
+    private fun wave(source: Mob, target: Mob, wave: Int): LocalProjectile {
         val distance = source.position.computeLongestDistance(target.position)
         return LocalProjectile.followEntity(source.context)
             .setSourceEntity(source)
             .setTargetEntity(target)
-            .setId(WAVE)
+            .setId(wave)
             .setTiming(51, 46 + distance * 10)
             .setLaunchOffset(64)
             .setStartHeight(43)

@@ -21,6 +21,7 @@ import io.luna.util.StringUtils
 object ChargedWeaponActions {
 
     private const val CHECK = "Check"
+    private const val UNCHARGE = "Uncharge"
 
     /**
      * Registers the item handlers of every weapon in [definitions]. "Uncharge" in slot 5 of the item menu arrives as a
@@ -38,7 +39,9 @@ object ChargedWeaponActions {
                     }
                 }
                 definition.checkOption().ifPresent { if (!hasOther(optionsOf(weaponId), it, CHECK)) onOption(it, weaponId, ::check) }
-                definition.unchargeOption().ifPresent { onOption(it, weaponId, ::askUncharge) }
+                definition.unchargeOption().ifPresent {
+                    if (!hasOther(optionsOf(weaponId), it, UNCHARGE)) onOption(it, weaponId, ::askUncharge)
+                }
             }
         }
     }

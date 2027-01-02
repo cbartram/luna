@@ -369,7 +369,7 @@ public final class PlayerCombatContext extends CombatContext<Player> {
         return switch (getWeapon().getStyleDef().getType()) {
             // Style speeds already subtract the rapid tick; the flinch subtracts it after halving the base speed.
             case CROSSBOW_RAPID, SHORTBOW_RAPID, LONGBOW_RAPID, KNIFE_RAPID, THROWN_AXE_RAPID, DART_RAPID,
-                 JAVELIN_RAPID, DARK_BOW_RAPID ->
+                 JAVELIN_RAPID, DARK_BOW_RAPID, BLOWPIPE_RAPID ->
                     Math.max(0, (speed + 1) / 2 - 1);
             default -> Math.max(0, speed / 2);
         };

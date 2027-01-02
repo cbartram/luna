@@ -73,6 +73,8 @@ From version 19.0.0 on, the cache has Venenatis with her spiderlings and the spe
 From version 20.0.0 on, the cache has the monsters of the Wilderness Slayer Cave, the ancient artefacts, two more blighted
 sacks, two bolt tips, the Ecumenical key and the rune armour of Bandos. A power cut tore the upload of 20.0.0, so use
 20.0.1, which has the same content.
+From version 24.0.0 on, the cache has Zulrah with her snakelings and venom clouds, her scales, and the weapons and helms that
+are made of what she drops.
 
 1. Build it: `python -I data/tools/maps/release.py 1.1.0`. This downloads the two source caches once, runs the importer,
    and the packer, and writes `build/luna-cache-243-1.1.0.zip`, `cache.properties` and the number files in

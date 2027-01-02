@@ -5,6 +5,7 @@ import api.attr.getValue
 import api.attr.setValue
 import api.predef.*
 import api.predef.ext.*
+import game.item.toxic.ToxicStaff
 import io.luna.game.model.item.Equipment
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation
@@ -34,7 +35,9 @@ object PowerOfDeath {
     const val STAFF_OF_LIGHT = 8269
 
     val STAVES = mapOf(STAFF_OF_THE_DEAD to Looks(7083, 1228, 1229),
-                       STAFF_OF_LIGHT to Looks(7967, 1516, 1517))
+                       STAFF_OF_LIGHT to Looks(7967, 1516, 1517),
+                       ToxicStaff.UNCHARGED to Looks(1720, 1228, 1229),
+                       ToxicStaff.CHARGED to Looks(1720, 1228, 1229))
 
     const val DURATION = 100L
 

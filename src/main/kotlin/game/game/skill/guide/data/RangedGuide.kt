@@ -53,6 +53,7 @@ val rangedGuide = skillGuide("Ranged") {
         row(40, 868, "Rune knives")
         row(40, 805, "Rune throwing axes")
         row(60, 6522, "Obsidian throwing rings")
+        row(75, 8288, "Toxic blowpipe")
     }
     category("Armour") {
         row(1, 1129, "Leather armour")

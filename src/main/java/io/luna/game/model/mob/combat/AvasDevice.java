@@ -1,5 +1,6 @@
 package io.luna.game.model.mob.combat;
 
+import game.item.toxic.ToxicBlowpipe;
 import com.google.common.collect.ImmutableSet;
 import io.luna.game.model.def.EquipmentDefinition;
 import io.luna.game.model.item.Equipment;
@@ -55,16 +56,20 @@ public enum AvasDevice {
 
     /**
      * Rolls whether the cape of a player brings back a projectile that did not break, and puts it into its slot then.
-     * Weapons that fire what is inside of them have their own chance to save it and get nothing from a cape.
+     * A blowpipe takes its darts back, and other weapons that fire what is inside of them get nothing from a cape.
      *
      * @param player The player who fired.
      * @param ammo The single projectile.
+     * @param fromWeapon Whether the ammunition was inside the weapon, where it goes back to, and not in the hand or the quiver.
      * @return {@code true} if the projectile is back in its slot, {@code false} if it still has to land somewhere.
      */
-    static boolean collect(Player player, Item ammo) {
+    static boolean collect(Player player, Item ammo, boolean fromWeapon) {
         AvasDevice device = worn(player);
-        if (device == null || player.getCombat().getRanged().firesLoadedAmmo()) {
+        if (device == null) {
             return false;
+        }
+        if (fromWeapon) {
+            return RandomUtils.roll(device.returnChance) && ToxicBlowpipe.takeBack(player, ammo);
         }
         return hasRoom(player.getEquipment(), ammo) && RandomUtils.roll(device.returnChance) &&
                 player.getEquipment().add(ammo);

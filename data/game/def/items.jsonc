@@ -23856,5 +23856,100 @@
     "id": 8211, // Bandos kiteshield
     "weight": 5.0,
     "tradeable": true
+  },
+  {
+    "id": 8282, // Zulrah's scales
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 8283, // Zul-andra teleport
+    "weight": 0.0,
+    "tradeable": true
+  },
+  {
+    "id": 8284, // Tanzanite fang
+    "weight": 0.35,
+    "tradeable": true
+  },
+  {
+    "id": 8286, // Toxic blowpipe (empty)
+    "weight": 0.3,
+    "tradeable": true
+  },
+  {
+    "id": 8288, // Toxic blowpipe
+    "weight": 0.5,
+    "tradeable": false
+  },
+  {
+    "id": 8289, // Magic fang
+    "weight": 0.3,
+    "tradeable": true
+  },
+  {
+    "id": 8291, // Uncharged toxic trident
+    "weight": 1.814,
+    "tradeable": true
+  },
+  {
+    "id": 8293, // Trident of the Swamp
+    "weight": 1.814,
+    "tradeable": false
+  },
+  {
+    "id": 8294, // Toxic staff (uncharged)
+    "weight": 1.5,
+    "tradeable": true
+  },
+  {
+    "id": 8296, // Toxic Staff of the Dead
+    "weight": 1.5,
+    "tradeable": false
+  },
+  {
+    "id": 8297, // Serpentine visage
+    "weight": 1.0,
+    "tradeable": true
+  },
+  {
+    "id": 8299, // Serpentine helm (uncharged)
+    "weight": 0.9,
+    "tradeable": true
+  },
+  {
+    "id": 8301, // Serpentine helm
+    "weight": 0.9,
+    "tradeable": false
+  },
+  {
+    "id": 8302, // Tanzanite mutagen
+    "weight": 0.05,
+    "tradeable": false
+  },
+  {
+    "id": 8303, // Magma mutagen
+    "weight": 0.05,
+    "tradeable": false
+  },
+  {
+    "id": 8304, // Tanzanite helm (uncharged)
+    "weight": 0.9,
+    "tradeable": false
+  },
+  {
+    "id": 8305, // Tanzanite helm
+    "weight": 0.9,
+    "tradeable": false
+  },
+  {
+    "id": 8306, // Magma helm (uncharged)
+    "weight": 0.9,
+    "tradeable": false
+  },
+  {
+    "id": 8307, // Magma helm
+    "weight": 0.9,
+    "tradeable": false
   }
 ]

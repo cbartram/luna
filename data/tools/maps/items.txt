@@ -415,3 +415,31 @@
 22368  # Bryophyta's staff (uncharged)
 22369  # noted
 22370  # Bryophyta's staff
+
+# What Zulrah drops, and what is made of it
+12934  # Zulrah's scales
+12938  # Zul-andra teleport
+12922  # Tanzanite fang
+12923  # noted
+12924  # Toxic blowpipe (empty)
+12925  # noted
+12926  # Toxic blowpipe
+12932  # Magic fang
+12933  # noted
+12900  # Uncharged toxic trident
+12901  # noted
+12899  # Trident of the Swamp
+12902  # Toxic staff (uncharged)
+12903  # noted
+12904  # Toxic Staff of the Dead
+12927  # Serpentine visage
+12928  # noted
+12929  # Serpentine helm (uncharged)
+12930  # noted
+12931  # Serpentine helm
+13200  # Tanzanite mutagen
+13201  # Magma mutagen
+13196  # Tanzanite helm (uncharged)
+13197  # Tanzanite helm
+13198  # Magma helm (uncharged)
+13199  # Magma helm

@@ -259,10 +259,19 @@ public enum SpecialAttackType {
      *
      * <p>Energy Used: 100%
      *
-     * <p>Description: Halves the melee damage that the wielder takes for a minute. The staff of the dead and the
-     * staff of light share it.
+     * <p>Description: Halves the melee damage that the wielder takes for a minute. The staff of the dead, its toxic forms
+     * and the staff of light share it.
      */
-    POWER_OF_DEATH(8261, 8269);
+    POWER_OF_DEATH(8261, 8269, 8294, 8296),
+
+    /**
+     * Name: Toxic Siphon
+     *
+     * <p>Energy Used: 50%
+     *
+     * <p>Description: Shoots with twice the accuracy and half more damage, and heals the shooter by half of it.
+     */
+    TOXIC_SIPHON(8288);
 
     /**
      * A map of all weapon IDs to their special attack types.

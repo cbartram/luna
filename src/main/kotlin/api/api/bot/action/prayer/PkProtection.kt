@@ -119,8 +119,8 @@ class PkProtection(private val bot: Bot, private val skill: PkFightSkill) {
          */
         fun styleOf(weapon: Int): CombatDamageType = when (WeaponDefinition.ALL.get(weapon).orElse(null)?.type) {
             null -> CombatDamageType.MELEE
-            Weapon.STAFF -> CombatDamageType.MAGIC
-            in Weapon.BOWS, in CombatLoadout.thrown -> CombatDamageType.RANGED
+            Weapon.STAFF, Weapon.BLADED_STAFF -> CombatDamageType.MAGIC
+            in Weapon.BOWS, in CombatLoadout.thrown, Weapon.BLOWPIPE -> CombatDamageType.RANGED
             else -> CombatDamageType.MELEE
         }
     }

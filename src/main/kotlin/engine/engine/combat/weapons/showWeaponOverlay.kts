@@ -22,7 +22,7 @@ on(EquipmentChangeEvent::class, EventPriority.HIGH) {
         weapon.updateModelAnimations()
 
         // The auto-cast spell is remembered while another weapon is in hand, and goes on with the next staff.
-        if (weapon.type == Weapon.STAFF) {
+        if (weapon.type in Weapon.STAVES) {
             plr.combat.magic.refreshAutocast()
         }
         plr.combat.specialBar.toggleOff()

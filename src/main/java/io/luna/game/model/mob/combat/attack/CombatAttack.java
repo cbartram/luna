@@ -1,5 +1,6 @@
 package io.luna.game.model.mob.combat.attack;
 
+import game.item.toxic.PlayerVenom;
 import api.bot.action.BotCombatActionHandler;
 import api.bot.social.BotWildernessLures;
 import api.combat.npc.NpcCombatHandler;
@@ -120,6 +121,11 @@ public abstract class CombatAttack<T extends Mob> {
     private int npcVenomChance;
 
     /**
+     * The chance from 0 to 1 that this attack of a player puts venom on its victim, from what they wore at its launch.
+     */
+    private double playerVenomChance;
+
+    /**
      * Random event ownership at launch, retained even if the NPC leaves before delivery.
      */
     private boolean randomEventAttack;
@@ -196,7 +202,11 @@ public abstract class CombatAttack<T extends Mob> {
         }
         Sound attackSound = getAttackSound();
         launchExperienceDamage = null;
-        nextDamage = onAttack(calculateDamage(victim));
+        CombatDamage rolled = calculateDamage(victim);
+        // Before the attack uses up the last charge of a weapon or helm.
+        playerVenomChance = attacker instanceof Player player && rolled != null ?
+                PlayerVenom.chance(player, victim, rolled.getType()) : 0.0;
+        nextDamage = onAttack(rolled);
         if (nextDamage == null) {
             attacker.getCombat().setTarget(null);
             return;
@@ -382,6 +392,17 @@ public abstract class CombatAttack<T extends Mob> {
      */
     public void onDamageApplied(CombatDamage damage) {
 
+    }
+
+    /**
+     * Puts the venom of a player's weapon or helm on whoever {@code damage} hit.
+     *
+     * @param damage The applied damage of this attack.
+     */
+    public final void applyPlayerVenom(CombatDamage damage) {
+        if (damage.getAttacker() == attacker) {
+            PlayerVenom.apply(damage, playerVenomChance);
+        }
     }
 
     /**

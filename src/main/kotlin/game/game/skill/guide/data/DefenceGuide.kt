@@ -35,5 +35,6 @@ val defenceGuide = skillGuide("Defence") {
         row(20, 4091, "Mystic robes, with 40 Magic")
         row(40, 3387, "Splitbark armour, with 40 Magic")
         row(70, 4712, "Ahrim's armour, with 70 Magic")
+        row(75, 8301, "Serpentine helm")
     }
 }

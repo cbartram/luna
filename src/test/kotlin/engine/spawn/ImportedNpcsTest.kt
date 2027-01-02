@@ -124,8 +124,10 @@ class ImportedNpcsTest {
             val definition = map.npcs[ImportedNpcs.npc(words.split(" ")[0].toInt())]
             assertEquals(name, definition.name, line)
             assertTrue("Enchant" !in definition.actions, line)
-            // Only bankers collect from the Grand Exchange, and only in a cache that has its options.
-            assertTrue("Collect" !in definition.actions || name in setOf("Banker", "Yusuf", "Magnus Gram", "TzHaar-Ket-Yil"), line)
+            // Only bankers collect from the Grand Exchange, and only in a cache that has its options. The priestess has what
+            // players lost at Zulrah's shrine.
+            assertTrue("Collect" !in definition.actions ||
+                    name in setOf("Banker", "Yusuf", "Magnus Gram", "TzHaar-Ket-Yil", "Priestess Zul-Gwenwynig"), line)
         }
     }
 

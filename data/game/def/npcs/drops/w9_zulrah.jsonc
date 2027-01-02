@@ -1,0 +1,102 @@
+/*
+  What Zulrah leaves in any of her forms, by the Old School RuneScape wiki, read on 2027-01-02. She has two rolls for each
+  kill, so the tables 2 and 3 are the same, and so are 4 and 5. The rare drop table is one roll here, with the chance of both
+  together. Left out, because Luna lacks them: the pet, the jar, the Brimstone key and the elite clue scroll. Mahogany logs
+  have no note in the 377 cache, so teak logs take their place, and raw sharks take the one of the shark lure.
+ */
+[
+  {
+    "old_school_ids": [2042, 2043, 2044],
+    "name": "Zulrah",
+    "rare_chance": 0.08032128514,
+    "drops": [
+      {"id": 8282, "quantity": "100-299", "noted": false, "rarity": 1, "table": 1}, // Zulrah's scales
+      {"id": 1391, "quantity": "10", "noted": true, "rarity": 0.04016064257, "table": 2}, // Battlestaff
+      {"id": 1149, "quantity": "1", "noted": false, "rarity": 0.008032128514, "table": 2}, // Dragon med helm
+      {"id": 3204, "quantity": "1", "noted": false, "rarity": 0.008032128514, "table": 2}, // Dragon halberd
+      {"id": 560, "quantity": "250", "noted": false, "rarity": 0.04819277108, "table": 2}, // Death rune
+      {"id": 563, "quantity": "200", "noted": false, "rarity": 0.04819277108, "table": 2}, // Law rune
+      {"id": 562, "quantity": "400", "noted": false, "rarity": 0.04819277108, "table": 2}, // Chaos rune
+      {"id": 3000, "quantity": "10", "noted": true, "rarity": 0.008032128514, "table": 2}, // Snapdragon
+      {"id": 267, "quantity": "30", "noted": true, "rarity": 0.008032128514, "table": 2}, // Dwarf weed
+      {"id": 2998, "quantity": "25", "noted": true, "rarity": 0.008032128514, "table": 2}, // Toadflax
+      {"id": 269, "quantity": "10", "noted": true, "rarity": 0.008032128514, "table": 2}, // Torstol
+      {"id": 5289, "quantity": "1", "noted": false, "rarity": 0.02409638554, "table": 2}, // Palm tree seed
+      {"id": 5288, "quantity": "3", "noted": false, "rarity": 0.02409638554, "table": 2}, // Papaya tree seed
+      {"id": 5290, "quantity": "2", "noted": false, "rarity": 0.02409638554, "table": 2}, // Calquat tree seed
+      {"id": 5316, "quantity": "1", "noted": false, "rarity": 0.01606425703, "table": 2}, // Magic seed
+      {"id": 5296, "quantity": "2", "noted": false, "rarity": 0.008032128514, "table": 2}, // Toadflax seed
+      {"id": 5300, "quantity": "1", "noted": false, "rarity": 0.008032128514, "table": 2}, // Snapdragon seed
+      {"id": 5303, "quantity": "2", "noted": false, "rarity": 0.008032128514, "table": 2}, // Dwarf weed seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 0.008032128514, "table": 2}, // Torstol seed
+      {"id": 5317, "quantity": "1", "noted": false, "rarity": 0.004016064257, "table": 2}, // Spirit seed
+      {"id": 6289, "quantity": "35", "noted": true, "rarity": 0.04417670683, "table": 2}, // Snakeskin
+      {"id": 451, "quantity": "2", "noted": true, "rarity": 0.04417670683, "table": 2}, // Runite ore
+      {"id": 7936, "quantity": "1500", "noted": true, "rarity": 0.04016064257, "table": 2}, // Pure essence
+      {"id": 1515, "quantity": "35", "noted": true, "rarity": 0.04016064257, "table": 2}, // Yew logs
+      {"id": 2361, "quantity": "20", "noted": true, "rarity": 0.03212851406, "table": 2}, // Adamantite bar
+      {"id": 453, "quantity": "200", "noted": true, "rarity": 0.03212851406, "table": 2}, // Coal
+      {"id": 536, "quantity": "12", "noted": true, "rarity": 0.03212851406, "table": 2}, // Dragon bones
+      {"id": 6333, "quantity": "50", "noted": true, "rarity": 0.03212851406, "table": 2}, // Teak logs, in place of mahogany logs
+      {"id": 383, "quantity": "35", "noted": true, "rarity": 0.03614457831, "table": 2}, // Raw shark, with the share of the shark lure
+      {"id": 391, "quantity": "35", "noted": true, "rarity": 0.01204819277, "table": 2}, // Manta ray
+      {"id": 8283, "quantity": "4", "noted": false, "rarity": 0.06024096386, "table": 2}, // Zul-andra teleport
+      {"id": 5952, "quantity": "10", "noted": true, "rarity": 0.03614457831, "table": 2}, // Antidote++(4)
+      {"id": 8200, "quantity": "12", "noted": false, "rarity": 0.03212851406, "table": 2}, // Dragonstone bolt tips
+      {"id": 1987, "quantity": "250", "noted": true, "rarity": 0.02409638554, "table": 2}, // Grapes
+      {"id": 5974, "quantity": "20", "noted": true, "rarity": 0.02409638554, "table": 2}, // Coconut
+      {"id": 1939, "quantity": "1000", "noted": false, "rarity": 0.02008032129, "table": 2}, // Swamp tar
+      {"id": 8282, "quantity": "500", "noted": false, "rarity": 0.02008032129, "table": 2}, // Zulrah's scales
+      {"id": 1779, "quantity": "1000", "noted": true, "rarity": 0.04000805654, "table": 2}, // Flax
+      {"id": 1391, "quantity": "10", "noted": true, "rarity": 0.04016064257, "table": 3}, // Battlestaff
+      {"id": 1149, "quantity": "1", "noted": false, "rarity": 0.008032128514, "table": 3}, // Dragon med helm
+      {"id": 3204, "quantity": "1", "noted": false, "rarity": 0.008032128514, "table": 3}, // Dragon halberd
+      {"id": 560, "quantity": "250", "noted": false, "rarity": 0.04819277108, "table": 3}, // Death rune
+      {"id": 563, "quantity": "200", "noted": false, "rarity": 0.04819277108, "table": 3}, // Law rune
+      {"id": 562, "quantity": "400", "noted": false, "rarity": 0.04819277108, "table": 3}, // Chaos rune
+      {"id": 3000, "quantity": "10", "noted": true, "rarity": 0.008032128514, "table": 3}, // Snapdragon
+      {"id": 267, "quantity": "30", "noted": true, "rarity": 0.008032128514, "table": 3}, // Dwarf weed
+      {"id": 2998, "quantity": "25", "noted": true, "rarity": 0.008032128514, "table": 3}, // Toadflax
+      {"id": 269, "quantity": "10", "noted": true, "rarity": 0.008032128514, "table": 3}, // Torstol
+      {"id": 5289, "quantity": "1", "noted": false, "rarity": 0.02409638554, "table": 3}, // Palm tree seed
+      {"id": 5288, "quantity": "3", "noted": false, "rarity": 0.02409638554, "table": 3}, // Papaya tree seed
+      {"id": 5290, "quantity": "2", "noted": false, "rarity": 0.02409638554, "table": 3}, // Calquat tree seed
+      {"id": 5316, "quantity": "1", "noted": false, "rarity": 0.01606425703, "table": 3}, // Magic seed
+      {"id": 5296, "quantity": "2", "noted": false, "rarity": 0.008032128514, "table": 3}, // Toadflax seed
+      {"id": 5300, "quantity": "1", "noted": false, "rarity": 0.008032128514, "table": 3}, // Snapdragon seed
+      {"id": 5303, "quantity": "2", "noted": false, "rarity": 0.008032128514, "table": 3}, // Dwarf weed seed
+      {"id": 5304, "quantity": "1", "noted": false, "rarity": 0.008032128514, "table": 3}, // Torstol seed
+      {"id": 5317, "quantity": "1", "noted": false, "rarity": 0.004016064257, "table": 3}, // Spirit seed
+      {"id": 6289, "quantity": "35", "noted": true, "rarity": 0.04417670683, "table": 3}, // Snakeskin
+      {"id": 451, "quantity": "2", "noted": true, "rarity": 0.04417670683, "table": 3}, // Runite ore
+      {"id": 7936, "quantity": "1500", "noted": true, "rarity": 0.04016064257, "table": 3}, // Pure essence
+      {"id": 1515, "quantity": "35", "noted": true, "rarity": 0.04016064257, "table": 3}, // Yew logs
+      {"id": 2361, "quantity": "20", "noted": true, "rarity": 0.03212851406, "table": 3}, // Adamantite bar
+      {"id": 453, "quantity": "200", "noted": true, "rarity": 0.03212851406, "table": 3}, // Coal
+      {"id": 536, "quantity": "12", "noted": true, "rarity": 0.03212851406, "table": 3}, // Dragon bones
+      {"id": 6333, "quantity": "50", "noted": true, "rarity": 0.03212851406, "table": 3}, // Teak logs, in place of mahogany logs
+      {"id": 383, "quantity": "35", "noted": true, "rarity": 0.03614457831, "table": 3}, // Raw shark, with the share of the shark lure
+      {"id": 391, "quantity": "35", "noted": true, "rarity": 0.01204819277, "table": 3}, // Manta ray
+      {"id": 8283, "quantity": "4", "noted": false, "rarity": 0.06024096386, "table": 3}, // Zul-andra teleport
+      {"id": 5952, "quantity": "10", "noted": true, "rarity": 0.03614457831, "table": 3}, // Antidote++(4)
+      {"id": 8200, "quantity": "12", "noted": false, "rarity": 0.03212851406, "table": 3}, // Dragonstone bolt tips
+      {"id": 1987, "quantity": "250", "noted": true, "rarity": 0.02409638554, "table": 3}, // Grapes
+      {"id": 5974, "quantity": "20", "noted": true, "rarity": 0.02409638554, "table": 3}, // Coconut
+      {"id": 1939, "quantity": "1000", "noted": false, "rarity": 0.02008032129, "table": 3}, // Swamp tar
+      {"id": 8282, "quantity": "500", "noted": false, "rarity": 0.02008032129, "table": 3}, // Zulrah's scales
+      {"id": 1779, "quantity": "1000", "noted": true, "rarity": 0.04000805654, "table": 3}, // Flax
+      {"id": 8284, "quantity": "1", "noted": false, "rarity": 0.0009765625, "table": 4}, // Tanzanite fang
+      {"id": 8289, "quantity": "1", "noted": false, "rarity": 0.0009765625, "table": 4}, // Magic fang
+      {"id": 8297, "quantity": "1", "noted": false, "rarity": 0.0009765625, "table": 4}, // Serpentine visage
+      {"id": 6571, "quantity": "1", "noted": false, "rarity": 0.0009765625, "table": 4}, // Uncut onyx
+      {"id": 8302, "quantity": "1", "noted": false, "rarity": 7.6293014e-05, "table": 4}, // Tanzanite mutagen
+      {"id": 8303, "quantity": "1", "noted": false, "rarity": 7.6293014e-05, "table": 4}, // Magma mutagen
+      {"id": 8284, "quantity": "1", "noted": false, "rarity": 0.0009765625, "table": 5}, // Tanzanite fang
+      {"id": 8289, "quantity": "1", "noted": false, "rarity": 0.0009765625, "table": 5}, // Magic fang
+      {"id": 8297, "quantity": "1", "noted": false, "rarity": 0.0009765625, "table": 5}, // Serpentine visage
+      {"id": 6571, "quantity": "1", "noted": false, "rarity": 0.0009765625, "table": 5}, // Uncut onyx
+      {"id": 8302, "quantity": "1", "noted": false, "rarity": 7.6293014e-05, "table": 5}, // Tanzanite mutagen
+      {"id": 8303, "quantity": "1", "noted": false, "rarity": 7.6293014e-05, "table": 5} // Magma mutagen
+    ]
+  }
+]

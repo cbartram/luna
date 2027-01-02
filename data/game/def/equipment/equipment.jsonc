@@ -38549,5 +38549,229 @@
       0,
       1
     ]
+  },
+  {
+    "id": 8288, // Toxic blowpipe
+    "index": 3,
+    "two_handed?": true,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Ranged",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      0,
+      30,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8291, // Uncharged toxic trident
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 78
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      25,
+      0,
+      2,
+      3,
+      1,
+      15,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8293, // Trident of the Swamp
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Magic",
+        "level": 78
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      25,
+      0,
+      2,
+      3,
+      1,
+      15,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8294, // Toxic staff (uncharged)
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 75
+      },
+      {
+        "name": "Magic",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      55,
+      70,
+      0,
+      17,
+      0,
+      0,
+      3,
+      3,
+      17,
+      0,
+      72,
+      0
+    ]
+  },
+  {
+    "id": 8296, // Toxic Staff of the Dead
+    "index": 3,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": false,
+    "requirements": [
+      {
+        "name": "Attack",
+        "level": 75
+      },
+      {
+        "name": "Magic",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      55,
+      70,
+      0,
+      25,
+      0,
+      0,
+      3,
+      3,
+      17,
+      0,
+      72,
+      0
+    ]
+  },
+  {
+    "id": 8301, // Serpentine helm
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": true,
+    "requirements": [
+      {
+        "name": "Defence",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      -5,
+      -5,
+      52,
+      55,
+      58,
+      0,
+      50,
+      5,
+      0
+    ]
+  },
+  {
+    "id": 8305, // Tanzanite helm
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": true,
+    "requirements": [
+      {
+        "name": "Defence",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      -5,
+      -5,
+      52,
+      55,
+      58,
+      0,
+      50,
+      5,
+      0
+    ]
+  },
+  {
+    "id": 8307, // Magma helm
+    "index": 0,
+    "two_handed?": false,
+    "full_body?": false,
+    "full_helmet?": true,
+    "requirements": [
+      {
+        "name": "Defence",
+        "level": 75
+      }
+    ],
+    "bonuses": [
+      0,
+      0,
+      0,
+      -5,
+      -5,
+      52,
+      55,
+      58,
+      0,
+      50,
+      5,
+      0
+    ]
   }
 ]

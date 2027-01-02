@@ -22,5 +22,6 @@ val attackGuide = skillGuide("Attack") {
         row(70, 4718, "Barrows weapons")
         row(75, 8133, "Abyssal tentacle")
         row(75, 8162, "Voidwaker")
+        row(75, 8296, "Toxic Staff of the Dead, with 75 Magic")
     }
 }

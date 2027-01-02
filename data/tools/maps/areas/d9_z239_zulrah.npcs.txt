@@ -1,0 +1,9 @@
+# Zulrah's shrine. The serpentine, the magma and the tanzanite form have a model each and share their animations: shoots
+# three times, shoots once, rises at the start, dives, rises, dies, whips the tail to the left and to the right, and
+# flinches.
+2042 5068 5069 5071 5072 5073 5804 5806 5807 5808  # Zulrah
+2043 5068 5069 5071 5072 5073 5804 5806 5807 5808  # Zulrah
+2044 5068 5069 5071 5072 5073 5804 5806 5807 5808  # Zulrah
+# One bites and the other casts. They attack, flinch, die and hatch.
+2045 1741 1742 2408 2413  # Snakeling
+2046 1741 1742 2408 2413  # Snakeling

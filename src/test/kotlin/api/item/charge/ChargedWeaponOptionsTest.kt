@@ -8,6 +8,7 @@ import io.luna.game.cache.Cache
 import io.luna.game.cache.codec.ItemDefinitionDecoder
 import io.luna.game.model.def.ChargedWeaponDefinition
 import io.luna.game.model.def.ItemDefinition
+import io.luna.util.parser.impl.AmmoDefinitionFileParser
 import io.luna.util.parser.impl.ChargedWeaponDefinitionFileParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -47,6 +48,12 @@ class ChargedWeaponOptionsTest {
         fun readOptions(): Map<Int, List<String>> = readItems().mapValues { it.value.inventoryActions.toList() }
     }
 
+    /** The darts inside a blowpipe have to be ammunition, which the entries are checked for. */
+    private fun loadDefinitions() {
+        AmmoDefinitionFileParser().run()
+        ChargedWeaponDefinitionFileParser().run()
+    }
+
     @AfterEach
     fun tearDown() = ChargedWeaponDefinition.loadAll(emptyList())
 
@@ -54,7 +61,7 @@ class ChargedWeaponOptionsTest {
     fun `every charged weapon has its options in the slots that the data file names`() {
         TestCache.require377()
         val options = readOptions()
-        ChargedWeaponDefinitionFileParser().run()
+        loadDefinitions()
         for (weapon in ChargedWeaponDefinition.all()) {
             val menu = options.getValue(weapon.chargedId())
             weapon.checkOption().ifPresent { assertEquals("Check", menu[it - 1], "item ${weapon.chargedId()}") }
@@ -70,7 +77,7 @@ class ChargedWeaponOptionsTest {
     fun `every imported item with Check or Uncharge has an entry that answers it`() {
         TestCache.require377()
         val items = readItems()
-        ChargedWeaponDefinitionFileParser().run()
+        loadDefinitions()
         for (item in items.values.filter { it.id() >= FIRST_IMPORTED }) {
             item.inventoryActions.forEachIndexed { index, option ->
                 if (option != "Check" && option != "Uncharge") return@forEachIndexed

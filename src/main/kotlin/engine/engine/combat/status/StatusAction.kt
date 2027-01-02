@@ -9,6 +9,7 @@ import engine.combat.status.StatusAction.Companion.statusEffectData
 import engine.combat.status.hooks.PoisonStatusEffect
 import engine.combat.status.hooks.ImmobilizedStatusEffect
 import engine.combat.status.hooks.VenomStatusEffect
+import game.item.toxic.SerpentineHelm
 import io.luna.game.action.Action
 import io.luna.game.action.ActionType
 import io.luna.game.model.mob.Mob
@@ -113,7 +114,7 @@ class StatusAction(mob: Mob) : Action<Mob>(mob, ActionType.SOFT, true, 1) {
             curePoisonAndVenom()
         }
         if (listener.type == StatusEffectType.POISONED &&
-            (isVenomed() || isAntiPoison() ||
+            (isVenomed() || isAntiPoison() || (mob is Player && SerpentineHelm.protects(mob)) ||
                     (mob is Npc && (mob.combatDef().isImmunePoison || mob.combat.isAwaitingExecution)))) {
             return false
         }
@@ -146,7 +147,7 @@ class StatusAction(mob: Mob) : Action<Mob>(mob, ActionType.SOFT, true, 1) {
      * Starts [venom] unless the mob has venom already or is immune to it.
      */
     private fun envenom(venom: VenomStatusEffect): Boolean {
-        if (isVenomed() || isVenomImmune()) {
+        if (isVenomed() || isVenomImmune() || (mob is Player && SerpentineHelm.protects(mob))) {
             return false
         }
         if (mob is Npc) {

@@ -1759,5 +1759,25 @@
   {
     "id": 8180,
     "type": "SHORTBOW"
+  },
+  {
+    "id": 8288,
+    "type": "BLOWPIPE"
+  },
+  {
+    "id": 8291,
+    "type": "STAFF"
+  },
+  {
+    "id": 8293,
+    "type": "STAFF"
+  },
+  {
+    "id": 8294,
+    "type": "BLADED_STAFF"
+  },
+  {
+    "id": 8296,
+    "type": "BLADED_STAFF"
   }
 ]

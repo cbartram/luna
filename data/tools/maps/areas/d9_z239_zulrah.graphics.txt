@@ -1,0 +1,18 @@
+# Zulrah and the snakelings (#239)
+1044  # Zulrah's ranged attack in flight
+1045  # Two venom clouds in flight
+1046  # Zulrah's magic attack in flight
+1047  # A snakeling's egg in flight
+1230  # Spell of a snakeling in flight
+
+# The weapons that Zulrah's fangs make
+1040  # Trident of the swamp in flight
+1042  # Trident of the swamp hits
+665   # Trident of the swamp casts
+1043  # Toxic Siphon in flight
+
+1039  # Zul-andra teleport
+
+# Power of Death with the toxic staff
+1228  # Protects the wielder
+1229  # Halves a hit

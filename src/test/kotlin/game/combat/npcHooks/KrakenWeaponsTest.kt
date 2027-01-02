@@ -72,8 +72,8 @@ class KrakenWeaponsTest {
 
     @Test
     fun theTridentHitsAsHighAsInOldSchool() {
-        assertEquals(listOf(20, 28), listOf(75, 99).map(KrakenWeapons::tridentMaxHit))
-        assertEquals(1, KrakenWeapons.tridentMaxHit(1))
+        assertEquals(listOf(20, 28), listOf(75, 99).map(KrakenWeapons.Trident.SEAS::maxHit))
+        assertEquals(1, KrakenWeapons.Trident.SEAS.maxHit(1))
     }
 
     @Test

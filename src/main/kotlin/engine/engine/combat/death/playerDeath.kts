@@ -28,6 +28,7 @@ import io.luna.game.model.item.DeathGroundItem
 import io.luna.game.model.mob.Player
 import io.luna.game.model.mob.block.Animation.AnimationPriority
 import game.bot.scripts.combat.LairRaids
+import game.content.zulrah.ZulrahRetrieval
 import io.luna.game.model.mob.bot.Bot
 
 /**
@@ -65,6 +66,7 @@ DeathHookHandler.setDefaultHook(Player::class) {
             return@death
         }
 
+        ZulrahRetrieval.died(victim)
         DeveloperItemHandler.destroy(victim)
         EssencePouch.loseOnDeath(victim)
         val removedItems = removeAll(sort = false)
@@ -87,6 +89,10 @@ DeathHookHandler.setDefaultHook(Player::class) {
             val open = RevenantCaves.losesToAll(victim, source)
             world.addItem(DeathGroundItem(ctx, 526, 1, victim.position, view, victim))
             val lost = selection.lost.flatMap { PlayerDeathItems.fallApart(it) }.filter { it.amount > 0 }
+            if (ZulrahRetrieval.appliesTo(victim)) {
+                ZulrahRetrieval.take(victim, lost)
+                return@death
+            }
             if (PlayerGraves.appliesTo(victim, source)) {
                 PlayerGraves.bury(victim, lost)
                 return@death

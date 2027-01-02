@@ -115,5 +115,63 @@
     "holds": [
       { "name": "revenant ether", "items": [8127], "capacity": 16000 }
     ]
+  },
+  {
+    "empty_id": 8286, // Toxic blowpipe (empty)
+    "charged_id": 8288,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "darts", "items": [806, 807, 808, 3093, 809, 810, 811], "capacity": 16383, "ammo": true },
+      { "name": "Zulrah's scales", "items": [8282], "capacity": 16383, "use_chance": 0.6667 }
+    ]
+  },
+  {
+    "empty_id": 8291, // Uncharged toxic trident
+    "charged_id": 8293,
+    "check_option": 3,
+    "uncharge_option": 4,
+    "holds": [
+      { "name": "death runes", "items": [560], "capacity": 2500 },
+      { "name": "chaos runes", "items": [562], "capacity": 2500 },
+      { "name": "fire runes", "items": [554], "capacity": 12500, "per_use": 5 },
+      { "name": "Zulrah's scales", "items": [8282], "capacity": 2500 }
+    ]
+  },
+  {
+    "empty_id": 8294, // Toxic staff (uncharged)
+    "charged_id": 8296,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "Zulrah's scales", "items": [8282], "capacity": 11000 }
+    ]
+  },
+  {
+    "empty_id": 8299, // Serpentine helm (uncharged)
+    "charged_id": 8301,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "Zulrah's scales", "items": [8282], "capacity": 11000 }
+    ]
+  },
+  {
+    "empty_id": 8304, // Tanzanite helm (uncharged)
+    "charged_id": 8305,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "Zulrah's scales", "items": [8282], "capacity": 11000 }
+    ]
+  },
+  {
+    "empty_id": 8306, // Magma helm (uncharged)
+    "charged_id": 8307,
+    "check_option": 3,
+    "uncharge_option": 5,
+    "holds": [
+      { "name": "Zulrah's scales", "items": [8282], "capacity": 11000 }
+    ]
   }
 ]

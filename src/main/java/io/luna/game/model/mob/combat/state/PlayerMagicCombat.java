@@ -260,7 +260,7 @@ public class PlayerMagicCombat {
      */
     public boolean canUseAutocastStaff() {
         int weaponId = player.getEquipment().computeIdForIndex(Equipment.WEAPON);
-        return weaponId >= 0 && weaponId != KrakenWeapons.TRIDENT &&
+        return weaponId >= 0 && !KrakenWeapons.Trident.isCharged(weaponId) &&
                 Weapon.STAVES.contains(player.getCombat().getWeapon().getType()) &&
                 (player.getSpellbook() != Spellbook.ANCIENT ||
                         Staff.Companion.getAUTOCAST_ANCIENTS().contains(weaponId));

@@ -20,7 +20,7 @@
 2038  # Zul-Onan
 2039  # Zul-Aniel
 2040  # Zul-Areth
-2124  # Priestess Zul-Gwenwynig
+2124 shape=3  # Priestess Zul-Gwenwynig
 2911 5185 5183  # Carnivorous chinchompa
 8733  # Crab
 9053 without=3  # Amrod

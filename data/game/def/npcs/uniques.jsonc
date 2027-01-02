@@ -153,5 +153,16 @@
       8168, // Voidwaker gem
       8176 // Treasonous ring
     ]
+  },
+  {
+    "old_school_ids": [2042, 2043, 2044], // Zulrah
+    "items": [
+      8284, // Tanzanite fang
+      8289, // Magic fang
+      8297, // Serpentine visage
+      6571, // Uncut onyx
+      8302, // Tanzanite mutagen
+      8303 // Magma mutagen
+    ]
   }
 ]

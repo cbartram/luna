@@ -9,7 +9,8 @@ import io.luna.util.parser.impl.ImportedNpcs
  *
  * @property key The name of the boss in character files.
  * @property title What the chatbox calls the boss.
- * @property npcs The NPCs whose death is a kill of the boss. Only the last form of a boss that has phases is listed.
+ * @property npcs The NPCs whose death is a kill of the boss. Only the last form of a boss that has phases is listed,
+ * and every form of one that can die in any of them.
  * Empty for a count that is not taken from a death.
  * @property sharedByFighters Whether every player in the fight gets the count, and not just the owner of the loot.
  * @property loot How the fighters split the loot by their damage, or `null` if it has one owner. Everybody who gets loot gets
@@ -40,7 +41,8 @@ enum class CountedBoss(val key: String,
     SPINDEL("spindel", "Spindel", setOf(ImportedNpcs.npc(11998))),
     TZTOK_JAD("tztok_jad", "TzTok-Jad", setOf(2745)),
     VENENATIS("venenatis", "Venenatis", setOf(ImportedNpcs.npc(6610)), loot = LootShare()),
-    VETION("vetion", "Vet'ion", setOf(ImportedNpcs.npc(6612)), loot = LootShare()); // His second form.
+    VETION("vetion", "Vet'ion", setOf(ImportedNpcs.npc(6612)), loot = LootShare()), // His second form.
+    ZULRAH("zulrah", "Zulrah", setOf(ImportedNpcs.npc(2042), ImportedNpcs.npc(2043), ImportedNpcs.npc(2044)));
 
     companion object {
         private val BY_NPC = entries.flatMap { boss -> boss.npcs.map { it to boss } }.toMap()

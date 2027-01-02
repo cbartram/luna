@@ -155,6 +155,7 @@ public final class CombatDamage {
         }
         BossEncounterLearning.record(applied, source.getDelay());
         source.applyNpcPoison(applied);
+        source.applyPlayerVenom(applied);
         if (victim instanceof Npc npc) {
             npc.onDamageApplied(applied);
         }

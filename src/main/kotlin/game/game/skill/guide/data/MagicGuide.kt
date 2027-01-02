@@ -109,5 +109,7 @@ val magicGuide = skillGuide("Magic") {
         row(60, 2415, "God staves")
         row(70, 4712, "Ahrim's armour")
         row(75, 8130, "Trident of the Seas")
+        row(75, 8296, "Toxic Staff of the Dead")
+        row(78, 8293, "Trident of the Swamp")
     }
 }

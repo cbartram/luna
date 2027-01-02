@@ -1,5 +1,6 @@
 package io.luna.game.model.mob.combat.attack;
 
+import game.combat.npcHooks.CaveKrakens;
 import engine.combat.status.hooks.PoisonStatusEffect;
 import game.combat.BarrowsEquipmentSet;
 import game.content.duelArena.DuelController;
@@ -101,6 +102,11 @@ public class PlayerRangedCombatAttack extends RangedCombatAttack<Player> {
      * The single recoverable item consumed during preparation, before its equipment slot can change.
      */
     private Item firedAmmunition;
+
+    /**
+     * Whether the fired ammunition was inside the weapon at launch.
+     */
+    private boolean firedFromWeapon;
 
     /**
      * Recovery ownership created only when the prepared shot actually launches.
@@ -211,9 +217,11 @@ public class PlayerRangedCombatAttack extends RangedCombatAttack<Player> {
         launchedAmmo = loadedAmmo;
         launchedRangedLevel = attacker.skill(Skill.RANGED).getLevel();
         launchedAttackRoll = CombatFormula.calculateRangedAttackRoll(attacker);
-        launchedTargetPosition = victim.getPosition();
+        // What falls into the water around such a monster could not be picked up.
+        launchedTargetPosition = victim instanceof Npc npc ? CaveKrakens.INSTANCE.lootPosition(npc, attacker) : victim.getPosition();
         PlayerRangedCombat ranged = combat.getRanged();
         boolean fromWeapon = ranged.firesLoadedAmmo();
+        firedFromWeapon = fromWeapon;
         Item loadedItem;
         int poisonId;
         if (fromWeapon) {
@@ -254,7 +262,7 @@ public class PlayerRangedCombatAttack extends RangedCombatAttack<Player> {
 
     @Override
     public void attack() {
-        ammoRecovery = RangedAmmoRecovery.launch(attacker, firedAmmunition);
+        ammoRecovery = RangedAmmoRecovery.launch(attacker, firedAmmunition, firedFromWeapon);
         super.attack();
         if (launchedAmmo != null && launchedAmmo.getType() == AmmoType.CRYSTAL_ARROW) {
             DegradableEquipmentHandler.consumeCrystalBowCharge(attacker);

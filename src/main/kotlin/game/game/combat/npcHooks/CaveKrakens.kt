@@ -2,6 +2,7 @@ package game.combat.npcHooks
 
 import api.predef.*
 import api.predef.ext.contains
+import game.combat.npcHooks.zulrah.Zulrah
 import io.luna.game.model.EntityState
 import io.luna.game.model.Position
 import io.luna.game.model.mob.Mob
@@ -34,12 +35,12 @@ object CaveKrakens {
     private val ARISE = ImportedNpcs.animation(7135)
 
     /**
-     * Where the loot of [victim] for [owner] goes: below the owner for a cave kraken, whose own tile is under water, and
-     * where it died for everything else. An owner more than twice the range away, who left the fight, gets nothing on the
+     * Where the loot of [victim] for [owner] goes: below the owner for a cave kraken and for Zulrah, whose own tile is under
+     * water, and where it died for everything else. An owner more than twice the range away, who left the fight, gets nothing on the
      * shore.
      */
     fun lootPosition(victim: Npc, owner: Mob?): Position =
-        if ((victim.id == KRAKEN || victim.id == WHIRLPOOL) && owner is Player &&
+        if ((victim.id == KRAKEN || victim.id == WHIRLPOOL || victim is Zulrah) && owner is Player &&
             owner.position.isWithinDistance(victim.position, 2 * RANGE)) owner.position else victim.position
 
     /**

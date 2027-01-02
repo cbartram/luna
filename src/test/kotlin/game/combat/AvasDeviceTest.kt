@@ -1,5 +1,8 @@
 package game.combat
 
+import api.item.charge.ChargedWeapons
+import game.item.toxic.ToxicBlowpipe
+import io.luna.util.parser.impl.ChargedWeaponDefinitionFileParser
 import api.bot.script.InventoryProductionFixtures
 import io.luna.game.model.def.EquipmentDefinition
 import io.luna.game.model.item.Equipment
@@ -27,6 +30,7 @@ class AvasDeviceTest {
     private companion object {
         const val SHOTS = 20_000
         const val STEEL_ARROW = 886
+        private const val RUNE_DART = 811
         const val RUNE_ARROW = 892
         const val RUNE_KNIFE = 868
         const val MAPLE_SHORTBOW = 853
@@ -137,10 +141,20 @@ class AvasDeviceTest {
     }
 
     @Test
-    fun `a weapon that fires what is inside of it gets nothing back`() {
+    fun `a weapon that fires what is inside of it gets nothing back, unless it is a blowpipe`() {
         wear(AvasDevice.ACCUMULATOR)
-        `when`(player.combat.ranged.firesLoadedAmmo()).thenReturn(true)
-        assertEquals(0.0, shoot().back)
+        equipment.set(Equipment.AMMUNITION, null)
+        equipment.set(Equipment.WEAPON, Item(STEEL_ARROW))
+        repeat(100) { RangedAmmoRecovery.launch(player, Item(RUNE_DART), true) }
+        assertEquals(Item(STEEL_ARROW), equipment[Equipment.WEAPON])
+        assertNull(equipment[Equipment.AMMUNITION])
+
+        ChargedWeaponDefinitionFileParser().run()
+        equipment.set(Equipment.WEAPON, ChargedWeapons.load(Item(ToxicBlowpipe.EMPTY), RUNE_DART, 100).weapon)
+        repeat(SHOTS) { RangedAmmoRecovery.launch(player, Item(RUNE_DART), true) }
+        // Four of five darts do not break, and the accumulator finds nine of ten of those.
+        val back = ChargedWeapons.contents(equipment[Equipment.WEAPON]).sumOf { it.amount } - 100
+        assertEquals(minOf(0.72, (16_383 - 100) / SHOTS.toDouble()), back / SHOTS.toDouble(), 0.02)
     }
 
     @Test

@@ -1,0 +1,4 @@
+# The weapons that Zulrah's fangs make (#239)
+5061  # Shoots the toxic blowpipe
+1720  # Power of Death with the toxic staff
+3864  # Reads the Zul-andra teleport

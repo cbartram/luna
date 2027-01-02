@@ -462,7 +462,22 @@ public enum CombatStyle {
     /**
      * A defensive crushing blow with a bladed staff.
      */
-    BLADED_STAFF_FEND;
+    BLADED_STAFF_FEND,
+
+    /**
+     * Careful shots with a blowpipe.
+     */
+    BLOWPIPE_ACCURATE,
+
+    /**
+     * Fast shots with a blowpipe.
+     */
+    BLOWPIPE_RAPID,
+
+    /**
+     * Shots with a blowpipe from farther away.
+     */
+    BLOWPIPE_LONGRANGE;
 
     /**
      * The cached definition representing this constant.

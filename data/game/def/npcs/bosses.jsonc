@@ -26,6 +26,9 @@
   { "old_school_id": 11994 }, // Calvar'ion.
   { "old_school_id": 11998 }, // Spindel.
   { "old_school_id": 6610 }, // Venenatis.
+  { "old_school_id": 2042 }, // Zulrah.
+  { "old_school_id": 2043 }, // Zulrah.
+  { "old_school_id": 2044 }, // Zulrah.
 
   // Notable quest / encounter bosses and attackable combat variants.
   221,  // Black Knight Titan.
